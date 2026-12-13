@@ -222,7 +222,9 @@ namespace CityGame.World
 
         private static bool CanMerge(MeshRenderer renderer, Transform output)
         {
-            if (!renderer.enabled || renderer.isPartOfStaticBatch || renderer.transform.IsChildOf(output))
+            // Hidden objects stay out: merging them would make them visible again (e.g. the supermarket's own
+            // door leaves, switched off because the sliding door replaces them).
+            if (!renderer.enabled || !renderer.gameObject.activeInHierarchy || renderer.isPartOfStaticBatch || renderer.transform.IsChildOf(output))
             {
                 return false;
             }

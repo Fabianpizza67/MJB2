@@ -508,3 +508,15 @@
   docs/PERF.md the measurements; this file the decisions of every part.
 - The map is generated from the numbers in `World/MapLayout.cs`, so if the layout changes the table there is
   the source of truth and MAP.md needs updating by hand.
+
+## Fix part 1 - Supermarket door glass (decisions made while unattended)
+
+- Cause: the supermarket building generates its own two glass door leaves (ShopDoorLeft/Right). The interior
+  builder switches them off because the synced sliding door replaces them, but the play-mode scenery merger
+  also merged inactive renderers, so the switched-off leaves came back as part of the merged shop-glass mesh:
+  a closed-looking pane in the doorway with no collider (the sliding leaves themselves did open).
+- Fix: MeshMerger skips renderers on inactive objects. Hidden objects now stay hidden on every quality level.
+  The sliding door, its sensor and its synced NetworkVariable are unchanged, so Host and Client behave as before.
+- Bank and police station have solid, non-opening doors (no door script, no glass leaves), so they had no such
+  problem and were not changed. The supermarket's staff door is solid and was not affected either.
+- The dark strip just inside the doorway is the rubber entrance mat (intended).
