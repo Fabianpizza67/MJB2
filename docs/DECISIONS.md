@@ -501,3 +501,10 @@
 - Result: SELFTEST PASS (206 checks), PLAYTEST PASS (16 checks), no console errors or warnings entering Play
   mode and starting a Host.
 - Not automated: a second player joining as Client (needs a second instance), listed in the hand test.
+
+## Map part 9 - Docs (decisions made while unattended)
+
+- docs/MAP.md holds the text map (5 m per character, picked rows) and a table of the places with coordinates;
+  docs/PERF.md the measurements; this file the decisions of every part.
+- The map is generated from the numbers in `World/MapLayout.cs`, so if the layout changes the table there is
+  the source of truth and MAP.md needs updating by hand.
