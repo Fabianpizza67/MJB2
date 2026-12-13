@@ -559,3 +559,22 @@
 - Debug only: the new Input Action System/DebugToggleRain (F8, debug builds) and City/Weather/Toggle Rain. Both
   work only on the host/server; a client gets the message "Only the host can change the weather.".
 - City/Weather/Build Weather creates or updates the Weather object and the rain material (re-runnable).
+
+## Fix part 4 - Self-tests (decisions made while unattended)
+
+- New edit-mode group `Weather` in City/Run Self-Tests: the asphalt pattern sampled at 256 x 256 stays in a
+  narrow bright band (no cracks or tar patches), cobbles and paving keep their relief, all 15 wettable
+  materials are dry (smoothness at most 0.35), the wetness maths (rise in 25 s, half dry after 90 s, dry after
+  180 s, Raining/Wet/Dry), and the Weather object with its F8 binding and generated rain material.
+- City/Run Self-Tests In Play Mode (as Host) gained `Doorway` and `WeatherPlay`:
+  - Doorway: the server's door state is forced open and closed (and restored). Open: 15 rays through the opening
+    hit nothing, and no merged shop-glass vertex lies in the opening (this is what caught the leftover pane).
+    Closed: all 15 rays hit the leaves. Rays avoid the exact centre line, where the closed leaves meet with a
+    2 cm seam.
+  - WeatherPlay: dry start, wetness rising while raining and falling after it (fast-forwarded with
+    `WeatherState.Advance`), the road darker and glossier when wet and exactly as before when dry again, and on
+    Low no rain particles and no new materials or meshes.
+- "Host and Client agree": the test checks what a client is sent. The synced raining flag and wetness must
+  give the host's state and stay within one sync step of the host's wetness. A real second instance joining as
+  Client was not run (no Multiplayer Play Mode package); it is in the hand test.
+- Result: SELFTEST PASS (224 checks), PLAYTEST PASS (36 checks), no console errors or warnings as Host.

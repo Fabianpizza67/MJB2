@@ -30,6 +30,7 @@ namespace CityGame.Core.EditorTools
             Run("ShopRules", CityGame.Shop.EditorTools.SelfTestsShopRules.Run);
             Run("Map", CityGame.World.EditorTools.SelfTestsMap.Run);
             Run("Quality", CityGame.World.EditorTools.SelfTestsQuality.Run);
+            Run("Weather", CityGame.World.EditorTools.SelfTestsWeather.Run);
             Report("SELFTEST");
         }
 
@@ -45,6 +46,8 @@ namespace CityGame.Core.EditorTools
                 return;
             }
             Run("QualityPlay", CityGame.World.EditorTools.SelfTestsQuality.RunPlay);
+            Run("Doorway", CityGame.Shop.EditorTools.SelfTestsDoorway.Run);
+            Run("WeatherPlay", CityGame.World.EditorTools.SelfTestsWeather.RunPlay);
             Report("PLAYTEST");
         }
 
