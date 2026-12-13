@@ -145,3 +145,21 @@
   Soda 50 -> 119, Chips 80 -> 179, Apples 25 -> 59 (per apple), Canned soup 90 -> 189, Cookies 100 -> 199.
 - Shapes: bread loaf box, milk carton box, water bottle cylinder, soda can cylinder, chips bag box,
   apple sphere, soup can cylinder, cookie pack box. Plain colours, no names printed on them.
+
+### Shop part 3 - Wallet
+- `IWalletService` (server only): `Open`, `GetCash`, `GetBank`, `TryTransfer`, `AddCash`, plus a `Changed`
+  event. Accounts are string ids: `player:<clientId>` and `shop:<name>`, so a database can use the same keys
+  (with a persistent player id instead of the connection id) later.
+- `TryTransfer(from, fromKind, to, toKind, amount)` is all-or-nothing and refuses amounts of 0 or less,
+  unknown accounts, same account+kind, too little money and overflow. `AddCash` returns a bool too
+  (true = done), which makes the tests simpler.
+- The special account `external` is the world outside the game economy (importer, card company, NPC
+  customers): it never runs out and stores nothing. Money that leaves (import costs, card fees) goes there.
+- `TestWalletService` keeps everything in a dictionary in server memory. `Wallets.Service` creates it on first
+  use and drops it when the server stops, so every server start begins fresh. A reconnecting player gets
+  a new connection id and therefore a fresh 500,00 + 500,00 (expected for a test wallet).
+- `PlayerWallet` on the player prefab: the server copies the balances into two owner-only network
+  variables whenever the account changes; other clients cannot even read them.
+- Money is always `long` cents. HUD formatting is Dutch style: `€ 1.234,56`. Typed amounts accept
+  "1,29", "1.29" or "€ 2"; at most 2 decimals.
+- Card fee rounding: 1 % of the total, rounded half up to whole cents, capped at 50 cents.

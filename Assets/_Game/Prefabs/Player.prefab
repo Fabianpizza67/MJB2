@@ -17,6 +17,7 @@ GameObject:
   - component: {fileID: 3538691821811697049}
   - component: {fileID: 3945656355808667869}
   - component: {fileID: 2009172068299492337}
+  - component: {fileID: 4311731185961494360}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -224,6 +225,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26407ddf83de66e4d8efb5c21e3175c0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CityGame.UI.PlayerHud
+  ShowTopMostFoldoutHeaderGroup: 1
+--- !u!114 &4311731185961494360
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2591206770941703091}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e99dd2fe2c9b05140bd2cd4d2d426c99, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CityGame.Economy.PlayerWallet
   ShowTopMostFoldoutHeaderGroup: 1
 --- !u!1 &3451901199016937197
 GameObject:

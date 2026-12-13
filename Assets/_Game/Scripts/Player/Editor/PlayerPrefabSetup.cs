@@ -1,3 +1,4 @@
+using CityGame.Economy;
 using CityGame.UI;
 using UnityEditor;
 using UnityEngine;
@@ -33,6 +34,7 @@ namespace CityGame.Player.EditorTools
 
                 GetOrAdd<PlayerMessages>(contents);
                 GetOrAdd<PlayerHud>(contents);
+                GetOrAdd<PlayerWallet>(contents);
 
                 PrefabUtility.SaveAsPrefabAsset(contents, PrefabPath);
             }
