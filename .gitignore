@@ -22,6 +22,10 @@
 /[Ll]ogs/
 /[Uu]ser[Ss]ettings/
 *.log
+*.env
+secrets.json
+Assets/_Game/Settings/Local/
+Assets/ThirdParty/
 
 # By default unity supports Blender asset imports, *.blend1 blender files do not need to be commited to version control.
 *.blend1
