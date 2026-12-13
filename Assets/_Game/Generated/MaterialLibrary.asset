@@ -17,3 +17,147 @@ MonoBehaviour:
     low: {fileID: 2100000, guid: b67e0338a8a8ed241a927a000146367a, type: 2}
     medium: {fileID: 0}
     high: {fileID: 2100000, guid: f4d4151a5e58de54f9dd48e885722425, type: 2}
+  - surface: Asphalt:Asphalt
+    low: {fileID: 2100000, guid: 0714bdf66f6f56d43970707520f27bde, type: 2}
+    medium: {fileID: 2100000, guid: 5adcc1bba13976b4289c541ff2343023, type: 2}
+    high: {fileID: 2100000, guid: aad6a8a4045e0464da7ec9357df7301f, type: 2}
+  - surface: Asphalt:BikeLane_Red
+    low: {fileID: 2100000, guid: 0e4536f77295b7c4595ff276140aa433, type: 2}
+    medium: {fileID: 2100000, guid: c3b8cc70692c9024cb9803729b678c70, type: 2}
+    high: {fileID: 2100000, guid: d08443cf3bc44f14d9fd5054adce7cd7, type: 2}
+  - surface: WoodPlanks:Boat_Wood
+    low: {fileID: 2100000, guid: e672baef9e84dd045b4f3fd9a0f2226b, type: 2}
+    medium: {fileID: 2100000, guid: f3a1b494cd373ba46a89026c6aa62e6f, type: 2}
+    high: {fileID: 2100000, guid: 26254ae96ad3e8f4b8c0af8508f01528, type: 2}
+  - surface: Brick:Brick_4C291F
+    low: {fileID: 2100000, guid: 75978e44348628c428a969cf09e2c035, type: 2}
+    medium: {fileID: 2100000, guid: c61f2fb744d9f8f449f129f18c66f450, type: 2}
+    high: {fileID: 2100000, guid: fdbe1ac864c00c34cbe0f39272433ae4, type: 2}
+  - surface: Brick:Brick_592B21
+    low: {fileID: 2100000, guid: b975084ed13fc2541a9e9f0ce11fc54c, type: 2}
+    medium: {fileID: 2100000, guid: 15b037d398de6ff4b9eab847fff751f2, type: 2}
+    high: {fileID: 2100000, guid: e293e79fd90731e469ea746bd38e4d12, type: 2}
+  - surface: Brick:Brick_61665C
+    low: {fileID: 2100000, guid: 41402d3461652524cb185bbd884d3097, type: 2}
+    medium: {fileID: 2100000, guid: afd2e207c0d1634419c988fc12fab14c, type: 2}
+    high: {fileID: 2100000, guid: abca904717363134e835619d7cf0c078, type: 2}
+  - surface: Brick:Brick_66382B
+    low: {fileID: 2100000, guid: 818fab0a6f3dc1e48b94c87b59e1d1d4, type: 2}
+    medium: {fileID: 2100000, guid: d47115db0bcbe9749ac90c88f70bd2bb, type: 2}
+    high: {fileID: 2100000, guid: ebc53c11603f8ec4cb483d51d066ff1a, type: 2}
+  - surface: Brick:Brick_6B3326
+    low: {fileID: 2100000, guid: 2115fe0e844f09944b5bad4f0e4a3ef2, type: 2}
+    medium: {fileID: 2100000, guid: 7f372e24a836265468bef1559973954e, type: 2}
+    high: {fileID: 2100000, guid: 11920d56452b711498c00ca635840aeb, type: 2}
+  - surface: Brick:Brick_734233
+    low: {fileID: 2100000, guid: 086a16f495dc21e4c95e0ecae08628f2, type: 2}
+    medium: {fileID: 2100000, guid: 97eac2c97eb1d3048ae92f566c2dd4fc, type: 2}
+    high: {fileID: 2100000, guid: 2c1a15d2c00526042b0517479f5769f2, type: 2}
+  - surface: Brick:Brick_783829
+    low: {fileID: 2100000, guid: 5722226512116234f82aad6ba3d14cf1, type: 2}
+    medium: {fileID: 2100000, guid: 43e7cdd441367034e87682aac44e62ab, type: 2}
+    high: {fileID: 2100000, guid: ff2f37ff5c3cb044390acb00ed0ce019, type: 2}
+  - surface: Brick:Brick_804733
+    low: {fileID: 2100000, guid: 409d262bac304954fabf3007f47d9de3, type: 2}
+    medium: {fileID: 2100000, guid: 89c9ece671b086145812ce014e093163, type: 2}
+    high: {fileID: 2100000, guid: 4ab8323dad3d0ea4cbf0133a78b1695d, type: 2}
+  - surface: Brick:Brick_853D2B
+    low: {fileID: 2100000, guid: 381f018133ac57746ae1b10f91ef39b0, type: 2}
+    medium: {fileID: 2100000, guid: 6973c0a8025f0e1489074de1b4cec07c, type: 2}
+    high: {fileID: 2100000, guid: 15c849bccafe14742ac7ba5c48ff4dae, type: 2}
+  - surface: Brick:Brick_8C402E
+    low: {fileID: 2100000, guid: d71704034a116a34d958e703bb755388, type: 2}
+    medium: {fileID: 2100000, guid: b31573058973f264d917ae16ca22a966, type: 2}
+    high: {fileID: 2100000, guid: 4835bd6cace56fe4188bae991b240d34, type: 2}
+  - surface: Brick:Brick_8F4C36
+    low: {fileID: 2100000, guid: 3b0a37e9f33dd804a891a7e31b3d323d, type: 2}
+    medium: {fileID: 2100000, guid: 5d0712f2ac6296e4ba274d8f232d7fd4, type: 2}
+    high: {fileID: 2100000, guid: 4ba15cc373f85ca469288d0237e7819b, type: 2}
+  - surface: Brick:Brick_995438
+    low: {fileID: 2100000, guid: 0be0d9dea3a7ab742bf190766062253e, type: 2}
+    medium: {fileID: 2100000, guid: 67bd679ac4fa0fa4aa4fc6d0f82eaab2, type: 2}
+    high: {fileID: 2100000, guid: 61b0d1666eee4d246a156c2512380247, type: 2}
+  - surface: Brick:Brick_9E5C40
+    low: {fileID: 2100000, guid: 74a3f8e45e74ebb4da62b5638457344c, type: 2}
+    medium: {fileID: 2100000, guid: c2b848fabbebdcd44b850fb9e55bf8ba, type: 2}
+    high: {fileID: 2100000, guid: c1d043240592966448085b54d0d51fb0, type: 2}
+  - surface: Brick:Brick_A8855C
+    low: {fileID: 2100000, guid: ef232ca00e80b5c4c996cff9e77dbc31, type: 2}
+    medium: {fileID: 2100000, guid: db70549d2764b6f4195db5fe416d35ac, type: 2}
+    high: {fileID: 2100000, guid: dc7162ce006eb294b8df3c3f16172086, type: 2}
+  - surface: Brick:Brick_B89E73
+    low: {fileID: 2100000, guid: 9ac1ba3b297fb6a468dec2c11e106974, type: 2}
+    medium: {fileID: 2100000, guid: 2d3e42c0796dd5f46a2ce873a3ae8945, type: 2}
+    high: {fileID: 2100000, guid: 6ee415c06a43dd945a63ef5fb6a41da1, type: 2}
+  - surface: Brick:Brick_CCC7B8
+    low: {fileID: 2100000, guid: 5213b352734ec45418fae2cea89ed5bc, type: 2}
+    medium: {fileID: 2100000, guid: 2fbd885e2a82d4f479a55136d88862aa, type: 2}
+    high: {fileID: 2100000, guid: 7ec038367cfa4594dbe850849edaf554, type: 2}
+  - surface: Cobbles:Cobble_Square
+    low: {fileID: 2100000, guid: 9900bb5c41e929f4790239e6e05f1e56, type: 2}
+    medium: {fileID: 2100000, guid: 6958a631eef432e4ea253bce66584ed0, type: 2}
+    high: {fileID: 2100000, guid: baaa9149e14b4bf45a3105cda22bcb2b, type: 2}
+  - surface: Plaster:Facade_66382B
+    low: {fileID: 2100000, guid: 0ae2442d5fbc32944b05ab283c63ea24, type: 2}
+    medium: {fileID: 2100000, guid: f979ae2661eab2d4c8d967b8df6e2740, type: 2}
+    high: {fileID: 2100000, guid: 742fb55798345a746b04f53b93f9d098, type: 2}
+  - surface: Plaster:Facade_667587
+    low: {fileID: 2100000, guid: bdedb1d4a27a77f4cb100874950178f3, type: 2}
+    medium: {fileID: 2100000, guid: 0ae71716672f25442bbd741d29c4c7bc, type: 2}
+    high: {fileID: 2100000, guid: 72561d1cf0a0cb14f9a0d8621ea41ed0, type: 2}
+  - surface: Plaster:Facade_853D2B
+    low: {fileID: 2100000, guid: 13c438d9c06d6c44e9c9b817d91b1887, type: 2}
+    medium: {fileID: 2100000, guid: 26913075daf86dc4ea4333d5c2724c97, type: 2}
+    high: {fileID: 2100000, guid: 10d2e2e0c519dff43992b45bf77129c3, type: 2}
+  - surface: Plaster:Facade_8F4C36
+    low: {fileID: 2100000, guid: 050bd2b114924ab4ab6dccae40c839dc, type: 2}
+    medium: {fileID: 2100000, guid: 13adc7470d4e9d847905d04c41656b71, type: 2}
+    high: {fileID: 2100000, guid: 8d5283712cb52534aa73820619aab86e, type: 2}
+  - surface: Plaster:Facade_9E998F
+    low: {fileID: 2100000, guid: 41c01f73fb6f6bf4ba6c597f55dedf38, type: 2}
+    medium: {fileID: 2100000, guid: 9d09198afc8c0394992963a4e4254cf1, type: 2}
+    high: {fileID: 2100000, guid: 46142c9d31b5a254f9f4fafe90e6e351, type: 2}
+  - surface: Plaster:Facade_B2A88F
+    low: {fileID: 2100000, guid: 32a52d161d362bb47b9217361c11b67c, type: 2}
+    medium: {fileID: 2100000, guid: 43487fa517f7ab44ca0ef32a317a48c7, type: 2}
+    high: {fileID: 2100000, guid: d53b771cda273b046ba31802b910d282, type: 2}
+  - surface: Plaster:Facade_BDB29E
+    low: {fileID: 2100000, guid: 1327aaeb2394f0840820096a4f55ef02, type: 2}
+    medium: {fileID: 2100000, guid: 80c828187d5e1d44d8e4ec6b9df489a0, type: 2}
+    high: {fileID: 2100000, guid: f14736edb0e7b8a4aba397755f66a53a, type: 2}
+  - surface: Plaster:Facade_CCC2A8
+    low: {fileID: 2100000, guid: 487a35e978cf04a4d92361627d07071a, type: 2}
+    medium: {fileID: 2100000, guid: d68513878d483334d9af5f6bd0019fbb, type: 2}
+    high: {fileID: 2100000, guid: b069d49a2ea397c40a396f5e8f02ff96, type: 2}
+  - surface: Plaster:Facade_D1CCBD
+    low: {fileID: 2100000, guid: 7d89c30ad30dd994ea5c4a4f4957e908, type: 2}
+    medium: {fileID: 2100000, guid: fc0822470a44b854fa712f7348d95f95, type: 2}
+    high: {fileID: 2100000, guid: ffd6914865a37004d9ecf3927c5de115, type: 2}
+  - surface: Grass:Ground_GreyGreen
+    low: {fileID: 2100000, guid: e460fe1825e67874b926bda1089fe3d9, type: 2}
+    medium: {fileID: 2100000, guid: d884f675e98d5cc4b88f2e2990860731, type: 2}
+    high: {fileID: 2100000, guid: de8d0fa9f77fa8c4b986c153aca4a086, type: 2}
+  - surface: Paving:Paving_Park
+    low: {fileID: 2100000, guid: 2751441e67e672f47bb547fdffdb1a4f, type: 2}
+    medium: {fileID: 2100000, guid: 57313d97884bd2a43940c3e4de49ee89, type: 2}
+    high: {fileID: 2100000, guid: b3fc98ed9c00ab443be99d95e43a2c27, type: 2}
+  - surface: RoofTiles:Roof_Anthracite
+    low: {fileID: 2100000, guid: 71a6b476ab709f346bd410104868f6d0, type: 2}
+    medium: {fileID: 2100000, guid: 5b9693d401f631a4f9a4daa33b79b744, type: 2}
+    high: {fileID: 2100000, guid: 39b4c6835ef6b0c4b94def9dad912a38, type: 2}
+  - surface: Paving:Sidewalk_LightGrey
+    low: {fileID: 2100000, guid: fe07f4f9a8dcc6b478acefeef1c28b4e, type: 2}
+    medium: {fileID: 2100000, guid: fa7b10e640525774ab0aad2768cd8c48, type: 2}
+    high: {fileID: 2100000, guid: b709858c0f3c77b45aa1f535801d0201, type: 2}
+  - surface: Plaster:Stone_Light
+    low: {fileID: 2100000, guid: 4748619168079af42bb2ab7aa51c91da, type: 2}
+    medium: {fileID: 2100000, guid: 52a2dc79a7d13a240a524e31a9200151, type: 2}
+    high: {fileID: 2100000, guid: cfe3d4e104bcf6943a190648b949ecbc, type: 2}
+  - surface: QuayStone:Stone_Quay
+    low: {fileID: 2100000, guid: 25cdf3901bb6fd346a8b3ac6bdbe2682, type: 2}
+    medium: {fileID: 2100000, guid: 0f8bcf964f5a465409bcb7fa43301326, type: 2}
+    high: {fileID: 2100000, guid: bd13b0a0235e277449716bf0cca99166, type: 2}
+  - surface: WoodPlanks:Wood_Bench
+    low: {fileID: 2100000, guid: 2642af29d4b7fd24db27d3d23bd107a2, type: 2}
+    medium: {fileID: 2100000, guid: 81b4de54614835f4bbc3933b34aa8f83, type: 2}
+    high: {fileID: 2100000, guid: e4f24f883d2008e4d84fbc1cbe92442b, type: 2}

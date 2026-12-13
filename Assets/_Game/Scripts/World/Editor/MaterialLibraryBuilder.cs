@@ -45,6 +45,25 @@ namespace CityGame.World.EditorTools
             return library;
         }
 
+        /// <summary>Scenery merged at load must not be static-batched by a build (see SceneryMerger).</summary>
+        public static int ClearStaticBatchingOnMergedScenery(Scene scene)
+        {
+            int cleared = 0;
+            foreach (GameObject root in scene.GetRootGameObjects())
+            {
+                foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
+                {
+                    StaticEditorFlags flags = GameObjectUtility.GetStaticEditorFlags(t.gameObject);
+                    if ((flags & StaticEditorFlags.BatchingStatic) != 0 && SceneryMerger.IsMergedAtRuntime(t))
+                    {
+                        GameObjectUtility.SetStaticEditorFlags(t.gameObject, flags & ~StaticEditorFlags.BatchingStatic);
+                        cleared++;
+                    }
+                }
+            }
+            return cleared;
+        }
+
         /// <summary>The scene object that carries the runtime quality components.</summary>
         public static GameObject EnsureSceneObject(QualityMaterialLibrary library)
         {
@@ -76,6 +95,7 @@ namespace CityGame.World.EditorTools
             {
                 root.AddComponent<SceneryMerger>();
             }
+            ClearStaticBatchingOnMergedScenery(scene);
             EditorSceneManager.MarkSceneDirty(scene);
             return root;
         }

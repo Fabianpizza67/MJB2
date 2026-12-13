@@ -91,6 +91,7 @@ namespace CityGame.World
                     indexFormat = IndexFormat.UInt32
                 };
                 mesh.CombineMeshes(pair.Value.ToArray(), true, true, false);
+                WorldUVs(mesh, output.localToWorldMatrix);
                 mesh.RecalculateBounds();
                 if (!keepReadable)
                 {
@@ -118,9 +119,48 @@ namespace CityGame.World
             return count;
         }
 
+        /// <summary>
+        /// Planar world-space UVs (1 unit = 1 m) chosen per vertex by the dominant normal axis, so textured
+        /// materials keep their real-world scale on stretched boxes; walls get v = height (brick rows stay
+        /// level) and u running to the viewer's right. Tangents are rebuilt for normal maps.
+        /// </summary>
+        public static void WorldUVs(Mesh mesh, Matrix4x4 toWorld)
+        {
+            Vector3[] vertices = mesh.vertices;
+            Vector3[] normals = mesh.normals;
+            if (normals == null || normals.Length != vertices.Length)
+            {
+                mesh.RecalculateNormals();
+                normals = mesh.normals;
+            }
+            Vector2[] uv = new Vector2[vertices.Length];
+            for (int i = 0; i < vertices.Length; i++)
+            {
+                Vector3 p = toWorld.MultiplyPoint3x4(vertices[i]);
+                Vector3 n = toWorld.MultiplyVector(normals[i]);
+                float ax = Mathf.Abs(n.x);
+                float ay = Mathf.Abs(n.y);
+                float az = Mathf.Abs(n.z);
+                if (ay >= ax && ay >= az)
+                {
+                    uv[i] = new Vector2(p.x, p.z);
+                }
+                else if (ax >= az)
+                {
+                    uv[i] = new Vector2(n.x > 0f ? p.z : -p.z, p.y);
+                }
+                else
+                {
+                    uv[i] = new Vector2(n.z > 0f ? -p.x : p.x, p.y);
+                }
+            }
+            mesh.uv = uv;
+            mesh.RecalculateTangents();
+        }
+
         private static bool CanMerge(MeshRenderer renderer, Transform output)
         {
-            if (!renderer.enabled || renderer.transform.IsChildOf(output))
+            if (!renderer.enabled || renderer.isPartOfStaticBatch || renderer.transform.IsChildOf(output))
             {
                 return false;
             }

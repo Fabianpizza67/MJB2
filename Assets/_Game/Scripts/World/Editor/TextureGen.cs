@@ -97,6 +97,79 @@ namespace CityGame.World.EditorTools
             return new Vector3(best, second, id);
         }
 
+        /// <summary>Tileable value noise with separate periods across (u) and along (v): stretched grain.</summary>
+        public static float NoiseAniso(float u, float v, int periodU, int periodV, int seed)
+        {
+            float x = u * periodU;
+            float y = v * periodV;
+            int x0 = Mathf.FloorToInt(x);
+            int y0 = Mathf.FloorToInt(y);
+            float fx = x - x0;
+            float fy = y - y0;
+            fx = fx * fx * (3f - 2f * fx);
+            fy = fy * fy * (3f - 2f * fy);
+            int ax = Wrap(x0, periodU);
+            int ay = Wrap(y0, periodV);
+            int bx = Wrap(x0 + 1, periodU);
+            int by = Wrap(y0 + 1, periodV);
+            float a = Mathf.Lerp(Hash(ax, ay, seed), Hash(bx, ay, seed), fx);
+            float b = Mathf.Lerp(Hash(ax, by, seed), Hash(bx, by, seed), fx);
+            return Mathf.Lerp(a, b, fy);
+        }
+
+        /// <summary>GLSL-style smoothstep.</summary>
+        public static float SmoothStep(float edge0, float edge1, float x)
+        {
+            float t = Mathf.Clamp01((x - edge0) / (edge1 - edge0));
+            return t * t * (3f - 2f * t);
+        }
+
+        /// <summary>Halves a square colour image with a 2x2 box filter.</summary>
+        public static Color[] Half(Color[] source, int size)
+        {
+            int half = size / 2;
+            Color[] result = new Color[half * half];
+            for (int y = 0; y < half; y++)
+            {
+                for (int x = 0; x < half; x++)
+                {
+                    int i = y * 2 * size + x * 2;
+                    result[y * half + x] = (source[i] + source[i + 1] + source[i + size] + source[i + size + 1]) * 0.25f;
+                }
+            }
+            return result;
+        }
+
+        /// <summary>Halves a square height field with a 2x2 box filter.</summary>
+        public static float[] Half(float[] source, int size)
+        {
+            int half = size / 2;
+            float[] result = new float[half * half];
+            for (int y = 0; y < half; y++)
+            {
+                for (int x = 0; x < half; x++)
+                {
+                    int i = y * 2 * size + x * 2;
+                    result[y * half + x] = (source[i] + source[i + 1] + source[i + size] + source[i + size + 1]) * 0.25f;
+                }
+            }
+            return result;
+        }
+
+        /// <summary>Average of an sRGB image in linear space, per channel (what the shader multiplies with).</summary>
+        public static Color MeanLinear(Color[] pixels)
+        {
+            double r = 0, g = 0, b = 0;
+            for (int i = 0; i < pixels.Length; i++)
+            {
+                r += Mathf.GammaToLinearSpace(pixels[i].r);
+                g += Mathf.GammaToLinearSpace(pixels[i].g);
+                b += Mathf.GammaToLinearSpace(pixels[i].b);
+            }
+            float n = pixels.Length;
+            return new Color((float)(r / n), (float)(g / n), (float)(b / n), 1f);
+        }
+
         public static int Wrap(int value, int period)
         {
             int m = value % period;

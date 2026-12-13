@@ -49,6 +49,38 @@ namespace CityGame.World
         }
 
         /// <summary>
+        /// True when the object is part of scenery that is mesh-merged at load (it then must not be marked for
+        /// static batching: a build would pre-combine its mesh and the runtime merge could not read it).
+        /// </summary>
+        public static bool IsMergedAtRuntime(Transform t)
+        {
+            Transform root = t.root;
+            for (int i = 0; i < Targets.Length; i++)
+            {
+                string target = Targets[i];
+                int slash = target.IndexOf('/');
+                if (slash < 0)
+                {
+                    if (root.name == target)
+                    {
+                        return true;
+                    }
+                    continue;
+                }
+                if (root.name != target.Substring(0, slash))
+                {
+                    continue;
+                }
+                Transform part = root.Find(target.Substring(slash + 1));
+                if (part != null && (t == part || t.IsChildOf(part)))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>
         /// Moves small Default-layer renderers without a collider onto the Props layer, so on Low they are
         /// culled beyond 40 m like the other small props; labels and text (under 0.5 m) go on the Labels layer
         /// with its short cull distance.

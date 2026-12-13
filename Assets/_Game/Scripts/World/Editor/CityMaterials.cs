@@ -107,14 +107,18 @@ namespace CityGame.World.EditorTools
             EditorSceneManager.MarkSceneDirty(building.gameObject.scene);
         }
 
-        /// <summary>Marks a hierarchy for static batching. Text meshes are skipped because TextMeshPro rebuilds its mesh.</summary>
+        /// <summary>
+        /// Marks a hierarchy for static batching. Text meshes are skipped because TextMeshPro rebuilds its mesh,
+        /// and so is scenery that SceneryMerger combines at load (the merge replaces static batching there).
+        /// </summary>
         public static void MarkStatic(GameObject root)
         {
             Transform[] all = root.GetComponentsInChildren<Transform>(true);
             for (int i = 0; i < all.Length; i++)
             {
                 GameObject go = all[i].gameObject;
-                StaticEditorFlags flags = go.GetComponent<TMP_Text>() != null ? 0 : StaticEditorFlags.BatchingStatic;
+                bool skip = go.GetComponent<TMP_Text>() != null || SceneryMerger.IsMergedAtRuntime(go.transform);
+                StaticEditorFlags flags = skip ? 0 : StaticEditorFlags.BatchingStatic;
                 GameObjectUtility.SetStaticEditorFlags(go, flags);
             }
         }

@@ -202,11 +202,21 @@ namespace CityGame.World.Expansion
         {
             Vector3 c = new Vector3(TownHallX, SidewalkTop, 71f);
             Material stone = p.Get("Stone_Light");
-            PropKit.Disc(parent, "Basin", c + Vector3.up * 0.3f, Quaternion.identity, 6f, 0.6f, stone);
-            PropKit.Disc(parent, "Water", c + Vector3.up * 0.58f, Quaternion.identity, 5.4f, 0.04f, p.Get("Water_Canal"));
-            BuildingKit.Blocker(parent, "BasinCollider", c + Vector3.up * 0.3f, new Vector3(5.6f, 0.6f, 5.6f), Quaternion.identity);
-            BuildingKit.Blocker(parent, "BasinCollider45", c + Vector3.up * 0.3f, new Vector3(5.6f, 0.6f, 5.6f), Quaternion.Euler(0f, 45f, 0f));
-            BuildingKit.Column(parent, "Column", c + Vector3.up * 0.6f, 0.3f, 1.6f, stone);
+            // Low stone base, the water surface just above it and a raised rim ring (no coplanar faces).
+            PropKit.Disc(parent, "Basin", c + Vector3.up * 0.25f, Quaternion.identity, 6f, 0.5f, stone);
+            PropKit.Disc(parent, "Water", c + Vector3.up * 0.53f, Quaternion.identity, 5.5f, 0.04f, p.Get("Water_Canal"));
+            const int rimSegments = 16;
+            const float rimRadius = 2.85f;
+            float rimLength = 2f * Mathf.PI * rimRadius / rimSegments + 0.06f;
+            for (int i = 0; i < rimSegments; i++)
+            {
+                Quaternion rotation = Quaternion.Euler(0f, i * 360f / rimSegments, 0f);
+                BuildingKit.Box(parent, "Rim", c + rotation * Vector3.forward * rimRadius + Vector3.up * 0.35f,
+                    new Vector3(rimLength, 0.7f, 0.3f), rotation, stone, false);
+            }
+            BuildingKit.Blocker(parent, "BasinCollider", c + Vector3.up * 0.35f, new Vector3(5.6f, 0.7f, 5.6f), Quaternion.identity);
+            BuildingKit.Blocker(parent, "BasinCollider45", c + Vector3.up * 0.35f, new Vector3(5.6f, 0.7f, 5.6f), Quaternion.Euler(0f, 45f, 0f));
+            BuildingKit.Column(parent, "Column", c + Vector3.up * 0.5f, 0.3f, 1.7f, stone);
             PropKit.Disc(parent, "Bowl", c + Vector3.up * 2.2f, Quaternion.identity, 1.8f, 0.25f, stone);
             PropKit.Sphere(parent, "Top", c + Vector3.up * 2.55f, Vector3.one * 0.4f, stone);
         }

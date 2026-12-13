@@ -359,3 +359,32 @@
   spawn, all new districts, both extended canal streets, the town hall steps and the bandstand.
 - The bandstand base is an octagonal prism with a convex mesh collider (the only mesh collider in the
   expansion; a walkable platform, not a small prop).
+
+### Map part 3 - Materials
+- Nine procedural surface patterns (`SurfaceTextures`): brick (running bond), roof tiles, asphalt (aggregate,
+  tar patches, hairline cracks), cobblestones, paving tiles, wood planks, plaster, grass and quay stone.
+  Each is generated at 1024 (High) and box-filtered to 512 (Medium), albedo plus a normal map from a height
+  field, saved under `Generated/Textures` (`Surf_*`). Nothing is above 1024.
+- **One neutral texture per surface, tinted per colour**: the High/Medium twin of every flat material gets the
+  surface texture with a base colour computed (in linear space) so its average matches the flat colour. So
+  every brick colour (19), every facade colour, asphalt and the red bike lane share a handful of textures.
+- Flat Low materials are the existing `Assets/_Game/Materials` ones (unchanged); twins are
+  `Generated/Materials/<name>_High` and `<name>_Med`. Mapping: Brick_* -> brick, Facade_* and Stone_Light ->
+  plaster, Roof_Anthracite -> roof tiles, Asphalt and BikeLane_Red -> asphalt, Cobble_Square -> cobbles,
+  Sidewalk_LightGrey and Paving_Park -> paving, Wood_Bench and Boat_Wood -> wood, Ground_GreyGreen -> grass,
+  Stone_Quay -> quay stone. Trims, doors, glass, metal and props stay flat on every level.
+- Anti-tiling: High uses URP Lit's detail map (`Surf_Detail`, soft x2 light/dark variation) repeating every
+  7.3 m over textures that repeat every 1-4 m. Medium has no detail map (one texture fetch less).
+- **Real-world UVs**: the scenery is built from stretched cubes, whose UVs are 0..1 per face. `MeshMerger` now
+  writes planar world-space UVs (metres, chosen by the dominant normal; walls get v = height so brick courses
+  stay level) and tangents when it merges at load. So the stock URP Lit shader works, with no custom shader.
+  Consequence: textures are only correct on merged scenery, i.e. in Play mode and builds; in Edit mode the
+  scene shows the flat Low materials anyway.
+- Static batching is switched off (editor flag) for everything SceneryMerger merges at load: a build would
+  otherwise pre-combine those meshes and the merge could not read them. The merger also skips any renderer
+  that is already static-batched.
+- Road lane marks are geometry (part 5), not part of the tiling asphalt texture: in a tiling texture they
+  would repeat in the wrong places.
+- Memory: the library asset references all twins, so High and Medium textures load on every level (about
+  25 MB of compressed textures on the GPU). Accepted for now; loading them on demand would need Addressables.
+- The fountain on the square was rebuilt: its water was coplanar with the basin top and flickered.
