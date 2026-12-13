@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 15ce613d083cbde49a1eeabeaeed29a0, type: 3}
+  m_Name: Milk
+  m_EditorClassIdentifier: Assembly-CSharp::CityGame.Shop.ItemDefinition
+  id: milk
+  displayName: Milk
+  importCostCents: 70
+  defaultPriceCents: 129
+  shape: 0
+  color: {r: 0.94, g: 0.94, b: 0.92, a: 1}
+  size: {x: 0.08, y: 0.19, z: 0.08}
+  mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  material: {fileID: 2100000, guid: 51e2fe5b1ec7b9a4a80c69c31b73a998, type: 2}

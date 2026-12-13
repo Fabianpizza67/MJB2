@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 15ce613d083cbde49a1eeabeaeed29a0, type: 3}
+  m_Name: Water
+  m_EditorClassIdentifier: Assembly-CSharp::CityGame.Shop.ItemDefinition
+  id: water
+  displayName: Water
+  importCostCents: 30
+  defaultPriceCents: 79
+  shape: 1
+  color: {r: 0.55, g: 0.75, b: 0.92, a: 1}
+  size: {x: 0.075, y: 0.26, z: 0.075}
+  mesh: {fileID: 10206, guid: 0000000000000000e000000000000000, type: 0}
+  material: {fileID: 2100000, guid: d9bca445355e9544c97c1b91ec9ba4d5, type: 2}

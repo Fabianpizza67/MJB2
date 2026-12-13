@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2c98217b5ef570842a05de02008370e8, type: 3}
+  m_Name: ItemCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::CityGame.Shop.ItemCatalog
+  items:
+  - {fileID: 11400000, guid: 3994eb77ad431a84b85bedde7f0d9c1a, type: 2}
+  - {fileID: 11400000, guid: 74533a55ec82f0549bdc28a777cc74c3, type: 2}
+  - {fileID: 11400000, guid: ecdab508ec5aee5439620077251346bb, type: 2}
+  - {fileID: 11400000, guid: 4288c5bd589e9d142a4fe51926daddb3, type: 2}
+  - {fileID: 11400000, guid: 2cba906e00451954eaa7e5204b4e917d, type: 2}
+  - {fileID: 11400000, guid: 290b7e1872d708b499688c584178be10, type: 2}
+  - {fileID: 11400000, guid: 7eae83bfd0394794d96c8dd882455ba1, type: 2}
+  - {fileID: 11400000, guid: 77b945e0ca01a94488572710f774d5c6, type: 2}

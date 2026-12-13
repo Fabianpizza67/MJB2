@@ -133,3 +133,15 @@
   closes it by itself after 5 s, but never while someone stands within 1.3 m of it.
 - Aisle signs say "Aisle 1/2/3" instead of product groups because the owner decides what goes where.
 - A day/night self-test assumed exactly one light in the scene; it now checks that only the sun casts shadows.
+
+### Shop part 2 - Goods
+- `ItemDefinition` (ScriptableObject): id, display name, import cost and default selling price in cents,
+  shape (box / cylinder / sphere), colour, size in metres, plus the primitive mesh and one shared instanced
+  material per good. An `ItemCatalog` asset lists them; network messages send the catalog **index** (one
+  byte, 255 = none) instead of strings.
+- Assets live in the new folder `Assets/_Game/Data` (`ItemCatalog.asset`, `Goods/*.asset`); materials are
+  `Materials/Item_*.mat`. Menu **City/Create Shop Goods** recreates/updates them.
+- Prices (cents, import cost -> default price): Bread 120 -> 229, Milk 70 -> 129, Water 30 -> 79,
+  Soda 50 -> 119, Chips 80 -> 179, Apples 25 -> 59 (per apple), Canned soup 90 -> 189, Cookies 100 -> 199.
+- Shapes: bread loaf box, milk carton box, water bottle cylinder, soda can cylinder, chips bag box,
+  apple sphere, soup can cylinder, cookie pack box. Plain colours, no names printed on them.
