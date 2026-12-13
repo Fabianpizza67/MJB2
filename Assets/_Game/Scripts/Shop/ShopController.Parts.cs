@@ -115,6 +115,11 @@ namespace CityGame.Shop
                     {
                         ServerScan(sender);
                     }
+                    else if (sender == cashier.Value && counterCustomer.Value != NoClient && counterCustomer.Value != sender
+                             && CountItems(sender, BasketState.InBasket) == 0)
+                    {
+                        Tell(sender, "Everything is scanned. Waiting for the customer to pay.");
+                    }
                     else
                     {
                         ServerPlaceOnCounter(sender);

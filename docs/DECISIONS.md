@@ -235,3 +235,34 @@
   after more than 10 s outside everything goes back to its original slot. Disconnecting returns them
   at once. Returned items always fit: the reservation kept their place in the slot.
 - No shoplifting: unpaid items can never leave the shop; the basket is only data on the server.
+
+### Shop part 8 - NPC customer
+- `com.unity.ai.navigation` was already in the project (2.0.9), so nothing had to be added.
+- **City/Bake NavMesh**: sets the default Humanoid agent to radius 0.3, height 1.8, step 0.3, slope 40
+  (person-sized, so aisles and doors work), then bakes one `NavMeshSurface` ("NavMesh" scene object) from
+  the physics colliders of the whole street and shop. Data: `Assets/_Game/Scenes/Neighbourhood_NavMesh.asset`.
+  The sliding door leaves and the (trigger-only) shelf targets are ignored by the bake; the staff door is
+  baked closed, so NPCs never path into the storage room.
+- **City/Setup NPC Customer** builds `Prefabs/NpcCustomer.prefab` (capsule body, head, bag; NetworkObject,
+  server NetworkTransform, NavMeshAgent, kinematic capsule collider) and registers it as a network prefab.
+- `NpcSpawner` (on the shop's NetworkObject, server logic): one NPC at a time. The 60-120 s countdown only
+  runs while no NPC exists and some player is within 40 m of the shop door; when it hits zero it tries
+  every 2 s until a hidden point exists.
+- Hidden = outside every player's camera frustum widened by 10 degrees on each side and at least 6 m from
+  every player. Each client reports its real camera pitch, vertical FOV, **aspect ratio** and far plane
+  (`PlayerViewReport`, 4 x per second only when changed, clamped on the server); the server combines that
+  with the player's server position and yaw. Walls are not considered (pure frustum test), so the check can
+  only be too careful, never too loose. 21 street points on the sidewalks of both quays; hidden points
+  within 45 m of the shop are preferred so the NPC does not walk for minutes.
+- The NPC walks in (the sliding door opens for it), picks 1-4 random items that are in stock and fit a
+  15,00 euro budget (the same slot can be picked twice while stock lasts), takes them one by one at the
+  shelves, goes to the customer side of the counter and puts them down when the counter is free.
+- Waiting: 30 s for a cashier to start scanning (counter busy time counts too). Once scanning has started it
+  waits up to 60 s more. If time runs out, its items go straight back to their slots (no walking back) and
+  it leaves. When everything is scanned and a cashier is on duty it pays by card from `external` (the shop
+  pays the normal card fee).
+- Leaving: walks to a hidden street point (5 m+ away), and despawns there only if no player sees it; if
+  someone looks, it walks on to another hidden point. Safety caps: 90 s for leaving, 5 minutes per visit.
+- **F6** (editor and development builds, checked on the server) spawns one now at a hidden point, or at the
+  point farthest from the shop if none is hidden. Ignored when an NPC is already out.
+- A cashier pressing E with everything scanned now gets "waiting for the customer to pay".

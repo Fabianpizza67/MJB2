@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using Unity.AI.Navigation;
+using Unity.Netcode;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -10,6 +12,18 @@ namespace CityGame.Shop.EditorTools
     public static partial class SupermarketInteriorBuilder
     {
         private const string ControlsPath = "Assets/_Game/Settings/Controls.inputactions";
+        private const float StreetY = 0.15f;
+
+        /// <summary>Street points (world X, Z) where NPC customers appear and disappear: sidewalks on both sides.</summary>
+        private static readonly Vector2[] StreetPoints =
+        {
+            new Vector2(-70f, 19.6f), new Vector2(-55f, 19.6f), new Vector2(-40f, 19.6f), new Vector2(-25f, 19.6f),
+            new Vector2(-10f, 19.6f), new Vector2(35f, 19.6f), new Vector2(50f, 19.6f), new Vector2(65f, 19.6f),
+            new Vector2(78f, 19.6f), new Vector2(-55f, 6.9f), new Vector2(-35f, 6.9f), new Vector2(-15f, 6.9f),
+            new Vector2(22f, 6.9f), new Vector2(50f, 6.9f), new Vector2(70f, 6.9f), new Vector2(-60f, -19.6f),
+            new Vector2(-30f, -19.6f), new Vector2(25f, -19.6f), new Vector2(55f, -19.6f), new Vector2(-45f, -6.9f),
+            new Vector2(30f, -6.9f)
+        };
 
         private static void WireShop(GameObject root, ShopDoors doors)
         {
@@ -89,6 +103,54 @@ namespace CityGame.Shop.EditorTools
                 list.GetArrayElementAtIndex(i).objectReferenceValue = targets[i];
             }
             so.ApplyModifiedPropertiesWithoutUndo();
+
+            WireNpc(root, shop, controls, points);
+        }
+
+        /// <summary>NPC spawner, its street points and the spot where NPCs wait at the counter.</summary>
+        private static void WireNpc(GameObject root, ShopController shop, InputActionAsset controls, Transform points)
+        {
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(NpcSetup.PrefabPath);
+            if (prefab == null)
+            {
+                prefab = NpcSetup.SetupPrefab();
+            }
+            GameObject counterSpot = Empty(points, "CounterCustomerSpot", new Vector3(CounterX - 0.85f, Floor, (CounterMinZ + CounterMaxZ) * 0.5f + 0.3f));
+
+            Transform street = Group(root.transform, "NpcStreetPoints");
+            Transform[] streetPoints = new Transform[StreetPoints.Length];
+            for (int i = 0; i < StreetPoints.Length; i++)
+            {
+                GameObject point = new GameObject("StreetPoint_" + i);
+                point.transform.SetParent(street, false);
+                point.transform.position = new Vector3(StreetPoints[i].x, StreetY, StreetPoints[i].y);
+                streetPoints[i] = point.transform;
+            }
+
+            NpcSpawner spawner = root.AddComponent<NpcSpawner>();
+            SerializedObject so = new SerializedObject(spawner);
+            so.FindProperty("shop").objectReferenceValue = shop;
+            so.FindProperty("npcPrefab").objectReferenceValue = prefab.GetComponent<NetworkObject>();
+            so.FindProperty("controls").objectReferenceValue = controls;
+            so.FindProperty("counterSpot").objectReferenceValue = counterSpot.transform;
+            SerializedProperty list = so.FindProperty("streetPoints");
+            list.arraySize = streetPoints.Length;
+            for (int i = 0; i < streetPoints.Length; i++)
+            {
+                list.GetArrayElementAtIndex(i).objectReferenceValue = streetPoints[i];
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            // The sliding door opens for NPCs, so the NavMesh goes straight through it; interaction targets are no obstacles.
+            IgnoreForNavMesh(root.transform.Find("Doors/SlidingDoor_Left"));
+            IgnoreForNavMesh(root.transform.Find("Doors/SlidingDoor_Right"));
+            IgnoreForNavMesh(root.transform.Find("Slots"));
+        }
+
+        private static void IgnoreForNavMesh(Transform target)
+        {
+            NavMeshModifier modifier = target.gameObject.AddComponent<NavMeshModifier>();
+            modifier.ignoreFromBuild = true;
         }
 
         private static void AddTarget(List<ShopInteractable> targets, GameObject go, ShopController shop, ShopTargetKind kind, int slot)
