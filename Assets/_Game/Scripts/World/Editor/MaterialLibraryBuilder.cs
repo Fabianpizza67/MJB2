@@ -68,6 +68,14 @@ namespace CityGame.World.EditorTools
             }
             swapper.SetLibrary(library);
             EditorUtility.SetDirty(swapper);
+            if (root.GetComponent<QualityCulling>() == null)
+            {
+                root.AddComponent<QualityCulling>();
+            }
+            if (root.GetComponent<SceneryMerger>() == null)
+            {
+                root.AddComponent<SceneryMerger>();
+            }
             EditorSceneManager.MarkSceneDirty(scene);
             return root;
         }

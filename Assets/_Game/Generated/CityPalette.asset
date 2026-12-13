@@ -1,0 +1,137 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d75f899d2ba83b844b30391bb3f29d3c, type: 3}
+  m_Name: CityPalette
+  m_EditorClassIdentifier: Assembly-CSharp::CityGame.World.CityPalette
+  materials:
+  - name: Ground_GreyGreen
+    material: {fileID: 2100000, guid: e460fe1825e67874b926bda1089fe3d9, type: 2}
+  - name: Asphalt
+    material: {fileID: 2100000, guid: 0714bdf66f6f56d43970707520f27bde, type: 2}
+  - name: BikeLane_Red
+    material: {fileID: 2100000, guid: 0e4536f77295b7c4595ff276140aa433, type: 2}
+  - name: Sidewalk_LightGrey
+    material: {fileID: 2100000, guid: fe07f4f9a8dcc6b478acefeef1c28b4e, type: 2}
+  - name: Stone_Quay
+    material: {fileID: 2100000, guid: 25cdf3901bb6fd346a8b3ac6bdbe2682, type: 2}
+  - name: CanalBed
+    material: {fileID: 2100000, guid: 733777076c14788419ea718766c0e082, type: 2}
+  - name: Water_Canal
+    material: {fileID: 2100000, guid: 3c9b9f4ac8f9261499e473a686c38403, type: 2}
+  - name: Railing_Metal
+    material: {fileID: 2100000, guid: fe29d553af83a0e4f8a26f6e9c85c08b, type: 2}
+  - name: Trim_White
+    material: {fileID: 2100000, guid: b1e3e326cfb88b9419639671c3891050, type: 2}
+  - name: Glass_Dark
+    material: {fileID: 2100000, guid: 4540b6d48c041fe478f6e993f352e397, type: 2}
+  - name: Door_DarkGreen
+    material: {fileID: 2100000, guid: d07885d234e32a743ace8d792254af7b, type: 2}
+  - name: Roof_Anthracite
+    material: {fileID: 2100000, guid: 71a6b476ab709f346bd410104868f6d0, type: 2}
+  - name: Slab_Concrete
+    material: {fileID: 2100000, guid: 6e89a25404f1cf342b807400816d16ea, type: 2}
+  - name: Stone_Light
+    material: {fileID: 2100000, guid: 4748619168079af42bb2ab7aa51c91da, type: 2}
+  - name: Metal_Grey
+    material: {fileID: 2100000, guid: 7d759cfd05313e044a1af85a47870ff0, type: 2}
+  - name: Lamp_Emissive
+    material: {fileID: 2100000, guid: 4b7a02e5d1e887c46b98d83c7be30561, type: 2}
+  - name: Lamp_Glow
+    material: {fileID: 2100000, guid: af94d7685a9d19846be442ca62d60cd8, type: 2}
+  - name: Wood_Bench
+    material: {fileID: 2100000, guid: 2642af29d4b7fd24db27d3d23bd107a2, type: 2}
+  - name: Tree_Bark
+    material: {fileID: 2100000, guid: 4ec13fd0c2fea7746b52c9fe233e26ef, type: 2}
+  - name: Tree_LeavesDark
+    material: {fileID: 2100000, guid: 481ef99cb9acac54294f58ddaaaf8746, type: 2}
+  - name: Tree_LeavesLight
+    material: {fileID: 2100000, guid: 0edb1cf3f1c54c4429f44cb406d65214, type: 2}
+  - name: Bollard_RedBrown
+    material: {fileID: 2100000, guid: ccd3b47c997fa2047b0b606011553d27, type: 2}
+  - name: Glass_Shop_Low
+    material: {fileID: 2100000, guid: b67e0338a8a8ed241a927a000146367a, type: 2}
+  - name: Cobble_Square
+    material: {fileID: 2100000, guid: 9900bb5c41e929f4790239e6e05f1e56, type: 2}
+  - name: Paving_Park
+    material: {fileID: 2100000, guid: 2751441e67e672f47bb547fdffdb1a4f, type: 2}
+  - name: Hedge_Green
+    material: {fileID: 2100000, guid: bb24a110a4211d645a99ca6e7095e606, type: 2}
+  - name: Backdrop_Far
+    material: {fileID: 2100000, guid: 0fa9a0f9bc0cb45489aaa9e5de808038, type: 2}
+  - name: Backdrop_FarDark
+    material: {fileID: 2100000, guid: e711d0734957f424e9a0ea1f858f8256, type: 2}
+  - name: Boat_Green
+    material: {fileID: 2100000, guid: 6e52e876b20870946970e47fc769c0f1, type: 2}
+  - name: Boat_Blue
+    material: {fileID: 2100000, guid: 75f0dff06e2e19a4ea4dc92523928479, type: 2}
+  - name: Boat_Wood
+    material: {fileID: 2100000, guid: e672baef9e84dd045b4f3fd9a0f2226b, type: 2}
+  - name: Soil_Dark
+    material: {fileID: 2100000, guid: 1653a5b6059ab2f448d5c57211c9542b, type: 2}
+  - name: Flower_Red
+    material: {fileID: 2100000, guid: 4c071a721df528f438dc5124b65edc93, type: 2}
+  - name: Flower_Yellow
+    material: {fileID: 2100000, guid: 2824150a1585b1e4e8c043cf62ab3313, type: 2}
+  - name: Flower_Purple
+    material: {fileID: 2100000, guid: 851dde17ac1c6ef42a7eddcbf4bfe947, type: 2}
+  - name: Flower_White
+    material: {fileID: 2100000, guid: ea04182c13103c24282560495c79b76f, type: 2}
+  - name: ShellLight
+    material: {fileID: 2100000, guid: 3c448813d0975ce4b9884e275565a8ba, type: 2}
+  - name: Awning_Red
+    material: {fileID: 2100000, guid: d40b0430e3ad7334a84c64dc530a4e91, type: 2}
+  - name: Awning_Green
+    material: {fileID: 2100000, guid: faed6605045bdf14b9cdc204ff983b2c, type: 2}
+  - name: Awning_Blue
+    material: {fileID: 2100000, guid: c29c07ea208fefd468439365243b6c8f, type: 2}
+  - name: Awning_Cream
+    material: {fileID: 2100000, guid: a2dcf3ff6e7ed2e409043a60ae8a71db, type: 2}
+  - name: Clock_Face
+    material: {fileID: 2100000, guid: 4a0a7ca8d6b915b4baab24bdc19e216b, type: 2}
+  - name: Clock_Gold
+    material: {fileID: 2100000, guid: 919c184deeed036419ae0b9fe5b3a86f, type: 2}
+  - name: Copper_Green
+    material: {fileID: 2100000, guid: 55d5e09e6ded9a94586d5e0d72890f05, type: 2}
+  - name: Brick_8C402E
+    material: {fileID: 2100000, guid: d71704034a116a34d958e703bb755388, type: 2}
+  - name: Brick_6B3326
+    material: {fileID: 2100000, guid: 2115fe0e844f09944b5bad4f0e4a3ef2, type: 2}
+  - name: Brick_995438
+    material: {fileID: 2100000, guid: 0be0d9dea3a7ab742bf190766062253e, type: 2}
+  - name: Brick_592B21
+    material: {fileID: 2100000, guid: b975084ed13fc2541a9e9f0ce11fc54c, type: 2}
+  - name: Brick_804733
+    material: {fileID: 2100000, guid: 409d262bac304954fabf3007f47d9de3, type: 2}
+  - name: Brick_A8855C
+    material: {fileID: 2100000, guid: ef232ca00e80b5c4c996cff9e77dbc31, type: 2}
+  - name: Brick_CCC7B8
+    material: {fileID: 2100000, guid: 5213b352734ec45418fae2cea89ed5bc, type: 2}
+  - name: Brick_61665C
+    material: {fileID: 2100000, guid: 41402d3461652524cb185bbd884d3097, type: 2}
+  - name: Facade_853D2B
+    material: {fileID: 2100000, guid: 13c438d9c06d6c44e9c9b817d91b1887, type: 2}
+  - name: Facade_D1CCBD
+    material: {fileID: 2100000, guid: 7d89c30ad30dd994ea5c4a4f4957e908, type: 2}
+  - name: Facade_66382B
+    material: {fileID: 2100000, guid: 0ae2442d5fbc32944b05ab283c63ea24, type: 2}
+  - name: Facade_B2A88F
+    material: {fileID: 2100000, guid: 32a52d161d362bb47b9217361c11b67c, type: 2}
+  - name: Facade_8F4C36
+    material: {fileID: 2100000, guid: 050bd2b114924ab4ab6dccae40c839dc, type: 2}
+  - name: Facade_CCC2A8
+    material: {fileID: 2100000, guid: 487a35e978cf04a4d92361627d07071a, type: 2}
+  - name: Accent_333840
+    material: {fileID: 2100000, guid: 6488c445f92658246a72b53e548d1489, type: 2}
+  - name: Accent_292B30
+    material: {fileID: 2100000, guid: 45ab40e0347f4274896f620a9431ef9f, type: 2}
+  - name: Accent_333338
+    material: {fileID: 2100000, guid: e4858c35f33d5de4b8ab6d7fd9490334, type: 2}

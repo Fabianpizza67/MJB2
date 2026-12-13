@@ -126,6 +126,17 @@ namespace CityGame.Shop.EditorTools
             surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
             surface.layerMask = ~0;
 
+            // The map expansion is an unsaved editor preview: make sure it exists, or the bake would miss it.
+            foreach (CityGame.World.Expansion.CityExpansion expansion in
+                     Object.FindObjectsByType<CityGame.World.Expansion.CityExpansion>(FindObjectsSortMode.None))
+            {
+                if (expansion.Generated == null)
+                {
+                    expansion.Build(true);
+                }
+            }
+            Physics.SyncTransforms();
+
             surface.navMeshData = null;
             surface.BuildNavMesh();
             NavMeshData data = surface.navMeshData;

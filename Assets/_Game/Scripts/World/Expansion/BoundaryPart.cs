@@ -1,0 +1,127 @@
+using UnityEngine;
+using UnityEngine.Rendering;
+using static CityGame.World.MapLayout;
+
+namespace CityGame.World.Expansion
+{
+    /// <summary>
+    /// The edge of the world: a hedge along the inner quay of the outer canal, invisible safety walls on the
+    /// quay line (from below the canal bed to 12 m up), and beyond the water a far bank with rows of distant
+    /// building silhouettes, so there is never a visible edge or a way off the map.
+    /// </summary>
+    public static class BoundaryPart
+    {
+        private const float HedgeHeight = 1.4f;
+        private const float WallBottom = -3f;
+        private const float WallTop = 12f;
+
+        public static void Build(Transform root, CityPalette p)
+        {
+            BuildHedges(PropKit.Group(root, "Hedges"), p.Get("Hedge_Green"));
+            BuildWalls(PropKit.Group(root, "BoundaryWalls"));
+            BuildFarBank(PropKit.Group(root, "Backdrop"), p);
+        }
+
+        private static void BuildHedges(Transform parent, Material hedge)
+        {
+            float outer = PlayHalfX - 0.2f;
+            float inner = PlayHalfX - HedgeInner - 0.2f;
+            float zOuter = PlayHalfZ - 0.2f;
+            float zInner = PlayHalfZ - HedgeInner - 0.2f;
+
+            // East and west: on land only (the three canals flow through into the outer canal).
+            float[] cuts =
+            {
+                -zInner, SouthCanalZ - QuayEdge, SouthCanalZ + QuayEdge, -QuayEdge, QuayEdge, NorthCanalZ - QuayEdge,
+                NorthCanalZ + QuayEdge, zInner
+            };
+            for (int i = 0; i < cuts.Length; i += 2)
+            {
+                PropKit.Block(parent, "HedgeEast_" + i, inner, outer, 0f, HedgeHeight, cuts[i], cuts[i + 1], hedge);
+                PropKit.Block(parent, "HedgeWest_" + i, -outer, -inner, 0f, HedgeHeight, cuts[i], cuts[i + 1], hedge);
+            }
+
+            // North (skipping the back of the town hall, which stands on the line) and south, corners included.
+            float hallHalf = 15.5f;
+            PropKit.Block(parent, "HedgeNorth_W", -outer, TownHallX - hallHalf, 0f, HedgeHeight, zInner, zOuter, hedge);
+            PropKit.Block(parent, "HedgeNorth_E", TownHallX + hallHalf, outer, 0f, HedgeHeight, zInner, zOuter, hedge);
+            PropKit.Block(parent, "HedgeSouth", -outer, outer, 0f, HedgeHeight, -zOuter, -zInner, hedge);
+        }
+
+        /// <summary>Invisible walls on the outer quay line, also across the canal mouths.</summary>
+        private static void BuildWalls(Transform parent)
+        {
+            float height = WallTop - WallBottom;
+            float centerY = (WallTop + WallBottom) * 0.5f;
+            float spanZ = 2f * BoundaryZ + QuayWall;
+            float spanX = 2f * BoundaryX + QuayWall;
+            BuildingKit.Blocker(parent, "BoundaryEast", new Vector3(BoundaryX, centerY, 0f), new Vector3(QuayWall, height, spanZ), Quaternion.identity);
+            BuildingKit.Blocker(parent, "BoundaryWest", new Vector3(-BoundaryX, centerY, 0f), new Vector3(QuayWall, height, spanZ), Quaternion.identity);
+            BuildingKit.Blocker(parent, "BoundaryNorth", new Vector3(0f, centerY, BoundaryZ), new Vector3(spanX, height, QuayWall), Quaternion.identity);
+            BuildingKit.Blocker(parent, "BoundarySouth", new Vector3(0f, centerY, -BoundaryZ), new Vector3(spanX, height, QuayWall), Quaternion.identity);
+        }
+
+        /// <summary>Unreachable far bank: grass and three rows of simple dark blocks of varying height.</summary>
+        private static void BuildFarBank(Transform parent, CityPalette p)
+        {
+            Material grass = p.Get("Ground_GreyGreen");
+            Material farA = p.Get("Backdrop_Far");
+            Material farB = p.Get("Backdrop_FarDark");
+
+            PropKit.Block(parent, "FarBankNorth", -FarBankX, FarBankX, -0.5f, 0f, WorldHalfZ, FarBankZ, grass, false);
+            PropKit.Block(parent, "FarBankSouth", -FarBankX, FarBankX, -0.5f, 0f, -FarBankZ, -WorldHalfZ, grass, false);
+            PropKit.Block(parent, "FarBankEast", WorldHalfX, FarBankX, -0.5f, 0f, -WorldHalfZ, WorldHalfZ, grass, false);
+            PropKit.Block(parent, "FarBankWest", -FarBankX, -WorldHalfX, -0.5f, 0f, -WorldHalfZ, WorldHalfZ, grass, false);
+
+            System.Random random = new System.Random(4242);
+            float[] rowOffsets = { 12f, 28f, 48f };
+            float[] minHeights = { 6f, 10f, 15f };
+            float[] maxHeights = { 12f, 18f, 28f };
+            for (int row = 0; row < rowOffsets.Length; row++)
+            {
+                float zRow = WorldHalfZ + rowOffsets[row];
+                float xRow = WorldHalfX + rowOffsets[row];
+                SkylineRow(parent, "SkylineNorth_" + row, -FarBankX, FarBankX, zRow, true, 1f, minHeights[row], maxHeights[row], random, farA, farB);
+                SkylineRow(parent, "SkylineSouth_" + row, -FarBankX, FarBankX, -zRow, true, -1f, minHeights[row], maxHeights[row], random, farA, farB);
+                SkylineRow(parent, "SkylineEast_" + row, -WorldHalfZ - rowOffsets[row], WorldHalfZ + rowOffsets[row], xRow, false, 1f,
+                    minHeights[row], maxHeights[row], random, farA, farB);
+                SkylineRow(parent, "SkylineWest_" + row, -WorldHalfZ - rowOffsets[row], WorldHalfZ + rowOffsets[row], -xRow, false, -1f,
+                    minHeights[row], maxHeights[row], random, farA, farB);
+            }
+
+            MeshRenderer[] renderers = parent.GetComponentsInChildren<MeshRenderer>(true);
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                renderers[i].shadowCastingMode = ShadowCastingMode.Off;
+                renderers[i].receiveShadows = false;
+            }
+        }
+
+        /// <summary>A row of blocks along X (alongX) or along Z, starting at the given line and going outwards.</summary>
+        private static void SkylineRow(Transform parent, string name, float from, float to, float line, bool alongX, float outward,
+            float minHeight, float maxHeight, System.Random random, Material a, Material b)
+        {
+            Transform row = PropKit.Group(parent, name);
+            float t = from;
+            while (t < to)
+            {
+                float width = 7f + (float)random.NextDouble() * 12f;
+                float depth = 8f + (float)random.NextDouble() * 8f;
+                float height = Mathf.Lerp(minHeight, maxHeight, (float)random.NextDouble());
+                float end = Mathf.Min(t + width, to);
+                float near = line;
+                float far = line + outward * depth;
+                Material material = random.Next(2) == 0 ? a : b;
+                if (alongX)
+                {
+                    PropKit.Block(row, "Block", t, end, 0f, height, Mathf.Min(near, far), Mathf.Max(near, far), material, false);
+                }
+                else
+                {
+                    PropKit.Block(row, "Block", Mathf.Min(near, far), Mathf.Max(near, far), 0f, height, t, end, material, false);
+                }
+                t = end + (float)random.NextDouble() * 2.5f;
+            }
+        }
+    }
+}

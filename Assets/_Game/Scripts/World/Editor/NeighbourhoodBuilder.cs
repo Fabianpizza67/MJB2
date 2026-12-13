@@ -7,7 +7,8 @@ namespace CityGame.World.EditorTools
 {
     /// <summary>
     /// City/Build Base: ground, canal, quays, water, streets and bridges, built from primitives.
-    /// Layout in metres: X east, Z north, 160 x 100 centred on the origin. The canal runs along X.
+    /// Layout in metres: X east, Z north, 160 x 100 centred on the origin. The canal runs along X and continues
+    /// into the expansion at both ends. Bridges come from the shared BridgeKit.
     /// Deletes and recreates its root object, so running it again never duplicates anything.
     /// </summary>
     public static class NeighbourhoodBuilder
@@ -26,9 +27,6 @@ namespace CityGame.World.EditorTools
         private const float RoadTop = 0.02f;
         private const float RoadBridgeHalf = 4f;  // 8 m wide road bridge at X = 0
         private const float BikeBridgeX = 40f;
-        private const float BikeBridgeHalf = 2f;  // 4 m wide arched bridge
-        private const float BikeBridgeRise = 1f;
-        private const int BikeBridgeSegments = 12;
 
         private static Material grass;
         private static Material asphalt;
@@ -55,8 +53,8 @@ namespace CityGame.World.EditorTools
             Transform streets = Group(root, "Streets");
             BuildStreet(streets, 1f);
             BuildStreet(streets, -1f);
-            BuildRoadBridge(Group(root, "RoadBridge"));
-            BuildBikeBridge(Group(root, "BikeBridge"));
+            BridgeKit.Road(Group(root, "RoadBridge"), 0f, 0f, BridgeMaterials());
+            BridgeKit.Bike(Group(root, "BikeBridge"), BikeBridgeX, 0f, BridgeMaterials());
 
             CityMaterials.MarkStatic(root);
             MoveSpawnPoint(scene);
@@ -95,8 +93,7 @@ namespace CityGame.World.EditorTools
                 Block(parent, "QuayWall" + label + "_E", RoadBridgeHalf, HalfX, CanalBottom, SidewalkTop, z0, z1, quayStone);
                 Block(parent, "QuayWall" + label + "_UnderBridge", -RoadBridgeHalf, RoadBridgeHalf, CanalBottom, 0f, z0, z1, quayStone);
             }
-            Block(parent, "CanalEndWest", -HalfX, -HalfX + 0.4f, CanalBottom, SidewalkTop, -CanalHalf, CanalHalf, quayStone);
-            Block(parent, "CanalEndEast", HalfX - 0.4f, HalfX, CanalBottom, SidewalkTop, -CanalHalf, CanalHalf, quayStone);
+            // No end walls: the canal continues east and west into the expansion (City/Build Expansion).
 
             // Stone steps against the quay walls so anyone who falls in can climb out.
             BuildQuaySteps(parent, "QuayStepsNorth", -62f, CanalHalf - 1f, CanalHalf);
@@ -154,75 +151,16 @@ namespace CityGame.World.EditorTools
             Block(parent, name, x0, x1, 0f, top, z0, z1, material);
         }
 
-        private static void BuildRoadBridge(Transform parent)
+        private static BridgeKit.Materials BridgeMaterials()
         {
-            const float kerb = 0.5f;
-            Block(parent, "Deck", -RoadBridgeHalf, RoadBridgeHalf, -0.5f, 0f, -QuayEdge, QuayEdge, quayStone);
-            Block(parent, "Carriageway", -RoadBridgeHalf + kerb, RoadBridgeHalf - kerb, 0f, RoadTop, -QuayEdge, QuayEdge, asphalt);
-            Block(parent, "KerbWest", -RoadBridgeHalf, -RoadBridgeHalf + kerb, 0f, SidewalkTop, -QuayEdge, QuayEdge, sidewalk);
-            Block(parent, "KerbEast", RoadBridgeHalf - kerb, RoadBridgeHalf, 0f, SidewalkTop, -QuayEdge, QuayEdge, sidewalk);
-
-            float railX = RoadBridgeHalf - 0.25f;
-            StraightRailing(parent, "RailingWest", -railX, -QuayEdge, QuayEdge, SidewalkTop);
-            StraightRailing(parent, "RailingEast", railX, -QuayEdge, QuayEdge, SidewalkTop);
-        }
-
-        private static void StraightRailing(Transform parent, string name, float x, float z0, float z1, float baseY)
-        {
-            Transform group = Group(parent.gameObject, name);
-            float length = z1 - z0;
-            int spans = Mathf.CeilToInt(length / 1.5f);
-            for (int i = 0; i <= spans; i++)
+            return new BridgeKit.Materials
             {
-                float z = z0 + length * i / spans;
-                BuildingKit.Box(group, "Post", new Vector3(x, baseY + 0.5f, z), new Vector3(0.08f, 1f, 0.08f), railing, false);
-            }
-            float zMid = (z0 + z1) * 0.5f;
-            BuildingKit.Box(group, "TopRail", new Vector3(x, baseY + 1f, zMid), new Vector3(0.07f, 0.07f, length), railing, false);
-            BuildingKit.Box(group, "MidRail", new Vector3(x, baseY + 0.5f, zMid), new Vector3(0.04f, 0.04f, length), railing, false);
-            BuildingKit.Blocker(group, "Blocker", new Vector3(x, baseY + 0.55f, zMid), new Vector3(0.12f, 1.1f, length), Quaternion.identity);
-        }
-
-        private static float ArchHeight(float z)
-        {
-            float t = z / QuayEdge;
-            return SidewalkTop + BikeBridgeRise * (1f - t * t);
-        }
-
-        private static void BuildBikeBridge(Transform parent)
-        {
-            const float deckThickness = 0.3f;
-            float segment = 2f * QuayEdge / BikeBridgeSegments;
-            float railOffset = BikeBridgeHalf - 0.1f;
-
-            for (int i = 0; i < BikeBridgeSegments; i++)
-            {
-                float za = -QuayEdge + i * segment;
-                float zb = za + segment;
-                float ya = ArchHeight(za);
-                float yb = ArchHeight(zb);
-                float length = Mathf.Sqrt(segment * segment + (yb - ya) * (yb - ya));
-                Quaternion tilt = Quaternion.Euler(-Mathf.Atan2(yb - ya, segment) * Mathf.Rad2Deg, 0f, 0f);
-                Vector3 mid = new Vector3(BikeBridgeX, (ya + yb) * 0.5f, (za + zb) * 0.5f);
-
-                BuildingKit.Box(parent, "Deck_" + i, mid + tilt * Vector3.down * (deckThickness * 0.5f),
-                    new Vector3(BikeBridgeHalf * 2f, deckThickness, length + 0.04f), tilt, bikeLane, true);
-
-                for (int s = -1; s <= 1; s += 2)
-                {
-                    Vector3 railMid = mid + new Vector3(s * railOffset, 0f, 0f);
-                    BuildingKit.Box(parent, "TopRail", railMid + Vector3.up, new Vector3(0.07f, 0.07f, length + 0.02f), tilt, railing, false);
-                    BuildingKit.Box(parent, "MidRail", railMid + Vector3.up * 0.5f, new Vector3(0.04f, 0.04f, length + 0.02f), tilt, railing, false);
-                    BuildingKit.Blocker(parent, "RailBlocker", railMid + Vector3.up * 0.55f, new Vector3(0.12f, 1.1f, length + 0.02f), tilt);
-                    BuildingKit.Box(parent, "Post", new Vector3(BikeBridgeX + s * railOffset, ya + 0.5f, za),
-                        new Vector3(0.08f, 1f, 0.08f), railing, false);
-                }
-            }
-            for (int s = -1; s <= 1; s += 2)
-            {
-                BuildingKit.Box(parent, "Post", new Vector3(BikeBridgeX + s * railOffset, ArchHeight(QuayEdge) + 0.5f, QuayEdge),
-                    new Vector3(0.08f, 1f, 0.08f), railing, false);
-            }
+                stone = quayStone,
+                asphalt = asphalt,
+                sidewalk = sidewalk,
+                railing = railing,
+                bikeLane = bikeLane
+            };
         }
 
         private static void MoveSpawnPoint(Scene scene)

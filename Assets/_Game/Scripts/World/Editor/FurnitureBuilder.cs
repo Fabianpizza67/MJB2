@@ -125,6 +125,13 @@ namespace CityGame.World.EditorTools
                 }
             }
 
+            // Small props get the Props layer, whose cull distance follows the quality level (lights stay Default).
+            PropKit.SetLayer(benches, CityLayers.Props);
+            PropKit.SetLayer(racks, CityLayers.Props);
+            PropKit.SetLayer(trees, CityLayers.Props);
+            PropKit.SetLayer(signs, CityLayers.Props);
+            PropKit.SetLayer(bollards, CityLayers.Props);
+
             CityMaterials.MarkStatic(root);
             EditorSceneManager.MarkSceneDirty(scene);
             Debug.Log("City furniture built.");

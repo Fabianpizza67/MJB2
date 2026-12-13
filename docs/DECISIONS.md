@@ -311,3 +311,51 @@
 - Neither glass casts shadows (shadow caster pass off), so daylight is not blocked by the shop front.
 - The interior's existing lighting (emissive ceiling panels plus 2 point lights) is bright enough to see in
   from the street by day and at night (checked with screenshots on Low and High); no lights were added.
+
+### Map part 2 - Map expansion
+- **Generated at load, not saved in the scene.** The expansion is about 9,000 objects; saved, it would add
+  30-40 MB to the scene file. Instead the `City_Expansion` object (component `CityExpansion`) builds it from
+  code in `Awake` on every machine (host, client, dedicated server). The code and seeds are fixed, so the
+  scenery is identical for everyone without any networking. In the editor the same build runs as an
+  unsaved preview (`HideFlags.DontSave`), so it is visible, gets baked into the NavMesh and self-tests can
+  check it. `City/Build Expansion` rebuilds it, as often as wanted.
+- Materials of generated scenery come from `Generated/CityPalette.asset` (a name -> material list filled by
+  `City/Build Expansion` from the same CityMaterials assets and colours as the other generators), because
+  runtime code cannot create the editor material assets.
+- Size: play area x -150.6..150.6, z -93.4..93.4 (301 x 187 m of walkable ground), with the outer canal
+  ring and the far bank this is the ~320 x 200 m map. The original block (x +-80, z +-50) is unchanged:
+  spawn, supermarket, bank and police did not move.
+- Layout: two new canals (z +-55.6) parallel to the main canal, an outer canal ring and the main canal
+  extended east and west. New districts: north (town hall square, shopping street, canal house rows) and
+  south (canal house rows, park). Bridges: 4 over the north canal side (road x 0, bike x -35 and 60), 3 over
+  the south canal (road x 0, bike x -50 and 50) and 2 road bridges over the extended main canal (x +-115):
+  9 new bridges, all from the shared bridge generator (`BridgeKit`, now used by City/Build Base too, with
+  identical output for the two original bridges). The old end walls of the main canal were removed so the
+  canal continues.
+- **World edge**: the outer canal ring and a far bank with three rows of low grey "skyline" blocks, plus a
+  hedge on the inner quay. Invisible box walls (y -3..12) stand on the play-area edge, so players cannot
+  reach the ring canal or the far bank. Nothing looks like a wall.
+- Town hall: 30 x 9 m PublicBuilding on a 0.6 m plinth with three steps, six pillars, sign "Stadhuis", a
+  clock tower (four faces, belfry, copper spire). The square in front is cobbled, with a fountain
+  placeholder, benches and four lanterns. The town hall is closed (no interior); that is a later task.
+- Shopping street: 10 empty shells (9 x 10 m) with transparent shop glass, a striped awning (no collider),
+  a sign alternating "Te huur" / "To rent", a floor and two emissive ceiling panels but **no real lights**
+  (10 more point lights would break the light budget; the panels read as lit at night).
+- Park: main path plus three cross paths, a pond with stone rim, an octagonal bandstand with two steps,
+  six flower beds, 34 trees of varied size (seeded, spaced at least 5 m), benches and park lamps.
+- Boats: 13 placeholder boats (hull with collider, bow, cabin) moored along the quays, never on bridges.
+- **Draw calls**: `MeshMerger` combines static scenery into one mesh per 160 m cell and material at load;
+  small props (Props layer) into 16 m cells so their cull distance still applies per cell. A new
+  `SceneryMerger` (on City_Quality) does the same at load for the original City_Base, City_Buildings,
+  Furniture and the supermarket's fixed fittings (floor, shelving, counter); shelf slots, doors and text
+  stay separate. Colliders are never merged. The scene file is untouched.
+- **Cull distances** (`QualityCulling`, per layer on the active camera): Props (trees, benches, bins,
+  bollards, small parts) 40/80/150 m on Low/Medium/High; a new **Labels** layer (price labels and text
+  under 0.5 m) 12/20/30 m. Street lights stay on Default, so a lamp head never disappears from its pole.
+  Small collider-free renderers in the original scenery are moved to Props or Labels at load.
+- Layers 8 "Props", 9 "Detail" and 10 "Labels" are written into the TagManager by City/Build Expansion.
+- `City/Bake NavMesh` now builds the expansion preview first when it is missing (it is removed during play
+  mode), so a bake can never miss the new areas. Checked: the NPC path to the supermarket is complete from
+  spawn, all new districts, both extended canal streets, the town hall steps and the bandstand.
+- The bandstand base is an octagonal prism with a convex mesh collider (the only mesh collider in the
+  expansion; a walkable platform, not a small prop).
