@@ -9,7 +9,7 @@ namespace CityGame.UI
 {
     /// <summary>
     /// The shop's small menus (temporary IMGUI, centred so they work on any aspect ratio):
-    /// ordering a box at the delivery pallet and setting a slot's price. Menus only send requests; the server decides.
+    /// ordering a box at the delivery pallet, setting a slot's price and paying at the terminal. Menus only send requests; the server decides.
     /// While a menu is open the cursor is free and the player does not move (UiFocus).
     /// </summary>
     public class ShopMenus : MonoBehaviour
@@ -21,7 +21,8 @@ namespace CityGame.UI
         {
             None,
             Order,
-            Price
+            Price,
+            Pay
         }
 
         private static readonly long[] PriceSteps = { -100, -10, -1, 1, 10, 100 };
@@ -86,6 +87,18 @@ namespace CityGame.UI
             Show(Menu.Price);
         }
 
+        private string payTitle;
+        private string payBalances;
+
+        public void OpenPay(ShopController shopController, long totalCents)
+        {
+            shop = shopController;
+            payTitle = "Pay " + Money.Format(totalCents);
+            PlayerWallet wallet = LocalWallet();
+            payBalances = wallet != null ? "Cash " + Money.Format(wallet.Cash) + "     Bank " + Money.Format(wallet.Bank) : string.Empty;
+            Show(Menu.Pay);
+        }
+
         public void Close()
         {
             if (open == Menu.None)
@@ -143,6 +156,10 @@ namespace CityGame.UI
             else if (open == Menu.Price)
             {
                 DrawPrice();
+            }
+            else if (open == Menu.Pay)
+            {
+                DrawPay();
             }
             GUILayout.FlexibleSpace();
             if (GUILayout.Button("Close (Esc)", GUILayout.Height(32f)))
@@ -223,6 +240,23 @@ namespace CityGame.UI
             if (GUILayout.Button("Set price", GUILayout.Height(34f)))
             {
                 shop.RequestSetPrice(priceSlot, pendingCents);
+                Close();
+            }
+        }
+
+        private void DrawPay()
+        {
+            GUILayout.Label(payTitle, titleStyle);
+            GUILayout.Label(payBalances);
+            GUILayout.Space(10f);
+            if (GUILayout.Button("Pay by card (from your bank)", GUILayout.Height(40f)))
+            {
+                shop.RequestPay(MoneyKind.Bank);
+                Close();
+            }
+            if (GUILayout.Button("Pay in cash", GUILayout.Height(40f)))
+            {
+                shop.RequestPay(MoneyKind.Cash);
                 Close();
             }
         }

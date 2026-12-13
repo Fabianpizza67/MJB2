@@ -19,7 +19,7 @@ namespace CityGame.Shop.EditorTools
         public static Material CounterTop;
         public static Material Belt;
         public static Material Dark;
-        public static Material Screen;
+        public static Material ScreenGlow;
         public static Material Rubber;
         public static Material Wood;
         public static Material Cardboard;
@@ -41,7 +41,7 @@ namespace CityGame.Shop.EditorTools
             CounterTop = CityMaterials.Get("Shop_CounterTop", new Color(0.86f, 0.86f, 0.84f), 0.3f);
             Belt = CityMaterials.GetCheap("Shop_Belt", new Color(0.06f, 0.06f, 0.06f));
             Dark = CityMaterials.Get("Shop_Dark", new Color(0.09f, 0.09f, 0.10f), 0.4f);
-            Screen = CityMaterials.Get("Shop_Screen", new Color(0.16f, 0.42f, 0.32f), 0.8f);
+            ScreenGlow = CityMaterials.Get("Shop_Screen", new Color(0.16f, 0.42f, 0.32f), 0.8f);
             Rubber = CityMaterials.GetCheap("Shop_Rubber", new Color(0.16f, 0.16f, 0.17f));
             Wood = CityMaterials.GetCheap("Shop_PalletWood", new Color(0.56f, 0.43f, 0.28f));
             Cardboard = CityMaterials.GetCheap("Shop_Cardboard", new Color(0.63f, 0.49f, 0.32f));

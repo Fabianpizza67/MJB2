@@ -18,16 +18,19 @@ namespace CityGame.Shop
         private void CreateParts()
         {
             CreateStockingState();
+            CreateCheckoutState();
         }
 
         private void SpawnParts()
         {
             SpawnStocking();
+            SpawnCheckout();
         }
 
         private void DespawnParts()
         {
             DespawnStocking();
+            DespawnCheckout();
             if (menus != null)
             {
                 menus.Close();
@@ -36,37 +39,48 @@ namespace CityGame.Shop
 
         private void UpdateServer(float deltaTime)
         {
+            WatchCheckout(deltaTime);
         }
 
         private void ResetOwnerParts()
         {
             ClearBox();
+            ClockOut("Shop ownership was reset: clocked out.");
         }
 
         private void ClientLeftParts(ulong clientId)
         {
+            CheckoutClientLeft(clientId);
         }
 
         /// <summary>Client: opens a local menu instead of asking the server. True when a menu handled the press.</summary>
         private bool OpenLocalMenu(ShopInteractable target)
         {
-            if (target.Kind == ShopTargetKind.Crate && LocalIsOwner && boxItem.Value == ItemCatalog.None)
+            switch (target.Kind)
             {
-                menus.OpenOrder(this);
-                return true;
+                case ShopTargetKind.Crate:
+                    if (LocalIsOwner && boxItem.Value == ItemCatalog.None)
+                    {
+                        menus.OpenOrder(this);
+                        return true;
+                    }
+                    return false;
+                case ShopTargetKind.PriceLabel:
+                    // Customers only read the label; the owner gets the price menu. Nothing to ask the server.
+                    if (LocalIsOwner && GetSlot(target.Slot).item != ItemCatalog.None)
+                    {
+                        menus.OpenPrice(this, target.Slot);
+                    }
+                    return true;
+                case ShopTargetKind.Terminal:
+                    OpenPayMenu();
+                    return true;
+                default:
+                    return false;
             }
-            if (target.Kind == ShopTargetKind.PriceLabel)
-            {
-                // Customers only read the label; the owner gets the price menu. Nothing to ask the server.
-                if (LocalIsOwner && GetSlot(target.Slot).item != ItemCatalog.None)
-                {
-                    menus.OpenPrice(this, target.Slot);
-                }
-                return true;
-            }
-            return false;
         }
 
+        /// <summary>Server: a player who is close enough pressed E on a target.</summary>
         private void ServerInteractParts(ulong sender, ShopInteractable target, bool repeat)
         {
             switch (target.Kind)
@@ -75,6 +89,10 @@ namespace CityGame.Shop
                     if (IsStaff(sender) && boxItem.Value != ItemCatalog.None)
                     {
                         ServerStock(sender, target.Slot, repeat);
+                    }
+                    else if (!repeat)
+                    {
+                        ServerTakeItem(sender, target.Slot);
                     }
                     break;
                 case ShopTargetKind.Crate:
@@ -85,6 +103,27 @@ namespace CityGame.Shop
                     else if (!repeat)
                     {
                         ServerReturnBox(sender);
+                    }
+                    break;
+                case ShopTargetKind.Counter:
+                    if (repeat)
+                    {
+                        break;
+                    }
+                    if (sender == cashier.Value && counterCustomer.Value != NoClient
+                        && CountItems(counterCustomer.Value, BasketState.OnCounter) > 0)
+                    {
+                        ServerScan(sender);
+                    }
+                    else
+                    {
+                        ServerPlaceOnCounter(sender);
+                    }
+                    break;
+                case ShopTargetKind.Register:
+                    if (!repeat)
+                    {
+                        ServerToggleCashier(sender);
                     }
                     break;
             }
@@ -99,15 +138,12 @@ namespace CityGame.Shop
         private void AppendOwnerHud(StringBuilder text)
         {
             AppendStockingHud(text);
+            AppendCheckoutOwnerHud(text);
         }
 
         private void AppendCustomerHud(StringBuilder text)
         {
-        }
-
-        /// <summary>Client: adds the items lying on the checkout counter to the instanced drawing.</summary>
-        public void AddCounterVisuals(ShopVisuals visuals)
-        {
+            AppendBasketHud(text);
         }
 
         private string BuildPartPrompt(ShopInteractable target)
@@ -116,15 +152,17 @@ namespace CityGame.Shop
             {
                 case ShopTargetKind.Slot:
                     SlotState state = GetSlot(target.Slot);
-                    if (LocalCarriesBox)
-                    {
-                        return StockPrompt(state);
-                    }
-                    return state.count > 0 ? ItemName(state.item) + "  " + CityGame.Economy.Money.Format(state.price) : "Empty shelf";
+                    return LocalCarriesBox ? StockPrompt(state) : CustomerSlotPrompt(state);
                 case ShopTargetKind.Crate:
                     return CratePrompt();
                 case ShopTargetKind.PriceLabel:
                     return LabelPrompt(target.Slot);
+                case ShopTargetKind.Counter:
+                    return CounterPrompt();
+                case ShopTargetKind.Terminal:
+                    return TerminalPrompt();
+                case ShopTargetKind.Register:
+                    return RegisterPrompt();
                 default:
                     return null;
             }

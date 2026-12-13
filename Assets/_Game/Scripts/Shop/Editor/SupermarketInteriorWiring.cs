@@ -36,6 +36,15 @@ namespace CityGame.Shop.EditorTools
                 AddTarget(targets, anchors[i].Find("Label").gameObject, shop, ShopTargetKind.PriceLabel, i);
             }
 
+            Transform checkout = root.transform.Find("Static/Checkout");
+            AddTarget(targets, checkout.Find("Body").gameObject, shop, ShopTargetKind.Counter, -1);
+            AddTarget(targets, checkout.Find("Terminal").gameObject, shop, ShopTargetKind.Terminal, -1);
+            AddTarget(targets, checkout.Find("Register").gameObject, shop, ShopTargetKind.Register, -1);
+            Transform points = Group(root.transform, "Points");
+            GameObject cashierSpot = Empty(points, "CashierSpot", CashierSpot);
+            GameObject belt = Empty(points, "CounterBelt", new Vector3(CounterX - 0.05f, Floor + CounterHeight + 0.01f, CounterMaxZ - 0.2f));
+            GameObject bag = Empty(points, "CounterBag", new Vector3(CounterX - 0.25f, Floor + CounterHeight, CounterMinZ + 0.1f));
+
             GameObject crate = root.transform.Find("Static/Storage/Crate_1").gameObject;
             crate.AddComponent<BoxCollider>();
             AddTarget(targets, crate, shop, ShopTargetKind.Crate, -1);
@@ -64,6 +73,9 @@ namespace CityGame.Shop.EditorTools
             so.FindProperty("controls").objectReferenceValue = controls;
             so.FindProperty("doors").objectReferenceValue = doors;
             so.FindProperty("menus").objectReferenceValue = menus;
+            so.FindProperty("cashierSpot").objectReferenceValue = cashierSpot.transform;
+            so.FindProperty("counterBelt").objectReferenceValue = belt.transform;
+            so.FindProperty("counterBag").objectReferenceValue = bag.transform;
             SerializedProperty anchorList = so.FindProperty("slotAnchors");
             anchorList.arraySize = anchors.Length;
             for (int i = 0; i < anchors.Length; i++)

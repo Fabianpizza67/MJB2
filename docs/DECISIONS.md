@@ -215,3 +215,23 @@
 - Items already in a basket keep the price they were taken at (changing a price never changes what a
   waiting customer pays).
 - Customers see the price on the label and in the aim prompt; E on a label does nothing for them.
+
+### Shop part 7 - Customer flow
+- E on a shelf item: the server moves 1 item from the shelf into your basket (`BasketEntry`, synced list).
+  It stays reserved for its slot; the price is fixed at that moment. Max 20 items per basket.
+- E on the counter puts **all** basket items on it. One customer at a time at the counter; others are told
+  to wait. Items on the counter are drawn on the belt; scanned items move to the packing end.
+- Cashier: only staff (= the owner for now) and only standing on the cashier mat (0.9 m) behind the
+  counter; E on the cash register clocks in/out. The server clocks the cashier out when they move more
+  than 1.3 m from the mat, disconnect or lose ownership. Only one cashier at a time.
+- The owner may shop in their own store and pay themselves (that is how the single-player host test works).
+- The cashier presses E on the counter to scan one item per press. If the cashier has their own basket
+  and nothing is waiting to be scanned, the same E puts the cashier's basket on the counter.
+- E on the card terminal (customer side) opens the pay menu once everything is scanned: "card" (from the
+  bank) or "cash". Every payment goes into the shop funds. Card: the shop then pays 1 % (max 0,50) to the
+  card company (`external`). Without a cashier clocked in, paying is refused (also checked on the server).
+- Items taken after putting the basket down stay in the basket; they need a second trip to the counter.
+- Leaving the shop area (the whole building including the doorway) with unpaid items shows a warning;
+  after more than 10 s outside everything goes back to its original slot. Disconnecting returns them
+  at once. Returned items always fit: the reservation kept their place in the slot.
+- No shoplifting: unpaid items can never leave the shop; the basket is only data on the server.

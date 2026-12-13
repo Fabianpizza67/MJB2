@@ -165,16 +165,20 @@ namespace CityGame.Shop.EditorTools
             Transform c = Group(parent, "Checkout");
             float zc = (CounterMinZ + CounterMaxZ) * 0.5f;
             float length = CounterMaxZ - CounterMinZ;
-            Box(c, "Body", new Vector3(CounterX, Floor + (CounterHeight - 0.04f) * 0.5f, zc), new Vector3(0.7f, CounterHeight - 0.04f, length), CounterBody, false);
+            Box(c, "Body", new Vector3(CounterX, Floor + (CounterHeight - 0.04f) * 0.5f, zc), new Vector3(0.7f, CounterHeight - 0.04f, length), CounterBody, true);
             Box(c, "Top", new Vector3(CounterX, Floor + CounterHeight - 0.02f, zc), new Vector3(0.76f, 0.04f, length + 0.06f), CounterTop, false);
             Box(c, "Belt", new Vector3(CounterX - 0.05f, Floor + CounterHeight + 0.004f, zc + 0.35f), new Vector3(0.5f, 0.01f, length - 0.9f), Belt, false);
             Box(c, "Scanner", new Vector3(CounterX, Floor + CounterHeight + 0.012f, CounterMinZ + 0.45f), new Vector3(0.36f, 0.025f, 0.3f), Dark, false);
             Box(c, "RegisterStand", new Vector3(CounterX + 0.3f, Floor + CounterHeight + 0.15f, CounterMinZ + 0.75f), new Vector3(0.05f, 0.3f, 0.05f), Dark, false);
+            Box(c, "Register", new Vector3(CounterX + 0.3f, Floor + CounterHeight + 0.4f, CounterMinZ + 0.75f), new Vector3(0.06f, 0.24f, 0.34f), Dark, true);
+            Box(c, "RegisterScreen", new Vector3(CounterX + 0.335f, Floor + CounterHeight + 0.4f, CounterMinZ + 0.75f), new Vector3(0.01f, 0.19f, 0.29f), ScreenGlow, false);
             Box(c, "CashierMat", new Vector3(CashierSpot.x, Floor + 0.012f, CashierSpot.z), new Vector3(0.9f, 0.012f, 1.0f), Rubber, false);
             Box(c, "Stool", new Vector3(CashierSpot.x + 0.55f, Floor + 0.35f, CashierSpot.z + 0.6f), new Vector3(0.35f, 0.7f, 0.35f), Dark, true);
 
             // Card terminal on a post at the customer side, next to the scanner end of the counter.
             Box(c, "TerminalPost", TerminalPosition + new Vector3(0f, 0.5f, 0f), new Vector3(0.06f, 1.0f, 0.06f), Dark, false);
+            Box(c, "Terminal", TerminalPosition + new Vector3(0f, 1.08f, 0f), new Vector3(0.12f, 0.18f, 0.2f), Dark, true);
+            Box(c, "TerminalScreen", TerminalPosition + new Vector3(-0.065f, 1.11f, 0f), new Vector3(0.01f, 0.08f, 0.13f), ScreenGlow, false);
 
             Box(c, "BasketStack", new Vector3(-3.2f, Floor + 0.25f, 0.75f), new Vector3(0.5f, 0.5f, 0.35f), Red, true);
         }
