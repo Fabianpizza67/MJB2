@@ -252,6 +252,15 @@
                     "initialStateCheck": false
                 },
                 {
+                    "name": "DebugToggleRain",
+                    "type": "Button",
+                    "id": "6f1c2a10-3b4d-4e5f-8a01-0000000000d8",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
                     "name": "ToggleSettings",
                     "type": "Button",
                     "id": "6f1c2a10-3b4d-4e5f-8a01-0000000000d4",
@@ -341,6 +350,17 @@
                     "processors": "",
                     "groups": "Keyboard&Mouse",
                     "action": "DebugSkipTime",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "6f1c2a10-3b4d-4e5f-8a01-0000000000ea",
+                    "path": "<Keyboard>/f8",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "DebugToggleRain",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

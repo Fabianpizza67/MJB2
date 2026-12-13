@@ -1,0 +1,110 @@
+using CityGame.Settings;
+using UnityEngine;
+
+namespace CityGame.World
+{
+    /// <summary>
+    /// Cheap visual rain: one particle system of stretched streaks in a box that follows the camera, one draw
+    /// call, no lights, shadows or collisions. Medium and High only (fewer drops on Medium); Low shows none.
+    /// No sound: the project has no audio yet; hook a rain loop to <see cref="Emitting"/> when it does.
+    /// </summary>
+    public class RainEffect : MonoBehaviour
+    {
+        /// <summary>Particles alive at once per level (Low, Medium, High).</summary>
+        public static readonly int[] MaxDrops = { 0, 350, 800 };
+        public const float BoxSize = 30f;
+        public const float FallHeight = 14f;
+        public const float FallSpeed = 16f;
+
+        [SerializeField] private Material dropMaterial;
+
+        private ParticleSystem system;
+        private int currentMax = -1;
+
+        /// <summary>True while drops are being emitted.</summary>
+        public bool Emitting { get; private set; }
+
+        public ParticleSystem System => system;
+
+        private void Start()
+        {
+            if (dropMaterial == null)
+            {
+                return;
+            }
+            GameObject go = new GameObject("Rain");
+            go.transform.SetParent(transform, false);
+            system = go.AddComponent<ParticleSystem>();
+            system.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+
+            float lifetime = FallHeight / FallSpeed;
+            ParticleSystem.MainModule main = system.main;
+            main.playOnAwake = false;
+            main.loop = true;
+            main.startLifetime = lifetime;
+            main.startSpeed = 0f;
+            main.startSize = 0.018f;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.maxParticles = MaxDrops[MaxDrops.Length - 1];
+
+            ParticleSystem.ShapeModule shape = system.shape;
+            shape.shapeType = ParticleSystemShapeType.Box;
+            shape.scale = new Vector3(BoxSize, 0.1f, BoxSize);
+
+            ParticleSystem.VelocityOverLifetimeModule velocity = system.velocityOverLifetime;
+            velocity.enabled = true;
+            velocity.space = ParticleSystemSimulationSpace.World;
+            velocity.x = new ParticleSystem.MinMaxCurve(-0.6f);
+            velocity.y = new ParticleSystem.MinMaxCurve(-FallSpeed);
+            velocity.z = new ParticleSystem.MinMaxCurve(0.3f);
+
+            ParticleSystemRenderer render = go.GetComponent<ParticleSystemRenderer>();
+            render.renderMode = ParticleSystemRenderMode.Stretch;
+            render.velocityScale = 0.035f;
+            render.lengthScale = 1f;
+            render.sharedMaterial = dropMaterial;
+            render.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            render.receiveShadows = false;
+            render.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
+            render.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+            render.sortMode = ParticleSystemSortMode.None;
+        }
+
+        private void LateUpdate()
+        {
+            if (system == null)
+            {
+                return;
+            }
+            int max = MaxDrops[Mathf.Clamp((int)QualityTier.Current, 0, MaxDrops.Length - 1)];
+            Camera camera = Camera.main;
+            bool want = WeatherService.IsRaining && max > 0 && camera != null;
+            if (!want)
+            {
+                if (Emitting || system.particleCount > 0)
+                {
+                    // On Low the drops vanish at once; otherwise the last ones finish falling.
+                    system.Stop(true, max == 0 ? ParticleSystemStopBehavior.StopEmittingAndClear : ParticleSystemStopBehavior.StopEmitting);
+                }
+                Emitting = false;
+                return;
+            }
+
+            if (max != currentMax)
+            {
+                currentMax = max;
+                ParticleSystem.MainModule main = system.main;
+                main.maxParticles = max;
+                ParticleSystem.EmissionModule emission = system.emission;
+                emission.rateOverTime = max / (FallHeight / FallSpeed);
+            }
+            Vector3 eye = camera.transform.position;
+            system.transform.position = new Vector3(eye.x, eye.y + FallHeight * 0.6f, eye.z);
+            if (!Emitting)
+            {
+                system.Play(true);
+                Emitting = true;
+            }
+        }
+    }
+}

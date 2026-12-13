@@ -17,6 +17,8 @@ Shader "CityGame/VertexColorLit"
         CBUFFER_START(UnityPerMaterial)
             half4 _Tint;
         CBUFFER_END
+        // Set by WetSurfaces (0 dry .. 1 soaked); a global, so the SRP batcher is not affected.
+        half _CityWetness;
         ENDHLSL
 
         Pass
@@ -60,7 +62,9 @@ Shader "CityGame/VertexColorLit"
                 #if !defined(UNITY_COLORSPACE_GAMMA)
                 c.rgb = SRGBToLinear(c.rgb);
                 #endif
-                output.color = c * _Tint;
+                // Vertex alpha marks roads and pavements: they darken slightly with the global wetness.
+                half wet = c.a * _CityWetness;
+                output.color = half4(c.rgb * _Tint.rgb * (1.0h - 0.14h * wet), 1.0h);
                 return output;
             }
 

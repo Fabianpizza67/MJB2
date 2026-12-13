@@ -531,3 +531,31 @@
   so the road keeps its colour. Cobbles, paving and every Low (flat) material are unchanged.
 - The same rebuild added the `_ALPHAPREMULTIPLY_ON` keyword to Glass_Shop_High. That is what the glass
   generator asks for (the asset was older); the look does not change.
+
+## Fix part 3 - Wetness only when it rains (decisions made while unattended)
+
+- Roads, bike lanes, pavements and cobbles were never given a wet look in code; their look comes from the
+  generated materials and stays dry by default. Wettable surfaces: Asphalt, BikeLane_Red, Cobble_Square,
+  Sidewalk_LightGrey, Paving_Park (and their Medium/High twins). Kerbs, lane paint and quay stone stay dry.
+- `WeatherState` (scene object "Weather", in-scene NetworkObject like DayNight) is the single source:
+  server-written NetworkVariables for "raining" and the wetness (sent again after every 0.01 change and at
+  0 and 1). Clients only glide their local wetness towards the synced value. Offline it runs locally.
+  States: Dry, Raining, Wet (rain stopped, drying). Wetness rises in 25 s of rain and falls over 180 s,
+  i.e. 3 in-game minutes, because game time runs at real time.
+- `IWeatherService` plus the static `WeatherService.Current` is the interface for the future weather system;
+  surfaces, rain and tests only read it. `SetRaining` returns false on clients (server-authoritative).
+- `WetSurfaces` changes the shared materials of the wettable surfaces in place (darker on every level; on
+  High also smoother, 0.5, and with softer grain so the sky and street lights reflect), so there are no new
+  materials or draw calls. It remembers the original values and puts them back when disabled, so material
+  assets never keep a wet look after Play mode. A first try at 0.78 smoothness looked like ice and hid the
+  bike lane colour, so it was lowered. Separate puddle patches would need a custom road shader; skipped for
+  cost, the wet sheen on High plays that role.
+- Low: the combined vertex-colour meshes mark wettable parts in vertex alpha, and the Low shader darkens them
+  by up to 14% from the global `_CityWetness`. Same draw calls (81 at the spawn, dry and raining).
+- Rain: one particle system of stretched streaks in a 30 m box following the camera (800 drops on High, 350 on
+  Medium, none on Low), no shadows, lights or collisions: one extra draw call while raining. Streak texture
+  and material are generated (Rain_Streak, Rain_Drop). No sound: the project has no audio yet;
+  `RainEffect.Emitting` is the hook for a rain loop later.
+- Debug only: the new Input Action System/DebugToggleRain (F8, debug builds) and City/Weather/Toggle Rain. Both
+  work only on the host/server; a client gets the message "Only the host can change the weather.".
+- City/Weather/Build Weather creates or updates the Weather object and the rain material (re-runnable).

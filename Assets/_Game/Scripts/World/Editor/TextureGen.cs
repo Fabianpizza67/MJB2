@@ -212,10 +212,32 @@ namespace CityGame.World.EditorTools
             return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
         }
 
+        /// <summary>Saves a small non-square texture with alpha (clamped, uncompressed), e.g. a particle sprite.</summary>
+        public static Texture2D SaveStrip(string name, int width, int height, Color[] pixels)
+        {
+            string path = Write(name, width, height, pixels);
+            TextureImporter importer = (TextureImporter)AssetImporter.GetAtPath(path);
+            importer.textureType = TextureImporterType.Default;
+            importer.sRGBTexture = true;
+            importer.alphaSource = TextureImporterAlphaSource.FromInput;
+            importer.alphaIsTransparency = true;
+            importer.wrapMode = TextureWrapMode.Clamp;
+            importer.mipmapEnabled = true;
+            importer.npotScale = TextureImporterNPOTScale.None;
+            importer.textureCompression = TextureImporterCompression.Uncompressed;
+            importer.SaveAndReimport();
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+        }
+
         private static string Write(string name, int size, Color[] pixels)
         {
+            return Write(name, size, size, pixels);
+        }
+
+        private static string Write(string name, int width, int height, Color[] pixels)
+        {
             EnsureFolder();
-            Texture2D texture = new Texture2D(size, size, TextureFormat.RGBA32, false, false);
+            Texture2D texture = new Texture2D(width, height, TextureFormat.RGBA32, false, false);
             texture.SetPixels(pixels);
             texture.Apply();
             byte[] png = texture.EncodeToPNG();

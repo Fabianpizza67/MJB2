@@ -109,6 +109,8 @@ namespace CityGame.World
                     MeshRenderer source = renderers[members[m]];
                     Mesh mesh = source.GetComponent<MeshFilter>().sharedMesh;
                     Color32 color = source.sharedMaterial.GetColor(BaseColorId);
+                    // Alpha flags surfaces that darken when wet (the shader reads _CityWetness).
+                    color.a = WetSurfaces.IsWettable(source.sharedMaterial.name) ? (byte)255 : (byte)0;
                     Color32[] colors = new Color32[mesh.vertexCount];
                     for (int c = 0; c < colors.Length; c++)
                     {
