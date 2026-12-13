@@ -24,10 +24,42 @@ namespace CityGame.Shop.EditorTools
             GameObject claim = BuildClaimSign(root.transform);
             AddTarget(targets, claim, shop, ShopTargetKind.ClaimSign, -1);
 
+            Transform slotRoot = root.transform.Find("Slots");
+            Transform[] anchors = new Transform[slotRoot.childCount];
+            for (int i = 0; i < anchors.Length; i++)
+            {
+                anchors[i] = slotRoot.GetChild(i);
+                AddTarget(targets, anchors[i].Find("Pick").gameObject, shop, ShopTargetKind.Slot, i);
+            }
+
+            GameObject crate = root.transform.Find("Static/Storage/Crate_1").gameObject;
+            crate.AddComponent<BoxCollider>();
+            AddTarget(targets, crate, shop, ShopTargetKind.Crate, -1);
+
+            InputActionAsset controls = AssetDatabase.LoadAssetAtPath<InputActionAsset>(ControlsPath);
+            CityGame.UI.ShopMenus menus = root.AddComponent<CityGame.UI.ShopMenus>();
+            SerializedObject menuSo = new SerializedObject(menus);
+            menuSo.FindProperty("controls").objectReferenceValue = controls;
+            menuSo.ApplyModifiedPropertiesWithoutUndo();
+
+            ShopVisuals visuals = root.AddComponent<ShopVisuals>();
+            SerializedObject visualSo = new SerializedObject(visuals);
+            visualSo.FindProperty("shop").objectReferenceValue = shop;
+            visualSo.FindProperty("boxMesh").objectReferenceValue = CityGame.World.BuildingKit.CubeMesh;
+            visualSo.FindProperty("boxMaterial").objectReferenceValue = Cardboard;
+            visualSo.ApplyModifiedPropertiesWithoutUndo();
+
             SerializedObject so = new SerializedObject(shop);
             so.FindProperty("catalog").objectReferenceValue = catalog;
-            so.FindProperty("controls").objectReferenceValue = AssetDatabase.LoadAssetAtPath<InputActionAsset>(ControlsPath);
+            so.FindProperty("controls").objectReferenceValue = controls;
             so.FindProperty("doors").objectReferenceValue = doors;
+            so.FindProperty("menus").objectReferenceValue = menus;
+            SerializedProperty anchorList = so.FindProperty("slotAnchors");
+            anchorList.arraySize = anchors.Length;
+            for (int i = 0; i < anchors.Length; i++)
+            {
+                anchorList.GetArrayElementAtIndex(i).objectReferenceValue = anchors[i];
+            }
             SerializedProperty list = so.FindProperty("targets");
             list.arraySize = targets.Count;
             for (int i = 0; i < targets.Count; i++)

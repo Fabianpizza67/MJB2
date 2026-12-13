@@ -52,6 +52,7 @@ namespace CityGame.Shop
         private void Awake()
         {
             account = Wallets.ShopAccount(shopId);
+            CreateParts();
         }
 
         public override void OnNetworkSpawn()

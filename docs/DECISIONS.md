@@ -180,3 +180,25 @@
   network variable. Only the owner's HUD shows it (the number itself is not secret, it is just not shown
   to others).
 - New input actions System/DebugResetShop (F7) and System/DebugSpawnNpc (F6).
+
+### Shop part 5 - Stocking
+- Delivery pallet in the storage room = the "crate station". Owner presses E: a menu lists all 8 goods with
+  12 x import cost; "Order" asks the server, which takes the money from the **owner's own bank account**
+  (as specified) and pays it to the outside world. Non-owners get "Staff only".
+- One box at a time. E on the pallet while carrying a box hands it back and refunds the unused items at
+  the price paid (so an unwanted box never blocks the owner).
+- Slots: a free slot takes any good; a used slot only its own good. Capacity 10 counts the items on the shelf
+  **plus** items sitting in customers' baskets (they still belong to the slot until paid). A slot becomes
+  free again once nothing is on it and nothing from it is in a basket.
+- The first item placed in a free slot sets the price to the good's default price. "Paid per item" is the
+  running average of the import costs of the items put in that slot (rounded to whole cents).
+- Holding E repeats (0.35 s, then every 0.15 s) until the slot is full or the box is empty; the server
+  answers each repeat on its own.
+- Drawing: per shelf slot at most 6 meshes, `ceil(stock x 6 / 10)` (1 item = 1 mesh, 10 = 6). All items
+  of one good are drawn with a single `Graphics.RenderMeshInstanced` call from prebuilt matrices (rebuilt
+  only when the shop state changes), so the goods cost ~8 draw calls whatever the stock. Items have no
+  colliders and cast no shadows.
+- The carried box is drawn in front of the owner's player for everyone (one instanced cardboard box).
+- New `Player/PlayerRegistry` (player objects by client id on every peer) so clients can find the owner.
+- Menus (`UI/ShopMenus`) are temporary IMGUI windows centred on screen; while open the cursor is free and
+  the player does not move. Esc or "Close" closes them.

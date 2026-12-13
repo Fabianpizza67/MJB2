@@ -56,6 +56,7 @@ namespace CityGame.Player
 
         public override void OnNetworkSpawn()
         {
+            PlayerRegistry.Add(OwnerClientId, NetworkObject);
             if (IsServer)
             {
                 PlaceAtSpawnPoint(false);
@@ -80,6 +81,7 @@ namespace CityGame.Player
 
         public override void OnNetworkDespawn()
         {
+            PlayerRegistry.Remove(OwnerClientId, NetworkObject);
             if (!IsOwner)
             {
                 return;
