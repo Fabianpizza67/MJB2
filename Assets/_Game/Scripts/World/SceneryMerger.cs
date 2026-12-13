@@ -1,3 +1,4 @@
+using CityGame.World.Expansion;
 using UnityEngine;
 
 namespace CityGame.World
@@ -13,7 +14,7 @@ namespace CityGame.World
     public class SceneryMerger : MonoBehaviour
     {
         /// <summary>Root object name, optionally followed by "/child path" to merge only that part.</summary>
-        public static readonly string[] Targets = { "City_Base", "City_Buildings", "Furniture", "Supermarket_Interior/Static" };
+        public static readonly string[] Targets = { "City_Base", "City_Buildings", "Furniture", "Supermarket_Interior/Static", Details.DetailsBuilder.RootName };
         /// <summary>Roots whose small, collider-free renderers (text, labels, products) get the Props cull distance.</summary>
         public static readonly string[] SmallPropRoots = { "City_Base", "City_Buildings", "Furniture", "Supermarket_Interior", "City_Expansion" };
         public const string MergedName = "Merged";
@@ -24,6 +25,12 @@ namespace CityGame.World
         private void Awake()
         {
             GameObject[] roots = gameObject.scene.GetRootGameObjects();
+            CityExpansion expansion = FindAnyObjectByType<CityExpansion>();
+            CityPalette palette = expansion != null ? expansion.Palette : null;
+            if (palette != null)
+            {
+                BuildBaseDetails(roots, palette, false);
+            }
             MarkSmallProps(roots);
             for (int i = 0; i < roots.Length; i++)
             {
@@ -31,6 +38,11 @@ namespace CityGame.World
                 {
                     LampRegistry.Collect(roots[i].transform);
                 }
+            }
+            if (palette != null)
+            {
+                Details.DetailsBuilder.BuildStreets(gameObject.scene, palette, false);
+                roots = gameObject.scene.GetRootGameObjects();
             }
             for (int t = 0; t < Targets.Length; t++)
             {
@@ -51,6 +63,23 @@ namespace CityGame.World
                     Transform merged = new GameObject(MergedName).transform;
                     merged.SetParent(part, false);
                     MeshMerger.Merge(part, merged, CellSize, false);
+                }
+            }
+        }
+
+        /// <summary>House details on the original houses, and registration of the original streets for the detail pass.</summary>
+        public static void BuildBaseDetails(GameObject[] roots, CityPalette palette, bool dontSave)
+        {
+            for (int i = 0; i < roots.Length; i++)
+            {
+                string n = roots[i].name;
+                if (n == "City_Buildings")
+                {
+                    Details.DetailsBuilder.BuildHouses(roots[i].transform, palette, dontSave);
+                }
+                if (n == "City_Base" || n == "City_Buildings" || n == "Furniture")
+                {
+                    Details.DetailsBuilder.Collect(roots[i].transform);
                 }
             }
         }

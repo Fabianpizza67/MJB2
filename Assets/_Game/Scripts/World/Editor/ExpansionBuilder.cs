@@ -96,7 +96,7 @@ namespace CityGame.World.EditorTools
             return material;
         }
 
-        /// <summary>Names layers 8, 9 and 10 "Props", "Detail" and "Labels" in the TagManager.</summary>
+        /// <summary>Names layers 8 to 11 "Props", "Detail", "Labels" and "DetailSmall" in the TagManager.</summary>
         public static void EnsureLayers()
         {
             Object tagManager = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/TagManager.asset")[0];
@@ -105,6 +105,7 @@ namespace CityGame.World.EditorTools
             layers.GetArrayElementAtIndex(CityLayers.Props).stringValue = CityLayers.PropsName;
             layers.GetArrayElementAtIndex(CityLayers.Detail).stringValue = CityLayers.DetailName;
             layers.GetArrayElementAtIndex(CityLayers.Labels).stringValue = CityLayers.LabelsName;
+            layers.GetArrayElementAtIndex(CityLayers.DetailSmall).stringValue = CityLayers.DetailSmallName;
             so.ApplyModifiedPropertiesWithoutUndo();
         }
     }

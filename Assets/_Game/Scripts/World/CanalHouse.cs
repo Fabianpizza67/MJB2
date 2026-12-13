@@ -32,6 +32,65 @@ namespace CityGame.World
         public override string WallMaterialPrefix => "Brick";
 
         public float Width => width;
+        public float Depth => depth;
+        public int Floors => floors;
+        public float FloorHeight => floorHeight;
+        public GableType Gable => gableType;
+        public bool HasDoorLeft => hasDoorLeft;
+
+        /// <summary>Height of the front wall top (where a gable or flat roof starts).</summary>
+        public float EaveHeight => floors * floorHeight;
+
+        /// <summary>Height of the front gable above the eaves (0 for a flat roof).</summary>
+        public float GableHeight => gableType == GableType.Flat ? 0f : width * (gableType == GableType.Bell ? 0.8f : 0.75f);
+
+        /// <summary>Height of the pitched roof's ridge above the eaves (0 for a flat roof).</summary>
+        public float RidgeHeight => GableHeight * 0.8f;
+
+        /// <summary>Local X of the front door's centre.</summary>
+        public float DoorX
+        {
+            get
+            {
+                Layout(out _, out float columnWidth, out _, out int doorColumn);
+                return ColumnCenter(doorColumn, columnWidth);
+            }
+        }
+
+        /// <summary>The front windows (door excluded), in local space, ground floor first. Same layout Build uses.</summary>
+        public void FrontWindows(List<WallOpening> result)
+        {
+            result.Clear();
+            Layout(out int columns, out float columnWidth, out float windowWidth, out int doorColumn);
+            for (int f = 0; f < floors; f++)
+            {
+                for (int c = 0; c < columns; c++)
+                {
+                    if (f == 0 && c == doorColumn)
+                    {
+                        continue;
+                    }
+                    result.Add(WindowOpening(f, c, columnWidth, windowWidth));
+                }
+            }
+        }
+
+        private void Layout(out int columns, out float columnWidth, out float windowWidth, out int doorColumn)
+        {
+            columns = width >= 6f ? 3 : 2;
+            columnWidth = width / columns;
+            windowWidth = Mathf.Min(1.2f, columnWidth - 0.7f);
+            doorColumn = hasDoorLeft ? 0 : columns - 1;
+        }
+
+        private WallOpening WindowOpening(int floor, int column, float columnWidth, float windowWidth)
+        {
+            float floorBase = floor * floorHeight;
+            float sill = floor == 0 ? 0.8f : floorBase + 0.8f;
+            float top = floor == 0 ? GroundFloorTop + DoorHeight : floorBase + floorHeight - 0.5f;
+            float cx = ColumnCenter(column, columnWidth);
+            return new WallOpening(cx - windowWidth * 0.5f, cx + windowWidth * 0.5f, sill, top);
+        }
 
         public void Configure(float width, float depth, int floors, float floorHeight, Color brickColor, GableType gableType, bool hasDoorLeft)
         {
@@ -47,10 +106,7 @@ namespace CityGame.World
         protected override float Build(Transform root)
         {
             float height = floors * floorHeight;
-            int columns = width >= 6f ? 3 : 2;
-            float columnWidth = width / columns;
-            float windowWidth = Mathf.Min(1.2f, columnWidth - 0.7f);
-            int doorColumn = hasDoorLeft ? 0 : columns - 1;
+            Layout(out int columns, out float columnWidth, out float windowWidth, out int doorColumn);
             float doorX = ColumnCenter(doorColumn, columnWidth);
 
             List<WallOpening> front = new List<WallOpening>();
@@ -59,13 +115,9 @@ namespace CityGame.World
 
             for (int f = 0; f < floors; f++)
             {
-                float floorBase = f * floorHeight;
-                float sill = f == 0 ? 0.8f : floorBase + 0.8f;
-                float top = f == 0 ? GroundFloorTop + DoorHeight : floorBase + floorHeight - 0.5f;
                 for (int c = 0; c < columns; c++)
                 {
-                    float cx = ColumnCenter(c, columnWidth);
-                    WallOpening window = new WallOpening(cx - windowWidth * 0.5f, cx + windowWidth * 0.5f, sill, top);
+                    WallOpening window = WindowOpening(f, c, columnWidth, windowWidth);
                     front.Add(f == 0 && c == doorColumn ? door : window);
                     back.Add(window);
                 }

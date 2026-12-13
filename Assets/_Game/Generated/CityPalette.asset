@@ -77,6 +77,20 @@ MonoBehaviour:
     material: {fileID: 2100000, guid: e672baef9e84dd045b4f3fd9a0f2226b, type: 2}
   - name: Soil_Dark
     material: {fileID: 2100000, guid: 1653a5b6059ab2f448d5c57211c9542b, type: 2}
+  - name: Road_Paint
+    material: {fileID: 2100000, guid: a42720c9762e8ee46ac96cb1c5ab1149, type: 2}
+  - name: Kerb_Grey
+    material: {fileID: 2100000, guid: de89af4ec27174f44ab680724bd0526d, type: 2}
+  - name: Bin_Green
+    material: {fileID: 2100000, guid: abba3cc2ca40e874bb878a5536baf2a8, type: 2}
+  - name: Sign_Blue
+    material: {fileID: 2100000, guid: b4dd3565688a5ae448fe13087a863b7d, type: 2}
+  - name: Iron_Dark
+    material: {fileID: 2100000, guid: bca99eaacfead254692e191771863faa, type: 2}
+  - name: Concrete_Planter
+    material: {fileID: 2100000, guid: 9752fedf7c22c1a4b9ca8035cd1392b2, type: 2}
+  - name: Bike_Black
+    material: {fileID: 2100000, guid: ae8294bcccc3583428be9da2210fdb8a, type: 2}
   - name: Flower_Red
     material: {fileID: 2100000, guid: 4c071a721df528f438dc5124b65edc93, type: 2}
   - name: Flower_Yellow

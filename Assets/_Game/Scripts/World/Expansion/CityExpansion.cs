@@ -84,8 +84,13 @@ namespace CityGame.World.Expansion
             StreetPropsPart.Build(root, palette);
             ParkPart.Build(root, palette);
             BoundaryPart.Build(root, palette);
+            Details.DetailsBuilder.BuildHouses(root, palette, false);
+            if (Application.isPlaying || Details.DetailsBuilder.CollectingPreview)
+            {
+                Details.DetailsBuilder.Collect(root);
+            }
 
-            if (Application.isPlaying)
+            if (Application.isPlaying || Details.DetailsBuilder.CollectingPreview)
             {
                 LampRegistry.Collect(root);
             }

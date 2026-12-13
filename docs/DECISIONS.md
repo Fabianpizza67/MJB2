@@ -421,3 +421,32 @@
   (checked as Host: no errors or warnings).
 - The URP assets had unrelated local changes (shader prefilter flags) before this task; Setup Graphics
   rewrites those files, so they are committed with this part.
+
+## Map part 5 - Details (decisions made while unattended)
+
+- **Generated at load, never saved.** Details are built from code when the scene loads (play mode and builds):
+  house details inside `CityExpansion.Build` and `SceneryMerger` before their merge, street details into a
+  runtime root `City_Details` that SceneryMerger merges like the rest. `City/Details/Preview Details` shows
+  the same result in the editor as an unsaved preview; `Clear Details Preview` removes it. Every choice is
+  hashed from world positions, so all machines build identical details (preview and play give the same counts).
+- **Two detail tiers by layer.** `Detail` (layer 9, Medium + High): gutters/downpipes, chimneys, dormers,
+  door steps, canopies, awnings, hanging signs, kerbs, cobble gutter borders, bollard rows, bins, bike racks
+  with bikes, planters, quay ladders, bridge-end railings. `DetailSmall` (new layer 11, High only): window
+  sills, flower boxes, shutters, street name plates, manholes, overhead cables between lamps.
+  QualityCulling removes the hidden tiers from the camera's culling mask (a hidden layer costs nothing,
+  shadows included) and gives them cull distances (Detail 80/150 m, DetailSmall 60 m).
+- **Lane marks are geometry on the Default layer** (thin white boxes, dashed 3 m / 3 m on roads at least
+  4.5 m wide), so they show on every level as promised in part 3.
+- **No detail has a collider**, so collision and the baked NavMesh are identical on every quality level and no
+  NavMesh rebake was needed. The quay railings stand on the quay edge, which already has invisible blockers.
+- Street details find the streets by material while they are still unmerged (asphalt, bike lane, pavement,
+  quay stone, water): kerbs only where pavement meets a road or bike lane, furniture every 8 m along kerbs at
+  random, skipping doors, lamps, trees, benches, existing racks and bollards, bridges and quay steps.
+- Benches already existed (parts 1-2 and the furniture step); the detail pass adds no new benches, only avoids them.
+- Street names on the plates are invented Dutch-sounding names (no real addresses); the plate text is a
+  TextMeshPro label on the Labels layer (12/20/30 m cull).
+- **Cost**: Low is unchanged (details hidden; spawn 300 draw calls). Details are merged in 48 m cells per
+  material (props stay at 16 m), use low-poly lumps instead of spheres, and only the larger ones cast
+  shadows. On High they add about 260 draw calls at the town hall square; part 7 reports the totals.
+- Counts per build: 95 houses (1925 parts, 28 name plates), 236 lane marks, 30 kerb runs, 182 street items,
+  76 ladders, 40 railing runs, 54 cables.

@@ -8,13 +8,15 @@ namespace CityGame.World
     /// <summary>
     /// Combines the renderers of generated scenery into one mesh per (grid cell, material, shadow mode), so a
     /// whole street of houses costs a handful of draw calls. Colliders stay on the original objects; objects
-    /// that only rendered are removed afterwards. Props are merged in 16 m cells (keeping their layer, so the
-    /// quality cull distance still applies per cell); Detail objects and text meshes are skipped. Runs once at load, so its allocations do not matter per frame.
+    /// that only rendered are removed afterwards. Props are merged in 16 m cells and details in 48 m cells (keeping their layer,
+    /// so the quality cull distance and detail mask still apply per cell); labels and text meshes are skipped. Runs once at load, so its allocations do not matter per frame.
     /// </summary>
     public static class MeshMerger
     {
         /// <summary>Props are merged in small cells so the per-layer cull distance still removes far ones.</summary>
         public const float PropCellSize = 16f;
+        /// <summary>Details are many small parts in many materials; bigger cells keep their draw calls down.</summary>
+        public const float DetailCellSize = 48f;
 
         private struct Key
         {
@@ -63,7 +65,7 @@ namespace CityGame.World
                 }
                 MeshFilter filter = renderer.GetComponent<MeshFilter>();
                 Vector3 center = renderer.bounds.center;
-                float cell = renderer.gameObject.layer == CityLayers.Props ? PropCellSize : cellSize;
+                float cell = CellFor(renderer.gameObject.layer, cellSize);
                 Key key = new Key
                 {
                     cellX = Mathf.FloorToInt(center.x / cell),
@@ -158,6 +160,25 @@ namespace CityGame.World
             mesh.RecalculateTangents();
         }
 
+        /// <summary>Props and both detail tiers are merged in small cells, so their cull distance still works per cell.</summary>
+        public static float CellFor(int layer, float cellSize)
+        {
+            if (layer == CityLayers.Props)
+            {
+                return PropCellSize;
+            }
+            if (layer == CityLayers.Detail || layer == CityLayers.DetailSmall)
+            {
+                return DetailCellSize;
+            }
+            return cellSize;
+        }
+
+        public static bool IsSmallCellLayer(int layer)
+        {
+            return layer == CityLayers.Props || layer == CityLayers.Detail || layer == CityLayers.DetailSmall;
+        }
+
         private static bool CanMerge(MeshRenderer renderer, Transform output)
         {
             if (!renderer.enabled || renderer.isPartOfStaticBatch || renderer.transform.IsChildOf(output))
@@ -165,7 +186,7 @@ namespace CityGame.World
                 return false;
             }
             int layer = renderer.gameObject.layer;
-            if (layer == CityLayers.Detail || layer == CityLayers.Labels)
+            if (layer == CityLayers.Labels)
             {
                 return false;
             }
