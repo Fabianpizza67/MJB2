@@ -1,0 +1,64 @@
+using System.Collections.Generic;
+using System.Text;
+using UnityEditor;
+using UnityEngine;
+
+namespace CityGame.Core.EditorTools
+{
+    /// <summary>
+    /// City/Run Self-Tests: quick edit-mode checks of the generated city and the pure game logic.
+    /// Results go to the console as one "SELFTEST PASS" or "SELFTEST FAIL" line plus details.
+    /// </summary>
+    public static class SelfTests
+    {
+        private static readonly List<string> Failures = new List<string>();
+        private static int checks;
+
+        [MenuItem("City/Run Self-Tests", priority = 100)]
+        public static void RunAll()
+        {
+            Failures.Clear();
+            checks = 0;
+
+            Run("Furniture", SelfTestsFurniture.Run);
+
+            StringBuilder report = new StringBuilder();
+            report.Append(Failures.Count == 0 ? "SELFTEST PASS" : "SELFTEST FAIL").Append(" (").Append(checks).Append(" checks, ")
+                .Append(Failures.Count).Append(" failed)");
+            for (int i = 0; i < Failures.Count; i++)
+            {
+                report.Append("\n - ").Append(Failures[i]);
+            }
+
+            if (Failures.Count == 0)
+            {
+                Debug.Log(report.ToString());
+            }
+            else
+            {
+                Debug.LogError(report.ToString());
+            }
+        }
+
+        public static void Check(bool condition, string description)
+        {
+            checks++;
+            if (!condition)
+            {
+                Failures.Add(description);
+            }
+        }
+
+        private static void Run(string group, System.Action test)
+        {
+            try
+            {
+                test();
+            }
+            catch (System.Exception e)
+            {
+                Failures.Add(group + " threw " + e.GetType().Name + ": " + e.Message);
+            }
+        }
+    }
+}

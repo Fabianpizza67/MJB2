@@ -27,6 +27,56 @@ namespace CityGame.World.EditorTools
 
         public static Material Trim => Get("Trim_White", new Color(0.9f, 0.9f, 0.88f), 0.2f);
 
+        /// <summary>
+        /// Lit material with emission enabled but black (off). DayNightCycle drives the emission colour
+        /// at runtime on a copy, so the asset itself never changes while playing.
+        /// </summary>
+        public static Material GetEmissive(string name, Color color)
+        {
+            Material material = Get(name, color, 0.5f);
+            material.EnableKeyword("_EMISSION");
+            material.SetColor("_EmissionColor", Color.black);
+            material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
+        /// <summary>
+        /// Cheapest possible glow: URP Unlit, transparent, additive, no depth write.
+        /// Black means invisible; DayNightCycle raises the colour at night.
+        /// </summary>
+        public static Material GetAdditiveGlow(string name)
+        {
+            string path = Folder + "/" + name + ".mat";
+            Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            bool isNew = material == null;
+            if (isNew)
+            {
+                material = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+            }
+
+            material.SetColor("_BaseColor", Color.black);
+            material.SetFloat("_Surface", 1f);
+            material.SetFloat("_Blend", 2f);
+            material.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.One);
+            material.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.One);
+            material.SetFloat("_ZWrite", 0f);
+            material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            material.SetOverrideTag("RenderType", "Transparent");
+            material.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            material.enableInstancing = true;
+
+            if (isNew)
+            {
+                AssetDatabase.CreateAsset(material, path);
+            }
+            else
+            {
+                EditorUtility.SetDirty(material);
+            }
+            return material;
+        }
+
         public static void AssignTo(ProceduralBuilding building)
         {
             building.Materials = new BuildingMaterialSet
