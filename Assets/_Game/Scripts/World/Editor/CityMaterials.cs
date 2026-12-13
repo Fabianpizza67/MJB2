@@ -38,7 +38,9 @@ namespace CityGame.World.EditorTools
             Material material = Get(name, color, 0.5f);
             material.EnableKeyword("_EMISSION");
             material.SetColor("_EmissionColor", new Color(0.002f, 0.002f, 0.002f));
-            material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            // URP keeps _EMISSION only when the GI flags mark the material emissive. Realtime GI is off in
+            // this project, so the flag costs nothing; it just keeps the keyword.
+            material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
             EditorUtility.SetDirty(material);
             return material;
         }

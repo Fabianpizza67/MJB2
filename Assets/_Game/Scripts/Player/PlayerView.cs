@@ -1,3 +1,4 @@
+using CityGame.Core;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -33,12 +34,13 @@ namespace CityGame.Player
         private float yaw;
         private float pitch;
         private Camera sceneCamera;
+        private bool uiWasOpen;
 
         /// <summary>Current local look yaw in degrees (owner only).</summary>
         public float Yaw => yaw;
 
-        /// <summary>True while the cursor is captured and gameplay input should be read.</summary>
-        public bool HasControl => Cursor.lockState == CursorLockMode.Locked;
+        /// <summary>True while the cursor is captured, no menu window is open and gameplay input should be read.</summary>
+        public bool HasControl => Cursor.lockState == CursorLockMode.Locked && !UiFocus.IsOpen;
 
         private void Awake()
         {
@@ -103,6 +105,23 @@ namespace CityGame.Player
             if (!IsSpawned || !IsOwner)
             {
                 return;
+            }
+
+            if (UiFocus.IsOpen)
+            {
+                // A menu window owns the mouse: keep the cursor free and ignore look input.
+                uiWasOpen = true;
+                if (Cursor.lockState != CursorLockMode.None)
+                {
+                    UnlockCursor();
+                }
+                return;
+            }
+            if (uiWasOpen)
+            {
+                // The last window just closed: go straight back to playing.
+                uiWasOpen = false;
+                LockCursor();
             }
 
             if (releaseCursorAction.WasPressedThisFrame())
