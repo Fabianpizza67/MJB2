@@ -163,3 +163,20 @@
 - Money is always `long` cents. HUD formatting is Dutch style: `€ 1.234,56`. Typed amounts accept
   "1,29", "1.29" or "€ 2"; at most 2 decimals.
 - Card fee rounding: 1 % of the total, rounded half up to whole cents, capped at 50 cents.
+
+### Shop part 4 - Ownership
+- `ShopController` (on the interior's NetworkObject, split into topic files with `partial`) holds all shop
+  state and rules. Interaction targets (`ShopInteractable`) are listed in the controller; the client sends the
+  target's **index** and the server looks the target up, checks reach and decides.
+- "Claim shop" board stands just inside the door, left of the entrance mat. First E = owner. Others see
+  "Owned by Player N" (players have no names yet, so the connection id is shown).
+- Owner = staff: only the owner opens the staff door and orders goods (the staff check is one method,
+  ready for employees later).
+- **F7** (editor and development builds only, checked on the server as well) resets ownership for anyone
+  who presses it. A reset also clocks out the cashier and removes the box the owner carried (later parts);
+  stock, prices and shop funds stay with the shop.
+- When the owner disconnects the shop becomes unowned automatically, so a test session is never stuck.
+- Shop funds are the shop account's bank balance in the wallet service (`shop:supermarket`), mirrored in a
+  network variable. Only the owner's HUD shows it (the number itself is not secret, it is just not shown
+  to others).
+- New input actions System/DebugResetShop (F7) and System/DebugSpawnNpc (F6).

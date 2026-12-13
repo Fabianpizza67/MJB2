@@ -15,7 +15,7 @@ namespace CityGame.Shop.EditorTools
     /// "Supermarket_Interior", which sits exactly on the building, so all numbers below are in the building's
     /// local space: x = 0 is the middle of the facade, the front wall's outside face is z = 0, +Z goes inside.
     /// </summary>
-    public static class SupermarketInteriorBuilder
+    public static partial class SupermarketInteriorBuilder
     {
         public const string RootName = "Supermarket_Interior";
         public const string SupermarketPath = "City_Buildings/North/Supermarket";
@@ -46,7 +46,7 @@ namespace CityGame.Shop.EditorTools
         internal static readonly Vector3 CashierSpot = new Vector3(4.75f, Floor, 2.6f);
         internal static readonly Vector3 TerminalPosition = new Vector3(3.12f, Floor, 1.75f);
         internal static readonly Vector3 CratePosition = new Vector3(-4.5f, Floor, 12.3f);
-        internal static readonly Vector3 ClaimSignPosition = new Vector3(-2.3f, Floor, 1.3f);
+        internal static readonly Vector3 ClaimSignPosition = new Vector3(-2.0f, Floor, 1.6f);
 
         [MenuItem("City/Build Supermarket Interior", priority = 3)]
         public static void BuildInterior()
@@ -90,8 +90,9 @@ namespace CityGame.Shop.EditorTools
             Transform slots = Group(root.transform, "Slots");
             BuildSlots(slots);
 
-            BuildDoors(root.transform, market.transform);
+            ShopDoors doors = BuildDoors(root.transform, market.transform);
             HideBuildingDoorLeaves(market.transform);
+            WireShop(root, doors);
 
             DisableShadows(root);
             CityMaterials.MarkStatic(staticGroup.gameObject);
@@ -175,7 +176,7 @@ namespace CityGame.Shop.EditorTools
             // Card terminal on a post at the customer side, next to the scanner end of the counter.
             Box(c, "TerminalPost", TerminalPosition + new Vector3(0f, 0.5f, 0f), new Vector3(0.06f, 1.0f, 0.06f), Dark, false);
 
-            Box(c, "BasketStack", new Vector3(-2.2f, Floor + 0.25f, 0.75f), new Vector3(0.5f, 0.5f, 0.35f), Red, true);
+            Box(c, "BasketStack", new Vector3(-3.2f, Floor + 0.25f, 0.75f), new Vector3(0.5f, 0.5f, 0.35f), Red, true);
         }
 
         private static void BuildStorage(Transform parent)
