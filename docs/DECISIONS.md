@@ -202,3 +202,16 @@
 - New `Player/PlayerRegistry` (player objects by client id on every peer) so clients can find the owner.
 - Menus (`UI/ShopMenus`) are temporary IMGUI windows centred on screen; while open the cursor is free and
   the player does not move. Esc or "Close" closes them.
+
+### Shop part 6 - Prices
+- Every slot has a small yellow shelf label with one world-space TextMeshPro text ("Milk   € 1,29").
+  Labels are only re-texted when their slot's good or price changes.
+- Owner presses E on a label: price menu with what was paid per item (average), the current price, the new
+  price with the margin per item, buttons -1,00 / -0,10 / -0,01 / +0,01 / +0,10 / +1,00 and a text field
+  (accepts "1,49" or "1.49"). Nothing changes until "Set price"; the server re-checks owner, reach (6 m,
+  so the menu still works a step away) and range.
+- Price range 0,01 to 1.000,00 euro per item. Empty slots have no price; the first item placed sets the
+  good's default price.
+- Items already in a basket keep the price they were taken at (changing a price never changes what a
+  waiting customer pays).
+- Customers see the price on the label and in the aim prompt; E on a label does nothing for them.

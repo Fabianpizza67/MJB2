@@ -9,7 +9,7 @@ namespace CityGame.UI
 {
     /// <summary>
     /// The shop's small menus (temporary IMGUI, centred so they work on any aspect ratio):
-    /// ordering a box at the delivery pallet. Menus only send requests; the server decides.
+    /// ordering a box at the delivery pallet and setting a slot's price. Menus only send requests; the server decides.
     /// While a menu is open the cursor is free and the player does not move (UiFocus).
     /// </summary>
     public class ShopMenus : MonoBehaviour
@@ -20,8 +20,12 @@ namespace CityGame.UI
         private enum Menu
         {
             None,
-            Order
+            Order,
+            Price
         }
+
+        private static readonly long[] PriceSteps = { -100, -10, -1, 1, 10, 100 };
+        private static readonly string[] PriceStepLabels = { "-1,00", "-0,10", "-0,01", "+0,01", "+0,10", "+1,00" };
 
         [SerializeField] private InputActionAsset controls;
 
@@ -31,6 +35,16 @@ namespace CityGame.UI
         private string[] orderLabels;
         private string bankLabel;
         private GUIStyle titleStyle;
+
+        private int priceSlot;
+        private long pendingCents;
+        private string typedPrice;
+        private int priceVersion = -1;
+        private string priceTitle;
+        private string pricePaid;
+        private string priceNow;
+        private string pendingText;
+        private int unitCost;
 
         public bool IsOpen => open != Menu.None;
 
@@ -61,6 +75,15 @@ namespace CityGame.UI
             PlayerWallet wallet = LocalWallet();
             bankLabel = wallet != null ? "Your bank: " + Money.Format(wallet.Bank) : string.Empty;
             Show(Menu.Order);
+        }
+
+        public void OpenPrice(ShopController shopController, int slot)
+        {
+            shop = shopController;
+            priceSlot = slot;
+            priceVersion = -1;
+            SetPending(shop.GetSlot(slot).price);
+            Show(Menu.Price);
         }
 
         public void Close()
@@ -117,6 +140,10 @@ namespace CityGame.UI
             {
                 DrawOrder();
             }
+            else if (open == Menu.Price)
+            {
+                DrawPrice();
+            }
             GUILayout.FlexibleSpace();
             if (GUILayout.Button("Close (Esc)", GUILayout.Height(32f)))
             {
@@ -142,6 +169,75 @@ namespace CityGame.UI
                 }
                 GUILayout.EndHorizontal();
             }
+        }
+
+        private void DrawPrice()
+        {
+            if (priceVersion != shop.Version)
+            {
+                SlotState state = shop.GetSlot(priceSlot);
+                if (state.item == ItemCatalog.None)
+                {
+                    Close();
+                    return;
+                }
+                priceVersion = shop.Version;
+                unitCost = state.unitCost;
+                priceTitle = "Price of " + shop.ItemName(state.item);
+                pricePaid = "You paid per item:  " + Money.Format(state.unitCost);
+                priceNow = "Selling price now:  " + Money.Format(state.price);
+                SetPending(pendingCents);
+            }
+
+            GUILayout.Label(priceTitle, titleStyle);
+            GUILayout.Label(pricePaid);
+            GUILayout.Label(priceNow);
+            GUILayout.Space(10f);
+            GUILayout.Label(pendingText);
+
+            GUILayout.BeginHorizontal();
+            for (int i = 0; i < PriceSteps.Length; i++)
+            {
+                if (GUILayout.Button(PriceStepLabels[i], GUILayout.Height(30f)))
+                {
+                    SetPending(pendingCents + PriceSteps[i]);
+                }
+            }
+            GUILayout.EndHorizontal();
+
+            GUILayout.BeginHorizontal();
+            GUILayout.Label("Type a price (euro):", GUILayout.Width(170f));
+            string typed = GUILayout.TextField(typedPrice, 10, GUILayout.Width(120f));
+            if (typed != typedPrice)
+            {
+                typedPrice = typed;
+                if (Money.TryParseEuros(typed, out long cents) && ShopRules.IsValidPrice(cents))
+                {
+                    pendingCents = cents;
+                    pendingText = PendingText(cents);
+                }
+            }
+            GUILayout.EndHorizontal();
+
+            GUILayout.Space(10f);
+            if (GUILayout.Button("Set price", GUILayout.Height(34f)))
+            {
+                shop.RequestSetPrice(priceSlot, pendingCents);
+                Close();
+            }
+        }
+
+        private void SetPending(long cents)
+        {
+            pendingCents = cents < ShopRules.MinPriceCents ? ShopRules.MinPriceCents
+                : cents > ShopRules.MaxPriceCents ? ShopRules.MaxPriceCents : cents;
+            typedPrice = (pendingCents / 100) + "," + (pendingCents % 100).ToString("00");
+            pendingText = PendingText(pendingCents);
+        }
+
+        private string PendingText(long cents)
+        {
+            return "New price:  " + Money.Format(cents) + "     margin per item:  " + Money.Format(cents - unitCost);
         }
 
         private static PlayerWallet LocalWallet()

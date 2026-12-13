@@ -55,6 +55,15 @@ namespace CityGame.Shop
                 menus.OpenOrder(this);
                 return true;
             }
+            if (target.Kind == ShopTargetKind.PriceLabel)
+            {
+                // Customers only read the label; the owner gets the price menu. Nothing to ask the server.
+                if (LocalIsOwner && GetSlot(target.Slot).item != ItemCatalog.None)
+                {
+                    menus.OpenPrice(this, target.Slot);
+                }
+                return true;
+            }
             return false;
         }
 
@@ -114,6 +123,8 @@ namespace CityGame.Shop
                     return state.count > 0 ? ItemName(state.item) + "  " + CityGame.Economy.Money.Format(state.price) : "Empty shelf";
                 case ShopTargetKind.Crate:
                     return CratePrompt();
+                case ShopTargetKind.PriceLabel:
+                    return LabelPrompt(target.Slot);
                 default:
                     return null;
             }

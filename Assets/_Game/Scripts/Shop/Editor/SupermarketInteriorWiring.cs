@@ -31,6 +31,10 @@ namespace CityGame.Shop.EditorTools
                 anchors[i] = slotRoot.GetChild(i);
                 AddTarget(targets, anchors[i].Find("Pick").gameObject, shop, ShopTargetKind.Slot, i);
             }
+            for (int i = 0; i < anchors.Length; i++)
+            {
+                AddTarget(targets, anchors[i].Find("Label").gameObject, shop, ShopTargetKind.PriceLabel, i);
+            }
 
             GameObject crate = root.transform.Find("Static/Storage/Crate_1").gameObject;
             crate.AddComponent<BoxCollider>();
@@ -47,6 +51,12 @@ namespace CityGame.Shop.EditorTools
             visualSo.FindProperty("shop").objectReferenceValue = shop;
             visualSo.FindProperty("boxMesh").objectReferenceValue = CityGame.World.BuildingKit.CubeMesh;
             visualSo.FindProperty("boxMaterial").objectReferenceValue = Cardboard;
+            SerializedProperty labelList = visualSo.FindProperty("labels");
+            labelList.arraySize = anchors.Length;
+            for (int i = 0; i < anchors.Length; i++)
+            {
+                labelList.GetArrayElementAtIndex(i).objectReferenceValue = anchors[i].Find("LabelText").GetComponent<TMPro.TMP_Text>();
+            }
             visualSo.ApplyModifiedPropertiesWithoutUndo();
 
             SerializedObject so = new SerializedObject(shop);

@@ -1,4 +1,5 @@
 using CityGame.Player;
+using TMPro;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -20,6 +21,10 @@ namespace CityGame.Shop
         [SerializeField] private Mesh boxMesh;
         [SerializeField] private Material boxMaterial;
         [SerializeField] private Vector3 carriedBoxSize = new Vector3(0.45f, 0.3f, 0.35f);
+        [SerializeField, Tooltip("Price label text per shelf slot.")]
+        private TMP_Text[] labels = new TMP_Text[0];
+
+        private SlotState[] labelStates;
 
         private Matrix4x4[][] matrices;
         private int[] counts;
@@ -53,6 +58,11 @@ namespace CityGame.Shop
                 receiveShadows = true,
                 worldBounds = new Bounds(Vector3.zero, new Vector3(10000f, 1000f, 10000f))
             };
+            labelStates = new SlotState[labels.Length];
+            for (int i = 0; i < labelStates.Length; i++)
+            {
+                labelStates[i].price = -1;
+            }
             ready = true;
         }
 
@@ -103,6 +113,22 @@ namespace CityGame.Shop
                 }
             }
             shop.AddCounterVisuals(this);
+            UpdateLabels();
+        }
+
+        /// <summary>Only labels whose good or price changed get new text.</summary>
+        private void UpdateLabels()
+        {
+            for (int slot = 0; slot < labels.Length && slot < shop.SlotCount; slot++)
+            {
+                SlotState state = shop.GetSlot(slot);
+                if (state.item == labelStates[slot].item && state.price == labelStates[slot].price)
+                {
+                    continue;
+                }
+                labelStates[slot] = state;
+                labels[slot].text = shop.LabelText(state);
+            }
         }
 
         /// <summary>Adds one item mesh at a world matrix (used by the checkout to show items on the counter).</summary>
