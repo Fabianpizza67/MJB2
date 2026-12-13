@@ -29,6 +29,7 @@ namespace CityGame.World.EditorTools
                 high = GlassMaterials.GetHigh()
             });
             SurfaceLibrary.AddEntries(entries);
+            WaterSkyLibrary.AddEntries(entries);
 
             QualityMaterialLibrary library = AssetDatabase.LoadAssetAtPath<QualityMaterialLibrary>(LibraryPath);
             if (library == null)
@@ -95,6 +96,7 @@ namespace CityGame.World.EditorTools
             {
                 root.AddComponent<SceneryMerger>();
             }
+            WaterSkyLibrary.EnsureSky(root);
             if (root.GetComponent<QualityLighting>() == null)
             {
                 root.AddComponent<QualityLighting>();

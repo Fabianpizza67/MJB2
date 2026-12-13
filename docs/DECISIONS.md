@@ -450,3 +450,28 @@
   shadows. On High they add about 260 draw calls at the town hall square; part 7 reports the totals.
 - Counts per build: 95 houses (1925 parts, 28 name plates), 236 lane marks, 30 kerb runs, 182 street items,
   76 ladders, 40 railing runs, 54 cables.
+
+## Map part 6 - Water and sky (decisions made while unattended)
+
+- **Water** uses a small hand-written URP shader (`Assets/_Game/Shaders/CityWater.shader`), swapped in per
+  level through the material library like the other surfaces:
+  - Low: the existing flat colour material (cheapest, no texture fetch).
+  - Medium: one scrolling wave normal layer, fake sky reflection and a sun glint; opaque.
+  - High: two wave layers, slightly see-through (alpha about 0.85), darker and clearer edges where the canal
+    bed or quay wall is close below the surface (reads the scene depth; the High URP asset now provides the
+    depth texture, Low and Medium do not pay for it).
+  - The "sky reflection" is the sky gradient from `SkyController` (shader globals), dimmed to 55 % because the
+    quays and houses block most of the bright horizon in a narrow canal. No planar or screen-space reflections.
+  - Physics are unchanged (the water colliders and quay blockers are separate), so canals stay walkable-safe.
+- **Sky** is a procedural skybox shader (`CitySky.shader`) driven by `SkyController` on City_Quality:
+  - Horizon colour = QualityLighting fog colour (FogDay / FogDusk / FogNight weights), so fog meets the sky.
+  - Low: gradient only. Medium and High: the same full sky (sun disc and glow along the sun light's
+    direction, moon disc opposite the sun, stars fading in at night, drifting clouds from a generated tiling
+    noise texture). A sky is one full-screen pass, so splitting Medium and High further saves nothing useful.
+  - The moon is drawn but casts no light: night lighting stays the existing ambient + street lights
+    (adding a moon shadow light would break the "only the sun casts shadows" rule).
+- Generated assets: `Generated/Textures/Water_Waves_N.png`, `Generated/Textures/Sky_Clouds.png`,
+  `Generated/Materials/Water_Canal_Med/High.mat`, `Sky_Simple.mat`, `Sky_Full.mat`. Menu:
+  City/Water and Sky/Build Water and Sky (also part of City/Materials/Rebuild Material Library).
+- Running City/Setup Graphics again re-created the High renderer's SSAO feature with the same settings (new
+  file id) and refreshed the post-processing profile; those regenerated assets are committed here.

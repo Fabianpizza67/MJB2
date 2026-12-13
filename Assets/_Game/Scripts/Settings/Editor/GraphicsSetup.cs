@@ -113,7 +113,8 @@ namespace CityGame.Settings.EditorTools
             renderers.arraySize = 1;
             renderers.GetArrayElementAtIndex(0).objectReferenceValue = renderer;
             so.FindProperty("m_DefaultRendererIndex").intValue = 0;
-            so.FindProperty("m_RequireDepthTexture").boolValue = false;
+            // High only: the water shader reads scene depth for its darker, more see-through edges.
+            so.FindProperty("m_RequireDepthTexture").boolValue = spec.highRenderer;
             so.FindProperty("m_RequireOpaqueTexture").boolValue = false;
             so.FindProperty("m_SupportsTerrainHoles").boolValue = false;
             so.FindProperty("m_EnableLODCrossFade").boolValue = false;
