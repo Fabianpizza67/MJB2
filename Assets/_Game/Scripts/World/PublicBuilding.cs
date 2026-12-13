@@ -34,6 +34,9 @@ namespace CityGame.World
 
         public float Width => width;
 
+        /// <summary>True when the ground floor is a big glass shop front.</summary>
+        public bool GlassFront => glassFront;
+
         public void Configure(float width, float depth, int floors, float floorHeight, Color wallColor,
             bool glassFront, int pillarCount, float doorWidth, string signText, Color signColor, Color signTextColor)
         {
@@ -139,15 +142,15 @@ namespace CityGame.World
             float doorTop = GroundFloorTop + 2.4f;
 
             BuildingKit.Box(root, "ShopGlassLeft", new Vector3((o.uMin - doorHalf) * 0.5f, o.CenterV, z),
-                new Vector3(-doorHalf - o.uMin, o.Height, 0.04f), materials.glass, true);
+                new Vector3(-doorHalf - o.uMin, o.Height, 0.04f), materials.ShopGlass, true);
             BuildingKit.Box(root, "ShopGlassRight", new Vector3((o.uMax + doorHalf) * 0.5f, o.CenterV, z),
-                new Vector3(o.uMax - doorHalf, o.Height, 0.04f), materials.glass, true);
+                new Vector3(o.uMax - doorHalf, o.Height, 0.04f), materials.ShopGlass, true);
             BuildingKit.Box(root, "ShopTransom", new Vector3(0f, (doorTop + o.vMax) * 0.5f, z),
-                new Vector3(doorWidth, o.vMax - doorTop, 0.04f), materials.glass, true);
+                new Vector3(doorWidth, o.vMax - doorTop, 0.04f), materials.ShopGlass, true);
             BuildingKit.Box(root, "ShopDoorLeft", new Vector3(-doorHalf * 0.5f, (GroundFloorTop + doorTop) * 0.5f, 0.12f),
-                new Vector3(doorHalf - 0.02f, doorTop - GroundFloorTop, 0.05f), materials.glass, true);
+                new Vector3(doorHalf - 0.02f, doorTop - GroundFloorTop, 0.05f), materials.ShopGlass, true);
             BuildingKit.Box(root, "ShopDoorRight", new Vector3(doorHalf * 0.5f, (GroundFloorTop + doorTop) * 0.5f, 0.12f),
-                new Vector3(doorHalf - 0.02f, doorTop - GroundFloorTop, 0.05f), materials.glass, true);
+                new Vector3(doorHalf - 0.02f, doorTop - GroundFloorTop, 0.05f), materials.ShopGlass, true);
 
             BuildingKit.Frame(root, o, 0.1f, materials.trim, true);
             BuildingKit.Frame(root, new WallOpening(-doorHalf, doorHalf, GroundFloorTop, doorTop), 0.08f, materials.trim, false);

@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c1ce7916a4431041a4f801fe0e4027f, type: 3}
+  m_Name: MaterialLibrary
+  m_EditorClassIdentifier: Assembly-CSharp::CityGame.World.QualityMaterialLibrary
+  entries:
+  - surface: ShopGlass
+    low: {fileID: 2100000, guid: b67e0338a8a8ed241a927a000146367a, type: 2}
+    medium: {fileID: 0}
+    high: {fileID: 2100000, guid: f4d4151a5e58de54f9dd48e885722425, type: 2}

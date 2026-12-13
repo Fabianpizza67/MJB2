@@ -309,7 +309,7 @@ namespace CityGame.Shop.EditorTools
         private static ShopDoors BuildDoors(Transform root, Transform market)
         {
             Transform dynamic = Group(root, "Doors");
-            Material glass = market.GetComponent<CityGame.World.PublicBuilding>().Materials.glass;
+            Material glass = market.GetComponent<CityGame.World.PublicBuilding>().Materials.ShopGlass;
 
             Transform left = SlidingLeaf(dynamic, "SlidingDoor_Left", -0.5f, glass);
             Transform right = SlidingLeaf(dynamic, "SlidingDoor_Right", 0.5f, glass);

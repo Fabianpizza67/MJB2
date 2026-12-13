@@ -20,6 +20,12 @@ namespace CityGame.World
         public Material stone;
         public Material accent;
 
+        [Tooltip("Optional: glass of a big shop front (see-through). Falls back to the normal glass.")]
+        public Material shopGlass;
+
+        /// <summary>Glass for shop fronts: the see-through shop glass when set, otherwise the normal glass.</summary>
+        public Material ShopGlass => shopGlass != null ? shopGlass : glass;
+
         public bool IsComplete =>
             wall != null && trim != null && glass != null && door != null &&
             roof != null && slab != null && stone != null && accent != null;

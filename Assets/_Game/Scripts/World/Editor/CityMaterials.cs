@@ -92,7 +92,8 @@ namespace CityGame.World.EditorTools
                 roof = Get("Roof_Anthracite", new Color(0.17f, 0.17f, 0.19f), 0.2f),
                 slab = Get("Slab_Concrete", new Color(0.5f, 0.5f, 0.48f)),
                 stone = Get("Stone_Light", new Color(0.78f, 0.76f, 0.71f), 0.15f),
-                accent = Get("Accent_" + ColorUtility.ToHtmlStringRGB(building.AccentColor), building.AccentColor, 0.3f)
+                accent = Get("Accent_" + ColorUtility.ToHtmlStringRGB(building.AccentColor), building.AccentColor, 0.3f),
+                shopGlass = building is PublicBuilding shop && shop.GlassFront ? GlassMaterials.GetLow() : null
             };
             EditorUtility.SetDirty(building);
         }

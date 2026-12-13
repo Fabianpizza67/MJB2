@@ -286,3 +286,28 @@
 - Draw calls measured on Low with all 24 slots full, looking down the aisles: the shop adds 53 batches
   (155 with the shop, 102 with its renderers off; the rest is the city through the glass front and the
   sun's shadow pass).
+
+## Map expansion and High-settings polish (decisions made while unattended)
+
+### General
+- Work happens on branch `feature/map-expansion`, made from `feature/supermarket-shop`.
+- Local changes that were already in the working copy before this task (`.gitignore` "Build/", URP asset
+  shader-prefilter churn, ProjectSettings, UnityConnectSettings) are not mine and are left uncommitted.
+- One scene object **City_Quality** carries the runtime quality components (material swap and later the
+  detail, light, sky and post toggles). They read the active quality level every frame (an int compare), so
+  the settings window, the editor's quality dropdown and the self-tests all drive them the same way.
+- The scene is always saved with the **Low** materials; Medium and High swap in at runtime.
+
+### Map part 1 - Supermarket windows
+- Only the supermarket's glass shop front and its sliding door leaves change. The building material set got
+  an optional `shopGlass` slot (falls back to the normal dark glass), so the bank, police and canal houses
+  keep `Glass_Dark`.
+- Low: `Glass_Shop_Low` is URP Lit with **alpha clip** in the opaque queue: fully clear except two thin
+  reflection streaks and a thin frosted band (generated `Generated/Textures/Glass_Streaks.png`). No blending,
+  so no transparency overdraw.
+- Medium and High: `Glass_Shop_High` is real URP transparent glass (premultiplied alpha 0.07, smoothness
+  0.82). Environment (sky) reflections are off on this glass: by day they washed the clear glass out and hid
+  the darker shop behind it. Sun highlights still show.
+- Neither glass casts shadows (shadow caster pass off), so daylight is not blocked by the shop front.
+- The interior's existing lighting (emissive ceiling panels plus 2 point lights) is bright enough to see in
+  from the street by day and at night (checked with screenshots on Low and High); no lights were added.
