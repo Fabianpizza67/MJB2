@@ -11,7 +11,8 @@ namespace CityGame.Core.EditorTools
     /// <summary>Checks the quality presets, auto-detection and settings wiring. Restores the editor state afterwards.</summary>
     public static class SelfTestsSettings
     {
-        private static readonly float[] ExpectedShadowDistance = { 20f, 50f, 100f };
+        // Shadow distances from the map part 4 lighting presets (docs/DECISIONS.md).
+        private static readonly float[] ExpectedShadowDistance = { 20f, 40f, 80f };
         private static readonly int[] ExpectedMsaa = { 1, 2, 4 };
         private static readonly bool[] ExpectedSoftShadows = { false, false, true };
         private static readonly bool[] ExpectedHdr = { false, false, true };
@@ -49,7 +50,9 @@ namespace CityGame.Core.EditorTools
                     SelfTests.Check(urp.supportsSoftShadows == ExpectedSoftShadows[p], label + " soft shadows " + ExpectedSoftShadows[p]);
                     SelfTests.Check(urp.supportsHDR == ExpectedHdr[p], label + " HDR " + ExpectedHdr[p]);
                     SelfTests.Check(Mathf.Approximately(urp.renderScale, 0.75f), label + " takes the resolution scale");
-                    SelfTests.Check(!urp.supportsCameraDepthTexture && !urp.supportsCameraOpaqueTexture, label + " has no depth/opaque texture cost");
+                    // Only High pays for the depth texture (its water reads scene depth, map part 6); no level copies colour.
+                    SelfTests.Check(urp.supportsCameraDepthTexture == (preset == GraphicsPreset.High) && !urp.supportsCameraOpaqueTexture,
+                        label + " depth texture only on High, no opaque texture");
                 }
             }
             finally

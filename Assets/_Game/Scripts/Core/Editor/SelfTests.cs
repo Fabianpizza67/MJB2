@@ -7,7 +7,8 @@ namespace CityGame.Core.EditorTools
 {
     /// <summary>
     /// City/Run Self-Tests: quick edit-mode checks of the generated city and the pure game logic.
-    /// Results go to the console as one "SELFTEST PASS" or "SELFTEST FAIL" line plus details.
+    /// City/Run Self-Tests In Play Mode: checks on the loaded scene (quality swapping, light pool).
+    /// Results go to the console as one "SELFTEST PASS" / "PLAYTEST PASS" (or FAIL) line plus details.
     /// </summary>
     public static class SelfTests
     {
@@ -27,9 +28,30 @@ namespace CityGame.Core.EditorTools
             Run("Goods", CityGame.Shop.EditorTools.SelfTestsGoods.Run);
             Run("Money", CityGame.Economy.EditorTools.SelfTestsMoney.Run);
             Run("ShopRules", CityGame.Shop.EditorTools.SelfTestsShopRules.Run);
+            Run("Map", CityGame.World.EditorTools.SelfTestsMap.Run);
+            Run("Quality", CityGame.World.EditorTools.SelfTestsQuality.Run);
+            Report("SELFTEST");
+        }
 
+        /// <summary>Checks that need the loaded, merged scene: enter Play mode first.</summary>
+        [MenuItem("City/Run Self-Tests In Play Mode", priority = 101)]
+        public static void RunPlay()
+        {
+            Failures.Clear();
+            checks = 0;
+            if (!Application.isPlaying)
+            {
+                Debug.LogError("PLAYTEST FAIL: enter Play mode first.");
+                return;
+            }
+            Run("QualityPlay", CityGame.World.EditorTools.SelfTestsQuality.RunPlay);
+            Report("PLAYTEST");
+        }
+
+        private static void Report(string label)
+        {
             StringBuilder report = new StringBuilder();
-            report.Append(Failures.Count == 0 ? "SELFTEST PASS" : "SELFTEST FAIL").Append(" (").Append(checks).Append(" checks, ")
+            report.Append(label).Append(Failures.Count == 0 ? " PASS" : " FAIL").Append(" (").Append(checks).Append(" checks, ")
                 .Append(Failures.Count).Append(" failed)");
             for (int i = 0; i < Failures.Count; i++)
             {

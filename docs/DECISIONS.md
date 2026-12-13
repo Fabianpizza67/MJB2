@@ -485,3 +485,19 @@
 - Shadow changes that affect every level: flat ground no longer casts shadows; merged groups cast shadows
   when any non-flat part did.
 - Frame rates were measured only on the development PC; target hardware is in the hand-test checklist.
+
+## Map part 8 - Self-tests (decisions made while unattended)
+
+- New edit-mode groups in City/Run Self-Tests: `Map` (expansion and details rebuilt twice with equal counts, no
+  detail colliders, boundary closed on all four sides, a ground ray every 2 m over the whole play area, NavMesh
+  on the square, shopping street, park, both new districts and every new bridge deck with complete paths from
+  the spawn, no missing scripts, empty material slots or broken shaders) and `Quality` (every library surface
+  resolves on every level, glass and water variants, depth texture and light limits per level, detail masks,
+  Low combine rules, sky materials).
+- New menu City/Run Self-Tests In Play Mode (checks that need the merged scene: material swap on the merged
+  bricks, Low combined meshes only on Low, street light pool 4/8/16 at night and 0 by day).
+- Two older settings checks still expected the shadow distances from before part 4 (50/100 m) and no depth
+  texture anywhere; they now expect 20/40/80 m and a depth texture on High only, as decided in parts 4 and 6.
+- Result: SELFTEST PASS (206 checks), PLAYTEST PASS (16 checks), no console errors or warnings entering Play
+  mode and starting a Host.
+- Not automated: a second player joining as Client (needs a second instance), listed in the hand test.
