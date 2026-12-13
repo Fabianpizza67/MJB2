@@ -113,7 +113,9 @@ namespace CityGame.Settings.EditorTools
             so.FindProperty("m_EnableLODCrossFade").boolValue = false;
             so.FindProperty("m_UseAdaptivePerformance").boolValue = false;
             so.FindProperty("m_AdditionalLightShadowsSupported").boolValue = false;
-            so.FindProperty("m_AdditionalLightsRenderingMode").intValue = 0; // no additional lights in this game
+            // Only the shop's two shadowless point lights use this: per-vertex on Low, per-pixel above.
+            so.FindProperty("m_AdditionalLightsRenderingMode").intValue = spec.shadowDistance < 30f ? 2 : 1;
+            so.FindProperty("m_AdditionalLightsPerObjectLimit").intValue = 2;
             so.FindProperty("m_RenderScale").floatValue = 1f;
             so.FindProperty("m_SupportsHDR").boolValue = spec.hdr;
             so.FindProperty("m_MSAA").intValue = spec.msaa;

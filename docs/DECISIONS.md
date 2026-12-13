@@ -89,3 +89,47 @@
   rebuilt twice per second (no per-frame allocation).
 - Scene objects added: `PostProcessing` (global Volume) and `Settings` (GraphicsSettings, SettingsWindow,
   FpsCounter).
+
+## Supermarket shop (decisions made while unattended)
+
+### General
+- Work happens on branch `feature/supermarket-shop` (branched from `feature/furniture-daynight-settings`).
+- New script folders `Scripts/Shop` (shop, goods, NPC) and `Scripts/Economy` (money and wallets): the
+  shop system did not fit any of the existing folders.
+- Interaction framework (reusable for everything later): `Core/Interactable` on the collider you aim at,
+  `Player/PlayerInteractor` casts a 2.6 m ray from the camera (triggers included), E / left mouse /
+  gamepad west calls `Interact`, holding repeats for interactables that allow it (first repeat after
+  0.35 s, then every 0.15 s). The client only *asks*; every request is re-checked on the server,
+  including a reach check from the player's real (server) position, 3.5 m to allow for latency.
+- `Player/PlayerMessages` lets the server show a short message on one player's screen (HUD, 4 s).
+- `UI/PlayerHud` (on the player prefab, owner only, temporary IMGUI like the other menus): crosshair dot,
+  prompt under it, messages at the top, info panel top-left fed by `Core/HudSources`. It only draws cached
+  strings so it does not allocate text every frame. Scales with screen height (ultrawide safe).
+- New menu **City/Setup Player Prefab** adds and wires the player components (re-runnable).
+- `PlayerController.ServerTeleport` added (server only), used by the scripted tests.
+
+### Shop part 1 - Interior (City/Build Supermarket Interior)
+- Root `Supermarket_Interior` is a scene root placed exactly on the Supermarket building (16 x 14 m inside
+  the walls); run it after City/Build Buildings. It is an in-scene NetworkObject so the shop's state can
+  live on it.
+- The building's own fixed glass door leaves are deactivated and replaced by two sliding glass leaves.
+  Note: the building's glass is the existing dark opaque "glass" material, so you cannot see inside from the
+  street; changing the facade was out of scope.
+- Layout: 3 double-sided shelf units ("Aisle 1-3") running front to back; per side 2 sections x 2 levels
+  = 24 slots in total. Checkout counter right of the door with the cashier mat behind it (+X side), the card
+  terminal on a post at the customer side by the scanner. Storage room across the back (3 m deep) behind a
+  partition with the "Staff only" door; the delivery pallet is in there.
+- Each shelf unit has one inset box collider; the slot and price-label targets stick out 5 cm in front of
+  it so the interaction ray hits them first.
+- Lighting: 14 emissive ceiling panels (always on) plus exactly **2 shadowless point lights**. Additional
+  lights were disabled in all quality presets, so City/Setup Graphics now enables them: per-vertex on Low,
+  per-pixel on Medium/High, at most 2 per object.
+- All interior renderers cast no shadows (they are under a roof) and are static-batched (text excluded);
+  every material has instancing on.
+- Sliding door: server checks every 0.1 s whether any player or registered NPC is within 2.5 m (flat
+  distance) of the doorway, syncs one bool, every peer slides the leaves (kinematic bodies, so the server's
+  colliders really block when closed).
+- Staff door: swings into the storage room; the server decides who may open it (owner, from part 4) and
+  closes it by itself after 5 s, but never while someone stands within 1.3 m of it.
+- Aisle signs say "Aisle 1/2/3" instead of product groups because the owner decides what goes where.
+- A day/night self-test assumed exactly one light in the scene; it now checks that only the sun casts shadows.

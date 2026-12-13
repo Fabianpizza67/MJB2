@@ -58,7 +58,7 @@ namespace CityGame.Core.EditorTools
                     shadowCasters++;
                 }
             }
-            SelfTests.Check(lights.Length == 1 && shadowCasters == 1, "exactly one light in the scene and it is the shadow caster");
+            SelfTests.Check(shadowCasters == 1 && lights.Length <= 3, "only the sun casts shadows (plus at most the shop's 2 shadowless lights)");
         }
 
         private static float Elevation(float hours)

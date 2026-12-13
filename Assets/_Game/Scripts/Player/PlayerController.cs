@@ -176,6 +176,21 @@ namespace CityGame.Player
             }
         }
 
+        /// <summary>Server only: moves the player instantly (used by tests and future respawns).</summary>
+        public void ServerTeleport(Vector3 position, float yaw)
+        {
+            if (!IsServer)
+            {
+                return;
+            }
+            serverYaw = yaw;
+            serverMove = Vector2.zero;
+            verticalVelocity = 0f;
+            characterController.enabled = false;
+            networkTransform.Teleport(position, Quaternion.Euler(0f, yaw, 0f), transform.localScale);
+            characterController.enabled = true;
+        }
+
         private void PlaceAtSpawnPoint(bool teleport)
         {
             Vector3 position = Vector3.zero;

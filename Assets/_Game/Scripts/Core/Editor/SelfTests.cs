@@ -23,6 +23,7 @@ namespace CityGame.Core.EditorTools
             Run("Furniture", SelfTestsFurniture.Run);
             Run("DayNight", SelfTestsDayNight.Run);
             Run("Settings", SelfTestsSettings.Run);
+            Run("ShopInterior", CityGame.Shop.EditorTools.SelfTestsShopInterior.Run);
 
             StringBuilder report = new StringBuilder();
             report.Append(Failures.Count == 0 ? "SELFTEST PASS" : "SELFTEST FAIL").Append(" (").Append(checks).Append(" checks, ")
