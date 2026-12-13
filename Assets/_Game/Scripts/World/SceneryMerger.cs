@@ -62,7 +62,7 @@ namespace CityGame.World
                     }
                     Transform merged = new GameObject(MergedName).transform;
                     merged.SetParent(part, false);
-                    MeshMerger.Merge(part, merged, CellSize, false);
+                    MeshMerger.Merge(part, merged, CellSize, false, palette != null ? palette.Get(LowCombined.MaterialName) : null);
                 }
             }
         }

@@ -149,3 +149,5 @@ MonoBehaviour:
     material: {fileID: 2100000, guid: 45ab40e0347f4274896f620a9431ef9f, type: 2}
   - name: Accent_333338
     material: {fileID: 2100000, guid: e4858c35f33d5de4b8ab6d7fd9490334, type: 2}
+  - name: Low_VertexColor
+    material: {fileID: 2100000, guid: 958ec7e35ae9cb44386c652189925c61, type: 2}

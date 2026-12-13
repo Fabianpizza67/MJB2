@@ -49,10 +49,11 @@ namespace CityGame.World
         }
 
         /// <summary>Merges everything under <paramref name="root"/> into children of <paramref name="output"/>. Returns the number of merged meshes.</summary>
-        public static int Merge(Transform root, Transform output, float cellSize, bool keepReadable)
+        public static int Merge(Transform root, Transform output, float cellSize, bool keepReadable, Material lowCombined = null)
         {
             MeshRenderer[] renderers = root.GetComponentsInChildren<MeshRenderer>(true);
             Dictionary<Key, List<CombineInstance>> groups = new Dictionary<Key, List<CombineInstance>>(new KeyComparer());
+            Dictionary<Key, bool> casters = new Dictionary<Key, bool>(new KeyComparer());
             List<MeshRenderer> merged = new List<MeshRenderer>();
             Matrix4x4 toOutput = output.worldToLocalMatrix;
 
@@ -64,14 +65,17 @@ namespace CityGame.World
                     continue;
                 }
                 MeshFilter filter = renderer.GetComponent<MeshFilter>();
-                Vector3 center = renderer.bounds.center;
+                Bounds bounds = renderer.bounds;
+                Vector3 center = bounds.center;
                 float cell = CellFor(renderer.gameObject.layer, cellSize);
+                // Cells are centred on the origin, so the middle of the map (spawn, main canal) sits inside one
+                // cell instead of on the corner of four, which would draw every material four times there.
                 Key key = new Key
                 {
-                    cellX = Mathf.FloorToInt(center.x / cell),
-                    cellZ = Mathf.FloorToInt(center.z / cell),
+                    cellX = Mathf.FloorToInt(center.x / cell + 0.5f),
+                    cellZ = Mathf.FloorToInt(center.z / cell + 0.5f),
                     material = renderer.sharedMaterial,
-                    shadows = renderer.shadowCastingMode,
+                    shadows = ShadowCastingMode.On,
                     receive = renderer.receiveShadows,
                     layer = renderer.gameObject.layer
                 };
@@ -79,12 +83,21 @@ namespace CityGame.World
                 {
                     list = new List<CombineInstance>();
                     groups.Add(key, list);
+                    casters[key] = false;
+                }
+                // One draw per material and cell: the merged mesh casts shadows when any part that is not flat
+                // ground did (a few small parts that had shadows off then cast them too, which is invisible).
+                if (renderer.shadowCastingMode != ShadowCastingMode.Off && !IsFlatGround(bounds))
+                {
+                    casters[key] = true;
                 }
                 list.Add(new CombineInstance { mesh = filter.sharedMesh, transform = toOutput * renderer.localToWorldMatrix });
                 merged.Add(renderer);
             }
 
             int count = 0;
+            List<MeshRenderer> created = new List<MeshRenderer>();
+            List<Vector2Int> createdCells = new List<Vector2Int>();
             foreach (KeyValuePair<Key, List<CombineInstance>> pair in groups)
             {
                 Mesh mesh = new Mesh
@@ -95,20 +108,36 @@ namespace CityGame.World
                 mesh.CombineMeshes(pair.Value.ToArray(), true, true, false);
                 WorldUVs(mesh, output.localToWorldMatrix);
                 mesh.RecalculateBounds();
-                if (!keepReadable)
-                {
-                    mesh.UploadMeshData(true);
-                }
 
                 GameObject go = new GameObject(mesh.name);
                 go.layer = pair.Key.layer;
                 go.transform.SetParent(output, false);
                 go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                if (Application.isPlaying)
+                {
+                    OwnedMesh.Attach(go, mesh);
+                }
                 MeshRenderer renderer = go.AddComponent<MeshRenderer>();
                 renderer.sharedMaterial = pair.Key.material;
-                renderer.shadowCastingMode = pair.Key.shadows;
+                renderer.shadowCastingMode = casters[pair.Key] ? ShadowCastingMode.On : ShadowCastingMode.Off;
                 renderer.receiveShadows = pair.Key.receive;
+                created.Add(renderer);
+                createdCells.Add(new Vector2Int(pair.Key.cellX, pair.Key.cellZ));
                 count++;
+            }
+
+            if (lowCombined != null && Application.isPlaying)
+            {
+                LowCombined.Build(output, created, createdCells, lowCombined, keepReadable);
+            }
+            if (!keepReadable)
+            {
+                for (int i = 0; i < created.Count; i++)
+                {
+                    Mesh mesh = created[i].GetComponent<MeshFilter>().sharedMesh;
+                    mesh.colors32 = null; // only needed while building the Low combined meshes
+                    mesh.UploadMeshData(true);
+                }
             }
 
             for (int i = 0; i < merged.Count; i++)
@@ -160,7 +189,19 @@ namespace CityGame.World
             mesh.RecalculateTangents();
         }
 
-        /// <summary>Props and both detail tiers are merged in small cells, so their cull distance still works per cell.</summary>
+        /// <summary>
+        /// Thin surfaces lying on the ground (roads, pavements, grass, water, paint) cast no visible shadow, so
+        /// they are merged as receivers only and skip the shadow pass.
+        /// </summary>
+        public static bool IsFlatGround(Bounds bounds)
+        {
+            return bounds.size.y < FlatHeight && bounds.max.y < FlatTop;
+        }
+
+        public const float FlatHeight = 0.25f;
+        public const float FlatTop = 0.6f;
+
+        /// <summary>Props are merged in 16 m cells and details in 48 m cells, so their cull distance still works per cell.</summary>
         public static float CellFor(int layer, float cellSize)
         {
             if (layer == CityLayers.Props)

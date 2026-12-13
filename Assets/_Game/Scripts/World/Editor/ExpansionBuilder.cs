@@ -58,6 +58,7 @@ namespace CityGame.World.EditorTools
             {
                 list.Add(new CityPalette.Named { name = spec.name, material = Create(spec) });
             }
+            list.Add(new CityPalette.Named { name = LowCombined.MaterialName, material = LowVertexColorMaterial() });
             CityPalette palette = AssetDatabase.LoadAssetAtPath<CityPalette>(PalettePath);
             if (palette == null)
             {
@@ -88,6 +89,23 @@ namespace CityGame.World.EditorTools
         }
 
         /// <summary>Always-on soft ceiling light of the empty shop shells.</summary>
+        /// <summary>The one material of the Low combined scenery (colour from the vertices).</summary>
+        private static Material LowVertexColorMaterial()
+        {
+            const string path = SurfaceLibrary.MaterialFolder + "/" + LowCombined.MaterialName + ".mat";
+            Shader shader = Shader.Find("CityGame/VertexColorLit");
+            Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material == null)
+            {
+                material = new Material(shader);
+                AssetDatabase.CreateAsset(material, path);
+            }
+            material.shader = shader;
+            material.enableInstancing = false;
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
         private static Material ShellLight(MaterialSpec spec)
         {
             Material material = CityMaterials.GetEmissive(spec.name, spec.color);

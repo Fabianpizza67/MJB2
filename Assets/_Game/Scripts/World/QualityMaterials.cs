@@ -56,6 +56,7 @@ namespace CityGame.World
         {
             applied = preset;
             hasApplied = true;
+            LowCombined.Apply(preset);
             if (library == null)
             {
                 return 0;

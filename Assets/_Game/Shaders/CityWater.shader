@@ -82,7 +82,6 @@ Shader "CityGame/Water"
                 float4 positionCS : SV_POSITION;
                 float3 positionWS : TEXCOORD0;
                 float4 screenPos : TEXCOORD1;
-                half fogFactor : TEXCOORD2;
                 UNITY_VERTEX_OUTPUT_STEREO
             };
 
@@ -95,7 +94,6 @@ Shader "CityGame/Water"
                 output.positionCS = p.positionCS;
                 output.positionWS = p.positionWS;
                 output.screenPos = ComputeScreenPos(p.positionCS);
-                output.fogFactor = ComputeFogFactor(p.positionCS.z);
                 return output;
             }
 
@@ -141,7 +139,8 @@ Shader "CityGame/Water"
                 alpha = saturate(alpha + fresnel * 0.3h);
                 #endif
 
-                color = MixFog(color, input.fogFactor);
+                // Fog per pixel: canal surfaces are long quads, per-vertex fog would smear.
+                color = MixFog(color, ComputeFogFactor(TransformWorldToHClip(input.positionWS).z));
                 return half4(color, alpha);
             }
             ENDHLSL

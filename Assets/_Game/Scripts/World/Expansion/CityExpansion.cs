@@ -95,7 +95,7 @@ namespace CityGame.World.Expansion
                 LampRegistry.Collect(root);
             }
             Transform merged = PropKit.Group(root, MergedName);
-            MeshMerger.Merge(root, merged, MergeCellSize, editorPreview);
+            MeshMerger.Merge(root, merged, MergeCellSize, editorPreview, palette.Get(LowCombined.MaterialName));
 
             if (editorPreview)
             {

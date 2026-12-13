@@ -475,3 +475,13 @@
   City/Water and Sky/Build Water and Sky (also part of City/Materials/Rebuild Material Library).
 - Running City/Setup Graphics again re-created the High renderer's SSAO feature with the same settings (new
   file id) and refreshed the post-processing profile; those regenerated assets are committed here.
+
+## Map part 7 - Performance (decisions made while unattended)
+
+- To reach the Low target (about 150 draw calls) without lowering the view distance or removing content, Low
+  draws vertex-coloured combined meshes (one per cell, layer and shadow setting) with a small custom shader
+  instead of the URP Lit materials. This costs 57 MB of extra mesh memory, kept on all levels so switching
+  levels in play is instant. Details in docs/PERF.md.
+- Shadow changes that affect every level: flat ground no longer casts shadows; merged groups cast shadows
+  when any non-flat part did.
+- Frame rates were measured only on the development PC; target hardware is in the hand-test checklist.
