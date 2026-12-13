@@ -48,6 +48,10 @@ namespace CityGame.Core.EditorTools
                 }
             }
             SelfTests.Check(allInstanced, "all furniture materials have GPU instancing enabled");
+
+            Material lampAsset = UnityEditor.AssetDatabase.LoadAssetAtPath<Material>("Assets/_Game/Materials/Lamp_Emissive.mat");
+            SelfTests.Check(lampAsset != null && lampAsset.IsKeywordEnabled("_EMISSION"),
+                "lamp material keeps the _EMISSION keyword (so builds include the emissive variant)");
             SelfTests.Check(glowOffAtStart, "lamp glow starts disabled (DayNightCycle turns it on)");
 
             Physics.SyncTransforms();

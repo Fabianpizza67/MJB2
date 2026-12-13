@@ -26,3 +26,26 @@
 - GPU instancing is enabled on every shared material. Note: URP's SRP Batcher takes priority over
   instancing for these Lit materials; both are on, Unity picks the cheaper path.
 - Everything is marked static for batching (TextMeshPro objects excluded).
+
+### Part 2 - Day and night (DayNightCycle)
+- Amsterdam time is computed by hand (UTC+1, UTC+2 between the last Sundays of March and October at
+  01:00 UTC) in `SunMath.cs` instead of `TimeZoneInfo`, so Windows, macOS and Linux dedicated servers
+  behave the same without relying on installed time zone data.
+- The server writes the time of day (hours) to a `NetworkVariable<float>` every 5 s and right after a skip;
+  clients advance it locally between updates. No per-frame network traffic.
+- Displayed time glides towards the target at 6 game-hours per second, so F5 jumps and late joins never
+  make the lighting pop.
+- Sun path (rough December): sunrise 08:00, sunset 17:00, highest 20 degrees at 12:30, rising in the
+  south-east (125) and setting in the south-west (235). Day and night are stretched separately.
+- At night the sun stays on the same path below the horizon with intensity 0 and its shadows switched
+  off (saves the shadow pass). No moonlight; the night look comes from a dark blue flat ambient colour.
+- Ambient lighting switches to Flat colour at runtime (night, twilight, day colours blended by sun height).
+- Streetlights fade in below +3 degrees sun height and are fully on below -3 degrees.
+- Runtime copies of the lamp and glow materials are swapped onto all lamps once at start, so all lamps
+  still share one material and the assets never change in play mode.
+- The lamp material keeps a tiny non-black emission colour in the asset: URP removes the `_EMISSION`
+  keyword from materials with pure black emission, which could strip the emissive variant from builds.
+- F5 (new `System/DebugSkipTime` action) adds 3 hours. Clients ask the server with an RPC; the server only
+  obeys when it is itself a development build or the editor, so release servers ignore it.
+- Before connecting (start menu) the cycle runs on the local clock so the menu shows the right light.
+- The cycle lives on a scene object `DayNight` (in-scene NetworkObject + DayNightCycle).

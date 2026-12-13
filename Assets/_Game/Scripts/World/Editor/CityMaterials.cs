@@ -28,14 +28,16 @@ namespace CityGame.World.EditorTools
         public static Material Trim => Get("Trim_White", new Color(0.9f, 0.9f, 0.88f), 0.2f);
 
         /// <summary>
-        /// Lit material with emission enabled but black (off). DayNightCycle drives the emission colour
-        /// at runtime on a copy, so the asset itself never changes while playing.
+        /// Lit material with emission enabled but practically off. DayNightCycle drives the emission colour
+        /// at runtime on a copy, so the asset itself never changes while playing. The stored colour is a tiny
+        /// non-black value: URP strips the _EMISSION keyword from materials whose emission is pure black,
+        /// and without the keyword the emissive shader variant could be stripped from builds.
         /// </summary>
         public static Material GetEmissive(string name, Color color)
         {
             Material material = Get(name, color, 0.5f);
             material.EnableKeyword("_EMISSION");
-            material.SetColor("_EmissionColor", Color.black);
+            material.SetColor("_EmissionColor", new Color(0.002f, 0.002f, 0.002f));
             material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
             EditorUtility.SetDirty(material);
             return material;
