@@ -266,3 +266,23 @@
 - **F6** (editor and development builds, checked on the server) spawns one now at a hidden point, or at the
   point farthest from the shop if none is hidden. Ignored when an NPC is already out.
 - A cashier pressing E with everything scanned now gets "waiting for the customer to pay".
+
+### Shop part 9 - Self-tests
+- Edit-mode tests run in the existing **City/Run Self-Tests** menu (new group "ShopRules", next to "Money"):
+  basket totals, box cost, visible meshes per stock, stocking rules (one good per slot, capacity counts
+  reserved items), average paid price, price range, 500 seeded NPC shopping lists (never over 15,00,
+  1-4 items, never more than a slot holds, nothing when all is too expensive) and the out-of-sight frustum
+  test (straight ahead / behind / beyond far plane, 16:9 versus 32:9, margin). Card fee and wallet
+  transfers were already covered by the "Money" group. Result: 144 checks pass.
+- Play-mode test: **City/Run Shop Play Test** enters Play mode, starts a host and drives the real requests:
+  claim, order a box (bank charged 12 x import cost, second box refused), hold-E stocking to 10, set and
+  reject a price, return the box with refund, take 3, counter, pay refused without cashier, clock in, scan
+  one per press, pay by card (customer bank, shop funds minus 1 % fee), buy one more in cash (no fee),
+  leave the shop with 2 items (back on the shelf after 10 s, cashier clocked out) and the sliding door.
+  It keeps its progress in SessionState so it survives the domain reload of entering Play mode, prints
+  "SHOP PLAYTEST PASS/FAIL" and leaves Play mode. Result: 30 checks pass.
+- Not a Unity Test Framework suite: the project has no test assemblies yet, and these menus match the
+  existing self-test style.
+- Draw calls measured on Low with all 24 slots full, looking down the aisles: the shop adds 53 batches
+  (155 with the shop, 102 with its renderers off; the rest is the city through the glass front and the
+  sun's shadow pass).
