@@ -25,6 +25,13 @@ namespace CityGame.World
         {
             GameObject[] roots = gameObject.scene.GetRootGameObjects();
             MarkSmallProps(roots);
+            for (int i = 0; i < roots.Length; i++)
+            {
+                if (System.Array.IndexOf(SmallPropRoots, roots[i].name) >= 0)
+                {
+                    LampRegistry.Collect(roots[i].transform);
+                }
+            }
             for (int t = 0; t < Targets.Length; t++)
             {
                 string target = Targets[t];

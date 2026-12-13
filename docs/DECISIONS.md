@@ -388,3 +388,36 @@
 - Memory: the library asset references all twins, so High and Medium textures load on every level (about
   25 MB of compressed textures on the GPU). Accepted for now; loading them on demand would need Addressables.
 - The fountain on the square was rebuilt: its water was coplanar with the basin top and flickered.
+
+### Map part 4 - Lighting
+- City/Setup Graphics now writes these per-level settings (re-runnable as before):
+  | | Low | Medium | High |
+  |---|---|---|---|
+  | Sun shadows | 20 m, 1 cascade, hard, 1024 | 40 m, 2 cascades, hard, 2048 | 80 m, 4 cascades, soft, 2048 |
+  | Renderer | Forward, no features | Forward, no features | Forward+ with light SSAO (half res) |
+  | Post-processing | off | off (no bloom) | tone mapping, bloom 0.2, vignette, grading |
+  | Reflection probes | off | on | on |
+  | Pooled street lights | 4 | 8 | 16 |
+  | Lights per object | 4 | 8 | no limit (Forward+) |
+- High got its own renderer asset (`URP_Renderer_High`) because renderer features are shared by every
+  quality level that uses a renderer; Low and Medium keep the lean one.
+- Additional lights are per-pixel on every level now (Low was per-vertex). Merged scenery has huge triangles,
+  so per-vertex lamp light would not show at all.
+- **Street lights**: every lamp keeps its cheap emissive head and glow; `StreetLightPool` (on City_Quality)
+  moves 4/8/16 shadowless point lights to the lamps nearest the camera four times a second, only from dusk.
+  Lamp positions are recorded by `LampRegistry` before the meshes are merged (87 lamps). Intensity 40,
+  range 18 m (lower values were invisible with URP's physical falloff from a 5.7 m lamp head).
+- **Day / dusk / night grading** (`QualityLighting`): weights from the sun elevation blend three looks into
+  Color Adjustments and White Balance on a runtime copy of the post profile (dusk warm and saturated, night
+  cool, desaturated and slightly lifted). Only visible on High, where post-processing runs.
+- **Fog/haze on every level**, linear, ending just before the view distance (start at 35 / 30 / 18 % of it on
+  Low / Medium / High) in a day, dusk or night colour. It hides the far clip plane, which also matters on
+  Low. Part 6 makes the sky use the same colours.
+- **Reflection probes**: 8 baked box-projected probes (canal streets, square, shopping street, park) from
+  City/Lighting/Setup Lighting, stored as cubemaps in `Scenes/Neighbourhood`. They are baked by day, so
+  QualityLighting dims them towards night (intensity 0.12 at night) instead of keeping a second night bake.
+- The settings screen needs no new controls: it already switches the quality level, and every quality
+  component follows the active level, so switching Low/Medium/High in play mode applies everything at once
+  (checked as Host: no errors or warnings).
+- The URP assets had unrelated local changes (shader prefilter flags) before this task; Setup Graphics
+  rewrites those files, so they are committed with this part.

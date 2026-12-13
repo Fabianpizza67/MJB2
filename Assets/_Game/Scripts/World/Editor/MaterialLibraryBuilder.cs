@@ -95,6 +95,14 @@ namespace CityGame.World.EditorTools
             {
                 root.AddComponent<SceneryMerger>();
             }
+            if (root.GetComponent<QualityLighting>() == null)
+            {
+                root.AddComponent<QualityLighting>();
+            }
+            if (root.GetComponent<StreetLightPool>() == null)
+            {
+                root.AddComponent<StreetLightPool>();
+            }
             ClearStaticBatchingOnMergedScenery(scene);
             EditorSceneManager.MarkSceneDirty(scene);
             return root;

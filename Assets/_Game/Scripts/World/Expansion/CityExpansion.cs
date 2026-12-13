@@ -85,6 +85,10 @@ namespace CityGame.World.Expansion
             ParkPart.Build(root, palette);
             BoundaryPart.Build(root, palette);
 
+            if (Application.isPlaying)
+            {
+                LampRegistry.Collect(root);
+            }
             Transform merged = PropKit.Group(root, MergedName);
             MeshMerger.Merge(root, merged, MergeCellSize, editorPreview);
 

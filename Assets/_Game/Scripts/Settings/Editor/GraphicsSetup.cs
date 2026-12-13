@@ -10,8 +10,10 @@ using UnityEngine.SceneManagement;
 namespace CityGame.Settings.EditorTools
 {
     /// <summary>
-    /// City/Setup Graphics: creates the lean URP renderer, the Low/Medium/High URP assets and quality levels,
-    /// the light post-processing profile, and the scene objects "PostProcessing" and "Settings".
+    /// City/Setup Graphics: creates the lean URP renderer (Low, Medium), the High renderer (Forward+ with light
+    /// SSAO), the Low/Medium/High URP assets and quality levels, the light post-processing profile (tone
+    /// mapping, subtle bloom, vignette, colour grading driven by QualityLighting), and the scene objects
+    /// "PostProcessing" and "Settings".
     /// Safe to run again: assets are updated in place, scene objects are deleted and recreated.
     /// </summary>
     public static class GraphicsSetup
@@ -20,6 +22,7 @@ namespace CityGame.Settings.EditorTools
         private const string TemplateRenderer = "Assets/Settings/PC_Renderer.asset";
         private const string TemplateAsset = "Assets/Settings/PC_RPAsset.asset";
         private const string RendererPath = Folder + "/URP_Renderer.asset";
+        private const string HighRendererPath = Folder + "/URP_Renderer_High.asset";
         private const string ProfilePath = Folder + "/PostProcess_Light.asset";
         private const string ControlsPath = "Assets/_Game/Settings/Controls.inputactions";
         private const string PlayerPrefabPath = "Assets/_Game/Prefabs/Player.prefab";
@@ -32,13 +35,15 @@ namespace CityGame.Settings.EditorTools
             public bool softShadows;
             public int msaa;
             public bool hdr;
+            public int lightsPerObject;
+            public bool highRenderer;
         }
 
         private static readonly PresetSpec[] Specs =
         {
-            new PresetSpec { shadowDistance = 20f, cascades = 1, shadowResolution = 1024, softShadows = false, msaa = 1, hdr = false },
-            new PresetSpec { shadowDistance = 50f, cascades = 2, shadowResolution = 2048, softShadows = false, msaa = 2, hdr = false },
-            new PresetSpec { shadowDistance = 100f, cascades = 2, shadowResolution = 2048, softShadows = true, msaa = 4, hdr = true },
+            new PresetSpec { shadowDistance = 20f, cascades = 1, shadowResolution = 1024, softShadows = false, msaa = 1, hdr = false, lightsPerObject = 4 },
+            new PresetSpec { shadowDistance = 40f, cascades = 2, shadowResolution = 2048, softShadows = false, msaa = 2, hdr = false, lightsPerObject = 8 },
+            new PresetSpec { shadowDistance = 80f, cascades = 4, shadowResolution = 2048, softShadows = true, msaa = 4, hdr = true, lightsPerObject = 8, highRenderer = true },
         };
 
         [MenuItem("City/Setup Graphics", priority = 20)]
@@ -50,10 +55,11 @@ namespace CityGame.Settings.EditorTools
             }
 
             UniversalRendererData renderer = CreateRenderer();
+            UniversalRendererData highRenderer = HighRendererSetup.Create(RendererPath, HighRendererPath);
             UniversalRenderPipelineAsset[] assets = new UniversalRenderPipelineAsset[Specs.Length];
             for (int i = 0; i < Specs.Length; i++)
             {
-                assets[i] = CreatePipelineAsset(GraphicsSettings.PresetNames[i], Specs[i], renderer);
+                assets[i] = CreatePipelineAsset(GraphicsSettings.PresetNames[i], Specs[i], Specs[i].highRenderer ? highRenderer : renderer);
             }
             SetupQualityLevels(assets);
             UnityEngine.Rendering.GraphicsSettings.defaultRenderPipeline = assets[(int)GraphicsPreset.High];
@@ -113,9 +119,10 @@ namespace CityGame.Settings.EditorTools
             so.FindProperty("m_EnableLODCrossFade").boolValue = false;
             so.FindProperty("m_UseAdaptivePerformance").boolValue = false;
             so.FindProperty("m_AdditionalLightShadowsSupported").boolValue = false;
-            // Only the shop's two shadowless point lights use this: per-vertex on Low, per-pixel above.
-            so.FindProperty("m_AdditionalLightsRenderingMode").intValue = spec.shadowDistance < 30f ? 2 : 1;
-            so.FindProperty("m_AdditionalLightsPerObjectLimit").intValue = 2;
+            // Shadowless point lights only (shop lights and the StreetLightPool): per-pixel on every level, so a
+            // lamp's light pool also shows on large merged meshes with few vertices.
+            so.FindProperty("m_AdditionalLightsRenderingMode").intValue = (int)LightRenderingMode.PerPixel;
+            so.FindProperty("m_AdditionalLightsPerObjectLimit").intValue = spec.lightsPerObject;
             so.FindProperty("m_RenderScale").floatValue = 1f;
             so.FindProperty("m_SupportsHDR").boolValue = spec.hdr;
             so.FindProperty("m_MSAA").intValue = spec.msaa;
@@ -123,6 +130,8 @@ namespace CityGame.Settings.EditorTools
             so.FindProperty("m_MainLightShadowmapResolution").intValue = spec.shadowResolution;
             so.FindProperty("m_ShadowDistance").floatValue = spec.shadowDistance;
             so.FindProperty("m_ShadowCascadeCount").intValue = spec.cascades;
+            so.FindProperty("m_Cascade2Split").floatValue = 0.3f;
+            so.FindProperty("m_Cascade4Split").vector3Value = new Vector3(0.08f, 0.22f, 0.5f);
             so.FindProperty("m_SoftShadowsSupported").boolValue = spec.softShadows;
             so.FindProperty("m_SoftShadowQuality").intValue = 2; // medium, only used when soft shadows are on
             so.ApplyModifiedPropertiesWithoutUndo();
@@ -188,8 +197,16 @@ namespace CityGame.Settings.EditorTools
             tonemapping.mode.Override(TonemappingMode.Neutral);
             Bloom bloom = AddComponent<Bloom>(profile);
             bloom.threshold.Override(1.0f);
-            bloom.intensity.Override(0.3f);
+            bloom.intensity.Override(0.2f);
             bloom.scatter.Override(0.6f);
+            // Neutral here; QualityLighting blends day, dusk and night values in at runtime.
+            ColorAdjustments color = AddComponent<ColorAdjustments>(profile);
+            color.postExposure.Override(0f);
+            color.contrast.Override(0f);
+            color.saturation.Override(0f);
+            WhiteBalance whiteBalance = AddComponent<WhiteBalance>(profile);
+            whiteBalance.temperature.Override(0f);
+            whiteBalance.tint.Override(0f);
             Vignette vignette = AddComponent<Vignette>(profile);
             vignette.intensity.Override(0.18f);
             vignette.smoothness.Override(0.4f);

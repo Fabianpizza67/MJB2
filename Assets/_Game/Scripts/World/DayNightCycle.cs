@@ -62,6 +62,12 @@ namespace CityGame.World
         /// <summary>The time of day currently shown, in hours.</summary>
         public float DisplayHours => displayHours;
 
+        /// <summary>Sun height above the horizon in degrees for the shown time (negative at night).</summary>
+        public float SunElevation { get; private set; }
+
+        /// <summary>0 by day, 1 at night: how far the streetlights are on.</summary>
+        public float LampFactor { get; private set; }
+
         public static DayNightCycle Instance { get; private set; }
 
         private void Awake()
@@ -201,6 +207,8 @@ namespace CityGame.World
         {
             float elevation = SunMath.Elevation(hours, sunriseHour, sunsetHour, maxElevation);
             float azimuth = SunMath.Azimuth(hours, sunriseHour, sunsetHour);
+            SunElevation = elevation;
+            LampFactor = SunMath.LampFactor(elevation);
 
             if (sun != null)
             {
@@ -216,7 +224,7 @@ namespace CityGame.World
                 ? Color.Lerp(ambientNight, ambientTwilight, Mathf.InverseLerp(-12f, 0f, elevation))
                 : Color.Lerp(ambientTwilight, ambientDay, Mathf.InverseLerp(0f, 15f, elevation));
 
-            SetLampFactor(SunMath.LampFactor(elevation));
+            SetLampFactor(LampFactor);
         }
 
         private void SetLampFactor(float factor)
