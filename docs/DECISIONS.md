@@ -520,3 +520,14 @@
 - Bank and police station have solid, non-opening doors (no door script, no glass leaves), so they had no such
   problem and were not changed. The supermarket's staff door is solid and was not affected either.
 - The dark strip just inside the doorway is the rubber entrance mat (intended).
+
+## Fix part 2 - Roads without cracks (decisions made while unattended)
+
+- The asphalt pattern (`SurfaceTextures.Asphalt`) no longer draws the Voronoi cracks or the dark tar patches
+  (patches read as repairs and repeated visibly). Left: fine aggregate grain and a very soft large-scale tone
+  change. Normal strength lowered from 2.5 to 1.5 so the even surface stays even in low sun.
+- Regenerated with City/Materials/Rebuild Material Library: only Surf_Asphalt (1024/512, albedo and normal)
+  and the Asphalt and BikeLane_Red Medium/High materials changed. Their tint is recomputed from the new mean,
+  so the road keeps its colour. Cobbles, paving and every Low (flat) material are unchanged.
+- The same rebuild added the `_ALPHAPREMULTIPLY_ON` keyword to Glass_Shop_High. That is what the glass
+  generator asks for (the asset was older); the look does not change.

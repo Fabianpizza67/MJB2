@@ -25,7 +25,7 @@ namespace CityGame.World.EditorTools
         {
             new Surface { id = "Brick", tileMeters = 2f, bump = 6f, sampler = Brick },
             new Surface { id = "RoofTiles", tileMeters = 2f, bump = 5f, sampler = RoofTiles },
-            new Surface { id = "Asphalt", tileMeters = 4f, bump = 2.5f, sampler = Asphalt },
+            new Surface { id = "Asphalt", tileMeters = 4f, bump = 1.5f, sampler = Asphalt },
             new Surface { id = "Cobbles", tileMeters = 2f, bump = 7f, sampler = Cobbles },
             new Surface { id = "Paving", tileMeters = 2.4f, bump = 4f, sampler = Paving },
             new Surface { id = "WoodPlanks", tileMeters = 1f, bump = 3f, sampler = WoodPlanks },
@@ -96,33 +96,25 @@ namespace CityGame.World.EditorTools
             height = (0.25f + 0.75f * fy) * (0.6f + 0.4f * rounded) * gap;
         }
 
-        /// <summary>Asphalt: fine aggregate, large tone variation, tar patches and a few thin cracks.</summary>
+        /// <summary>
+        /// Asphalt: clean, even surface with fine aggregate grain and only a very gentle large-scale tone change.
+        /// No cracks or tar patches (they read as damage and repeat visibly); lane marks are separate meshes.
+        /// </summary>
         public static void Asphalt(float u, float v, out Color albedo, out float height)
         {
-            float large = Fbm(u, v, 8, 4, 41);
+            float large = Fbm(u, v, 4, 3, 41);
             float aggregate = Noise(u, v, 512, 43);
-            float value = 0.86f + 0.12f * (large - 0.5f);
-            if (aggregate > 0.78f)
+            float value = 0.86f + 0.05f * (large - 0.5f);
+            if (aggregate > 0.8f)
             {
-                value += 0.1f * (aggregate - 0.78f) / 0.22f;
+                value += 0.06f * (aggregate - 0.8f) / 0.2f;
             }
             else if (aggregate < 0.2f)
             {
-                value -= 0.08f * (0.2f - aggregate) / 0.2f;
+                value -= 0.05f * (0.2f - aggregate) / 0.2f;
             }
-
-            float tar = SmoothStep(0.66f, 0.7f, Fbm(u, v, 3, 3, 45));
-            value = Mathf.Lerp(value, 0.62f, tar * 0.8f);
-
-            float wu = u + 0.012f * (Fbm(u, v, 16, 2, 47) - 0.5f);
-            float wv = v + 0.012f * (Fbm(u, v, 16, 2, 49) - 0.5f);
-            Vector3 cell = Voronoi(wu, wv, 6, 51);
-            float crackZone = SmoothStep(0.64f, 0.7f, Fbm(u, v, 4, 3, 53));
-            float crack = (1f - SmoothStep(0.006f, 0.018f, cell.y - cell.x)) * crackZone;
-            value = Mathf.Lerp(value, 0.5f, crack);
-
             albedo = Grey(value);
-            height = (0.5f + 0.35f * aggregate) * (1f - 0.6f * crack) * (1f - 0.3f * tar);
+            height = 0.5f + 0.35f * aggregate;
         }
 
         /// <summary>Rounded cobblestones (about 10 cm) with dark sandy joints and per-stone tone.</summary>
