@@ -9,11 +9,11 @@ namespace CityGame.Economy
     /// </summary>
     public static class Wallets
     {
-        public const long StartCashCents = 50000;
-        public const long StartBankCents = 50000;
+        public const long StartCashCents = WalletAccounts.StartCashCents;
+        public const long StartBankCents = WalletAccounts.StartBankCents;
 
         /// <summary>The outside world: unlimited source and sink of money.</summary>
-        public const string External = "external";
+        public const string External = WalletAccounts.External;
 
         private static IWalletService service;
         private static NetworkManager hookedManager;

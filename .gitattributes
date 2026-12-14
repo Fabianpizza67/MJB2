@@ -169,3 +169,8 @@ Packages/packages-lock.json linguist-generated
 
 # Exceptions for .asset files such as lightning pre-baking
 LightingData.asset     binary
+
+# Files that run on the Linux server need LF line endings
+server/*.sh text eol=lf
+server/*.service text eol=lf
+server/migrations/*.sql text eol=lf

@@ -26,6 +26,7 @@
 secrets.json
 Assets/_Game/Settings/Local/
 Assets/ThirdParty/
+Build/
 
 # By default unity supports Blender asset imports, *.blend1 blender files do not need to be commited to version control.
 *.blend1
@@ -116,3 +117,8 @@ InitTestScene*.unity*
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Online server: real settings, logs and local endpoint never go into this public repo
+server.config.json
+ServerLogs/
+Assets/_Game/Settings/Local.meta

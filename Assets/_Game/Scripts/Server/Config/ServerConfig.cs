@@ -1,0 +1,141 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Net;
+using System.Reflection;
+using UnityEngine;
+
+namespace CityGame.Server
+{
+    /// <summary>
+    /// Settings of the dedicated server, read from server.config.json next to the executable. Every field can be
+    /// overridden with an environment variable: CITY_ plus the field name in capitals (CITY_DB_PASSWORD).
+    /// The real file is git-ignored; only server.config.example.json is in the repository.
+    /// </summary>
+    [Serializable]
+    public class ServerConfig
+    {
+        public const string FileName = "server.config.json";
+        public const string EnvironmentPrefix = "CITY_";
+
+        public int game_port = 7777;
+
+        /// <summary>Address and port the auth API listens on, e.g. 0.0.0.0:8080 or 127.0.0.1:8080.</summary>
+        public string auth_bind = "0.0.0.0:8080";
+
+        /// <summary>Only requests from these addresses may tell us the real client address (the nginx host).</summary>
+        public string[] trusted_proxy_ips = new string[0];
+
+        public int max_players = 32;
+
+        public string db_host = "127.0.0.1";
+        public int db_port = 3306;
+        public string db_name = "cityserver";
+        public string db_user = "cityserver";
+        public string db_password = string.Empty;
+
+        public int login_log_days = 30;
+        public int money_log_days = 90;
+        public int admin_log_days = 365;
+
+        /// <summary>Where the nightly backup script puts its files (the server itself only reports the folder).</summary>
+        public string backup_dir = "/var/backups/cityserver";
+
+        /// <summary>Folder of the rolling server log, relative to the executable unless absolute.</summary>
+        public string log_dir = "ServerLogs";
+
+        /// <summary>Reads the file (missing = defaults) and the environment. Throws FormatException with a clear text.</summary>
+        public static ServerConfig Load(string path, Func<string, string> environment)
+        {
+            ServerConfig config = new ServerConfig();
+            if (File.Exists(path))
+            {
+                try
+                {
+                    JsonUtility.FromJsonOverwrite(File.ReadAllText(path), config);
+                }
+                catch (ArgumentException)
+                {
+                    // The parser's message can quote the file, and the file holds the database password.
+                    throw new FormatException(FileName + " is not valid JSON.");
+                }
+            }
+            config.ApplyEnvironment(environment);
+            config.Validate();
+            return config;
+        }
+
+        private void ApplyEnvironment(Func<string, string> environment)
+        {
+            FieldInfo[] fields = typeof(ServerConfig).GetFields(BindingFlags.Public | BindingFlags.Instance);
+            for (int i = 0; i < fields.Length; i++)
+            {
+                string name = EnvironmentPrefix + fields[i].Name.ToUpperInvariant();
+                string value = environment(name);
+                if (string.IsNullOrEmpty(value))
+                {
+                    continue;
+                }
+                if (fields[i].FieldType == typeof(int))
+                {
+                    if (!int.TryParse(value, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out int number))
+                    {
+                        throw new FormatException(name + " must be a whole number.");
+                    }
+                    fields[i].SetValue(this, number);
+                }
+                else if (fields[i].FieldType == typeof(string[]))
+                {
+                    fields[i].SetValue(this, value.Split(new[] { ',', ' ' }, StringSplitOptions.RemoveEmptyEntries));
+                }
+                else
+                {
+                    fields[i].SetValue(this, value);
+                }
+            }
+        }
+
+        public void Validate()
+        {
+            RequireRange(game_port, 1, 65535, nameof(game_port));
+            RequireRange(db_port, 1, 65535, nameof(db_port));
+            RequireRange(max_players, 1, 250, nameof(max_players));
+            RequireRange(login_log_days, 1, 3650, nameof(login_log_days));
+            RequireRange(money_log_days, 1, 3650, nameof(money_log_days));
+            RequireRange(admin_log_days, 1, 3650, nameof(admin_log_days));
+            AuthEndPoint();
+            List<string> proxies = new List<string>();
+            for (int i = 0; trusted_proxy_ips != null && i < trusted_proxy_ips.Length; i++)
+            {
+                string normal = ClientAddress.Normalize(trusted_proxy_ips[i]);
+                if (normal == null)
+                {
+                    throw new FormatException("trusted_proxy_ips has an entry that is not an IP address.");
+                }
+                proxies.Add(normal);
+            }
+            trusted_proxy_ips = proxies.ToArray();
+        }
+
+        public IPEndPoint AuthEndPoint()
+        {
+            string text = (auth_bind ?? string.Empty).Trim();
+            int colon = text.LastIndexOf(':');
+            if (colon > 0 && int.TryParse(text.Substring(colon + 1), NumberStyles.None, CultureInfo.InvariantCulture, out int port)
+                && port >= 1 && port <= 65535 && IPAddress.TryParse(text.Substring(0, colon).Trim('[', ']'), out IPAddress address))
+            {
+                return new IPEndPoint(address, port);
+            }
+            throw new FormatException("auth_bind must look like 0.0.0.0:8080.");
+        }
+
+        private static void RequireRange(int value, int min, int max, string name)
+        {
+            if (value < min || value > max)
+            {
+                throw new FormatException(name + " must be between " + min + " and " + max + ".");
+            }
+        }
+    }
+}

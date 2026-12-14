@@ -4,10 +4,10 @@ namespace CityGame.Economy
 {
     /// <summary>
     /// Server-side money store. Only the server ever talks to it; clients just see their own numbers.
-    /// Accounts are string ids (players: "player:&lt;clientId&gt;", shops: "shop:&lt;name&gt;").
-    /// The special account <see cref="Wallets.External"/> is the world outside the game economy
+    /// Accounts are string ids, see <see cref="WalletAccounts"/>.
+    /// The special account <see cref="WalletAccounts.External"/> is the world outside the game economy
     /// (importers, card companies, NPC customers): it never runs out and never stores anything.
-    /// A database-backed implementation can replace <see cref="TestWalletService"/> later.
+    /// Host mode uses the in-memory TestWalletService, the dedicated server the database-backed DbWalletService.
     /// </summary>
     public interface IWalletService
     {

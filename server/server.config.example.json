@@ -1,0 +1,16 @@
+{
+    "game_port": 7777,
+    "auth_bind": "0.0.0.0:8080",
+    "trusted_proxy_ips": ["NGINX-HOST-LAN-IP"],
+    "max_players": 32,
+    "db_host": "127.0.0.1",
+    "db_port": 3306,
+    "db_name": "cityserver",
+    "db_user": "cityserver",
+    "db_password": "CHANGE-ME",
+    "login_log_days": 30,
+    "money_log_days": 90,
+    "admin_log_days": 365,
+    "backup_dir": "/var/backups/cityserver",
+    "log_dir": "ServerLogs"
+}

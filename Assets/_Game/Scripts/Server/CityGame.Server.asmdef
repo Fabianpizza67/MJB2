@@ -1,0 +1,20 @@
+{
+    "name": "CityGame.Server",
+    "rootNamespace": "CityGame.Server",
+    "references": [
+        "CityGame.Shared"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "MySqlConnector.dll"
+    ],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "UNITY_EDITOR || UNITY_SERVER || CITY_SERVER"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

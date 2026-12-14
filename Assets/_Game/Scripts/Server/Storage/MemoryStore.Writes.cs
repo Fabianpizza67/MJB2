@@ -1,0 +1,141 @@
+using System;
+using System.Collections.Generic;
+using CityGame.Economy;
+using CityGame.Net;
+
+namespace CityGame.Server
+{
+    public sealed partial class MemoryStore
+    {
+        public void Apply(string batchId, IReadOnlyList<WriteJob> jobs)
+        {
+            Ping();
+            lock (gate)
+            {
+                if (batchId == lastBatch)
+                {
+                    return;
+                }
+                List<MoneyJob> moved = new List<MoneyJob>();
+                try
+                {
+                    for (int i = 0; i < jobs.Count; i++)
+                    {
+                        ApplyJob(jobs[i]);
+                        if (jobs[i] is MoneyJob money)
+                        {
+                            moved.Add(money);
+                        }
+                    }
+                }
+                catch (Exception)
+                {
+                    // Like a rolled back transaction. The other kinds of changes only overwrite, so they may repeat.
+                    for (int i = moved.Count - 1; i >= 0; i--)
+                    {
+                        Change(moved[i].to, moved[i].toKind, -moved[i].amountCents);
+                        Change(moved[i].from, moved[i].fromKind, moved[i].amountCents);
+                        List<Row> rows = logs[(int)LogKind.Money];
+                        rows.RemoveAt(rows.Count - 1);
+                    }
+                    throw;
+                }
+                lastBatch = batchId;
+            }
+        }
+
+        private void ApplyJob(WriteJob job)
+        {
+            switch (job)
+            {
+                case MoneyJob money:
+                    if (Balance(money.from, money.fromKind) < money.amountCents)
+                    {
+                        throw new InvalidOperationException("Not enough money stored for this move.");
+                    }
+                    Change(money.from, money.fromKind, -money.amountCents);
+                    Change(money.to, money.toKind, money.amountCents);
+                    Log(LogKind.Money, money.at, LogLines.Money(money.at, money.from, LogLines.KindName(money.fromKind),
+                        money.to, LogLines.KindName(money.toKind), money.amountCents, money.reason));
+                    break;
+                case PositionJob position:
+                    byId[position.accountId].player.position = position.position;
+                    break;
+                case ShopCreateJob create:
+                    Shop(create.shopId);
+                    break;
+                case ShopOwnerJob owner:
+                    Shop(owner.shopId).ownerAccountId = owner.ownerAccountId;
+                    Shop(owner.shopId).ownerName = owner.ownerName ?? string.Empty;
+                    break;
+                case ShopBoxJob box:
+                    Shop(box.shopId).boxItem = box.item ?? string.Empty;
+                    Shop(box.shopId).boxCount = box.count;
+                    Shop(box.shopId).boxUnitCost = box.unitCost;
+                    break;
+                case ShopSlotJob slot:
+                    SavedShop target = Shop(slot.shopId);
+                    if (target.slots.Length <= slot.slot)
+                    {
+                        Array.Resize(ref target.slots, slot.slot + 1);
+                    }
+                    target.slots[slot.slot] = slot.state;
+                    break;
+                case WorldJob state:
+                    world = state.world;
+                    world.exists = true;
+                    break;
+                case LoginLogJob login:
+                    Log(LogKind.Login, login.at, LogLines.Login(login.at, login.name, login.ip, login.result));
+                    break;
+                case AdminLogJob admin:
+                    Log(LogKind.Admin, admin.at, LogLines.Admin(admin.at, admin.admin, admin.action));
+                    break;
+            }
+        }
+
+        private SavedShop Shop(string shopId)
+        {
+            if (!shops.TryGetValue(shopId, out SavedShop shop))
+            {
+                shop = new SavedShop { shopId = shopId };
+                shops.Add(shopId, shop);
+            }
+            return shop;
+        }
+
+        private long Balance(string account, MoneyKind kind)
+        {
+            if (WalletAccounts.TryGetAccountId(account, out long id))
+            {
+                return kind == MoneyKind.Cash ? byId[id].player.cashCents : byId[id].player.bankCents;
+            }
+            return WalletAccounts.TryGetShopId(account, out string shopId) ? Shop(shopId).fundsCents : long.MaxValue;
+        }
+
+        private void Change(string account, MoneyKind kind, long amount)
+        {
+            if (WalletAccounts.TryGetAccountId(account, out long id))
+            {
+                StoredPlayer player = byId[id].player;
+                if (kind == MoneyKind.Cash)
+                {
+                    player.cashCents += amount;
+                }
+                else
+                {
+                    player.bankCents += amount;
+                }
+            }
+            else if (WalletAccounts.TryGetShopId(account, out string shopId))
+            {
+                Shop(shopId).fundsCents += amount;
+            }
+        }
+
+        private void Log(LogKind kind, DateTime at, string line)
+        {
+            logs[(int)kind].Add(new Row { at = at, line = line });
+        }
+    }
+}
