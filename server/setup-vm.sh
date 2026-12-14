@@ -80,7 +80,7 @@ python3 - "$CONFIG" "$NGINX" "$DB" "$DBUSER" <<'PY'
 import json, os, sys
 path, nginx, db, user = sys.argv[1:]
 config = {
-    "game_port": 7777, "auth_bind": "0.0.0.0:8080", "trusted_proxy_ips": [], "max_players": 32,
+    "game_port": 7790, "auth_bind": "0.0.0.0:8080", "trusted_proxy_ips": [], "max_players": 32,
     "db_host": "127.0.0.1", "db_port": 3306, "db_name": db, "db_user": user,
     "login_log_days": 30, "money_log_days": 90, "admin_log_days": 365,
     "backup_dir": "/var/backups/cityserver", "log_dir": "/var/log/cityserver",

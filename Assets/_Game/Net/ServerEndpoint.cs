@@ -14,6 +14,6 @@ namespace CityGame.Net
 
         /// <summary>Game traffic: UDP on the same name.</summary>
         public const string GameHost = Domain;
-        public const ushort GamePort = 7777;
+        public const ushort GamePort = 7790;
     }
 }

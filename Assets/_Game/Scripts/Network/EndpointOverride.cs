@@ -9,7 +9,7 @@ namespace CityGame.Network
     /// <summary>
     /// Development only (not compiled into released clients): a different server address. In the editor from the
     /// git-ignored file Assets/_Game/Settings/Local/server-endpoint.json, in development builds from the command
-    /// line: -cityauth http://127.0.0.1:8080 -citygame 127.0.0.1:7777.
+    /// line: -cityauth http://127.0.0.1:8080 -citygame 127.0.0.1:7790.
     /// </summary>
     [Serializable]
     public class EndpointOverride

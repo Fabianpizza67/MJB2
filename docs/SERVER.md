@@ -5,7 +5,7 @@ How the pieces fit:
 ```
 player --> your router --> nginx host --> VM (game server + MariaDB)
            TCP 443          HTTPS  -> VM port 8080 TCP   (register and log in)
-           UDP 7777         stream -> VM port 7777 UDP   (the game)
+           UDP 7790         stream -> VM port 7790 UDP   (the game)
 ```
 
 The VM has no HTTPS and no certificates; your nginx does that. Replace these words below:
@@ -41,7 +41,7 @@ database password (only in `/etc/cityserver/database.env`, readable by root), th
 nightly backup. Running it again is safe, also to change the nginx address. The script `update-server.sh` ends with
 "The new version is running".
 
-The firewall only lets in: SSH, and from the nginx host the login port (8080 TCP) and the game port (7777 UDP).
+The firewall only lets in: SSH, and from the nginx host the login port (8080 TCP) and the game port (7790 UDP).
 
 ## 3. nginx
 
@@ -52,8 +52,8 @@ Pick a or b.
 1. Hosts, Proxy Hosts, Add: domain `GAME-DOMAIN`, scheme `http`, forward to `VM-LAN-IP`, port `8080`.
    Leave "Websockets Support" and "Cache Assets" off.
 2. Tab SSL: request a new Let's Encrypt certificate and turn on "Force SSL".
-3. Hosts, Streams, Add: incoming port `7777`, forward to `VM-LAN-IP`, port `7777`, UDP on, TCP off.
-4. If Nginx Proxy Manager runs in Docker, publish the port too: add `7777:7777/udp` to its ports and start it again.
+3. Hosts, Streams, Add: incoming port `7790`, forward to `VM-LAN-IP`, port `7790`, UDP on, TCP off.
+4. If Nginx Proxy Manager runs in Docker, publish the port too: add `7790:7790/udp` to its ports and start it again.
 
 ### b. Plain nginx
 
@@ -85,8 +85,8 @@ At the top level of `/etc/nginx/nginx.conf`, next to `http { }` and not inside i
 ```nginx
 stream {
     server {
-        listen 7777 udp;
-        proxy_pass VM-LAN-IP:7777;
+        listen 7790 udp;
+        proxy_pass VM-LAN-IP:7790;
         proxy_timeout 60s;
         # Do not set proxy_responses: the server keeps sending, so the number of answers has no limit.
     }
@@ -97,7 +97,7 @@ Then `sudo nginx -t` and `sudo systemctl reload nginx`.
 
 ## 4. Router and Cloudflare
 
-- Router: forward UDP 7777 to the nginx host. TCP 443 also goes there (probably already done). Nothing goes to the VM.
+- Router: forward UDP 7790 to the nginx host. TCP 443 also goes there (probably already done). Nothing goes to the VM.
 - Cloudflare: an A record for `GAME-DOMAIN` to your public address, set to **DNS only** (grey cloud). Cloudflare's
   proxy does not carry the game's UDP traffic.
 
@@ -124,6 +124,7 @@ Make yourself admin: `sudo cityserver-console setadmin YourName true`
 | Show backups | `sudo bash server/restore-backup.sh` |
 | Put a backup back | `sudo bash server/restore-backup.sh <file>` |
 | Change settings | `sudo nano /opt/cityserver/game/server.config.json`, then `sudo systemctl restart cityserver` |
+| Change the game port | change `game_port` as above, then run `setup-vm.sh` again (it keeps your settings, opens the new port and restarts). Also change `ServerEndpoint.cs`, the nginx stream and the router |
 
 Backups are made every night at 04:00 in `/var/backups/cityserver`; the newest 7 are kept. They are on the same VM, so
 also copy them somewhere else now and then.
@@ -141,7 +142,7 @@ Do not change money or shops in the database while the server runs: it keeps the
   on the router, the proxy host, and `systemctl status cityserver`. A 502 page means nginx cannot reach VM port 8080:
   the nginx address in `setup-vm.sh` was wrong, run it again.
 - **Login works, then "Cannot reach the server"**: the UDP part. No line `First game connection arrived over UDP` in the log?
-  Check UDP 7777 on the router, the nginx stream (UDP, not TCP), and the grey cloud in Cloudflare.
+  Check UDP 7790 on the router, the nginx stream (UDP, not TCP), and the grey cloud in Cloudflare.
   Playing from inside your own home may need "NAT loopback" on the router, so test from another network first.
 - **Everybody has the same address in `list`**: `trusted_proxy_ips` is not the address nginx really uses. The log has a
   warning about it. Run `setup-vm.sh` again with the right address. Fix this before banning an address.
@@ -163,9 +164,9 @@ Do not change money or shops in the database while the server runs: it keeps the
 it, put this in `Assets/_Game/Settings/Local/server-endpoint.json` (ignored by git):
 
 ```json
-{ "auth_url": "http://127.0.0.1:8080", "game_host": "127.0.0.1", "game_port": 7777 }
+{ "auth_url": "http://127.0.0.1:8080", "game_host": "127.0.0.1", "game_port": 7790 }
 ```
 
-That file is for the editor. A development build takes `-cityauth http://127.0.0.1:8080 -citygame 127.0.0.1:7777`.
+That file is for the editor. A development build takes `-cityauth http://127.0.0.1:8080 -citygame 127.0.0.1:7790`.
 `City/Run Self-Tests` and `City/Run Online Play Test` also use a MariaDB on this computer if `server.config.json` in the
 project folder (ignored by git) names a database that ends with `_test`.

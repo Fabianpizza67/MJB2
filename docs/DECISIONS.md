@@ -639,3 +639,11 @@
   again before restoring a backup or updating.
 - Measured with nobody online: 1.1% of the core for the game, 250 MB memory, plus 115 MB for MariaDB. Stop and start take 2.5 seconds.
 - Not tested: rebooting the VM, and anything through nginx, the domain or the internet.
+
+## Game port 7790 (decisions made while unattended)
+
+- The game uses UDP 7790 instead of 7777, because another game behind the same nginx already has 7777. The login port stays 8080.
+- Changed in the server default, the client endpoint, the scene (host mode), the example config, the setup script and SERVER.md.
+  `update-server.sh` and the service file never contained a port. The play tests use their own ports and did not change.
+- `setup-vm.sh` keeps the settings of an existing server, so there `game_port` is changed by hand once (SERVER.md, part 6).
+- The real domain in `ServerEndpoint.cs` is kept out of the commit; the repository has the placeholder.

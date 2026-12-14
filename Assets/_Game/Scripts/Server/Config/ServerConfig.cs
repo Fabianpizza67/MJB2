@@ -19,7 +19,7 @@ namespace CityGame.Server
         public const string FileName = "server.config.json";
         public const string EnvironmentPrefix = "CITY_";
 
-        public int game_port = 7777;
+        public int game_port = 7790;
 
         /// <summary>Address and port the auth API listens on, e.g. 0.0.0.0:8080 or 127.0.0.1:8080.</summary>
         public string auth_bind = "0.0.0.0:8080";
