@@ -84,6 +84,11 @@ namespace CityGame.World.Expansion
             StreetPropsPart.Build(root, palette);
             ParkPart.Build(root, palette);
             BoundaryPart.Build(root, palette);
+            if (CityGame.Core.HeadlessMode.Active)
+            {
+                // No detail has a collider and nothing is drawn, so a server skips details and mesh merging.
+                return root;
+            }
             Details.DetailsBuilder.BuildHouses(root, palette, false);
             if (Application.isPlaying || Details.DetailsBuilder.CollectingPreview)
             {

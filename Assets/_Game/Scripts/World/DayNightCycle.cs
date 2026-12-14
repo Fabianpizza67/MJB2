@@ -51,6 +51,7 @@ namespace CityGame.World
         private LightShadows sunShadows;
 
         private float serverOffsetHours;
+        private float restoredOffsetHours;
         private float localOffsetHours;
         private float nextServerSync;
         private float receivedAt;
@@ -69,6 +70,26 @@ namespace CityGame.World
         public float LampFactor { get; private set; }
 
         public static DayNightCycle Instance { get; private set; }
+
+        /// <summary>Server: hours this game's clock runs ahead of real Amsterdam time (debug skips).</summary>
+        public float ServerOffsetHours => serverOffsetHours;
+
+        /// <summary>Server: the current time of day in hours.</summary>
+        public float ServerHours => syncedHours.Value;
+
+        /// <summary>Server: number of game days since the world was first started (starts at 1).</summary>
+        public int DayCount { get; private set; } = 1;
+
+        /// <summary>
+        /// Server, before the network starts: continues the saved clock. The clock follows real time, so the offset
+        /// is what counts; midnights that passed while the server was off are added to the day count.
+        /// </summary>
+        public void ServerRestore(float offsetHours, int dayCount, float savedHours, DateTime savedAtUtc)
+        {
+            restoredOffsetHours = Mathf.Repeat(offsetHours, 24f);
+            double hoursOff = Math.Max(0d, (DateTime.UtcNow - savedAtUtc).TotalHours);
+            DayCount = Mathf.Max(1, dayCount) + (int)Math.Floor((savedHours + hoursOff) / 24d);
+        }
 
         private void Awake()
         {
@@ -125,7 +146,8 @@ namespace CityGame.World
             syncedHours.OnValueChanged += OnHoursSynced;
             if (IsServer)
             {
-                serverOffsetHours = 0f;
+                serverOffsetHours = restoredOffsetHours;
+                syncedHours.Value = Mathf.Repeat(SunMath.AmsterdamHours(DateTime.UtcNow) + serverOffsetHours, 24f);
                 PushServerTime();
             }
             receivedAt = Time.unscaledTime;
@@ -172,7 +194,7 @@ namespace CityGame.World
                 displayHours = Mathf.Repeat(displayHours + Mathf.Clamp(delta, -maxStep, maxStep), 24f);
             }
 
-            if (!Application.isBatchMode)
+            if (!CityGame.Core.HeadlessMode.Active && !Application.isBatchMode)
             {
                 ApplyLighting(displayHours);
             }
@@ -193,7 +215,12 @@ namespace CityGame.World
         private void PushServerTime()
         {
             nextServerSync = Time.unscaledTime + ServerSyncInterval;
-            syncedHours.Value = Mathf.Repeat(SunMath.AmsterdamHours(DateTime.UtcNow) + serverOffsetHours, 24f);
+            float hours = Mathf.Repeat(SunMath.AmsterdamHours(DateTime.UtcNow) + serverOffsetHours, 24f);
+            if (hours < syncedHours.Value - 12f)
+            {
+                DayCount++;
+            }
+            syncedHours.Value = hours;
             receivedAt = Time.unscaledTime;
         }
 

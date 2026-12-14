@@ -24,6 +24,11 @@ namespace CityGame.World
 
         private void Awake()
         {
+            if (CityGame.Core.HeadlessMode.Active)
+            {
+                // Nothing is drawn: the server only needs the colliders, which are never merged.
+                return;
+            }
             GameObject[] roots = gameObject.scene.GetRootGameObjects();
             CityExpansion expansion = FindAnyObjectByType<CityExpansion>();
             CityPalette palette = expansion != null ? expansion.Palette : null;

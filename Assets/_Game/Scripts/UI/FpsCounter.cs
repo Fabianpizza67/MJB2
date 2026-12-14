@@ -7,7 +7,7 @@ namespace CityGame.UI
     /// FPS counter in the top-right corner, toggled with the ToggleFps action (F3).
     /// Averages over half a second and only builds its text then, so it does not allocate every frame.
     /// </summary>
-    public class FpsCounter : MonoBehaviour
+    public class FpsCounter : MonoBehaviour, CityGame.Core.IVisualOnly
     {
         private const float ReferenceHeight = 1080f;
         private const float SampleSeconds = 0.5f;

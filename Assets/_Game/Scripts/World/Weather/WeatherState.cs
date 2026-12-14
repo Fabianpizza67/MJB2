@@ -39,6 +39,13 @@ namespace CityGame.World
         /// <summary>The raining flag as synced over the network.</summary>
         public bool SyncedRaining => raining.Value;
 
+        /// <summary>Server, before the network starts: continues the saved weather.</summary>
+        public void ServerRestore(bool rain, float savedWetness)
+        {
+            localRaining = rain;
+            wetness = Mathf.Clamp01(savedWetness);
+        }
+
         private void Awake()
         {
             Instance = this;

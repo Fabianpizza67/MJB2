@@ -6,11 +6,12 @@ using UnityEngine.InputSystem;
 namespace CityGame.Network
 {
     /// <summary>
-    /// Temporary developer menu: pick Host, Client or Server before connecting.
+    /// Developer menu, editor only: pick Host, Client or Server before connecting, without accounts or saving.
+    /// Players of a real build use the login screen instead.
     /// After connecting the menu hides; the ToggleStatus action (F1) shows a small status panel.
     /// </summary>
     [RequireComponent(typeof(NetworkManager))]
-    public class NetworkStartUI : MonoBehaviour
+    public class NetworkStartUI : MonoBehaviour, CityGame.Core.IVisualOnly
     {
         private const float ReferenceHeight = 1080f;
         private const float StatusRefreshInterval = 0.5f;
@@ -86,7 +87,9 @@ namespace CityGame.Network
 
             if (!IsRunning)
             {
+#if UNITY_EDITOR
                 DrawStartMenu();
+#endif
             }
             else if (showStatus)
             {

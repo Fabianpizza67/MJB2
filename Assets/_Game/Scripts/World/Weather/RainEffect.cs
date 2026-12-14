@@ -8,7 +8,7 @@ namespace CityGame.World
     /// call, no lights, shadows or collisions. Medium and High only (fewer drops on Medium); Low shows none.
     /// No sound: the project has no audio yet; hook a rain loop to <see cref="Emitting"/> when it does.
     /// </summary>
-    public class RainEffect : MonoBehaviour
+    public class RainEffect : MonoBehaviour, CityGame.Core.IVisualOnly
     {
         /// <summary>Particles alive at once per level (Low, Medium, High).</summary>
         public static readonly int[] MaxDrops = { 0, 350, 800 };

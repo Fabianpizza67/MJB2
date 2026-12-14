@@ -15,7 +15,7 @@ namespace CityGame.World
     /// Works on a runtime copy of the volume profile; nothing is written to assets. Values are only pushed when
     /// the sun, the preset or the camera range changed, and never allocate.
     /// </summary>
-    public class QualityLighting : MonoBehaviour
+    public class QualityLighting : MonoBehaviour, CityGame.Core.IVisualOnly
     {
         public const string ProbeRootName = "City_ReflectionProbes";
 

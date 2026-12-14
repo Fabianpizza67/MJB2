@@ -10,7 +10,7 @@ namespace CityGame.World
     /// darken in their shader through the global _CityWetness (wet surfaces are flagged in vertex alpha).
     /// Every value is restored when this component is disabled, so material assets never keep a wet look.
     /// </summary>
-    public class WetSurfaces : MonoBehaviour
+    public class WetSurfaces : MonoBehaviour, CityGame.Core.IVisualOnly
     {
         public const float LowDarken = 0.86f;
         public const float MediumDarken = 0.72f;

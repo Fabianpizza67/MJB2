@@ -1,0 +1,321 @@
+#if UNITY_EDITOR || UNITY_SERVER || CITY_SERVER
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Threading.Tasks;
+using CityGame.Economy;
+using CityGame.Net;
+using CityGame.Server;
+using CityGame.Shop;
+using CityGame.World;
+using Unity.Netcode;
+using Unity.Netcode.Transports.UTP;
+using UnityEngine;
+
+namespace CityGame.Network.Server
+{
+    /// <summary>
+    /// The online server: reads the settings, opens the store, restores the world, starts the network and the auth
+    /// API and shuts everything down cleanly. Exists only in server builds (and in the editor for testing).
+    /// Connections are in ServerHost.Sessions.cs, saving in ServerHost.Saving.cs, admin work in ServerAdmin.cs.
+    /// Runs late in the frame so all of a frame's changes are published to the store together.
+    /// </summary>
+    [DefaultExecutionOrder(1000)]
+    public partial class ServerHost : MonoBehaviour
+    {
+        public const string NoDatabaseFlag = "-nodb";
+        private const int StoreRetryMs = 5000;
+        private const int ActiveFrameRate = 30;
+        private const int EmptyFrameRate = 10;
+        private const int DisconnectTimeoutMs = 15000;
+        private const int PacketQueueSize = 512;
+        private const float PurgeIntervalSeconds = 24f * 3600f;
+
+        private ServerConfig config;
+        private IGameStore store;
+        private WriteQueue queue;
+        private DbWalletService wallet;
+        private OnlineSessions sessions;
+        private SessionTokens tokens;
+        private IpBanList ipBans;
+        private AuthApi authApi;
+        private ServerAdmin admin;
+        private NetworkManager network;
+        private float nextPurge;
+        private bool running;
+        private bool closed;
+
+        public static ServerHost Instance { get; private set; }
+
+        /// <summary>True once players can log in.</summary>
+        public bool Running => running;
+
+        public ServerConfig Config => config;
+        public IGameStore Store => store;
+        public WriteQueue Queue => queue;
+        public OnlineSessions Sessions => sessions;
+        public SessionTokens Tokens => tokens;
+        public IpBanList IpBans => ipBans;
+        public ServerAdmin Admin => admin;
+
+#if !UNITY_EDITOR
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void BootServerBuild()
+        {
+            bool noDatabase = Array.IndexOf(Environment.GetCommandLineArgs(), NoDatabaseFlag) >= 0;
+            ServerConfig settings;
+            try
+            {
+                settings = ServerConfig.Load(Path.Combine(BaseFolder, ServerConfig.FileName), Environment.GetEnvironmentVariable);
+            }
+            catch (FormatException e)
+            {
+                Debug.LogError("[Server] Settings problem: " + e.Message);
+                Application.Quit(1);
+                return;
+            }
+            Launch(settings, noDatabase);
+        }
+#endif
+
+        /// <summary>The folder with the executable (the project folder in the editor).</summary>
+        public static string BaseFolder => Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+
+        public static string MigrationsFolder => Path.Combine(BaseFolder, Application.isEditor ? "server/migrations" : "migrations");
+
+        public static ServerHost Launch(ServerConfig settings, bool noDatabase)
+        {
+            GameObject host = new GameObject("ServerHost");
+            DontDestroyOnLoad(host);
+            ServerHost server = host.AddComponent<ServerHost>();
+            server.Begin(settings, noDatabase);
+            return server;
+        }
+
+        private static DateTime UtcNow()
+        {
+            return DateTime.UtcNow;
+        }
+
+        private async void Begin(ServerConfig settings, bool noDatabase)
+        {
+            Instance = this;
+            config = settings;
+            network = NetworkManager.Singleton;
+            if (!Application.isEditor)
+            {
+                QualitySettings.vSyncCount = 0;
+                Application.targetFrameRate = ActiveFrameRate;
+                Time.fixedDeltaTime = 1f / ActiveFrameRate;
+                Application.SetStackTraceLogType(LogType.Log, StackTraceLogType.None);
+                Application.SetStackTraceLogType(LogType.Warning, StackTraceLogType.None);
+            }
+            ServerLog.Open(Path.IsPathRooted(config.log_dir) ? config.log_dir : Path.Combine(BaseFolder, config.log_dir), config.login_log_days);
+            store = noDatabase ? (IGameStore)new MemoryStore(UtcNow) : new MySqlStore(config, MigrationsFolder);
+            sessions = new OnlineSessions(config.max_players);
+            tokens = new SessionTokens(UtcNow);
+            ipBans = new IpBanList(UtcNow);
+            ServerLog.Info("Starting. Protocol " + GameVersion.Protocol + ", store: " + store.Description + ".");
+            try
+            {
+                await Open();
+            }
+            catch (Exception e)
+            {
+                ServerLog.Error("The server could not start: " + e.Message);
+                Quit(1);
+            }
+        }
+
+        private async Task Open()
+        {
+            await Task.Run(() => PasswordHasher.WarmUp());
+            ServerLog.Info("Password hashing: " + PasswordHasher.ProviderName + ".");
+            while (true)
+            {
+                try
+                {
+                    await Task.Run(() => store.Prepare());
+                    break;
+                }
+                catch (StoreUnavailableException e)
+                {
+                    ServerLog.Warning(e.Message + " Is MariaDB running and are the db_ settings right? Trying again.");
+                }
+                await Task.Delay(StoreRetryMs);
+                if (this == null || closed)
+                {
+                    return;
+                }
+            }
+            List<SavedShop> shops = await Task.Run(() => store.LoadShops());
+            SavedWorld world = await Task.Run(() => store.LoadWorld());
+            List<IpBan> bans = await Task.Run(() => store.LoadIpBans());
+            if (this == null || closed)
+            {
+                return;
+            }
+            for (int i = 0; i < bans.Count; i++)
+            {
+                ipBans.Set(bans[i]);
+            }
+            queue = new WriteQueue(store);
+            wallet = new DbWalletService(queue);
+            for (int i = 0; i < shops.Count; i++)
+            {
+                wallet.Load(WalletAccounts.ForShop(shops[i].shopId), 0, shops[i].fundsCents);
+            }
+            Wallets.SetService(wallet);
+            ShopController.Persistence = new ShopSaver(shops, queue);
+            RestoreWorld(world);
+            StartNetwork();
+            admin = new ServerAdmin(this);
+            PlayerAdminBackend.Current = admin;
+            AuthService service = new AuthService(store, queue, tokens, sessions, ipBans, UtcNow);
+            authApi = new AuthApi(config.AuthEndPoint(), config.trusted_proxy_ips, service);
+            authApi.Start();
+            running = true;
+            if (!Application.isEditor)
+            {
+                ServerConsole.StartReading();
+            }
+            ServerLog.Info("Ready: game on UDP port " + config.game_port + ", login API on TCP port " + config.AuthEndPoint().Port + ", at most "
+                + config.max_players + " players. Nightly backups go to " + config.backup_dir + ". Type help for commands.");
+            if (config.trusted_proxy_ips.Length == 0)
+            {
+                ServerLog.Info("trusted_proxy_ips is empty: forwarding headers are ignored (right without a proxy, wrong behind nginx).");
+            }
+        }
+
+        private void StartNetwork()
+        {
+            UnityTransport transport = network.GetComponent<UnityTransport>();
+            transport.SetConnectionData("0.0.0.0", (ushort)config.game_port, "0.0.0.0");
+            transport.DisconnectTimeoutMS = DisconnectTimeoutMs;
+            transport.MaxPacketQueueSize = PacketQueueSize;
+            network.NetworkConfig.ConnectionApproval = true;
+            HookSessions();
+            if (!network.StartServer())
+            {
+                throw new InvalidOperationException("UDP port " + config.game_port + " could not be opened. Is another server running?");
+            }
+        }
+
+        private void Update()
+        {
+            if (!running)
+            {
+                return;
+            }
+            admin.RunConsole();
+            UpdateSessions();
+            UpdateSaving();
+            if (!Application.isEditor)
+            {
+                int rate = sessions.Count > 0 ? ActiveFrameRate : EmptyFrameRate;
+                if (Application.targetFrameRate != rate)
+                {
+                    Application.targetFrameRate = rate;
+                }
+            }
+            if (Time.unscaledTime >= nextPurge)
+            {
+                nextPurge = Time.unscaledTime + PurgeIntervalSeconds;
+                PurgeLogs();
+            }
+        }
+
+        private void LateUpdate()
+        {
+            queue?.Publish();
+        }
+
+        private async void PurgeLogs()
+        {
+            try
+            {
+                int rows = await Task.Run(() => store.PurgeLogs(config.login_log_days, config.money_log_days, config.admin_log_days));
+                if (rows > 0)
+                {
+                    ServerLog.Info("Deleted " + rows.ToString(CultureInfo.InvariantCulture) + " old log rows.");
+                }
+            }
+            catch (Exception e)
+            {
+                ServerLog.Warning("Old log rows could not be deleted now (" + e.Message + "). Next try in a day.");
+            }
+        }
+
+        /// <summary>The stop command: tells the players, saves everything and ends the process.</summary>
+        public async void Stop()
+        {
+            if (!running)
+            {
+                return;
+            }
+            running = false;
+            ServerLog.Info("Stopping.");
+            authApi.Dispose();
+            List<OnlineSession> online = sessions.Snapshot();
+            SaveEverything();
+            for (int i = 0; i < online.Count; i++)
+            {
+                Disconnect(online[i], "The server is restarting. Try again in a minute.");
+            }
+            // A moment for the goodbye messages to leave; their players are saved as they go.
+            await Task.Delay(1000);
+            Close();
+            Quit(0);
+        }
+
+        private void Quit(int code)
+        {
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit(code);
+#endif
+        }
+
+        private void OnApplicationQuit()
+        {
+            Close();
+        }
+
+        private void OnDestroy()
+        {
+            Close();
+        }
+
+        /// <summary>Saves what is left and releases everything. Also the path for a plain SIGTERM or window close.</summary>
+        private void Close()
+        {
+            if (closed)
+            {
+                return;
+            }
+            closed = true;
+            running = false;
+            authApi?.Dispose();
+            if (queue != null)
+            {
+                SaveEverything();
+                queue.Publish();
+                bool stored = queue.WaitUntilStored(20000);
+                ServerLog.Info(stored ? "Everything is saved. Bye." : "The database did not answer in time; the last changes are lost.");
+                queue.Dispose();
+            }
+            UnhookSessions();
+            ShopController.Persistence = null;
+            PlayerAdminBackend.Current = null;
+            PlayerAccounts.Clear();
+            ServerLog.Close();
+            if (Instance == this)
+            {
+                Instance = null;
+            }
+        }
+    }
+}
+#endif

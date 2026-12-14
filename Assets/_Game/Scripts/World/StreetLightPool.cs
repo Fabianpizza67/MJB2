@@ -9,7 +9,7 @@ namespace CityGame.World
     /// Medium 8, High 16. All other lamps keep their cheap emissive head and glow. The nearest lamps are picked
     /// four times a second with fixed arrays (no allocations); by day every pooled light is off.
     /// </summary>
-    public class StreetLightPool : MonoBehaviour
+    public class StreetLightPool : MonoBehaviour, CityGame.Core.IVisualOnly
     {
         public static readonly int[] LightCounts = { 4, 8, 16 };
         public const int MaxLights = 16;

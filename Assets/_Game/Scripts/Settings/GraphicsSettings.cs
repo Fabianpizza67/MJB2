@@ -17,7 +17,7 @@ namespace CityGame.Settings
     /// Saved with PlayerPrefs. On the very first start the preset is detected from the GPU.
     /// The camera settings follow whichever camera is Camera.main (menu camera or the local player camera).
     /// </summary>
-    public class GraphicsSettings : MonoBehaviour
+    public class GraphicsSettings : MonoBehaviour, CityGame.Core.IVisualOnly
     {
         public static readonly float[] ViewDistances = { 150f, 300f, 600f };
         public static readonly string[] PresetNames = { "Low", "Medium", "High" };

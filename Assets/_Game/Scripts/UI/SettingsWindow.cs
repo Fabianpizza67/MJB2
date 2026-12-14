@@ -10,7 +10,7 @@ namespace CityGame.UI
     /// Changes apply immediately; PlayerPrefs are written to disk when the window closes.
     /// </summary>
     [RequireComponent(typeof(GraphicsSettings))]
-    public class SettingsWindow : MonoBehaviour
+    public class SettingsWindow : MonoBehaviour, CityGame.Core.IVisualOnly
     {
         private const float ReferenceHeight = 1080f;
         private const float WindowWidth = 420f;
@@ -25,8 +25,22 @@ namespace CityGame.UI
         private Rect windowRect;
         private string gpuLabel;
 
+        private static SettingsWindow instance;
+
+        public static bool IsShown => instance != null && instance.open;
+
+        /// <summary>Opens the window from another menu (login screen, pause menu).</summary>
+        public static void Show()
+        {
+            if (instance != null)
+            {
+                instance.SetOpen(true);
+            }
+        }
+
         private void Awake()
         {
+            instance = this;
             graphics = GetComponent<GraphicsSettings>();
             if (controls != null)
             {
@@ -54,7 +68,7 @@ namespace CityGame.UI
 
         private void Update()
         {
-            if (toggleAction != null && toggleAction.WasPressedThisFrame())
+            if (toggleAction != null && toggleAction.WasPressedThisFrame() && (open || !AdminPanel.Available))
             {
                 SetOpen(!open);
             }

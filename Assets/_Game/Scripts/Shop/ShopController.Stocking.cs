@@ -67,6 +67,15 @@ namespace CityGame.Shop
         private void OrderBoxRpc(byte item, RpcParams rpcParams = default)
         {
             ulong sender = rpcParams.Receive.SenderClientId;
+            if (!RpcGuard.Allow(sender, RpcGuard.Kind.Action))
+            {
+                return;
+            }
+            if (!catalog.IsValid(item))
+            {
+                RpcGuard.Invalid(sender, "item");
+                return;
+            }
             ShopInteractable crate = FindTarget(ShopTargetKind.Crate);
             if (crate == null || !ServerChecks.CanReach(sender, crate.Collider, MenuReach))
             {
@@ -212,12 +221,14 @@ namespace CityGame.Shop
         private void OnSlotsChanged(NetworkListEvent<SlotState> change)
         {
             Bump();
+            MarkDirty();
             SlotsChanged?.Invoke();
         }
 
         private void OnByteChanged(byte previous, byte current)
         {
             Bump();
+            MarkDirty();
         }
 
         /// <summary>Raised on every peer when any shelf slot changes (visuals and labels listen).</summary>

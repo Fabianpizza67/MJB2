@@ -1,3 +1,4 @@
+using CityGame.Network;
 using Unity.Netcode;
 using Unity.Netcode.Components;
 using UnityEngine;
@@ -32,6 +33,20 @@ namespace CityGame.Player
         [SerializeField, Tooltip("Below this height the player is put back at the spawn point.")]
         private float killHeight = -50f;
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        /// <summary>Automatic test clients walk with this (see AutoClient).</summary>
+        public static Vector2 TestMove { get; set; }
+#endif
+
+        /// <summary>A place to put a player instead of the default spawn point. False = use the spawn point.</summary>
+        public delegate bool SpawnOverride(ulong clientId, out Vector3 position, out float yaw);
+
+        /// <summary>Online server: the saved position of a returning player. Null in host mode.</summary>
+        public static SpawnOverride SavedSpawn { get; set; }
+
+        /// <summary>Server: raised just before a player leaves the world (client id, position, yaw).</summary>
+        public static event System.Action<ulong, Vector3, float> ServerLeaving;
+
         private CharacterController characterController;
         private NetworkTransform networkTransform;
 
@@ -59,7 +74,14 @@ namespace CityGame.Player
             PlayerRegistry.Add(OwnerClientId, NetworkObject);
             if (IsServer)
             {
-                PlaceAtSpawnPoint(false);
+                if (SavedSpawn != null && SavedSpawn(OwnerClientId, out Vector3 savedPosition, out float savedYaw))
+                {
+                    Place(savedPosition, savedYaw, false);
+                }
+                else
+                {
+                    PlaceAtSpawnPoint(false);
+                }
             }
             else
             {
@@ -82,6 +104,10 @@ namespace CityGame.Player
         public override void OnNetworkDespawn()
         {
             PlayerRegistry.Remove(OwnerClientId, NetworkObject);
+            if (IsServer)
+            {
+                ServerLeaving?.Invoke(OwnerClientId, transform.position, transform.eulerAngles.y);
+            }
             if (!IsOwner)
             {
                 return;
@@ -125,6 +151,12 @@ namespace CityGame.Player
                 sprint = sprintAction.IsPressed();
             }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (TestMove != Vector2.zero)
+            {
+                move = TestMove;
+            }
+#endif
             SubmitInputServerRpc(move, view.Yaw, jumpQueued, sprint);
             jumpQueued = false;
         }
@@ -133,12 +165,14 @@ namespace CityGame.Player
         private void SubmitInputServerRpc(Vector2 move, float yaw, bool jump, bool sprint, ServerRpcParams rpcParams = default)
         {
             // Never trust the client: only the owner may drive this player and values must be sane.
-            if (rpcParams.Receive.SenderClientId != OwnerClientId)
+            ulong sender = rpcParams.Receive.SenderClientId;
+            if (sender != OwnerClientId || !RpcGuard.Allow(sender, RpcGuard.Kind.Input))
             {
                 return;
             }
             if (!IsFinite(move.x) || !IsFinite(move.y) || !IsFinite(yaw))
             {
+                RpcGuard.Invalid(sender, "movement");
                 return;
             }
 
@@ -211,8 +245,13 @@ namespace CityGame.Player
                 position += new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * spawnSpread;
             }
 
-            Quaternion rotation = Quaternion.Euler(0f, spawnYaw, 0f);
-            serverYaw = spawnYaw;
+            Place(position, spawnYaw, teleport);
+        }
+
+        private void Place(Vector3 position, float yaw, bool teleport)
+        {
+            Quaternion rotation = Quaternion.Euler(0f, yaw, 0f);
+            serverYaw = yaw;
             serverMove = Vector2.zero;
             verticalVelocity = 0f;
 

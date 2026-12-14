@@ -11,7 +11,7 @@ namespace CityGame.World
     /// - The culling mask hides whole detail tiers: Low shows no details, Medium only the larger ones (Detail),
     ///   High also the small ones (DetailSmall). A hidden layer costs nothing, shadows included.
     /// </summary>
-    public class QualityCulling : MonoBehaviour
+    public class QualityCulling : MonoBehaviour, CityGame.Core.IVisualOnly
     {
         public static readonly float[] PropDistances = { 40f, 80f, 150f };
         public static readonly float[] DetailDistances = { 40f, 80f, 150f };

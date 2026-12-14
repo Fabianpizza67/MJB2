@@ -1,3 +1,4 @@
+using CityGame.Network;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -65,10 +66,16 @@ namespace CityGame.Player
         }
 
         [Rpc(SendTo.Server)]
-        private void ReportRpc(float pitch, float fov, float aspect, float far)
+        private void ReportRpc(float pitch, float fov, float aspect, float far, RpcParams rpcParams = default)
         {
+            ulong sender = rpcParams.Receive.SenderClientId;
+            if (sender != OwnerClientId || !RpcGuard.Allow(sender, RpcGuard.Kind.Report))
+            {
+                return;
+            }
             if (float.IsNaN(pitch) || float.IsNaN(fov) || float.IsNaN(aspect) || float.IsNaN(far))
             {
+                RpcGuard.Invalid(sender, "camera");
                 return;
             }
             Pitch = Mathf.Clamp(pitch, -90f, 90f);

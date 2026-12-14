@@ -19,6 +19,8 @@ GameObject:
   - component: {fileID: 2009172068299492337}
   - component: {fileID: 4311731185961494360}
   - component: {fileID: 8852487091808974953}
+  - component: {fileID: 6965544546356861281}
+  - component: {fileID: 5702088786902648549}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -254,6 +256,32 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CityGame.Player.PlayerViewReport
   ShowTopMostFoldoutHeaderGroup: 1
   playerCamera: {fileID: 7413690666229599102}
+--- !u!114 &6965544546356861281
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2591206770941703091}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2171bd9a81003a541b8ac2c96db2551e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CityGame.Player.PlayerIdentity
+  ShowTopMostFoldoutHeaderGroup: 1
+--- !u!114 &5702088786902648549
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2591206770941703091}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2ec10e1114fc7c7478e70f851c7a45e7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CityGame.Player.PlayerAdmin
+  ShowTopMostFoldoutHeaderGroup: 1
 --- !u!1 &3451901199016937197
 GameObject:
   m_ObjectHideFlags: 0

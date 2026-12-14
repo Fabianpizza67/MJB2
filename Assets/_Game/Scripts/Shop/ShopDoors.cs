@@ -135,7 +135,7 @@ namespace CityGame.Shop
         private void ToggleStaffDoorRpc(RpcParams rpcParams = default)
         {
             ulong sender = rpcParams.Receive.SenderClientId;
-            if (!ServerChecks.CanReach(sender, staffPanel))
+            if (!RpcGuard.Allow(sender, RpcGuard.Kind.Action) || !ServerChecks.CanReach(sender, staffPanel))
             {
                 return;
             }

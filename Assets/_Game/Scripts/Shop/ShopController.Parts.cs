@@ -25,12 +25,14 @@ namespace CityGame.Shop
         {
             SpawnStocking();
             SpawnCheckout();
+            SpawnSaving();
         }
 
         private void DespawnParts()
         {
             DespawnStocking();
             DespawnCheckout();
+            DespawnSaving();
             if (menus != null)
             {
                 menus.Close();

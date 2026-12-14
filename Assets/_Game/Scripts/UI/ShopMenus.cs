@@ -12,7 +12,7 @@ namespace CityGame.UI
     /// ordering a box at the delivery pallet, setting a slot's price and paying at the terminal. Menus only send requests; the server decides.
     /// While a menu is open the cursor is free and the player does not move (UiFocus).
     /// </summary>
-    public class ShopMenus : MonoBehaviour
+    public class ShopMenus : MonoBehaviour, CityGame.Core.IVisualOnly
     {
         private const float ReferenceHeight = 1080f;
         private const float Width = 520f;

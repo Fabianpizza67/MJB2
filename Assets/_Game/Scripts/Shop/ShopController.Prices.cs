@@ -21,6 +21,10 @@ namespace CityGame.Shop
         private void SetPriceRpc(byte slot, int cents, RpcParams rpcParams = default)
         {
             ulong sender = rpcParams.Receive.SenderClientId;
+            if (!RpcGuard.Allow(sender, RpcGuard.Kind.Action))
+            {
+                return;
+            }
             ShopInteractable label = FindTarget(ShopTargetKind.PriceLabel, slot);
             if (label == null || !ServerChecks.CanReach(sender, label.Collider, MenuReach))
             {

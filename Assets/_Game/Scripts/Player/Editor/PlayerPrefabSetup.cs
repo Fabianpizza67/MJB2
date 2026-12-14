@@ -35,6 +35,8 @@ namespace CityGame.Player.EditorTools
                 GetOrAdd<PlayerMessages>(contents);
                 GetOrAdd<PlayerHud>(contents);
                 GetOrAdd<PlayerWallet>(contents);
+                GetOrAdd<PlayerIdentity>(contents);
+                GetOrAdd<PlayerAdmin>(contents);
                 PlayerViewReport report = GetOrAdd<PlayerViewReport>(contents);
                 SerializedObject reportSo = new SerializedObject(report);
                 reportSo.FindProperty("playerCamera").objectReferenceValue = camera;

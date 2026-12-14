@@ -10,7 +10,7 @@ namespace CityGame.World
     /// globals for the water's fake reflection. Works on runtime copies of the materials and only updates
     /// when the sun moves or the quality level changes.
     /// </summary>
-    public class SkyController : MonoBehaviour
+    public class SkyController : MonoBehaviour, CityGame.Core.IVisualOnly
     {
         public static readonly Color TopDay = new Color(0.27f, 0.47f, 0.80f);
         public static readonly Color TopDusk = new Color(0.28f, 0.30f, 0.50f);

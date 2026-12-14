@@ -206,6 +206,15 @@ namespace CityGame.Shop
         private void PayRpc(MoneyKind kind, RpcParams rpcParams = default)
         {
             ulong sender = rpcParams.Receive.SenderClientId;
+            if (!RpcGuard.Allow(sender, RpcGuard.Kind.Action))
+            {
+                return;
+            }
+            if (kind != MoneyKind.Cash && kind != MoneyKind.Bank)
+            {
+                RpcGuard.Invalid(sender, "payment");
+                return;
+            }
             ShopInteractable terminal = FindTarget(ShopTargetKind.Terminal);
             if (terminal == null || !ServerChecks.CanReach(sender, terminal.Collider, MenuReach))
             {

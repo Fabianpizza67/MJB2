@@ -10,7 +10,7 @@ namespace CityGame.World
     /// buildings, roads and props of the scene. Renderers are collected once; the per-frame cost is one int
     /// compare. Swapping only happens on a change, so it never allocates during normal play.
     /// </summary>
-    public class QualityMaterials : MonoBehaviour
+    public class QualityMaterials : MonoBehaviour, CityGame.Core.IVisualOnly
     {
         [SerializeField] private QualityMaterialLibrary library;
 

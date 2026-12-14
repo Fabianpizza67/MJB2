@@ -143,12 +143,12 @@ namespace CityGame.Shop
                 Tell(clientId, "You already own this shop.");
                 return false;
             }
-            if (owner.Value != NoClient)
+            if (IsOwned)
             {
-                Tell(clientId, "This shop is already owned by Player " + owner.Value + ".");
+                Tell(clientId, "This shop is already owned by " + OwnerName + ".");
                 return false;
             }
-            owner.Value = clientId;
+            SetOwner(clientId);
             Tell(clientId, "You now own this shop. Order goods in the storage room.");
             return true;
         }
@@ -156,7 +156,7 @@ namespace CityGame.Shop
         /// <summary>Server: nobody owns the shop any more. Stock, prices and funds stay with the shop.</summary>
         public void ServerResetOwnership()
         {
-            owner.Value = NoClient;
+            SetOwner(NoClient);
             ResetOwnerParts();
         }
 
@@ -173,9 +173,14 @@ namespace CityGame.Shop
 
         private void OnClientLeft(ulong clientId)
         {
-            if (owner.Value == clientId)
+            if (owner.Value == clientId && ownerAccountId == 0)
             {
                 ServerResetOwnership();
+            }
+            else if (owner.Value == clientId)
+            {
+                // A registered owner keeps the shop (and the box they carried) while offline.
+                owner.Value = NoClient;
             }
             ClientLeftParts(clientId);
         }
@@ -200,8 +205,13 @@ namespace CityGame.Shop
         private void InteractRpc(byte targetId, bool repeat, RpcParams rpcParams = default)
         {
             ulong sender = rpcParams.Receive.SenderClientId;
+            if (!RpcGuard.Allow(sender, RpcGuard.Kind.Action))
+            {
+                return;
+            }
             if (targetId >= targets.Length || targets[targetId] == null)
             {
+                RpcGuard.Invalid(sender, "target");
                 return;
             }
             ShopInteractable target = targets[targetId];

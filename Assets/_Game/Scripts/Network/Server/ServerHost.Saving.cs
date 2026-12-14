@@ -1,0 +1,102 @@
+#if UNITY_EDITOR || UNITY_SERVER || CITY_SERVER
+using System;
+using System.Collections.Generic;
+using CityGame.Net;
+using CityGame.Player;
+using CityGame.Server;
+using CityGame.World;
+using Unity.Netcode;
+using UnityEngine;
+
+namespace CityGame.Network.Server
+{
+    /// <summary>Positions and the world are saved every minute, when a player leaves and when the server stops.</summary>
+    public partial class ServerHost
+    {
+        private const float SaveInterval = 60f;
+
+        private float nextSave = SaveInterval;
+
+        private void UpdateSaving()
+        {
+            if (Time.unscaledTime < nextSave)
+            {
+                return;
+            }
+            nextSave = Time.unscaledTime + SaveInterval;
+            SaveEverything();
+        }
+
+        /// <summary>Queues every online player's position and the world state. Money and shops are already saved.</summary>
+        public int SaveEverything()
+        {
+            List<OnlineSession> all = sessions.Snapshot();
+            int saved = 0;
+            for (int i = 0; i < all.Count; i++)
+            {
+                NetworkObject player = PlayerRegistry.Get(all[i].clientId);
+                if (player != null)
+                {
+                    QueuePosition(all[i], player.transform.position, player.transform.eulerAngles.y);
+                    saved++;
+                }
+            }
+            SaveWorld();
+            return saved;
+        }
+
+        private void OnPlayerLeaving(ulong clientId, Vector3 position, float yaw)
+        {
+            OnlineSession session = sessions.FindClient(clientId);
+            if (session != null && !closed)
+            {
+                QueuePosition(session, position, yaw);
+            }
+        }
+
+        private void QueuePosition(OnlineSession session, Vector3 position, float yaw)
+        {
+            queue.Add(new PositionJob
+            {
+                accountId = session.accountId,
+                position = new SavedPosition { exists = true, x = position.x, y = position.y, z = position.z, yaw = yaw }
+            });
+        }
+
+        private void SaveWorld()
+        {
+            DayNightCycle clock = DayNightCycle.Instance;
+            WeatherState weather = WeatherState.Instance;
+            if (clock == null || weather == null || !clock.IsSpawned)
+            {
+                return;
+            }
+            queue.Add(new WorldJob
+            {
+                world = new SavedWorld
+                {
+                    exists = true, timeOfDay = clock.ServerHours, clockOffsetHours = clock.ServerOffsetHours, dayCount = clock.DayCount,
+                    raining = weather.IsRaining, wetness = weather.Wetness, savedAtUtc = DateTime.UtcNow
+                }
+            });
+        }
+
+        /// <summary>Before the network starts: the clock and the weather continue where they were.</summary>
+        private static void RestoreWorld(SavedWorld world)
+        {
+            if (!world.exists)
+            {
+                return;
+            }
+            if (DayNightCycle.Instance != null)
+            {
+                DayNightCycle.Instance.ServerRestore(world.clockOffsetHours, world.dayCount, world.timeOfDay, world.savedAtUtc);
+            }
+            if (WeatherState.Instance != null)
+            {
+                WeatherState.Instance.ServerRestore(world.raining, world.wetness);
+            }
+        }
+    }
+}
+#endif

@@ -270,6 +270,15 @@
                     "initialStateCheck": false
                 },
                 {
+                    "name": "ToggleAdmin",
+                    "type": "Button",
+                    "id": "6f1c2a10-3b4d-4e5f-8a01-0000000000a4",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
                     "name": "ToggleFps",
                     "type": "Button",
                     "id": "6f1c2a10-3b4d-4e5f-8a01-0000000000d5",
@@ -372,6 +381,17 @@
                     "processors": "",
                     "groups": "Keyboard&Mouse",
                     "action": "ToggleSettings",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "6f1c2a10-3b4d-4e5f-8a01-0000000000a6",
+                    "path": "<Keyboard>/f10",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "ToggleAdmin",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

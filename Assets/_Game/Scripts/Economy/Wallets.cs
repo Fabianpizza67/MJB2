@@ -1,3 +1,4 @@
+using CityGame.Network;
 using Unity.Netcode;
 
 namespace CityGame.Economy
@@ -5,7 +6,7 @@ namespace CityGame.Economy
     /// <summary>
     /// Server access point to the wallet service plus the account naming rules.
     /// The service is created when the server needs it first and dropped when the server stops,
-    /// so the test wallet resets on every restart.
+    /// so the test wallet resets on every restart. The online server sets its DbWalletService before starting.
     /// </summary>
     public static class Wallets
     {
@@ -42,14 +43,16 @@ namespace CityGame.Economy
             HookServerStop();
         }
 
+        /// <summary>Server: the registered account of a player, or the connection's test account in host mode.</summary>
         public static string PlayerAccount(ulong clientId)
         {
-            return "player:" + clientId;
+            return PlayerAccounts.TryGet(clientId, out PlayerAccounts.Entry entry)
+                ? WalletAccounts.ForAccount(entry.accountId) : WalletAccounts.ForHostSession(clientId);
         }
 
         public static string ShopAccount(string shopId)
         {
-            return "shop:" + shopId;
+            return WalletAccounts.ForShop(shopId);
         }
 
         /// <summary>Opens a player's account with the starting money if it does not exist yet.</summary>

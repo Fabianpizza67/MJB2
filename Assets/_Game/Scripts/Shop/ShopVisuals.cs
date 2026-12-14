@@ -12,7 +12,7 @@ namespace CityGame.Shop
     /// instanced call (Graphics.RenderMeshInstanced), so 24 slots cost about 8 draw calls instead of ~150.
     /// Matrices are rebuilt only when the shop state changes; nothing allocates per frame.
     /// </summary>
-    public class ShopVisuals : MonoBehaviour
+    public class ShopVisuals : MonoBehaviour, CityGame.Core.IVisualOnly
     {
         private const float ItemSpacing = 0.33f;
         private const int MaxCounterItems = 40;
