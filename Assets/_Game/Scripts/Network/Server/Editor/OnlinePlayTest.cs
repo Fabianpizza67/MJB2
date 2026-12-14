@@ -26,7 +26,7 @@ namespace CityGame.Network.Server.EditorTools
     public static class OnlinePlayTest
     {
         private const string RunningKey = "CityGame.OnlinePlayTest.Running";
-        private const string ClientExe = "Builds/Test-Client/Game.exe";
+        internal const string ClientExe = "Builds/Test-Client/Game.exe";
         private const int GamePort = 17787;
         private const int AuthPort = 18090;
         private const byte Milk = 1;
@@ -107,7 +107,7 @@ namespace CityGame.Network.Server.EditorTools
             }
         }
 
-        private static async Task Until(Func<bool> condition, string what, float seconds = 60f)
+        internal static async Task Until(Func<bool> condition, string what, float seconds = 60f)
         {
             double end = EditorApplication.timeSinceStartup + seconds;
             while (!condition())
@@ -120,7 +120,7 @@ namespace CityGame.Network.Server.EditorTools
             }
         }
 
-        private static async Task<ServerHost> StartServer(ServerConfig settings, IGameStore store)
+        internal static async Task<ServerHost> StartServer(ServerConfig settings, IGameStore store)
         {
             settings.game_port = GamePort;
             settings.auth_bind = "127.0.0.1:" + AuthPort;
@@ -132,10 +132,16 @@ namespace CityGame.Network.Server.EditorTools
             return host;
         }
 
-        private static async Task StopServer(ServerHost host)
+        internal static async Task StopServer(ServerHost host)
         {
             UnityEngine.Object.Destroy(host.gameObject);
             await Until(() => ServerHost.Instance == null, "server stop");
+            await ResetScene();
+        }
+
+        /// <summary>Ends the network and loads the scene again.</summary>
+        internal static async Task ResetScene()
+        {
             NetworkManager.Singleton.Shutdown();
             await Until(() => !NetworkManager.Singleton.ShutdownInProgress, "network stop");
             // A fresh scene, so nothing of the shop can survive in memory.
@@ -146,7 +152,7 @@ namespace CityGame.Network.Server.EditorTools
             await Task.Delay(500);
         }
 
-        private static Process StartClient(string script, string log)
+        internal static Process StartClient(string script, string log)
         {
             ProcessStartInfo info = new ProcessStartInfo(Path.GetFullPath(ClientExe),
                 "-batchmode -nographics -logFile \"" + log + "\" -cityauth http://127.0.0.1:" + AuthPort + " -citygame 127.0.0.1:" + GamePort
@@ -230,7 +236,7 @@ namespace CityGame.Network.Server.EditorTools
             await StopServer(host);
         }
 
-        private static NetworkObject Player(ServerHost host, string name)
+        internal static NetworkObject Player(ServerHost host, string name)
         {
             OnlineSession session = host.Sessions.FindName(name);
             return session != null && session.entered ? PlayerRegistry.Get(session.clientId) : null;
