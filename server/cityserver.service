@@ -1,0 +1,30 @@
+[Unit]
+Description=City game server
+After=network-online.target mariadb.service
+Wants=network-online.target mariadb.service
+
+[Service]
+Type=simple
+User=cityserver
+Group=cityserver
+WorkingDirectory=/opt/cityserver/game
+Environment=HOME=/var/lib/cityserver
+# Only root can read this file; systemd hands the database password to the server.
+EnvironmentFile=/etc/cityserver/database.env
+ExecStart=/opt/cityserver/tools/run-server.sh
+RuntimeDirectory=cityserver
+StateDirectory=cityserver
+LogsDirectory=cityserver
+# Stopping: run-server.sh turns the signal into the "stop" command, which saves everything.
+KillMode=mixed
+TimeoutStopSec=60
+Restart=on-failure
+RestartSec=5
+MemoryMax=10G
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
