@@ -141,6 +141,18 @@ namespace CityGame.Player
             }
         }
 
+        private void LateUpdate()
+        {
+            if (IsSpawned && IsOwner)
+            {
+                bool wants = view.HasControl && moveAction.ReadValue<Vector2>() != Vector2.zero;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+                wants |= TestMove != Vector2.zero;
+#endif
+                MoveDelayMeter.Local.Sample(wants, transform.position, Time.frameCount, Time.unscaledTime, Time.unscaledDeltaTime);
+            }
+        }
+
         private void SendInputOnTick()
         {
             Vector2 move = Vector2.zero;

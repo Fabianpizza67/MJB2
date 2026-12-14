@@ -1,3 +1,8 @@
+using System.Text;
+using CityGame.Core;
+using CityGame.Network;
+using CityGame.Player;
+using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -5,9 +10,11 @@ namespace CityGame.UI
 {
     /// <summary>
     /// FPS counter in the top-right corner, toggled with the ToggleFps action (F3).
+    /// On a server it also shows the ping, the server's tick rate and how late the own player starts walking.
     /// Averages over half a second and only builds its text then, so it does not allocate every frame.
+    /// Development builds only: F9 simulates a bad network.
     /// </summary>
-    public class FpsCounter : MonoBehaviour, CityGame.Core.IVisualOnly
+    public class FpsCounter : MonoBehaviour, IVisualOnly
     {
         private const float ReferenceHeight = 1080f;
         private const float SampleSeconds = 0.5f;
@@ -15,10 +22,15 @@ namespace CityGame.UI
         [SerializeField] private InputActionAsset controls;
 
         private InputAction toggleAction;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        private InputAction badNetworkAction;
+#endif
         private bool visible;
         private int frames;
         private float elapsed;
+        private readonly StringBuilder builder = new StringBuilder(160);
         private string text = "-- FPS";
+        private int lines = 1;
         private GUIStyle style;
 
         private void Awake()
@@ -26,6 +38,9 @@ namespace CityGame.UI
             if (controls != null)
             {
                 toggleAction = controls.FindAction("System/ToggleFps", true);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+                badNetworkAction = controls.FindAction("System/DebugBadNetwork", true);
+#endif
             }
         }
 
@@ -34,6 +49,9 @@ namespace CityGame.UI
             if (toggleAction != null)
             {
                 toggleAction.Enable();
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+                badNetworkAction.Enable();
+#endif
             }
         }
 
@@ -42,6 +60,9 @@ namespace CityGame.UI
             if (toggleAction != null)
             {
                 toggleAction.Disable();
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+                badNetworkAction.Disable();
+#endif
             }
         }
 
@@ -53,6 +74,9 @@ namespace CityGame.UI
                 frames = 0;
                 elapsed = 0f;
             }
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            UpdateDebugKeys();
+#endif
             if (!visible)
             {
                 return;
@@ -63,11 +87,45 @@ namespace CityGame.UI
             if (elapsed >= SampleSeconds)
             {
                 float fps = frames / elapsed;
-                text = Mathf.RoundToInt(fps) + " FPS  " + (1000f / fps).ToString("0.0") + " ms";
+                BuildText(fps);
                 frames = 0;
                 elapsed = 0f;
             }
         }
+
+        private void BuildText(float fps)
+        {
+            builder.Clear();
+            builder.Append(Mathf.RoundToInt(fps)).Append(" FPS  ").Append((1000f / fps).ToString("0.0")).Append(" ms");
+            lines = 1;
+            NetworkManager network = NetworkManager.Singleton;
+            if (network != null && network.IsConnectedClient && !network.IsServer)
+            {
+                MoveDelayMeter delay = MoveDelayMeter.Local;
+                builder.Append("\nPing ").Append(network.NetworkConfig.NetworkTransport.GetCurrentRtt(NetworkManager.ServerClientId)).Append(" ms");
+                builder.Append("\nServer ").Append(network.NetworkTickSystem.TickRate).Append(" ticks/s");
+                builder.Append("\nWalk delay ").Append(Mathf.RoundToInt(delay.Milliseconds)).Append(" ms (").Append(delay.Frames).Append(" frames)");
+                lines += 3;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+                if (BadNetwork.PingMs > 0 || BadNetwork.LossPercent > 0)
+                {
+                    builder.Append("\nSimulated +").Append(BadNetwork.PingMs).Append(" ms, ").Append(BadNetwork.LossPercent).Append("% loss");
+                    lines++;
+                }
+#endif
+            }
+            text = builder.ToString();
+        }
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        private void UpdateDebugKeys()
+        {
+            if (badNetworkAction != null && badNetworkAction.WasPressedThisFrame() && BadNetwork.Next())
+            {
+                GameMessages.Show("Simulated network: +" + BadNetwork.PingMs + " ms ping, " + BadNetwork.LossPercent + "% loss");
+            }
+        }
+#endif
 
         private void OnGUI()
         {
@@ -84,7 +142,8 @@ namespace CityGame.UI
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
             // Anchored to the top-right corner of the actual screen width (works on ultrawide).
             float width = Screen.width / scale;
-            GUI.Box(new Rect(width - 170f, 10f, 160f, 26f), text, style);
+            float boxWidth = lines > 1 ? 210f : 160f;
+            GUI.Box(new Rect(width - boxWidth - 10f, 10f, boxWidth, 8f + 18f * lines), text, style);
         }
     }
 }

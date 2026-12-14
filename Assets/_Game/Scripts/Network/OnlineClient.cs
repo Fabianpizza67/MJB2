@@ -153,6 +153,9 @@ namespace CityGame.Network
             network.OnClientConnectedCallback += OnConnected;
             network.OnClientStopped += OnStopped;
             leaving = false;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            BadNetwork.Forget();
+#endif
             if (network.StartClient())
             {
                 return true;

@@ -647,3 +647,32 @@
   `update-server.sh` and the service file never contained a port. The play tests use their own ports and did not change.
 - `setup-vm.sh` keeps the settings of an existing server, so there `game_port` is changed by hand once (SERVER.md, part 6).
 - The real domain in `ServerEndpoint.cs` is kept out of the commit; the repository has the placeholder.
+
+## Walking without delay (decisions made while unattended)
+
+### What was wrong (measured before the change)
+A real client at 60 fps against a real server program on the same PC, 8 starts from standing still each. "Lag" is how far the player
+stays behind one that walks at full speed from the first moment, so it includes the slow start.
+
+| Extra ping | First movement | Lag at full speed |
+|---|---|---|
+| none (17 ms measured) | 127 to 142 ms, 8 frames | 216 to 249 ms |
+| 50 ms | 190 ms, 11 frames | 289 ms |
+| 150 ms | 313 ms, 19 frames | 404 ms |
+| 150 ms and 2% loss | 298 ms, 18 frames | 413 ms |
+
+How the player moved: the owner read the keys once per network tick (30 per second) and sent them as a reliable RPC. The server moved the
+player every frame. A NetworkTransform sent the position back, and the owner's own screen showed only that.
+
+- (a) The player waited for the server: yes, the main cause. Nothing moved locally, so every step below was added to each start.
+- (b) Interpolation: yes, the largest part. NetworkTransform plays everything back late on purpose (50 ms clock buffer plus 2 ticks of 33 ms),
+  and its "legacy" smoothing then creeps up to speed. Without that smoothing the lag fell by 40 to 65 ms.
+- (c) Tick rate: 30 on both sides. Adds up to 33 ms when sending keys and up to 33 ms when sending positions. Not the main cause.
+- (d) Server frame rate: limited to 30 on purpose, and it really ran at 30.0. At 120 the first movement came only 6 to 27 ms sooner.
+- (e) Input only on change or in FixedUpdate: no, it was sent every tick.
+- (f) Acceleration in the movement code: no, full speed at once. The slow start came from the smoothing in (b).
+
+The half second seen on the real server is the same chain with the way through the router and nginx added; that part was not measured.
+
+F3 shows the ping, the server's tick rate and the walk delay next to the FPS. F9 (development builds and editor) simulates 50, 100 and 150 ms ping
+with 2% loss, using the simulator inside Unity Transport; Unity leaves it out of release builds.

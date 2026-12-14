@@ -243,6 +243,24 @@
                     "initialStateCheck": false
                 },
                 {
+                    "name": "DebugBadNetwork",
+                    "type": "Button",
+                    "id": "6f1c2a10-3b4d-4e5f-8a01-0000000000f1",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "DebugSpeedHack",
+                    "type": "Button",
+                    "id": "6f1c2a10-3b4d-4e5f-8a01-0000000000f2",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
                     "name": "DebugSkipTime",
                     "type": "Button",
                     "id": "6f1c2a10-3b4d-4e5f-8a01-0000000000d3",
@@ -348,6 +366,28 @@
                     "processors": "",
                     "groups": "Gamepad",
                     "action": "ToggleStatus",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "6f1c2a10-3b4d-4e5f-8a01-0000000000f3",
+                    "path": "<Keyboard>/f9",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "DebugBadNetwork",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "6f1c2a10-3b4d-4e5f-8a01-0000000000f4",
+                    "path": "<Keyboard>/f4",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "DebugSpeedHack",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
