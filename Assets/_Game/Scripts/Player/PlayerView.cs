@@ -10,11 +10,12 @@ namespace CityGame.Player
     /// Owner-only presentation: first-person camera, local look (yaw + pitch), cursor lock,
     /// and hiding the own body. Runs nothing for remote players.
     /// Yaw is applied to the camera immediately so looking never waits for the server;
-    /// the server receives the yaw through PlayerController and rotates the body for everyone else.
+    /// the server receives the yaw with the movement commands and rotates the body for everyone else.
     /// </summary>
     public class PlayerView : NetworkBehaviour
     {
         [SerializeField] private InputActionAsset controls;
+        [SerializeField] private PlayerController controller;
         [SerializeField] private Camera playerCamera;
         [SerializeField] private AudioListener audioListener;
         [SerializeField] private Renderer[] bodyRenderers;
@@ -35,6 +36,7 @@ namespace CityGame.Player
         private float pitch;
         private Camera sceneCamera;
         private bool uiWasOpen;
+        private Vector3 eyePosition;
 
         /// <summary>Current local look yaw in degrees (owner only).</summary>
         public float Yaw => yaw;
@@ -44,6 +46,7 @@ namespace CityGame.Player
 
         private void Awake()
         {
+            eyePosition = playerCamera.transform.localPosition;
             SetOwnerCameraActive(false);
         }
 
@@ -155,7 +158,8 @@ namespace CityGame.Player
                 return;
             }
 
-            playerCamera.transform.rotation = Quaternion.Euler(pitch, yaw, 0f);
+            // After a correction by the server the camera glides to the right place instead of jumping.
+            playerCamera.transform.SetPositionAndRotation(transform.TransformPoint(eyePosition) + controller.Glide, Quaternion.Euler(pitch, yaw, 0f));
         }
 
         private void SetOwnerCameraActive(bool active)

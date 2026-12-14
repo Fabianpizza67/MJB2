@@ -1,29 +1,28 @@
 using CityGame.Network;
+using CityGame.Player.Movement;
 using Unity.Netcode;
-using Unity.Netcode.Components;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 namespace CityGame.Player
 {
     /// <summary>
-    /// Server-authoritative movement.
-    /// The owner only samples input and sends it to the server once per network tick.
-    /// The server validates it, moves the CharacterController and the server-authority
-    /// NetworkTransform replicates the result to every client.
+    /// The walking player. The server decides where everybody is; the own player moves at once on the own screen
+    /// (prediction) and is corrected when the server disagrees. This file: settings, input, coming and going, and
+    /// placing. PlayerController.Moving.cs: prediction, the server's side and showing other players.
     /// </summary>
     [RequireComponent(typeof(CharacterController))]
-    [RequireComponent(typeof(NetworkTransform))]
-    public class PlayerController : NetworkBehaviour
+    public partial class PlayerController : NetworkBehaviour
     {
         private const string SpawnPointName = "SpawnPoint";
-        private const float GroundStickVelocity = 2f;
         private const float GoldenAngle = 137.5f;
 
         [SerializeField] private InputActionAsset controls;
         [SerializeField] private PlayerView view;
+        [SerializeField, Tooltip("The visible body. On a host it glides between the steps in which other players arrive.")]
+        private Transform visual;
 
-        [Header("Movement (server)")]
+        [Header("Movement (the same on client and server)")]
         [SerializeField] private float walkSpeed = 4f;
         [SerializeField] private float sprintSpeed = 6.5f;
         [SerializeField] private float jumpHeight = 1.1f;
@@ -33,9 +32,15 @@ namespace CityGame.Player
         [SerializeField, Tooltip("Below this height the player is put back at the spawn point.")]
         private float killHeight = -50f;
 
+        [Header("Other players")]
+        [SerializeField, Tooltip("How late other players are shown, in seconds. Higher survives worse connections.")]
+        private float otherPlayersDelay = 0.1f;
+
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         /// <summary>Automatic test clients walk with this (see AutoClient).</summary>
         public static Vector2 TestMove { get; set; }
+        public static bool TestSprint { get; set; }
+        public static bool TestJump { get; set; }
 #endif
 
         /// <summary>A place to put a player instead of the default spawn point. False = use the spawn point.</summary>
@@ -48,25 +53,15 @@ namespace CityGame.Player
         public static event System.Action<ulong, Vector3, float> ServerLeaving;
 
         private CharacterController characterController;
-        private NetworkTransform networkTransform;
-
-        // Owner side.
+        private WalkSimulator simulator;
         private InputAction moveAction;
         private InputAction jumpAction;
         private InputAction sprintAction;
-        private bool jumpQueued;
-
-        // Server side: latest validated input and simulation state.
-        private Vector2 serverMove;
-        private float serverYaw;
-        private bool serverSprint;
-        private bool serverJump;
-        private float verticalVelocity;
 
         private void Awake()
         {
             characterController = GetComponent<CharacterController>();
-            networkTransform = GetComponent<NetworkTransform>();
+            simulator = new WalkSimulator(characterController, walkSpeed, sprintSpeed, jumpHeight, gravity);
         }
 
         public override void OnNetworkSpawn()
@@ -74,21 +69,16 @@ namespace CityGame.Player
             PlayerRegistry.Add(OwnerClientId, NetworkObject);
             if (IsServer)
             {
+                authority = new MoveAuthority(simulator, new MoveState(transform.position));
                 if (SavedSpawn != null && SavedSpawn(OwnerClientId, out Vector3 savedPosition, out float savedYaw))
                 {
-                    Place(savedPosition, savedYaw, false);
+                    Place(savedPosition, savedYaw);
                 }
                 else
                 {
-                    PlaceAtSpawnPoint(false);
+                    PlaceAtSpawnPoint();
                 }
             }
-            else
-            {
-                // Only the server simulates; clients just display the replicated transform.
-                characterController.enabled = false;
-            }
-
             if (IsOwner)
             {
                 moveAction = controls.FindAction("Player/Move", true);
@@ -97,8 +87,9 @@ namespace CityGame.Player
                 moveAction.Enable();
                 jumpAction.Enable();
                 sprintAction.Enable();
-                NetworkManager.NetworkTickSystem.Tick += SendInputOnTick;
+                MoveDelayMeter.Local.Reset();
             }
+            BeginMoving();
         }
 
         public override void OnNetworkDespawn()
@@ -108,138 +99,47 @@ namespace CityGame.Player
             {
                 ServerLeaving?.Invoke(OwnerClientId, transform.position, transform.eulerAngles.y);
             }
-            if (!IsOwner)
+            EndMoving();
+            if (IsOwner)
             {
-                return;
-            }
-
-            if (NetworkManager != null && NetworkManager.NetworkTickSystem != null)
-            {
-                NetworkManager.NetworkTickSystem.Tick -= SendInputOnTick;
-            }
-            moveAction.Disable();
-            jumpAction.Disable();
-            sprintAction.Disable();
-        }
-
-        private void Update()
-        {
-            if (!IsSpawned)
-            {
-                return;
-            }
-
-            if (IsOwner && view.HasControl && jumpAction.WasPressedThisFrame())
-            {
-                // Remember the press until the next tick so short taps are never lost.
-                jumpQueued = true;
-            }
-
-            if (IsServer)
-            {
-                Simulate(Time.deltaTime);
+                moveAction.Disable();
+                jumpAction.Disable();
+                sprintAction.Disable();
             }
         }
 
-        private void LateUpdate()
+        private void ReadInput(out Vector2 move, out bool jump, out bool sprint)
         {
-            if (IsSpawned && IsOwner)
-            {
-                bool wants = view.HasControl && moveAction.ReadValue<Vector2>() != Vector2.zero;
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-                wants |= TestMove != Vector2.zero;
-#endif
-                MoveDelayMeter.Local.Sample(wants, transform.position, Time.frameCount, Time.unscaledTime, Time.unscaledDeltaTime);
-            }
-        }
-
-        private void SendInputOnTick()
-        {
-            Vector2 move = Vector2.zero;
-            bool sprint = false;
+            move = Vector2.zero;
+            jump = false;
+            sprint = false;
             if (view.HasControl)
             {
                 move = moveAction.ReadValue<Vector2>();
+                jump = jumpAction.WasPressedThisFrame();
                 sprint = sprintAction.IsPressed();
             }
-
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             if (TestMove != Vector2.zero)
             {
                 move = TestMove;
+                sprint = TestSprint;
+                jump = TestJump;
+                TestJump = false;
             }
 #endif
-            SubmitInputServerRpc(move, view.Yaw, jumpQueued, sprint);
-            jumpQueued = false;
-        }
-
-        [ServerRpc]
-        private void SubmitInputServerRpc(Vector2 move, float yaw, bool jump, bool sprint, ServerRpcParams rpcParams = default)
-        {
-            // Never trust the client: only the owner may drive this player and values must be sane.
-            ulong sender = rpcParams.Receive.SenderClientId;
-            if (sender != OwnerClientId || !RpcGuard.Allow(sender, RpcGuard.Kind.Input))
-            {
-                return;
-            }
-            if (!IsFinite(move.x) || !IsFinite(move.y) || !IsFinite(yaw))
-            {
-                RpcGuard.Invalid(sender, "movement");
-                return;
-            }
-
-            serverMove = Vector2.ClampMagnitude(move, 1f);
-            serverYaw = Mathf.Repeat(yaw, 360f);
-            serverSprint = sprint;
-            serverJump |= jump;
-        }
-
-        private void Simulate(float deltaTime)
-        {
-            transform.rotation = Quaternion.Euler(0f, serverYaw, 0f);
-
-            Vector3 wishDirection = transform.right * serverMove.x + transform.forward * serverMove.y;
-            float speed = serverSprint ? sprintSpeed : walkSpeed;
-
-            bool grounded = characterController.isGrounded;
-            if (grounded && verticalVelocity < 0f)
-            {
-                verticalVelocity = -GroundStickVelocity;
-            }
-            if (serverJump && grounded)
-            {
-                verticalVelocity = Mathf.Sqrt(2f * jumpHeight * gravity);
-            }
-            serverJump = false;
-
-            verticalVelocity -= gravity * deltaTime;
-
-            Vector3 velocity = wishDirection * speed;
-            velocity.y = verticalVelocity;
-            characterController.Move(velocity * deltaTime);
-
-            if (transform.position.y < killHeight)
-            {
-                PlaceAtSpawnPoint(true);
-            }
         }
 
         /// <summary>Server only: moves the player instantly (used by tests and future respawns).</summary>
         public void ServerTeleport(Vector3 position, float yaw)
         {
-            if (!IsServer)
+            if (IsServer)
             {
-                return;
+                Place(position, yaw);
             }
-            serverYaw = yaw;
-            serverMove = Vector2.zero;
-            verticalVelocity = 0f;
-            characterController.enabled = false;
-            networkTransform.Teleport(position, Quaternion.Euler(0f, yaw, 0f), transform.localScale);
-            characterController.enabled = true;
         }
 
-        private void PlaceAtSpawnPoint(bool teleport)
+        private void PlaceAtSpawnPoint()
         {
             Vector3 position = Vector3.zero;
             float spawnYaw = 0f;
@@ -257,31 +157,15 @@ namespace CityGame.Player
                 position += new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * spawnSpread;
             }
 
-            Place(position, spawnYaw, teleport);
+            Place(position, spawnYaw);
         }
 
-        private void Place(Vector3 position, float yaw, bool teleport)
+        private void Place(Vector3 position, float yaw)
         {
-            Quaternion rotation = Quaternion.Euler(0f, yaw, 0f);
-            serverYaw = yaw;
-            serverMove = Vector2.zero;
-            verticalVelocity = 0f;
-
-            characterController.enabled = false;
-            if (teleport)
-            {
-                networkTransform.Teleport(position, rotation, transform.localScale);
-            }
-            else
-            {
-                transform.SetPositionAndRotation(position, rotation);
-            }
-            characterController.enabled = true;
-        }
-
-        private static bool IsFinite(float value)
-        {
-            return !float.IsNaN(value) && !float.IsInfinity(value);
+            placement++;
+            authority.Place(position, yaw);
+            simulator.Restore(authority.State);
+            transform.rotation = Quaternion.Euler(0f, yaw, 0f);
         }
     }
 }

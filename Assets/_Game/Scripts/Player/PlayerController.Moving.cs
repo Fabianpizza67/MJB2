@@ -1,0 +1,296 @@
+using CityGame.Core;
+using CityGame.Network;
+using CityGame.Player.Movement;
+using Unity.Netcode;
+using UnityEngine;
+
+namespace CityGame.Player
+{
+    /// <summary>Prediction for the own player, the deciding simulation on the server, and playback of other players.</summary>
+    public partial class PlayerController
+    {
+        /// <summary>A correction up to this size glides, a larger one jumps.</summary>
+        private const float SnapDistance = 2f;
+        private const float GlideSeconds = 0.08f;
+
+        /// <summary>Commands are repeated in this many later messages.</summary>
+        private const int RepeatedMessages = 2;
+
+        /// <summary>Without news from the server for this long the own player stops walking.</summary>
+        private const float MaxSilence = 1f;
+
+        /// <summary>Messages that say "stands still here", in case some get lost; then one per second.</summary>
+        private const int RestMessages = 4;
+
+        private MovePredictor predictor;
+        private MoveAuthority authority;
+        private RemotePlayback playback;
+
+        // Own player.
+        private readonly uint[] sentUpTo = new uint[RepeatedMessages + 1];
+        private readonly PingMeter ping = new PingMeter();
+        private Vector3 glide;
+        private float heardAt;
+        private int newestTick;
+        private int seenPlacement = -1;
+
+        // Server.
+        private byte placement;
+        private int restCount;
+        private double sentMoveTime = -1d;
+        private Vector3 sentPosition;
+        private float sentYaw;
+        private byte sentPlacement;
+
+        /// <summary>Distance from where the own player really is to where the camera still shows it, after a correction.</summary>
+        public Vector3 Glide => glide;
+
+        /// <summary>Milliseconds to the server and back (0 until measured).</summary>
+        public static int Ping { get; private set; }
+
+        /// <summary>Frames per second of the server, as it told the own player.</summary>
+        public static int ServerFrameRate { get; private set; }
+
+        /// <summary>The own player's predictor, for the overlay and the tests. Null on a host.</summary>
+        public static MovePredictor LocalPredictor { get; private set; }
+
+        /// <summary>Largest correction of the own player since it entered the world, in metres (for tests).</summary>
+        public static float LargestCorrection { get; private set; }
+
+        /// <summary>Server: the deciding simulation of this player (also used by tests).</summary>
+        public MoveAuthority Authority => authority;
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        /// <summary>Plays a cheater: the own clock runs this many times too fast. The server must not believe it.</summary>
+        public static float TestClockCheat { get; set; } = 1f;
+
+        /// <summary>Plays a cheater: the own player walks this many times too fast on the own screen.</summary>
+        public static float TestSpeedCheat { get; set; } = 1f;
+#endif
+
+        private void BeginMoving()
+        {
+            if (IsServer)
+            {
+                NetworkManager.NetworkTickSystem.Tick += SendStates;
+                if (!IsOwner && !HeadlessMode.Active)
+                {
+                    playback = NewPlayback();
+                }
+            }
+            else if (IsOwner)
+            {
+                predictor = new MovePredictor(simulator, new MoveState(transform.position));
+                LocalPredictor = predictor;
+                LargestCorrection = 0f;
+                heardAt = Time.unscaledTime;
+                NetworkManager.NetworkTickSystem.Tick += SendCommands;
+            }
+            else
+            {
+                // Stays solid, as it is on the server: the own player must not predict a walk through somebody.
+                playback = NewPlayback();
+            }
+        }
+
+        private RemotePlayback NewPlayback()
+        {
+            return new RemotePlayback(otherPlayersDelay, 1f / NetworkManager.NetworkTickSystem.TickRate);
+        }
+
+        private void EndMoving()
+        {
+            if (NetworkManager != null && NetworkManager.NetworkTickSystem != null)
+            {
+                NetworkManager.NetworkTickSystem.Tick -= SendStates;
+                NetworkManager.NetworkTickSystem.Tick -= SendCommands;
+            }
+            if (predictor != null && LocalPredictor == predictor)
+            {
+                LocalPredictor = null;
+            }
+        }
+
+        private void Update()
+        {
+            if (!IsSpawned)
+            {
+                return;
+            }
+            if (IsOwner)
+            {
+                MoveOwn();
+            }
+            else if (IsServer)
+            {
+                authority.Elapse(Time.unscaledDeltaTime);
+                transform.rotation = Quaternion.Euler(0f, authority.Yaw, 0f);
+            }
+            else if (playback.Read(Time.unscaledTimeAsDouble, Time.unscaledDeltaTime, out Vector3 position, out float yaw))
+            {
+                transform.SetPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f));
+            }
+            if (IsServer && transform.position.y < killHeight)
+            {
+                PlaceAtSpawnPoint();
+            }
+        }
+
+        private void LateUpdate()
+        {
+            // On a host other players really move in small steps, whenever their input arrives: only the body glides.
+            if (IsSpawned && IsServer && playback != null && visual != null
+                && playback.Read(Time.unscaledTimeAsDouble, Time.unscaledDeltaTime, out Vector3 position, out float yaw))
+            {
+                visual.SetPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f));
+            }
+        }
+
+        private void MoveOwn()
+        {
+            ReadInput(out Vector2 move, out bool jump, out bool sprint);
+            bool wantsToMove = move != Vector2.zero;
+            float seconds = Time.deltaTime;
+            float yaw = view.Yaw;
+            transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+
+            if (IsServer)
+            {
+                for (float left = seconds; left > 0f; left -= MoveCommand.MaxSeconds)
+                {
+                    authority.RunOwn(new MoveCommand(0, Mathf.Min(left, MoveCommand.MaxSeconds), move, yaw, jump, sprint));
+                    jump = false;
+                }
+            }
+            else
+            {
+                if (Time.unscaledTime - heardAt > MaxSilence)
+                {
+                    // The connection hangs. Walking on would only end in a long jump back.
+                    move = Vector2.zero;
+                    jump = false;
+                }
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+                seconds *= TestClockCheat;
+                simulator.Cheat = TestSpeedCheat;
+#endif
+                predictor.Advance(seconds, move, yaw, jump, sprint);
+                glide *= Mathf.Exp(-Time.unscaledDeltaTime / GlideSeconds);
+            }
+            MoveDelayMeter.Local.Sample(wantsToMove, transform.position, Time.frameCount, Time.unscaledTime, Time.unscaledDeltaTime);
+        }
+
+        /// <summary>Own player, every network tick: the new commands and, against packet loss, those of the last two messages.</summary>
+        private void SendCommands()
+        {
+            uint newest = predictor.Newest;
+            if (newest == sentUpTo[0])
+            {
+                return;
+            }
+            uint first = sentUpTo[RepeatedMessages] + 1;
+            for (int i = RepeatedMessages; i > 0; i--)
+            {
+                sentUpTo[i] = sentUpTo[i - 1];
+            }
+            sentUpTo[0] = newest;
+            ping.Sent(newest, Time.unscaledTime);
+            CommandsRpc(MoveBatch.Collect(predictor, first, newest));
+        }
+
+        [Rpc(SendTo.Server, Delivery = RpcDelivery.Unreliable)]
+        private void CommandsRpc(MoveBatch batch, RpcParams rpcParams = default)
+        {
+            // Never trust the client: only the owner may drive this player, and only with sane commands.
+            ulong sender = rpcParams.Receive.SenderClientId;
+            if (sender != OwnerClientId || !RpcGuard.Allow(sender, RpcGuard.Kind.Input))
+            {
+                return;
+            }
+            if (batch.broken)
+            {
+                RpcGuard.Invalid(sender, "movement");
+                return;
+            }
+            for (int i = 0; i < batch.count; i++)
+            {
+                authority.Handle(batch[i]);
+            }
+            transform.rotation = Quaternion.Euler(0f, authority.Yaw, 0f);
+        }
+
+        /// <summary>Server, every network tick: the true place to the owner and, while it changes, to everybody else.</summary>
+        private void SendStates()
+        {
+            if (!IsOwner)
+            {
+                OwnerStateRpc(new OwnerState
+                {
+                    tick = NetworkManager.NetworkTickSystem.ServerTime.Tick, handled = authority.Handled, state = authority.State, placement = placement,
+                    serverFrameRate = (byte)Mathf.Clamp(Mathf.RoundToInt(1f / Mathf.Max(Time.smoothDeltaTime, 0.004f)), 1, 250)
+                });
+            }
+            if (authority.MoveTime == sentMoveTime && placement == sentPlacement)
+            {
+                // No input arrived since the last tick, so there is nothing new to show.
+                return;
+            }
+            Vector3 position = authority.State.position;
+            bool moved = (position - sentPosition).sqrMagnitude > 0.000001f || Mathf.Abs(Mathf.DeltaAngle(authority.Yaw, sentYaw)) > 0.05f
+                || placement != sentPlacement;
+            restCount = moved ? 0 : restCount + 1;
+            if (restCount > RestMessages && restCount % (int)NetworkManager.NetworkTickSystem.TickRate != 0)
+            {
+                return;
+            }
+            OtherState state = new OtherState(authority.MoveTime, position, authority.Yaw, placement, !moved);
+            if (playback != null)
+            {
+                playback.Add(state.Time, position, authority.Yaw, !moved, placement != sentPlacement, Time.unscaledTimeAsDouble);
+            }
+            sentMoveTime = authority.MoveTime;
+            sentPosition = position;
+            sentYaw = authority.Yaw;
+            sentPlacement = placement;
+            OtherStateRpc(state);
+        }
+
+        [Rpc(SendTo.Owner, Delivery = RpcDelivery.Unreliable)]
+        private void OwnerStateRpc(OwnerState message)
+        {
+            if (predictor == null || (seenPlacement >= 0 && message.tick <= newestTick))
+            {
+                return;
+            }
+            newestTick = message.tick;
+            heardAt = Time.unscaledTime;
+            ping.Answered(message.handled, Time.unscaledTime);
+            Ping = ping.Milliseconds;
+            ServerFrameRate = message.serverFrameRate;
+            bool placed = message.placement != seenPlacement;
+            seenPlacement = message.placement;
+            Vector3 correction = predictor.Answer(message.handled, message.state, placed);
+            glide += correction;
+            if (!placed)
+            {
+                LargestCorrection = Mathf.Max(LargestCorrection, correction.magnitude);
+            }
+            if (placed || glide.sqrMagnitude > SnapDistance * SnapDistance)
+            {
+                glide = Vector3.zero;
+            }
+        }
+
+        [Rpc(SendTo.NotOwner, Delivery = RpcDelivery.Unreliable)]
+        private void OtherStateRpc(OtherState message)
+        {
+            if (IsServer || playback == null)
+            {
+                return;
+            }
+            bool placed = seenPlacement >= 0 && message.placement != seenPlacement;
+            seenPlacement = message.placement;
+            playback.Add(message.Time, message.position, message.Yaw, message.resting, placed, Time.unscaledTimeAsDouble);
+        }
+    }
+}

@@ -1,5 +1,6 @@
 using CityGame.Economy;
 using CityGame.UI;
+using Unity.Netcode.Components;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -24,6 +25,21 @@ namespace CityGame.Player.EditorTools
             {
                 Camera camera = contents.GetComponentInChildren<Camera>(true);
                 PlayerView view = contents.GetComponent<PlayerView>();
+
+                // The player sends its own states (PlayerController.Moving), so NetworkTransform would only fight with it.
+                NetworkTransform networkTransform = contents.GetComponent<NetworkTransform>();
+                if (networkTransform != null)
+                {
+                    Object.DestroyImmediate(networkTransform);
+                }
+                PlayerController controller = contents.GetComponent<PlayerController>();
+                SerializedObject viewSo = new SerializedObject(view);
+                viewSo.FindProperty("controller").objectReferenceValue = controller;
+                Renderer body = (Renderer)viewSo.FindProperty("bodyRenderers").GetArrayElementAtIndex(0).objectReferenceValue;
+                viewSo.ApplyModifiedPropertiesWithoutUndo();
+                SerializedObject controllerSo = new SerializedObject(controller);
+                controllerSo.FindProperty("visual").objectReferenceValue = body.transform.parent;
+                controllerSo.ApplyModifiedPropertiesWithoutUndo();
 
                 PlayerInteractor interactor = GetOrAdd<PlayerInteractor>(contents);
                 SerializedObject so = new SerializedObject(interactor);

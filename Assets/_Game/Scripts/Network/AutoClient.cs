@@ -15,7 +15,7 @@ namespace CityGame.Network
     /// against a real server: -cityauto "register name password;login name password;walk 3;where;logout;quit".
     /// Every step logs one line starting with [auto].
     /// </summary>
-    public class AutoClient : MonoBehaviour
+    public partial class AutoClient : MonoBehaviour
     {
         public const string Flag = "-cityauto";
         private const float StepTimeout = 45f;
@@ -112,6 +112,20 @@ namespace CityGame.Network
                 case "starts":
                     yield return MeasureStarts((int)Number(words, 1));
                     break;
+                case "goto":
+                    yield return GoTo(words);
+                    break;
+                case "zigzag":
+                    yield return Zigzag(Number(words, 1));
+                    break;
+                case "cheat":
+                    PlayerController.TestClockCheat = Number(words, 1);
+                    PlayerController.TestSpeedCheat = Number(words, 2);
+                    Say("cheat clock x" + words[1] + " speed x" + words[2]);
+                    break;
+                case "watch":
+                    yield return Watch(Number(words, 1));
+                    break;
                 case "wait":
                     yield return new WaitForSecondsRealtime(Number(words, 1));
                     break;
@@ -179,45 +193,6 @@ namespace CityGame.Network
                     Application.Quit();
                     break;
             }
-        }
-
-        /// <summary>Walks a few times from standing still and logs how late the player starts and how far it lags behind.</summary>
-        private static IEnumerator MeasureStarts(int times)
-        {
-            const float WalkSeconds = 1.5f;
-            const float WalkSpeed = 4f;
-            MoveDelayMeter meter = MoveDelayMeter.Local;
-            Transform player = NetworkManager.Singleton.LocalClient.PlayerObject.transform;
-            float milliseconds = 0f;
-            float lag = 0f;
-            int frames = 0;
-            int worst = 0;
-            for (int i = 0; i < times; i++)
-            {
-                yield return new WaitForSecondsRealtime(1f);
-                int before = meter.Count;
-                Vector3 from = player.position;
-                float begin = Time.unscaledTime;
-                PlayerController.TestMove = new Vector2(0f, i % 2 == 0 ? 1f : -1f);
-                while (Time.unscaledTime - begin < WalkSeconds)
-                {
-                    yield return null;
-                }
-                // What is missing compared to a player that walked at full speed from the first moment.
-                lag += (Time.unscaledTime - begin - Vector3.Distance(from, player.position) / WalkSpeed) * 1000f;
-                PlayerController.TestMove = Vector2.zero;
-                if (meter.Count == before)
-                {
-                    Say("start " + i + ": no movement seen");
-                    continue;
-                }
-                milliseconds += meter.Milliseconds;
-                frames += meter.Frames;
-                worst = Mathf.Max(worst, meter.Frames);
-            }
-            ulong ping = NetworkManager.Singleton.NetworkConfig.NetworkTransport.GetCurrentRtt(NetworkManager.ServerClientId);
-            Say(string.Format(CultureInfo.InvariantCulture, "starts {0}: first movement after {1:F0} ms, {2:F1} frames (worst {3}), full-speed lag {4:F0} ms, ping {5} ms",
-                times, milliseconds / times, (float)frames / times, worst, lag / times, ping));
         }
 
         private static void Say(string text)

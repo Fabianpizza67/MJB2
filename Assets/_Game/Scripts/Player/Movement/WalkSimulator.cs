@@ -1,0 +1,63 @@
+using UnityEngine;
+
+namespace CityGame.Player.Movement
+{
+    /// <summary>Walking, sprinting, jumping and falling with a CharacterController. Runs on the client and the server.</summary>
+    public class WalkSimulator : IMoveSimulator
+    {
+        private const float GroundStickVelocity = 2f;
+
+        private readonly CharacterController body;
+        private readonly Transform transform;
+        private readonly float walkSpeed;
+        private readonly float sprintSpeed;
+        private readonly float jumpVelocity;
+        private readonly float gravity;
+
+        public WalkSimulator(CharacterController body, float walkSpeed, float sprintSpeed, float jumpHeight, float gravity)
+        {
+            this.body = body;
+            transform = body.transform;
+            this.walkSpeed = walkSpeed;
+            this.sprintSpeed = sprintSpeed;
+            this.gravity = gravity;
+            jumpVelocity = Mathf.Sqrt(2f * jumpHeight * gravity);
+        }
+
+        /// <summary>Speed factor. Always 1, except in tests that play a cheater on their own computer.</summary>
+        public float Cheat { get; set; } = 1f;
+
+        public void Restore(in MoveState state)
+        {
+            // A CharacterController only accepts a new place while it is switched off.
+            body.enabled = false;
+            transform.position = state.position;
+            body.enabled = true;
+        }
+
+        public MoveState Step(in MoveState state, in MoveCommand command)
+        {
+            float seconds = command.Seconds;
+            MoveState next = state;
+            if (state.grounded && next.verticalVelocity < 0f)
+            {
+                next.verticalVelocity = -GroundStickVelocity;
+            }
+            if (command.Jump && state.grounded)
+            {
+                next.verticalVelocity = jumpVelocity;
+            }
+            next.verticalVelocity -= gravity * seconds;
+
+            Vector2 move = command.Move;
+            Vector3 velocity = Quaternion.Euler(0f, command.Yaw, 0f) * new Vector3(move.x, 0f, move.y);
+            velocity *= (command.Sprint ? sprintSpeed : walkSpeed) * Cheat;
+            velocity.y = next.verticalVelocity;
+            body.Move(velocity * seconds);
+
+            next.position = transform.position;
+            next.grounded = body.isGrounded;
+            return next;
+        }
+    }
+}
