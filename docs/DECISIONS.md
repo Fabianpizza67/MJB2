@@ -676,3 +676,46 @@ The half second seen on the real server is the same chain with the way through t
 
 F3 shows the ping, the server's tick rate and the walk delay next to the FPS. F9 (development builds and editor) simulates 50, 100 and 150 ms ping
 with 2% loss, using the simulator inside Unity Transport; Unity leaves it out of release builds.
+
+### What was changed
+- The own player moves in the same frame as the key press. The client runs the same movement code as the server (`WalkSimulator`) and
+  sends its input in numbered commands. The server runs them, decides, and answers with the true place and the last number it handled.
+- The client compares that with what it had predicted for the same number. Up to 1 cm is left alone. A larger difference starts again from the
+  server's place and repeats the newer commands; the camera glides there in about 0.1 s, or jumps when it is more than 2 m.
+- Other players are shown 100 ms late between received states, without prediction. Adjustable: `otherPlayersDelay` on the Player prefab.
+
+### Choices
+- **Own messages instead of NetworkTransform, only for players.** NetworkTransform cannot send a command number along with a position. The
+  shop customer keeps its NetworkTransform; money, shops, doors and items were not touched.
+- **A command lasts 15 to 50 ms** and follows the client's frames, so the own player needs no smoothing at any frame rate.
+- **Movement is sent unreliably; every message repeats the commands of the last two.** A reliable message that gets lost would hold up the rest.
+- **Time budget against speed hacks.** A command holds keys and a duration, never a position or a speed. The server adds up the durations and
+  refuses more than real time plus 2%, with at most 0.35 s saved up for connections that hiccup. So a cheater can gain one burst of 0.35 s
+  (about 1.4 m of walking), not a lasting speed.
+- **No hanging in the air**: the server lets a player fall when its client is silent or pretends that time stands still.
+- **Other players are solid on the own screen too**, otherwise the client would predict walking through somebody and be pulled back.
+- **No answer for 1 s: the own player stops walking**, because walking on would only end in a long jump back.
+- **Host mode** uses the same code without prediction, because the host is the server.
+- **Vehicles later**: `MovePredictor` and `MoveAuthority` only know `IMoveSimulator`; a vehicle needs its own simulator. None was built.
+- **Protocol 2.** Old clients cannot log in to the new server and the other way round ("Update the game"), so install both together.
+- **Debug keys**, only in the editor and development builds: F9 simulates a bad network, F4 makes the own clock run 3 times too fast.
+- **The ping on F3** now comes from the movement messages. It includes waiting for the next frame and tick, so it reads higher than a plain ping.
+
+### Measured after the change
+City/Run Movement Play Test: two real client programs, server in the editor on the same PC.
+
+| Simulated network | First movement | Client and server after stopping |
+|---|---|---|
+| 0 ms | same frame | 0.4 cm apart |
+| 50 ms, 2% loss | same frame | 0.4 cm apart |
+| 150 ms, 2% loss | same frame | 0.3 cm apart |
+
+- Honest players got no corrections while walking, turning, sprinting and jumping with up to 2% loss; with 30% loss there were 3 in 5 s.
+- Clock 3 times too fast: fastest second on the server 4.4 m/s. Walking 2 times too fast: 4.0 m/s. Normal walking is 4 m/s.
+- Another player's steps on a client's screen were off by 1.4 mm per frame on average, 27 mm in the worst frame.
+- The Linux server build in a Debian 12 container with one core and two real clients, at 0 ms and at 150 ms with 2% loss: first movement in the
+  same frame, no corrections, 30 fps, about 4% of the core. Started by hand it needs `SDL_VIDEODRIVER=dummy`, which `run-server.sh` sets.
+- Not measured: the real server, and any real internet connection.
+- The self-test "outage: changes wait while the database is away" failed now and then. It also asked for a filled waiting list, but the writer
+  may already have taken everything out to retry it. That one condition was removed; the test still checks that nothing counts as stored
+  during the outage and that every payment is stored exactly once afterwards.
