@@ -627,3 +627,15 @@
   nginx container, with a self-signed certificate and plain HTTP for the game client. Nginx Proxy Manager itself was not tried.
 - Load: idle 2% of one core (a desktop Ryzen), 6 walking players 8%. 32 at once did not fit in this PC's memory, so about 35 to 40%
   for 32 players is a calculation, not a measurement.
+
+## First deployment to the real VM (decisions made while unattended)
+
+- Target: a new Ubuntu 24.04 VM with 1 core and 8 GB. The scripts from `server/` ran unchanged; the firewall was off before and is now on.
+- The existing server build was used: after it was made only editor tests, docs and visual assets had changed.
+- The setup script has no question about the domain, because nothing on the VM needs it. Only the client and nginx do.
+- The VM clock stays on UTC, so the nightly backup runs at 04:00 UTC. The game converts to Amsterdam time itself.
+- `MemoryMax=10G` in the service is more than this VM has, so it does not limit anything there. Left as it is: the server uses about 250 MB.
+- The copied files were removed from the VM afterwards. `restore-backup.sh` is not installed on the VM, so copy the `server` folder
+  again before restoring a backup or updating.
+- Measured with nobody online: 1.1% of the core for the game, 250 MB memory, plus 115 MB for MariaDB. Stop and start take 2.5 seconds.
+- Not tested: rebooting the VM, and anything through nginx, the domain or the internet.
