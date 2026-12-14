@@ -719,3 +719,15 @@ City/Run Movement Play Test: two real client programs, server in the editor on t
 - The self-test "outage: changes wait while the database is away" failed now and then. It also asked for a filled waiting list, but the writer
   may already have taken everything out to retry it. That one condition was removed; the test still checks that nothing counts as stored
   during the outage and that every payment is stored exactly once afterwards.
+
+## Second deployment: walking without delay (decisions made while unattended)
+- Installed on 14 December 2026: the server build of commit a21ad97 (protocol 2) instead of protocol 1. Nobody was online. No new
+  migrations, and `server.config.json`, firewall and nginx were left alone. Checksums of the player tables were the same before and after.
+- Two backups were made: one by hand first with `cityserver-backup` (the nightly script), one by `update-server.sh` itself.
+- The old build is kept in `/opt/cityserver.previous`, next to `/opt/cityserver/game.old`, because the next update overwrites `game.old`.
+  To go back: `sudo systemctl stop cityserver`, `sudo mv /opt/cityserver/game /opt/cityserver/game.bad`,
+  `sudo cp -a /opt/cityserver.previous /opt/cityserver/game`, `sudo systemctl start cityserver`. Clients then need the old version too.
+- The database tests ran from the editor on the PC, through an SSH tunnel, on a copy of the live database: the fresh backup restored under a
+  name ending in `_test`, with a temporary user that could only reach that copy. This also proved that the backup can be restored. Self-tests
+  420 passed, online play test 50 passed, both on MariaDB too. Copy, user, tunnel and uploaded files were removed afterwards.
+- No test account was made on the live server, so logging in and walking there still has to be tried by hand.
