@@ -85,6 +85,17 @@ namespace CityGame.Network
                         + (PlayerIdentity.Local.IsAdmin ? " (admin)" : string.Empty) : "login refused: " + client.Message);
                     break;
                 }
+                case "relogin":
+                {
+                    // Keeps trying, for tests that restart the server.
+                    float until = Time.unscaledTime + 90f;
+                    while (client.State != OnlineClient.Phase.Online && Time.unscaledTime < until)
+                    {
+                        yield return new WaitForSecondsRealtime(2f);
+                        yield return Step(new[] { "login", words[1], words[2] });
+                    }
+                    break;
+                }
                 case "walk":
                     PlayerController.TestMove = new Vector2(0f, 1f);
                     yield return new WaitForSecondsRealtime(Number(words, 1));

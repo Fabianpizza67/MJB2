@@ -84,12 +84,13 @@ namespace CityGame.Network.Server
 
         public static string MigrationsFolder => Path.Combine(BaseFolder, Application.isEditor ? "server/migrations" : "migrations");
 
-        public static ServerHost Launch(ServerConfig settings, bool noDatabase)
+        /// <summary>Starts the server. The self-tests pass their own store to keep it over a restart.</summary>
+        public static ServerHost Launch(ServerConfig settings, bool noDatabase, IGameStore existingStore = null)
         {
             GameObject host = new GameObject("ServerHost");
             DontDestroyOnLoad(host);
             ServerHost server = host.AddComponent<ServerHost>();
-            server.Begin(settings, noDatabase);
+            server.Begin(settings, noDatabase, existingStore);
             return server;
         }
 
@@ -98,7 +99,7 @@ namespace CityGame.Network.Server
             return DateTime.UtcNow;
         }
 
-        private async void Begin(ServerConfig settings, bool noDatabase)
+        private async void Begin(ServerConfig settings, bool noDatabase, IGameStore existingStore)
         {
             Instance = this;
             config = settings;
@@ -112,7 +113,7 @@ namespace CityGame.Network.Server
                 Application.SetStackTraceLogType(LogType.Warning, StackTraceLogType.None);
             }
             ServerLog.Open(Path.IsPathRooted(config.log_dir) ? config.log_dir : Path.Combine(BaseFolder, config.log_dir), config.login_log_days);
-            store = noDatabase ? (IGameStore)new MemoryStore(UtcNow) : new MySqlStore(config, MigrationsFolder);
+            store = existingStore ?? (noDatabase ? (IGameStore)new MemoryStore(UtcNow) : new MySqlStore(config, MigrationsFolder));
             sessions = new OnlineSessions(config.max_players);
             tokens = new SessionTokens(UtcNow);
             ipBans = new IpBanList(UtcNow);
