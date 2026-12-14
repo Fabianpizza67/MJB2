@@ -158,7 +158,7 @@ namespace CityGame.Server
                 LogLogin(account.username, ip, "refused: banned");
                 return Refuse(AuthCodes.Banned, BanDuration.Describe(account.banReason, account.bannedUntil, clock()));
             }
-            if (account.rulesVersion != RulesVersion)
+            if (account.rulesVersion < RulesVersion)
             {
                 if (request.accept_rules != RulesVersion)
                 {
