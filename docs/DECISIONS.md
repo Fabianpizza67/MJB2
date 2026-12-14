@@ -578,3 +578,52 @@
   give the host's state and stay within one sync step of the host's wetness. A real second instance joining as
   Client was not run (no Multiplayer Play Mode package); it is in the hand test.
 - Result: SELFTEST PASS (224 checks), PLAYTEST PASS (36 checks), no console errors or warnings as Host.
+
+## Online server, step 1 (decisions made while unattended)
+
+### Server and client split
+- Unity's "Linux Dedicated Server Build Support" module is not installed on this PC. The server is therefore a normal Linux build
+  with the define `CITY_SERVER`, run with `-batchmode -nographics` and `SDL_VIDEODRIVER=dummy` (without the last one it crashes on a
+  machine without a display). With the module installed the same menu makes the real dedicated server.
+- Database, admin and console code is in its own assembly or behind `CITY_SERVER`. Every client build is searched for it.
+- A server without a screen skips house details, mesh merging, cameras, lights, menus and sound; colliders stay. 30 fps with
+  players, 10 fps when empty.
+- Host mode is as before: start menu top left in the editor, test wallet, no accounts, nothing saved. Player builds only have the login screen.
+- `-nodb` uses the same wallet code as with a database, on a store in memory, so tests exercise the real path. `TestWalletService` stays for host mode.
+- Connection approval is switched on by code for online play only, so the scene and host mode keep their settings.
+- A lost connection frees the account after 15 seconds.
+
+### Logging in
+- Own small HTTP server instead of .NET's HttpListener, for strict limits on time and size. It only does /login, /register and /health.
+- Password hashing uses OpenSSL on Linux (about 5 times faster than C#), with a C# fallback. One at a time, as the VM has one core.
+- "Banned", "already logged in" and "server is full" are only told after the right password. IP bans are told at once.
+- Limits: 5 wrong passwords per name, 10 per address, 5 registrations per address; then 15 s, doubling to 15 minutes. Somebody can
+  therefore block a name for a while by guessing; the alternative was unlimited guessing. IPv6 counts per /64.
+- Plain HTTP is only allowed in the editor and development builds; released clients need HTTPS with a valid certificate.
+
+### Addresses
+- The game connection shows nginx's address, so it is never used. Session, log, `list` and bans use the address from the login.
+- An IP ban on an address in `trusted_proxy_ips` is refused, as it would lock everybody out.
+- Files of the server log contain no addresses; `list` prints them on the console only. The admin log has the last part masked.
+  The VM's system log, which includes the console, is kept 30 days like the login log.
+
+### Saving
+- The server is the boss over money while it runs; editing the database needs a stopped server.
+- The clock keeps following real Amsterdam time after a restart; stored are the debug offset, the day count and the weather.
+- A shop with a registered owner stays theirs while they are offline ("Owned by <name>"), including the box in their hands.
+  Unpaid baskets go back to the shelf after a restart.
+- A saved position is refused, and the spawn point used, when it is outside the map, in water, inside a wall or above nothing.
+- The database password is in a file only root can read; systemd hands it to the server as `CITY_DB_PASSWORD`.
+
+### Admin
+- F10 opens the admin panel for admins and the settings for everyone else, as before. Admins reach the settings from the panel or the pause menu.
+- `say` is shown to everyone; only the fact that something was said is logged. There is no player chat yet, so there is nothing to print.
+- Admins cannot kick or ban themselves. Admin rights are checked on the server for every request.
+- Flood limits per player: 60 movement messages, 15 actions, 8 camera reports and 5 admin requests per second; far above is a disconnect.
+- Debug keys (skip time, spawn customer, reset shop) do nothing on the online server, because it is not a development build.
+
+### Tested how
+- VM scripts: in a Debian 12 container with systemd and one core, not on a real Proxmox VM. nginx: the example from SERVER.md in a real
+  nginx container, with a self-signed certificate and plain HTTP for the game client. Nginx Proxy Manager itself was not tried.
+- Load: idle 2% of one core (a desktop Ryzen), 6 walking players 8%. 32 at once did not fit in this PC's memory, so about 35 to 40%
+  for 32 players is a calculation, not a measurement.

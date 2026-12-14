@@ -1,7 +1,7 @@
 Server-only libraries (define constraint: editor and server builds; never part of a client build).
 
 MySqlConnector 2.2.7 - MIT License
-Copyright (c) 2016-2022 Bradley Grainger
+Copyright (c) 2016-2023 Bradley Grainger
 https://github.com/mysql-net/MySqlConnector
 
 System.Diagnostics.DiagnosticSource 6.0.0 - MIT License

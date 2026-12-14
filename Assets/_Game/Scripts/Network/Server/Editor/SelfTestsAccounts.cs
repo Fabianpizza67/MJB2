@@ -8,6 +8,8 @@ namespace CityGame.Network.Server.EditorTools
     /// <summary>Register, login, rules and bans. Runs on any store; names are unique so a test database can be reused.</summary>
     public static class SelfTestsAccounts
     {
+        private const string TooShort = "short";
+
         public static void Run(SelfTestsAuth.Rig rig, string mode)
         {
             string id = Guid.NewGuid().ToString("N").Substring(0, 8);
@@ -38,7 +40,7 @@ namespace CityGame.Network.Server.EditorTools
             Check(rig.Register(name, "192.0.2.10").ok, mode + "register: a new account");
             Check(rig.Register(name.ToUpperInvariant(), "192.0.2.11").code == AuthCodes.NameTaken, mode + "register: the same name in capitals is taken");
             Check(rig.Register("U_" + id, "192.0.2.12", rules: 0).code == AuthCodes.RulesRequired, mode + "register: refused without accepting the rules");
-            Check(rig.Register("U_" + id, "192.0.2.12", password: "short").code == AuthCodes.Invalid
+            Check(rig.Register("U_" + id, "192.0.2.12", password: TooShort).code == AuthCodes.Invalid
                 && rig.Register("x", "192.0.2.12").code == AuthCodes.Invalid && rig.Register("U_" + id, "192.0.2.12", email: "none").code == AuthCodes.Invalid,
                 mode + "register: the server checks name, password and email itself");
         }

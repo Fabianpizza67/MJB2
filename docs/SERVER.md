@@ -1,0 +1,171 @@
+# The online server
+
+How the pieces fit:
+
+```
+player --> your router --> nginx host --> VM (game server + MariaDB)
+           TCP 443          HTTPS  -> VM port 8080 TCP   (register and log in)
+           UDP 7777         stream -> VM port 7777 UDP   (the game)
+```
+
+The VM has no HTTPS and no certificates; your nginx does that. Replace these words below:
+`GAME-DOMAIN` (your subdomain), `VM-LAN-IP` and `NGINX-LAN-IP` (addresses in your home network).
+
+## 1. Once: fill in your domain
+
+Open `Assets/_Game/Net/ServerEndpoint.cs` and change `CHANGE-ME` in the `Domain` line to your subdomain. Then build:
+
+- `City/Build/Linux Dedicated Server` makes `Builds/Server`
+- `City/Build/Client Windows` (and Mac, Linux) makes the game for players
+
+## 2. The VM
+
+Debian 12 or newer, or Ubuntu 22.04 or newer. 1 core and 4 GB or more is fine. Give it a fixed LAN address.
+
+Copy two folders to the VM, from the project folder on your PC:
+
+```
+scp -r server you@VM-LAN-IP:server
+scp -r Builds/Server you@VM-LAN-IP:build
+```
+
+Then on the VM:
+
+```
+sudo bash server/setup-vm.sh
+sudo bash server/update-server.sh build
+```
+
+`setup-vm.sh` asks for the LAN address of your nginx host. It installs MariaDB, makes the database, a random
+database password (only in `/etc/cityserver/database.env`, readable by root), the service, the firewall and the
+nightly backup. Running it again is safe, also to change the nginx address. The script `update-server.sh` ends with
+"The new version is running".
+
+The firewall only lets in: SSH, and from the nginx host the login port (8080 TCP) and the game port (7777 UDP).
+
+## 3. nginx
+
+Pick a or b.
+
+### a. Nginx Proxy Manager
+
+1. Hosts, Proxy Hosts, Add: domain `GAME-DOMAIN`, scheme `http`, forward to `VM-LAN-IP`, port `8080`.
+   Leave "Websockets Support" and "Cache Assets" off.
+2. Tab SSL: request a new Let's Encrypt certificate and turn on "Force SSL".
+3. Hosts, Streams, Add: incoming port `7777`, forward to `VM-LAN-IP`, port `7777`, UDP on, TCP off.
+4. If Nginx Proxy Manager runs in Docker, publish the port too: add `7777:7777/udp` to its ports and start it again.
+
+### b. Plain nginx
+
+In the `http { }` part (for example `/etc/nginx/conf.d/game.conf`):
+
+```nginx
+server {
+    listen 443 ssl;
+    server_name GAME-DOMAIN;
+
+    ssl_certificate     /etc/letsencrypt/live/GAME-DOMAIN/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/GAME-DOMAIN/privkey.pem;
+
+    client_max_body_size 8k;
+
+    location / {
+        proxy_pass http://VM-LAN-IP:8080;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_read_timeout 30s;
+    }
+}
+```
+
+At the top level of `/etc/nginx/nginx.conf`, next to `http { }` and not inside it
+(on Debian first: `sudo apt install libnginx-mod-stream`):
+
+```nginx
+stream {
+    server {
+        listen 7777 udp;
+        proxy_pass VM-LAN-IP:7777;
+        proxy_timeout 60s;
+        # Do not set proxy_responses: the server keeps sending, so the number of answers has no limit.
+    }
+}
+```
+
+Then `sudo nginx -t` and `sudo systemctl reload nginx`.
+
+## 4. Router and Cloudflare
+
+- Router: forward UDP 7777 to the nginx host. TCP 443 also goes there (probably already done). Nothing goes to the VM.
+- Cloudflare: an A record for `GAME-DOMAIN` to your public address, set to **DNS only** (grey cloud). Cloudflare's
+  proxy does not carry the game's UDP traffic.
+
+## 5. Check that it works
+
+1. Open `https://GAME-DOMAIN/health` in a browser. You should see `{"ok":true}`.
+2. Register and log in with the game.
+3. The server log shows `First game connection arrived over UDP` and then `<name> joined`.
+
+Make yourself admin: `sudo cityserver-console setadmin YourName true`
+
+## 6. Daily use (on the VM)
+
+| What | Command |
+|---|---|
+| Is it running | `systemctl status cityserver` |
+| Read the log | `journalctl -u cityserver -f` |
+| Older log files | `/var/log/cityserver` |
+| Type server commands | `sudo cityserver-console` (Ctrl+C leaves, the server goes on) |
+| One command | `sudo cityserver-console list` |
+| Stop and start | `sudo systemctl stop cityserver` and `start` (stopping saves everything) |
+| New version | on the VM `rm -rf build`, copy the new build like in step 2, then `sudo bash server/update-server.sh build` (makes a backup first) |
+| Backup now | `sudo cityserver-backup` |
+| Show backups | `sudo bash server/restore-backup.sh` |
+| Put a backup back | `sudo bash server/restore-backup.sh <file>` |
+| Change settings | `sudo nano /opt/cityserver/game/server.config.json`, then `sudo systemctl restart cityserver` |
+
+Backups are made every night at 04:00 in `/var/backups/cityserver`; the newest 7 are kept. They are on the same VM, so
+also copy them somewhere else now and then.
+
+Console commands: `help`, `list`, `kick <name> [reason]`, `ban <name> <30m|12h|2d|perm> <reason>`,
+`banip <ip> <time> <reason>`, `unban <name or ip>`, `setadmin <name> true|false`, `say <message>`, `save`, `stop`.
+After `stop` the server stays off until `sudo systemctl start cityserver`.
+Admins have the same in the game under F10 (without `banip`, `setadmin`, `say`, `save` and `stop`).
+
+Do not change money or shops in the database while the server runs: it keeps them in memory and would overwrite you.
+
+## 7. Something is wrong
+
+- **"Cannot reach the server" at login**: `https://GAME-DOMAIN/health` does not work either? Check the A record, port 443
+  on the router, the proxy host, and `systemctl status cityserver`. A 502 page means nginx cannot reach VM port 8080:
+  the nginx address in `setup-vm.sh` was wrong, run it again.
+- **Login works, then "Cannot reach the server"**: the UDP part. No line `First game connection arrived over UDP` in the log?
+  Check UDP 7777 on the router, the nginx stream (UDP, not TCP), and the grey cloud in Cloudflare.
+  Playing from inside your own home may need "NAT loopback" on the router, so test from another network first.
+- **Everybody has the same address in `list`**: `trusted_proxy_ips` is not the address nginx really uses. The log has a
+  warning about it. Run `setup-vm.sh` again with the right address. Fix this before banning an address.
+- **Certificate errors**: the certificate in nginx is not for `GAME-DOMAIN` or has expired. The game refuses wrong certificates.
+- **"Update the game"**: client and server builds are of different versions. Build and install both.
+
+## 8. Limits to know
+
+- Game traffic goes through nginx, so the game server only sees nginx's address there. The real address of a player is the one
+  from logging in, and is kept with the session. An IP ban therefore works on login and register, and kicks players who
+  logged in from that address. It cannot block raw game packets; those are useless without a fresh login anyway.
+- The passwords travel over HTTPS up to nginx, and over your own network from nginx to the VM without encryption.
+- Email addresses are stored but not checked, and there is no "forgot password" yet.
+- IP addresses are kept for 30 days, the money log for 90 days, admin actions for a year.
+
+## 9. Try it on your own PC
+
+`City/Server/Play As Online Server (no database)` plays the server in the editor with a console window. To let a test client find
+it, put this in `Assets/_Game/Settings/Local/server-endpoint.json` (ignored by git):
+
+```json
+{ "auth_url": "http://127.0.0.1:8080", "game_host": "127.0.0.1", "game_port": 7777 }
+```
+
+That file is for the editor. A development build takes `-cityauth http://127.0.0.1:8080 -citygame 127.0.0.1:7777`.
+`City/Run Self-Tests` and `City/Run Online Play Test` also use a MariaDB on this computer if `server.config.json` in the
+project folder (ignored by git) names a database that ends with `_test`.

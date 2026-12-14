@@ -187,6 +187,11 @@ namespace CityGame.Network.Server.EditorTools
                 long cash = Wallets.Service.GetCash(Wallets.PlayerAccount(id));
                 long bank = Wallets.Service.GetBank(Wallets.PlayerAccount(id));
                 long funds = shop.Funds;
+                // A test database can have a full shelf from an earlier run, so compare with what is there now.
+                SlotState shelf = shop.GetSlot(Slot);
+                byte box = shop.BoxItem;
+                int boxed = shop.BoxCount;
+                Check(shelf.item == Milk && shelf.count > 0 && shelf.price == 175 && box == Milk && boxed > 0, "shop: milk on the shelf and in the carried box");
                 Vector3 place = shop.transform.TransformPoint(new Vector3(0f, 0.2f, -8f));
                 Player(host, name).GetComponent<PlayerController>().ServerTeleport(place, 90f);
                 await Task.Delay(1500);
@@ -197,7 +202,7 @@ namespace CityGame.Network.Server.EditorTools
                 SlotState slot = shop.GetSlot(Slot);
                 Check(shop.OwnerName == name && shop.OwnerId == ShopController.NoClient, "restart: the shop still belongs to the owner, who is offline");
                 Check(!shop.ServerClaim(12345), "restart: nobody else can claim it");
-                Check(slot.item == Milk && slot.count == ShopRules.SlotCapacity && slot.price == 175 && shop.BoxItem == Milk && shop.BoxCount == 2 && shop.Funds == funds,
+                Check(slot.item == shelf.item && slot.count == shelf.count && slot.price == 175 && shop.BoxItem == box && shop.BoxCount == boxed && shop.Funds == funds,
                     "restart: shelf, price, carried box and funds are back");
 
                 await Until(() => Player(host, name) != null, "login after the restart");

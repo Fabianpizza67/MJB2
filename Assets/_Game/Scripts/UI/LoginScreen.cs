@@ -200,7 +200,7 @@ namespace CityGame.UI
         private void DrawRulesText()
         {
             GUILayout.Space(6f);
-            rulesScroll = GUILayout.BeginScrollView(rulesScroll, GUI.skin.box, GUILayout.MinHeight(110f), GUILayout.ExpandHeight(true));
+            rulesScroll = GUILayout.BeginScrollView(rulesScroll, GUI.skin.box, GUILayout.MinHeight(230f), GUILayout.ExpandHeight(true));
             GUILayout.Label(rulesText, rulesStyle);
             GUILayout.EndScrollView();
         }
