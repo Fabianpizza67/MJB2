@@ -12,7 +12,7 @@ namespace CityGame.Network.Server.EditorTools
 {
     /// <summary>
     /// The sitting and animation part of the online play test, with two real test clients: A sits down and looks up;
-    /// B joins later and must see A seated with the head up; B is refused A's seat and a seat far away; spamming emotes
+    /// B joins later and must get A's seat and look pitch; B is refused A's seat and a seat far away; spamming emotes
     /// is rate limited by the server; A disconnects and its seat is freed, B sits there and logs out, which frees it again.
     /// </summary>
     public static partial class OnlinePlayTest
@@ -54,6 +54,8 @@ namespace CityGame.Network.Server.EditorTools
                 Player(host, b).GetComponent<PlayerController>().ServerTeleport(spotB, info.yaw);
                 PlayerPose poseB = Player(host, b).GetComponent<PlayerPose>();
                 await Until(() => poseB.RefusedEmotes > 0, "B spams emotes");
+                // The six requests take 0.6 s; give the last ones time to arrive before counting.
+                await Task.Delay(2000);
                 Check(poseA.Seat == seat && SeatService.OccupantOf(seat) == Entry(host, a).clientId, "seat: one player per seat (B was refused)");
                 Check(poseB.Seat < 0, "seat: B was refused the far seat too");
                 Check(poseB.RefusedEmotes >= 3, "emotes: the server refused most of the spam (" + poseB.RefusedEmotes + " refused)");
@@ -81,8 +83,8 @@ namespace CityGame.Network.Server.EditorTools
             string b = AutoLines(logB);
             Check(a.Contains("sit " + seat + " ok"), "client: A sat down");
             Check(a.Contains("emote 1 sent") && a.Contains("emote playing 1"), "client: A's wave came back from the server");
-            Check(b.Contains("poses 1 [seat " + seat + " emote 1 state Sit pitch 30 level Near]") || b.Contains("poses 1 [seat " + seat + " emote 0 state Sit pitch 30 level Near]"),
-                "late joiner: B sees A seated, looking up, close by");
+            Check(b.Contains("poses 1 [seat " + seat + " emote ") && b.Contains(" pitch 30 grounded True]"),
+                "late joiner: B gets A's seat and A's look up (30 degrees), standing on the ground");
             Check(b.Contains("sit " + seat + " refused"), "client: B is refused the occupied seat");
             Check(b.Contains("sit " + far + " refused"), "client: B is refused a seat far away");
             Check(b.Contains("seat " + seat + " free True") && b.Contains("sit " + seat + " ok"), "client: B sees the seat freed and sits");

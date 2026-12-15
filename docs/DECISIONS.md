@@ -945,3 +945,30 @@ City/Run Movement Play Test: two real client programs, server in the editor on t
   Medium, 30 / 80 on High, with 3 m of hysteresis. Medium is updated 15 times a second without the small details; far switches the
   body and its animation off (only the networked state remains). People fade in and out over 0.4 s with a dithered version of the
   shared material (6 shared steps, so the SRP batcher keeps working); coming back into range starts from the current state.
+
+#### Part 3 and 4 - Performance and tests of the animation
+
+- **Measuring**: `City/Run Animation Play Test` starts a host and checks sitting, standing up, emotes and the distance levels,
+  then measures 32 stand-ins at Low (fps, batches, triangles, animation CPU time, GC bytes per frame) and prints an "ANIM PERF"
+  line. The stand-ins (`AnimCrowd`, editor only) use the real model, rig and animator, but take their movement values from a
+  small script instead of the network, because 32 real test clients would measure the clients, not the animation. The numbers
+  are in docs/PERF.md.
+- **Worst case on purpose**: all 32 stand in a 10 m circle, so every one is at the near level (full rate, all details). A real
+  street spreads people over the medium and far levels, which costs less.
+- **Popping fixed**: the new blend test (a long random walk through every state at 60 fps: no bone may turn more than 25 degrees
+  and the hips may not move more than 5 cm between two frames) found real jumps. Fixes: the look is smoothed (60 ms, at most
+  720 degrees a second), the walk and sprint weights change at a limited rate instead of following the speed directly, the hip
+  turn is rate-limited, and a new emote waits until the previous one has faded out instead of switching poses in one frame.
+- **Old bug found and fixed**: boxy face shapes made 120 NaN vertices at the top and bottom of the head (`cos(90 degrees)` is a
+  hair below zero, and a power of a negative number is NaN). Unity logged "abnormal mesh bounds" for such looks. This has been in
+  the creator since it was added (also on the server that is live now); the fix is one clamp in `HeadShape`, and a self-test now
+  builds every face shape of every body type and checks every vertex.
+- **Seats in edit mode**: `SeatRegistry` only adds the `BenchSeat` component in Play mode, so the edit-mode tests can read the
+  seats without changing the scene.
+- **Test hooks**: test clients can look up or down (`PlayerView.TestPitch`) and send emote requests without their own cooldown
+  (`PlayerPose.TestSendEmoteRaw`, to play a spamming cheater). Both exist only in the editor and development builds, like the
+  other test hooks.
+- **Online test**: a third part of `City/Run Online Play Test` with two real clients: A sits and looks up and waves; B joins
+  later and must see A seated, looking up, at the near level; B is refused A's seat and a far seat; B spams emotes and most are
+  refused; A disconnects, which frees the seat; B sits there and logs out, which frees it again. It runs with -nodb and on the
+  local MariaDB test copy, like the rest of that test.

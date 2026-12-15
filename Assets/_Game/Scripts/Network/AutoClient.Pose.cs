@@ -12,7 +12,7 @@ namespace CityGame.Network
     /// <summary>
     /// Sitting, emote and animation steps of the test client: sit seat, stand, emote id, emotespam count (ignores the own
     /// cooldown, as a cheater would), pitch degrees (look up or down), untilfree seat (waits until nobody sits there),
-    /// poses (what this client sees of the other players: seat, emote, animation state, pitch, distance level).
+    /// poses (what this client got of the other players: seat, emote, look pitch, grounded; with a screen also state and level).
     /// </summary>
     public partial class AutoClient
     {
@@ -76,13 +76,16 @@ namespace CityGame.Network
                             continue;
                         }
                         count++;
+                        // What arrived over the network (the animation input); test clients run headless, so they draw
+                        // and animate nobody, and the animator part only shows in a client with a screen.
+                        AnimPack pack = AnimPack.FromUInt(other.GetComponent<PlayerController>().ShownAnim);
+                        seen.Append(" [seat ").Append(other.Seat).Append(" emote ").Append(other.Emote)
+                            .Append(" pitch ").Append(Mathf.RoundToInt(pack.Pitch).ToString(CultureInfo.InvariantCulture))
+                            .Append(" grounded ").Append(pack.IsGrounded);
                         CharacterAnimator animator = CharacterAnimSystem.AnimatorOf(other);
-                        seen.Append(" [seat ").Append(other.Seat).Append(" emote ").Append(other.Emote);
                         if (animator != null)
                         {
-                            seen.Append(" state ").Append(animator.State).Append(" pitch ")
-                                .Append(Mathf.RoundToInt(animator.Inputs.lookPitch).ToString(CultureInfo.InvariantCulture))
-                                .Append(" level ").Append(CharacterAnimSystem.LevelOf(other));
+                            seen.Append(" state ").Append(animator.State).Append(" level ").Append(CharacterAnimSystem.LevelOf(other));
                         }
                         seen.Append(']');
                     }

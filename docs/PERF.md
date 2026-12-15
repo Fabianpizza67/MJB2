@@ -103,3 +103,43 @@ So 32 people add about 33 draw calls and 23 k triangles. That is far below what 
 fits the 45 fps budget on the weakest target if the street already does. The development PC is much faster than the
 10th-gen i3 laptop and the MacBook Air, so the fps column says nothing about them. Those two still need a hand test
 with many players.
+
+## Character animation (procedural rig)
+
+- **How it is drawn**: every body is now a `SkinnedMeshRenderer` with 11 bones and one bone per vertex (`SkinQuality.Bone1`),
+  still one mesh and one draw call per person, with fixed bounds (no per-frame bounds work). Bones are posed by code each frame
+  (`CharacterAnimSystem`, one `LateUpdate` for everyone); there is no Animator, no clips and no blend trees.
+- **Distance levels** (metres, per preset, 3 m hysteresis): Low 15 / 40, Medium 25 / 60, High 30 / 80. Near: every frame, all
+  details. Medium: 15 updates a second, staggered over characters, without breathing, sway and hip turn. Far: renderer off and no
+  animation work; only the networked state is kept. Fades take 0.4 s with 6 shared dithered materials (SRP batcher stays on).
+- **Allocations**: none in steady state. Poses, layers and buffers are made once per character; `CharacterAnimSystem` reports the
+  bytes it allocated each frame (`LastAllocatedBytes`) and the tests require 0.
+
+### Measured (editor, 2026-12-15, `City/Run Animation Play Test`)
+
+Host in Play mode, quality Low, 32 stand-ins with random looks doing a mix of everything (walk, sprint, jump, sit, emote, hold,
+turn, look) all within 10 m, so all of them at the near level: the worst case. Averages over 400 frames, two runs:
+
+| | fps | batches | triangles | animation CPU | GC per frame |
+|---|---|---|---|---|---|
+| street only (own player) | 620 - 646 | 118 | 220 k | - | - |
+| + 32 animated characters | 474 - 524 | 146 | 242 k | 0.16 - 0.18 ms | 0 B |
+
+The animation itself costs about 5 microseconds per character per frame on the development PC. A 10th-gen i3 is perhaps 3 to 4
+times slower per core, so about 0.7 ms for 32 people at near, and much less in a real crowd where most are medium or far. The
+fps drop includes the skinning, which Unity does on the GPU where it can. The weak laptop and the MacBook Air are still untested.
+
+### Network cost of the animation
+
+Payload bytes, without the transport and NGO message headers, which did not change:
+
+| What | Before | Now | Per second |
+|---|---|---|---|
+| State of another player (server to each client) | 20 B | 24 B | moving: 30 x 24 = 720 B/s (was 600), at rest about 24 B/s |
+| Movement message (client to server) | | +1 B (look pitch) | about +30 B/s while moving |
+| Seat and emote (network variables) | | 2 B + 1 B | only on change (sitting down, standing up, one emote) |
+
+So the animation adds about 120 B/s per moving player for each other player who sees them, and about 4 B/s for a player at rest.
+One case uses more: a player standing still but looking up or down by 2 degrees or more now counts as moving, so their state
+goes at the moving rate while they look around (at most 720 B/s, as for walking). With 32 players all moving, each client
+receives 31 x 720 = about 22 KB/s of states, up from about 18.6 KB/s.
