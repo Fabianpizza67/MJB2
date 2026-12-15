@@ -854,3 +854,12 @@ City/Run Movement Play Test: two real client programs, server in the editor on t
   the full name history), `forcerename <name>`, `setname <name> <first> <last>` (on the console the first name is one word; the panel has
   separate fields), `deletechar <name> [confirm]` (two steps within a minute; nobody can delete their own character, and players have no
   delete at all). Name, gender and look changes and every fee are also in the server log and the money log.
+
+### Part 5 and 6 - Tests and builds
+- The online play test gained a character part with two real test clients, run on -nodb and on the local test MariaDB
+  copy. It covers: quitting the creator halfway, the creator again at the next login, starting money, the town hall,
+  showing the card, the barber, dropping the card, a late joiner seeing the look, and the admin console commands. The
+  test client gained the steps `untilat x z`, `untilclose` and `untilcard`, so it can wait for the test server to
+  move it.
+- The 32-character check is a rough editor measurement (see PERF.md), not a test on the weak laptop.
+- Builds were made but not deployed: Builds/Server (Linux), Builds/Client-Windows, Builds/Test-Client and Builds/Test-Server.
