@@ -731,3 +731,33 @@ City/Run Movement Play Test: two real client programs, server in the editor on t
   name ending in `_test`, with a temporary user that could only reach that copy. This also proved that the backup can be restored. Self-tests
   420 passed, online play test 50 passed, both on MariaDB too. Copy, user, tunnel and uploaded files were removed afterwards.
 - No test account was made on the live server, so logging in and walking there still has to be tried by hand.
+
+## Character creation (decisions made while unattended)
+
+### Part 0 - What was there (discovery notes)
+- **Login and approval**: `AuthService` (HTTPS login) hands out a 60 s token; `ServerHost.Approve` uses it up, reserves the account
+  (`OnlineSessions`) and `LoadAndAdmit` waits for earlier writes, then loads `AccountRecord` and `StoredPlayer` on a worker thread before
+  approving. `CreatePlayerObject = true`, so the player object exists as soon as the connection is approved.
+- **Player prefab** (`Prefabs/Player.prefab`): CharacterController 1.8 m x 0.35 m, a first-person camera, and `Visuals` with a capsule
+  `Body` and a cube `Visor` (the only "model"). `City/Setup Player Prefab` adds and wires the gameplay components. The own body is drawn as
+  shadow only (`PlayerView.bodyRenderers`). No name tags exist; `PlayerIdentity` syncs the account username to everyone (not shown anywhere).
+- **Wallet**: `IWalletService` (Shared) with `TestWalletService` (host mode, 500 + 500 per connection) and `DbWalletService` (online and
+  `-nodb`; decides in memory under one lock and queues a `MoneyJob` per move). Registration gave every account 500 cash + 500 bank.
+- **Saving**: game thread never waits; `WriteQueue` stores everything of one frame in one transaction. If a batch is refused it retries the
+  jobs one by one, so only a single job is guaranteed atomic on its own.
+- **Map**: town hall at x -35, front z 83.4 on a 0.6 m plinth with three steps, no interior. Shopping street x -6..84, 10 closed shop
+  shells (glass doors with colliders, empty inside). All built by code at load (`CityExpansion`, `DistrictsPart`); colliders are never merged.
+- **Items/inventory**: none. Only shop baskets (data on the server). Interaction: `Core/Interactable` + `Player/PlayerInteractor` (2.6 m ray,
+  server re-checks reach).
+- **Admin**: `ServerAdmin` (shared by console and panel), `ServerAdmin.Console` (help, list, kick, ban, banip, unban, setadmin, say, save,
+  stop), F10 `UI/AdminPanel` (IMGUI) talking through `Player/PlayerAdmin` RPCs. Every action goes to `admin_log`.
+- **Migrations**: `server/migrations/NNN_name.sql`, applied in order by `MySqlStore.Prepare`, recorded in `schema_migrations`; statements must
+  be re-runnable (`IF NOT EXISTS`). One migration existed (001_initial). `characters` already holds `account_id` (unique FK), `display_name`
+  and the saved position.
+- **Logs**: `login_log`, `money_log`, `admin_log` (30/90/365 days, `PurgeLogs`), plus the text log `ServerLog`.
+- **Protocol**: `Shared/GameVersion.Protocol` was 2.
+- **UI**: every menu is temporary IMGUI scaled by screen height (`UiFocus` frees the cursor).
+- **Tests**: City/Run Self-Tests (edit mode), City/Run Self-Tests In Play Mode, City/Run Shop Play Test, City/Run Online Play Test and
+  City/Run Movement Play Test (both use the development client `Builds/Test-Client` driven by `AutoClient` scripts).
+- **Tooling note**: the unityMCP bridge did not answer in this session; the editor was driven with the Unity CLI (`unity recompile`,
+  `unity command`), which talks to the same open editor.
