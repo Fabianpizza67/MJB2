@@ -19,6 +19,10 @@ namespace CityGame.Characters.Body
         private static readonly Dictionary<ulong, Entry> Meshes = new Dictionary<ulong, Entry>();
         private static Material world;
         private static Material studio;
+        private static Material[] fades;
+
+        /// <summary>Steps of the dithered fade between hidden and fully drawn.</summary>
+        public const int FadeSteps = 6;
 
         public static int Count => Meshes.Count;
 
@@ -62,6 +66,22 @@ namespace CityGame.Characters.Body
 
         /// <summary>A fixed studio light, no shadows and no fog: the creator preview and ID portraits look the same day and night.</summary>
         public static Material StudioMaterial => studio != null ? studio : studio = Load("CharacterStudio");
+
+        /// <summary>The world material drawn partly (dithered), step 0..FadeSteps-1. Made once, shared by everyone.</summary>
+        public static Material FadeMaterial(int step)
+        {
+            if (fades == null)
+            {
+                fades = new Material[FadeSteps];
+            }
+            step = Mathf.Clamp(step, 0, FadeSteps - 1);
+            if (fades[step] == null)
+            {
+                fades[step] = new Material(WorldMaterial) { name = "CharacterFade" + step };
+                fades[step].SetFloat("_Fade", step / (float)FadeSteps);
+            }
+            return fades[step];
+        }
 
         private static Material Load(string name)
         {

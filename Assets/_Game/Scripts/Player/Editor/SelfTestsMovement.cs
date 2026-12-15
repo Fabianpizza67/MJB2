@@ -64,7 +64,7 @@ namespace CityGame.Player.EditorTools
             {
                 predictor.Advance(Frame, Vector2.up, 45f, i == 3, false);
             }
-            MoveBatch sent = MoveBatch.Collect(predictor, 1, predictor.Newest);
+            MoveBatch sent = MoveBatch.Collect(predictor, 1, predictor.Newest, -33.4f);
             Check(sent.count == MoveBatch.MaxCommands && sent[sent.count - 1].sequence == predictor.Newest, "a message holds at most the newest 32 commands");
             using (FastBufferWriter writer = new FastBufferWriter(1024, Allocator.Temp))
             {
@@ -73,8 +73,8 @@ namespace CityGame.Player.EditorTools
                 using (FastBufferReader reader = new FastBufferReader(writer, Allocator.Temp))
                 {
                     reader.ReadNetworkSerializable(out MoveBatch received);
-                    Check(!received.broken && received.count == sent.count && received[0].sequence == predictor.Newest - 31 && Mathf.Abs(received[5].Yaw - 45f) < 0.01f,
-                        "a message arrives as it was sent");
+                    Check(!received.broken && received.count == sent.count && received[0].sequence == predictor.Newest - 31 && Mathf.Abs(received[5].Yaw - 45f) < 0.01f
+                        && received.pitch == -33, "a message arrives as it was sent (with the look pitch)");
                 }
                 using (FastBufferReader cut = new FastBufferReader(writer, Allocator.Temp, 20))
                 {

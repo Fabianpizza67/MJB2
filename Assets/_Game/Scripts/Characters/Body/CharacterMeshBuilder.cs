@@ -1,3 +1,4 @@
+using CityGame.Characters.Animation;
 using UnityEngine;
 
 namespace CityGame.Characters.Body
@@ -5,7 +6,8 @@ namespace CityGame.Characters.Body
     /// <summary>
     /// Builds one low-poly, vertex-coloured mesh for a look: body type, skin, face shape, eyes, hair, facial hair and
     /// the basic outfit. Built for a person of <see cref="ReferenceHeight"/>; the model is scaled for the chosen height.
-    /// Feet at the origin, facing +Z. About 1000 triangles.
+    /// Feet at the origin, facing +Z. About 1000 triangles. The mesh is skinned to the bones of <see cref="CharacterBones"/>:
+    /// every part follows one bone, the torso bends between hips and spine.
     /// </summary>
     public static class CharacterMeshBuilder
     {
@@ -36,6 +38,29 @@ namespace CityGame.Characters.Body
         };
 
         private static readonly BodyMeshKit Kit = new BodyMeshKit();
+        private static readonly Vector3[] Pivots = new Vector3[CharacterBones.Count];
+
+        private const float KneeY = 0.49f;
+        private const float TorsoSplitY = 1.15f;
+
+        /// <summary>Where each bone turns, in the model at the reference height, for a body type (fills <paramref name="into"/>).</summary>
+        public static void BonePivots(byte bodyType, Vector3[] into)
+        {
+            Build b = Builds[Mathf.Min(bodyType, (byte)(Builds.Length - 1))];
+            float arm = b.shoulder + b.arm * 0.75f;
+            float leg = b.waist * 0.5f;
+            into[(int)Bone.Hips] = new Vector3(0f, 0.95f, 0f);
+            into[(int)Bone.Spine] = new Vector3(0f, 1.06f, 0f);
+            into[(int)Bone.Head] = new Vector3(0f, 1.43f, 0f);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                bool right = side > 0;
+                into[(int)(right ? Bone.UpperArmRight : Bone.UpperArmLeft)] = new Vector3(side * arm, 1.40f, 0f);
+                into[(int)(right ? Bone.ForearmRight : Bone.ForearmLeft)] = new Vector3(side * (arm + 0.012f), 1.13f, 0.005f);
+                into[(int)(right ? Bone.ThighRight : Bone.ThighLeft)] = new Vector3(side * leg, 0.90f, 0f);
+                into[(int)(right ? Bone.ShinRight : Bone.ShinLeft)] = new Vector3(side * leg, KneeY, 0f);
+            }
+        }
 
         /// <summary>The scale to give the model for a height step (taller people are a little wider too).</summary>
         public static Vector3 Scale(byte heightStep)
@@ -56,6 +81,7 @@ namespace CityGame.Characters.Body
             Legs(b);
             Torso(b);
             Arms(b, skin);
+            Kit.SetBone((int)Bone.Head);
             Kit.Box(new Vector3(0f, 1.465f, 0f), new Vector3(0.09f, 0.13f, 0.09f), BodyMeshKit.Shade(skin, 0.93f));
 
             HeadShape head = HeadShape.For(looks.faceShape);
@@ -63,25 +89,39 @@ namespace CityGame.Characters.Body
             Face(head, skin, eyes, hair);
             CharacterHairBuilder.Hair(Kit, head, looks.hairStyle, hair);
             CharacterHairBuilder.FacialHair(Kit, head, looks.facialHair, hair, skin);
-            return Kit.ToMesh("Character_" + looks.PackBody().ToString("X"));
+            BonePivots(looks.bodyType, Pivots);
+            Matrix4x4[] bindposes = new Matrix4x4[CharacterBones.Count];
+            for (int i = 0; i < bindposes.Length; i++)
+            {
+                bindposes[i] = Matrix4x4.Translate(-Pivots[i]);
+            }
+            return Kit.ToMesh("Character_" + looks.PackBody().ToString("X"), bindposes);
         }
 
         private static void Legs(Build b)
         {
             float x = b.waist * 0.5f;
+            Vector2 ankle = new Vector2(b.leg * 0.85f, 0.07f);
+            Vector2 hip = new Vector2(b.leg * 1.2f, 0.09f);
+            Vector2 knee = Vector2.Lerp(ankle, hip, (KneeY - 0.08f) / 0.84f);
             for (int side = -1; side <= 1; side += 2)
             {
+                Kit.SetBone((int)(side > 0 ? Bone.ShinRight : Bone.ShinLeft));
                 Kit.Box(new Vector3(side * x, 0.04f, 0.035f), new Vector3(b.leg * 2f + 0.03f, 0.08f, 0.27f), Shoes);
-                Kit.Tapered(new Vector3(side * x, 0.08f, 0f), new Vector2(b.leg * 0.85f, 0.07f), new Vector3(side * x, 0.92f, 0f), new Vector2(b.leg * 1.2f, 0.09f),
-                    Trousers, false);
+                Kit.Tapered(new Vector3(side * x, 0.08f, 0f), ankle, new Vector3(side * x, KneeY, 0f), knee, Trousers, false);
+                Kit.SetBone((int)(side > 0 ? Bone.ThighRight : Bone.ThighLeft));
+                Kit.Tapered(new Vector3(side * x, KneeY - 0.02f, 0f), knee * 1.02f, new Vector3(side * x, 0.92f, 0f), hip, Trousers, false);
             }
+            Kit.SetBone((int)Bone.Hips);
             Kit.Box(new Vector3(0f, 0.93f, 0f), new Vector3(b.waist * 2f, 0.14f, b.depth * 1.9f), Trousers);
             Kit.Box(new Vector3(0f, 1.0f, 0f), new Vector3(b.waist * 2f + 0.01f, 0.04f, b.depth * 1.9f + 0.01f), Belt);
         }
 
         private static void Torso(Build b)
         {
+            Kit.SetBones((int)Bone.Spine, (int)Bone.Hips, TorsoSplitY);
             Kit.Tapered(new Vector3(0f, 1.02f, 0f), new Vector2(b.waist, b.depth * 0.95f), new Vector3(0f, 1.39f, 0f), new Vector2(b.shoulder, b.depth * 1.05f), Shirt);
+            Kit.SetBone((int)Bone.Spine);
             // Rounded shoulders: a lower, narrower block on top.
             Kit.Tapered(new Vector3(0f, 1.39f, 0f), new Vector2(b.shoulder, b.depth * 1.05f), new Vector3(0f, 1.45f, 0f), new Vector2(b.shoulder * 0.62f, b.depth * 0.8f), Shirt);
             // Collar.
@@ -96,7 +136,9 @@ namespace CityGame.Characters.Body
                 Vector3 top = new Vector3(side * x, 1.43f, 0f);
                 Vector3 elbow = new Vector3(side * (x + 0.012f), 1.13f, 0.005f);
                 Vector3 wrist = new Vector3(side * (x + 0.02f), 0.84f, 0.02f);
+                Kit.SetBone((int)(side > 0 ? Bone.UpperArmRight : Bone.UpperArmLeft));
                 Kit.Tapered(elbow, new Vector2(b.arm * 1.05f, b.arm * 1.05f), top, new Vector2(b.arm * 1.15f, b.arm * 1.2f), Shirt);
+                Kit.SetBone((int)(side > 0 ? Bone.ForearmRight : Bone.ForearmLeft));
                 Kit.Tapered(wrist, new Vector2(b.arm * 0.72f, b.arm * 0.72f), elbow, new Vector2(b.arm * 0.88f, b.arm * 0.88f), skin, false);
                 Kit.Box(wrist + new Vector3(0f, -0.045f, 0.005f), new Vector3(b.arm * 1.3f, 0.09f, b.arm * 1.9f), BodyMeshKit.Shade(skin, 0.96f));
             }

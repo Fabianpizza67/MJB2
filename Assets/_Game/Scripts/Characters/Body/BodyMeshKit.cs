@@ -13,6 +13,10 @@ namespace CityGame.Characters.Body
         private readonly List<Vector3> normals = new List<Vector3>(4096);
         private readonly List<Color32> colors = new List<Color32>(4096);
         private readonly List<int> triangles = new List<int>(4096);
+        private readonly List<byte> bones = new List<byte>(4096);
+        private byte bone;
+        private byte lowerBone;
+        private float splitY = float.NegativeInfinity;
 
         public int TriangleCount => triangles.Count / 3;
 
@@ -22,6 +26,24 @@ namespace CityGame.Characters.Body
             normals.Clear();
             colors.Clear();
             triangles.Clear();
+            bones.Clear();
+            SetBone(0);
+        }
+
+        /// <summary>Every vertex added from now on moves with this bone (see <see cref="CharacterRig"/>).</summary>
+        public void SetBone(int index)
+        {
+            bone = (byte)index;
+            lowerBone = bone;
+            splitY = float.NegativeInfinity;
+        }
+
+        /// <summary>Vertices below <paramref name="split"/> move with the lower bone, the rest with the upper one (a bending torso).</summary>
+        public void SetBones(int upper, int lower, float split)
+        {
+            bone = (byte)upper;
+            lowerBone = (byte)lower;
+            splitY = split;
         }
 
         public void Triangle(Vector3 a, Vector3 b, Vector3 c, Color32 color)
@@ -42,6 +64,9 @@ namespace CityGame.Characters.Body
             colors.Add(color);
             colors.Add(color);
             colors.Add(color);
+            bones.Add(a.y < splitY ? lowerBone : bone);
+            bones.Add(b.y < splitY ? lowerBone : bone);
+            bones.Add(c.y < splitY ? lowerBone : bone);
             triangles.Add(start);
             triangles.Add(start + 1);
             triangles.Add(start + 2);
@@ -131,12 +156,29 @@ namespace CityGame.Characters.Body
 
         public Mesh ToMesh(string name)
         {
+            return ToMesh(name, null);
+        }
+
+        /// <summary>With bind poses the mesh is skinned: every vertex follows exactly one bone (no blending, cheap).</summary>
+        public Mesh ToMesh(string name, Matrix4x4[] bindposes)
+        {
             Mesh mesh = new Mesh { name = name };
             mesh.SetVertices(vertices);
             mesh.SetNormals(normals);
             mesh.SetColors(colors);
             mesh.SetTriangles(triangles, 0, true);
-            mesh.UploadMeshData(true);
+            if (bindposes != null)
+            {
+                BoneWeight[] weights = new BoneWeight[bones.Count];
+                for (int i = 0; i < weights.Length; i++)
+                {
+                    weights[i] = new BoneWeight { boneIndex0 = bones[i], weight0 = 1f };
+                }
+                mesh.boneWeights = weights;
+                mesh.bindposes = bindposes;
+            }
+            // Skinned meshes stay readable, so skinning also works where it runs on the CPU.
+            mesh.UploadMeshData(bindposes == null);
             return mesh;
         }
 

@@ -1,0 +1,223 @@
+using System.Collections.Generic;
+using CityGame.Characters.Animation;
+using CityGame.Characters.Seats;
+using CityGame.Core;
+using CityGame.Player;
+using Unity.Netcode;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace CityGame.Characters
+{
+    /// <summary>
+    /// Sitting and emotes of one player, and the source of its animation. Everyone receives the seat (2 bytes) and the
+    /// emote (1 byte) as network variables, so late joiners see them at once; movement and look come with the state
+    /// messages (<see cref="AnimPack"/>). The own player animates at once from its own prediction.
+    /// This file: the state every peer sees and the own player's input. PlayerPose.Server.cs: requests and checks.
+    /// </summary>
+    public sealed partial class PlayerPose : NetworkBehaviour, IAnimSource
+    {
+        private const float MaxShownSpeed = 12f;
+
+        [SerializeField] private InputActionAsset controls;
+
+        private readonly NetworkVariable<short> seat = new NetworkVariable<short>(-1);
+        private readonly NetworkVariable<byte> emote = new NetworkVariable<byte>();
+
+        private static readonly List<PlayerPose> All = new List<PlayerPose>(64);
+
+        private PlayerCharacter character;
+        private PlayerController controller;
+        private PlayerView view;
+        private InputAction interactAction;
+        private InputAction moveAction;
+        private Vector3 lastPosition;
+        private bool hasLastPosition;
+        private bool standingUp;
+        private float nextEmoteAllowed;
+
+        /// <summary>The own player's pose (null until spawned).</summary>
+        public static PlayerPose Local { get; private set; }
+
+        /// <summary>Seat id, or -1 when not seated (as the server decided).</summary>
+        public int Seat => seat.Value;
+
+        /// <summary>Seated as far as this computer knows: the own player stops sitting the moment it walks.</summary>
+        public bool IsSeated => seat.Value >= 0 && !standingUp;
+
+        /// <summary>The emote playing now, or <see cref="Emotes.None"/>.</summary>
+        public byte Emote => (byte)(emote.Value & 7);
+
+        public Transform Anchor => transform;
+        public bool IsLocal => IsOwner;
+        public CharacterModel Model => character != null ? character.Model : null;
+
+        /// <summary>Seconds until the own player may start another emote.</summary>
+        public float EmoteCooldownLeft => Mathf.Max(0f, nextEmoteAllowed - Time.unscaledTime);
+
+        private void Awake()
+        {
+            character = GetComponent<PlayerCharacter>();
+            controller = GetComponent<PlayerController>();
+            view = GetComponent<PlayerView>();
+        }
+
+        public override void OnNetworkSpawn()
+        {
+            All.Add(this);
+            seat.OnValueChanged += OnSeatChanged;
+            if (IsOwner)
+            {
+                Local = this;
+                if (controls != null)
+                {
+                    interactAction = controls.FindAction("Player/Interact", true);
+                    moveAction = controls.FindAction("Player/Move", true);
+                }
+                CharacterAnimSystem.ViewCamera = GetComponentInChildren<Camera>(true);
+            }
+            if (IsServer)
+            {
+                OnServerSpawn();
+            }
+            if (!HeadlessMode.Active)
+            {
+                SeatRegistry.Ensure();
+                CharacterAnimSystem.Register(this);
+            }
+        }
+
+        public override void OnNetworkDespawn()
+        {
+            All.Remove(this);
+            seat.OnValueChanged -= OnSeatChanged;
+            CharacterAnimSystem.Unregister(this);
+            if (IsServer)
+            {
+                OnServerDespawn();
+            }
+            if (Local == this)
+            {
+                Local = null;
+            }
+        }
+
+        /// <summary>True when any player visibly sits on this seat (clients use it to pick a free one).</summary>
+        public static bool SeenOccupied(int seatId)
+        {
+            for (int i = 0; i < All.Count; i++)
+            {
+                if (All[i].Seat == seatId)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private void OnSeatChanged(short before, short after)
+        {
+            standingUp = false;
+        }
+
+        private void Update()
+        {
+            if (!IsSpawned)
+            {
+                return;
+            }
+            if (IsServer)
+            {
+                ServerUpdate();
+            }
+            if (IsOwner && seat.Value >= 0 && !standingUp && !UiFocus.IsOpen && moveAction != null)
+            {
+                if (moveAction.ReadValue<Vector2>() != Vector2.zero)
+                {
+                    // Walking stands up; the server sees the same input and frees the seat by itself.
+                    standingUp = true;
+                }
+                else if (interactAction.WasPressedThisFrame() && Cursor.lockState == CursorLockMode.Locked)
+                {
+                    RequestStand();
+                }
+            }
+        }
+
+        // ---------------------------------------------------------------- own player: requests
+
+        public void RequestSit(int seatId)
+        {
+            if (IsOwner && seatId >= 0 && seatId <= short.MaxValue)
+            {
+                SitRpc((short)seatId);
+            }
+        }
+
+        public void RequestStand()
+        {
+            if (IsOwner && seat.Value >= 0)
+            {
+                standingUp = true;
+                StandRpc();
+            }
+        }
+
+        /// <summary>False while the cooldown runs (the server checks it again).</summary>
+        public bool RequestEmote(byte id)
+        {
+            if (!IsOwner || !Emotes.IsValid(id) || Time.unscaledTime < nextEmoteAllowed)
+            {
+                return false;
+            }
+            nextEmoteAllowed = Time.unscaledTime + Emotes.Cooldown;
+            EmoteRpc(id);
+            return true;
+        }
+
+        // ---------------------------------------------------------------- animation source
+
+        public void FillInputs(ref AnimInputs inputs)
+        {
+            Transform visuals = Model != null && Model.transform.parent != null ? Model.transform.parent : transform;
+            inputs.lookYaw = visuals.eulerAngles.y;
+            if (IsOwner && controller != null && controller.TryGetOwnMotion(out Player.Movement.MoveState state, out bool sprint))
+            {
+                Vector3 position = transform.position;
+                Vector3 world = Vector3.zero;
+                float dt = Time.deltaTime;
+                if (hasLastPosition && dt > 0f)
+                {
+                    world = Vector3.ClampMagnitude((position - lastPosition) / dt, MaxShownSpeed);
+                    world.y = 0f;
+                }
+                lastPosition = position;
+                hasLastPosition = true;
+                Vector3 local = Quaternion.Euler(0f, -inputs.lookYaw, 0f) * world;
+                inputs.velocity = new Vector2(local.x, local.z);
+                inputs.verticalVelocity = state.verticalVelocity;
+                inputs.grounded = state.grounded;
+                inputs.sprint = sprint;
+                inputs.lookPitch = view != null ? Mathf.Clamp(view.Pitch, -Look.MaxPitch, Look.MaxPitch) : 0f;
+            }
+            else if (controller != null)
+            {
+                AnimPack.FromUInt(controller.ShownAnim).ApplyTo(ref inputs);
+            }
+
+            // The seat position stays after standing up, so the body can slide back from it.
+            inputs.seated = false;
+            if (IsSeated && SeatRegistry.TryGet(seat.Value, out SeatInfo info))
+            {
+                inputs.seated = true;
+                inputs.seatPosition = info.position;
+                inputs.seatYaw = info.yaw;
+            }
+            byte packed = emote.Value;
+            bool walking = IsOwner && inputs.velocity.sqrMagnitude > 0.25f;
+            inputs.emote = walking ? Emotes.None : (byte)(packed & 7);
+            inputs.emoteSerial = (byte)(packed >> 3);
+            inputs.holding = character != null && character.Holding;
+        }
+    }
+}

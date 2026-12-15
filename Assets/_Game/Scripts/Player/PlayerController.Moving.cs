@@ -1,3 +1,4 @@
+using CityGame.Characters.Animation;
 using CityGame.Core;
 using CityGame.Network;
 using CityGame.Player.Movement;
@@ -41,6 +42,9 @@ namespace CityGame.Player
         private Vector3 sentPosition;
         private float sentYaw;
         private byte sentPlacement;
+        private float lookPitch;
+        private sbyte sentPitch;
+        private bool ownSprint;
 
         /// <summary>Distance from where the own player really is to where the camera still shows it, after a correction.</summary>
         public Vector3 Glide => glide;
@@ -59,6 +63,34 @@ namespace CityGame.Player
 
         /// <summary>Server: the deciding simulation of this player (also used by tests).</summary>
         public MoveAuthority Authority => authority;
+
+        /// <summary>Server: where the player looks up or down, as its client said (clamped). Only shown, never simulated.</summary>
+        public float LookPitch => lookPitch;
+
+        /// <summary>Other players: the animation values that belong to the place shown now (an <see cref="AnimPack"/>).</summary>
+        public uint ShownAnim => playback != null ? playback.Anim : 0u;
+
+        /// <summary>The own player's movement as predicted (or decided, on a host). False for other players.</summary>
+        public bool TryGetOwnMotion(out MoveState state, out bool sprint)
+        {
+            state = default;
+            sprint = ownSprint;
+            if (!IsOwner)
+            {
+                return false;
+            }
+            if (predictor != null)
+            {
+                state = predictor.Current;
+                return true;
+            }
+            if (authority != null)
+            {
+                state = authority.State;
+                return true;
+            }
+            return false;
+        }
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         /// <summary>Plays a cheater: the own clock runs this many times too fast. The server must not believe it.</summary>
@@ -150,6 +182,8 @@ namespace CityGame.Player
         {
             ReadInput(out Vector2 move, out bool jump, out bool sprint);
             bool wantsToMove = move != Vector2.zero;
+            ownSprint = sprint && wantsToMove;
+            lookPitch = Mathf.Clamp(view.Pitch, -Look.MaxPitch, Look.MaxPitch);
             float seconds = Time.deltaTime;
             float yaw = view.Yaw;
             transform.rotation = Quaternion.Euler(0f, yaw, 0f);
@@ -195,7 +229,7 @@ namespace CityGame.Player
             }
             sentUpTo[0] = newest;
             ping.Sent(newest, Time.unscaledTime);
-            CommandsRpc(MoveBatch.Collect(predictor, first, newest));
+            CommandsRpc(MoveBatch.Collect(predictor, first, newest, view.Pitch));
         }
 
         [Rpc(SendTo.Server, Delivery = RpcDelivery.Unreliable)]
@@ -212,6 +246,7 @@ namespace CityGame.Player
                 RpcGuard.Invalid(sender, "movement");
                 return;
             }
+            lookPitch = Mathf.Clamp(batch.pitch, -Look.MaxPitch, Look.MaxPitch);
             for (int i = 0; i < batch.count; i++)
             {
                 authority.Handle(batch[i]);
@@ -236,18 +271,21 @@ namespace CityGame.Player
                 return;
             }
             Vector3 position = authority.State.position;
+            sbyte pitch = AnimPack.PackPitch(lookPitch);
             bool moved = (position - sentPosition).sqrMagnitude > 0.000001f || Mathf.Abs(Mathf.DeltaAngle(authority.Yaw, sentYaw)) > 0.05f
-                || placement != sentPlacement;
+                || placement != sentPlacement || Mathf.Abs(pitch - sentPitch) >= 2;
             restCount = moved ? 0 : restCount + 1;
             if (restCount > RestMessages && restCount % (int)NetworkManager.NetworkTickSystem.TickRate != 0)
             {
                 return;
             }
-            OtherState state = new OtherState(authority.MoveTime, position, authority.Yaw, placement, !moved);
+            AnimPack anim = AnimPack.From(ServerVelocity(position), authority.State.verticalVelocity, authority.State.grounded, authority.Sprinting, lookPitch);
+            OtherState state = new OtherState(authority.MoveTime, position, authority.Yaw, placement, !moved, anim);
             if (playback != null)
             {
-                playback.Add(state.Time, position, authority.Yaw, !moved, placement != sentPlacement, Time.unscaledTimeAsDouble);
+                playback.Add(state.Time, position, authority.Yaw, !moved, placement != sentPlacement, Time.unscaledTimeAsDouble, anim.ToUInt());
             }
+            sentPitch = pitch;
             sentMoveTime = authority.MoveTime;
             sentPosition = position;
             sentYaw = authority.Yaw;
@@ -290,7 +328,21 @@ namespace CityGame.Player
             }
             bool placed = seenPlacement >= 0 && message.placement != seenPlacement;
             seenPlacement = message.placement;
-            playback.Add(message.Time, message.position, message.Yaw, message.resting, placed, Time.unscaledTimeAsDouble);
+            playback.Add(message.Time, message.position, message.Yaw, message.resting, placed, Time.unscaledTimeAsDouble, message.anim.ToUInt());
+        }
+
+        /// <summary>Server: horizontal speed since the last sent state, along the movement clock, in the look direction (x right, y forward).</summary>
+        private Vector2 ServerVelocity(Vector3 position)
+        {
+            double seconds = authority.MoveTime - sentMoveTime;
+            if (sentMoveTime < 0d || seconds <= 0.0001d || placement != sentPlacement)
+            {
+                return Vector2.zero;
+            }
+            Vector3 world = (position - sentPosition) / (float)seconds;
+            world.y = 0f;
+            Vector3 local = Quaternion.Euler(0f, -authority.Yaw, 0f) * world;
+            return new Vector2(local.x, local.z);
         }
     }
 }

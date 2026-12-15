@@ -1,20 +1,25 @@
+using CityGame.Characters.Animation;
 using CityGame.Characters.Body;
 using UnityEngine;
 using UnityEngine.Rendering;
 
 namespace CityGame.Characters
 {
-    /// <summary>The drawn body of a character: one shared mesh per look, the shared material, and the card in the hand.</summary>
+    /// <summary>
+    /// The drawn body of a character: one shared skinned mesh per look, the shared material, the bones (<see cref="Rig"/>)
+    /// and the card in the right hand. Still one draw call per person.
+    /// </summary>
     public sealed class CharacterModel : MonoBehaviour
     {
         private static Mesh cardMesh;
 
-        private MeshFilter filter;
-        private MeshRenderer body;
+        private SkinnedMeshRenderer body;
+        private CharacterRig rig;
         private MeshRenderer card;
         private bool hasMesh;
         private CharacterLooks shown;
         private bool studio;
+        private bool made;
 
         public static CharacterModel Create(Transform parent, int layer)
         {
@@ -22,16 +27,22 @@ namespace CityGame.Characters
             go.layer = layer;
             go.transform.SetParent(parent, false);
             CharacterModel model = go.AddComponent<CharacterModel>();
-            model.filter = go.AddComponent<MeshFilter>();
-            model.body = go.AddComponent<MeshRenderer>();
+            model.rig = new CharacterRig(go.transform);
+            model.body = go.AddComponent<SkinnedMeshRenderer>();
             model.body.sharedMaterial = CharacterMeshCache.WorldMaterial;
             model.body.lightProbeUsage = LightProbeUsage.Off;
             model.body.reflectionProbeUsage = ReflectionProbeUsage.Off;
+            model.body.bones = model.rig.Bones;
+            model.body.rootBone = model.rig.Root;
+            model.body.quality = SkinQuality.Bone1;
+            model.body.updateWhenOffscreen = false;
+            // Room for raised arms, sitting and jumping, around the hips.
+            model.body.localBounds = new Bounds(new Vector3(0f, -0.05f, 0.1f), new Vector3(1.9f, 2.4f, 1.9f));
             model.body.enabled = false;
 
             GameObject held = new GameObject("HeldCard");
             held.layer = layer;
-            held.transform.SetParent(go.transform, false);
+            held.transform.SetParent(model.rig[Bone.ForearmRight], false);
             held.AddComponent<MeshFilter>().sharedMesh = CardMesh();
             model.card = held.AddComponent<MeshRenderer>();
             model.card.sharedMaterial = CharacterMeshCache.WorldMaterial;
@@ -42,24 +53,73 @@ namespace CityGame.Characters
 
         public Renderer BodyRenderer => body;
 
+        public CharacterRig Rig => rig;
+
+        /// <summary>The height factor of the shown look (1 = 1.75 m).</summary>
+        public float HeightScale => transform.localScale.y;
+
+        public bool Visible => body.enabled;
+
         public void Show(CharacterLooks looks, bool visible)
         {
             if (!hasMesh || CharacterMeshCache.Key(looks) != CharacterMeshCache.Key(shown))
             {
                 Mesh mesh = CharacterMeshCache.Acquire(looks);
                 Release();
-                filter.sharedMesh = mesh;
+                rig.Fit(looks.bodyType);
+                body.sharedMesh = mesh;
                 hasMesh = true;
             }
             shown = looks;
+            made = visible;
             transform.localScale = CharacterMeshBuilder.Scale(looks.height);
-            body.enabled = visible;
+            body.enabled = visible && !hidden;
+            card.enabled = holding && body.enabled;
             PlaceCard();
         }
 
+        private bool holding;
+        private bool hidden;
+
         public void SetHolding(bool hold)
         {
+            holding = hold;
             card.enabled = hold && body.enabled;
+        }
+
+        /// <summary>
+        /// Far away: not drawn at all (the networked state stays). Cheap to switch both ways; the mesh is kept.
+        /// </summary>
+        public void SetHidden(bool hide)
+        {
+            if (hidden == hide)
+            {
+                return;
+            }
+            hidden = hide;
+            body.enabled = hasMesh && !hide && made;
+            card.enabled = holding && body.enabled;
+        }
+
+        public bool Hidden => hidden;
+
+        /// <summary>
+        /// Fading in or out (0 = gone, 1 = fully there) with a dithered material, so people do not pop in at the edge of
+        /// the view distance. Shared materials per step keep the SRP batcher working.
+        /// </summary>
+        public void SetFade(float amount)
+        {
+            if (studio)
+            {
+                return;
+            }
+            int step = Mathf.Clamp(Mathf.RoundToInt(amount * CharacterMeshCache.FadeSteps), 0, CharacterMeshCache.FadeSteps);
+            Material material = step >= CharacterMeshCache.FadeSteps ? CharacterMeshCache.WorldMaterial : CharacterMeshCache.FadeMaterial(step);
+            if (body.sharedMaterial != material)
+            {
+                body.sharedMaterial = material;
+                card.sharedMaterial = material;
+            }
         }
 
         public void SetShadowsOnly(bool shadowsOnly)
@@ -82,7 +142,7 @@ namespace CityGame.Characters
         public void Clear()
         {
             Release();
-            filter.sharedMesh = null;
+            body.sharedMesh = null;
             body.enabled = false;
             card.enabled = false;
         }
@@ -101,11 +161,11 @@ namespace CityGame.Characters
             Release();
         }
 
-        /// <summary>The card sits in the right hand, held up a little in front of the body.</summary>
+        /// <summary>The card sits in the right hand (it follows the forearm), its face to the front when the arm is raised.</summary>
         private void PlaceCard()
         {
-            card.transform.localPosition = new Vector3(0.2f, 1.08f, 0.24f);
-            card.transform.localRotation = Quaternion.Euler(-20f, 0f, 0f);
+            card.transform.localPosition = new Vector3(0.012f, -0.355f, 0.035f);
+            card.transform.localRotation = Quaternion.LookRotation(Vector3.down, Vector3.forward) * Quaternion.Euler(-15f, 0f, 90f);
         }
 
         private static Mesh CardMesh()

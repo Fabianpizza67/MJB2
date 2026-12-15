@@ -33,6 +33,9 @@ namespace CityGame.Characters
         public bool IsMade => looks.Value.made;
         public bool Holding => holding.Value;
 
+        /// <summary>The drawn body (null on a headless server).</summary>
+        public CharacterModel Model => model;
+
         public override void OnNetworkSpawn()
         {
             if (!HeadlessMode.Active)

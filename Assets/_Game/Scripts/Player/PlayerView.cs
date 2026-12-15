@@ -41,6 +41,9 @@ namespace CityGame.Player
         /// <summary>Current local look yaw in degrees (owner only).</summary>
         public float Yaw => yaw;
 
+        /// <summary>Current local look pitch in degrees, positive = down (owner only). Sent so others see the head follow.</summary>
+        public float Pitch => pitch;
+
         /// <summary>True while the cursor is captured, no menu window is open and gameplay input should be read.</summary>
         public bool HasControl => Cursor.lockState == CursorLockMode.Locked && !UiFocus.IsOpen;
 

@@ -1,3 +1,4 @@
+using CityGame.Characters.Animation;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -14,17 +15,19 @@ namespace CityGame.Player.Movement
 
         public int count;
         public bool broken;
+        /// <summary>Where the player looks up or down (degrees, positive = down). Only shown to others, never simulated.</summary>
+        public sbyte pitch;
 
         public MoveCommand this[int index] => Shared[index];
 
         /// <summary>Collects commands first..last of the predictor, at most the newest MaxCommands.</summary>
-        public static MoveBatch Collect(MovePredictor predictor, uint first, uint last)
+        public static MoveBatch Collect(MovePredictor predictor, uint first, uint last, float pitch)
         {
             if (last - first >= MaxCommands)
             {
                 first = last - MaxCommands + 1;
             }
-            MoveBatch batch = new MoveBatch { count = (int)(last - first + 1) };
+            MoveBatch batch = new MoveBatch { count = (int)(last - first + 1), pitch = AnimPack.PackPitch(pitch) };
             for (int i = 0; i < batch.count; i++)
             {
                 Shared[i] = predictor.Get(first + (uint)i);
@@ -38,6 +41,7 @@ namespace CityGame.Player.Movement
             uint first = count > 0 ? Shared[0].sequence : 0;
             serializer.SerializeValue(ref size);
             serializer.SerializeValue(ref first);
+            serializer.SerializeValue(ref pitch);
             if (serializer.IsReader)
             {
                 FastBufferReader reader = serializer.GetFastBufferReader();
@@ -77,7 +81,7 @@ namespace CityGame.Player.Movement
         }
     }
 
-    /// <summary>Server to everybody else, every tick while the player moves.</summary>
+    /// <summary>Server to everybody else, every tick while the player moves, with the four animation bytes.</summary>
     public struct OtherState : INetworkSerializable
     {
         private const double TimeScale = 10000d;
@@ -87,9 +91,11 @@ namespace CityGame.Player.Movement
         public Vector3 position;
         public byte placement;
         public bool resting;
+        public AnimPack anim;
 
-        public OtherState(double moveTime, Vector3 position, float yaw, byte placement, bool resting)
+        public OtherState(double moveTime, Vector3 position, float yaw, byte placement, bool resting, AnimPack anim)
         {
+            this.anim = anim;
             time = (uint)(moveTime * TimeScale);
             this.yaw = MoveCommand.PackYaw(yaw);
             this.position = position;
@@ -107,6 +113,10 @@ namespace CityGame.Player.Movement
             serializer.SerializeValue(ref position);
             serializer.SerializeValue(ref placement);
             serializer.SerializeValue(ref resting);
+            serializer.SerializeValue(ref anim.forward);
+            serializer.SerializeValue(ref anim.side);
+            serializer.SerializeValue(ref anim.flags);
+            serializer.SerializeValue(ref anim.pitch);
         }
     }
 }

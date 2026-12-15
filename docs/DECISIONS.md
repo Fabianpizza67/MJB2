@@ -903,3 +903,45 @@ City/Run Movement Play Test: two real client programs, server in the editor on t
   on every peer, also the headless server). Nothing could be sat on. The barber chair is a service chair, not a seat.
 - **Held items**: only the ID card (`PlayerCharacter.Holding`, synced to everyone); `CharacterModel` puts a card mesh at a fixed spot.
 - **Network budget**: `MoveCommand` 7 bytes, `OtherState` 20 bytes of payload. Protocol 3.
+
+### Part 1 and 2 - The animation system, seats, emotes and the network
+- **One skinned mesh instead of split limbs.** The body mesh got bone weights (every vertex follows exactly one of 11 bones: hips,
+  spine, head, upper arms, forearms, thighs, shins; the torso bends between hips and spine) and is drawn by a `SkinnedMeshRenderer`
+  with one bone per vertex. Still one draw call and one shared material per person, still one mesh per look. Legs were split at
+  the knee for this; the arms already had an elbow. Pivots come from the same table as the mesh (`CharacterMeshBuilder.BonePivots`),
+  so all three body types fit; height is still the model's scale, and strides are worked out in the model's own size, so tall
+  people take longer and slower steps and feet slide about as little at every height. Skinned meshes stay readable so skinning also
+  works where Unity skins on the CPU.
+- **Everything is procedural** (`Characters/Animation`): `CharacterAnimator` turns a few inputs (`AnimInputs`) into a pose; all
+  thresholds and timings are constants at the top of that file. Poses are never switched, only blended with smoothed weights:
+  locomotion (idle breathing and sway, walk and sprint from one gait cycle whose rate follows speed / stride), air (jump start,
+  in the air, falling), a landing squash, turning on the spot, sitting, holding an item, emotes, and last the head and spine
+  following the look. Walking sideways turns the hips toward the walking direction; walking backwards runs the cycle backwards.
+- **Body and look**: the walking body (collider, movement, prediction) still turns with the camera at once, untouched. Only the
+  drawn model has its own yaw: standing still, the head and spine turn first (spine up to 30, head up to 70 degrees, pitch
+  -45..55) and the body steps around once the look is more than 70 degrees away. Moving, the body faces the look.
+- **Extending**: `IPoseLayer` (weight + write the bones you need) is how vehicles, jobs and tools add poses later; layers run after
+  the built-in ones and before the head look. `AnimState` exists for tests and debugging only.
+- **Seats**: benches already existed everywhere (canal, streets, the town hall square in front of the fountain, the park), so none
+  were added; they were made usable instead. `SeatRegistry` finds every "Bench" with a "Seat" collider on each peer (also the
+  headless server, which builds the same city) and numbers them by position (98 seats on 49 benches, two per bench), so ids match
+  everywhere. E on a bench asks for the nearer free seat. The server (`SeatService`, `PlayerPose.Server`) checks the seat exists,
+  is free and is within 3 m, then moves the player to a spot 0.65 m in front of the bench, facing away from it, and publishes the
+  seat id. The walking body waits on that spot (so the collider never sits inside the bench); only the drawn body slides back onto
+  the seat. Walking, jumping, E again, being moved more than 1 m by the server, logging out or disconnecting frees the seat. There
+  is no dying yet; a respawn moves the player and so frees the seat.
+- **Emotes**: hold T (or d-pad right), point at one of six in the ring with the mouse or right stick, let go or click. 1.5 s
+  cooldown on the client, 1.3 s on the server (a little slack for network timing), plus the existing request budget. The server
+  ends an emote when its time is over or the player walks or jumps, so late joiners never see an old emote replayed.
+- **Held items**: the right arm comes up while the ID card is out; the card now hangs from the right forearm bone.
+- **Network**: poses are never sent. Everyone gets, per player: 4 bytes in the existing state message (speed forward and sideways
+  in 0.1 m/s steps, grounded / sprinting / rising / falling flags, look pitch in degrees), computed by the server from its own
+  simulation; the seat (2 bytes) and the emote (1 byte, id + a counter) as network variables, so late joiners get them with the
+  player object. The look yaw already travelled with every state (the player's yaw). Clients send their look pitch once per
+  movement message (1 byte), clamped by the server; it is never simulated. The own player animates from its prediction at once.
+  Remote animation values are stored with each received place, so they play back in step with the 100 ms delayed movement.
+- **Protocol 4**: the movement messages changed, so old clients are refused with "Update the game".
+- **Distance levels** (`AnimDistanceSettings`, per graphics preset, metres): near / medium / far at 15 / 40 on Low, 25 / 60 on
+  Medium, 30 / 80 on High, with 3 m of hysteresis. Medium is updated 15 times a second without the small details; far switches the
+  body and its animation off (only the networked state remains). People fade in and out over 0.4 s with a dithered version of the
+  shared material (6 shared steps, so the SRP batcher keeps working); coming back into range starts from the current state.

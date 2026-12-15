@@ -8,6 +8,7 @@ Shader "CityGame/Character"
     {
         [HideInInspector] _Tint ("Tint", Color) = (1, 1, 1, 1)
         _Studio ("Studio light (0 or 1)", Range(0, 1)) = 0
+        [HideInInspector] _Fade ("Fade (1 = fully drawn)", Range(0, 1)) = 1
     }
 
     SubShader
@@ -19,7 +20,19 @@ Shader "CityGame/Character"
         CBUFFER_START(UnityPerMaterial)
             half4 _Tint;
             half _Studio;
+            half _Fade;
         CBUFFER_END
+
+        // Fading people in and out at the edge of the view: a fixed screen pattern drops pixels, no transparency needed.
+        void FadeClip(float4 positionCS)
+        {
+            if (_Fade < 0.999h)
+            {
+                uint2 p = uint2(positionCS.xy) & 3u;
+                const float pattern[16] = { 0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0, 3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0 };
+                clip(_Fade - (pattern[p.y * 4u + p.x] + 0.5) / 16.0);
+            }
+        }
         ENDHLSL
 
         Pass
@@ -69,6 +82,7 @@ Shader "CityGame/Character"
 
             half4 Frag(Varyings input) : SV_Target
             {
+                FadeClip(input.positionCS);
                 half3 n = normalize(input.normalWS);
                 if (_Studio > 0.5h)
                 {
@@ -139,8 +153,9 @@ Shader "CityGame/Character"
                 return ApplyShadowClamping(positionCS);
             }
 
-            half4 ShadowFrag() : SV_Target
+            half4 ShadowFrag(float4 positionCS : SV_POSITION) : SV_Target
             {
+                FadeClip(positionCS);
                 return 0;
             }
             ENDHLSL
@@ -162,8 +177,9 @@ Shader "CityGame/Character"
                 return TransformObjectToHClip(positionOS.xyz);
             }
 
-            half DepthFrag() : SV_Target
+            half DepthFrag(float4 positionCS : SV_POSITION) : SV_Target
             {
+                FadeClip(positionCS);
                 return 0;
             }
             ENDHLSL

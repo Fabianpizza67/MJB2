@@ -36,6 +36,12 @@ namespace CityGame.Player.Movement
         /// <summary>Total length of everything this player has moved. Other players are shown along this clock.</summary>
         public double MoveTime { get; private set; }
 
+        /// <summary>Counts commands that walked or jumped: seats and emotes end when it changes.</summary>
+        public int ActiveCommands { get; private set; }
+
+        /// <summary>The newest run command asked to sprint.</summary>
+        public bool Sprinting { get; private set; }
+
         /// <summary>Commands refused because the time budget was used up.</summary>
         public int Refused { get; private set; }
 
@@ -98,6 +104,11 @@ namespace CityGame.Player.Movement
         {
             State = simulator.Step(State, command);
             Yaw = command.Yaw;
+            Sprinting = command.Sprint;
+            if (command.Jump || command.Move != Vector2.zero)
+            {
+                ActiveCommands++;
+            }
             MoveTime += command.Seconds;
             behindInAir = Mathf.Max(0f, behindInAir - command.Seconds);
         }

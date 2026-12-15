@@ -59,6 +59,8 @@ namespace CityGame.Player.EditorTools
                 Wire(GetOrAdd<CharacterCreatorScreen>(contents), controls);
                 Wire(GetOrAdd<CharacterHud>(contents), controls);
                 Wire(GetOrAdd<TownHallWindow>(contents), controls);
+                Wire(GetOrAdd<PlayerPose>(contents), controls);
+                Wire(GetOrAdd<EmoteWheel>(contents), controls);
                 PlayerViewReport report = GetOrAdd<PlayerViewReport>(contents);
                 SerializedObject reportSo = new SerializedObject(report);
                 reportSo.FindProperty("playerCamera").objectReferenceValue = camera;
