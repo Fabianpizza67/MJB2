@@ -12,7 +12,11 @@ namespace CityGame.Network
         Unban = 3,
         LoginLog = 4,
         MoneyLog = 5,
-        AdminLog = 6
+        AdminLog = 6,
+        CharacterInfo = 7,
+        ForceRename = 8,
+        SetName = 9,
+        DeleteCharacter = 10
     }
 
     /// <summary>The server side of the admin panel; the implementation only exists in server builds.</summary>

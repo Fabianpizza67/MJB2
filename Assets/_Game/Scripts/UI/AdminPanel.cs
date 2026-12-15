@@ -15,7 +15,7 @@ namespace CityGame.UI
         private const float ReferenceHeight = 1080f;
         private const float MinScale = 0.75f;
         private const float Width = 860f;
-        private const float Height = 660f;
+        private const float Height = 720f;
         private static readonly string[] Tabs = { "Players", "Logins", "Money", "Admin actions" };
         private static readonly AdminRequest[] TabRequests = { AdminRequest.Players, AdminRequest.LoginLog, AdminRequest.MoneyLog, AdminRequest.AdminLog };
 
@@ -30,6 +30,10 @@ namespace CityGame.UI
         private string target = string.Empty;
         private string duration = "1d";
         private string reason = string.Empty;
+        private string newFirst = string.Empty;
+        private string newLast = string.Empty;
+        private string deleteArmedFor;
+        private float deleteArmedUntil;
         private Vector2 scroll;
         private PlayerAdmin relay;
 
@@ -110,11 +114,31 @@ namespace CityGame.UI
             }
         }
 
+        /// <summary>Character tools use the duration and reason slots for their own values (new names, the confirm word).</summary>
+        private void AskCharacter(AdminRequest request, string first, string second)
+        {
+            if (relay != null)
+            {
+                relay.Ask(request, target, first, second);
+            }
+        }
+
         private void OnAnswered(AdminRequest request, string[] answer)
         {
             if (request == TabRequests[tab])
             {
                 lines = answer;
+                return;
+            }
+            if (request == AdminRequest.CharacterInfo)
+            {
+                lines = answer;
+                result = "Character info of " + target + " (shown in the list above).";
+                return;
+            }
+            if (request >= AdminRequest.ForceRename)
+            {
+                result = string.Join(" ", answer);
                 return;
             }
             if (request == AdminRequest.Kick || request == AdminRequest.Ban || request == AdminRequest.Unban)
@@ -196,9 +220,51 @@ namespace CityGame.UI
                 SetOpen(false);
             }
             GUILayout.EndHorizontal();
+            DrawCharacterTools();
             GUILayout.Label(result);
             GUILayout.EndArea();
             GUI.matrix = previous;
+        }
+
+        private void DrawCharacterTools()
+        {
+            GUILayout.BeginHorizontal();
+            newFirst = Field("New first name", newFirst, 20, 170f);
+            newLast = Field("New last name", newLast, 20, 170f);
+            GUILayout.BeginVertical();
+            GUILayout.Label("Character of the player above");
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("Info"))
+            {
+                AskCharacter(AdminRequest.CharacterInfo, string.Empty, string.Empty);
+            }
+            if (GUILayout.Button("Force rename"))
+            {
+                AskCharacter(AdminRequest.ForceRename, string.Empty, string.Empty);
+            }
+            if (GUILayout.Button("Set name"))
+            {
+                AskCharacter(AdminRequest.SetName, newFirst, newLast);
+            }
+            bool armed = deleteArmedFor == target && Time.unscaledTime < deleteArmedUntil;
+            if (GUILayout.Button(armed ? "CONFIRM delete" : "Delete character"))
+            {
+                if (armed)
+                {
+                    deleteArmedFor = null;
+                    AskCharacter(AdminRequest.DeleteCharacter, "confirm", string.Empty);
+                }
+                else
+                {
+                    // The server also asks first; this button sends both steps (the second one only when clicked again).
+                    deleteArmedFor = target;
+                    deleteArmedUntil = Time.unscaledTime + 30f;
+                    AskCharacter(AdminRequest.DeleteCharacter, string.Empty, string.Empty);
+                }
+            }
+            GUILayout.EndHorizontal();
+            GUILayout.EndVertical();
+            GUILayout.EndHorizontal();
         }
 
         private void DrawLine(string line)

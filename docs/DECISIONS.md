@@ -838,3 +838,19 @@ City/Run Movement Play Test: two real client programs, server in the editor on t
 - **Test client**: after login the development test client finishes the creator automatically (name "Auto" + letters of the account
   name) unless the step `nocreate` came first, so all older online tests keep working unchanged.
 - **Host start menu**: new toggle "Character creator in host mode" (off by default).
+
+### Part 3 and 4 - Town hall, ID card, barber, admin tools
+- **ID card as a held item**: the minimal held-item system knows one item, the ID card. 1 / d-pad up takes it out or puts it away, F / Y
+  shows it, G / d-pad down drops it (press twice within 3 s, because a dropped card is lost for good). Others see a small card in the
+  hand. A dropped card does not lie in the world (no world items exist yet); it is simply lost and costs the lost-ID fee to replace.
+- **Showing the card**: the server picks the nearest player within 2.5 m that the shower is facing and sends only that player the card.
+  With nobody in front, the player looks at their own card. The card view is drawn from what is printed on it (names, gender letter
+  V/M/X, citizen number, card number, date), a portrait rendered from the saved look in the chosen pose, and a signature generated from
+  the name (always the same for the same name). It closes with Esc / B or after 25 s.
+- **Photo poses**: straight, three-quarter and chin up, picked at the counter with live portraits of the own look.
+- **Town hall prices** come from the settings file and are shown in the window; the server charges. Name changes issue a new card at once
+  (keeping the pose); a gender change always issues a new card.
+- **Admin tools** (console and F10 panel, both server-checked, all in the admin log): `character info <name>` (character, card, money and
+  the full name history), `forcerename <name>`, `setname <name> <first> <last>` (on the console the first name is one word; the panel has
+  separate fields), `deletechar <name> [confirm]` (two steps within a minute; nobody can delete their own character, and players have no
+  delete at all). Name, gender and look changes and every fee are also in the server log and the money log.

@@ -241,6 +241,15 @@ namespace CityGame.Network.Server
                     return await Task.Run(() => host.Store.RecentLog(LogKind.Money, LogLinesShown));
                 case AdminRequest.AdminLog:
                     return await Task.Run(() => host.Store.RecentLog(LogKind.Admin, LogLinesShown));
+                case AdminRequest.CharacterInfo:
+                    return await CharacterInfo(by, target);
+                case AdminRequest.ForceRename:
+                    return new List<string> { await ForceRename(by, target) };
+                case AdminRequest.SetName:
+                    // The panel sends the new first name in the duration field and the last name in the reason field.
+                    return new List<string> { await SetName(by, target, duration, reason) };
+                case AdminRequest.DeleteCharacter:
+                    return new List<string> { await DeleteCharacter(by, target, duration == ConfirmWord) };
                 default:
                     return new List<string> { "Unknown request." };
             }

@@ -58,7 +58,7 @@ namespace CityGame.Player
             {
                 return;
             }
-            if (request > AdminRequest.AdminLog || target == null || duration == null || reason == null
+            if (request > AdminRequest.DeleteCharacter || target == null || duration == null || reason == null
                 || target.Length > MaxText || duration.Length > MaxText || reason.Length > MaxText)
             {
                 RpcGuard.Invalid(sender, "admin request");

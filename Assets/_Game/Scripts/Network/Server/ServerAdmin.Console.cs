@@ -18,6 +18,10 @@ namespace CityGame.Network.Server
             + "  banip <ip> <30m|12h|2d|perm> <reason>\n"
             + "  unban <name or ip>\n"
             + "  setadmin <name> <true|false>\n"
+            + "  character info <name>                character, ID card and name history\n"
+            + "  forcerename <name>                   player must pick a new name (free)\n"
+            + "  setname <name> <first> <last>        give the character a name\n"
+            + "  deletechar <name> [confirm]          delete the character (asks to confirm)\n"
             + "  say <message>                        message on every player's screen\n"
             + "  save                                 save everything now\n"
             + "  stop                                 save everything and shut down";
@@ -80,6 +84,15 @@ namespace CityGame.Network.Server
                 case "setadmin":
                     return args.Count != 2 || !bool.TryParse(args[1], out bool value) ? "Use: setadmin <name> <true|false>"
                         : await SetAdmin(ConsoleName, args[0], value);
+                case "character":
+                    return args.Count != 2 || args[0] != "info" ? "Use: character info <name>" : string.Join("\n", await CharacterInfo(ConsoleName, args[1]));
+                case "forcerename":
+                    return args.Count != 1 ? "Use: forcerename <name>" : await ForceRename(ConsoleName, args[0]);
+                case "setname":
+                    return args.Count < 3 ? "Use: setname <name> <first> <last>" : await SetName(ConsoleName, args[0], args[1], command.Rest(2));
+                case "deletechar":
+                    return args.Count < 1 || args.Count > 2 ? "Use: deletechar <name> [confirm]"
+                        : await DeleteCharacter(ConsoleName, args[0], args.Count == 2 && args[1] == ConfirmWord);
                 case "say":
                     return Say(command.Rest(0));
                 case "save":
