@@ -1,0 +1,77 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace CityGame.Characters.Body
+{
+    /// <summary>
+    /// One mesh per distinct look, shared by everyone who looks the same and freed when nobody uses it any more.
+    /// Height and gender do not change the mesh (height is the model's scale), so they are left out of the key.
+    /// All characters share two materials (<see cref="WorldMaterial"/> and <see cref="StudioMaterial"/>).
+    /// </summary>
+    public static class CharacterMeshCache
+    {
+        private sealed class Entry
+        {
+            public Mesh mesh;
+            public int users;
+        }
+
+        private static readonly Dictionary<ulong, Entry> Meshes = new Dictionary<ulong, Entry>();
+        private static Material world;
+        private static Material studio;
+
+        public static int Count => Meshes.Count;
+
+        public static ulong Key(CharacterLooks looks)
+        {
+            looks.height = 0;
+            looks.gender = 0;
+            // The outfit only has one choice per slot for now; the key keeps the body and the uniform override.
+            return looks.PackBody() ^ ((ulong)looks.uniform << 56) ^ (looks.PackOutfit() * 0x9E3779B97F4A7C15UL);
+        }
+
+        public static Mesh Acquire(CharacterLooks looks)
+        {
+            ulong key = Key(looks);
+            if (!Meshes.TryGetValue(key, out Entry entry))
+            {
+                entry = new Entry { mesh = CharacterMeshBuilder.Create(looks) };
+                Meshes.Add(key, entry);
+            }
+            entry.users++;
+            return entry.mesh;
+        }
+
+        public static void Release(CharacterLooks looks)
+        {
+            ulong key = Key(looks);
+            if (!Meshes.TryGetValue(key, out Entry entry))
+            {
+                return;
+            }
+            entry.users--;
+            if (entry.users <= 0)
+            {
+                Meshes.Remove(key);
+                Object.Destroy(entry.mesh);
+            }
+        }
+
+        /// <summary>Lit by the sun with shadows and fog, like the city.</summary>
+        public static Material WorldMaterial => world != null ? world : world = Load("CharacterWorld");
+
+        /// <summary>A fixed studio light, no shadows and no fog: the creator preview and ID portraits look the same day and night.</summary>
+        public static Material StudioMaterial => studio != null ? studio : studio = Load("CharacterStudio");
+
+        private static Material Load(string name)
+        {
+            Material material = Resources.Load<Material>(name);
+            if (material == null)
+            {
+                Debug.LogError("Resources/" + name + ".mat is missing. Run City/Setup Character Materials.");
+                material = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+            }
+            return material;
+        }
+    }
+}

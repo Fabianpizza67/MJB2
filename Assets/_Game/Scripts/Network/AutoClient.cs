@@ -42,6 +42,7 @@ namespace CityGame.Network
         {
             yield return null;
             client = OnlineClient.Instance;
+            WatchCards();
             string[] steps = script.Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries);
             for (int i = 0; i < steps.Length; i++)
             {
@@ -83,6 +84,10 @@ namespace CityGame.Network
                     }
                     Say(client.State == OnlineClient.Phase.Online ? "login ok as " + PlayerIdentity.Local.DisplayName
                         + (PlayerIdentity.Local.IsAdmin ? " (admin)" : string.Empty) : "login refused: " + client.Message);
+                    if (client.State == OnlineClient.Phase.Online)
+                    {
+                        yield return AfterLogin(words[1]);
+                    }
                     break;
                 }
                 case "relogin":
@@ -191,6 +196,9 @@ namespace CityGame.Network
                 case "quit":
                     Say("quit");
                     Application.Quit();
+                    break;
+                default:
+                    yield return CharacterStep(words);
                     break;
             }
         }

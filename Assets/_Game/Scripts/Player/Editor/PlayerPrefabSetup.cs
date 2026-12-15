@@ -1,3 +1,5 @@
+using CityGame.Characters;
+using CityGame.Characters.UI;
 using CityGame.Economy;
 using CityGame.UI;
 using Unity.Netcode.Components;
@@ -53,6 +55,10 @@ namespace CityGame.Player.EditorTools
                 GetOrAdd<PlayerWallet>(contents);
                 GetOrAdd<PlayerIdentity>(contents);
                 GetOrAdd<PlayerAdmin>(contents);
+                GetOrAdd<PlayerCharacter>(contents);
+                Wire(GetOrAdd<CharacterCreatorScreen>(contents), controls);
+                Wire(GetOrAdd<CharacterHud>(contents), controls);
+                Wire(GetOrAdd<TownHallWindow>(contents), controls);
                 PlayerViewReport report = GetOrAdd<PlayerViewReport>(contents);
                 SerializedObject reportSo = new SerializedObject(report);
                 reportSo.FindProperty("playerCamera").objectReferenceValue = camera;
@@ -65,6 +71,13 @@ namespace CityGame.Player.EditorTools
                 PrefabUtility.UnloadPrefabContents(contents);
             }
             Debug.Log("Player prefab set up.");
+        }
+
+        private static void Wire(Component component, InputActionAsset controls)
+        {
+            SerializedObject so = new SerializedObject(component);
+            so.FindProperty("controls").objectReferenceValue = controls;
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static T GetOrAdd<T>(GameObject go) where T : Component

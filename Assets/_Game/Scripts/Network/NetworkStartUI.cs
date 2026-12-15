@@ -99,11 +99,13 @@ namespace CityGame.Network
 
         private void DrawStartMenu()
         {
-            GUILayout.BeginArea(new Rect(20f, 20f, 260f, 240f), GUI.skin.box);
+            GUILayout.BeginArea(new Rect(20f, 20f, 260f, 270f), GUI.skin.box);
             GUILayout.Label("Server address");
             addressField = GUILayout.TextField(addressField, 64);
             GUILayout.Label("Port " + transport.ConnectionData.Port);
             GUILayout.Space(6f);
+            // Off: host-mode players get a ready-made test character at once (quick tests); on: the full creator.
+            CityGame.Characters.CharacterService.HostCreator = GUILayout.Toggle(CityGame.Characters.CharacterService.HostCreator, " Character creator in host mode");
 
             if (GUILayout.Button("Host"))
             {

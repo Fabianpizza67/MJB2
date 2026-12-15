@@ -154,7 +154,7 @@ namespace CityGame.Characters.EditorTools
             SelfTests.Check(settings.fee_name_change_cents == 5000 && settings.fee_look_change_cents == 2500 && settings.fee_lost_id_cents == 1500
                 && settings.fee_gender_change_cents == 5000 && settings.starting_money_cents == 50000, "settings: fees and starting money come from CharacterSettings.json");
             SelfTests.Check(settings.InArrivalArea(settings.ArrivalPosition), "settings: the arrival spot lies inside the arrival area");
-            SelfTests.Check(!settings.InArrivalArea(new UnityEngine.Vector3(World.MapLayout.TownHallX, 0.6f, World.MapLayout.TownHallFrontZ - 1f)),
+            SelfTests.Check(!settings.InArrivalArea(new UnityEngine.Vector3(CityGame.World.MapLayout.TownHallX, 0.6f, CityGame.World.MapLayout.TownHallFrontZ - 1f)),
                 "settings: the town hall counter is outside the arrival area");
             CharacterSettings broken = CharacterSettings.Parse("{ not json", false);
             SelfTests.Check(broken.fee_name_change_cents == 5000, "settings: a broken file falls back to the defaults");

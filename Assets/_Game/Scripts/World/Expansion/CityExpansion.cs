@@ -82,6 +82,7 @@ namespace CityGame.World.Expansion
             TerrainPart.Build(root, palette);
             DistrictsPart.Build(root, palette);
             StreetPropsPart.Build(root, palette);
+            CivicPart.Build(root, palette);
             ParkPart.Build(root, palette);
             BoundaryPart.Build(root, palette);
             if (CityGame.Core.HeadlessMode.Active)

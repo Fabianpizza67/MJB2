@@ -803,3 +803,38 @@ City/Run Movement Play Test: two real client programs, server in the editor on t
   plain lines, so the console shows only real problems.
 - **Migration test**: runs only against a scratch database on this computer whose name ends with `_migration_test`
   (`DatabaseTools` refuses anything else); it is created, filled like a live version-1 database, migrated twice and dropped again.
+
+### Part 2 - The creator, the body and syncing
+- **Body**: one low-poly, flat-shaded, vertex-coloured mesh per look, built by code (`Characters/Body`): about 1000 triangles, no
+  textures, no store assets. Identical looks share one mesh (reference counted, freed when nobody uses it). All characters share one
+  material (`Resources/CharacterWorld.mat`, shader `CityGame/Character`: sun with shadows, street lights, fog and a small ambient lift
+  so faces stay readable at night). So a person costs one draw call (plus its shadow).
+- **No animation yet**: bodies are rigid and glide with the existing smoothed movement. Walking animation needs split limbs (more draw
+  calls) and is left for later.
+- **Height** is the model's scale (1.55-1.95 m); the walking collider stays 1.8 m for everyone, so heights can never open gaps or
+  shortcuts. Gender does not change the body; it is only printed on the ID card.
+- **Outfit**: everybody wears the same basic outfit (shirt, trousers, shoes). The data model already has clothing slots (top, bottom,
+  shoes), accessory slots (ears, neck, wrist, face) and a uniform override; the server refuses anything but 0 until shops and jobs exist.
+- **Syncing**: everyone receives 17 bytes per player (packed look, uniform, "made") and whether the ID card is in the hand. Names, citizen
+  number and card details go only to the owner (owner-read NetworkVariable). Late joiners get it all with the player object. There are no
+  name tags; a player is only identified by showing their ID card.
+- **Studio**: the creator preview and ID portraits are rendered by a separate camera on layer 30, 1000 m below the city (outside every
+  view distance), without shadows or post-processing. While the creator is open the world cameras are switched off, so the creator is
+  cheap even on the weakest laptop. The studio uses `Resources/CharacterStudio.mat` (same shader, fixed studio light) so it looks the
+  same day and night.
+- **Creator UI**: temporary IMGUI like every other menu. Fixed-width panel on the right (640 reference px), the preview takes the rest, so
+  21:9 and wider just get a wider preview. Tabs Body, Face, Hair, Name, Finish; every row has `<`/`>` buttons so mouse, arrows, d-pad and
+  stick all work the same; PgUp/PgDn or the bumpers switch tabs; names can be typed or entered with an on-screen keyboard (controller).
+  New input map `Character` (Navigate, Rotate, NextTab, PrevTab, Submit, Back) in the Input Actions asset.
+- **Starting look**: a new character starts with a random valid look, so new players do not all look the same if they click through.
+- **Creator modes**: Create (all tabs, cannot be closed; quitting leaves the character unfinished and the creator comes back at the next
+  login), Redo (welcome desk, free), Rename (forced by an admin, only the name) and Barber (body, face and hair, price shown, charged on
+  confirm).
+- **Arrival area**: the south strip of the town hall square (settings file); the welcome desk stands in it at the quay. Leaving the area
+  once ends the free redo for good (stored), with a message.
+- **Barber**: built into the first shop shell of the shopping street (next to the square): glass doors removed, chair, mirror, cabinet,
+  bench, till and a striped pole; sign "Kapper - Barber".
+- **Town hall counter**: under the portico, right of the main door, with a "Balie - Services" sign.
+- **Test client**: after login the development test client finishes the creator automatically (name "Auto" + letters of the account
+  name) unless the step `nocreate` came first, so all older online tests keep working unchanged.
+- **Host start menu**: new toggle "Character creator in host mode" (off by default).
