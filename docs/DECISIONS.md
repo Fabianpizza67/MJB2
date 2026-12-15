@@ -881,3 +881,25 @@ City/Run Movement Play Test: two real client programs, server in the editor on t
   migration test's scratch database. Self-tests 657 passed, online play test 106 passed. The copy, the user, the tunnel, the uploaded
   files and the temporary local settings were all removed or put back.
 - The sudo rule `/etc/sudoers.d/90-claude` was left in place, as asked.
+
+## Character animations (decisions made while unattended)
+
+### Part 0 - What was there (discovery notes)
+- **Body**: `CharacterMeshBuilder` builds one flat-shaded, vertex-coloured mesh per look (shared through `CharacterMeshCache`), drawn by a
+  plain `MeshRenderer` on `CharacterModel`. No bones, no pivots: legs are one tapered box each (shoe to hip), arms are two boxes (upper arm
+  and forearm, so an elbow point already exists), torso one tapered box plus shoulders. Three body types differ in widths only; height is
+  the model's scale (1.55-1.95 m, built for 1.75 m). Feet at the origin, facing +Z. Gender does not change the body.
+- **Spawning the visual**: `PlayerCharacter.OnNetworkSpawn` creates the `CharacterModel` under the prefab's `Visuals` child on every peer
+  except a headless server. The own body is shadows-only. The studio (creator, ID portraits) makes its own `CharacterModel`s.
+- **Movement state**: the own client has `MovePredictor.Current` (position, vertical velocity, grounded) and its input (move, sprint, jump);
+  the server has `MoveAuthority.State` and the commands. Other players only receive `OtherState` (move clock, position, yaw, placement,
+  resting) at 30 per second while they move, about once a second while they stand; they are played back 100 ms late by `RemotePlayback`.
+  On a host, other players' `Visuals` glide separately from their (steppy) transform.
+- **Look direction**: the own `PlayerView` has yaw and pitch. The player transform's yaw is the look yaw and is already sent to everyone
+  (16 bits in `OtherState`); pitch never leaves the own computer.
+- **Interaction**: `Core/Interactable` (prompt + Interact) found by `PlayerInteractor`'s 2.6 m ray; requests go to the server, which checks.
+- **Seats**: benches exist, all the same shape (1.6 m wide, seat top 0.48 m, back at -Z): 16 along the canal (built by an editor tool and
+  saved in the scene), along the streets, on the town hall square facing the fountain and in the park (built at load by `CityExpansion`
+  on every peer, also the headless server). Nothing could be sat on. The barber chair is a service chair, not a seat.
+- **Held items**: only the ID card (`PlayerCharacter.Holding`, synced to everyone); `CharacterModel` puts a card mesh at a fixed spot.
+- **Network budget**: `MoveCommand` 7 bytes, `OtherState` 20 bytes of payload. Protocol 3.
