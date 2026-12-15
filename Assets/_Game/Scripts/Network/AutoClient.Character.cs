@@ -10,11 +10,13 @@ namespace CityGame.Network
     /// <summary>
     /// Character steps of the test client. After every login the creator is finished automatically (so the older
     /// tests keep working) unless the step "nocreate" came first. Other steps: character, create First Last, hold,
-    /// show, drop, townhall service [pose|gender] [First Last], barber hairstyle, others.
+    /// show, drop, townhall service [pose|gender] [First Last], barber hairstyle, others,
+    /// untilat x z, untilclose (another player within 2.2 m), untilcard (a card was shown to this client).
     /// </summary>
     public partial class AutoClient
     {
         private bool skipCreator;
+        private static bool cardSeen;
 
         private IEnumerator AfterLogin(string username)
         {
@@ -111,6 +113,39 @@ namespace CityGame.Network
                 case "barber":
                     yield return Request(words);
                     break;
+                case "untilat":
+                {
+                    // Waits (at most 60 s) until the test server has put this player near x z.
+                    Vector2 spot = new Vector2(Number(words, 1), Number(words, 2));
+                    float until = Time.unscaledTime + 60f;
+                    while (Time.unscaledTime < until && (PlayerCharacter.Local == null
+                        || Vector2.Distance(new Vector2(PlayerCharacter.Local.transform.position.x, PlayerCharacter.Local.transform.position.z), spot) > 1.5f))
+                    {
+                        yield return null;
+                    }
+                    yield return new WaitForSecondsRealtime(0.5f);
+                    break;
+                }
+                case "untilclose":
+                {
+                    // Waits (at most 60 s) until another player stands within 2.2 m.
+                    float until = Time.unscaledTime + 60f;
+                    while (Time.unscaledTime < until && !SomeoneClose())
+                    {
+                        yield return null;
+                    }
+                    yield return new WaitForSecondsRealtime(0.5f);
+                    break;
+                }
+                case "untilcard":
+                {
+                    float until = Time.unscaledTime + 60f;
+                    while (Time.unscaledTime < until && !cardSeen)
+                    {
+                        yield return null;
+                    }
+                    break;
+                }
                 case "others":
                 {
                     StringBuilder seen = new StringBuilder();
@@ -168,6 +203,23 @@ namespace CityGame.Network
             Say(words[0] + " " + (answer ?? "no answer") + " -> " + Describe());
         }
 
+        private static bool SomeoneClose()
+        {
+            if (PlayerCharacter.Local == null)
+            {
+                return false;
+            }
+            Vector3 me = PlayerCharacter.Local.transform.position;
+            foreach (PlayerCharacter other in Object.FindObjectsByType<PlayerCharacter>(FindObjectsSortMode.None))
+            {
+                if (!other.IsOwner && Vector3.Distance(other.transform.position, me) < 2.2f)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
         /// <summary>Started once: logs every card that is shown to this client.</summary>
         private static void WatchCards()
         {
@@ -175,6 +227,7 @@ namespace CityGame.Network
             {
                 if (!own)
                 {
+                    cardSeen = true;
                     Say("card shown to me: '" + card.firstName + " " + card.lastName + "' citizen " + card.citizenNumber + " v" + card.version);
                 }
             };

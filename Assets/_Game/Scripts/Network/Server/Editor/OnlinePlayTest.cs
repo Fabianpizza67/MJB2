@@ -23,7 +23,7 @@ namespace CityGame.Network.Server.EditorTools
     /// kicked and banned. Once without a database and once on the local MariaDB test database when there is one.
     /// </summary>
     [InitializeOnLoad]
-    public static class OnlinePlayTest
+    public static partial class OnlinePlayTest
     {
         private const string RunningKey = "CityGame.OnlinePlayTest.Running";
         internal const string ClientExe = "Builds/Test-Client/Game.exe";
@@ -74,12 +74,14 @@ namespace CityGame.Network.Server.EditorTools
                 mode = "[-nodb] ";
                 MemoryStore memory = new MemoryStore(() => DateTime.UtcNow);
                 await PlayThrough(new ServerConfig(), memory);
+                await CharacterPlayThrough(new ServerConfig(), memory);
                 ServerConfig real = SelfTestsStore.FindTestDatabase(out string why);
                 database = real != null ? "also ran" : "skipped: " + why;
                 if (real != null)
                 {
                     mode = "[MariaDB] ";
                     await PlayThrough(real, null);
+                    await CharacterPlayThrough(real, null);
                 }
             }
             catch (Exception e)
