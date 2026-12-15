@@ -972,3 +972,13 @@ City/Run Movement Play Test: two real client programs, server in the editor on t
   later and must see A seated, looking up, at the near level; B is refused A's seat and a far seat; B spams emotes and most are
   refused; A disconnects, which frees the seat; B sits there and logs out, which frees it again. It runs with -nodb and on the
   local MariaDB test copy, like the rest of that test.
+
+#### Part 5 - Builds (not deployed)
+
+- Rebuilt on 2026-12-15: `Builds/Client-Windows/Game.exe`, `Builds/Test-Client/Game.exe` (development, with the test server
+  in `Builds/Test-Server`) and the Linux server `Builds/Server/cityserver.x86_64`. Nothing was copied to the VM.
+- **The protocol changed (3 to 4)**: the server and every client must be updated together. Clients that are still on protocol 3
+  are refused with "Update the game", and a new client cannot join the server that is live now.
+- Older suites rerun after the change: self-tests, play-mode self-tests, shop, movement and the online test (-nodb and the
+  local MariaDB test copy) all pass. The movement and online tests first failed only because the old test client still spoke
+  protocol 3; they passed after it was rebuilt.
