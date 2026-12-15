@@ -1,6 +1,7 @@
 #if UNITY_EDITOR || UNITY_SERVER || CITY_SERVER
 using System;
 using System.Collections.Generic;
+using CityGame.Characters;
 using CityGame.Net;
 using CityGame.Player;
 using CityGame.Server;
@@ -56,6 +57,12 @@ namespace CityGame.Network.Server
 
         private void QueuePosition(OnlineSession session, Vector3 position, float yaw)
         {
+            CharacterEntry character = CharacterService.Exists ? CharacterService.Current.Find(session.clientId) : null;
+            if (character != null && !character.inWorld)
+            {
+                // Still in the character creator (waiting below the city): the saved place stays as it was.
+                return;
+            }
             queue.Add(new PositionJob
             {
                 accountId = session.accountId,

@@ -1,0 +1,87 @@
+# Names that are refused in the character creator and at the town hall.
+# One word per line. Capitals, accents, spaces, hyphens and simple leetspeak are ignored when comparing.
+#   *word   refused anywhere in a name (also hidden inside a longer name or split over first and last name)
+#   word    refused only as a whole name part ("Ass" is refused, "Cassandra" is fine)
+# Keep "anywhere" words long and clear, so ordinary names are never caught. Lines starting with # are comments.
+
+# ---- anywhere: English
+*motherfucker
+*fucker
+*fucking
+*fuckface
+*bullshit
+*shithead
+*asshole
+*dickhead
+*dumbass
+*jackass
+*bitch
+*pussy
+*penis
+*vagina
+*dildo
+*porn
+*hitler
+*whore
+*faggot
+*retard
+
+# ---- anywhere: Dutch
+*kanker
+*klootzak
+*kutwijf
+*hoerenzoon
+*hoerenjong
+*mongolen
+*teringlijer
+*tyfuslijer
+*godverdomme
+*kankerlijer
+*flikker
+*neukbeer
+*lul de behanger
+
+# ---- whole name part: English
+fuck
+fuk
+shit
+cunt
+ass
+arse
+dick
+cock
+cum
+sex
+slut
+twat
+prick
+wanker
+tits
+boobs
+rape
+pedo
+nazi
+nigger
+nigga
+bastard
+idiot
+
+# ---- whole name part: Dutch
+kut
+lul
+pik
+hoer
+slet
+neger
+homo
+mongool
+debiel
+idioot
+tyfus
+tering
+klote
+poep
+piemel
+tieten
+eikel
+sukkel

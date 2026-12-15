@@ -42,6 +42,8 @@ namespace CityGame.Network.Server.EditorTools
             {
                 SelfTestsAccounts.Run(rig, "[MariaDB] ");
             }
+            CityGame.Characters.EditorTools.SelfTestsCharacterService.RunOn(store, () => new MySqlStore(config, migrations), "[MariaDB] ");
+            SelfTestsMigration.Run(config);
             Debug.Log("Server self-tests: storage and account checks ran with -nodb and on a real MariaDB.");
         }
 
@@ -108,8 +110,17 @@ namespace CityGame.Network.Server.EditorTools
 
         private static void Money(IGameStore store, WriteQueue queue, Func<IGameStore> reopen, long a, long b, string unique, string mode)
         {
+            StoredPlayer empty = store.LoadPlayer(a);
+            SelfTests.Check(empty.cashCents == 0 && empty.bankCents == 0, mode + "wallet: a new account starts empty (the starting money comes with the character)");
+            // Give both accounts 500,00 cash and 500,00 bank from outside, as older accounts had.
+            foreach (long id in new[] { a, b })
+            {
+                queue.Add(new MoneyJob { from = WalletAccounts.External, fromKind = MoneyKind.Cash, to = WalletAccounts.ForAccount(id), toKind = MoneyKind.Cash, amountCents = 50000, reason = "test funds" });
+                queue.Add(new MoneyJob { from = WalletAccounts.External, fromKind = MoneyKind.Bank, to = WalletAccounts.ForAccount(id), toKind = MoneyKind.Bank, amountCents = 50000, reason = "test funds" });
+            }
+            Store(queue);
             StoredPlayer fresh = store.LoadPlayer(a);
-            SelfTests.Check(fresh.cashCents == 50000 && fresh.bankCents == 50000, mode + "wallet: a new account has 500,00 cash and 500,00 bank");
+            SelfTests.Check(fresh.cashCents == 50000 && fresh.bankCents == 50000, mode + "wallet: money from outside arrives in cash and bank");
             DbWalletService wallet = new DbWalletService(queue);
             string from = WalletAccounts.ForAccount(a);
             string to = WalletAccounts.ForAccount(b);
@@ -195,6 +206,8 @@ namespace CityGame.Network.Server.EditorTools
             {
                 long a = NewAccount(store, "A_out");
                 long b = NewAccount(store, "B_out");
+                store.MarkAsOlderAccount(a, 50000, 50000);
+                store.MarkAsOlderAccount(b, 50000, 50000);
                 DbWalletService wallet = new DbWalletService(queue);
                 wallet.Load(WalletAccounts.ForAccount(a), 50000, 50000);
                 wallet.Load(WalletAccounts.ForAccount(b), 50000, 50000);

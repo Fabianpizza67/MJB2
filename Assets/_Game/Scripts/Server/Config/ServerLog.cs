@@ -61,8 +61,16 @@ namespace CityGame.Server
             Debug.LogWarning("[Server] " + Clean(text));
         }
 
+        /// <summary>Self-tests that break the store on purpose set this: their errors are logged as plain lines marked "expected".</summary>
+        public static volatile bool ExpectErrors;
+
         public static void Error(string text)
         {
+            if (ExpectErrors)
+            {
+                Debug.Log("[Server] (expected in this test) " + Clean(text));
+                return;
+            }
             Debug.LogError("[Server] " + Clean(text));
         }
 

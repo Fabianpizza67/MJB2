@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using CityGame.Characters;
 using CityGame.Net;
 
 namespace CityGame.Server
@@ -47,6 +48,9 @@ namespace CityGame.Server
         public SavedPosition position;
         public long cashCents;
         public long bankCents;
+
+        /// <summary>Looks, names, citizen number and ID card. Never null.</summary>
+        public CharacterRecord character = new CharacterRecord();
     }
 
     public class IpBan
@@ -88,6 +92,12 @@ namespace CityGame.Server
         StoredPlayer LoadPlayer(long accountId);
 
         List<SavedShop> LoadShops();
+
+        /// <summary>Every citizen number ever handed out (current characters and the name history), to keep new ones unique.</summary>
+        HashSet<string> LoadCitizenNumbers();
+
+        /// <summary>Character, money and the whole name history of an account, for the admin console. Null when there is no such account.</summary>
+        CharacterInfo LoadCharacterInfo(string username);
 
         SavedWorld LoadWorld();
 

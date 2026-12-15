@@ -1,3 +1,4 @@
+using CityGame.Characters;
 using CityGame.Network;
 using CityGame.Player.Movement;
 using Unity.Netcode;
@@ -70,7 +71,13 @@ namespace CityGame.Player
             if (IsServer)
             {
                 authority = new MoveAuthority(simulator, new MoveState(transform.position));
-                if (SavedSpawn != null && SavedSpawn(OwnerClientId, out Vector3 savedPosition, out float savedYaw))
+                if (CharacterService.Current.TryWaitingSpawn(OwnerClientId, out Vector3 waitPosition, out float waitYaw))
+                {
+                    // No finished character yet: wait out of sight while the creator is open.
+                    WaitingRoom.Ensure();
+                    Place(waitPosition, waitYaw);
+                }
+                else if (SavedSpawn != null && SavedSpawn(OwnerClientId, out Vector3 savedPosition, out float savedYaw))
                 {
                     Place(savedPosition, savedYaw);
                 }

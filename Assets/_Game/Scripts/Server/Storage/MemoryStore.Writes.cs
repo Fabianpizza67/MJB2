@@ -16,27 +16,30 @@ namespace CityGame.Server
                 {
                     return;
                 }
-                List<MoneyJob> moved = new List<MoneyJob>();
+                // Like a transaction: on any failure everything done so far in this batch is undone. Money moves and
+                // character changes are reversed exactly; the other kinds only overwrite, so they may simply repeat.
+                List<Action> undo = new List<Action>();
                 try
                 {
                     for (int i = 0; i < jobs.Count; i++)
                     {
+                        if (jobs[i] is CharacterJob character)
+                        {
+                            undo.Add(ApplyCharacter(character));
+                            continue;
+                        }
                         ApplyJob(jobs[i]);
                         if (jobs[i] is MoneyJob money)
                         {
-                            moved.Add(money);
+                            undo.Add(() => UndoMoney(money));
                         }
                     }
                 }
                 catch (Exception)
                 {
-                    // Like a rolled back transaction. The other kinds of changes only overwrite, so they may repeat.
-                    for (int i = moved.Count - 1; i >= 0; i--)
+                    for (int i = undo.Count - 1; i >= 0; i--)
                     {
-                        Change(moved[i].to, moved[i].toKind, -moved[i].amountCents);
-                        Change(moved[i].from, moved[i].fromKind, moved[i].amountCents);
-                        List<Row> rows = logs[(int)LogKind.Money];
-                        rows.RemoveAt(rows.Count - 1);
+                        undo[i]();
                     }
                     throw;
                 }
@@ -91,7 +94,18 @@ namespace CityGame.Server
                 case AdminLogJob admin:
                     Log(LogKind.Admin, admin.at, LogLines.Admin(admin.at, admin.admin, admin.action));
                     break;
+                case CharacterJob character:
+                    ApplyCharacter(character);
+                    break;
             }
+        }
+
+        private void UndoMoney(MoneyJob money)
+        {
+            Change(money.to, money.toKind, -money.amountCents);
+            Change(money.from, money.fromKind, money.amountCents);
+            List<Row> rows = logs[(int)LogKind.Money];
+            rows.RemoveAt(rows.Count - 1);
         }
 
         private SavedShop Shop(string shopId)

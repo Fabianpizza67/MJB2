@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Threading.Tasks;
+using CityGame.Characters;
 using CityGame.Economy;
 using CityGame.Net;
 using CityGame.Server;
@@ -153,6 +154,7 @@ namespace CityGame.Network.Server
             List<SavedShop> shops = await Task.Run(() => store.LoadShops());
             SavedWorld world = await Task.Run(() => store.LoadWorld());
             List<IpBan> bans = await Task.Run(() => store.LoadIpBans());
+            HashSet<string> citizenNumbers = await Task.Run(() => store.LoadCitizenNumbers());
             if (this == null || closed)
             {
                 return;
@@ -169,6 +171,8 @@ namespace CityGame.Network.Server
             }
             Wallets.SetService(wallet);
             ShopController.Persistence = new ShopSaver(shops, queue);
+            CharacterService.Begin(new CharacterSaver(queue), citizenNumbers);
+            CharacterService.Logged += ServerLog.Info;
             RestoreWorld(world);
             StartNetwork();
             admin = new ServerAdmin(this);
@@ -309,6 +313,8 @@ namespace CityGame.Network.Server
             }
             UnhookSessions();
             ShopController.Persistence = null;
+            CharacterService.Logged -= ServerLog.Info;
+            CharacterService.End();
             PlayerAdminBackend.Current = null;
             PlayerAccounts.Clear();
             ServerLog.Close();

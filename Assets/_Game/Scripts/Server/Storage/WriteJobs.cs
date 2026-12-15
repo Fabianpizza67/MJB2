@@ -1,4 +1,5 @@
 using System;
+using CityGame.Characters;
 using CityGame.Economy;
 using CityGame.Net;
 
@@ -70,5 +71,38 @@ namespace CityGame.Server
     {
         public string admin;
         public string action;
+    }
+
+    /// <summary>
+    /// A change to a character, stored as one unit with its fee, starting money, name history line and ID card change:
+    /// the money moves only if the change is stored, and the other way round. Even when the store retries changes one
+    /// by one after a refusal, this job stays whole. Every part except <see cref="accountId"/> is optional.
+    /// </summary>
+    public sealed class CharacterJob : WriteJob
+    {
+        public long accountId;
+
+        /// <summary>The full character row to write (null = the row does not change).</summary>
+        public CharacterRecord state;
+
+        /// <summary>A fee (player to outside world) or the starting money (outside world to player).</summary>
+        public MoneyJob money;
+
+        /// <summary>True for the starting money: writes the guard row that makes paying it twice impossible.</summary>
+        public bool startingGrant;
+
+        public NameHistoryEntry history;
+
+        /// <summary>A newly issued card; older cards of the account become Replaced.</summary>
+        public IdCardRecord newCard;
+
+        /// <summary>Marks the current card as lost (used without <see cref="newCard"/>).</summary>
+        public bool cardLost;
+
+        /// <summary>The current card stops being valid without a new one (it no longer matches the character).</summary>
+        public bool invalidateCard;
+
+        /// <summary>Admin deletechar: the character row goes back to "not made yet"; cards become invalid; history stays.</summary>
+        public bool delete;
     }
 }

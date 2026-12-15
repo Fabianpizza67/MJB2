@@ -65,8 +65,9 @@ namespace CityGame.Server
                         return 0L;
                     }
                     Execute(connection, transaction, "INSERT INTO characters (account_id, display_name) VALUES (@0, @1)", id, account.username);
+                    // The money to start with comes with the finished character (starting_grants), not with the account.
                     Execute(connection, transaction, "INSERT INTO wallets (account_id, cash_cents, bank_cents) VALUES (@0, @1, @2)",
-                        id, WalletAccounts.StartCashCents, WalletAccounts.StartBankCents);
+                        id, WalletAccounts.RegistrationCashCents, WalletAccounts.RegistrationBankCents);
                     transaction.Commit();
                     return id;
                 }
@@ -88,16 +89,19 @@ namespace CityGame.Server
         {
             return Run(connection =>
             {
+                StoredPlayer player;
                 using (MySqlCommand command = Command(connection, null,
-                    "SELECT c.display_name, c.pos_x, c.pos_y, c.pos_z, c.rotation, c.last_saved_at, w.cash_cents, w.bank_cents "
-                    + "FROM characters c JOIN wallets w ON w.account_id = c.account_id WHERE c.account_id = @0", accountId))
+                    "SELECT c.display_name, c.pos_x, c.pos_y, c.pos_z, c.rotation, c.last_saved_at, w.cash_cents, w.bank_cents, "
+                    + CharacterColumns + ", (g.account_id IS NOT NULL) AS start_given "
+                    + "FROM characters c JOIN wallets w ON w.account_id = c.account_id "
+                    + "LEFT JOIN starting_grants g ON g.account_id = c.account_id WHERE c.account_id = @0", accountId))
                 using (MySqlDataReader reader = command.ExecuteReader())
                 {
                     if (!reader.Read())
                     {
                         throw new DataException("Account " + accountId + " has no character or wallet.");
                     }
-                    return new StoredPlayer
+                    player = new StoredPlayer
                     {
                         displayName = reader.GetString("display_name"),
                         cashCents = reader.GetInt64("cash_cents"),
@@ -106,9 +110,13 @@ namespace CityGame.Server
                         {
                             exists = ReadTime(reader, "last_saved_at").HasValue,
                             x = reader.GetFloat("pos_x"), y = reader.GetFloat("pos_y"), z = reader.GetFloat("pos_z"), yaw = reader.GetFloat("rotation")
-                        }
+                        },
+                        character = ReadCharacter(reader)
                     };
+                    player.character.startingMoneyGiven = Convert.ToInt32(reader["start_given"]) != 0;
                 }
+                player.character.card = ReadNewestCard(connection, accountId);
+                return player;
             });
         }
 

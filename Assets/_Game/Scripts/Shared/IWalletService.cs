@@ -27,7 +27,25 @@ namespace CityGame.Economy
         /// </summary>
         bool TryTransfer(string from, MoneyKind fromKind, string to, MoneyKind toKind, long amountCents, string reason);
 
+        /// <summary>
+        /// Like <see cref="TryTransfer"/>, but the move is not stored on its own: it is handed to <paramref name="bundle"/>,
+        /// which must store it together with another change in one unit (a fee and what it pays for). Only call it when
+        /// that change is already known to be valid, and store both in the same frame.
+        /// </summary>
+        bool TryTransferBundled(string from, MoneyKind fromKind, string to, MoneyKind toKind, long amountCents, string reason, Action<MoneyMove> bundle);
+
         /// <summary>Adds new cash to an account (from outside the economy). Fails for amounts of 0 or less.</summary>
         bool AddCash(string account, long amountCents, string reason);
+    }
+
+    /// <summary>A money move that happened in memory and still has to be stored (see TryTransferBundled).</summary>
+    public sealed class MoneyMove
+    {
+        public string from;
+        public MoneyKind fromKind;
+        public string to;
+        public MoneyKind toKind;
+        public long amountCents;
+        public string reason;
     }
 }

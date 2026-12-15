@@ -1,0 +1,19 @@
+{
+    "starting_money_cents": 50000,
+    "starting_money_to": "bank",
+
+    "fee_name_change_cents": 5000,
+    "fee_look_change_cents": 2500,
+    "fee_lost_id_cents": 1500,
+    "fee_gender_change_cents": 5000,
+
+    "arrival_x": -45.0,
+    "arrival_y": 0.2,
+    "arrival_z": 64.5,
+    "arrival_yaw": 0.0,
+
+    "arrival_area_center_x": -35.0,
+    "arrival_area_center_z": 65.0,
+    "arrival_area_half_x": 23.0,
+    "arrival_area_half_z": 4.0
+}

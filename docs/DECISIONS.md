@@ -761,3 +761,45 @@ City/Run Movement Play Test: two real client programs, server in the editor on t
   City/Run Movement Play Test (both use the development client `Builds/Test-Client` driven by `AutoClient` scripts).
 - **Tooling note**: the unityMCP bridge did not answer in this session; the editor was driven with the Unity CLI (`unity recompile`,
   `unity command`), which talks to the same open editor.
+
+### Part 1 - Data, rules and server logic
+- **One migration, `002_characters.sql`**: the new columns go on the existing `characters` row (one character per account, as before).
+  Clothing slots and the uniform override are a JSON column `outfit`, accessories a JSON column `accessories`, so new slots need no
+  migration. New tables: `character_name_history` (no foreign key, rows are kept forever, even after an account is deleted: it is a police
+  record), `id_cards` (every card ever issued, status valid/lost/replaced) and `starting_grants` (one row per account that got, or must
+  never get, the starting money).
+- **Existing accounts**: the migration leaves every existing row unfinished, so all existing players go through the creator at their next
+  login. It writes a `starting_grants` row with amount 0 for every existing account, so they never receive the starting money. Money,
+  position and shop ownership are not touched (checked by a self-test on a populated scratch copy).
+- **Starting money**: registration now opens the wallet with 0 cash and 0 bank (`WalletAccounts.RegistrationCashCents/BankCents`). Finishing
+  the character pays 500,00 into the bank (`CharacterSettings.json`: `starting_money_cents`, `starting_money_to`). Paying and the
+  `starting_grants` row are one job, and the row's primary key makes a second payment impossible, even if the game code had a bug.
+  Host mode (no accounts) keeps the old 500 + 500 test wallet.
+- **Atomic fees**: a change that costs money is one `CharacterJob` that carries its own money move (`IWalletService.TryTransferBundled`
+  hands the move to the caller instead of queueing it). Even when the write queue retries jobs one by one, the fee and the change are stored
+  together or not at all. Fees are paid from the bank if it holds enough, otherwise from cash; never split.
+- **Fees** live in `Assets/_Game/Resources/CharacterSettings.json` (name 50,00, look 25,00, lost ID 15,00, gender 50,00). Broken or
+  missing values fall back to these defaults; negative values become 0.
+- **Citizen numbers**: 9 random digits, first digit not 0. They are made so they always FAIL the Dutch "elfproef", so a game number can
+  never be a real BSN. The server keeps every number ever used (current characters and the history) in memory and retries on a collision;
+  the database has a unique key as a last guard. Deleted characters' numbers stay used.
+- **Names**: 2 to 20 letters (counted as visible characters), letters of any script and accents, single spaces, hyphens and apostrophes
+  between letters. Names must arrive composed (NFC); the client composes before sending. The bad-word filter (`Resources/NameFilter.txt`,
+  English and Dutch) undoes leetspeak, accents and repeated letters, and also checks first and last name glued together. Words marked `*`
+  are refused anywhere inside a name, others only as a whole name part (so "Cassandra" and "Dickens" are fine).
+- **Name history**: every name a character ever had is a row: created, free redo in the arrival area, forced rename, town hall change,
+  admin setname, deleted. Admins read it (`character info`); players never see it.
+- **ID card validity**: a name or gender change at the town hall issues a new card at once (the old one becomes Replaced). A free redo,
+  forced rename or admin setname marks the old card Replaced and the player collects a new one at the counter for free.
+- **Waiting room**: a player without a finished character stands on a hidden floor far below the city (y -30) and is not saved there; the
+  saved position stays as it was. New characters arrive at the temporary arrival spot (`arrival_*` in the settings file); existing
+  players return to their saved position.
+- **Host mode**: by default a host-mode player gets a random valid test character at once, so the older play tests and quick tests keep
+  working. A start-menu toggle ("character creator in host mode") turns the full creator on.
+- **deletechar**: resets the character to "not made yet" and kicks the player if online; money, shops, the name history and the
+  starting-money guard stay. The player makes a new character at the next login without new starting money.
+- **Protocol** bumped to 3 (old clients are refused with the existing update message).
+- **Server log**: tests that break the store on purpose set `ServerLog.ExpectErrors`, which turns their expected database errors into
+  plain lines, so the console shows only real problems.
+- **Migration test**: runs only against a scratch database on this computer whose name ends with `_migration_test`
+  (`DatabaseTools` refuses anything else); it is created, filled like a live version-1 database, migrated twice and dropped again.

@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using CityGame.Characters;
 using CityGame.Economy;
 using CityGame.Net;
 using CityGame.Player;
@@ -155,6 +156,9 @@ namespace CityGame.Network.Server
             {
                 accountId = session.accountId, displayName = player.displayName, isAdmin = session.isAdmin
             });
+            bool hasSpot = SpawnRules.TryUse(player.position, out Vector3 spot, out float spotYaw);
+            CharacterService.Current.Admit(session.clientId, session.accountId, session.username, WalletAccounts.ForAccount(session.accountId),
+                player.character, hasSpot, spot, spotYaw);
             response.Approved = true;
             response.Pending = false;
         }
@@ -193,6 +197,10 @@ namespace CityGame.Network.Server
             sessions.Release(session);
             PlayerAccounts.Remove(session.clientId);
             RpcGuard.Forget(session.clientId);
+            if (CharacterService.Exists)
+            {
+                CharacterService.Current.Forget(session.clientId);
+            }
             if (session.entered)
             {
                 queue.Add(new LoginLogJob { name = session.username, ip = session.ip, result = "logout" });

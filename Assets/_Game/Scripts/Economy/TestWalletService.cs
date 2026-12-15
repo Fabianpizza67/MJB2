@@ -98,6 +98,17 @@ namespace CityGame.Economy
             return TryTransfer(Wallets.External, MoneyKind.Cash, account, MoneyKind.Cash, amountCents, reason);
         }
 
+        /// <summary>Nothing is stored in host mode, so the bundle only receives the move.</summary>
+        public bool TryTransferBundled(string from, MoneyKind fromKind, string to, MoneyKind toKind, long amountCents, string reason, Action<MoneyMove> bundle)
+        {
+            if (!TryTransfer(from, fromKind, to, toKind, amountCents, reason))
+            {
+                return false;
+            }
+            bundle?.Invoke(new MoneyMove { from = from, fromKind = fromKind, to = to, toKind = toKind, amountCents = amountCents, reason = reason ?? string.Empty });
+            return true;
+        }
+
         private static long Get(Balance balance, MoneyKind kind)
         {
             return kind == MoneyKind.Cash ? balance.cash : balance.bank;

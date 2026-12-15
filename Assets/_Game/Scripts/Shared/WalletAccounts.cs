@@ -8,8 +8,13 @@ namespace CityGame.Economy
     /// </summary>
     public static class WalletAccounts
     {
+        /// <summary>What a development host session starts with (nothing is saved there).</summary>
         public const long StartCashCents = 50000;
         public const long StartBankCents = 50000;
+
+        /// <summary>A newly registered account starts empty; the starting money comes with the finished character.</summary>
+        public const long RegistrationCashCents = 0;
+        public const long RegistrationBankCents = 0;
 
         /// <summary>No balance can ever grow past this, so adding can never overflow.</summary>
         public const long MaxBalanceCents = 1000000000000L;

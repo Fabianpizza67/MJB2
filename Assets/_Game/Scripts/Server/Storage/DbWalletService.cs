@@ -89,6 +89,17 @@ namespace CityGame.Server
 
         public bool TryTransfer(string from, MoneyKind fromKind, string to, MoneyKind toKind, long amountCents, string reason)
         {
+            return Transfer(from, fromKind, to, toKind, amountCents, reason, null);
+        }
+
+        public bool TryTransferBundled(string from, MoneyKind fromKind, string to, MoneyKind toKind, long amountCents, string reason, Action<MoneyMove> bundle)
+        {
+            return bundle != null && Transfer(from, fromKind, to, toKind, amountCents, reason, bundle);
+        }
+
+        /// <summary>The move in memory, then queued on its own (bundle null) or handed to the bundle to be stored with another change.</summary>
+        private bool Transfer(string from, MoneyKind fromKind, string to, MoneyKind toKind, long amountCents, string reason, Action<MoneyMove> bundle)
+        {
             if (amountCents <= 0 || amountCents > WalletAccounts.MaxBalanceCents || from == null || to == null
                 || (from == to && fromKind == toKind) || !KindFits(from, fromKind) || !KindFits(to, toKind))
             {
@@ -124,8 +135,12 @@ namespace CityGame.Server
                 {
                     Add(target, toKind, amountCents);
                 }
-                queue.Add(new MoneyJob { from = from, fromKind = fromKind, to = to, toKind = toKind, amountCents = amountCents, reason = reason ?? string.Empty });
+                if (bundle == null)
+                {
+                    queue.Add(new MoneyJob { from = from, fromKind = fromKind, to = to, toKind = toKind, amountCents = amountCents, reason = reason ?? string.Empty });
+                }
             }
+            bundle?.Invoke(new MoneyMove { from = from, fromKind = fromKind, to = to, toKind = toKind, amountCents = amountCents, reason = reason ?? string.Empty });
             if (!fromExternal)
             {
                 Changed?.Invoke(from);

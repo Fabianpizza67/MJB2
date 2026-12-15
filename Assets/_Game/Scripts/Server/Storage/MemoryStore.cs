@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using CityGame.Characters;
 using CityGame.Economy;
 using CityGame.Net;
 
@@ -16,6 +17,10 @@ namespace CityGame.Server
         {
             public AccountRecord record;
             public StoredPlayer player;
+            public CharacterRecord character = new CharacterRecord();
+            public List<NameHistoryEntry> history = new List<NameHistoryEntry>();
+            public List<IdCardRecord> cards = new List<IdCardRecord>();
+            public bool startingGrant;
         }
 
         private sealed class Row
@@ -97,7 +102,7 @@ namespace CityGame.Server
                     },
                     player = new StoredPlayer
                     {
-                        displayName = account.username, cashCents = WalletAccounts.StartCashCents, bankCents = WalletAccounts.StartBankCents
+                        displayName = account.username, cashCents = WalletAccounts.RegistrationCashCents, bankCents = WalletAccounts.RegistrationBankCents
                     }
                 };
                 byName.Add(key, created);
@@ -125,8 +130,13 @@ namespace CityGame.Server
             Ping();
             lock (gate)
             {
-                StoredPlayer player = byId[accountId].player;
-                return new StoredPlayer { displayName = player.displayName, position = player.position, cashCents = player.cashCents, bankCents = player.bankCents };
+                Account account = byId[accountId];
+                StoredPlayer player = account.player;
+                return new StoredPlayer
+                {
+                    displayName = player.displayName, position = player.position, cashCents = player.cashCents, bankCents = player.bankCents,
+                    character = StoredCharacter(account)
+                };
             }
         }
 

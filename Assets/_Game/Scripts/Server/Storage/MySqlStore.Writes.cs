@@ -79,6 +79,9 @@ namespace CityGame.Server
                     Execute(connection, transaction, "INSERT INTO admin_log (at, admin_name, action) VALUES (@0, @1, @2)",
                         admin.at, Cut(admin.admin, 32), Cut(admin.action, 300));
                     break;
+                case CharacterJob character:
+                    ApplyCharacter(connection, transaction, character);
+                    break;
                 default:
                     throw new InvalidOperationException("Unknown change " + job.GetType().Name + ".");
             }
