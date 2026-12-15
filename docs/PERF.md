@@ -74,3 +74,32 @@ Mesh memory of the merged scenery in Play mode: 103 MB of merged meshes plus 57 
 - Medium and High stay at 400-1700 draw calls in the dense spots. They use separate textured materials per
   surface, which the Low trick cannot combine, and their budget is not set in the task. With the SRP batcher
   these draws are cheap on the CPU; the hand test on the MacBook should confirm Medium there.
+
+## Characters (code-built bodies)
+
+- **One mesh, one material per person.** Each look is one flat-shaded, vertex-coloured mesh of about 720
+  triangles (body, head, hair and facial hair merged). There are no textures and no bones. Identical looks share one
+  mesh: the cache is reference counted and drops the mesh when nobody uses it. Height is the transform scale,
+  so it never makes a new mesh. All people share `CharacterWorld.mat` (shader `CityGame/Character`, SRP batcher compatible).
+- **Cost per person**: one draw call, plus one shadow draw on levels with sun shadows. The own body is
+  shadows-only (it is not drawn for the first-person camera). Headless servers build no meshes at all.
+- **Network**: 17 bytes of look per player for everyone (packed body, outfit, uniform, made), plus 1 byte for
+  "card in hand". Names and card details go to the owner only, and a shown card goes only to the one viewer.
+- **Studio** (creator and ID portraits): its own camera on layer 30, 1000 m below the city, without shadows or
+  post-processing. While the creator is open the world cameras are off, so the creator costs less than the street.
+  A portrait is rendered once into a small render texture when the card is shown, never per frame.
+
+### Measured (rough, editor, 2026-12-15)
+
+Host in Play mode, quality Low, 2766x913 game view (wider than 21:9), 32 characters with random looks
+standing in view at the arrival spot:
+
+| | fps | batches / draw calls | triangles |
+|---|---|---|---|
+| street only | 664 | 115 | 210 k |
+| + 32 characters | 673 | 148 | 233 k |
+
+So 32 people add about 33 draw calls and 23 k triangles. That is far below what the street itself costs, and it
+fits the 45 fps budget on the weakest target if the street already does. The development PC is much faster than the
+10th-gen i3 laptop and the MacBook Air, so the fps column says nothing about them. Those two still need a hand test
+with many players.
