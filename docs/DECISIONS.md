@@ -863,3 +863,21 @@ City/Run Movement Play Test: two real client programs, server in the editor on t
   move it.
 - The 32-character check is a rough editor measurement (see PERF.md), not a test on the weak laptop.
 - Builds were made but not deployed: Builds/Server (Linux), Builds/Client-Windows, Builds/Test-Client and Builds/Test-Server.
+
+## Third deployment: character creation (decisions made while unattended)
+- Installed on 15 December 2026: the server build of commit 8211a08 (protocol 3, migration 002_characters). Nobody was online.
+  `server.config.json` (port 7790), the firewall and nginx were left alone. The VM was not rebooted; the service is enabled at boot.
+- Backups: one by hand first (`cityserver-backup`), with a copy named `predeploy-characters-<time>.sql.gz` in the same folder. The
+  nightly rotation only removes `city-*` files, so that copy stays until it is removed by hand. `update-server.sh` made one more.
+- Rollback copies: `/opt/cityserver.previous` is now the protocol-2 build that ran until today, and `/opt/cityserver.previous2` is the
+  older protocol-1 copy. Going back to protocol 2 works without restoring the database: migration 002 only adds columns and tables,
+  and the old build ignores them. Clients then need the old version too.
+- Checked before and after with counts and checksums of the values that matter: accounts, wallets (cash and bank), shops and shop slots,
+  character positions and names. All the same. The admin log has one more row, the normal "stop" written when the old server was stopped.
+  The existing character is now unfinished, and its starting grant is a row of 0, so the old account goes through the creator once and
+  gets no second €500.
+- The database tests ran from the editor through an SSH tunnel. They used a copy restored from the pre-deploy backup, so the migration ran
+  on real data again, and the restore was proven too. The copy had a temporary user that could only reach the copy and the
+  migration test's scratch database. Self-tests 657 passed, online play test 106 passed. The copy, the user, the tunnel, the uploaded
+  files and the temporary local settings were all removed or put back.
+- The sudo rule `/etc/sudoers.d/90-claude` was left in place, as asked.
