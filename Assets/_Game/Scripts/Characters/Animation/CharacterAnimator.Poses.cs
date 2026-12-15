@@ -93,12 +93,19 @@ namespace CityGame.Characters.Animation
         {
             if (Emotes.IsValid(Inputs.emote) && Inputs.emoteSerial != seenSerial)
             {
+                // A new emote. If another one still shows, it first fades out (no jump from one pose to the other).
                 seenSerial = Inputs.emoteSerial;
-                playingEmote = Inputs.emote;
+                queuedEmote = Inputs.emote;
+            }
+            if (queuedEmote != Emotes.None && emoteWeight <= 0f)
+            {
+                playingEmote = queuedEmote;
+                queuedEmote = Emotes.None;
                 emoteTime = 0f;
             }
             emoteTime += dt;
-            bool active = Emotes.IsValid(playingEmote) && Inputs.emote != Emotes.None && emoteTime < Emotes.Duration(playingEmote);
+            bool active = queuedEmote == Emotes.None && Emotes.IsValid(playingEmote) && Inputs.emote != Emotes.None
+                && emoteTime < Emotes.Duration(playingEmote);
             emoteWeight = Mathf.MoveTowards(emoteWeight, active ? 1f : 0f, dt / (active ? 0.18f : 0.25f));
             if (emoteWeight <= 0f)
             {
@@ -127,7 +134,7 @@ namespace CityGame.Characters.Animation
                     layer.hipsOffset.y += 0.015f;
                     break;
                 case Emotes.Point:
-                    layer.Set(Bone.UpperArmRight, -86f + Mathf.Clamp(Inputs.lookPitch, -40f, 40f), -8f, 4f);
+                    layer.Set(Bone.UpperArmRight, -86f + Mathf.Clamp(lookPitch, -40f, 40f), -8f, 4f);
                     layer.Set(Bone.ForearmRight, -4f, 0f, 0f);
                     break;
                 case Emotes.ThumbsUp:
@@ -142,12 +149,12 @@ namespace CityGame.Characters.Animation
         /// <summary>Head and upper body turn towards where the player looks, within natural limits (also when seated).</summary>
         private void LookAround(bool simplified)
         {
-            float yaw = Mathf.DeltaAngle(BodyYaw, Inputs.lookYaw);
+            float yaw = Mathf.DeltaAngle(BodyYaw, lookYaw);
             float limit = Look.SpineYawLimit + Look.HeadYawLimit;
             yaw = Mathf.Clamp(yaw, -limit, limit);
             float spineYaw = simplified ? 0f : Mathf.Clamp(yaw * 0.35f, -Look.SpineYawLimit, Look.SpineYawLimit);
             float headYaw = Mathf.Clamp(yaw - spineYaw, -Look.HeadYawLimit, Look.HeadYawLimit);
-            float pitch = Mathf.Clamp(Inputs.lookPitch, -Look.MaxPitch, Look.MaxPitch);
+            float pitch = Mathf.Clamp(lookPitch, -Look.MaxPitch, Look.MaxPitch);
             float spinePitch = simplified ? 0f : Mathf.Clamp(pitch * 0.2f, -8f, 12f);
             float headPitch = Mathf.Clamp(pitch - spinePitch, Look.HeadPitchUp, Look.HeadPitchDown);
             pose.Add(Bone.Spine, spinePitch, spineYaw, 0f);

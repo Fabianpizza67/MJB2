@@ -12,6 +12,7 @@ namespace CityGame.Network
     /// tests keep working) unless the step "nocreate" came first. Other steps: character, create First Last, hold,
     /// show, drop, townhall service [pose|gender] [First Last], barber hairstyle, others,
     /// untilat x z, untilclose (another player within 2.2 m), untilcard (a card was shown to this client).
+    /// Sitting, emotes and animation: see AutoClient.Pose.cs.
     /// </summary>
     public partial class AutoClient
     {
@@ -163,6 +164,9 @@ namespace CityGame.Network
                     Say("others " + count + seen);
                     break;
                 }
+                default:
+                    yield return PoseStep(words);
+                    break;
             }
         }
 

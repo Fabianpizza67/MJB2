@@ -83,6 +83,11 @@ namespace CityGame.Characters.Seats
                     Vector3 position = bench.position + right * (side * SeatOffset);
                     Seats.Add(new SeatInfo { position = position, yaw = yaw, standSpot = position + forward * StandDistance });
                 }
+                if (!Application.isPlaying)
+                {
+                    // Edit-mode tests only read the seats; the scene must not change.
+                    continue;
+                }
                 GameObject seatObject = bench.Find("Seat").gameObject;
                 BenchSeat interactable = seatObject.GetComponent<BenchSeat>();
                 if (interactable == null)

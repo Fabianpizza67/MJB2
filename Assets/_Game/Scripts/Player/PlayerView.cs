@@ -42,7 +42,14 @@ namespace CityGame.Player
         public float Yaw => yaw;
 
         /// <summary>Current local look pitch in degrees, positive = down (owner only). Sent so others see the head follow.</summary>
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        public float Pitch => float.IsNaN(TestPitch) ? pitch : TestPitch;
+
+        /// <summary>Automatic test clients look up or down with this (NaN = use the real look).</summary>
+        public static float TestPitch { get; set; } = float.NaN;
+#else
         public float Pitch => pitch;
+#endif
 
         /// <summary>True while the cursor is captured, no menu window is open and gameplay input should be read.</summary>
         public bool HasControl => Cursor.lockState == CursorLockMode.Locked && !UiFocus.IsOpen;

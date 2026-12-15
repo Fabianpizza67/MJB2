@@ -166,6 +166,17 @@ namespace CityGame.Characters
             return true;
         }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        /// <summary>Tests play a spamming client: sends an emote request without the own cooldown.</summary>
+        public void TestSendEmoteRaw(byte id)
+        {
+            if (IsOwner)
+            {
+                EmoteRpc(id);
+            }
+        }
+#endif
+
         /// <summary>A seat still held by a player who is gone (should not happen, but never lock a seat for good).</summary>
         private static void FreeIfGone(int seatId)
         {

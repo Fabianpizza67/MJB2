@@ -75,6 +75,7 @@ namespace CityGame.Network.Server.EditorTools
                 MemoryStore memory = new MemoryStore(() => DateTime.UtcNow);
                 await PlayThrough(new ServerConfig(), memory);
                 await CharacterPlayThrough(new ServerConfig(), memory);
+                await AnimationPlayThrough(new ServerConfig(), memory);
                 ServerConfig real = SelfTestsStore.FindTestDatabase(out string why);
                 database = real != null ? "also ran" : "skipped: " + why;
                 if (real != null)
@@ -82,6 +83,7 @@ namespace CityGame.Network.Server.EditorTools
                     mode = "[MariaDB] ";
                     await PlayThrough(real, null);
                     await CharacterPlayThrough(real, null);
+                    await AnimationPlayThrough(real, null);
                 }
             }
             catch (Exception e)

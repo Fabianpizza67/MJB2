@@ -37,6 +37,7 @@ namespace CityGame.Core.EditorTools
             Run("Repository", CityGame.Network.Server.EditorTools.SelfTestsRepository.Run);
             Run("CharacterRules", CityGame.Characters.EditorTools.SelfTestsCharacterRules.Run);
             Run("Characters", CityGame.Characters.EditorTools.SelfTestsCharacterService.Run);
+            Run("Animation", CityGame.Characters.EditorTools.SelfTestsAnimation.Run);
             Report("SELFTEST");
         }
 

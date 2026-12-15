@@ -35,6 +35,8 @@ namespace CityGame.Characters.Animation
         private const float BodyFollowSeconds = 0.12f;
         private const float TurnSpeed = 260f;
         private const float TurnDoneAngle = 4f;
+        private const float LookSmoothing = 0.06f;
+        private const float MaxLookSpeed = 720f;
 
         private readonly PoseBuffer pose = new PoseBuffer();
         private readonly PoseBuffer layer = new PoseBuffer();
@@ -61,6 +63,12 @@ namespace CityGame.Characters.Animation
         private byte seenSerial;
         private float emoteTime;
         private float emoteWeight;
+        private byte queuedEmote;
+        private float lookYaw;
+        private float lookPitch;
+        private float walkWeight;
+        private float sprintWeight;
+        private float hipsYaw;
 
         public CharacterAnimator(float heightScale)
         {
@@ -105,6 +113,8 @@ namespace CityGame.Characters.Animation
         public void Snap()
         {
             BodyYaw = Inputs.seated ? Inputs.seatYaw : Inputs.lookYaw;
+            lookYaw = Inputs.lookYaw;
+            lookPitch = Inputs.lookPitch;
             hasYaw = true;
             velocity = Inputs.velocity;
             speed = velocity.magnitude;
@@ -114,8 +124,13 @@ namespace CityGame.Characters.Animation
             // An emote that is still playing starts from the beginning (the server ends it on time anyway).
             seenSerial = Inputs.emoteSerial;
             playingEmote = Inputs.emote;
+            queuedEmote = Emotes.None;
             emoteTime = 0f;
             emoteWeight = 0f;
+            float localSpeed = speed / Mathf.Max(0.5f, HeightScale);
+            walkWeight = Smooth(localSpeed / 1.2f);
+            sprintWeight = Smooth((localSpeed - 4.2f) / 1.8f);
+            hipsYaw = 0f;
             turning = false;
         }
 
@@ -131,6 +146,12 @@ namespace CityGame.Characters.Animation
             float follow = 1f - Mathf.Exp(-dt / VelocitySmoothing);
             velocity = Vector2.Lerp(velocity, Inputs.velocity, follow);
             speed = velocity.magnitude;
+            // The look is smoothed a little: a flick of the mouse turns the head fast, but never in a single frame.
+            float lookFollow = 1f - Mathf.Exp(-dt / LookSmoothing);
+            float yawStep = Mathf.DeltaAngle(lookYaw, Inputs.lookYaw) * lookFollow;
+            lookYaw += Mathf.Clamp(yawStep, -MaxLookSpeed * dt, MaxLookSpeed * dt);
+            float pitchStep = (Inputs.lookPitch - lookPitch) * lookFollow;
+            lookPitch += Mathf.Clamp(pitchStep, -MaxLookSpeed * dt, MaxLookSpeed * dt);
             TrackGround(dt);
             UpdateBodyYaw(dt);
             UpdateWeights(dt);
@@ -193,7 +214,7 @@ namespace CityGame.Characters.Animation
                 turning = false;
                 return;
             }
-            float delta = Mathf.DeltaAngle(BodyYaw, Inputs.lookYaw);
+            float delta = Mathf.DeltaAngle(BodyYaw, lookYaw);
             if (speed > MovingSpeed || Airborne)
             {
                 // Moving: the body faces the look; the hips turn towards the walking direction instead (Locomotion).
@@ -207,8 +228,8 @@ namespace CityGame.Characters.Animation
             }
             if (turning)
             {
-                BodyYaw = Mathf.MoveTowardsAngle(BodyYaw, Inputs.lookYaw, TurnSpeed * dt);
-                turning = Mathf.Abs(Mathf.DeltaAngle(BodyYaw, Inputs.lookYaw)) > TurnDoneAngle;
+                BodyYaw = Mathf.MoveTowardsAngle(BodyYaw, lookYaw, TurnSpeed * dt);
+                turning = Mathf.Abs(Mathf.DeltaAngle(BodyYaw, lookYaw)) > TurnDoneAngle;
             }
         }
 
@@ -219,6 +240,10 @@ namespace CityGame.Characters.Animation
             sitWeight = Mathf.MoveTowards(sitWeight, Inputs.seated ? 1f : 0f, dt / 0.35f);
             holdWeight = Mathf.MoveTowards(holdWeight, Inputs.holding ? 1f : 0f, dt / 0.25f);
             turnWeight = Mathf.MoveTowards(turnWeight, turning ? 1f : 0f, dt / 0.15f);
+            // Gait weights change at a limited rate, so starting, stopping and sprinting never snap the limbs.
+            float localSpeed = speed / Mathf.Max(0.5f, HeightScale);
+            walkWeight = Mathf.MoveTowards(walkWeight, Smooth(localSpeed / 1.2f), dt * 5f);
+            sprintWeight = Mathf.MoveTowards(sprintWeight, Smooth((localSpeed - 4.2f) / 1.8f), dt * 3f);
         }
 
         private AnimState ChooseState()

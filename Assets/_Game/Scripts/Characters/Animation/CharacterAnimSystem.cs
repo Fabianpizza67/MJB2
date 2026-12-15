@@ -29,6 +29,9 @@ namespace CityGame.Characters.Animation
         /// <summary>The camera the distance levels are measured from (the own player's camera); falls back to the main camera.</summary>
         public static Camera ViewCamera { get; set; }
 
+        /// <summary>Bytes the last frame's animation allocated on the managed heap (should stay 0).</summary>
+        public static long LastAllocatedBytes { get; private set; }
+
         /// <summary>Milliseconds the last frame's animation took (all characters together).</summary>
         public static double LastMilliseconds { get; private set; }
 
@@ -107,6 +110,7 @@ namespace CityGame.Characters.Animation
 
         private void LateUpdate()
         {
+            long allocatedBefore = System.GC.GetAllocatedBytesForCurrentThread();
             watch.Restart();
             Camera view = ViewCamera != null && ViewCamera.isActiveAndEnabled ? ViewCamera : Camera.main;
             Vector3 eye = view != null ? view.transform.position : Vector3.zero;
@@ -141,6 +145,7 @@ namespace CityGame.Characters.Animation
             MediumCount = mid;
             FarCount = gone;
             LastMilliseconds = watch.Elapsed.TotalMilliseconds;
+            LastAllocatedBytes = System.GC.GetAllocatedBytesForCurrentThread() - allocatedBefore;
         }
 
         /// <summary>Distance level with a margin, so people at the edge do not flicker between two levels.</summary>

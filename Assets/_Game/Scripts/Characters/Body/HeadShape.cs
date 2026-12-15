@@ -48,7 +48,8 @@ namespace CityGame.Characters.Body
         public Vector3 Point(float longitude, float t, float scale)
         {
             float latitude = Mathf.Lerp(-Mathf.PI * 0.5f, Mathf.PI * 0.5f, t);
-            float ring = Mathf.Cos(latitude);
+            // Cos(±90°) comes out a hair below zero; a power of a negative number would be NaN (boxy faces).
+            float ring = Mathf.Max(0f, Mathf.Cos(latitude));
             float sx = Mathf.Sin(longitude);
             float sz = Mathf.Cos(longitude);
             if (boxy > 0f)

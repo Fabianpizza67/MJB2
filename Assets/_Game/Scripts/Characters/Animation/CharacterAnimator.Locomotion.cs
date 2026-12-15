@@ -16,20 +16,17 @@ namespace CityGame.Characters.Animation
         {
             // Everything in the model's own size: a tall model is scaled up, so its strides are longer in the world.
             float localSpeed = speed / Mathf.Max(0.5f, HeightScale);
-            float walk = Smooth(localSpeed / 1.2f);
-            float sprint = Smooth((localSpeed - 4.2f) / 1.8f);
+            float walk = walkWeight;
+            float sprint = sprintWeight;
             float leg = CharacterBones.LegLength;
             float stride = leg * Mathf.Lerp(0.5f, 1.05f, Mathf.Clamp01(localSpeed / 4f)) + leg * 0.45f * sprint;
 
             // Which way the feet go, relative to where the body faces.
             float direction = speed > 0.05f ? Mathf.Atan2(velocity.x, velocity.y) * Mathf.Rad2Deg : 0f;
             bool backwards = Mathf.Abs(direction) > 100f;
-            float hipsYaw = backwards ? Mathf.DeltaAngle(180f, direction) : direction;
-            hipsYaw = Mathf.Clamp(hipsYaw, -55f, 55f) * walk;
-            if (simplified)
-            {
-                hipsYaw = 0f;
-            }
+            float hipsTarget = backwards ? Mathf.DeltaAngle(180f, direction) : direction;
+            hipsTarget = simplified ? 0f : Mathf.Clamp(hipsTarget, -55f, 55f) * walk;
+            hipsYaw = Mathf.MoveTowards(hipsYaw, hipsTarget, 300f * dt);
 
             phase += dt * localSpeed / (2f * stride) * (backwards ? -1f : 1f);
             phase -= Mathf.Floor(phase);
