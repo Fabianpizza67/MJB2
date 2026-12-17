@@ -6,7 +6,7 @@ namespace CityGame.World
     /// <summary>
     /// World positions of every streetlight head, recorded before the scenery is mesh-merged (after merging the
     /// individual lamp renderers no longer exist). StreetLightPool places its few real point lights at the
-    /// lamps nearest to the camera. Filled at load by CityExpansion and SceneryMerger.
+    /// lamps nearest to the camera. Filled at load by CityExpansion and SceneryMerger, and by the car test area.
     /// </summary>
     public static class LampRegistry
     {
@@ -44,6 +44,15 @@ namespace CityGame.World
                 }
             }
             return added;
+        }
+
+        /// <summary>Adds one lamp position (where its light should sit), for lamps built from code without the lamp material.</summary>
+        public static void Add(Vector3 position)
+        {
+            if (!Contains(position))
+            {
+                positions.Add(position);
+            }
         }
 
         public static void Clear()

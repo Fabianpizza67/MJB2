@@ -1201,3 +1201,20 @@ City/Run Movement Play Test: two real client programs, server in the editor on t
   0, so it runs again safely and keeps today's behaviour). It runs automatically at the server's start. Old builds ignore them.
 - **Protocol 6**: the clock and weather objects got a network variable each, and the panel a new request kind, so old clients are
   refused with "Update the game".
+
+### Part 3 - Lamps on the car test pad
+- **48 lamps, all from code** (`VehicleTestAreaLamps`): 8 m lamps with a short arm over the track along the outside of the oval
+  (every 32 m on the straights, every 22.5 degrees in the curves), 10 m floodlight masts on the edges of the car lot aimed
+  inwards (out of the bays, the aisle and the way in from the car gate), lights hanging under the pump canopy and inside the
+  garage, a mast at the charger and two floodlights at the garage counter. Poles have thin colliders (a car can hit them); they
+  are built on the server too, so the colliders match.
+- **Cheap on Low, no extra lights**: the poles are part of the pad's existing mesh; all heads are one mesh with a runtime copy of
+  the car headlight material (emission follows the city's lamp factor, so they come on at dusk, at night and in a storm); the
+  light on the ground is one mesh of soft quads with the existing smoke puff texture, blended additively (a fake light pool,
+  drawn only when the lamps are on). The heads are added to `LampRegistry` (new `Add`), so the city's existing pool of real
+  point lights (4 on Low) moves to the pad when the camera is there; nothing is added on any preset.
+- **Tests**: `SelfTestsVehicleLamps` (edit mode) checks that every point of the oval's centre line lies well inside a pool, that
+  the kiosk, arrival, bays, pumps, charger and garage are lit, and that no pole stands on the track, in a bay, in the way from
+  the gate or outside the walls. `City/Run Vehicle Play Test` checks the pools show at night and not by day, that Low still has
+  4 pooled lights there, and now measures at night (docs/PERF.md).
+

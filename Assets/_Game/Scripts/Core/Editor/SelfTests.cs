@@ -57,6 +57,7 @@ namespace CityGame.Core.EditorTools
         {
             Run("VehiclePhysics", CityGame.Vehicles.EditorTools.SelfTestsVehiclePhysics.Run);
             Run("VehicleRules", CityGame.Vehicles.EditorTools.SelfTestsVehicleRules.Run);
+            Run("VehicleLamps", CityGame.Vehicles.EditorTools.SelfTestsVehicleLamps.Run);
         }
 
         /// <summary>Checks that need the loaded, merged scene: enter Play mode first.</summary>

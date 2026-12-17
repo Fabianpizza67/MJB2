@@ -9,7 +9,7 @@ namespace CityGame.Vehicles
 {
     /// <summary>
     /// Builds the car test area from code when the game starts (server and clients alike, so the colliders match): grass, an oval
-    /// track with a 320 m straight, the car lot with a kiosk, two petrol pumps and a charger, a garage, gates and signs. Everything
+    /// track with a 320 m straight, the car lot with a kiosk, two petrol pumps and a charger, a garage, gates, signs and street lamps. Everything
     /// visible is two meshes with the shared car material (vertex colours); colliders are plain boxes plus the track mesh.
     /// Surface grip comes from the object names (track = asphalt, infield = paving, outside = grass).
     /// </summary>
@@ -80,6 +80,8 @@ namespace CityGame.Vehicles
             Sign(b, root.transform, L.ToCitySignLocal, 90f, "Back to the city\n(on foot)", VehicleTravelPoint.Kind.ToCity);
             Label(root.transform, "Test straight 320 m", new Vector3(-150f, 4f, 78f), new Vector2(14f, 3f), 0f, 3f);
             Label(root.transform, "Test straight 320 m", new Vector3(150f, 4f, 78f), new Vector2(14f, 3f), 0f, 3f);
+
+            VehicleTestAreaLamps.Build(root.transform, b, materials != null ? materials.headOn : null, materials != null ? materials.smoke : null);
 
             Mesh mesh = b.ToMesh("Test area");
             Renderer(root.transform, "TestAreaVisual", mesh, material);

@@ -3,6 +3,7 @@ using CityGame.Characters;
 using CityGame.Economy;
 using CityGame.Player;
 using CityGame.Settings;
+using CityGame.World;
 using Unity.Netcode;
 using UnityEditor;
 using UnityEngine;
@@ -129,6 +130,7 @@ namespace CityGame.Vehicles.EditorTools
                     if (Player != null && VehicleService.Exists && VehicleWorldNet.Instance != null && Waited > 1f)
                     {
                         Check(VehicleTestArea.Built, "the test area is built");
+                        Lamps();
                         Player.ServerTeleport(L.World(L.ArrivalLocal), L.ArrivalYaw);
                         Next();
                     }
@@ -403,6 +405,42 @@ namespace CityGame.Vehicles.EditorTools
             Check(car.net.Status.power == 255, "repair: full power again");
         }
 
+        /// <summary>The pad's lamps: the pools show only at night, and Low still uses at most its 4 pooled real lights there.</summary>
+        private static void Lamps()
+        {
+            VehicleTestAreaLights lights = Object.FindFirstObjectByType<VehicleTestAreaLights>();
+            Check(lights != null, "lamps: the test area has lamps");
+            if (lights == null)
+            {
+                return;
+            }
+            lights.Apply(1f);
+            Check(lights.PoolsVisible, "lamps: the light pools show at night");
+            lights.Apply(0f);
+            Check(!lights.PoolsVisible, "lamps: and are not drawn by day");
+            StreetLightPool pool = Object.FindFirstObjectByType<StreetLightPool>();
+            Vector3 eye = L.World(new Vector3(0f, 1.7f, -L.TrackRadius));
+            int lit = pool != null ? pool.Refresh(eye, GraphicsPreset.Low, 1f) : -1;
+            float farthest = 0f;
+            for (int i = 0; pool != null && i < pool.transform.childCount; i++)
+            {
+                Light light = pool.transform.GetChild(i).GetComponent<Light>();
+                if (light != null && light.enabled)
+                {
+                    farthest = Mathf.Max(farthest, Vector3.Distance(light.transform.position, eye));
+                }
+            }
+            int padLamps = 0;
+            for (int i = 0; i < LampRegistry.Positions.Count; i++)
+            {
+                padLamps += Vector3.Distance(LampRegistry.Positions[i], L.Centre) < 300f ? 1 : 0;
+            }
+            Check(lit > 0 && lit <= StreetLightPool.LightCounts[0] && farthest < 80f && padLamps >= 40,
+                "lamps: at night on Low the pad gets the 4 pooled lights, no extra ones (" + lit + " lights, farthest " + farthest.ToString("0") + " m, "
+                + padLamps + " pad lamps registered)");
+            pool?.Refresh(eye, GraphicsPreset.Low, 0f);
+        }
+
         private static void Gates()
         {
             // Get in and roll slowly into the pad's city gate.
@@ -435,6 +473,11 @@ namespace CityGame.Vehicles.EditorTools
             second.net.ServerPlace(L.World(new Vector3(-10f, 0.1f, 40f)), 0f);
             VehicleNet.TestAutopilot = true;
             Player.ServerTeleport(L.World(new Vector3(0f, 0.1f, -45f)), 0f);
+            // Measured at night: the lamp heads, the light pools and the pooled real lights are all on.
+            if (DayNightCycle.Instance != null)
+            {
+                DayNightCycle.Instance.ServerSetHours(WorldControlRules.Night);
+            }
         }
 
         private static void Measure()
@@ -469,7 +512,7 @@ namespace CityGame.Vehicles.EditorTools
             Check(VehicleAudio.AudibleCount <= 4, "sound: at Low at most 4 cars make sound (" + VehicleAudio.AudibleCount + ")");
             double ms = frameSeconds / frames * 1000d;
             long bytesPerFrame = (allocatedNow - allocatedStart) / Mathf.Max(1, frames - 1);
-            Debug.Log("VEHICLE PERF (Low, editor host, " + driven + " cars driving): " + ms.ToString("0.00", CultureInfo.InvariantCulture) + " ms per frame, "
+            Debug.Log("VEHICLE PERF (Low, night, editor host, " + driven + " cars driving): " + ms.ToString("0.00", CultureInfo.InvariantCulture) + " ms per frame, "
                 + bytesPerFrame + " bytes allocated per frame (main thread, editor), " + (batches / frames) + " batches, " + (triangles / frames) + " triangles");
         }
 

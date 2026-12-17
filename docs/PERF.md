@@ -180,3 +180,20 @@ its own mesh copy; undamaged cars share one mesh per model and paint.
 
 So a driver sends about 1.2 KB/s and receives about 2.5 KB/s for the own car; every other moving car costs a watcher
 about 0.85 KB/s (plus NGO headers). Twelve moving cars nearby: about 10 KB/s per player.
+
+## Test pad lamps at night (2026-12-17)
+
+48 code-built lamps light the car test pad: 36 along the outside of the oval (every 32 m on the straights, every 22.5 degrees in the
+curves), 6 floodlight masts on the edges of the car lot, 2 under the pump canopy, one at the charger and 3 at the garage.
+
+| Part | Cost |
+|---|---|
+| Poles and arms | inside the pad's one existing mesh (no extra draw call) |
+| Lamp heads | 1 mesh, 1 draw call, about 580 triangles, emissive (follows the city's lamp factor) |
+| Light on the ground | 1 mesh of 48 soft additive quads (96 triangles), 1 draw call, only drawn at night or in a storm |
+| Real lights | none added: the heads join the city's lamp list, so its pool of 4 (Low), 8 (Medium) or 16 (High) shadowless point lights moves here |
+
+`City/Run Vehicle Play Test` now measures at night (23:00): Low, editor host, 12 cars driving on the pad: 1.88 ms per frame,
+0 bytes allocated per frame, 62 batches, about 12 400 triangles (the day measurement before was 1.76 ms, 69 batches, 13 500
+triangles from a slightly different view; the lamps fit in the same budget).
+
