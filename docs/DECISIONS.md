@@ -982,3 +982,146 @@ City/Run Movement Play Test: two real client programs, server in the editor on t
 - Older suites rerun after the change: self-tests, play-mode self-tests, shop, movement and the online test (-nodb and the
   local MariaDB test copy) all pass. The movement and online tests first failed only because the old test client still spoke
   protocol 3; they passed after it was rebuilt.
+
+## Vehicles step 1: drivable cars (decisions made while unattended)
+
+### Part 0 - What was there (discovery notes)
+- **No vehicles of any kind**, no wheel colliders, no audio at all (not one `AudioSource` in the project), no phone, no health
+  or hospital, no traffic lights, no road signs, no parking data. Roads are flat boxes on the `RoadTop` (0.02 m) layer of the city.
+- **Movement** is server-authoritative with client prediction (`MovePredictor` / `MoveAuthority` over `IMoveSimulator`), played
+  back 100 ms late for others (`RemotePlayback`), 30 network ticks per second, protocol 4.
+- **Persistence**: `WriteQueue` stores one transaction per frame through `IGameStore` (`MySqlStore` for MariaDB, `MemoryStore`
+  for tests and -nodb); migrations are read from `server/migrations`. The server assembly (`CityGame.Server`) only sees
+  `CityGame.Shared`, so anything both sides need must live in `Scripts/Shared`.
+- **Money** goes through `IWalletService`; `TryTransferBundled` stores a fee in the same transaction as what it pays for.
+- **Interaction**: `Interactable` + `PlayerInteractor` (E / left mouse); seats and emotes exist (`SeatService`), and
+  `IPlayerMount` did not: players could not ride anything.
+- **Map**: the play area is about x -150..150, z -93..93; there was no room for a test track inside it.
+
+### Part 1 - Vehicle core
+- **Own raycast car model, no WheelColliders** (`Vehicles/Core/VehicleSimulator`): four suspension rays, a tyre model with
+  slip-based grip, weight transfer, gears with automatic shifting, drag and rolling resistance, handbrake, reverse after holding
+  the brake at a stop. It is deterministic for a given command list, so the driver's computer predicts exactly what the server
+  does (same pattern as walking: `VehiclePredictor` / `VehicleAuthority`, 30 ticks per second, corrections replay the commands).
+- **Five handling levels** (1 Arcade ... 5 Simulation) are numbers in `vehicles.config.json` (grip, cornering, braking, weight
+  transfer, stability assist, wet sensitivity, steering speed). Default level 1, chosen in Settings and sent when getting in.
+  The server's `min_handling_level` raises it (it is a lowest level, not a fixed one).
+- **Wet roads**: grip comes from the surface (`IVehicleWorld` reads the collider name: asphalt, cobbles, grass, paving) and
+  `WeatherState.SyncedWetness`, scaled by the level's wet sensitivity.
+- **Server checks**: the server runs its own simulation from the commands; speed, teleport and acceleration therefore cannot be
+  sent. Commands are clamped (throttle/brake 0..1, steer -1..1, time per command at most 1/20 s) and rate limited; a client
+  that claims more time than passed gets fewer steps. The cheat test (four times the power on the own computer) is corrected.
+- **Driven cars are full simulations, parked cars sleep**: a car without a driver stops simulating after it comes to rest and
+  sends about one message a second; a driven car sends 30.
+- **Detail levels** by camera distance (35 / 160 m, times 0.6 at Low): near = everything, middle = no steering wheel,
+  far = body and glass only, without shadow; beyond the view distance the camera culls it. Car meshes are shared per model and paint; only a
+  dented car gets its own mesh copy.
+- **Config**: defaults in `Resources/Vehicles/vehicles.config.default.json` (also `server/vehicles.config.example.json`); the
+  server and host read the runtime copy `vehicles.config.json` next to the server (git-ignored, made from the defaults when
+  missing) and send it to every client (named message), so client prediction always uses the server's numbers.
+  `reloadconfig` reloads it; a broken file is refused with the reason and the old numbers stay.
+- **km/h everywhere** in the HUD and messages.
+
+### Part 2 - Models
+- **Eight code-built models** (`Visual/VehicleModelMeshes`, `CarMeshBuilder`): Zeppa Uno and Orvik E (cheap: petrol and
+  electric), Lindro Familia and Lindro Sedan (mid: hybrid and petrol), Corvane EQ and Astrel Terra (top: electric and hybrid
+  SUV), Velcore Fulmine (supercar, about 250 km/h, measured 248) and a Dutch-style police car (white with blue and yellow
+  stripes, light bar, no real force's name or logo). All brand names are invented.
+- **Interior**: seats, dashboard with dials, a centre screen on mid and top cars, steering column and wheel (turns 14:1, at most
+  1.25 turns each way), mirror housings. All seats can be used (2 or 4 or 5 per model).
+- **Plates**: Dutch-style yellow plates `XX-999-X`, only the consonants Dutch plates use (`BDFGHJKLNPRSTVXZ`), no vowels, no
+  000, unique in the database (unique index) and linked to the owner's account and citizen number. Drawn with a 3x5 pixel
+  font in the car mesh, so no font or texture is needed.
+- **Paint** from ten realistic colours, chosen at the kiosk; the police car always has its livery.
+- **Shaders**: `CityGame/Vehicle` (vertex colours, gloss in vertex alpha, one material for every car body) and
+  `CityGame/VehicleGlass` (transparent, cracked look when broken). Measured: 1380-1460 triangles and 14-16 draw calls per car
+  up close.
+
+### Part 3 - Driving
+- **First person only in the car**: the camera sits at the seat's eye point and moves with the body; look around with the
+  mouse. The comfort option "less camera movement" keeps the horizon level.
+- **Mirrors**: one small render texture (256x96) per own car, a backward camera drawn every second frame without shadows,
+  post-processing, details or labels. Off by default on Low (Settings: Auto / Off / On).
+- **E** gets in (nearest free seat on that side, the driver's seat first) and out (only below 15 km/h; the server finds a free
+  spot beside the door, then the other side, behind or in front). **K** locks or unlocks (in the car, or the nearest own car
+  within 25 m: the key works like a remote).
+- **Key**: one key per car, held by the owner (`vehicle_keys`); getting in a locked car with the key unlocks it.
+- **Lamps** (H horn, L lights, Q / R indicators, X hazards; brake and reverse lights follow the pedals) are one 16-bit network
+  variable; blinking uses the server clock so everyone sees it in step. Broken lights cannot be switched on.
+- **Passengers** ride along and can get out at any time below the speed limit; a disconnecting driver or passenger is taken
+  out by the server and the car stays.
+- **Pedestrians**: a car touching a walking player at speed pushes them aside and tells them; above `pedestrian_hospital_kmh`
+  the message says they need a hospital and `VehicleService.PedestrianHit` fires. There is no health or hospital system yet,
+  so nothing more happens (the hook is where it will connect).
+- **Car-to-car hits** are decided by the server from its own simulations (impact speed along the contact, both cars damaged,
+  push shared by mass).
+- **Cars never despawn**: saved on getting out (when the car is empty), on logout, every minute (only changed cars), at server
+  stop, and restored at start. `vehicles` table, migration `003_vehicles.sql` (idempotent: `CREATE TABLE IF NOT EXISTS`).
+- **Optional blocking hook**: none was needed; `VehicleService.TryEnter` returns a reason string where future rules (licence,
+  jail, ...) can refuse.
+
+### Part 4 - Energy, damage, repair
+- **Fuel and charge** are used from the work the engine does (drag and rolling resistance), so fast driving costs more; hybrids
+  run electric below 50 km/h; electric cars get 50% back when braking. An empty car has no power and must be pushed or towed.
+- **Stations** (on the test pad): two petrol pumps and one charger. Filling up costs `fuel_cents_per_litre` /
+  `charge_cents_per_kwh`, paid from the bank (cash when the bank is short) through `IWalletService.TryTransferBundled`, so the
+  payment and the new fuel level are stored in one transaction and logged. Tested with a store that fails halfway.
+- **Damage** per part group (engine, front, rear, two sides, four wheels, lights, windows), 0..100 each: dents in the mesh near
+  the hit, broken glass below 40, dead lamps, smoke below `smoke_below`, less power, pulling to one side, lower top speed.
+  Never beyond repair. Detachable parts were not built (the setting would only turn them off at Low; left out).
+- **Repair**: the garage repairs everything (`repair_cents_per_point`, at least `repair_min_cents`); a repair kit (bought at
+  the garage, kept per account in `account_items`) gives each damaged part `repair_kit_restore` points back. J uses it next to
+  the car.
+
+### Part 5 - Car screens, navigation, radio, phone apps (not built)
+- **Not built**: the game has no phone, no app system and no map data for navigation. Building them only for cars would have
+  meant half-working screens, so the centre screen stays a drawn screen. Lock from a phone app is replaced by the key's 25 m
+  remote. This part needs its own step once there is a phone.
+
+### Part 6 - Roads and the test area
+- **The test area is a separate pad** at (0, 0, 600), far outside the city (which has no room for a 320 m straight): an oval
+  test track (straights of 320 m, 70 m radius, 14 m wide, 100 m marks), a car lot with 12 spots and a kiosk, two petrol pumps,
+  a charger, a garage and a car gate. It is built in code at load on every peer (also the headless server), so no scene edit.
+- **Getting there**: a sign on the town hall square ("E  Go to the car test area") and a sign on the pad back. Cars use gates:
+  the blue gate on the pad puts the car on the north road at the west edge of the city; the gate at the west end of the north
+  road takes it back. The server moves the car (below 60 km/h, 3 s cooldown) onto the ground under the arrival point.
+- **Not built**: a city roads audit, traffic lights, road signs and parking data. The city roads were checked only for what
+  cars need: they are flat, wide enough (6 m) and their colliders are named, so the grip per surface works there.
+
+### Part 7 - Sounds
+- **All sounds are generated in code** at first use (`Audio/VehicleSoundBank`): engine (firing pulses, pitch follows rpm),
+  electric whine (pitch follows speed), two-tone horn, tyre squeal from the simulation's slip, crash (from damage drops), lock
+  chirp and the indicator tick (own car only). About 0.4 MB.
+- **Voice limit**: only the nearest 8 cars within 70 m make sound (4 at Low; the own car always); the others stop their
+  sources. No doppler (prediction corrections would make it warble).
+
+### Part 8 - Controls
+- **Input Actions**: a `Vehicle` map in `Controls.inputactions` (keyboard and controller). Keys and controller buttons of the car
+  actions can be changed in Settings > "Car keys, controller and steering wheel"; changes are saved as Input System overrides.
+- **Steering wheels**: most wheels appear as a generic HID joystick whose axes differ per make, so instead of fixed profiles the
+  player calibrates once (centre, full left, full right, throttle, brake). The result is kept per device name and used
+  automatically when that device is plugged in. Common wheel makers are recognised by USB vendor id only to mark them as a
+  wheel. The wheel adds to keyboard and controller input (the stronger input wins). A raw input view shows every axis and
+  button of any joystick or wheel.
+- **Force feedback: UNVERIFIED**. The Input System cannot send force feedback to HID wheels (that needs DirectInput or a
+  maker's SDK per platform), so `IWheelForce` exists with only a do-nothing backend; the forces (centring spring, aligning push,
+  knocks) are worked out each frame and shown in the raw input view. Controllers rumble on hits and slides. No wheel was
+  available to test with.
+
+### Part 9 - Test lot and admin
+- **Test cars**: every model free, any colour, at most `max_cars_per_account` (2) per player, no licence. "Return my cars" at the
+  kiosk removes the player's empty cars. In host mode the owner is the session (negative id) because there are no accounts.
+- **Console and admin panel** (all logged in `admin_log` and the server log): `spawncar`, `removecar`, `repaircar`, `refuel`,
+  `listcars`, `setplate`, `teleportcar`, `lockcar`, `reloadconfig`. Server config `min_handling_level` (1..5) and
+  `vehicle_warning_count` (logs a warning when there are more cars than this). See SERVER.md.
+- **Protocol 5** (`GameVersion.Protocol`): car messages and the new network prefabs. Old clients are refused.
+
+### Part 10 - Tests
+- `City/Run Vehicle Self-Tests`: physics (stability for every model, level, surface and weather; top speeds; braking; cornering;
+  walls; reverse; damage; determinism) and rules (plates, config clamping and broken files, store restore and plate
+  uniqueness, a refill that fails halfway stores neither payment nor fuel, wheel calibration on a virtual joystick).
+- `City/Run Vehicle Play Test` (host, Play mode): test area, kiosk and limit, plates, key, lock, getting in, first-person camera,
+  HUD, engine sound, driving, braking, reversing, lamps, getting out beside the car, running out of fuel and paying for a full
+  tank, a 70 km/h crash (dents, smoke, less power), repair kit and garage, the car gate, and 12 cars driving at Low.
+- `City/Run Online Play Test` got a car part with real test clients: drive, the power cheat is corrected, lock with the key,
+  a player without the key is refused, disconnecting while driving frees the seat and saves the car.

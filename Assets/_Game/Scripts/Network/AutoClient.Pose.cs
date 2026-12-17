@@ -92,6 +92,9 @@ namespace CityGame.Network
                     Say("poses " + count + seen);
                     break;
                 }
+                default:
+                    yield return VehicleStep(words);
+                    break;
             }
         }
     }

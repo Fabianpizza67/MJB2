@@ -136,6 +136,36 @@ Admins have the same in the game under F10 (without `banip`, `setadmin`, `say`, 
 
 Do not change money or shops in the database while the server runs: it keeps them in memory and would overwrite you.
 
+### Cars
+
+Car console commands (also in the game under F10, "Run car command"; every change is logged):
+
+| Command | What it does |
+|---|---|
+| `spawncar <model> [paint 0-9] [owner name or -] [here or player name or x,y,z]` | a new car (4 m in front of a player, or at a point) |
+| `removecar <plate>` | removes a car and its key (anyone inside is taken out first) |
+| `repaircar <plate>` / `refuel <plate>` | repairs everything / fills the tank and battery |
+| `listcars [owner name]` | plate, model, owner, place, fuel and condition |
+| `setplate <plate> <new plate>` | a new plate (format `XX-999-X`, must be free) |
+| `teleportcar <plate> <player name or x,y,z>` | moves a car (takes everybody out first) |
+| `lockcar <plate> true or false` | locks or unlocks |
+| `reloadconfig` | reads `vehicles.config.json` again and sends it to everybody |
+
+Models: `zeppa_uno`, `orvik_e`, `lindro_familia`, `lindro_sedan`, `corvane_eq`, `astrel_terra`, `velcore_fulmine`, `politie`.
+
+Settings in `server.config.json`:
+- `min_handling_level` (1-5, default 1): the lowest handling level drivers may use. 1 is the most help, 5 a raw simulation;
+  players who chose a lower level drive at this one.
+- `vehicle_warning_count` (default 150): a warning is written to the log when the server holds more cars than this.
+
+The car numbers (speeds, prices of fuel, charging, repairs and kits, cars per player, damage) are in `vehicles.config.json`
+next to `server.config.json`. Without it the server uses the defaults. To change them: copy `vehicles.config.example.json`
+from the build to `/opt/cityserver/game/vehicles.config.json`, edit it, then type `reloadconfig` (no restart needed). A file
+with mistakes is refused and the log says why; the old numbers stay. `update-server.sh` keeps this file.
+
+Cars are stored in the tables `vehicles`, `vehicle_keys` and `account_items` (migration `003_vehicles.sql`, run automatically
+at start). Like money, do not edit cars in the database while the server runs.
+
 ## 7. Something is wrong
 
 - **"Cannot reach the server" at login**: `https://GAME-DOMAIN/health` does not work either? Check the A record, port 443

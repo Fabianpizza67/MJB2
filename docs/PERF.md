@@ -143,3 +143,40 @@ So the animation adds about 120 B/s per moving player for each other player who 
 One case uses more: a player standing still but looking up or down by 2 degrees or more now counts as moving, so their state
 goes at the moving rate while they look around (at most 720 B/s, as for walking). With 32 players all moving, each client
 receives 31 x 720 = about 22 KB/s of states, up from about 18.6 KB/s.
+
+## Cars (vehicles step 1)
+
+### Per car, up close (`City/Vehicles/Render Model Sheet`, 2026-12-17)
+| Model | Triangles | Draw calls |
+|---|---|---|
+| Zeppa Uno, Orvik E (cheap) | 1438 | 14 |
+| Lindro Familia, Lindro Sedan, Corvane EQ, Astrel Terra | 1392 | 14 |
+| Velcore Fulmine (supercar) | 1380 | 14 |
+| Police car | 1460 | 16 |
+
+Draw calls are one per material group: body, glass, wheels (4), steering wheel, plates and the lamp groups. The lamp groups
+swap a shared material (no per-car materials, so the SRP batcher keeps them cheap). Beyond 35 m (21 m at Low) the steering wheel is
+not drawn, beyond 160 m (96 m at Low) only body and glass are drawn and the car casts no shadow; beyond the view distance
+nothing. Dents give that one car
+its own mesh copy; undamaged cars share one mesh per model and paint.
+
+### 12 cars driving, Low (`City/Run Vehicle Play Test`, editor host, 2026-12-17)
+- 1.7 ms per frame for the whole frame in the editor on the development PC (not the target laptop), 69 batches,
+  about 13 500 triangles in view, **0 bytes allocated per frame** on the main thread while 12 cars drive and 4 make sound.
+- Simulation: one car step is four raycasts plus the tyre model; the server runs every driven car, clients only their own
+  (prediction) and play the others back.
+- Sounds: at most 8 cars make sound (4 at Low), 3 looping sources each; the clips are made once in code (about 0.4 MB).
+- Mirrors (own car only, off by default at Low): one 256x96 render texture drawn every second frame, no shadows, no
+  post-processing, no small details.
+- Not measured on the target i3 laptop or the MacBook Air (no access while unattended).
+
+### Network cost
+| Message | Size (payload) | Rate |
+|---|---|---|
+| Driver to server: commands (`VehicleBatch`) | 5 + 6 per command; with the two previous messages repeated about 40 bytes | 30/s, unreliable |
+| Server to driver: true state (`VehicleOwnerState`) | 83 bytes | 30/s while driving |
+| Server to everybody else (`VehicleOtherState`) | 28 bytes | 30/s while the car moves, about 1/s at rest |
+| Seats, lamps, lock, status (network variables) | 2-24 bytes | only when they change |
+
+So a driver sends about 1.2 KB/s and receives about 2.5 KB/s for the own car; every other moving car costs a watcher
+about 0.85 KB/s (plus NGO headers). Twelve moving cars nearby: about 10 KB/s per player.

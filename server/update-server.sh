@@ -17,6 +17,8 @@ STAGE="$(mktemp -d /opt/cityserver/new.XXXXXX)"
 trap 'rm -rf "$STAGE"' EXIT
 cp -r "$NEW/." "$STAGE/"
 cp -p "$GAME/server.config.json" "$STAGE/server.config.json"
+# Keep the edited car numbers too (they are made from the defaults only when missing).
+if [ -f "$GAME/vehicles.config.json" ]; then cp -p "$GAME/vehicles.config.json" "$STAGE/vehicles.config.json"; fi
 chown -R root:cityserver "$STAGE"
 chmod -R u=rwX,g=rX,o= "$STAGE"
 chmod 750 "$STAGE" "$STAGE/cityserver.x86_64"

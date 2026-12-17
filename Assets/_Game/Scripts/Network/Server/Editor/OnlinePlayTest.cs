@@ -20,7 +20,8 @@ namespace CityGame.Network.Server.EditorTools
     /// <summary>
     /// City/Run Online Play Test: runs the online server in Play mode and a real second program (the client from
     /// City/Build/Test Client and Server) that registers, logs in, owns a shop, survives a server restart, and is
-    /// kicked and banned. Once without a database and once on the local MariaDB test database when there is one.
+    /// kicked and banned, then drives a car (see OnlinePlayTest.Vehicles). Once without a database and once on the local MariaDB test
+    /// database when there is one.
     /// </summary>
     [InitializeOnLoad]
     public static partial class OnlinePlayTest
@@ -76,6 +77,7 @@ namespace CityGame.Network.Server.EditorTools
                 await PlayThrough(new ServerConfig(), memory);
                 await CharacterPlayThrough(new ServerConfig(), memory);
                 await AnimationPlayThrough(new ServerConfig(), memory);
+                await VehiclePlayThrough(new ServerConfig(), memory);
                 ServerConfig real = SelfTestsStore.FindTestDatabase(out string why);
                 database = real != null ? "also ran" : "skipped: " + why;
                 if (real != null)
@@ -84,6 +86,7 @@ namespace CityGame.Network.Server.EditorTools
                     await PlayThrough(real, null);
                     await CharacterPlayThrough(real, null);
                     await AnimationPlayThrough(real, null);
+                    await VehiclePlayThrough(real, null);
                 }
             }
             catch (Exception e)

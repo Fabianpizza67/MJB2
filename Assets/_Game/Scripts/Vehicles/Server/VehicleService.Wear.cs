@@ -13,6 +13,7 @@ namespace CityGame.Vehicles
         /// <summary>Engine running on the spot: litres (or kWh) per hour.</summary>
         private const float IdlePerHour = 0.6f;
         private const float HybridElectricBelow = 50f / 3.6f;
+        private const float RestSaveSeconds = 1f;
 
         private readonly Dictionary<long, float> pedestrianHits = new Dictionary<long, float>();
 
@@ -36,6 +37,17 @@ namespace CityGame.Vehicles
             if (distance > 0.001f)
             {
                 entry.dirty = true;
+                entry.idleSeconds = 0f;
+            }
+            else if (!running && net.Seats.Count == 0)
+            {
+                // An empty car that rolled on (driver left at speed, pushed, hit) is saved again once it has come to rest.
+                float before = entry.idleSeconds;
+                entry.idleSeconds += dt;
+                if (before < RestSaveSeconds && entry.idleSeconds >= RestSaveSeconds && entry.dirty)
+                {
+                    Save(entry);
+                }
             }
             VehicleStatus wanted = StatusOf(entry, net.Status.level);
             net.ServerSetStatus(wanted);
