@@ -136,6 +136,7 @@ namespace CityGame.Vehicles
             {
                 visual = visualRoot.gameObject.AddComponent<VehicleVisual>();
                 visual.Build(this);
+                visualRoot.gameObject.AddComponent<VehicleAudio>().Build(this);
             }
             if (IsClient)
             {
