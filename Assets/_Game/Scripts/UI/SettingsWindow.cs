@@ -15,7 +15,7 @@ namespace CityGame.UI
     {
         private const float ReferenceHeight = 1080f;
         private const float WindowWidth = 420f;
-        private const float WindowHeight = 560f;
+        private const float WindowHeight = 600f;
         private static readonly string[] DistanceLabels = { "150 m", "300 m", "600 m" };
         private static readonly string[] LevelLabels = { "1", "2", "3", "4", "5" };
         private static readonly string[] MirrorLabels = { "Auto (off on Low)", "Off", "On" };
@@ -49,6 +49,7 @@ namespace CityGame.UI
             {
                 toggleAction = controls.FindAction("System/ToggleSettings", true);
             }
+            Vehicles.VehicleControlsWindow.Init(controls);
             gpuLabel = "GPU: " + SystemInfo.graphicsDeviceName + " (" + SystemInfo.graphicsMemorySize + " MB)";
         }
 
@@ -71,7 +72,7 @@ namespace CityGame.UI
 
         private void Update()
         {
-            if (toggleAction != null && toggleAction.WasPressedThisFrame() && (open || !AdminPanel.Available))
+            if (toggleAction != null && toggleAction.WasPressedThisFrame() && (open || !AdminPanel.Available) && !Vehicles.VehicleControlsWindow.IsOpen)
             {
                 SetOpen(!open);
             }
@@ -99,7 +100,7 @@ namespace CityGame.UI
 
         private void OnGUI()
         {
-            if (!open)
+            if (!open || Vehicles.VehicleControlsWindow.IsOpen)
             {
                 return;
             }
@@ -192,6 +193,12 @@ namespace CityGame.UI
             if (newShake != shake)
             {
                 Vehicles.VehicleClientSettings.ReduceShake = newShake;
+            }
+
+            GUILayout.Space(6f);
+            if (GUILayout.Button("Car keys, controller and steering wheel..."))
+            {
+                Vehicles.VehicleControlsWindow.Open();
             }
         }
     }

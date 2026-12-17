@@ -31,6 +31,9 @@ namespace CityGame.Vehicles
             DontDestroyOnLoad(go);
             instance = go.AddComponent<VehicleLocalControls>();
             go.AddComponent<VehicleHud>();
+            go.AddComponent<VehicleForceFeedback>();
+            VehicleControlsWindow.Init(controls);
+            _ = VehicleWheelInput.Instance;
             instance.interact = controls.FindAction("Player/Interact", true);
             instance.lockAction = controls.FindAction("Vehicle/Lock", true);
             instance.lockAction.Enable();

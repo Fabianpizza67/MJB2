@@ -42,7 +42,7 @@ namespace CityGame.Vehicles
             return plate[3] != '0' || plate[4] != '0' || plate[5] != '0';
         }
 
-        /// <summary>Upper case, spaces and dots removed; null when it is not a valid plate.</summary>
+        /// <summary>Upper case, spaces, dots and dashes removed and the dashes put back; null when it is not a valid plate.</summary>
         public static string Normalize(string text)
         {
             if (string.IsNullOrEmpty(text))
@@ -53,12 +53,12 @@ namespace CityGame.Vehicles
             for (int i = 0; i < text.Length; i++)
             {
                 char c = char.ToUpperInvariant(text[i]);
-                if (c != ' ' && c != '.')
+                if (c != ' ' && c != '.' && c != '-')
                 {
                     clean.Append(c);
                 }
             }
-            string plate = clean.ToString();
+            string plate = clean.Length == 6 ? clean.ToString(0, 2) + "-" + clean.ToString(2, 3) + "-" + clean.ToString(5, 1) : clean.ToString();
             return IsValid(plate) ? plate : null;
         }
 
