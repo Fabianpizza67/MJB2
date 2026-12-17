@@ -6,7 +6,8 @@ using UnityEngine.InputSystem;
 namespace CityGame.UI
 {
     /// <summary>
-    /// Temporary settings window (ToggleSettings action, F10): quality preset, resolution scale and view distance.
+    /// Temporary settings window (ToggleSettings action, F10): quality preset, resolution scale, view distance and the car settings
+    /// (handling level, mirrors, steering sensitivity, less camera shake).
     /// Changes apply immediately; PlayerPrefs are written to disk when the window closes.
     /// </summary>
     [RequireComponent(typeof(GraphicsSettings))]
@@ -14,8 +15,10 @@ namespace CityGame.UI
     {
         private const float ReferenceHeight = 1080f;
         private const float WindowWidth = 420f;
-        private const float WindowHeight = 300f;
+        private const float WindowHeight = 560f;
         private static readonly string[] DistanceLabels = { "150 m", "300 m", "600 m" };
+        private static readonly string[] LevelLabels = { "1", "2", "3", "4", "5" };
+        private static readonly string[] MirrorLabels = { "Auto (off on Low)", "Off", "On" };
 
         [SerializeField] private InputActionAsset controls;
 
@@ -138,11 +141,57 @@ namespace CityGame.UI
                 graphics.SetViewDistance(newDistance);
             }
 
+            DrawCarSettings();
+
             GUILayout.FlexibleSpace();
             GUILayout.Label(gpuLabel);
             if (GUILayout.Button("Close (F10)"))
             {
                 SetOpen(false);
+            }
+        }
+
+        private static void DrawCarSettings()
+        {
+            GUILayout.Space(14f);
+            int level = Vehicles.VehicleClientSettings.HandlingLevel;
+            GUILayout.Label("Car handling: " + Vehicles.VehicleClientSettings.LevelName(level));
+            int newLevel = GUILayout.Toolbar(level - 1, LevelLabels) + 1;
+            if (newLevel != level)
+            {
+                Vehicles.VehicleClientSettings.HandlingLevel = newLevel;
+                Vehicles.VehicleNet car = Vehicles.VehicleNet.LocalVehicle;
+                if (car != null && car.IsLocalDriver)
+                {
+                    car.RequestHandling(newLevel);
+                }
+            }
+            GUILayout.Label("1 is the easiest (most help), 5 is a raw simulation. The server can set a lowest allowed level.");
+
+            GUILayout.Space(6f);
+            GUILayout.Label("Car mirrors");
+            int mirrors = Vehicles.VehicleClientSettings.MirrorsChoice;
+            int newMirrors = GUILayout.Toolbar(mirrors, MirrorLabels);
+            if (newMirrors != mirrors)
+            {
+                Vehicles.VehicleClientSettings.MirrorsChoice = newMirrors;
+            }
+
+            GUILayout.Space(6f);
+            float steer = Vehicles.VehicleClientSettings.SteerSensitivity;
+            GUILayout.Label("Steering sensitivity: " + Mathf.RoundToInt(steer * 100f) + " %");
+            float newSteer = GUILayout.HorizontalSlider(steer, 0.5f, 1.5f);
+            if (Mathf.Abs(newSteer - steer) > 0.005f)
+            {
+                Vehicles.VehicleClientSettings.SteerSensitivity = newSteer;
+            }
+
+            GUILayout.Space(6f);
+            bool shake = Vehicles.VehicleClientSettings.ReduceShake;
+            bool newShake = GUILayout.Toggle(shake, " Less camera movement in cars (comfort)");
+            if (newShake != shake)
+            {
+                Vehicles.VehicleClientSettings.ReduceShake = newShake;
             }
         }
     }

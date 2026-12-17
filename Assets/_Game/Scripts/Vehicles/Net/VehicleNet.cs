@@ -354,6 +354,11 @@ namespace CityGame.Vehicles
             {
                 visual.Show(Shown, lamps.Value, status.Value, IsLocalDriver);
             }
+            int mine = IsClient ? now.SeatOf(NetworkManager.LocalClientId) : -1;
+            if (mine >= 0)
+            {
+                mounts[mine].KeepLevel(VehicleClientSettings.ReduceShake);
+            }
         }
 
         private static PlayerController ControllerOf(ulong clientId)
@@ -391,6 +396,19 @@ namespace CityGame.Vehicles
         public Vector3 SeatPosition => root.TransformPoint(feet);
         public float SeatYaw => root.eulerAngles.y;
         public Transform EyeAnchor { get; }
+
+        /// <summary>Comfort option: the view keeps the horizon level instead of rocking with the body's pitch and roll.</summary>
+        public void KeepLevel(bool level)
+        {
+            if (level)
+            {
+                EyeAnchor.rotation = Quaternion.Euler(0f, root.eulerAngles.y, 0f);
+            }
+            else
+            {
+                EyeAnchor.localRotation = Quaternion.identity;
+            }
+        }
 
         public Vector3 ExitSpot
         {

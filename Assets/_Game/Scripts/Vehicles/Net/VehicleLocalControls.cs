@@ -30,6 +30,7 @@ namespace CityGame.Vehicles
             GameObject go = new GameObject("VehicleLocalControls");
             DontDestroyOnLoad(go);
             instance = go.AddComponent<VehicleLocalControls>();
+            go.AddComponent<VehicleHud>();
             instance.interact = controls.FindAction("Player/Interact", true);
             instance.lockAction = controls.FindAction("Vehicle/Lock", true);
             instance.lockAction.Enable();

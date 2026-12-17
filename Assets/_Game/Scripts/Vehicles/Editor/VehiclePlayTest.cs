@@ -191,6 +191,9 @@ namespace CityGame.Vehicles.EditorTools
                         Check(topKmh > 40f, "drive: full throttle for 4 s reaches " + topKmh.ToString("0") + " km/h (> 40)");
                         Check(Vector3.Distance(Player.transform.position, car.net.MountOf(0).SeatPosition) < 0.3f, "drive: the driver moves with the car");
                         Check(car.net.Shown.speed > 5f, "drive: the shown car moves");
+                        VehicleHud hud = Object.FindAnyObjectByType<VehicleHud>();
+                        Check(hud != null && hud.HudText != null && hud.HudText.Contains("km/h") && hud.HudText.Contains("Fuel"),
+                            "hud: speed and fuel are shown (" + (hud != null && hud.HudText != null ? hud.HudText.Replace('\n', '|') : "none") + ")");
                         VehicleNet.TestThrottle = 0f;
                         VehicleNet.TestBrake = 1f;
                         stoppedAfter = 0f;
