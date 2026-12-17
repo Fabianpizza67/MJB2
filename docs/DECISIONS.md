@@ -1011,12 +1011,12 @@ City/Run Movement Play Test: two real client programs, server in the editor on t
 - **Server checks**: the server runs its own simulation from the commands; speed, teleport and acceleration therefore cannot be
   sent. Commands are clamped (throttle/brake 0..1, steer -1..1, time per command at most 1/20 s) and rate limited; a client
   that claims more time than passed gets fewer steps. The cheat test (four times the power on the own computer) is corrected.
-- **Driven cars are full simulations, parked cars sleep**: a car without a driver stops simulating after it comes to rest and
-  sends about one message a second; a driven car sends 30.
+- **Parked cars are quiet**: a car without a driver brakes itself to a stop; once it rests it sends about one message a
+  second instead of 30, so parked cars cost almost no bandwidth.
 - **Detail levels** by camera distance (35 / 160 m, times 0.6 at Low): near = everything, middle = no steering wheel,
   far = body and glass only, without shadow; beyond the view distance the camera culls it. Car meshes are shared per model and paint; only a
   dented car gets its own mesh copy.
-- **Config**: defaults in `Resources/Vehicles/vehicles.config.default.json` (also `server/vehicles.config.example.json`); the
+- **Config**: defaults in `Resources/Vehicles/VehicleDefaults.json` (also `server/vehicles.config.example.json`); the
   server and host read the runtime copy `vehicles.config.json` next to the server (git-ignored, made from the defaults when
   missing) and send it to every client (named message), so client prediction always uses the server's numbers.
   `reloadconfig` reloads it; a broken file is refused with the reason and the old numbers stay.
@@ -1125,3 +1125,13 @@ City/Run Movement Play Test: two real client programs, server in the editor on t
   tank, a 70 km/h crash (dents, smoke, less power), repair kit and garage, the car gate, and 12 cars driving at Low.
 - `City/Run Online Play Test` got a car part with real test clients: drive, the power cheat is corrected, lock with the key,
   a player without the key is refused, disconnecting while driving frees the seat and saves the car.
+
+### Part 11 - Builds (not deployed)
+- Rebuilt on 2026-12-17: `Builds/Client-Windows/Game.exe`, `Builds/Test-Client/Game.exe` (development, with the test server in
+  `Builds/Test-Server`) and the Linux server `Builds/Server/cityserver.x86_64` (with `migrations/003_vehicles.sql` and
+  `vehicles.config.example.json`). Nothing was copied to the VM.
+- **The protocol changed (4 to 5)**: the server and every client must be updated together; old clients get "Update the game".
+- Older suites rerun: self-tests (664), shop, movement, animation and the online play test (77, with the new car part) all pass.
+- **Not tested on MariaDB**: the test copy is only reachable through the VM, which was off limits this time, so the MariaDB runs
+  were skipped. Migration 003 and the MariaDB car saving and loading (`MySqlStore.Vehicles`) have only been compiled, not run.
+  Run `City/Run Self-Tests` and `City/Run Online Play Test` against a `_test` copy before deploying.

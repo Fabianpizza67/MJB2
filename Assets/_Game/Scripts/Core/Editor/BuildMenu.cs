@@ -147,6 +147,7 @@ namespace CityGame.Core.EditorTools
                 File.Copy(file, Path.Combine(migrations, Path.GetFileName(file)), true);
             }
             File.Copy("server/server.config.example.json", Path.Combine(folder, "server.config.example.json"), true);
+            File.Copy("server/vehicles.config.example.json", Path.Combine(folder, "vehicles.config.example.json"), true);
         }
 
         /// <summary>Server-only files or names inside a client build (empty = clean).</summary>
