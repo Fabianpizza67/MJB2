@@ -45,6 +45,12 @@ namespace CityGame.Server
         /// <summary>Folder of the rolling server log, relative to the executable unless absolute.</summary>
         public string log_dir = "ServerLogs";
 
+        /// <summary>Lowest car handling level anyone may drive with (1 arcade .. 5 realistic). Players may always choose higher.</summary>
+        public int min_handling_level = 1;
+
+        /// <summary>Above this many cars in the world the log warns once (cars never despawn; there is no hard limit).</summary>
+        public int vehicle_warning_count = 150;
+
         /// <summary>Reads the file (missing = defaults) and the environment. Throws FormatException with a clear text.</summary>
         public static ServerConfig Load(string path, Func<string, string> environment)
         {
@@ -104,6 +110,8 @@ namespace CityGame.Server
             RequireRange(login_log_days, 1, 3650, nameof(login_log_days));
             RequireRange(money_log_days, 1, 3650, nameof(money_log_days));
             RequireRange(admin_log_days, 1, 3650, nameof(admin_log_days));
+            RequireRange(min_handling_level, 1, 5, nameof(min_handling_level));
+            RequireRange(vehicle_warning_count, 1, 100000, nameof(vehicle_warning_count));
             AuthEndPoint();
             List<string> proxies = new List<string>();
             for (int i = 0; trusted_proxy_ips != null && i < trusted_proxy_ips.Length; i++)

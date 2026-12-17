@@ -2,6 +2,7 @@ using System;
 using CityGame.Characters;
 using CityGame.Economy;
 using CityGame.Net;
+using CityGame.Vehicles;
 
 namespace CityGame.Server
 {
@@ -104,5 +105,35 @@ namespace CityGame.Server
 
         /// <summary>Admin deletechar: the character row goes back to "not made yet"; cards become invalid; history stays.</summary>
         public bool delete;
+    }
+
+    /// <summary>
+    /// A car as it is now (new or changed: position, fuel, damage, lock, paint, plate), stored as one unit with an optional payment
+    /// (fuel, charging, a garage repair): the money moves only if the car is stored, and the other way round.
+    /// </summary>
+    public sealed class VehicleJob : WriteJob
+    {
+        public SavedVehicle vehicle;
+        public MoneyJob money;
+    }
+
+    /// <summary>Admin removecar: the car and its keys are deleted.</summary>
+    public sealed class VehicleDeleteJob : WriteJob
+    {
+        public long vehicleId;
+    }
+
+    /// <summary>A key given to someone (or taken away with <see cref="delete"/>).</summary>
+    public sealed class VehicleKeyJob : WriteJob
+    {
+        public SavedVehicleKey key;
+        public bool delete;
+    }
+
+    /// <summary>An item stack of an account (count 0 removes it), stored as one unit with an optional purchase.</summary>
+    public sealed class ItemJob : WriteJob
+    {
+        public SavedItem item;
+        public MoneyJob money;
     }
 }

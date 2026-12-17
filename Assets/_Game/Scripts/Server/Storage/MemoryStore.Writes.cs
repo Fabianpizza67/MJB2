@@ -28,6 +28,12 @@ namespace CityGame.Server
                             undo.Add(ApplyCharacter(character));
                             continue;
                         }
+                        Action vehicleUndo = ApplyVehicleJob(jobs[i]);
+                        if (vehicleUndo != null)
+                        {
+                            undo.Add(vehicleUndo);
+                            continue;
+                        }
                         ApplyJob(jobs[i]);
                         if (jobs[i] is MoneyJob money)
                         {

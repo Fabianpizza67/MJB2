@@ -29,6 +29,20 @@ namespace CityGame.Player
         /// <summary>The local player's interactor (null until the owner spawns).</summary>
         public static PlayerInteractor Local { get; private set; }
 
+        private PlayerController controller;
+
+        private bool InVehicle
+        {
+            get
+            {
+                if (controller == null)
+                {
+                    controller = GetComponent<PlayerController>();
+                }
+                return controller != null && controller.Mount != null;
+            }
+        }
+
         /// <summary>The Interactable currently aimed at, or null.</summary>
         public Interactable Target { get; private set; }
 
@@ -59,7 +73,8 @@ namespace CityGame.Player
                 return;
             }
 
-            Target = view.HasControl ? FindTarget() : null;
+            // Inside a vehicle E gets out; nothing outside can be used through the windows.
+            Target = view.HasControl && !InVehicle ? FindTarget() : null;
             if (Target == null)
             {
                 heldTime = 0f;

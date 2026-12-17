@@ -55,6 +55,9 @@ namespace CityGame.Player
 
         private CharacterController characterController;
         private WalkSimulator simulator;
+        private IPlayerMount mount;
+        private bool awaitingPlacement;
+        private float awaitingSince;
         private InputAction moveAction;
         private InputAction jumpAction;
         private InputAction sprintAction;
@@ -99,12 +102,40 @@ namespace CityGame.Player
             BeginMoving();
         }
 
+        /// <summary>The vehicle seat this player rides in, or null while walking (set on every computer from the vehicle's seats).</summary>
+        public IPlayerMount Mount => mount;
+
+        /// <summary>
+        /// Puts the player in a seat or takes it out. While mounted the walking body is off (it cannot bump into its own car) and the
+        /// player follows the seat. Taking it out waits for the server's placement (it always moves the player out first), so nobody
+        /// slides back to where they got in.
+        /// </summary>
+        public void SetMount(IPlayerMount value)
+        {
+            if (ReferenceEquals(mount, value))
+            {
+                return;
+            }
+            bool leaving = mount != null && value == null;
+            Vector3 exit = leaving ? mount.ExitSpot : Vector3.zero;
+            mount = value;
+            characterController.enabled = value == null;
+            if (leaving && !IsServer)
+            {
+                awaitingPlacement = true;
+                awaitingSince = Time.unscaledTime;
+                transform.position = exit;
+            }
+        }
+
         public override void OnNetworkDespawn()
         {
             PlayerRegistry.Remove(OwnerClientId, NetworkObject);
             if (IsServer)
             {
-                ServerLeaving?.Invoke(OwnerClientId, transform.position, transform.eulerAngles.y);
+                // A player who leaves the game while in a car is saved beside it, never inside it.
+                Vector3 leavingAt = mount != null ? mount.ExitSpot : transform.position;
+                ServerLeaving?.Invoke(OwnerClientId, leavingAt, transform.eulerAngles.y);
             }
             EndMoving();
             if (IsOwner)

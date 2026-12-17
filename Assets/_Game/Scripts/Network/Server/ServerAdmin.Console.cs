@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using CityGame.Player;
 using CityGame.Server;
+using CityGame.Vehicles;
 
 namespace CityGame.Network.Server
 {
@@ -24,7 +25,8 @@ namespace CityGame.Network.Server
             + "  deletechar <name> [confirm]          delete the character (asks to confirm)\n"
             + "  say <message>                        message on every player's screen\n"
             + "  save                                 save everything now\n"
-            + "  stop                                 save everything and shut down";
+            + "  stop                                 save everything and shut down\n"
+            + VehicleService.AdminHelp;
 
         /// <summary>Game thread: runs the lines typed since the last frame.</summary>
         public void RunConsole()
@@ -102,6 +104,10 @@ namespace CityGame.Network.Server
                     host.Stop();
                     return string.Empty;
                 default:
+                    if (VehicleService.IsAdminCommand(command.name))
+                    {
+                        return VehicleService.Exists ? VehicleService.Current.Admin(ConsoleName, null, command.name, args, ServerHost.BaseFolder) : "Cars are not running.";
+                    }
                     return "Unknown command. Type help.";
             }
         }

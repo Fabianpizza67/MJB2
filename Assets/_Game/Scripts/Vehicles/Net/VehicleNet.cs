@@ -1,0 +1,411 @@
+using System.Collections.Generic;
+using CityGame.Core;
+using CityGame.Player;
+using Unity.Collections;
+using Unity.Netcode;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace CityGame.Vehicles
+{
+    /// <summary>
+    /// One car in the world, on every computer. The server owns it and runs the deciding simulation; the driver's computer predicts it
+    /// (like walking) and everybody else plays it back slightly late. Seats, lock, lamps and status are network variables, so late
+    /// joiners see everything at once. This file: shared state, coming and going, and where the car is drawn.
+    /// VehicleNet.Driving.cs: input, prediction and the state messages. VehicleNet.Seats.cs: getting in and out, lamps and the lock.
+    /// </summary>
+    [DefaultExecutionOrder(-50)]
+    [RequireComponent(typeof(BoxCollider))]
+    public sealed partial class VehicleNet : NetworkBehaviour
+    {
+        [SerializeField] private InputActionAsset controls;
+        [SerializeField, Tooltip("How late cars driven by others are shown, in seconds.")]
+        private float othersDelay = 0.1f;
+
+        private readonly NetworkVariable<byte> model = new NetworkVariable<byte>();
+        private readonly NetworkVariable<byte> paint = new NetworkVariable<byte>();
+        private readonly NetworkVariable<FixedString32Bytes> plate = new NetworkVariable<FixedString32Bytes>();
+        private readonly NetworkVariable<VehicleSeats> seats = new NetworkVariable<VehicleSeats>(VehicleSeats.None);
+        private readonly NetworkVariable<bool> locked = new NetworkVariable<bool>();
+        private readonly NetworkVariable<ushort> lamps = new NetworkVariable<ushort>();
+        private readonly NetworkVariable<VehicleStatus> status = new NetworkVariable<VehicleStatus>();
+
+        /// <summary>Every spawned car on this computer.</summary>
+        public static readonly List<VehicleNet> All = new List<VehicleNet>(64);
+
+        private static int syncedFrame = -1;
+
+        private BoxCollider box;
+        private Rigidbody body;
+        private VehiclePhysicsWorld world;
+        private VehicleSimulator simulator;
+        private VehicleLayout layout;
+        private Transform visualRoot;
+        private VehicleSeatMount[] mounts;
+        private VehicleVisual visual;
+        private int tuningGeneration = -1;
+        private int tuningLevel = -1;
+        private VehicleSeats appliedSeats = VehicleSeats.None;
+
+        /// <summary>What is drawn this frame (for the visuals, the sound and the HUD).</summary>
+        public VehicleSnapshot Shown { get; private set; }
+
+        /// <summary>The car's database id on the server (0 in host mode until saved, and on clients).</summary>
+        public long ServerId { get; set; }
+
+        public int ModelIndex => model.Value;
+        public VehicleModelConfig Model => VehicleConfigStore.Current.Model(model.Value);
+        public int Paint => paint.Value;
+        public string Plate => plate.Value.ToString();
+        public VehicleSeats Seats => seats.Value;
+        public bool Locked => locked.Value;
+        public ushort Lamps => lamps.Value;
+        public VehicleStatus Status => status.Value;
+        public VehicleLayout Layout => layout;
+        public Transform VisualRoot => visualRoot;
+        public BoxCollider Box => box;
+        public VehicleSimulator Simulator => simulator;
+
+        /// <summary>The connection that drives, or VehicleSeats.Empty.</summary>
+        public ulong Driver => seats.Value.Driver;
+
+        /// <summary>True on the computer of the player in the driver's seat.</summary>
+        public bool IsLocalDriver => IsSpawned && NetworkManager.LocalClientId == Driver && Driver != VehicleSeats.Empty;
+
+        /// <summary>True when the local player sits anywhere in this car.</summary>
+        public bool HasLocalPlayer => IsSpawned && seats.Value.SeatOf(NetworkManager.LocalClientId) >= 0;
+
+        /// <summary>The car the local player sits in, or null.</summary>
+        public static VehicleNet LocalVehicle
+        {
+            get
+            {
+                for (int i = 0; i < All.Count; i++)
+                {
+                    if (All[i].HasLocalPlayer)
+                    {
+                        return All[i];
+                    }
+                }
+                return null;
+            }
+        }
+
+        /// <summary>Server: sets what the car is before it is spawned.</summary>
+        public void ServerSetup(int modelIndex, int paintIndex, string plateText, bool isLocked, VehicleStatus startStatus)
+        {
+            model.Value = (byte)Mathf.Clamp(modelIndex, 0, 255);
+            paint.Value = (byte)Mathf.Clamp(paintIndex, 0, 255);
+            plate.Value = new FixedString32Bytes(plateText ?? string.Empty);
+            locked.Value = isLocked;
+            status.Value = startStatus;
+        }
+
+        private void Awake()
+        {
+            box = GetComponent<BoxCollider>();
+            body = GetComponent<Rigidbody>();
+            if (body == null)
+            {
+                body = gameObject.AddComponent<Rigidbody>();
+            }
+            body.isKinematic = true;
+            body.interpolation = RigidbodyInterpolation.None;
+            body.collisionDetectionMode = CollisionDetectionMode.Discrete;
+            world = new VehiclePhysicsWorld(box);
+        }
+
+        public override void OnNetworkSpawn()
+        {
+            All.Add(this);
+            VehicleModelConfig config = Model;
+            layout = new VehicleLayout(config);
+            RefreshTuning(true);
+            box.center = new Vector3(0f, simulator.Tuning.BoxCentreY, 0f);
+            box.size = simulator.Tuning.BoxHalf * 2f;
+            VehiclePhysicsWorld.RegisterVehicle(box, NetworkObjectId);
+
+            visualRoot = new GameObject("Visual").transform;
+            visualRoot.SetParent(transform, false);
+            mounts = new VehicleSeatMount[layout.seats];
+            for (int i = 0; i < mounts.Length; i++)
+            {
+                mounts[i] = new VehicleSeatMount(visualRoot, layout, i);
+            }
+            if (!HeadlessMode.Active)
+            {
+                visual = visualRoot.gameObject.AddComponent<VehicleVisual>();
+                visual.Build(this);
+            }
+            if (IsClient)
+            {
+                VehicleLocalControls.Ensure(controls);
+            }
+
+            VehicleState start = new VehicleState(transform.position, transform.eulerAngles.y);
+            Shown = VehicleSnapshot.From(start, default, 0f);
+            seats.OnValueChanged += OnSeatsChanged;
+            status.OnValueChanged += OnStatusChanged;
+            if (IsServer)
+            {
+                authority = new VehicleAuthority(simulator, start);
+                authority.Stepped += OnServerStepped;
+                NetworkManager.NetworkTickSystem.Tick += ServerTick;
+            }
+            else
+            {
+                playback = new VehiclePlayback(othersDelay);
+                playback.Add(0d, Shown, true, Time.unscaledTimeAsDouble);
+                NetworkManager.NetworkTickSystem.Tick += ClientTick;
+            }
+            if (IsServer && IsClient)
+            {
+                hostPlayback = new VehiclePlayback(othersDelay);
+            }
+            ApplySeats(seats.Value);
+        }
+
+        public override void OnNetworkDespawn()
+        {
+            All.Remove(this);
+            seats.OnValueChanged -= OnSeatsChanged;
+            status.OnValueChanged -= OnStatusChanged;
+            if (NetworkManager != null && NetworkManager.NetworkTickSystem != null)
+            {
+                NetworkManager.NetworkTickSystem.Tick -= ServerTick;
+                NetworkManager.NetworkTickSystem.Tick -= ClientTick;
+            }
+            if (authority != null)
+            {
+                authority.Stepped -= OnServerStepped;
+            }
+            // Nobody stays mounted on a car that is gone.
+            ApplySeats(VehicleSeats.None);
+            VehiclePhysicsWorld.UnregisterVehicle(box);
+            EndDriving();
+        }
+
+        private void OnStatusChanged(VehicleStatus before, VehicleStatus after)
+        {
+            RefreshTuning(false);
+        }
+
+        /// <summary>Picks the simulation numbers for the model and the driver's handling level (again after reloadconfig).</summary>
+        private void RefreshTuning(bool force)
+        {
+            int level = Mathf.Clamp(status.Value.level, VehicleConfig.MinLevel, VehicleConfig.MaxLevel);
+            if (!force && tuningGeneration == VehicleConfigStore.Generation && tuningLevel == level && simulator != null)
+            {
+                simulator.Condition = status.Value.Condition;
+                return;
+            }
+            tuningGeneration = VehicleConfigStore.Generation;
+            tuningLevel = level;
+            VehicleTuning tuning = VehicleConfigStore.Tuning(model.Value, level);
+            if (simulator == null)
+            {
+                simulator = new VehicleSimulator(tuning, world);
+            }
+            else
+            {
+                simulator.Tuning = tuning;
+            }
+            simulator.Condition = status.Value.Condition;
+        }
+
+        /// <summary>Every simulation step uses the colliders where they are this frame.</summary>
+        private static void SyncPhysicsOnce()
+        {
+            if (syncedFrame != Time.frameCount)
+            {
+                syncedFrame = Time.frameCount;
+                Physics.SyncTransforms();
+            }
+        }
+
+        private void Update()
+        {
+            if (!IsSpawned)
+            {
+                return;
+            }
+            if (tuningGeneration != VehicleConfigStore.Generation)
+            {
+                RefreshTuning(true);
+            }
+            simulator.Wetness = VehicleWeather.Wetness;
+            SyncPhysicsOnce();
+            if (IsServer)
+            {
+                ServerUpdate();
+            }
+            if (IsLocalDriver)
+            {
+                DriveLocal();
+            }
+            else if (!IsServer)
+            {
+                ShowRemote();
+            }
+            else
+            {
+                ShowOnServer();
+            }
+        }
+
+        /// <summary>Puts the car (collider) and its picture where they belong this frame.</summary>
+        private void Place(Vector3 position, Quaternion rotation, Vector3 visualOffset)
+        {
+            transform.SetPositionAndRotation(position, rotation);
+            visualRoot.SetPositionAndRotation(position + visualOffset, rotation);
+        }
+
+        private void ShowRemote()
+        {
+            if (playback.Read(Time.unscaledTimeAsDouble, Time.unscaledDeltaTime, out VehicleSnapshot shown))
+            {
+                Shown = shown;
+                Place(shown.position, Quaternion.Euler(shown.pitch, shown.yaw, shown.roll), Vector3.zero);
+            }
+        }
+
+        /// <summary>Server: the collider is where the server decided. A host sees cars driven by others glide between their steps.</summary>
+        private void ShowOnServer()
+        {
+            VehicleState s = authority.State;
+            Quaternion rotation = s.Rotation;
+            VehicleSnapshot snapshot = VehicleSnapshot.From(s, authority.Last, simulator.TyreSlip);
+            transform.SetPositionAndRotation(s.position, rotation);
+            if (hostPlayback != null && Driver != VehicleSeats.Empty && Driver != NetworkManager.LocalClientId
+                && hostPlayback.Read(Time.unscaledTimeAsDouble, Time.unscaledDeltaTime, out VehicleSnapshot shown))
+            {
+                Shown = shown;
+                visualRoot.SetPositionAndRotation(shown.position, Quaternion.Euler(shown.pitch, shown.yaw, shown.roll));
+                return;
+            }
+            Shown = snapshot;
+            visualRoot.SetPositionAndRotation(s.position, rotation);
+        }
+
+        // ---------------------------------------------------------------- seats on every computer
+
+        private void OnSeatsChanged(VehicleSeats before, VehicleSeats after)
+        {
+            ApplySeats(after);
+        }
+
+        /// <summary>Mounts every seated player and unmounts those who left (on every computer, also late joiners).</summary>
+        private void ApplySeats(VehicleSeats now)
+        {
+            for (int i = 0; i < VehicleSeats.Max; i++)
+            {
+                ulong was = appliedSeats[i];
+                if (was != VehicleSeats.Empty && now.SeatOf(was) < 0)
+                {
+                    PlayerController leaving = ControllerOf(was);
+                    if (leaving != null && leaving.Mount is VehicleSeatMount m && m.Vehicle == visualRoot)
+                    {
+                        leaving.SetMount(null);
+                    }
+                }
+            }
+            for (int i = 0; i < VehicleSeats.Max && mounts != null; i++)
+            {
+                ulong id = now[i];
+                if (id != VehicleSeats.Empty && i < mounts.Length)
+                {
+                    PlayerController rider = ControllerOf(id);
+                    if (rider != null)
+                    {
+                        rider.SetMount(mounts[i]);
+                    }
+                }
+            }
+            bool driverChanged = appliedSeats.Driver != now.Driver;
+            appliedSeats = now;
+            if (driverChanged)
+            {
+                OnDriverChanged();
+            }
+        }
+
+        /// <summary>Players who spawn after the car (late joiners) are mounted as soon as they exist.</summary>
+        private void LateUpdate()
+        {
+            if (!IsSpawned || mounts == null)
+            {
+                return;
+            }
+            VehicleSeats now = seats.Value;
+            for (int i = 0; i < mounts.Length; i++)
+            {
+                ulong id = now[i];
+                if (id == VehicleSeats.Empty)
+                {
+                    continue;
+                }
+                PlayerController rider = ControllerOf(id);
+                if (rider != null && !ReferenceEquals(rider.Mount, mounts[i]))
+                {
+                    rider.SetMount(mounts[i]);
+                }
+            }
+            if (visual != null)
+            {
+                visual.Show(Shown, lamps.Value, status.Value, IsLocalDriver);
+            }
+        }
+
+        private static PlayerController ControllerOf(ulong clientId)
+        {
+            NetworkObject player = PlayerRegistry.Get(clientId);
+            return player != null ? player.GetComponent<PlayerController>() : null;
+        }
+
+        /// <summary>The seat anchor of a seat, for tests and the HUD.</summary>
+        public IPlayerMount MountOf(int seat)
+        {
+            return mounts != null && seat >= 0 && seat < mounts.Length ? mounts[seat] : null;
+        }
+    }
+
+    /// <summary>One seat as something a player can ride in. The eye anchor is a child of the car's picture, so riders move smoothly.</summary>
+    public sealed class VehicleSeatMount : IPlayerMount
+    {
+        private readonly Transform root;
+        private readonly Vector3 feet;
+        private readonly Vector3 exit;
+
+        public VehicleSeatMount(Transform root, VehicleLayout layout, int seat)
+        {
+            this.root = root;
+            feet = layout.SeatFeet(seat);
+            exit = layout.exit[seat];
+            Transform anchor = new GameObject("Eye" + seat).transform;
+            anchor.SetParent(root, false);
+            anchor.localPosition = layout.eye[seat];
+            EyeAnchor = anchor;
+        }
+
+        public Transform Vehicle => root;
+        public Vector3 SeatPosition => root.TransformPoint(feet);
+        public float SeatYaw => root.eulerAngles.y;
+        public Transform EyeAnchor { get; }
+
+        public Vector3 ExitSpot
+        {
+            get
+            {
+                Vector3 spot = root.TransformPoint(exit);
+                spot.y = root.position.y + 0.05f;
+                return spot;
+            }
+        }
+    }
+
+    /// <summary>The road wetness every computer uses for grip: the server's synced value, never a local guess.</summary>
+    public static class VehicleWeather
+    {
+        public static float Wetness => World.WeatherState.Instance != null ? World.WeatherState.Instance.SyncedWetness : World.WeatherService.Wetness;
+    }
+}

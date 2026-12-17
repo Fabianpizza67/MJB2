@@ -101,6 +101,9 @@ namespace CityGame.Server
 
         SavedWorld LoadWorld();
 
+        /// <summary>Every car, car key and item stack (cars are spawned again where they were parked).</summary>
+        CityGame.Vehicles.SavedVehicles LoadVehicles();
+
         /// <summary>
         /// Stores a group of changes: all or nothing. When the same batch id was already stored (a retry after a
         /// broken connection) nothing happens.

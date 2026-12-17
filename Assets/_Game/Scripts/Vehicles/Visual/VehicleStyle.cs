@@ -1,0 +1,116 @@
+using UnityEngine;
+
+namespace CityGame.Vehicles
+{
+    public enum VehicleShape : byte
+    {
+        Hatchback,
+        Sedan,
+        Estate,
+        Suv,
+        Coupe
+    }
+
+    /// <summary>
+    /// The shape of a car body in its own space (metres, origin on the ground at the centre, +Z the nose), worked out from the model's
+    /// sizes and seat layout so the interior always fits around the seats. A few known models get their own touches (the supercar's
+    /// spoiler, the police livery); any new model from vehicles.config.json gets a sensible shape from its tier.
+    /// </summary>
+    public sealed class VehicleStyle
+    {
+        public VehicleShape shape;
+        public float length;
+        public float width;
+        public float height;
+        public float halfLength;
+        public float halfWidth;
+        public float bottomY;
+        public float beltY;
+        public float hoodFrontY;
+        public float roofY;
+        public float windshieldBottomZ;
+        public float roofFrontZ;
+        public float roofRearZ;
+        public float rearGlassBottomZ;
+        public float trunkY;
+        public float cabinInset;
+        public float frontAxleZ;
+        public float rearAxleZ;
+        public float wheelRadius;
+        public float wheelX;
+        public float wheelWidth;
+        public bool spoiler;
+        public bool police;
+        public bool lightBar;
+        public bool electric;
+        public byte paintGloss = 235;
+
+        public static VehicleStyle For(VehicleModelConfig model, VehicleLayout layout)
+        {
+            VehicleStyle s = new VehicleStyle
+            {
+                length = model.length, width = model.width, height = model.height, halfLength = model.length * 0.5f, halfWidth = model.width * 0.5f,
+                wheelRadius = model.wheel_radius, frontAxleZ = model.wheelbase * 0.47f, rearAxleZ = -model.wheelbase * 0.53f,
+                wheelX = model.track * 0.5f, wheelWidth = Mathf.Clamp(model.width * 0.11f, 0.18f, 0.27f), electric = model.Energy == EnergyKind.Electric
+            };
+            switch (model.Tier)
+            {
+                case VehicleTier.Cheap: s.shape = VehicleShape.Hatchback; break;
+                case VehicleTier.Super: s.shape = VehicleShape.Coupe; break;
+                case VehicleTier.Police: s.shape = VehicleShape.Sedan; break;
+                default: s.shape = model.height > 1.62f ? VehicleShape.Suv : VehicleShape.Sedan; break;
+            }
+            switch (model.id)
+            {
+                case "lindro_familia": s.shape = VehicleShape.Estate; break;
+                case "corvane_eq": s.shape = VehicleShape.Sedan; s.paintGloss = 255; break;
+                case "astrel_terra": s.shape = VehicleShape.Suv; break;
+                case "velcore_fulmine": s.shape = VehicleShape.Coupe; s.spoiler = true; s.paintGloss = 255; break;
+                case "politie": s.police = true; s.lightBar = true; break;
+            }
+            // Wheels sit flush with the body side (a little out), whatever the physics track is: visible, never inside the body.
+            s.wheelX = Mathf.Max(s.wheelX, s.halfWidth - s.wheelWidth * 0.5f + 0.015f);
+            if (model.Tier == VehicleTier.Police)
+            {
+                s.police = true;
+                s.lightBar = true;
+            }
+
+            s.bottomY = Mathf.Max(0.16f, s.wheelRadius * 0.62f);
+            s.beltY = layout.cushionY + (s.shape == VehicleShape.Coupe ? 0.3f : 0.38f);
+            s.beltY = Mathf.Min(s.beltY, s.height - 0.42f);
+            s.hoodFrontY = s.beltY - (s.shape == VehicleShape.Coupe ? 0.22f : s.shape == VehicleShape.Suv ? 0.06f : 0.14f);
+            s.roofY = s.height;
+            s.cabinInset = s.shape == VehicleShape.Suv ? 0.08f : s.shape == VehicleShape.Coupe ? 0.2f : 0.14f;
+            s.windshieldBottomZ = Mathf.Min(layout.dashZ + 0.3f, s.halfLength - 0.75f);
+            float rake = s.shape == VehicleShape.Coupe ? 0.95f : s.shape == VehicleShape.Suv ? 0.55f : 0.72f;
+            s.roofFrontZ = s.windshieldBottomZ - rake;
+            bool twoRows = layout.seats > 2;
+            s.roofRearZ = twoRows ? layout.rearRowZ - 0.25f : layout.frontRowZ - 0.4f;
+            switch (s.shape)
+            {
+                case VehicleShape.Hatchback:
+                    s.roofRearZ = Mathf.Min(s.roofRearZ, -s.halfLength + 0.35f);
+                    s.rearGlassBottomZ = -s.halfLength + 0.12f;
+                    s.trunkY = s.beltY;
+                    break;
+                case VehicleShape.Estate:
+                case VehicleShape.Suv:
+                    s.roofRearZ = -s.halfLength + 0.3f;
+                    s.rearGlassBottomZ = -s.halfLength + 0.12f;
+                    s.trunkY = s.beltY;
+                    break;
+                case VehicleShape.Coupe:
+                    s.rearGlassBottomZ = s.roofRearZ - 0.85f;
+                    s.trunkY = s.beltY - 0.02f;
+                    break;
+                default:
+                    s.rearGlassBottomZ = s.roofRearZ - 0.6f;
+                    s.trunkY = s.beltY + 0.02f;
+                    break;
+            }
+            s.rearGlassBottomZ = Mathf.Max(s.rearGlassBottomZ, -s.halfLength + 0.1f);
+            return s;
+        }
+    }
+}

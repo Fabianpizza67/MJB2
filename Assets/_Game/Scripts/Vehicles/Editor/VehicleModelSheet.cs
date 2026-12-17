@@ -1,0 +1,149 @@
+using System.IO;
+using System.Text;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.SceneManagement;
+
+namespace CityGame.Vehicles.EditorTools
+{
+    /// <summary>
+    /// City/Vehicles/Render Model Sheet: draws every car model from the outside and the driver's view from the inside into
+    /// Temp/VehicleModels.png and Temp/VehicleInterior.png (in a preview scene, the open scene is not touched), and logs the
+    /// triangles and draw calls of each model for docs/PERF.md.
+    /// </summary>
+    public static class VehicleModelSheet
+    {
+        private const int Cell = 384;
+
+        [MenuItem("City/Vehicles/Render Model Sheet", priority = 41)]
+        public static void Render()
+        {
+            VehicleConfigStore.Apply(VehicleConfigStore.DefaultsJson(), out _);
+            VehicleMaterials materials = VehicleMaterials.Get();
+            if (materials == null)
+            {
+                Debug.LogError("Run City/Vehicles/Build Vehicle Assets first.");
+                return;
+            }
+            VehicleModelConfig[] models = VehicleConfigStore.Current.models;
+            Scene scene = EditorSceneManager.NewPreviewScene();
+            try
+            {
+                GameObject lightObject = new GameObject("Sun");
+                SceneManager.MoveGameObjectToScene(lightObject, scene);
+                Light sun = lightObject.AddComponent<Light>();
+                sun.type = LightType.Directional;
+                sun.intensity = 1.2f;
+                lightObject.transform.rotation = Quaternion.Euler(45f, -35f, 0f);
+
+                GameObject camObject = new GameObject("Camera");
+                SceneManager.MoveGameObjectToScene(camObject, scene);
+                Camera cam = camObject.AddComponent<Camera>();
+                cam.scene = scene;
+                cam.clearFlags = CameraClearFlags.SolidColor;
+                cam.backgroundColor = new Color(0.55f, 0.6f, 0.66f);
+                cam.fieldOfView = 30f;
+                cam.nearClipPlane = 0.05f;
+                RenderTexture rt = new RenderTexture(Cell, Cell, 24);
+                cam.targetTexture = rt;
+
+                int columns = 4;
+                int rows = (models.Length + columns - 1) / columns;
+                Texture2D sheet = new Texture2D(Cell * columns, Cell * rows, TextureFormat.RGB24, false);
+                Texture2D inside = new Texture2D(Cell * columns, Cell * rows, TextureFormat.RGB24, false);
+                StringBuilder report = new StringBuilder("VEHICLE MODELS (triangles, draw calls close up):");
+                for (int i = 0; i < models.Length; i++)
+                {
+                    GameObject car = BuildPreview(i, i % VehiclePaints.Count, materials, scene, out int triangles, out int drawCalls);
+                    VehicleModelConfig m = models[i];
+                    report.Append("\n  ").Append(m.id).Append(": ").Append(triangles).Append(" triangles, ").Append(drawCalls).Append(" draw calls");
+
+                    cam.transform.position = new Vector3(m.length * 1.25f, m.height * 1.3f, m.length * 1.35f);
+                    cam.transform.LookAt(new Vector3(0f, m.height * 0.45f, 0f));
+                    if (i == 0)
+                    {
+                        // The first render after a domain reload can miss shaders that are still compiling.
+                        Capture(cam, rt, sheet, 0, rows - 1);
+                    }
+                    Capture(cam, rt, sheet, i % columns, rows - 1 - i / columns);
+
+                    VehicleLayout layout = new VehicleLayout(m);
+                    cam.fieldOfView = 70f;
+                    cam.transform.position = layout.eye[0];
+                    cam.transform.rotation = Quaternion.Euler(6f, 0f, 0f);
+                    Capture(cam, rt, inside, i % columns, rows - 1 - i / columns);
+                    cam.fieldOfView = 30f;
+                    Object.DestroyImmediate(car);
+                }
+                Directory.CreateDirectory("Temp");
+                File.WriteAllBytes("Temp/VehicleModels.png", sheet.EncodeToPNG());
+                File.WriteAllBytes("Temp/VehicleInterior.png", inside.EncodeToPNG());
+                cam.targetTexture = null;
+                Object.DestroyImmediate(rt);
+                Object.DestroyImmediate(sheet);
+                Object.DestroyImmediate(inside);
+                Debug.Log(report.ToString());
+            }
+            finally
+            {
+                EditorSceneManager.ClosePreviewScene(scene);
+            }
+        }
+
+        private static void Capture(Camera cam, RenderTexture rt, Texture2D target, int column, int row)
+        {
+            cam.Render();
+            RenderTexture previous = RenderTexture.active;
+            RenderTexture.active = rt;
+            target.ReadPixels(new Rect(0, 0, Cell, Cell), column * Cell, row * Cell);
+            target.Apply();
+            RenderTexture.active = previous;
+        }
+
+        /// <summary>The same parts VehicleVisual makes, with every lamp on so they can be checked.</summary>
+        private static GameObject BuildPreview(int model, int paint, VehicleMaterials materials, Scene scene, out int triangles, out int drawCalls)
+        {
+            VehicleModelMeshes meshes = VehicleModelMeshes.Get(model, paint);
+            GameObject root = new GameObject("Preview");
+            SceneManager.MoveGameObjectToScene(root, scene);
+            drawCalls = 0;
+            Add(root.transform, meshes.body, materials.body, Vector3.zero, Quaternion.identity, ref drawCalls);
+            Add(root.transform, meshes.glass, materials.glass, Vector3.zero, Quaternion.identity, ref drawCalls);
+            VehicleStyle s = meshes.style;
+            for (int i = 0; i < 4; i++)
+            {
+                bool left = (i & 1) == 0;
+                Vector3 p = new Vector3(left ? -s.wheelX : s.wheelX, s.wheelRadius, i < 2 ? s.frontAxleZ : s.rearAxleZ);
+                Add(root.transform, meshes.wheel, materials.body, p, Quaternion.Euler(0f, left ? 180f : 0f, 0f), ref drawCalls);
+            }
+            Add(root.transform, meshes.steeringWheel, materials.body, meshes.steeringWheelPosition, meshes.steeringWheelRotation, ref drawCalls);
+            Mesh plate = VehiclePlateMesh.Build("XB-123-K", s);
+            Add(root.transform, plate, materials.body, Vector3.zero, Quaternion.identity, ref drawCalls);
+            Material[] on = { materials.headOn, materials.tailOn, materials.brakeOn, materials.indicatorOn, materials.indicatorOn, materials.reverseOn, materials.beaconOn, materials.beaconOn };
+            for (int g = 0; g < VehicleModelMeshes.LampGroups; g++)
+            {
+                if (meshes.lamps[g] != null)
+                {
+                    Add(root.transform, meshes.lamps[g], g == (int)LampGroup.Brake ? materials.lampOff : on[g], Vector3.zero, Quaternion.identity, ref drawCalls);
+                }
+            }
+            triangles = meshes.triangles + plate.triangles.Length / 3;
+            return root;
+        }
+
+        private static void Add(Transform parent, Mesh mesh, Material material, Vector3 position, Quaternion rotation, ref int drawCalls)
+        {
+            GameObject go = new GameObject(mesh.name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = position;
+            go.transform.localRotation = rotation;
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            MeshRenderer r = go.AddComponent<MeshRenderer>();
+            r.sharedMaterial = material;
+            r.shadowCastingMode = ShadowCastingMode.On;
+            drawCalls++;
+        }
+    }
+}

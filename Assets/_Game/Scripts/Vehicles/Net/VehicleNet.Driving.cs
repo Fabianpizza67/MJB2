@@ -1,0 +1,446 @@
+using CityGame.Core;
+using CityGame.Network;
+using Unity.Netcode;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace CityGame.Vehicles
+{
+    /// <summary>The driver's prediction, the server's deciding simulation and the state messages for the driver and everybody else.</summary>
+    public sealed partial class VehicleNet
+    {
+        private const int RepeatedMessages = 2;
+        private const int RestMessages = 4;
+        private const float SnapDistance = 3f;
+        private const float GlideSeconds = 0.1f;
+        private const float MaxSilence = 1f;
+
+        private VehicleAuthority authority;
+        private VehiclePredictor predictor;
+        private VehiclePlayback playback;
+        private VehiclePlayback hostPlayback;
+
+        // Server.
+        private byte driverSession;
+        private byte placement;
+        private double sentMoveTime = -1d;
+        private Vector3 sentPosition;
+        private byte sentPlacement;
+        private int restCount;
+        private float frameImpact;
+        private Vector2 frameImpactLocal;
+        private ulong frameImpactOther;
+        private float frameEnergy;
+        private float frameRecovered;
+        private float frameDistance;
+
+        // Driver's computer.
+        private readonly uint[] sentUpTo = new uint[RepeatedMessages + 1];
+        private byte predictorSession;
+        private int newestTick;
+        private int seenPlacement = -1;
+        private Vector3 glide;
+        private float heardAt;
+        private InputAction throttleAction;
+        private InputAction brakeAction;
+        private InputAction steerAction;
+        private InputAction handbrakeAction;
+        private InputAction hornAction;
+        private InputAction lightsAction;
+        private InputAction indicatorLeftAction;
+        private InputAction indicatorRightAction;
+        private InputAction hazardsAction;
+        private bool actionsOn;
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        /// <summary>Automatic test clients drive with these (NaN throttle = use the real input).</summary>
+        public static float TestThrottle { get; set; } = float.NaN;
+        public static float TestBrake { get; set; }
+        public static float TestSteer { get; set; }
+        public static bool TestHandbrake { get; set; }
+
+        /// <summary>Plays a cheater: the own car's power is multiplied on the own computer. The server must not believe it.</summary>
+        public static float TestPowerCheat { get; set; } = 1f;
+#endif
+
+        /// <summary>Server: the deciding simulation (tests and the service use it).</summary>
+        public VehicleAuthority Authority => authority;
+
+        /// <summary>The driver's prediction (null elsewhere).</summary>
+        public VehiclePredictor Predictor => predictor;
+
+        public static int ShownCorrections { get; private set; }
+
+        private void OnDriverChanged()
+        {
+            if (IsServer)
+            {
+                driverSession++;
+                authority.StartDriver(0);
+                restCount = 0;
+                sentMoveTime = -1d;
+                if (VehicleService.Exists)
+                {
+                    VehicleService.Current.OnDriverChanged(this);
+                }
+            }
+            if (IsLocalDriver && !IsServer)
+            {
+                predictor = null;
+                for (int i = 0; i < sentUpTo.Length; i++)
+                {
+                    sentUpTo[i] = 0;
+                }
+                glide = Vector3.zero;
+                heardAt = Time.unscaledTime;
+            }
+            else if (predictor != null)
+            {
+                // No longer driving here: show the server's car again, starting from where it is now.
+                predictor = null;
+                playback?.Clear();
+                playback?.Add(0d, Shown, true, Time.unscaledTimeAsDouble);
+            }
+            EnableActions(IsLocalDriver);
+        }
+
+        private void EndDriving()
+        {
+            predictor = null;
+            EnableActions(false);
+        }
+
+        private void EnableActions(bool on)
+        {
+            if (controls == null || on == actionsOn)
+            {
+                return;
+            }
+            if (throttleAction == null)
+            {
+                throttleAction = controls.FindAction("Vehicle/Throttle", true);
+                brakeAction = controls.FindAction("Vehicle/Brake", true);
+                steerAction = controls.FindAction("Vehicle/Steer", true);
+                handbrakeAction = controls.FindAction("Vehicle/Handbrake", true);
+                hornAction = controls.FindAction("Vehicle/Horn", true);
+                lightsAction = controls.FindAction("Vehicle/Lights", true);
+                indicatorLeftAction = controls.FindAction("Vehicle/IndicatorLeft", true);
+                indicatorRightAction = controls.FindAction("Vehicle/IndicatorRight", true);
+                hazardsAction = controls.FindAction("Vehicle/Hazards", true);
+            }
+            actionsOn = on;
+            InputAction[] all = { throttleAction, brakeAction, steerAction, handbrakeAction, hornAction, lightsAction, indicatorLeftAction, indicatorRightAction, hazardsAction };
+            for (int i = 0; i < all.Length; i++)
+            {
+                if (on)
+                {
+                    all[i].Enable();
+                }
+                else
+                {
+                    all[i].Disable();
+                }
+            }
+        }
+
+        private bool HasControl => Cursor.lockState == CursorLockMode.Locked && !UiFocus.IsOpen;
+
+        private void ReadDriving(out float throttle, out float brake, out float steer, out bool handbrake)
+        {
+            throttle = 0f;
+            brake = 0f;
+            steer = 0f;
+            handbrake = false;
+            if (actionsOn && HasControl)
+            {
+                throttle = Mathf.Clamp01(throttleAction.ReadValue<float>());
+                brake = Mathf.Clamp01(brakeAction.ReadValue<float>());
+                steer = Mathf.Clamp(steerAction.ReadValue<float>(), -1f, 1f);
+                handbrake = handbrakeAction.IsPressed();
+                VehicleInputProcessing.Apply(ref throttle, ref brake, ref steer);
+            }
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (!float.IsNaN(TestThrottle))
+            {
+                throttle = TestThrottle;
+                brake = TestBrake;
+                steer = TestSteer;
+                handbrake = TestHandbrake;
+            }
+#endif
+        }
+
+        /// <summary>The driver's own computer, every frame: drive at once and show the result.</summary>
+        private void DriveLocal()
+        {
+            ReadDriving(out float throttle, out float brake, out float steer, out bool handbrake);
+            ReadLampInput();
+            if (IsServer)
+            {
+                // The host drives its own car directly: there is no network in between.
+                for (float left = Time.deltaTime; left > 0f; left -= VehicleCommand.MaxSeconds)
+                {
+                    authority.RunOwn(new VehicleCommand(0, Mathf.Min(left, VehicleCommand.MaxSeconds), throttle, brake, steer, handbrake));
+                }
+                ShowOnServer();
+                return;
+            }
+            if (predictor == null)
+            {
+                // Waiting for the server's first answer to this driver.
+                ShowRemote();
+                return;
+            }
+            if (Time.unscaledTime - heardAt > MaxSilence)
+            {
+                // The connection hangs: driving on would only end in a long jump back.
+                throttle = 0f;
+                brake = 1f;
+            }
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            simulator.Condition = TestPowerCheat != 1f
+                ? new VehicleCondition { power = status.Value.Condition.power * TestPowerCheat, pull = status.Value.Condition.pull, topSpeed = 2f }
+                : status.Value.Condition;
+#endif
+            predictor.Advance(Time.deltaTime, throttle, brake, steer, handbrake);
+            glide *= Mathf.Exp(-Time.unscaledDeltaTime / GlideSeconds);
+            VehicleState s = predictor.Current;
+            Shown = VehicleSnapshot.From(s, predictor.LastCommand, simulator.TyreSlip);
+            Place(s.position, s.Rotation, glide);
+        }
+
+        private void ReadLampInput()
+        {
+            if (!actionsOn || !HasControl)
+            {
+                return;
+            }
+            ushort wanted = lamps.Value;
+            if (lightsAction.WasPressedThisFrame())
+            {
+                // Off, dipped, high beam, off.
+                bool on = (wanted & VehicleLamps.Headlights) != 0;
+                bool high = (wanted & VehicleLamps.HighBeam) != 0;
+                wanted &= unchecked((ushort)~(VehicleLamps.Headlights | VehicleLamps.HighBeam));
+                if (!on)
+                {
+                    wanted |= VehicleLamps.Headlights;
+                }
+                else if (!high)
+                {
+                    wanted |= VehicleLamps.Headlights | VehicleLamps.HighBeam;
+                }
+            }
+            if (indicatorLeftAction.WasPressedThisFrame())
+            {
+                wanted = (ushort)((wanted & ~VehicleLamps.IndicatorRight) ^ VehicleLamps.IndicatorLeft);
+            }
+            if (indicatorRightAction.WasPressedThisFrame())
+            {
+                wanted = (ushort)((wanted & ~VehicleLamps.IndicatorLeft) ^ VehicleLamps.IndicatorRight);
+            }
+            if (hazardsAction.WasPressedThisFrame())
+            {
+                wanted ^= VehicleLamps.Hazards;
+            }
+            wanted = hornAction.IsPressed() ? (ushort)(wanted | VehicleLamps.Horn) : (ushort)(wanted & ~VehicleLamps.Horn);
+            if (wanted != lamps.Value && wanted != requestedLamps)
+            {
+                requestedLamps = wanted;
+                LampsRpc(wanted);
+            }
+        }
+
+        private ushort requestedLamps = ushort.MaxValue;
+
+        // ---------------------------------------------------------------- driver to server
+
+        private void ClientTick()
+        {
+            if (!IsLocalDriver || predictor == null)
+            {
+                return;
+            }
+            uint newest = predictor.Newest;
+            if (newest == sentUpTo[0])
+            {
+                return;
+            }
+            uint first = sentUpTo[RepeatedMessages] + 1;
+            if (first <= predictor.Answered && predictor.Answered < newest)
+            {
+                first = predictor.Answered + 1;
+            }
+            for (int i = RepeatedMessages; i > 0; i--)
+            {
+                sentUpTo[i] = sentUpTo[i - 1];
+            }
+            sentUpTo[0] = newest;
+            CommandsRpc(VehicleBatch.Collect(predictor, first, newest), predictorSession);
+        }
+
+        [Rpc(SendTo.Server, Delivery = RpcDelivery.Unreliable)]
+        private void CommandsRpc(VehicleBatch batch, byte session, RpcParams rpcParams = default)
+        {
+            ulong sender = rpcParams.Receive.SenderClientId;
+            if (sender != Driver || !RpcGuard.Allow(sender, RpcGuard.Kind.Input))
+            {
+                return;
+            }
+            if (batch.broken)
+            {
+                RpcGuard.Invalid(sender, "driving");
+                return;
+            }
+            if (session != driverSession)
+            {
+                // Left over from an earlier time behind the wheel.
+                return;
+            }
+            for (int i = 0; i < batch.count; i++)
+            {
+                authority.Handle(batch[i]);
+            }
+        }
+
+        // ---------------------------------------------------------------- server
+
+        private void ServerUpdate()
+        {
+            bool hasDriver = Driver != VehicleSeats.Empty;
+            if (!(hasDriver && Driver == NetworkManager.LocalClientId))
+            {
+                authority.Elapse(Time.unscaledDeltaTime, hasDriver);
+            }
+            if (VehicleService.Exists)
+            {
+                VehicleService.Current.ServerFrame(this, frameImpact, frameImpactLocal, frameImpactOther, frameEnergy, frameRecovered, frameDistance,
+                    Time.unscaledDeltaTime);
+            }
+            frameImpact = 0f;
+            frameImpactOther = 0;
+            frameEnergy = 0f;
+            frameRecovered = 0f;
+            frameDistance = 0f;
+        }
+
+        /// <summary>After every server simulation step: collect what happened for damage, fuel and people who were hit.</summary>
+        private void OnServerStepped(VehicleSimulator sim, Vector3 moved)
+        {
+            if (sim.LastImpact > frameImpact)
+            {
+                frameImpact = sim.LastImpact;
+                frameImpactLocal = sim.LastImpactLocal;
+                frameImpactOther = sim.LastImpactOther;
+            }
+            frameEnergy += sim.EnergyUsed;
+            frameRecovered += sim.EnergyRecovered;
+            frameDistance += new Vector2(moved.x, moved.z).magnitude;
+            if (sim.PedestrianCount > 0 && VehicleService.Exists)
+            {
+                VehicleService.Current.PedestriansTouched(this, sim);
+            }
+        }
+
+        /// <summary>Server: moves the car somewhere (admin teleport, a reset). The driver's prediction starts again from there.</summary>
+        public void ServerPlace(Vector3 position, float yaw)
+        {
+            if (!IsServer)
+            {
+                return;
+            }
+            placement++;
+            authority.Place(new VehicleState(position, yaw));
+            transform.SetPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f));
+        }
+
+        private void ServerTick()
+        {
+            ulong driver = Driver;
+            bool remoteDriver = driver != VehicleSeats.Empty && driver != NetworkManager.ServerClientId && driver != NetworkManager.LocalClientId;
+            if (remoteDriver)
+            {
+                OwnerStateRpc(new VehicleOwnerState
+                {
+                    tick = NetworkManager.NetworkTickSystem.ServerTime.Tick, handled = authority.Handled, placement = placement, state = authority.State
+                }, driverSession, RpcTarget.Single(driver, RpcTargetUse.Temp));
+            }
+            if (authority.MoveTime == sentMoveTime && placement == sentPlacement)
+            {
+                // Nothing was simulated since the last tick (a parked car): nothing new to show.
+                return;
+            }
+            VehicleState s = authority.State;
+            bool moved = (s.position - sentPosition).sqrMagnitude > 0.000001f || placement != sentPlacement || s.velocity.sqrMagnitude > 0.0001f;
+            restCount = moved ? 0 : restCount + 1;
+            if (restCount > RestMessages && restCount % (int)NetworkManager.NetworkTickSystem.TickRate != 0)
+            {
+                return;
+            }
+            VehicleSnapshot snapshot = VehicleSnapshot.From(s, authority.Last, simulator.TyreSlip);
+            VehicleOtherState message = new VehicleOtherState(authority.MoveTime, snapshot, placement);
+            hostPlayback?.Add(message.Time, message.Snapshot, placement != sentPlacement, Time.unscaledTimeAsDouble);
+            sentMoveTime = authority.MoveTime;
+            sentPosition = s.position;
+            sentPlacement = placement;
+            OtherStateRpc(message, remoteDriver ? RpcTarget.Not(driver, RpcTargetUse.Temp) : RpcTarget.NotServer);
+        }
+
+        [Rpc(SendTo.SpecifiedInParams, Delivery = RpcDelivery.Unreliable)]
+        private void OwnerStateRpc(VehicleOwnerState message, byte session, RpcParams rpcParams = default)
+        {
+            if (IsServer || !IsLocalDriver || !message.state.IsFinite())
+            {
+                return;
+            }
+            heardAt = Time.unscaledTime;
+            if (predictor == null || session != predictorSession)
+            {
+                // First answer to this time behind the wheel: start predicting from the server's car.
+                predictorSession = session;
+                predictor = new VehiclePredictor(simulator, message.state, message.handled);
+                newestTick = message.tick;
+                seenPlacement = message.placement;
+                for (int i = 0; i < sentUpTo.Length; i++)
+                {
+                    sentUpTo[i] = message.handled;
+                }
+                glide = Shown.position - message.state.position;
+                if (glide.sqrMagnitude > SnapDistance * SnapDistance)
+                {
+                    glide = Vector3.zero;
+                }
+                return;
+            }
+            if (message.tick <= newestTick)
+            {
+                return;
+            }
+            newestTick = message.tick;
+            bool placed = message.placement != seenPlacement;
+            seenPlacement = message.placement;
+            Vector3 correction = predictor.Answer(message.handled, message.state, placed);
+            if (correction != Vector3.zero)
+            {
+                ShownCorrections++;
+            }
+            glide += correction;
+            if (placed || glide.sqrMagnitude > SnapDistance * SnapDistance)
+            {
+                glide = Vector3.zero;
+            }
+        }
+
+        [Rpc(SendTo.SpecifiedInParams, Delivery = RpcDelivery.Unreliable)]
+        private void OtherStateRpc(VehicleOtherState message, RpcParams rpcParams = default)
+        {
+            if (IsServer || playback == null || !message.IsValid || (IsLocalDriver && predictor != null))
+            {
+                return;
+            }
+            bool placed = message.placement != sentPlacement;
+            sentPlacement = message.placement;
+            playback.Add(message.Time, message.Snapshot, placed, Time.unscaledTimeAsDouble);
+        }
+    }
+}

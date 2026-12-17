@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using CityGame.Net;
 using CityGame.Player;
 using CityGame.Server;
+using CityGame.Vehicles;
 using Unity.Netcode;
 
 namespace CityGame.Network.Server
@@ -209,7 +210,7 @@ namespace CityGame.Network.Server
             List<string> answer;
             try
             {
-                answer = await Answer(session.username, request, target ?? string.Empty, duration ?? string.Empty, reason ?? string.Empty);
+                answer = await Answer(session.username, clientId, request, target ?? string.Empty, duration ?? string.Empty, reason ?? string.Empty);
             }
             catch (StoreUnavailableException)
             {
@@ -223,7 +224,7 @@ namespace CityGame.Network.Server
             reply(answer);
         }
 
-        private async Task<List<string>> Answer(string by, AdminRequest request, string target, string duration, string reason)
+        private async Task<List<string>> Answer(string by, ulong clientId, AdminRequest request, string target, string duration, string reason)
         {
             switch (request)
             {
@@ -250,9 +251,22 @@ namespace CityGame.Network.Server
                     return new List<string> { await SetName(by, target, duration, reason) };
                 case AdminRequest.DeleteCharacter:
                     return new List<string> { await DeleteCharacter(by, target, duration == ConfirmWord) };
+                case AdminRequest.Vehicle:
+                    return new List<string>(RunCarCommand(by, clientId, target + " " + duration + " " + reason).Split('\n'));
                 default:
                     return new List<string> { "Unknown request." };
             }
+        }
+
+        /// <summary>A car command from the F10 panel (the whole line, split over the three text fields).</summary>
+        private static string RunCarCommand(string by, ulong clientId, string line)
+        {
+            ServerCommand command = ServerCommand.Parse(line);
+            if (command == null || !VehicleService.IsAdminCommand(command.name))
+            {
+                return VehicleService.AdminHelp;
+            }
+            return VehicleService.Exists ? VehicleService.Current.Admin(by, clientId, command.name, command.args, ServerHost.BaseFolder) : "Cars are not running.";
         }
 
         /// <summary>One row per player: name, address, minutes online, admin (separated by tabs).</summary>

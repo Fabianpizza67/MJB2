@@ -32,6 +32,7 @@ namespace CityGame.UI
         private string reason = string.Empty;
         private string newFirst = string.Empty;
         private string newLast = string.Empty;
+        private string carCommand = string.Empty;
         private string deleteArmedFor;
         private float deleteArmedUntil;
         private Vector2 scroll;
@@ -128,6 +129,12 @@ namespace CityGame.UI
             if (request == TabRequests[tab])
             {
                 lines = answer;
+                return;
+            }
+            if (request == AdminRequest.Vehicle)
+            {
+                lines = answer;
+                result = "Car command answered (shown in the list above).";
                 return;
             }
             if (request == AdminRequest.CharacterInfo)
@@ -263,6 +270,24 @@ namespace CityGame.UI
                 }
             }
             GUILayout.EndHorizontal();
+            GUILayout.EndVertical();
+            GUILayout.EndHorizontal();
+            DrawCarTools();
+        }
+
+        /// <summary>One line for the car commands (spawncar, removecar, ...); "help" or an empty line lists them.</summary>
+        private void DrawCarTools()
+        {
+            GUILayout.BeginHorizontal();
+            carCommand = Field("Car command (e.g. spawncar zeppa_uno 3 - here, listcars, repaircar XX-999-X)", carCommand, 200, 640f);
+            GUILayout.BeginVertical();
+            GUILayout.Label(" ");
+            if (GUILayout.Button("Run car command", GUILayout.Width(170f)) && relay != null)
+            {
+                // The relay has three text fields of up to 220 characters; the server joins them again.
+                string line = carCommand.Trim();
+                relay.Ask(AdminRequest.Vehicle, line, string.Empty, string.Empty);
+            }
             GUILayout.EndVertical();
             GUILayout.EndHorizontal();
         }

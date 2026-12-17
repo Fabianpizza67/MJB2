@@ -9,6 +9,7 @@ using CityGame.Economy;
 using CityGame.Net;
 using CityGame.Server;
 using CityGame.Shop;
+using CityGame.Vehicles;
 using CityGame.World;
 using Unity.Netcode;
 using Unity.Netcode.Transports.UTP;
@@ -155,6 +156,7 @@ namespace CityGame.Network.Server
             SavedWorld world = await Task.Run(() => store.LoadWorld());
             List<IpBan> bans = await Task.Run(() => store.LoadIpBans());
             HashSet<string> citizenNumbers = await Task.Run(() => store.LoadCitizenNumbers());
+            SavedVehicles vehicles = await Task.Run(() => store.LoadVehicles());
             if (this == null || closed)
             {
                 return;
@@ -173,6 +175,7 @@ namespace CityGame.Network.Server
             ShopController.Persistence = new ShopSaver(shops, queue);
             CharacterService.Begin(new CharacterSaver(queue), citizenNumbers);
             CharacterService.Logged += ServerLog.Info;
+            StartVehicles(vehicles);
             RestoreWorld(world);
             StartNetwork();
             admin = new ServerAdmin(this);
@@ -191,6 +194,22 @@ namespace CityGame.Network.Server
             {
                 ServerLog.Info("trusted_proxy_ips is empty: forwarding headers are ignored (right without a proxy, wrong behind nginx).");
             }
+        }
+
+        /// <summary>The cars: the runtime vehicles.config.json next to the executable, then every stored car (spawned once the network runs).</summary>
+        private void StartVehicles(SavedVehicles vehicles)
+        {
+            string problem = VehicleConfigStore.LoadRuntime(BaseFolder);
+            if (problem != null)
+            {
+                ServerLog.Warning(VehicleConfigStore.FileName + ": " + problem);
+            }
+            VehicleService service = VehicleService.Begin(new VehicleSaver(queue), vehicles);
+            service.MinHandlingLevel = config.min_handling_level;
+            service.WarningCount = config.vehicle_warning_count;
+            VehicleService.Logged += ServerLog.Info;
+            ServerLog.Info("Vehicles: " + vehicles.vehicles.Count + " stored car(s), " + VehicleConfigStore.Current.models.Length + " models, handling level at least "
+                + service.MinHandlingLevel + ".");
         }
 
         private void StartNetwork()
@@ -305,6 +324,10 @@ namespace CityGame.Network.Server
             authApi?.Dispose();
             if (queue != null)
             {
+                if (VehicleService.Exists)
+                {
+                    VehicleService.Current.SaveAll(true);
+                }
                 SaveEverything();
                 queue.Publish();
                 bool stored = queue.WaitUntilStored(20000);
@@ -315,6 +338,8 @@ namespace CityGame.Network.Server
             ShopController.Persistence = null;
             CharacterService.Logged -= ServerLog.Info;
             CharacterService.End();
+            VehicleService.Logged -= ServerLog.Info;
+            VehicleService.End();
             PlayerAdminBackend.Current = null;
             PlayerAccounts.Clear();
             ServerLog.Close();

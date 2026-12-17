@@ -28,12 +28,17 @@ namespace CityGame.Player
         [SerializeField] private float minPitch = -85f;
         [SerializeField] private float maxPitch = 85f;
 
+        /// <summary>How far the head turns left or right inside a vehicle.</summary>
+        public const float MaxMountYaw = 150f;
+
         private InputAction lookAction;
         private InputAction interactAction;
         private InputAction releaseCursorAction;
 
         private float yaw;
         private float pitch;
+        private float mountYaw;
+        private bool wasMounted;
         private Camera sceneCamera;
         private bool uiWasOpen;
         private Vector3 eyePosition;
@@ -157,7 +162,15 @@ namespace CityGame.Player
             bool isPointerDelta = activeControl != null && activeControl.device is Pointer;
             float scale = isPointerDelta ? mouseSensitivity : stickSensitivity * Time.deltaTime;
 
-            yaw = Mathf.Repeat(yaw + look.x * scale, 360f);
+            if (controller.Mount != null)
+            {
+                // In a vehicle the look is relative to the vehicle and cannot turn all the way round.
+                mountYaw = Mathf.Clamp(mountYaw + look.x * scale, -MaxMountYaw, MaxMountYaw);
+            }
+            else
+            {
+                yaw = Mathf.Repeat(yaw + look.x * scale, 360f);
+            }
             pitch = Mathf.Clamp(pitch - look.y * scale, minPitch, maxPitch);
         }
 
@@ -166,6 +179,28 @@ namespace CityGame.Player
             if (!IsSpawned || !IsOwner)
             {
                 return;
+            }
+
+            IPlayerMount mount = controller.Mount;
+            if (mount != null)
+            {
+                if (!wasMounted)
+                {
+                    // Getting in: look straight ahead through the windscreen.
+                    wasMounted = true;
+                    mountYaw = 0f;
+                    pitch = 6f;
+                }
+                Transform eye = mount.EyeAnchor;
+                playerCamera.transform.SetPositionAndRotation(eye.position, eye.rotation * Quaternion.Euler(pitch, mountYaw, 0f));
+                return;
+            }
+            if (wasMounted)
+            {
+                // Getting out: keep looking where the camera looked.
+                wasMounted = false;
+                yaw = Mathf.Repeat(playerCamera.transform.eulerAngles.y, 360f);
+                pitch = 0f;
             }
 
             // After a correction by the server the camera glides to the right place instead of jumping.

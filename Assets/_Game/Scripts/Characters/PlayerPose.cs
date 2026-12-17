@@ -207,7 +207,19 @@ namespace CityGame.Characters
 
             // The seat position stays after standing up, so the body can slide back from it.
             inputs.seated = false;
-            if (IsSeated && SeatRegistry.TryGet(seat.Value, out SeatInfo info))
+            IPlayerMount mount = controller != null ? controller.Mount : null;
+            if (mount != null)
+            {
+                // A vehicle seat uses the same seated pose as a bench.
+                inputs.seated = true;
+                inputs.seatPosition = mount.SeatPosition;
+                inputs.seatYaw = mount.SeatYaw;
+                inputs.velocity = Vector2.zero;
+                inputs.verticalVelocity = 0f;
+                inputs.grounded = true;
+                inputs.sprint = false;
+            }
+            else if (IsSeated && SeatRegistry.TryGet(seat.Value, out SeatInfo info))
             {
                 inputs.seated = true;
                 inputs.seatPosition = info.position;

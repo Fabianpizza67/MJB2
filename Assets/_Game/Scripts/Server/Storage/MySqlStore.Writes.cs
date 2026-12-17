@@ -83,7 +83,11 @@ namespace CityGame.Server
                     ApplyCharacter(connection, transaction, character);
                     break;
                 default:
-                    throw new InvalidOperationException("Unknown change " + job.GetType().Name + ".");
+                    if (!ApplyVehicleJob(connection, transaction, job))
+                    {
+                        throw new InvalidOperationException("Unknown change " + job.GetType().Name + ".");
+                    }
+                    break;
             }
         }
 

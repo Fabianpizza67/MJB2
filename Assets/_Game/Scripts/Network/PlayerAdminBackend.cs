@@ -16,7 +16,10 @@ namespace CityGame.Network
         CharacterInfo = 7,
         ForceRename = 8,
         SetName = 9,
-        DeleteCharacter = 10
+        DeleteCharacter = 10,
+
+        /// <summary>A car command line (spawncar, removecar, ...), split over the target, duration and reason fields.</summary>
+        Vehicle = 11
     }
 
     /// <summary>The server side of the admin panel; the implementation only exists in server builds.</summary>

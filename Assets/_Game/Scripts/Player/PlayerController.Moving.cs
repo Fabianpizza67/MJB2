@@ -149,6 +149,21 @@ namespace CityGame.Player
             {
                 return;
             }
+            if (mount != null)
+            {
+                // Riding: the vehicle moves the player; nothing to simulate or play back.
+                transform.SetPositionAndRotation(mount.SeatPosition, Quaternion.Euler(0f, mount.SeatYaw, 0f));
+                return;
+            }
+            if (awaitingPlacement)
+            {
+                // Just got out: stand beside the seat until the server's placement arrives (or give up waiting after a while).
+                if (Time.unscaledTime - awaitingSince < 1.5f)
+                {
+                    return;
+                }
+                awaitingPlacement = false;
+            }
             if (IsOwner)
             {
                 MoveOwn();
@@ -171,7 +186,7 @@ namespace CityGame.Player
         private void LateUpdate()
         {
             // On a host other players really move in small steps, whenever their input arrives: only the body glides.
-            if (IsSpawned && IsServer && playback != null && visual != null
+            if (IsSpawned && IsServer && mount == null && playback != null && visual != null
                 && playback.Read(Time.unscaledTimeAsDouble, Time.unscaledDeltaTime, out Vector3 position, out float yaw))
             {
                 visual.SetPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f));
@@ -257,6 +272,11 @@ namespace CityGame.Player
         /// <summary>Server, every network tick: the true place to the owner and, while it changes, to everybody else.</summary>
         private void SendStates()
         {
+            if (mount != null)
+            {
+                // Everybody follows the seat of the vehicle; the vehicle sends its own states.
+                return;
+            }
             if (!IsOwner)
             {
                 OwnerStateRpc(new OwnerState
@@ -305,8 +325,18 @@ namespace CityGame.Player
             ping.Answered(message.handled, Time.unscaledTime);
             Ping = ping.Milliseconds;
             ServerFrameRate = message.serverFrameRate;
+            if (mount != null)
+            {
+                // Riding: the placement that takes the player out of the seat is checked once the seat is free here too.
+                return;
+            }
             bool placed = message.placement != seenPlacement;
             seenPlacement = message.placement;
+            if (awaitingPlacement && !placed)
+            {
+                return;
+            }
+            awaitingPlacement = false;
             Vector3 correction = predictor.Answer(message.handled, message.state, placed);
             glide += correction;
             if (!placed)
@@ -322,12 +352,16 @@ namespace CityGame.Player
         [Rpc(SendTo.NotOwner, Delivery = RpcDelivery.Unreliable)]
         private void OtherStateRpc(OtherState message)
         {
-            if (IsServer || playback == null)
+            if (IsServer || playback == null || mount != null)
             {
                 return;
             }
             bool placed = seenPlacement >= 0 && message.placement != seenPlacement;
             seenPlacement = message.placement;
+            if (placed)
+            {
+                awaitingPlacement = false;
+            }
             playback.Add(message.Time, message.position, message.Yaw, message.resting, placed, Time.unscaledTimeAsDouble, message.anim.ToUInt());
         }
 
