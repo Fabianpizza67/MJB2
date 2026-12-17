@@ -1,0 +1,354 @@
+using System;
+using UnityEngine;
+
+namespace CityGame.Vehicles
+{
+    /// <summary>How a car is powered. Hybrids use the battery at low speed and the tank above it.</summary>
+    public enum EnergyKind : byte
+    {
+        Petrol = 0,
+        Electric = 1,
+        Hybrid = 2
+    }
+
+    /// <summary>Price and equipment class. Mid and top cars get a centre screen and (later) a brand app.</summary>
+    public enum VehicleTier : byte
+    {
+        Cheap = 0,
+        Mid = 1,
+        Top = 2,
+        Super = 3,
+        Police = 4
+    }
+
+    public enum DriveKind : byte
+    {
+        Front = 0,
+        Rear = 1,
+        All = 2
+    }
+
+    /// <summary>One car model as it is written in vehicles.config.json. Every number is in SI units except where the name says.</summary>
+    [Serializable]
+    public class VehicleModelConfig
+    {
+        public string id = "model";
+        public string brand = "Brand";
+        public string name = "Model";
+        public string tier = "cheap";
+        public string energy = "petrol";
+        public string drive = "front";
+        public float mass_kg = 1200f;
+        public float power_kw = 70f;
+        public float top_speed_kmh = 170f;
+        /// <summary>Tyre grip compared with an ordinary car (1).</summary>
+        public float grip = 1f;
+        /// <summary>Best braking on dry asphalt at handling level 3, in g.</summary>
+        public float brake_g = 0.95f;
+        /// <summary>Drag coefficient times frontal area, m².</summary>
+        public float drag_area = 0.68f;
+        public float wheelbase = 2.5f;
+        public float track = 1.5f;
+        public float length = 3.9f;
+        public float width = 1.75f;
+        public float height = 1.5f;
+        public float cg_height = 0.55f;
+        public float wheel_radius = 0.31f;
+        public float max_steer_deg = 34f;
+        public int gears = 5;
+        public float fuel_litres = 40f;
+        public float fuel_l_per_100km = 6f;
+        public float battery_kwh = 0f;
+        public float battery_kwh_per_100km = 0f;
+        public int seats = 4;
+        public int price_cents = 0;
+
+        public VehicleTier Tier => ParseTier(tier);
+        public EnergyKind Energy => ParseEnergy(energy);
+        public DriveKind Drive => ParseDrive(drive);
+        public bool UsesFuel => Energy != EnergyKind.Electric;
+        public bool UsesBattery => Energy != EnergyKind.Petrol;
+        public string FullName => brand + " " + name;
+
+        public static VehicleTier ParseTier(string text)
+        {
+            switch ((text ?? string.Empty).ToLowerInvariant())
+            {
+                case "mid": return VehicleTier.Mid;
+                case "top": return VehicleTier.Top;
+                case "super": return VehicleTier.Super;
+                case "police": return VehicleTier.Police;
+                default: return VehicleTier.Cheap;
+            }
+        }
+
+        public static EnergyKind ParseEnergy(string text)
+        {
+            switch ((text ?? string.Empty).ToLowerInvariant())
+            {
+                case "electric": return EnergyKind.Electric;
+                case "hybrid": return EnergyKind.Hybrid;
+                default: return EnergyKind.Petrol;
+            }
+        }
+
+        public static DriveKind ParseDrive(string text)
+        {
+            switch ((text ?? string.Empty).ToLowerInvariant())
+            {
+                case "rear": return DriveKind.Rear;
+                case "all": return DriveKind.All;
+                default: return DriveKind.Front;
+            }
+        }
+    }
+
+    /// <summary>
+    /// One of the five handling levels: 1 is arcade and grippy, 5 is heavier and slippier. Every value multiplies the model's own
+    /// numbers, so all cars keep their character at every level.
+    /// </summary>
+    [Serializable]
+    public class HandlingLevelConfig
+    {
+        public int level = 1;
+        public string name = "Arcade";
+        public float grip = 1.2f;
+        /// <summary>How quickly the tyres build up side force (cornering stiffness per unit of load).</summary>
+        public float cornering = 14f;
+        public float brake = 1.15f;
+        public float weight_transfer = 0.4f;
+        /// <summary>0..1: pulls the car back toward the path the wheels point at (stability control).</summary>
+        public float stability_assist = 0.8f;
+        /// <summary>How much of the surface's wet grip loss is felt (0 = none, 1 = all).</summary>
+        public float wet_sensitivity = 0.4f;
+        public bool abs = true;
+        public bool traction_control = true;
+        /// <summary>Rear side grip while the handbrake is pulled, as a fraction.</summary>
+        public float handbrake_rear_grip = 0.45f;
+        /// <summary>Steering angle at 100 km/h as a fraction of the full angle (less turns calmer at speed).</summary>
+        public float steer_at_100 = 0.35f;
+        /// <summary>Seconds from straight to full lock.</summary>
+        public float steer_time = 0.18f;
+        /// <summary>Heavier cars feel heavier: inertia multiplier.</summary>
+        public float inertia = 1f;
+    }
+
+    /// <summary>Tyre grip of one surface type, dry and fully wet.</summary>
+    [Serializable]
+    public class SurfaceConfig
+    {
+        public string name = "asphalt";
+        public float dry = 1f;
+        public float wet = 0.75f;
+    }
+
+    /// <summary>When crashes start to hurt and how much.</summary>
+    [Serializable]
+    public class DamageConfig
+    {
+        public float min_impact_kmh = 8f;
+        public float points_per_kmh = 2.2f;
+        public float lights_break_kmh = 20f;
+        public float glass_breaks_kmh = 35f;
+        public float pedestrian_hurt_kmh = 10f;
+        public float pedestrian_hospital_kmh = 35f;
+        /// <summary>Engine health (0..100) below which the car smokes.</summary>
+        public float smoke_below = 30f;
+        /// <summary>Engine health below which power starts to drop.</summary>
+        public float power_loss_below = 60f;
+    }
+
+    /// <summary>Prices of the government stations and the garage, all in cents.</summary>
+    [Serializable]
+    public class VehicleEconomyConfig
+    {
+        public int fuel_cents_per_litre = 195;
+        public int charge_cents_per_kwh = 45;
+        public int repair_cents_per_point = 35;
+        public int repair_min_cents = 2500;
+        public int repair_kit_cents = 4500;
+        /// <summary>Health points a repair kit gives back to every damaged part, up to this many.</summary>
+        public int repair_kit_restore = 25;
+        public int max_cars_per_account = 2;
+    }
+
+    /// <summary>
+    /// Everything about vehicles that a designer may want to change without code: vehicles.config.json. Defaults are in
+    /// Resources/Vehicles/VehicleDefaults.json (the same as server/vehicles.config.example.json); the server reads its runtime
+    /// copy next to the executable, sends it to every client (prediction must use the same numbers) and reloads it with
+    /// the console command reloadconfig. km/h everywhere players see a speed.
+    /// </summary>
+    [Serializable]
+    public class VehicleConfig
+    {
+        public int version = 1;
+        public VehicleEconomyConfig economy = new VehicleEconomyConfig();
+        public DamageConfig damage = new DamageConfig();
+        public HandlingLevelConfig[] handling_levels = new HandlingLevelConfig[0];
+        public SurfaceConfig[] surfaces = new SurfaceConfig[0];
+        public VehicleModelConfig[] models = new VehicleModelConfig[0];
+
+        public const int MinLevel = 1;
+        public const int MaxLevel = 5;
+
+        /// <summary>Parses and checks a config. Throws FormatException with a plain message when it cannot be used.</summary>
+        public static VehicleConfig Parse(string json)
+        {
+            VehicleConfig config;
+            try
+            {
+                config = JsonUtility.FromJson<VehicleConfig>(json ?? string.Empty);
+            }
+            catch (ArgumentException)
+            {
+                throw new FormatException("vehicles.config.json is not valid JSON.");
+            }
+            if (config == null)
+            {
+                throw new FormatException("vehicles.config.json is empty.");
+            }
+            config.Validate();
+            return config;
+        }
+
+        /// <summary>Clamps every number into a range the physics can always handle and checks that the lists are complete.</summary>
+        public void Validate()
+        {
+            economy = economy ?? new VehicleEconomyConfig();
+            damage = damage ?? new DamageConfig();
+            if (handling_levels == null || handling_levels.Length != MaxLevel)
+            {
+                throw new FormatException("vehicles.config.json needs exactly 5 handling_levels.");
+            }
+            for (int i = 0; i < handling_levels.Length; i++)
+            {
+                HandlingLevelConfig h = handling_levels[i];
+                if (h == null || h.level != i + 1)
+                {
+                    throw new FormatException("handling_levels must be listed in order 1 to 5.");
+                }
+                h.grip = Mathf.Clamp(h.grip, 0.4f, 2f);
+                h.cornering = Mathf.Clamp(h.cornering, 3f, 30f);
+                h.brake = Mathf.Clamp(h.brake, 0.3f, 2f);
+                h.weight_transfer = Mathf.Clamp(h.weight_transfer, 0f, 1.5f);
+                h.stability_assist = Mathf.Clamp01(h.stability_assist);
+                h.wet_sensitivity = Mathf.Clamp(h.wet_sensitivity, 0f, 1.5f);
+                h.handbrake_rear_grip = Mathf.Clamp(h.handbrake_rear_grip, 0.1f, 1f);
+                h.steer_at_100 = Mathf.Clamp(h.steer_at_100, 0.1f, 1f);
+                h.steer_time = Mathf.Clamp(h.steer_time, 0.03f, 1f);
+                h.inertia = Mathf.Clamp(h.inertia, 0.5f, 2f);
+            }
+            if (surfaces == null || surfaces.Length == 0)
+            {
+                throw new FormatException("vehicles.config.json needs at least one surface.");
+            }
+            for (int i = 0; i < surfaces.Length; i++)
+            {
+                surfaces[i].dry = Mathf.Clamp(surfaces[i].dry, 0.1f, 1.5f);
+                surfaces[i].wet = Mathf.Clamp(surfaces[i].wet, 0.05f, surfaces[i].dry);
+            }
+            if (models == null || models.Length == 0 || models.Length > 250)
+            {
+                throw new FormatException("vehicles.config.json needs between 1 and 250 models.");
+            }
+            for (int i = 0; i < models.Length; i++)
+            {
+                ValidateModel(models[i]);
+                for (int j = 0; j < i; j++)
+                {
+                    if (models[j].id == models[i].id)
+                    {
+                        throw new FormatException("Two models are called " + models[i].id + ".");
+                    }
+                }
+            }
+            economy.fuel_cents_per_litre = Mathf.Clamp(economy.fuel_cents_per_litre, 0, 100000);
+            economy.charge_cents_per_kwh = Mathf.Clamp(economy.charge_cents_per_kwh, 0, 100000);
+            economy.repair_cents_per_point = Mathf.Clamp(economy.repair_cents_per_point, 0, 100000);
+            economy.repair_min_cents = Mathf.Clamp(economy.repair_min_cents, 0, 10000000);
+            economy.repair_kit_cents = Mathf.Clamp(economy.repair_kit_cents, 0, 10000000);
+            economy.repair_kit_restore = Mathf.Clamp(economy.repair_kit_restore, 1, 100);
+            economy.max_cars_per_account = Mathf.Clamp(economy.max_cars_per_account, 0, 100);
+            damage.min_impact_kmh = Mathf.Clamp(damage.min_impact_kmh, 1f, 100f);
+            damage.points_per_kmh = Mathf.Clamp(damage.points_per_kmh, 0f, 20f);
+            damage.smoke_below = Mathf.Clamp(damage.smoke_below, 0f, 100f);
+            damage.power_loss_below = Mathf.Clamp(damage.power_loss_below, 1f, 100f);
+            damage.pedestrian_hurt_kmh = Mathf.Clamp(damage.pedestrian_hurt_kmh, 1f, 200f);
+            damage.pedestrian_hospital_kmh = Mathf.Clamp(damage.pedestrian_hospital_kmh, damage.pedestrian_hurt_kmh, 300f);
+        }
+
+        private static void ValidateModel(VehicleModelConfig m)
+        {
+            if (m == null || string.IsNullOrEmpty(m.id) || m.id.Length > 32)
+            {
+                throw new FormatException("Every model needs an id of at most 32 characters.");
+            }
+            m.brand = string.IsNullOrEmpty(m.brand) ? "Car" : m.brand;
+            m.name = string.IsNullOrEmpty(m.name) ? m.id : m.name;
+            m.mass_kg = Mathf.Clamp(m.mass_kg, 400f, 6000f);
+            m.power_kw = Mathf.Clamp(m.power_kw, 10f, 1500f);
+            m.top_speed_kmh = Mathf.Clamp(m.top_speed_kmh, 20f, 400f);
+            m.grip = Mathf.Clamp(m.grip, 0.5f, 2f);
+            m.brake_g = Mathf.Clamp(m.brake_g, 0.3f, 1.6f);
+            m.drag_area = Mathf.Clamp(m.drag_area, 0.2f, 3f);
+            m.wheelbase = Mathf.Clamp(m.wheelbase, 1.8f, 4f);
+            m.track = Mathf.Clamp(m.track, 1.1f, 2.1f);
+            m.length = Mathf.Clamp(m.length, m.wheelbase + 0.4f, 6.5f);
+            m.width = Mathf.Clamp(m.width, m.track + 0.1f, 2.5f);
+            m.height = Mathf.Clamp(m.height, 0.9f, 2.4f);
+            m.cg_height = Mathf.Clamp(m.cg_height, 0.3f, 1.2f);
+            m.wheel_radius = Mathf.Clamp(m.wheel_radius, 0.22f, 0.45f);
+            m.max_steer_deg = Mathf.Clamp(m.max_steer_deg, 15f, 45f);
+            m.gears = Mathf.Clamp(m.gears, 1, 9);
+            m.fuel_litres = Mathf.Clamp(m.fuel_litres, 0f, 200f);
+            m.fuel_l_per_100km = Mathf.Clamp(m.fuel_l_per_100km, 0f, 60f);
+            m.battery_kwh = Mathf.Clamp(m.battery_kwh, 0f, 200f);
+            m.battery_kwh_per_100km = Mathf.Clamp(m.battery_kwh_per_100km, 0f, 80f);
+            m.seats = Mathf.Clamp(m.seats, 1, VehicleSeats.Max);
+            m.price_cents = Mathf.Max(0, m.price_cents);
+            if (m.UsesFuel && m.fuel_litres <= 0f)
+            {
+                m.fuel_litres = 40f;
+            }
+            if (m.UsesBattery && m.battery_kwh <= 0f)
+            {
+                m.battery_kwh = m.Energy == EnergyKind.Hybrid ? 1.5f : 50f;
+            }
+        }
+
+        public int ModelIndex(string id)
+        {
+            for (int i = 0; i < models.Length; i++)
+            {
+                if (string.Equals(models[i].id, id, StringComparison.OrdinalIgnoreCase))
+                {
+                    return i;
+                }
+            }
+            return -1;
+        }
+
+        public VehicleModelConfig Model(int index)
+        {
+            return models[Mathf.Clamp(index, 0, models.Length - 1)];
+        }
+
+        public HandlingLevelConfig Level(int level)
+        {
+            return handling_levels[Mathf.Clamp(level, MinLevel, MaxLevel) - 1];
+        }
+
+        /// <summary>Index of a surface by name; 0 (the first, normally asphalt) when unknown.</summary>
+        public int SurfaceIndex(string name)
+        {
+            for (int i = 0; i < surfaces.Length; i++)
+            {
+                if (surfaces[i].name == name)
+                {
+                    return i;
+                }
+            }
+            return 0;
+        }
+    }
+}

@@ -122,3 +122,6 @@ InitTestScene*.unity*
 server.config.json
 ServerLogs/
 Assets/_Game/Settings/Local.meta
+
+# Vehicles: the runtime copy of the vehicle numbers (the defaults are in Resources and server/vehicles.config.example.json)
+/vehicles.config.json

@@ -38,7 +38,23 @@ namespace CityGame.Core.EditorTools
             Run("CharacterRules", CityGame.Characters.EditorTools.SelfTestsCharacterRules.Run);
             Run("Characters", CityGame.Characters.EditorTools.SelfTestsCharacterService.Run);
             Run("Animation", CityGame.Characters.EditorTools.SelfTestsAnimation.Run);
+            RunVehicleGroups();
             Report("SELFTEST");
+        }
+
+        /// <summary>Only the vehicle groups, for quick work on cars (the full run includes them).</summary>
+        [MenuItem("City/Run Vehicle Self-Tests", priority = 102)]
+        public static void RunVehicles()
+        {
+            Failures.Clear();
+            checks = 0;
+            RunVehicleGroups();
+            Report("SELFTEST");
+        }
+
+        private static void RunVehicleGroups()
+        {
+            Run("VehiclePhysics", CityGame.Vehicles.EditorTools.SelfTestsVehiclePhysics.Run);
         }
 
         /// <summary>Checks that need the loaded, merged scene: enter Play mode first.</summary>
