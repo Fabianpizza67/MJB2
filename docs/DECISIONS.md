@@ -1135,3 +1135,38 @@ City/Run Movement Play Test: two real client programs, server in the editor on t
 - **Not tested on MariaDB**: the test copy is only reachable through the VM, which was off limits this time, so the MariaDB runs
   were skipped. Migration 003 and the MariaDB car saving and loading (`MySqlStore.Vehicles`) have only been compiled, not run.
   Run `City/Run Self-Tests` and `City/Run Online Play Test` against a `_test` copy before deploying.
+
+## Fourth deployment: drivable cars (decisions made while unattended)
+- Installed on 17 December 2026: the server build of commit 0d771e6 (protocol 5, migration 003_vehicles). Before it, protocol 3
+  (character creation) was running; the animation build (protocol 4) was never installed. Nobody was online. The firewall and
+  nginx were left alone; port 7790 is unchanged. The VM was not rebooted; the service is enabled at boot.
+- Backups: one by hand first (`cityserver-backup`), copied as `predeploy-vehicles-20261217-191329.sql.gz` (complete dump, 16
+  tables), plus a copy of `server.config.json` as `server.config.predeploy-vehicles.json` in the same folder; `update-server.sh`
+  made one more. Rollback copies: `/opt/cityserver.previous` is now the protocol-3 build, `/opt/cityserver.previous2` the
+  protocol-2 build; the protocol-1 copy was removed (at most two older copies). Going back to protocol 3 works without restoring
+  the database: migration 003 only adds tables, which the old build ignores.
+- `server.config.json`: only the two new keys were added, with their defaults (`min_handling_level` 1, `vehicle_warning_count`
+  150), as text appended before the closing brace. A check compared every old key and value before writing.
+- Copy test first: the backup was restored into a temporary database on the VM, reached from the editor through an SSH tunnel by a
+  temporary user that could only reach the copy and the migration test's scratch database. Migration 003 ran on the real data.
+  Self-tests 786 passed, online play test 153 passed (both with MariaDB). Everything temporary was removed afterwards.
+- **The copy test found a real bug, fixed before installing**: a car save used `INSERT ... ON DUPLICATE KEY UPDATE`, which also
+  fires on the unique plate. On MariaDB a new car with a plate that is already taken would have overwritten the other car (and its
+  bundled payment would have been stored). Now the save updates by id or inserts, so a taken plate fails and the whole change,
+  payment included, is refused. The in-memory store already refused it, which is why the earlier tests did not see it.
+- **New test**: `SelfTestsVehicleStore` runs on the -nodb store and on the MariaDB test copy: a car, its key and repair kits come
+  back from a fresh store object; after a crash (the last change never handed to the database) a parked car comes back where it
+  was last saved; pump, garage and kit payments are stored with the fuel, the repair and the kit; a refused car save refuses its
+  payment too. The MariaDB part also checks that migration 003 is applied and made the three tables.
+- **Second fix**: the server ran walking commands that were still on their way when a player sat down in a car, which moved the
+  switched-off walking body and logged "CharacterController.Move called on inactive controller" twice per entry. Walking commands
+  are now ignored while seated. Four "NetworkVariable is written to ... before spawned" warnings per car spawn remain: the server
+  sets a car's values just before spawning it, which NGO supports; they are only warnings.
+- **Car config on the VM**: the service user cannot write in the game folder, so the server could not create
+  `vehicles.config.json` and logged "could not be read" (it used the defaults, which are the same numbers). The example from the
+  build was installed as `vehicles.config.json` (root:cityserver, 640) and `update-server.sh` now does this itself when the file
+  is missing. Only the server build was rebuilt for these fixes; both fixes are server-side, so the Windows client built earlier
+  (protocol 5) still matches.
+- Checked before and after with counts and checksums: accounts, wallets (cash and bank), shops and shop slots, character positions
+  and names are all the same. The admin log has one more row, the normal "stop". The car tables exist and are empty.
+- The sudo rule `/etc/sudoers.d/90-claude` was left in place, as asked.

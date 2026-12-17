@@ -159,9 +159,10 @@ Settings in `server.config.json`:
 - `vehicle_warning_count` (default 150): a warning is written to the log when the server holds more cars than this.
 
 The car numbers (speeds, prices of fuel, charging, repairs and kits, cars per player, damage) are in `vehicles.config.json`
-next to `server.config.json`. Without it the server uses the defaults. To change them: copy `vehicles.config.example.json`
-from the build to `/opt/cityserver/game/vehicles.config.json`, edit it, then type `reloadconfig` (no restart needed). A file
-with mistakes is refused and the log says why; the old numbers stay. `update-server.sh` keeps this file.
+next to `server.config.json`. `update-server.sh` makes it from `vehicles.config.example.json` (the same numbers as the
+defaults) when it is missing, and keeps it at later updates. The server cannot write in its own folder, so without the file it
+logs "could not be read" and uses the defaults. To change the numbers: edit `/opt/cityserver/game/vehicles.config.json` with sudo,
+then type `reloadconfig` (no restart needed). A file with mistakes is refused and the log says why; the old numbers stay.
 
 Cars are stored in the tables `vehicles`, `vehicle_keys` and `account_items` (migration `003_vehicles.sql`, run automatically
 at start). Like money, do not edit cars in the database while the server runs.
