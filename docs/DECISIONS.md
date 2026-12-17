@@ -1170,3 +1170,34 @@ City/Run Movement Play Test: two real client programs, server in the editor on t
 - Checked before and after with counts and checksums: accounts, wallets (cash and bank), shops and shop slots, character positions
   and names are all the same. The admin log has one more row, the normal "stop". The car tables exist and are empty.
 - The sudo rule `/etc/sudoers.d/90-claude` was left in place, as asked.
+
+## Admin clock and weather, and lamps on the car test pad (decisions made while unattended)
+
+### Part 1 - What there was
+- No console command or F10 control changed the time or the weather. Only two debug keys existed, and only in development builds
+  (also the host): F5 (`System/DebugSkipTime`, the server moves the clock 3 hours on) and F8 (`System/DebugToggleRain`, rain on or
+  off on the host). The weather knew rain and wetness only; there was no storm. The clock follows real Amsterdam time plus a saved
+  offset; clock and weather were already saved in `world_state` every minute and at a stop.
+
+### Part 2 - Commands, panel, saving, network
+- **Console** (also through `cityserver-console` on the VM): `settime <HH:MM|morning|noon|evening|night>` (alone it shows the time,
+  frozen or not, the weather and the day), `freezetime`, `unfreezetime`, `setweather <clear|rain|storm>`. Named times fit the
+  December sun of the day/night cycle (sunrise 08:00, sunset 17:00): morning 09:00, noon 12:30, evening 17:30 (dusk, lamps
+  coming on), night 23:00. Wrong times (24:00, 12:5, 12:60, words it does not know) are refused with the usage line.
+- **F10 panel**: a row of time buttons (Morning, Noon, Evening, Night, a HH:MM field with Set time, Freeze, Unfreeze) and a row
+  of weather buttons (Clear, Rain, Storm). They send one new request kind, `AdminRequest.World`, with the command line; the
+  server checks the admin flag every time (as for every panel request) and answers in the panel's result line.
+- Every change goes into the admin log (`settime 23:00`, `freezetime at 23:00`, `setweather storm`, ...) with the admin's name,
+  or `console`, and the world is saved at once, not only at the next minute.
+- **Freezing**: the server keeps the frozen time and syncs a new `frozen` flag, so clients stop running the clock on between the
+  5-second syncs. `settime` while frozen moves the frozen clock (it stays frozen); unfreezing runs on from the frozen time. A frozen
+  clock counts no days while the server is off. The F5 debug key now goes through the same code (it also works when frozen).
+- **Storm**: a storm always rains (wetness as with rain, so car grip follows), and a new synced flag marks it. On every machine it
+  builds up and clears over 20 s: the sun loses up to 70 % and the ambient light 45 %, the streetlights come on (lamp factor at
+  least 0.8, also by day), and about every 6-20 s there is a 0.12 s lightning flash done with the ambient colour (no light, no
+  cost; each machine flashes on its own: decoration only). Medium and High get more drops blown sideways (550 and 1200 instead of
+  350 and 800); Low still shows no drops. No thunder sound yet. Stopping the rain (F8 or `setweather clear`) also ends a storm.
+- **Saved**: migration `004_world_controls.sql` adds `storm` and `clock_frozen` to `world_state` (`ADD COLUMN IF NOT EXISTS`, default
+  0, so it runs again safely and keeps today's behaviour). It runs automatically at the server's start. Old builds ignore them.
+- **Protocol 6**: the clock and weather objects got a network variable each, and the panel a new request kind, so old clients are
+  refused with "Update the game".

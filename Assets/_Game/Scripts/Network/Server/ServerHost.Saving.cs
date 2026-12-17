@@ -70,6 +70,12 @@ namespace CityGame.Network.Server
             });
         }
 
+        /// <summary>Saves the clock and the weather now (after an admin changed them), not only at the next minute.</summary>
+        public void SaveWorldNow()
+        {
+            SaveWorld();
+        }
+
         private void SaveWorld()
         {
             DayNightCycle clock = DayNightCycle.Instance;
@@ -83,7 +89,8 @@ namespace CityGame.Network.Server
                 world = new SavedWorld
                 {
                     exists = true, timeOfDay = clock.ServerHours, clockOffsetHours = clock.ServerOffsetHours, dayCount = clock.DayCount,
-                    raining = weather.IsRaining, wetness = weather.Wetness, savedAtUtc = DateTime.UtcNow
+                    raining = weather.IsRaining, wetness = weather.Wetness, savedAtUtc = DateTime.UtcNow,
+                    storm = weather.IsStorm, clockFrozen = clock.Frozen
                 }
             });
         }
@@ -97,11 +104,11 @@ namespace CityGame.Network.Server
             }
             if (DayNightCycle.Instance != null)
             {
-                DayNightCycle.Instance.ServerRestore(world.clockOffsetHours, world.dayCount, world.timeOfDay, world.savedAtUtc);
+                DayNightCycle.Instance.ServerRestore(world.clockOffsetHours, world.dayCount, world.timeOfDay, world.savedAtUtc, world.clockFrozen);
             }
             if (WeatherState.Instance != null)
             {
-                WeatherState.Instance.ServerRestore(world.raining, world.wetness);
+                WeatherState.Instance.ServerRestore(world.raining, world.wetness, world.storm);
             }
         }
     }

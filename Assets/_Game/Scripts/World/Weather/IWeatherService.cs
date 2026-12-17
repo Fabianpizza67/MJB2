@@ -11,6 +11,14 @@ namespace CityGame.World
         Wet = 2
     }
 
+    /// <summary>The weather an admin can set.</summary>
+    public enum WeatherSetting : byte
+    {
+        Clear = 0,
+        Rain = 1,
+        Storm = 2
+    }
+
     /// <summary>
     /// The weather as the rest of the game sees it. Today only a debug toggle drives it; a full weather system
     /// (forecast, seasons, automatic showers) can later implement this interface or call <see cref="SetRaining"/>
@@ -22,6 +30,12 @@ namespace CityGame.World
 
         /// <summary>True while it rains.</summary>
         bool IsRaining { get; }
+
+        /// <summary>True while an admin has set a storm (it always rains then).</summary>
+        bool IsStorm { get; }
+
+        /// <summary>0 (no storm) to 1 (full storm), eased on every machine so the light changes smoothly.</summary>
+        float StormBlend { get; }
 
         /// <summary>How wet roads and pavements are, 0 (dry) to 1 (soaked), on this machine.</summary>
         float Wetness { get; }
@@ -43,5 +57,9 @@ namespace CityGame.World
         public static bool IsRaining => Current != null && Current.IsRaining;
 
         public static WeatherKind State => Current != null ? Current.State : WeatherKind.Dry;
+
+        public static bool IsStorm => Current != null && Current.IsStorm;
+
+        public static float StormBlend => Current != null ? Current.StormBlend : 0f;
     }
 }

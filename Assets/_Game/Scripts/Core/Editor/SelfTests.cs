@@ -31,6 +31,7 @@ namespace CityGame.Core.EditorTools
             Run("Map", CityGame.World.EditorTools.SelfTestsMap.Run);
             Run("Quality", CityGame.World.EditorTools.SelfTestsQuality.Run);
             Run("Weather", CityGame.World.EditorTools.SelfTestsWeather.Run);
+            Run("WorldControls", CityGame.World.EditorTools.SelfTestsWorldControls.Run);
             Run("Movement", CityGame.Player.EditorTools.SelfTestsMovement.Run);
             Run("Auth", CityGame.Network.Server.EditorTools.SelfTestsAuth.Run);
             Run("Store", CityGame.Network.Server.EditorTools.SelfTestsStore.Run);

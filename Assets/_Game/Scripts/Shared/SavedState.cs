@@ -57,6 +57,12 @@ namespace CityGame.Net
         public bool raining;
         public float wetness;
         public DateTime savedAtUtc;
+
+        /// <summary>An admin set a storm (it also rains then).</summary>
+        public bool storm;
+
+        /// <summary>The clock stands still at <see cref="timeOfDay"/>.</summary>
+        public bool clockFrozen;
     }
 
     /// <summary>

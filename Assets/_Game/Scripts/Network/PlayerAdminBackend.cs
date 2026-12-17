@@ -19,7 +19,13 @@ namespace CityGame.Network
         DeleteCharacter = 10,
 
         /// <summary>A car command line (spawncar, removecar, ...), split over the target, duration and reason fields.</summary>
-        Vehicle = 11
+        Vehicle = 11,
+
+        /// <summary>A clock or weather command line (settime, freezetime, unfreezetime, setweather).</summary>
+        World = 12,
+
+        /// <summary>The highest request; the server refuses anything above it.</summary>
+        Last = World
     }
 
     /// <summary>The server side of the admin panel; the implementation only exists in server builds.</summary>

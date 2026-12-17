@@ -134,6 +134,18 @@ Console commands: `help`, `list`, `kick <name> [reason]`, `ban <name> <30m|12h|2
 After `stop` the server stays off until `sudo systemctl start cityserver`.
 Admins have the same in the game under F10 (without `banip`, `setadmin`, `say`, `save` and `stop`).
 
+### Time of day and weather
+
+| Command | What it does |
+|---|---|
+| `settime <HH:MM>` or `settime morning\|noon\|evening\|night` | moves the clock (09:00, 12:30, 17:30, 23:00); `settime` alone shows the time, the weather and the day |
+| `freezetime` / `unfreezetime` | stops the clock where it is / lets it run on from there (a frozen clock stays frozen after `settime` and a restart) |
+| `setweather clear\|rain\|storm` | changes the weather for everybody (a storm rains harder, darkens the sky, turns the streetlights on and flashes) |
+
+In the game: F10, the "Time" and "Weather" rows of buttons (admins only). Every change is written to the admin log and saved
+in `world_state` at once, so it survives a restart. Without commands the clock follows Amsterdam time. In development builds
+F5 moves the clock 3 hours on and F8 switches rain on or off on the host.
+
 Do not change money or shops in the database while the server runs: it keeps them in memory and would overwrite you.
 
 ### Cars

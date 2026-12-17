@@ -6,12 +6,17 @@ namespace CityGame.World
     /// <summary>
     /// Cheap visual rain: one particle system of stretched streaks in a box that follows the camera, one draw
     /// call, no lights, shadows or collisions. Medium and High only (fewer drops on Medium); Low shows none.
+    /// A storm brings more drops, blown sideways.
     /// No sound: the project has no audio yet; hook a rain loop to <see cref="Emitting"/> when it does.
     /// </summary>
     public class RainEffect : MonoBehaviour, CityGame.Core.IVisualOnly
     {
         /// <summary>Particles alive at once per level (Low, Medium, High).</summary>
         public static readonly int[] MaxDrops = { 0, 350, 800 };
+
+        /// <summary>Particles alive at once during a storm (heavier rain, blown sideways by the wind).</summary>
+        public static readonly int[] StormDrops = { 0, 550, 1200 };
+        public const float StormWind = 4.5f;
         public const float BoxSize = 30f;
         public const float FallHeight = 14f;
         public const float FallSpeed = 16f;
@@ -20,6 +25,7 @@ namespace CityGame.World
 
         private ParticleSystem system;
         private int currentMax = -1;
+        private bool currentStorm;
 
         /// <summary>True while drops are being emitted.</summary>
         public bool Emitting { get; private set; }
@@ -45,7 +51,7 @@ namespace CityGame.World
             main.startSpeed = 0f;
             main.startSize = 0.018f;
             main.simulationSpace = ParticleSystemSimulationSpace.World;
-            main.maxParticles = MaxDrops[MaxDrops.Length - 1];
+            main.maxParticles = StormDrops[StormDrops.Length - 1];
 
             ParticleSystem.ShapeModule shape = system.shape;
             shape.shapeType = ParticleSystemShapeType.Box;
@@ -76,7 +82,9 @@ namespace CityGame.World
             {
                 return;
             }
-            int max = MaxDrops[Mathf.Clamp((int)QualityTier.Current, 0, MaxDrops.Length - 1)];
+            bool storm = WeatherService.IsStorm;
+            int level = Mathf.Clamp((int)QualityTier.Current, 0, MaxDrops.Length - 1);
+            int max = storm ? StormDrops[level] : MaxDrops[level];
             Camera camera = Camera.main;
             bool want = WeatherService.IsRaining && max > 0 && camera != null;
             if (!want)
@@ -90,13 +98,17 @@ namespace CityGame.World
                 return;
             }
 
-            if (max != currentMax)
+            if (max != currentMax || storm != currentStorm)
             {
                 currentMax = max;
+                currentStorm = storm;
                 ParticleSystem.MainModule main = system.main;
                 main.maxParticles = max;
                 ParticleSystem.EmissionModule emission = system.emission;
                 emission.rateOverTime = max / (FallHeight / FallSpeed);
+                ParticleSystem.VelocityOverLifetimeModule velocity = system.velocityOverLifetime;
+                velocity.x = new ParticleSystem.MinMaxCurve(storm ? -StormWind : -0.6f);
+                velocity.z = new ParticleSystem.MinMaxCurve(storm ? StormWind * 0.4f : 0.3f);
             }
             Vector3 eye = camera.transform.position;
             system.transform.position = new Vector3(eye.x, eye.y + FallHeight * 0.6f, eye.z);

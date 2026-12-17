@@ -11,6 +11,9 @@ namespace CityGame.World
     /// Server-owned clock: the server reads real UTC time, converts it to Amsterdam time and syncs the
     /// time of day to clients through a NetworkVariable. Every machine then drives the one directional
     /// light (the only shadow caster), ambient light and the streetlight emission from that time.
+    /// Admins move the clock (settime) or stop it (freezetime); a frozen clock is synced as a flag so clients stop
+    /// running it on too. A storm darkens the sun and ambient light, switches the streetlights on and flashes now
+    /// and then (each machine on its own: the flashes are only decoration).
     /// Before connecting it simply runs on the local clock so the menu shows the right light.
     /// </summary>
     public class DayNightCycle : NetworkBehaviour
@@ -18,6 +21,12 @@ namespace CityGame.World
         private const float ServerSyncInterval = 5f;
         private const float DebugSkipHours = 3f;
         private const float DisplayCatchUpHoursPerSecond = 6f;
+
+        /// <summary>How much of the sun and the ambient light a full storm takes away, and how far it turns the lamps on.</summary>
+        public const float StormSunCut = 0.7f;
+        public const float StormAmbientCut = 0.45f;
+        public const float StormLampFactor = 0.8f;
+        private const float FlashSeconds = 0.12f;
 
         [SerializeField] private Light sun;
         [SerializeField] private InputActionAsset controls;
@@ -43,6 +52,8 @@ namespace CityGame.World
 
         private readonly NetworkVariable<float> syncedHours = new NetworkVariable<float>(
             0f, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+        private readonly NetworkVariable<bool> frozen = new NetworkVariable<bool>(
+            false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
 
         private readonly List<Renderer> glowRenderers = new List<Renderer>();
         private Material lampInstance;
@@ -59,6 +70,11 @@ namespace CityGame.World
         private bool hasDisplay;
         private float appliedLampFactor = -1f;
         private bool glowVisible;
+        private bool restoredFrozen;
+        private float frozenHours;
+        private float nextFlash;
+        private float flashUntil;
+        private readonly System.Random flashRandom = new System.Random();
 
         /// <summary>The time of day currently shown, in hours.</summary>
         public float DisplayHours => displayHours;
@@ -77,6 +93,12 @@ namespace CityGame.World
         /// <summary>Server: the current time of day in hours.</summary>
         public float ServerHours => syncedHours.Value;
 
+        /// <summary>Server (or offline): the time of day the clock shows right now, frozen or running.</summary>
+        public float ClockHours => CurrentServerHours();
+
+        /// <summary>True while an admin has stopped the clock (synced to everybody).</summary>
+        public bool Frozen => IsSpawned ? frozen.Value : restoredFrozen;
+
         /// <summary>Server: number of game days since the world was first started (starts at 1).</summary>
         public int DayCount { get; private set; } = 1;
 
@@ -84,11 +106,89 @@ namespace CityGame.World
         /// Server, before the network starts: continues the saved clock. The clock follows real time, so the offset
         /// is what counts; midnights that passed while the server was off are added to the day count.
         /// </summary>
-        public void ServerRestore(float offsetHours, int dayCount, float savedHours, DateTime savedAtUtc)
+        public void ServerRestore(float offsetHours, int dayCount, float savedHours, DateTime savedAtUtc, bool savedFrozen = false)
         {
             restoredOffsetHours = Mathf.Repeat(offsetHours, 24f);
+            restoredFrozen = savedFrozen;
+            frozenHours = Mathf.Repeat(savedHours, 24f);
+            if (savedFrozen)
+            {
+                // A frozen clock did not run while the server was off, so no days passed either.
+                DayCount = Mathf.Max(1, dayCount);
+                return;
+            }
             double hoursOff = Math.Max(0d, (DateTime.UtcNow - savedAtUtc).TotalHours);
             DayCount = Mathf.Max(1, dayCount) + (int)Math.Floor((savedHours + hoursOff) / 24d);
+        }
+
+        /// <summary>The offset that makes the clock show <paramref name="hours"/> at real Amsterdam time <paramref name="amsterdamHours"/>.</summary>
+        public static float OffsetFor(float hours, float amsterdamHours)
+        {
+            return Mathf.Repeat(hours - amsterdamHours, 24f);
+        }
+
+        /// <summary>Server only: moves the clock to a time of day (a frozen clock stays frozen, at the new time).</summary>
+        public bool ServerSetHours(float hours)
+        {
+            if (IsSpawned && !IsServer)
+            {
+                return false;
+            }
+            hours = Mathf.Repeat(hours, 24f);
+            if (Frozen)
+            {
+                frozenHours = hours;
+            }
+            else
+            {
+                serverOffsetHours = OffsetFor(hours, SunMath.AmsterdamHours(DateTime.UtcNow));
+                localOffsetHours = serverOffsetHours;
+            }
+            if (IsSpawned)
+            {
+                PushServerTime();
+            }
+            return true;
+        }
+
+        /// <summary>Server only: stops the clock where it is, or lets it run on from there.</summary>
+        public bool ServerFreeze(bool value)
+        {
+            if (IsSpawned && !IsServer)
+            {
+                return false;
+            }
+            if (value == Frozen)
+            {
+                return true;
+            }
+            float now = CurrentServerHours();
+            if (value)
+            {
+                frozenHours = now;
+            }
+            else
+            {
+                serverOffsetHours = OffsetFor(frozenHours, SunMath.AmsterdamHours(DateTime.UtcNow));
+                localOffsetHours = serverOffsetHours;
+            }
+            restoredFrozen = value;
+            if (IsSpawned)
+            {
+                frozen.Value = value;
+                PushServerTime();
+            }
+            return true;
+        }
+
+        private float CurrentServerHours()
+        {
+            if (Frozen)
+            {
+                return frozenHours;
+            }
+            float offset = IsSpawned ? serverOffsetHours : localOffsetHours;
+            return Mathf.Repeat(SunMath.AmsterdamHours(DateTime.UtcNow) + offset, 24f);
         }
 
         private void Awake()
@@ -147,7 +247,8 @@ namespace CityGame.World
             if (IsServer)
             {
                 serverOffsetHours = restoredOffsetHours;
-                syncedHours.Value = Mathf.Repeat(SunMath.AmsterdamHours(DateTime.UtcNow) + serverOffsetHours, 24f);
+                frozen.Value = restoredFrozen;
+                syncedHours.Value = CurrentServerHours();
                 PushServerTime();
             }
             receivedAt = Time.unscaledTime;
@@ -178,8 +279,8 @@ namespace CityGame.World
             }
 
             float target = IsSpawned
-                ? Mathf.Repeat(syncedHours.Value + (Time.unscaledTime - receivedAt) / 3600f, 24f)
-                : Mathf.Repeat(SunMath.AmsterdamHours(DateTime.UtcNow) + localOffsetHours, 24f);
+                ? (frozen.Value ? syncedHours.Value : Mathf.Repeat(syncedHours.Value + (Time.unscaledTime - receivedAt) / 3600f, 24f))
+                : CurrentServerHours();
 
             if (!hasDisplay)
             {
@@ -208,14 +309,13 @@ namespace CityGame.World
             {
                 return;
             }
-            serverOffsetHours = Mathf.Repeat(serverOffsetHours + DebugSkipHours, 24f);
-            PushServerTime();
+            ServerSetHours(CurrentServerHours() + DebugSkipHours);
         }
 
         private void PushServerTime()
         {
             nextServerSync = Time.unscaledTime + ServerSyncInterval;
-            float hours = Mathf.Repeat(SunMath.AmsterdamHours(DateTime.UtcNow) + serverOffsetHours, 24f);
+            float hours = CurrentServerHours();
             if (hours < syncedHours.Value - 12f)
             {
                 DayCount++;
@@ -235,23 +335,43 @@ namespace CityGame.World
             float elevation = SunMath.Elevation(hours, sunriseHour, sunsetHour, maxElevation);
             float azimuth = SunMath.Azimuth(hours, sunriseHour, sunsetHour);
             SunElevation = elevation;
-            LampFactor = SunMath.LampFactor(elevation);
+            float storm = WeatherService.StormBlend;
+            LampFactor = Mathf.Max(SunMath.LampFactor(elevation), storm * StormLampFactor);
+            float flash = Flash(storm);
 
             if (sun != null)
             {
                 sun.transform.rotation = SunMath.LightRotation(elevation, azimuth);
                 float daylight = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-2f, 10f, elevation));
-                sun.intensity = noonIntensity * daylight;
+                sun.intensity = noonIntensity * daylight * (1f - StormSunCut * storm);
                 sun.color = Color.Lerp(horizonColor, noonColor, Mathf.InverseLerp(0f, 18f, elevation));
                 // Below the horizon the light gives nothing, so skip its shadow pass entirely.
                 sun.shadows = daylight > 0.001f ? sunShadows : LightShadows.None;
             }
 
-            RenderSettings.ambientLight = elevation < 0f
+            Color ambient = elevation < 0f
                 ? Color.Lerp(ambientNight, ambientTwilight, Mathf.InverseLerp(-12f, 0f, elevation))
                 : Color.Lerp(ambientTwilight, ambientDay, Mathf.InverseLerp(0f, 15f, elevation));
+            RenderSettings.ambientLight = ambient * (1f - StormAmbientCut * storm) + new Color(0.55f, 0.58f, 0.7f) * flash;
 
             SetLampFactor(LampFactor);
+        }
+
+        /// <summary>0 or a short bright flash every 6 to 20 seconds during a full storm (no light is added, only ambient).</summary>
+        private float Flash(float storm)
+        {
+            float now = Time.unscaledTime;
+            if (storm < 0.9f)
+            {
+                nextFlash = now + 4f;
+                return 0f;
+            }
+            if (now >= nextFlash)
+            {
+                flashUntil = now + FlashSeconds;
+                nextFlash = now + 6f + (float)flashRandom.NextDouble() * 14f;
+            }
+            return now < flashUntil ? 1f : 0f;
         }
 
         private void SetLampFactor(float factor)

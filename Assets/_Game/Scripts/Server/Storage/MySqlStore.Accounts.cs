@@ -173,7 +173,7 @@ namespace CityGame.Server
             return Run(connection =>
             {
                 using (MySqlCommand command = Command(connection, null,
-                    "SELECT time_of_day, clock_offset_hours, day_count, raining, wetness, last_saved_at FROM world_state WHERE id = 1"))
+                    "SELECT time_of_day, clock_offset_hours, day_count, raining, wetness, last_saved_at, storm, clock_frozen FROM world_state WHERE id = 1"))
                 using (MySqlDataReader reader = command.ExecuteReader())
                 {
                     if (!reader.Read())
@@ -184,7 +184,7 @@ namespace CityGame.Server
                     {
                         exists = true, timeOfDay = reader.GetFloat("time_of_day"), clockOffsetHours = reader.GetFloat("clock_offset_hours"),
                         dayCount = reader.GetInt32("day_count"), raining = reader.GetBoolean("raining"), wetness = reader.GetFloat("wetness"),
-                        savedAtUtc = reader.GetDateTime("last_saved_at")
+                        savedAtUtc = reader.GetDateTime("last_saved_at"), storm = reader.GetBoolean("storm"), clockFrozen = reader.GetBoolean("clock_frozen")
                     };
                 }
             });

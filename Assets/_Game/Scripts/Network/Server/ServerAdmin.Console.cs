@@ -26,6 +26,7 @@ namespace CityGame.Network.Server
             + "  say <message>                        message on every player's screen\n"
             + "  save                                 save everything now\n"
             + "  stop                                 save everything and shut down\n"
+            + WorldHelp
             + VehicleService.AdminHelp;
 
         /// <summary>Game thread: runs the lines typed since the last frame.</summary>
@@ -104,6 +105,10 @@ namespace CityGame.Network.Server
                     host.Stop();
                     return string.Empty;
                 default:
+                    if (IsWorldCommand(command.name))
+                    {
+                        return RunWorldCommand(ConsoleName, command.name, args);
+                    }
                     if (VehicleService.IsAdminCommand(command.name))
                     {
                         return VehicleService.Exists ? VehicleService.Current.Admin(ConsoleName, null, command.name, args, ServerHost.BaseFolder) : "Cars are not running.";

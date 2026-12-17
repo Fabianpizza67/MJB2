@@ -125,7 +125,7 @@ namespace CityGame.Network
                     break;
                 }
                 default:
-                    Say("unknown step " + words[0]);
+                    yield return WorldStep(words);
                     break;
             }
         }

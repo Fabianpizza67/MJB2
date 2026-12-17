@@ -7,15 +7,15 @@ using UnityEngine.InputSystem;
 namespace CityGame.UI
 {
     /// <summary>
-    /// Admins only (F10): who is online, kick, ban, unban and the last log lines. It only sends requests and shows
-    /// answers; the server checks the admin flag for each one.
+    /// Admins only (F10): who is online, kick, ban, unban, the last log lines, car commands and the clock and weather.
+    /// It only sends requests and shows answers; the server checks the admin flag for each one.
     /// </summary>
     public class AdminPanel : MonoBehaviour, IVisualOnly
     {
         private const float ReferenceHeight = 1080f;
         private const float MinScale = 0.75f;
         private const float Width = 860f;
-        private const float Height = 720f;
+        private const float Height = 800f;
         private static readonly string[] Tabs = { "Players", "Logins", "Money", "Admin actions" };
         private static readonly AdminRequest[] TabRequests = { AdminRequest.Players, AdminRequest.LoginLog, AdminRequest.MoneyLog, AdminRequest.AdminLog };
 
@@ -33,6 +33,7 @@ namespace CityGame.UI
         private string newFirst = string.Empty;
         private string newLast = string.Empty;
         private string carCommand = string.Empty;
+        private string worldTime = "21:00";
         private string deleteArmedFor;
         private float deleteArmedUntil;
         private Vector2 scroll;
@@ -273,6 +274,37 @@ namespace CityGame.UI
             GUILayout.EndVertical();
             GUILayout.EndHorizontal();
             DrawCarTools();
+            DrawWorldTools();
+        }
+
+        /// <summary>Clock and weather: named times, a typed time, freeze and the three weathers. The server answers with the result.</summary>
+        private void DrawWorldTools()
+        {
+            GUILayout.BeginHorizontal();
+            GUILayout.Label("Time:", GUILayout.Width(60f));
+            WorldButton("Morning", "settime morning");
+            WorldButton("Noon", "settime noon");
+            WorldButton("Evening", "settime evening");
+            WorldButton("Night", "settime night");
+            worldTime = GUILayout.TextField(worldTime, 5, GUILayout.Width(60f));
+            WorldButton("Set time", "settime " + worldTime.Trim());
+            WorldButton("Freeze", "freezetime");
+            WorldButton("Unfreeze", "unfreezetime");
+            GUILayout.EndHorizontal();
+            GUILayout.BeginHorizontal();
+            GUILayout.Label("Weather:", GUILayout.Width(60f));
+            WorldButton("Clear", "setweather clear");
+            WorldButton("Rain", "setweather rain");
+            WorldButton("Storm", "setweather storm");
+            GUILayout.EndHorizontal();
+        }
+
+        private void WorldButton(string label, string line)
+        {
+            if (GUILayout.Button(label, GUILayout.Width(78f)) && relay != null)
+            {
+                relay.Ask(AdminRequest.World, line, string.Empty, string.Empty);
+            }
         }
 
         /// <summary>One line for the car commands (spawncar, removecar, ...); "help" or an empty line lists them.</summary>

@@ -67,9 +67,11 @@ namespace CityGame.Server
                     break;
                 case WorldJob world:
                     Execute(connection, transaction,
-                        "INSERT INTO world_state (id, time_of_day, clock_offset_hours, day_count, raining, wetness, last_saved_at) VALUES (1, @0, @1, @2, @3, @4, @5) "
-                        + "ON DUPLICATE KEY UPDATE time_of_day = @0, clock_offset_hours = @1, day_count = @2, raining = @3, wetness = @4, last_saved_at = @5",
-                        world.world.timeOfDay, world.world.clockOffsetHours, world.world.dayCount, world.world.raining, world.world.wetness, world.world.savedAtUtc);
+                        "INSERT INTO world_state (id, time_of_day, clock_offset_hours, day_count, raining, wetness, last_saved_at, storm, clock_frozen) "
+                        + "VALUES (1, @0, @1, @2, @3, @4, @5, @6, @7) ON DUPLICATE KEY UPDATE time_of_day = @0, clock_offset_hours = @1, day_count = @2, "
+                        + "raining = @3, wetness = @4, last_saved_at = @5, storm = @6, clock_frozen = @7",
+                        world.world.timeOfDay, world.world.clockOffsetHours, world.world.dayCount, world.world.raining, world.world.wetness, world.world.savedAtUtc,
+                        world.world.storm, world.world.clockFrozen);
                     break;
                 case LoginLogJob login:
                     Execute(connection, transaction, "INSERT INTO login_log (at, account_name, ip, result) VALUES (@0, @1, @2, @3)",

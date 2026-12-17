@@ -253,6 +253,8 @@ namespace CityGame.Network.Server
                     return new List<string> { await DeleteCharacter(by, target, duration == ConfirmWord) };
                 case AdminRequest.Vehicle:
                     return new List<string>(RunCarCommand(by, clientId, target + " " + duration + " " + reason).Split('\n'));
+                case AdminRequest.World:
+                    return new List<string>(RunWorldLine(by, target + " " + duration + " " + reason).Split('\n'));
                 default:
                     return new List<string> { "Unknown request." };
             }
