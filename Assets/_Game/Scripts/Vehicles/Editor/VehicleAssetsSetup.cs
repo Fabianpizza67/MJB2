@@ -16,6 +16,7 @@ namespace CityGame.Vehicles.EditorTools
         public const string MaterialFolder = "Assets/_Game/Materials/Vehicles";
         public const string ResourceFolder = "Assets/_Game/Resources/Vehicles";
         public const string PrefabPath = ResourceFolder + "/Vehicle.prefab";
+        public const string WorldPrefabPath = ResourceFolder + "/VehicleWorld.prefab";
         private const string NetworkPrefabsPath = "Assets/_Game/Settings/DefaultNetworkPrefabs.asset";
         private const string ControlsPath = "Assets/_Game/Settings/Controls.inputactions";
 
@@ -51,6 +52,7 @@ namespace CityGame.Vehicles.EditorTools
             AssetDatabase.SaveAssets();
 
             BuildPrefab();
+            BuildWorldPrefab();
             Debug.Log("Vehicle assets built: materials, Resources/Vehicles/VehicleMaterials and the Vehicle network prefab.");
         }
 
@@ -153,6 +155,23 @@ namespace CityGame.Vehicles.EditorTools
                 so.FindProperty("controls").objectReferenceValue = controls;
                 so.ApplyModifiedPropertiesWithoutUndo();
                 GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
+                Register(prefab);
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        /// <summary>The one object that carries the test lot, station, garage and travel requests.</summary>
+        private static void BuildWorldPrefab()
+        {
+            GameObject root = new GameObject("VehicleWorld");
+            try
+            {
+                root.AddComponent<NetworkObject>();
+                root.AddComponent<VehicleWorldNet>();
+                GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, WorldPrefabPath);
                 Register(prefab);
             }
             finally

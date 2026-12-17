@@ -61,6 +61,9 @@ namespace CityGame.Vehicles
 
         /// <summary>Plays a cheater: the own car's power is multiplied on the own computer. The server must not believe it.</summary>
         public static float TestPowerCheat { get; set; } = 1f;
+
+        /// <summary>Server: cars without a driver drive in circles (performance measurements).</summary>
+        public static bool TestAutopilot { get; set; }
 #endif
 
         /// <summary>Server: the deciding simulation (tests and the service use it).</summary>
@@ -308,6 +311,18 @@ namespace CityGame.Vehicles
         private void ServerUpdate()
         {
             bool hasDriver = Driver != VehicleSeats.Empty;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (!hasDriver && TestAutopilot)
+            {
+                // Performance tests: empty cars drive slow circles on the server as if someone drove them.
+                for (float left = Time.deltaTime; left > 0f; left -= VehicleCommand.MaxSeconds)
+                {
+                    authority.RunOwn(new VehicleCommand(0, Mathf.Min(left, VehicleCommand.MaxSeconds), 0.45f, 0f, 0.35f, false));
+                }
+                hasDriver = true;
+            }
+            else
+#endif
             if (!(hasDriver && Driver == NetworkManager.LocalClientId))
             {
                 authority.Elapse(Time.unscaledDeltaTime, hasDriver);

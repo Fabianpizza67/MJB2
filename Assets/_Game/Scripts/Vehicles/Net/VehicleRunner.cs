@@ -52,6 +52,10 @@ namespace CityGame.Vehicles
             {
                 return;
             }
+            if (manager.IsListening && !VehicleTestArea.Built)
+            {
+                VehicleTestArea.Ensure();
+            }
             bool listening = manager.IsServer && manager.IsListening;
             if (listening && !serverRunning)
             {
@@ -109,6 +113,18 @@ namespace CityGame.Vehicles
                 ownsService = true;
             }
             VehicleService.Current.SpawnAll();
+            if (VehicleWorldNet.Instance == null)
+            {
+                GameObject prefab = Resources.Load<GameObject>(VehicleWorldNet.PrefabResource);
+                if (prefab != null)
+                {
+                    Instantiate(prefab).GetComponent<NetworkObject>().Spawn(true);
+                }
+                else
+                {
+                    Debug.LogError("[Vehicles] Resources/" + VehicleWorldNet.PrefabResource + ".prefab is missing (run City/Vehicles/Build Vehicle Assets).");
+                }
+            }
         }
 
         private void StopServerSide()

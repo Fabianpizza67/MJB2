@@ -6,7 +6,8 @@ namespace CityGame.Vehicles
 {
     /// <summary>
     /// The local player's car buttons that work in any seat or outside: Interact (E) gets out, Lock (K) locks or unlocks the car you sit
-    /// in or, outside, the nearest car within key range (the server checks the key). One per client, made by the first car that appears.
+    /// in or, outside, the nearest car within key range (the server checks the key), J uses a repair kit on the car next to you.
+    /// One per client, made by the first car that appears.
     /// </summary>
     public sealed class VehicleLocalControls : MonoBehaviour
     {
@@ -16,6 +17,7 @@ namespace CityGame.Vehicles
 
         private InputAction interact;
         private InputAction lockAction;
+        private InputAction repairKitAction;
         private float enteredAt;
         private VehicleNet lastCar;
 
@@ -31,6 +33,8 @@ namespace CityGame.Vehicles
             instance.interact = controls.FindAction("Player/Interact", true);
             instance.lockAction = controls.FindAction("Vehicle/Lock", true);
             instance.lockAction.Enable();
+            instance.repairKitAction = controls.FindAction("Vehicle/RepairKit", true);
+            instance.repairKitAction.Enable();
         }
 
         private void OnDestroy()
@@ -57,6 +61,11 @@ namespace CityGame.Vehicles
             if (car != null && interact.WasPressedThisFrame() && Time.unscaledTime - enteredAt > 0.4f)
             {
                 car.RequestExit();
+            }
+            if (repairKitAction.WasPressedThisFrame())
+            {
+                // Next to (or in) a car: the server finds the car and checks that you have a kit.
+                VehicleWorldNet.Instance?.RequestGarage(2);
             }
             if (lockAction.WasPressedThisFrame())
             {
