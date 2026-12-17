@@ -43,8 +43,19 @@ namespace CityGame.Network.Server.EditorTools
                 SelfTestsAccounts.Run(rig, "[MariaDB] ");
             }
             CityGame.Characters.EditorTools.SelfTestsCharacterService.RunOn(store, () => new MySqlStore(config, migrations), "[MariaDB] ");
+            Vehicles003(config);
+            CityGame.Vehicles.EditorTools.SelfTestsVehicleStore.RunOn(store, () => new MySqlStore(config, migrations), "[MariaDB] ");
             SelfTestsMigration.Run(config);
             Debug.Log("Server self-tests: storage and account checks ran with -nodb and on a real MariaDB.");
+        }
+
+        /// <summary>Migration 003 is applied and made the car tables.</summary>
+        private static void Vehicles003(ServerConfig config)
+        {
+            List<string> applied = DatabaseTools.Rows(config, config.db_name, "SELECT number FROM schema_migrations WHERE number = 3");
+            List<string> tables = DatabaseTools.Rows(config, config.db_name,
+                "SELECT table_name FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name IN ('vehicles', 'vehicle_keys', 'account_items') ORDER BY table_name");
+            SelfTests.Check(applied.Count == 1 && tables.Count == 3, "[MariaDB] migration 003 is applied and made the car, key and item tables (" + string.Join(", ", tables) + ")");
         }
 
         /// <summary>The settings of a reachable local test database, or null and the reason.</summary>

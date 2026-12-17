@@ -262,6 +262,11 @@ namespace CityGame.Player
                 return;
             }
             lookPitch = Mathf.Clamp(batch.pitch, -Look.MaxPitch, Look.MaxPitch);
+            if (mount != null)
+            {
+                // Seated: walking commands that were still on their way are ignored (the walking body is switched off).
+                return;
+            }
             for (int i = 0; i < batch.count; i++)
             {
                 authority.Handle(batch[i]);

@@ -69,11 +69,18 @@ namespace CityGame.Server
             {
                 case VehicleJob car:
                     SavedVehicle v = car.vehicle;
-                    Execute(connection, transaction,
-                        "INSERT INTO vehicles (id, owner_account_id, owner_citizen, model, plate, paint, pos_x, pos_y, pos_z, yaw, fuel_litres, charge_kwh, locked, "
-                        + "damage, created_at, last_saved_at) VALUES (@0, @1, @2, @3, @4, @5, @6, @7, @8, @9, @10, @11, @12, @13, @14, @15) "
-                        + "ON DUPLICATE KEY UPDATE owner_account_id = @1, owner_citizen = @2, model = @3, plate = @4, paint = @5, pos_x = @6, pos_y = @7, "
-                        + "pos_z = @8, yaw = @9, fuel_litres = @10, charge_kwh = @11, locked = @12, damage = @13, last_saved_at = @15",
+                    // Update by id, or insert a new row. Not "ON DUPLICATE KEY UPDATE": that also fires on the unique plate and would
+                    // overwrite another car. A plate that is taken now makes the statement fail, so the whole change (and its payment) is refused.
+                    bool exists;
+                    using (MySqlCommand check = Command(connection, transaction, "SELECT COUNT(*) FROM vehicles WHERE id = @0", v.id))
+                    {
+                        exists = Convert.ToInt64(check.ExecuteScalar()) > 0;
+                    }
+                    Execute(connection, transaction, exists
+                        ? "UPDATE vehicles SET owner_account_id = @1, owner_citizen = @2, model = @3, plate = @4, paint = @5, pos_x = @6, pos_y = @7, "
+                            + "pos_z = @8, yaw = @9, fuel_litres = @10, charge_kwh = @11, locked = @12, damage = @13, last_saved_at = @15 WHERE id = @0"
+                        : "INSERT INTO vehicles (id, owner_account_id, owner_citizen, model, plate, paint, pos_x, pos_y, pos_z, yaw, fuel_litres, charge_kwh, locked, "
+                            + "damage, created_at, last_saved_at) VALUES (@0, @1, @2, @3, @4, @5, @6, @7, @8, @9, @10, @11, @12, @13, @14, @15)",
                         v.id, v.ownerAccountId > 0 ? (object)v.ownerAccountId : null, string.IsNullOrEmpty(v.ownerCitizen) ? null : v.ownerCitizen,
                         Cut(v.model, 40), v.plate, v.paint, v.x, v.y, v.z, v.yaw, v.fuel, v.charge, v.locked, VehicleParts.ToText(v.damage), v.createdAt, car.at);
                     if (car.money != null)

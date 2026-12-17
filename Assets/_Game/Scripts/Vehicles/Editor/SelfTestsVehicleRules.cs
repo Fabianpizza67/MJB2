@@ -22,6 +22,8 @@ namespace CityGame.Vehicles.EditorTools
             Config();
             Store();
             FailingStore();
+            MemoryStore memory = new MemoryStore(() => DateTime.UtcNow);
+            SelfTestsVehicleStore.RunOn(memory, () => memory, "[-nodb] ");
             Wheel();
         }
 
