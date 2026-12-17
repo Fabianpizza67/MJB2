@@ -1228,3 +1228,23 @@ City/Run Movement Play Test: two real client programs, server in the editor on t
   and server code inside the same builds (no extra files).
 - Checked with the final builds: self-tests 809 passed and online play test 183 passed, both also on the local MariaDB test
   container (Docker Desktop was started for it on this computer).
+
+## Fifth deployment: admin time and weather, test pad lamps (decisions made while unattended)
+- Installed on 17 December 2026: the server build of commit 130e95e (protocol 6, migration 004_world_controls). Before it,
+  protocol 5 (drivable cars) was running; nobody was online (one player had been on earlier and had left). The firewall, nginx
+  and `server.config.json` were left alone (port 7790); the VM was not rebooted; the service is enabled at boot.
+- Backups: one by hand first, copied as `predeploy-worldcontrols-20261217-212533.sql.gz` (complete dump, 19 tables);
+  `update-server.sh` made one more. Rollback copies: `/opt/cityserver.previous` is now the protocol-5 build,
+  `/opt/cityserver.previous2` the protocol-3 build; the protocol-2 copy was removed. Going back to protocol 5 needs no database
+  restore: migration 004 only adds two columns with defaults, which the old build ignores.
+- Copy test first, as last time (backup restored into a temporary database on the VM, reached through an SSH tunnel by a
+  temporary user limited to the copy and its migration scratch database): migration 004 ran on the real data, self-tests 809
+  passed and the online play test 183 passed (including freeze and storm saved and restored over a server restart). The
+  original wallet, car and key rows of the copy were compared before and after the tests: unchanged (the tests only add their
+  own accounts). Everything temporary was removed afterwards. Lesson: the generated password file had Windows line endings,
+  so the first user got a password with a trailing `\r`; it is stripped now.
+- Checked before and after on the live database with counts and checksums: accounts, wallets, shops and slots, characters
+  (positions, names, citizen numbers), cars, car keys and items are all the same; the admin log has one more row (the "stop").
+  The server restored the one parked car.
+- `cityserver-console settime` (no argument, read only) answered with the time, "clear" and the day; the live time and
+  weather were not changed. The sudo rule `/etc/sudoers.d/90-claude` was left in place, as asked.
