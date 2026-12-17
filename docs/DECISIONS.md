@@ -1218,3 +1218,13 @@ City/Run Movement Play Test: two real client programs, server in the editor on t
   the gate or outside the walls. `City/Run Vehicle Play Test` checks the pools show at night and not by day, that Low still has
   4 pooled lights there, and now measures at night (docs/PERF.md).
 
+
+### Part 4 - Builds (not deployed)
+- Rebuilt on 17 December 2026 from commit c8c76b5: Builds/Server (Linux, with migrations 001-004), Builds/Client-Windows,
+  Builds/Test-Client and Builds/Test-Server. Nothing was deployed and the VM was not touched.
+- Protocol 5 -> 6, so the server and every client must be updated together. Deploying needs: the new Builds/Server folder
+  through `update-server.sh` (it runs migration 004 at the start: two columns added to `world_state`, nothing else changes;
+  no new keys in `server.config.json`), and the new Client-Windows build for every player. The test pad lamps are client
+  and server code inside the same builds (no extra files).
+- Checked with the final builds: self-tests 809 passed and online play test 183 passed, both also on the local MariaDB test
+  container (Docker Desktop was started for it on this computer).
