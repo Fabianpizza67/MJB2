@@ -125,9 +125,9 @@ namespace CityGame.Player
                 return;
             }
 
-            if (UiFocus.IsOpen)
+            if (UiFocus.IsOpen || PhoneFocus.Active)
             {
-                // A menu window owns the mouse: keep the cursor free and ignore look input.
+                // A menu window or the phone owns the mouse: keep the cursor free and ignore look input.
                 uiWasOpen = true;
                 if (Cursor.lockState != CursorLockMode.None)
                 {
@@ -140,6 +140,8 @@ namespace CityGame.Player
                 // The last window just closed: go straight back to playing.
                 uiWasOpen = false;
                 LockCursor();
+                // The Esc that closed the window must not free the cursor again.
+                return;
             }
 
             if (releaseCursorAction.WasPressedThisFrame())

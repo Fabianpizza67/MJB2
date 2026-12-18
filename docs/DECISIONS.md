@@ -1387,3 +1387,16 @@ What changed in the simulation (the same code on client and server):
   Run Online Play Test (real clients from `Builds/Test-Client`, first with the memory store and then on the local MariaDB test database). The
   migration test fills a scratch copy of an old database and runs the migrations twice.
 - **No harbour exists on the map** and there are **no free audio tracks** in the project.
+
+### Phone screens (built, compiled, not yet tried in Play mode)
+
+- Keys: P opens the phone, left Alt gives it the mouse (controller: right stick press, left shoulder, stick or d-pad, south, east). All are in the "Phone" map of Controls.inputactions and can be changed.
+- The phone shows without taking the mouse. With the mouse on the phone, walking and driving by keyboard go on, except while typing or when a controller moves through the phone.
+- UI scale and high contrast did not exist. They are now in the phone's Settings (`UiPrefs`, kept on the computer) and only the phone follows them so far.
+- Maps has two areas with one picture each: a one-off photo on Medium and High, a simple drawn plan on Low. There is no harbour in the world, so it is not on the map.
+- Radio has no stations of its own, because the project has no free audio tracks: only links the player pastes and saves.
+
+### Still to do from this build
+
+- Health: nothing uses `characters.health` or the `health` part of player.config.json yet. Planned: a `PlayerHealth` component, damage from car hits, crashes and falls, regeneration with a "fed" hook that returns true, collapsing, dropped cash, respawn, saving together with the position, sethealth / heal / kill and F10 buttons. The phone must also close when its owner collapses (`PhoneController.Allowed`).
+- Tests for the phone screens and health, a two-client phone test, the protocol 7 refusal test, all play and online suites, the builds, and docs/SERVER.md.

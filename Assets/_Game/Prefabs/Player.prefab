@@ -26,6 +26,7 @@ GameObject:
   - component: {fileID: 4982194113082237311}
   - component: {fileID: 655920167140378410}
   - component: {fileID: 8403274888512398419}
+  - component: {fileID: 1094700989532641879}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -322,6 +323,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9ec2cc5ffa378594bb611d0a6913450e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CityGame.Characters.UI.EmoteWheel
+  controls: {fileID: -944628639613478452, guid: c24be0304254cd84a88b9a06c935fd37, type: 3}
+--- !u!114 &1094700989532641879
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2591206770941703091}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83dc62375cc210b4b92fbd8a1b307197, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CityGame.Phones.UI.PhoneController
+  ShowTopMostFoldoutHeaderGroup: 1
   controls: {fileID: -944628639613478452, guid: c24be0304254cd84a88b9a06c935fd37, type: 3}
 --- !u!1 &3451901199016937197
 GameObject:

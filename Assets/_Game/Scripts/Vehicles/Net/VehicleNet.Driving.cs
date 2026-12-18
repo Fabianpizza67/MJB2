@@ -149,7 +149,7 @@ namespace CityGame.Vehicles
             }
         }
 
-        private bool HasControl => Cursor.lockState == CursorLockMode.Locked && !UiFocus.IsOpen;
+        private bool HasControl => (Cursor.lockState == CursorLockMode.Locked && !UiFocus.IsOpen) || PhoneFocus.CanMove;
 
         private DrivingInput ReadDriving()
         {

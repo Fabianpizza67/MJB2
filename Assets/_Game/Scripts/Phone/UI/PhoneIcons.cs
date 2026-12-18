@@ -1,0 +1,246 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace CityGame.Phones.UI
+{
+    /// <summary>
+    /// Simple flat pictures, drawn by code the first time they are needed: white shapes of 64 x 64 that get their colour while drawing.
+    /// About 0.3 MB in all. Coordinates run from 0 to 64 with y up.
+    /// </summary>
+    public static class PhoneIcons
+    {
+        private const int Size = 64;
+
+        private static readonly Dictionary<string, Texture2D> Made = new Dictionary<string, Texture2D>();
+        private static float[] cover;
+
+        public static Texture2D Get(string icon)
+        {
+            if (!Made.TryGetValue(icon, out Texture2D texture) || texture == null)
+            {
+                texture = Make(icon);
+                Made[icon] = texture;
+            }
+            return texture;
+        }
+
+        private static Texture2D Make(string icon)
+        {
+            cover = new float[Size * Size];
+            Draw(icon);
+            Color32[] pixels = new Color32[Size * Size];
+            for (int i = 0; i < pixels.Length; i++)
+            {
+                pixels[i] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(cover[i] * 255f));
+            }
+            cover = null;
+            Texture2D texture = new Texture2D(Size, Size, TextureFormat.RGBA32, false)
+            {
+                name = "PhoneIcon_" + icon, wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.HideAndDontSave
+            };
+            texture.SetPixels32(pixels);
+            texture.Apply(false, true);
+            return texture;
+        }
+
+        private static void Draw(string icon)
+        {
+            switch (icon)
+            {
+                case "phone":
+                    Line(19, 45, 19, 36, 6);
+                    Line(19, 36, 36, 19, 4.5f);
+                    Line(36, 19, 45, 19, 6);
+                    break;
+                case "messages":
+                    Box(11, 23, 53, 50, 8);
+                    Triangle(18, 27, 31, 27, 18, 12);
+                    Cut(22, 37, 3.2f);
+                    Cut(32, 37, 3.2f);
+                    Cut(42, 37, 3.2f);
+                    break;
+                case "contacts":
+                    Disc(32, 43, 10);
+                    Box(14, 11, 50, 29, 12);
+                    break;
+                case "bank":
+                    Triangle(9, 40, 55, 40, 32, 55);
+                    Box(14, 20, 20, 38, 0);
+                    Box(29, 20, 35, 38, 0);
+                    Box(44, 20, 50, 38, 0);
+                    Box(10, 12, 54, 18, 0);
+                    break;
+                case "maps":
+                    Disc(32, 41, 14);
+                    Triangle(19.6f, 34.5f, 44.4f, 34.5f, 32, 9);
+                    Cut(32, 41, 5.5f);
+                    break;
+                case "radio":
+                    Box(10, 14, 54, 42, 6);
+                    Line(20, 42, 46, 54, 2);
+                    Cut(23, 28, 8);
+                    Disc(23, 28, 4);
+                    Cut(42, 34, 3);
+                    Cut(42, 22, 3);
+                    break;
+                case "notes":
+                    Box(14, 10, 50, 54, 4);
+                    CutLine(21, 43, 43, 43, 2);
+                    CutLine(21, 33, 43, 33, 2);
+                    CutLine(21, 23, 35, 23, 2);
+                    break;
+                case "store":
+                    Box(13, 11, 51, 41, 5);
+                    Ring(32, 41, 11, 2.6f);
+                    CutLine(32, 33, 32, 19, 2.2f);
+                    CutLine(25, 26, 39, 26, 2.2f);
+                    break;
+                case "settings":
+                    for (int i = 0; i < 8; i++)
+                    {
+                        float a = i * Mathf.PI / 4f;
+                        Line(32, 32, 32 + Mathf.Cos(a) * 19, 32 + Mathf.Sin(a) * 19, 4);
+                    }
+                    Disc(32, 32, 15);
+                    Cut(32, 32, 6.5f);
+                    break;
+                case "car":
+                    Box(8, 20, 56, 34, 5);
+                    Box(18, 30, 46, 46, 7);
+                    Cut(19, 19, 7);
+                    Cut(45, 19, 7);
+                    Disc(19, 19, 5);
+                    Disc(45, 19, 5);
+                    break;
+                case "hangup":
+                    Line(14, 28, 14, 33, 5);
+                    Line(14, 36, 50, 36, 5);
+                    Line(50, 28, 50, 33, 5);
+                    break;
+                case "back":
+                    Line(38, 48, 24, 32, 3.5f);
+                    Line(24, 32, 38, 16, 3.5f);
+                    break;
+                case "silent":
+                    Box(10, 25, 22, 39, 1);
+                    Triangle(16, 32, 34, 50, 34, 14);
+                    Line(42, 39, 54, 25, 2.5f);
+                    Line(42, 25, 54, 39, 2.5f);
+                    break;
+                case "arrow":
+                    Triangle(16, 14, 32, 52, 32, 22);
+                    Triangle(48, 14, 32, 52, 32, 22);
+                    break;
+                case "lock":
+                    Box(16, 11, 48, 35, 4);
+                    Ring(32, 38, 10, 3);
+                    break;
+                case "erase":
+                    Box(24, 18, 56, 46, 3);
+                    Triangle(8, 32, 26, 46, 26, 18);
+                    CutLine(34, 38, 46, 26, 2);
+                    CutLine(34, 26, 46, 38, 2);
+                    break;
+                default:
+                    Disc(32, 32, 18);
+                    break;
+            }
+        }
+
+        // ---------------------------------------------------------------- shapes: the distance to the edge gives soft edges
+
+        private static void Put(int x, int y, float distance, bool cut)
+        {
+            float part = Mathf.Clamp01(0.5f - distance);
+            int i = y * Size + x;
+            cover[i] = cut ? Mathf.Min(cover[i], 1f - part) : Mathf.Max(cover[i], part);
+        }
+
+        private static void Disc(float cx, float cy, float r)
+        {
+            Segment(new Vector2(cx, cy), new Vector2(cx, cy), r, false);
+        }
+
+        private static void Cut(float cx, float cy, float r)
+        {
+            Segment(new Vector2(cx, cy), new Vector2(cx, cy), r, true);
+        }
+
+        private static void Line(float x0, float y0, float x1, float y1, float half)
+        {
+            Segment(new Vector2(x0, y0), new Vector2(x1, y1), half, false);
+        }
+
+        private static void CutLine(float x0, float y0, float x1, float y1, float half)
+        {
+            Segment(new Vector2(x0, y0), new Vector2(x1, y1), half, true);
+        }
+
+        private static void Segment(Vector2 a, Vector2 b, float half, bool cut)
+        {
+            Vector2 ab = b - a;
+            for (int y = 0; y < Size; y++)
+            {
+                for (int x = 0; x < Size; x++)
+                {
+                    Vector2 p = new Vector2(x + 0.5f, y + 0.5f);
+                    float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / Mathf.Max(0.0001f, ab.sqrMagnitude));
+                    Put(x, y, (p - (a + ab * t)).magnitude - half, cut);
+                }
+            }
+        }
+
+        private static void Ring(float cx, float cy, float r, float half)
+        {
+            for (int y = 0; y < Size; y++)
+            {
+                for (int x = 0; x < Size; x++)
+                {
+                    Put(x, y, Mathf.Abs(new Vector2(x + 0.5f - cx, y + 0.5f - cy).magnitude - r) - half, false);
+                }
+            }
+        }
+
+        private static void Box(float x0, float y0, float x1, float y1, float r)
+        {
+            for (int y = 0; y < Size; y++)
+            {
+                for (int x = 0; x < Size; x++)
+                {
+                    float dx = Mathf.Max(x0 + r - (x + 0.5f), x + 0.5f - (x1 - r));
+                    float dy = Mathf.Max(y0 + r - (y + 0.5f), y + 0.5f - (y1 - r));
+                    float outside = new Vector2(Mathf.Max(dx, 0f), Mathf.Max(dy, 0f)).magnitude;
+                    Put(x, y, outside + Mathf.Min(Mathf.Max(dx, dy), 0f) - r, false);
+                }
+            }
+        }
+
+        private static void Triangle(float ax, float ay, float bx, float by, float cx, float cy)
+        {
+            Vector2 a = new Vector2(ax, ay);
+            Vector2 b = new Vector2(bx, by);
+            Vector2 c = new Vector2(cx, cy);
+            if ((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x) < 0f)
+            {
+                Vector2 swap = b;
+                b = c;
+                c = swap;
+            }
+            for (int y = 0; y < Size; y++)
+            {
+                for (int x = 0; x < Size; x++)
+                {
+                    Vector2 p = new Vector2(x + 0.5f, y + 0.5f);
+                    Put(x, y, Mathf.Max(Edge(a, b, p), Mathf.Max(Edge(b, c, p), Edge(c, a, p))), false);
+                }
+            }
+        }
+
+        /// <summary>Distance to a line, positive on its right side.</summary>
+        private static float Edge(Vector2 from, Vector2 to, Vector2 p)
+        {
+            Vector2 d = (to - from).normalized;
+            return d.y * (p.x - from.x) - d.x * (p.y - from.y);
+        }
+    }
+}

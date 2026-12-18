@@ -1,0 +1,250 @@
+using CityGame.Settings;
+using CityGame.Vehicles;
+using CityGame.World;
+using UnityEngine;
+using UnityEngine.Rendering.Universal;
+
+namespace CityGame.Phones.UI
+{
+    /// <summary>
+    /// The two maps (city and car test area) as small cached pictures. Medium and High take one photo from above with a temporary camera,
+    /// at noon light, the first time the map is opened. Low draws a simple plan from the map numbers instead, which costs no rendering.
+    /// </summary>
+    public static class PhoneMap
+    {
+        public const int City = 0;
+        public const int TestArea = 1;
+        public const int Count = 2;
+
+        private const int PhotoWidth = 768;
+        private const int PlanWidth = 384;
+        private const float CameraHeight = 120f;
+        private const float NoonHours = 13f;
+
+        public struct Place
+        {
+            public string name;
+            public float x;
+            public float z;
+
+            public Place(string name, float x, float z)
+            {
+                this.name = name;
+                this.x = x;
+                this.z = z;
+            }
+        }
+
+        public static readonly string[] Names = { "City", "Car test area" };
+
+        /// <summary>What each picture covers, in metres (x, z).</summary>
+        public static readonly Rect[] Areas =
+        {
+            Rect.MinMaxRect(-158f, -101f, 158f, 101f),
+            new Rect(VehicleTestAreaLayout.Centre.x - VehicleTestAreaLayout.GroundHalfX, VehicleTestAreaLayout.Centre.z - VehicleTestAreaLayout.GroundHalfZ,
+                2f * VehicleTestAreaLayout.GroundHalfX, 2f * VehicleTestAreaLayout.GroundHalfZ)
+        };
+
+        public static readonly Place[][] Places =
+        {
+            new[]
+            {
+                new Place("Town hall", MapLayout.TownHallX, MapLayout.TownHallFrontZ),
+                new Place("Arrival area", -45f, 64.5f),
+                new Place("Supermarket", 14f, 21f),
+                new Place("Shopping street", 39f, MapLayout.NorthFrontLine),
+                new Place("Park", 0f, -80f),
+                new Place("Bandstand", 30f, -85f),
+                new Place("Sign to the test area", VehicleTestAreaLayout.CitySign.x, VehicleTestAreaLayout.CitySign.z),
+                new Place("Car gate to the test area", -146f, 67f)
+            },
+            new[]
+            {
+                AtTest("Car lot and kiosk", VehicleTestAreaLayout.KioskLocal),
+                AtTest("Fuel pumps", VehicleTestAreaLayout.PumpALocal),
+                AtTest("Car charger", VehicleTestAreaLayout.ChargerLocal),
+                AtTest("Garage", VehicleTestAreaLayout.GarageCounterLocal),
+                AtTest("Sign to the city", VehicleTestAreaLayout.ToCitySignLocal),
+                AtTest("Car gate to the city", VehicleTestAreaLayout.PadGateMaxLocal)
+            }
+        };
+
+        private static readonly Texture[] Made = new Texture[Count];
+        private static readonly bool[] MadeAsPhoto = new bool[Count];
+
+        private static Place AtTest(string name, Vector3 local)
+        {
+            Vector3 at = VehicleTestAreaLayout.World(local);
+            return new Place(name, at.x, at.z);
+        }
+
+        /// <summary>The area a point is in (the closest one when it is in neither).</summary>
+        public static int AreaOf(float x, float z)
+        {
+            return Areas[TestArea].yMin - 60f < z ? TestArea : City;
+        }
+
+        public static bool UsesPhoto => QualityTier.Current != GraphicsPreset.Low;
+
+        /// <summary>Call it outside of OnGUI (it can render): the picture, made the first time and again after a change to or from Low.</summary>
+        public static Texture Get(int area)
+        {
+            bool photo = UsesPhoto;
+            RenderTexture lost = Made[area] as RenderTexture;
+            if (Made[area] != null && MadeAsPhoto[area] == photo && (lost == null || lost.IsCreated()))
+            {
+                return Made[area];
+            }
+            Release(area);
+            Made[area] = photo ? Photo(area) : Plan(area);
+            MadeAsPhoto[area] = photo;
+            return Made[area];
+        }
+
+        public static void Release(int area)
+        {
+            if (Made[area] is RenderTexture render)
+            {
+                render.Release();
+            }
+            if (Made[area] != null)
+            {
+                Object.Destroy(Made[area]);
+            }
+            Made[area] = null;
+        }
+
+        private static Texture Photo(int area)
+        {
+            Rect covers = Areas[area];
+            RenderTexture target = new RenderTexture(PhotoWidth, Mathf.RoundToInt(PhotoWidth * covers.height / covers.width), 24)
+            {
+                name = "PhoneMap_" + Names[area], hideFlags = HideFlags.HideAndDontSave
+            };
+            GameObject go = new GameObject("PhoneMapCamera") { hideFlags = HideFlags.HideAndDontSave };
+            Camera camera = go.AddComponent<Camera>();
+            camera.enabled = false;
+            camera.orthographic = true;
+            camera.orthographicSize = covers.height * 0.5f;
+            camera.aspect = covers.width / covers.height;
+            camera.transform.SetPositionAndRotation(new Vector3(covers.center.x, CameraHeight, covers.center.y), Quaternion.Euler(90f, 0f, 0f));
+            camera.nearClipPlane = 1f;
+            camera.farClipPlane = CameraHeight + 10f;
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = new Color(0.25f, 0.4f, 0.5f);
+            camera.cullingMask = ~(1 << CityLayers.DetailSmall);
+            camera.targetTexture = target;
+            UniversalAdditionalCameraData extra = go.AddComponent<UniversalAdditionalCameraData>();
+            extra.renderPostProcessing = false;
+            extra.renderShadows = false;
+
+            DayNightCycle day = DayNightCycle.Instance;
+            bool fog = RenderSettings.fog;
+            RenderSettings.fog = false;
+            day?.ApplyLighting(NoonHours);
+            camera.Render();
+            day?.ApplyLighting(day.DisplayHours);
+            RenderSettings.fog = fog;
+            camera.targetTexture = null;
+            Object.Destroy(go);
+            return target;
+        }
+
+        // ---------------------------------------------------------------- the plan for Low
+
+        private static readonly Color32 Water = new Color32(70, 110, 135, 255);
+        private static readonly Color32 Houses = new Color32(150, 105, 85, 255);
+        private static readonly Color32 Paving = new Color32(150, 148, 140, 255);
+        private static readonly Color32 Road = new Color32(72, 74, 78, 255);
+        private static readonly Color32 Green = new Color32(92, 130, 80, 255);
+        private static readonly Color32 Building = new Color32(190, 165, 110, 255);
+
+        private static Texture2D Plan(int area)
+        {
+            Rect covers = Areas[area];
+            int width = PlanWidth;
+            int height = Mathf.RoundToInt(width * covers.height / covers.width);
+            Color32[] pixels = new Color32[width * height];
+            for (int y = 0; y < height; y++)
+            {
+                float z = covers.yMin + (y + 0.5f) * covers.height / height;
+                for (int x = 0; x < width; x++)
+                {
+                    float wx = covers.xMin + (x + 0.5f) * covers.width / width;
+                    pixels[y * width + x] = area == City ? CityColour(wx, z) : TestColour(wx - VehicleTestAreaLayout.Centre.x, z - VehicleTestAreaLayout.Centre.z);
+                }
+            }
+            Texture2D texture = new Texture2D(width, height, TextureFormat.RGBA32, false)
+            {
+                name = "PhoneMapPlan_" + Names[area], wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave
+            };
+            texture.SetPixels32(pixels);
+            texture.Apply(false, true);
+            return texture;
+        }
+
+        private static Color32 CityColour(float x, float z)
+        {
+            float ax = Mathf.Abs(x);
+            if (ax > MapLayout.PlayHalfX || Mathf.Abs(z) > MapLayout.PlayHalfZ)
+            {
+                return Water;
+            }
+            for (int i = 0; i < MapLayout.NewBridges.Length; i++)
+            {
+                BridgeSpot bridge = MapLayout.NewBridges[i];
+                if (Mathf.Abs(x - bridge.x) < (bridge.type == BridgeType.Road ? 4f : 2f) && Mathf.Abs(z - bridge.canalZ) < 7f)
+                {
+                    return bridge.type == BridgeType.Road ? Road : Paving;
+                }
+            }
+            if (Mathf.Abs(z) < 7f && (ax < 4f || Mathf.Abs(x - 40f) < 2f))
+            {
+                return Road;
+            }
+            if (MapLayout.OverCanal(x, z))
+            {
+                return Water;
+            }
+            if (Mathf.Abs(x - MapLayout.TownHallX) < 15f && z > MapLayout.TownHallFrontZ || Mathf.Abs(x - 14f) < 8f && z > 17f && z < 28f)
+            {
+                return Building;
+            }
+            bool square = x > MapLayout.SquareMinX && x < MapLayout.SquareMaxX;
+            if (Mathf.Abs(Mathf.Abs(z) - 13f) < 3.5f || (Mathf.Abs(z - 67f) < 3f && !square) || Mathf.Abs(z + 66f) < 3f)
+            {
+                return Road;
+            }
+            if (z < MapLayout.ParkNorthZ && x > MapLayout.ParkMinX && x < MapLayout.ParkMaxX)
+            {
+                bool path = Mathf.Abs(z + 76.5f) < 1.5f || ax < 1.5f || Mathf.Abs(ax - 60f) < 1.5f;
+                return path ? Paving : new Vector2(x + 30f, z + 85.5f).sqrMagnitude < 25f ? Water : Green;
+            }
+            for (int i = 0; i < MapLayout.Connectors.Length; i++)
+            {
+                if (Mathf.Abs(x - MapLayout.Connectors[i].x) < MapLayout.Connectors[i].y * 0.5f)
+                {
+                    return Paving;
+                }
+            }
+            bool rows = Mathf.Abs(z) > 17f && Mathf.Abs(z) < 27f || Mathf.Abs(z) > 38f && Mathf.Abs(z) < 48f && ax < MapLayout.BaseHalfX || Mathf.Abs(z) > 73f && !square;
+            return rows ? Houses : Paving;
+        }
+
+        private static Color32 TestColour(float x, float z)
+        {
+            // Distance to the line the oval follows.
+            float over = Mathf.Max(Mathf.Abs(x) - VehicleTestAreaLayout.TrackStraightHalf, 0f);
+            float ring = Mathf.Abs(Mathf.Sqrt(over * over + z * z) - VehicleTestAreaLayout.TrackRadius);
+            if (ring < VehicleTestAreaLayout.TrackWidth * 0.5f)
+            {
+                return Road;
+            }
+            if (x > VehicleTestAreaLayout.LotMin.x && x < VehicleTestAreaLayout.LotMax.x && z > VehicleTestAreaLayout.LotMin.y && z < VehicleTestAreaLayout.LotMax.y)
+            {
+                return Building;
+            }
+            return Mathf.Abs(x) < VehicleTestAreaLayout.PavingHalf.x && Mathf.Abs(z) < VehicleTestAreaLayout.PavingHalf.y ? Paving : Green;
+        }
+    }
+}

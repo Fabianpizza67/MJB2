@@ -147,11 +147,26 @@ namespace CityGame.Vehicles
                 GUILayout.Label("The controls are not loaded yet.");
                 return;
             }
-            InputActionMap map = controls.FindActionMap("Vehicle", true);
+            InputActionMap vehicle = controls.FindActionMap("Vehicle", true);
+            InputActionMap phone = controls.FindActionMap("Phone", true);
             if (rebinding != null)
             {
                 GUILayout.Box("Press the new key or button for " + rebindingLabel + "  (Esc cancels)");
             }
+            DrawMap(vehicle, string.Empty);
+            GUILayout.Space(8f);
+            DrawMap(phone, "Phone: ");
+            GUILayout.Space(8f);
+            if (GUILayout.Button("Reset all car and phone keys and buttons"))
+            {
+                vehicle.RemoveAllBindingOverrides();
+                phone.RemoveAllBindingOverrides();
+                SaveBindings();
+            }
+        }
+
+        private void DrawMap(InputActionMap map, string prefix)
+        {
             foreach (InputAction action in map.actions)
             {
                 for (int i = 0; i < action.bindings.Count; i++)
@@ -161,7 +176,7 @@ namespace CityGame.Vehicles
                     {
                         continue;
                     }
-                    string label = Pretty(action.name) + (b.isPartOfComposite ? " (" + b.name + ")" : string.Empty);
+                    string label = prefix + Pretty(action.name) + (b.isPartOfComposite ? " (" + b.name + ")" : string.Empty);
                     string device = b.effectivePath.StartsWith("<Gamepad>") ? "Controller" : "Keyboard";
                     GUILayout.BeginHorizontal();
                     GUILayout.Label(label, GUILayout.Width(250f));
@@ -175,12 +190,6 @@ namespace CityGame.Vehicles
                     GUI.enabled = true;
                     GUILayout.EndHorizontal();
                 }
-            }
-            GUILayout.Space(8f);
-            if (GUILayout.Button("Reset all car keys and buttons"))
-            {
-                map.RemoveAllBindingOverrides();
-                SaveBindings();
             }
         }
 

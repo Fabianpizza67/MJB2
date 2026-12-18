@@ -53,7 +53,7 @@ namespace CityGame.UI
                     SetOpen(false);
                 }
             }
-            else if (!otherWindowOpen && !UiFocus.IsOpen)
+            else if (!otherWindowOpen && !UiFocus.IsOpen && !PhoneFocus.Active)
             {
                 SetOpen(true);
             }
@@ -62,7 +62,7 @@ namespace CityGame.UI
         private void LateUpdate()
         {
             // Esc also closes shop menus; the same press must not open this one as well.
-            otherWindowOpen = UiFocus.IsOpen && !open;
+            otherWindowOpen = (UiFocus.IsOpen || PhoneFocus.Active) && !open;
         }
 
         private void SetOpen(bool value)

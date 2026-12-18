@@ -151,7 +151,7 @@ namespace CityGame.Player
             move = Vector2.zero;
             jump = false;
             sprint = false;
-            if (view.HasControl)
+            if (view.HasControl || Core.PhoneFocus.CanMove)
             {
                 move = moveAction.ReadValue<Vector2>();
                 jump = jumpAction.WasPressedThisFrame();

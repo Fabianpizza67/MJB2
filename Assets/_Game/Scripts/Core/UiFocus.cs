@@ -10,6 +10,8 @@ namespace CityGame.Core
 
         public static bool IsOpen => openWindows > 0;
 
+        public static int Count => openWindows;
+
         public static void Open()
         {
             openWindows++;
