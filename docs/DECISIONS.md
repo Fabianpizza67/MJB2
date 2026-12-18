@@ -1349,6 +1349,20 @@ What changed in the simulation (the same code on client and server):
 
 ### Part 6 - Builds (not deployed)
 
-- Rebuilt on 18 December 2026 from commit e13e1d2 plus the server address that is kept uncommitted: Builds/Server (Linux), Builds/Client-Windows, Builds/Test-Client and Builds/Test-Server. The Mac and Linux clients were not rebuilt; they are older (14 December) and cannot join a server with this version.
+- Rebuilt on 18 December 2026 from commit e13e1d2 plus the server address that is kept uncommitted: Builds/Server (Linux), Builds/Client-Windows, Builds/Test-Client and Builds/Test-Server. The Mac and Linux clients were rebuilt later that day, see the sixth deployment.
 - **Protocol 6 -> 7.** The server must be deployed, together with the new client for every player: old clients are refused by a new server, and new clients by the old one. No new database migration and no new keys in `server.config.json`.
 - Nothing was deployed and the VM was not touched.
+
+## Sixth deployment: wheel and handling rework (decisions made while unattended)
+
+- Installed on 18 December 2026: the server build of commit e13e1d2 (protocol 7, no new migration). Before it, protocol 6 was running; nobody was online. The firewall, nginx, router and `server.config.json` were left alone, the VM was not rebooted, and the sudo rule `/etc/sudoers.d/90-claude` was left in place.
+- Backups: `predeploy-protocol7-20261218-143905.sql.gz` in `/var/backups/cityserver`, made by hand first; `update-server.sh` made one more. `/opt/cityserver.previous` is now the protocol 6 build, `/opt/cityserver.previous2` the protocol 5 build; the protocol 3 copy was removed. Going back needs no database restore, but then every player needs the protocol 6 client again.
+- The install ran as one script on the VM that puts protocol 6 back by itself when the service, `/health`, the protocol, the row counts, the console or the admin rights are not right. It was not needed.
+- Copy test first: the fresh backup in a temporary database. Self-tests 1261 and online play test 199 checks passed, and the original wallet, car and key rows were unchanged. Everything temporary was removed.
+- Live database before and after: all row counts and checksums are the same, except one more admin log row for the stop. Asking for the character info with the console wrote one more after that.
+- The car config on the VM was never edited and is still version 1. The server upgrades it in memory, so the new handling is used; the file was left as it is.
+- **The wheel tests failed at first (192 checks), because a real Thrustmaster T248 was now plugged into the PC** and was chosen instead of the pretend wheels. The tests now set real controllers aside and put them back. This is editor code only, so the builds did not change.
+- Linux and Mac clients rebuilt. `Builds/Client-Linux.tar.gz` (made with the executable bit set on `Game.x86_64`, which Windows cannot store in the folder itself) and `Builds/Client-Windows.zip` leave out Unity's "DoNotShip" folder. Both are ignored by git.
+- The protocol number was read from the compiled connect code of every build (7 in all six). A release build does not keep the constant itself.
+- The Linux client from the archive was started in a Debian 12 container without internet, with a virtual screen and software graphics (OpenGL): it showed the street and the login screen and was still running after 60 seconds. A real graphics card, sound, input and the connection from a Linux desktop are not tested.
+- **The Linux client crashes after about 3 seconds when it is started without any display** (`-batchmode -nographics`). The cause was not looked for, because players always have a screen. The server is another build and is not affected.
