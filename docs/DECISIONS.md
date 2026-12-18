@@ -1388,15 +1388,27 @@ What changed in the simulation (the same code on client and server):
   migration test fills a scratch copy of an old database and runs the migrations twice.
 - **No harbour exists on the map** and there are **no free audio tracks** in the project.
 
-### Phone screens (built, compiled, not yet tried in Play mode)
+### Phone screens
 
 - Keys: P opens the phone, left Alt gives it the mouse (controller: right stick press, left shoulder, stick or d-pad, south, east). All are in the "Phone" map of Controls.inputactions and can be changed.
 - The phone shows without taking the mouse. With the mouse on the phone, walking and driving by keyboard go on, except while typing or when a controller moves through the phone.
-- UI scale and high contrast did not exist. They are now in the phone's Settings (`UiPrefs`, kept on the computer) and only the phone follows them so far.
+- UI scale and high contrast did not exist. They are now in the phone's Settings (`UiPrefs`, kept on the computer) and the phone and the health bar follow them.
 - Maps has two areas with one picture each: a one-off photo on Medium and High, a simple drawn plan on Low. There is no harbour in the world, so it is not on the map.
 - Radio has no stations of its own, because the project has no free audio tracks: only links the player pastes and saves.
 
-### Still to do from this build
+- The map photo is taken with a much brighter sun than the game has, because it is small and the roofs are dark. It is made when Maps is opened for the first time, not at the start.
 
-- Health: nothing uses `characters.health` or the `health` part of player.config.json yet. Planned: a `PlayerHealth` component, damage from car hits, crashes and falls, regeneration with a "fed" hook that returns true, collapsing, dropped cash, respawn, saving together with the position, sethealth / heal / kill and F10 buttons. The phone must also close when its owner collapses (`PhoneController.Allowed`).
-- Tests for the phone screens and health, a two-client phone test, the protocol 7 refusal test, all play and online suites, the builds, and docs/SERVER.md.
+### Health
+
+- `PlayerHealth` is on the player prefab; only the server changes it and only the owner gets the number. The rules are in plain classes (`HealthRules`, `HealthState`).
+- Car that hits somebody: 0.02 x speed x speed, so 0.5 at 5 km/h, 18 at 30, 50 at 50 and fatal from about 71 km/h. Nothing below 4 km/h. People are still pushed aside. The old text "You need a hospital" is gone.
+- Crash: people in both cars lose 1.2 for every km/h above 45 of the speed lost in the hit. The car damage did not change.
+- Falls use the real height between the highest point and the ground, as the server simulates it. The first 3 m are free, then 8 per metre. Being moved by the server (car exit, pushed aside, respawn) is not a fall.
+- Recovery starts 15 seconds after the last damage, also while walking ("idle" is read as "not being hurt"): 0.25 per second, twice that when fed. There is no hunger, so `Nutrition.IsFed` always says yes.
+- Collapsing: out of the car, the phone goes away, the server ignores walking, 4 seconds black "You collapsed", then the arrival area with 50 health. Leaving the game in those seconds is saved as if the player already got up.
+- **Cash and bank are separate in the wallet, so all cash carried is dropped** at once, as one pickup that anybody (also the player) can take for 5 minutes. Cash on the ground is out of the wallets and only in memory: a server stop loses it. This can never make money twice.
+- Other players do not see a special pose for somebody who collapsed; they just stand still for those seconds.
+- A deleted character keeps the health value of the account, like the money.
+- Health commands only work for players who are online.
+- **Older bug found and fixed**: on the online server a player who came back with a finished character was never marked as "in the world" (`CharacterEntry.inWorld`). Their position was not saved after the first session, and the town hall, barber and ID card refused them. `CharacterService.Admit` sets it now, with a self-test. Earlier tests only looked at the first session.
+- `Assets/_Recovery` (a scene Unity saved after it closed unexpectedly) is not part of the project work: left on disk, not committed.

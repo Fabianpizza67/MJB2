@@ -181,6 +181,10 @@ namespace CityGame.Characters.EditorTools
             SelfTests.Check(info != null && info.history.Count == 2 && info.history[0].reason == "created" && info.history[1].firstName == "Piet",
                 mode + "name history: created and redo are kept");
             rig.service.Forget(1);
+            CharacterEntry back = rig.Login(1, id, name);
+            SelfTests.Check(back.Mode == CharacterMode.Playing && back.inWorld && !rig.service.TryWaitingSpawn(1, out _, out _),
+                mode + "coming back: a finished character is in the world at once (so its place is saved and the desks help it)");
+            rig.service.Forget(1);
         }
 
         private static void OlderAccount(Rig rig, string unique, string mode)

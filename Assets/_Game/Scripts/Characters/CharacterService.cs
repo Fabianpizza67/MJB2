@@ -213,6 +213,8 @@ namespace CityGame.Characters
                 clientId = clientId, accountId = accountId, username = username ?? string.Empty, wallet = wallet, record = record ?? new CharacterRecord(),
                 hasSavedSpot = hasSavedSpot, savedSpot = savedSpot, savedYaw = savedYaw
             };
+            // Who already has a character goes straight into the world; the others when the creator is done (EnterWorld).
+            entry.inWorld = entry.Mode == CharacterMode.Playing;
             entries[clientId] = entry;
             return entry;
         }

@@ -179,6 +179,32 @@ then type `reloadconfig` (no restart needed). A file with mistakes is refused an
 Cars are stored in the tables `vehicles`, `vehicle_keys` and `account_items` (migration `003_vehicles.sql`, run automatically
 at start). Like money, do not edit cars in the database while the server runs.
 
+### Phones and health
+
+These work from the console and, except `sethealth`, with buttons or the same line in the game under F10. Phone commands also work for players who are
+offline; health commands only for players who are online. Everything is written to the admin log, also that a report was read.
+
+| Command | What it does |
+|---|---|
+| `phone info <name>` | number, PIN on or off, lock, and whether texting is switched off |
+| `resetphone <name>` | removes the PIN, the lock, silent mode, a texting pause and the app choices; texts, contacts and notes stay |
+| `lockphone <name>` / `unlockphone <name>` | the phone cannot be used / works again |
+| `reports` | the open chat reports, newest first |
+| `report <id>` | one report with the last messages of that chat |
+| `clearreport <id>` or `clearreport all` | a report is dealt with |
+| `sethealth <name> <n>` | sets the health (0 = collapse) |
+| `heal <name>` / `kill <name>` | full health / collapse at once (all cash carried is dropped) |
+
+The numbers (text length and rate, notes, ringing time, when reports switch texting off, all damage, recovery, the time dropped cash stays) are in
+`player.config.json` next to `server.config.json`. It works like `vehicles.config.json`: `update-server.sh` makes it from
+`player.config.example.json` when it is missing and keeps it later, `reloadconfig` reads it again without a restart, and a file with a mistake
+is refused with the reason in the log.
+
+Phones are stored in `phones` and the `phone_*` tables, the bank history in `bank_transactions` (migration `005_phones_health.sql`, run automatically at start). The migration
+only adds tables and columns. `characters.health` is saved together with the position. Do not edit these tables while the server runs.
+
+Cash that lies on the ground is only in memory: when the server stops, it is gone.
+
 ## 7. Something is wrong
 
 - **"Cannot reach the server" at login**: `https://GAME-DOMAIN/health` does not work either? Check the A record, port 443
