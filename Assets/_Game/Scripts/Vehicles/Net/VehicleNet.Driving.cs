@@ -224,18 +224,7 @@ namespace CityGame.Vehicles
             ushort wanted = lamps.Value;
             if (lightsAction.WasPressedThisFrame())
             {
-                // Off, dipped, high beam, off.
-                bool on = (wanted & VehicleLamps.Headlights) != 0;
-                bool high = (wanted & VehicleLamps.HighBeam) != 0;
-                wanted &= unchecked((ushort)~(VehicleLamps.Headlights | VehicleLamps.HighBeam));
-                if (!on)
-                {
-                    wanted |= VehicleLamps.Headlights;
-                }
-                else if (!high)
-                {
-                    wanted |= VehicleLamps.Headlights | VehicleLamps.HighBeam;
-                }
+                wanted = VehicleLamps.NextLights(wanted);
             }
             if (indicatorLeftAction.WasPressedThisFrame())
             {
@@ -258,6 +247,16 @@ namespace CityGame.Vehicles
         }
 
         private ushort requestedLamps = ushort.MaxValue;
+
+        /// <summary>The driver used a lamp button on the car's screen.</summary>
+        public void RequestLamps(ushort wanted)
+        {
+            if (IsLocalDriver && wanted != lamps.Value)
+            {
+                requestedLamps = wanted;
+                LampsRpc(wanted);
+            }
+        }
 
         // ---------------------------------------------------------------- driver to server
 

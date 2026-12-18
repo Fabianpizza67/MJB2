@@ -1,0 +1,227 @@
+using CityGame.Phones;
+using CityGame.Phones.UI;
+using CityGame.World;
+using CityGame.World.Roads;
+using UnityEngine;
+
+namespace CityGame.Vehicles.Screens
+{
+    /// <summary>
+    /// What the centre screen shows: a status bar with the clock, the home screen with tiles, the four apps and a call over everything.
+    /// Cheap cars only have <see cref="CarSmallPage"/>. Works in its own units; <see cref="SizeOf"/> says how many there are.
+    /// </summary>
+    public sealed class CarScreen
+    {
+        public const float BarHeight = 24f;
+        private const float HeadHeight = 30f;
+        private const float EndedSeconds = 4f;
+        private static readonly string[] TileIcons = { "maps", "radio", "phone", "settings" };
+        private static readonly int[] TileColours = { 0x3B8F6B, 0xB5472F, 0x2E9E4F, 0x5A626B };
+
+        private readonly CarPage[] pages;
+        private readonly CarSmallPage small = new CarSmallPage();
+        private readonly CarCallView call = new CarCallView();
+        private readonly PhoneKeyboard keyboard = new PhoneKeyboard();
+        private readonly NumberText speedText = new NumberText("", " km/h");
+        private readonly NumberText limitText = new NumberText();
+        private int open = -1;
+        private int clockMinute = -2;
+        private string clock = "--:--";
+
+        public CarScreen()
+        {
+            Navigator = new RouteNavigator(RoadGraph.City);
+            Map = new CarMap();
+            pages = new CarPage[] { new CarNavigationPage(), new CarRadioPage(), new CarPhonePage(), new CarSettingsPage() };
+            for (int i = 0; i < pages.Length; i++)
+            {
+                pages[i].Attach(this);
+            }
+            small.Attach(this);
+        }
+
+        public RouteNavigator Navigator { get; }
+        public CarMap Map { get; }
+        public VehicleNet Car { get; private set; }
+        public VehicleScreen Kind { get; private set; }
+
+        /// <summary>The app that is open, or null on the home screen.</summary>
+        public CarTile? Open => open < 0 ? (CarTile?)null : (CarTile)open;
+
+        public CarNavigationPage Navigation => (CarNavigationPage)pages[(int)CarTile.Navigation];
+
+        public string Clock => clock;
+
+        /// <summary>The phone of the player in this seat is connected to the car.</summary>
+        public static bool PhoneLinked => PhoneClient.Me != null && !PhoneClient.Me.locked;
+
+        public static Vector2 SizeOf(VehicleScreen kind)
+        {
+            return kind == VehicleScreen.Big ? new Vector2(560f, 280f) : kind == VehicleScreen.Small ? new Vector2(250f, 150f) : new Vector2(420f, 260f);
+        }
+
+        public void Use(VehicleNet car)
+        {
+            Car = car;
+            Kind = car != null ? car.Model.Screen : VehicleScreen.None;
+            open = -1;
+        }
+
+        public void Show(CarTile tile)
+        {
+            open = (int)tile;
+            pages[open].Opened();
+        }
+
+        public void Home()
+        {
+            open = -1;
+        }
+
+        /// <summary>One step back; false on the home screen.</summary>
+        public bool Back(PhoneUi ui)
+        {
+            if (ui.Editing)
+            {
+                ui.EditDone();
+                return true;
+            }
+            if (PhoneClient.Phase == CallPhase.Ended)
+            {
+                PhoneClient.DismissCall();
+                return true;
+            }
+            if (open < 0)
+            {
+                return false;
+            }
+            if (!pages[open].Back())
+            {
+                Home();
+            }
+            return true;
+        }
+
+        /// <summary>Outside of OnGUI, a few times per second.</summary>
+        public void Tick()
+        {
+            DayNightCycle day = DayNightCycle.Instance;
+            int minute = day != null ? Mathf.FloorToInt(day.ClockHours * 60f) : -1;
+            if (minute != clockMinute)
+            {
+                clockMinute = minute;
+                clock = minute < 0 ? "--:--" : WorldControlRules.FormatTime(minute / 60f);
+            }
+            if (PhoneClient.Phase == CallPhase.Ended && Time.unscaledTime - PhoneClient.CallSince > EndedSeconds)
+            {
+                PhoneClient.DismissCall();
+            }
+        }
+
+        public void Draw(PhoneUi ui)
+        {
+            Vector2 size = SizeOf(Kind);
+            Rect whole = new Rect(0f, 0f, size.x, size.y);
+            PhoneTheme theme = ui.Theme;
+            ui.Fill(whole, theme.page, 0f);
+            if (Kind == VehicleScreen.Small)
+            {
+                small.Draw(ui, whole);
+                return;
+            }
+            DrawBar(ui, size.x);
+            Rect body = new Rect(0f, BarHeight, size.x, size.y - BarHeight);
+            if (open < 0)
+            {
+                DrawHome(ui, body);
+            }
+            else
+            {
+                CarPage page = pages[open];
+                if (ui.IconButton(new Rect(6f, body.y + 2f, 46f, 26f), "back", theme.card, theme.text, 7f))
+                {
+                    Back(ui);
+                }
+                if (ui.IconButton(new Rect(56f, body.y + 2f, 40f, 26f), "home", theme.card, theme.text, 7f))
+                {
+                    Home();
+                }
+                ui.Label(new Rect(106f, body.y, size.x - 110f, HeadHeight), page.Title, theme.title);
+                page.Draw(ui, new Rect(0f, body.y + HeadHeight + 2f, size.x, body.height - HeadHeight - 2f));
+            }
+            if (PhoneLinked && PhoneClient.Phase != CallPhase.None)
+            {
+                ui.BeginModal();
+                call.Draw(ui, body);
+            }
+            else if (ui.Editing)
+            {
+                ui.BeginModal();
+                keyboard.Draw(ui, body);
+            }
+        }
+
+        private void DrawBar(PhoneUi ui, float width)
+        {
+            PhoneTheme theme = ui.Theme;
+            ui.Fill(new Rect(0f, 0f, width, BarHeight), theme.body, 0f);
+            ui.Label(new Rect(10f, 0f, 60f, BarHeight), clock, theme.label, theme.contrast ? Color.black : theme.text);
+            int kmh = Car != null ? Mathf.RoundToInt(Car.Shown.speed * 3.6f) : 0;
+            ui.Label(new Rect(width * 0.5f - 60f, 0f, 120f, BarHeight), speedText.Of(Mathf.Abs(kmh)), theme.centre, theme.contrast ? Color.black : theme.text);
+            Vector3 at = Car != null ? Car.Shown.position : Vector3.zero;
+            int limit = SpeedZones.City.LimitAt(at.x, at.z);
+            CarStyles.Limit(ui, new Vector2(width * 0.5f + 62f, BarHeight * 0.5f), 11.5f, limit, limitText, Mathf.Abs(kmh) > limit + 3);
+            if (PhoneLinked)
+            {
+                ui.Picture(new Rect(width - 28f, 3f, 18f, 18f), PhoneIcons.Get("phone"), theme.good);
+            }
+        }
+
+        private void DrawHome(PhoneUi ui, Rect body)
+        {
+            bool big = Kind == VehicleScreen.Big;
+            int shown = 0;
+            for (int i = 0; i < CarScreenPrefs.Order.Count; i++)
+            {
+                shown += CarScreenPrefs.IsHidden(CarScreenPrefs.Order[i]) ? 0 : 1;
+            }
+            Rect tiles = new Rect(body.x + 8f, body.y + 8f, (big ? body.width * 0.52f : body.width) - 16f, body.height - 16f);
+            int columns = shown > 1 ? 2 : 1;
+            int rows = (shown + columns - 1) / columns;
+            float w = (tiles.width - (columns - 1) * 8f) / columns;
+            float h = (tiles.height - (rows - 1) * 8f) / rows;
+            int at = 0;
+            int wanted = -1;
+            for (int i = 0; i < CarScreenPrefs.Order.Count; i++)
+            {
+                CarTile tile = CarScreenPrefs.Order[i];
+                if (CarScreenPrefs.IsHidden(tile))
+                {
+                    continue;
+                }
+                Rect r = new Rect(tiles.x + at % columns * (w + 8f), tiles.y + at / columns * (h + 8f), w, h);
+                at++;
+                ui.Card(r, ui.Theme.contrast ? Color.black : PhoneTheme.Rgb(TileColours[(int)tile]), 12f);
+                ui.Picture(new Rect(r.center.x - 23f, r.center.y - 32f, 46f, 46f), PhoneIcons.Get(TileIcons[(int)tile]), Color.white);
+                ui.Label(new Rect(r.x, r.center.y + 16f, r.width, 22f), CarScreenPrefs.Names[(int)tile], ui.Theme.centre, Color.white);
+                if (tile == CarTile.Phone && PhoneLinked && PhoneClient.Unread > 0)
+                {
+                    ui.Fill(new Rect(r.center.x + 18f, r.center.y - 38f, 16f, 16f), ui.Theme.bad, 8f);
+                }
+                if (ui.Hit(r, 12f))
+                {
+                    wanted = (int)tile;
+                }
+            }
+            if (big)
+            {
+                // The larger screen has room for the map next to the tiles.
+                Navigation.DrawPreview(ui, new Rect(body.width * 0.52f, body.y + 8f, body.width * 0.48f - 8f, body.height - 16f));
+            }
+            if (wanted >= 0)
+            {
+                Show((CarTile)wanted);
+            }
+        }
+    }
+}

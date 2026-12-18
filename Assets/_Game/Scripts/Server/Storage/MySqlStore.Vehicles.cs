@@ -13,7 +13,7 @@ namespace CityGame.Server
             {
                 SavedVehicles all = new SavedVehicles();
                 using (MySqlCommand command = Command(connection, null,
-                    "SELECT id, owner_account_id, owner_citizen, model, plate, paint, pos_x, pos_y, pos_z, yaw, fuel_litres, charge_kwh, locked, damage, created_at "
+                    "SELECT id, owner_account_id, owner_citizen, model, plate, paint, pos_x, pos_y, pos_z, yaw, fuel_litres, charge_kwh, locked, damage, missing_parts, auto_unlock, created_at "
                     + "FROM vehicles ORDER BY id"))
                 using (MySqlDataReader reader = command.ExecuteReader())
                 {
@@ -35,6 +35,8 @@ namespace CityGame.Server
                             charge = reader.GetFloat("charge_kwh"),
                             locked = reader.GetBoolean("locked"),
                             damage = VehicleParts.FromText(reader["damage"] as string),
+                            missingParts = VehicleLooseParts.Clean(reader.GetInt64("missing_parts")),
+                            autoUnlock = reader.GetBoolean("auto_unlock"),
                             createdAt = reader.GetDateTime("created_at")
                         });
                     }
@@ -78,11 +80,13 @@ namespace CityGame.Server
                     }
                     Execute(connection, transaction, exists
                         ? "UPDATE vehicles SET owner_account_id = @1, owner_citizen = @2, model = @3, plate = @4, paint = @5, pos_x = @6, pos_y = @7, "
-                            + "pos_z = @8, yaw = @9, fuel_litres = @10, charge_kwh = @11, locked = @12, damage = @13, last_saved_at = @15 WHERE id = @0"
+                            + "pos_z = @8, yaw = @9, fuel_litres = @10, charge_kwh = @11, locked = @12, damage = @13, last_saved_at = @15, missing_parts = @16, auto_unlock = @17 WHERE id = @0"
                         : "INSERT INTO vehicles (id, owner_account_id, owner_citizen, model, plate, paint, pos_x, pos_y, pos_z, yaw, fuel_litres, charge_kwh, locked, "
-                            + "damage, created_at, last_saved_at) VALUES (@0, @1, @2, @3, @4, @5, @6, @7, @8, @9, @10, @11, @12, @13, @14, @15)",
+                            + "damage, created_at, last_saved_at, missing_parts, auto_unlock) VALUES (@0, @1, @2, @3, @4, @5, @6, @7, @8, @9, @10, @11, @12, @13, @14, @15, "
+                            + "@16, @17)",
                         v.id, v.ownerAccountId > 0 ? (object)v.ownerAccountId : null, string.IsNullOrEmpty(v.ownerCitizen) ? null : v.ownerCitizen,
-                        Cut(v.model, 40), v.plate, v.paint, v.x, v.y, v.z, v.yaw, v.fuel, v.charge, v.locked, VehicleParts.ToText(v.damage), v.createdAt, car.at);
+                        Cut(v.model, 40), v.plate, v.paint, v.x, v.y, v.z, v.yaw, v.fuel, v.charge, v.locked, VehicleParts.ToText(v.damage), v.createdAt, car.at,
+                        (int)v.missingParts, v.autoUnlock);
                     if (car.money != null)
                     {
                         ApplyJob(connection, transaction, car.money);

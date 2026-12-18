@@ -112,6 +112,64 @@ namespace CityGame.Phones.UI
                     Disc(19, 19, 5);
                     Disc(45, 19, 5);
                     break;
+                case "lamp":
+                    Disc(24, 32, 13);
+                    CutBox(8, 18, 24, 46);
+                    Line(41, 42, 54, 42, 2.5f);
+                    Line(41, 32, 54, 32, 2.5f);
+                    Line(41, 22, 54, 22, 2.5f);
+                    break;
+                case "hazard":
+                    Triangle(7, 12, 57, 12, 32, 56);
+                    CutTriangle(20, 19, 44, 19, 32, 41);
+                    break;
+                case "key":
+                    Disc(20, 32, 11);
+                    Cut(20, 32, 5);
+                    Line(30, 32, 54, 32, 3);
+                    Line(52, 32, 52, 22, 3);
+                    Line(43, 32, 43, 24, 3);
+                    break;
+                case "next":
+                    Triangle(12, 12, 12, 52, 42, 32);
+                    Box(43, 12, 51, 52, 1);
+                    break;
+                case "previous":
+                    Triangle(52, 12, 52, 52, 22, 32);
+                    Box(13, 12, 21, 52, 1);
+                    break;
+                case "stop":
+                    Box(15, 15, 49, 49, 4);
+                    break;
+                case "left":
+                    Line(46, 10, 46, 38, 4.5f);
+                    Line(46, 38, 24, 38, 4.5f);
+                    Triangle(26, 24, 26, 52, 7, 38);
+                    break;
+                case "right":
+                    Line(18, 10, 18, 38, 4.5f);
+                    Line(18, 38, 40, 38, 4.5f);
+                    Triangle(38, 24, 38, 52, 57, 38);
+                    break;
+                case "straight":
+                    Line(32, 10, 32, 38, 4.5f);
+                    Triangle(18, 36, 46, 36, 32, 56);
+                    break;
+                case "around":
+                    Line(44, 10, 44, 44, 4.5f);
+                    Line(44, 44, 22, 44, 4.5f);
+                    Line(22, 44, 22, 28, 4.5f);
+                    Triangle(8, 30, 36, 30, 22, 11);
+                    break;
+                case "flag":
+                    Line(18, 8, 18, 56, 3);
+                    Triangle(21, 56, 21, 30, 53, 43);
+                    break;
+                case "home":
+                    Triangle(8, 32, 56, 32, 32, 55);
+                    Box(16, 10, 48, 34, 1);
+                    CutBox(27, 10, 37, 25);
+                    break;
                 case "hangup":
                     Line(14, 28, 14, 33, 5);
                     Line(14, 36, 50, 36, 5);
@@ -201,7 +259,17 @@ namespace CityGame.Phones.UI
             }
         }
 
-        private static void Box(float x0, float y0, float x1, float y1, float r)
+        private static void CutBox(float x0, float y0, float x1, float y1)
+        {
+            Box(x0, y0, x1, y1, 0f, true);
+        }
+
+        private static void CutTriangle(float ax, float ay, float bx, float by, float cx, float cy)
+        {
+            Triangle(ax, ay, bx, by, cx, cy, true);
+        }
+
+        private static void Box(float x0, float y0, float x1, float y1, float r, bool cut = false)
         {
             for (int y = 0; y < Size; y++)
             {
@@ -210,12 +278,12 @@ namespace CityGame.Phones.UI
                     float dx = Mathf.Max(x0 + r - (x + 0.5f), x + 0.5f - (x1 - r));
                     float dy = Mathf.Max(y0 + r - (y + 0.5f), y + 0.5f - (y1 - r));
                     float outside = new Vector2(Mathf.Max(dx, 0f), Mathf.Max(dy, 0f)).magnitude;
-                    Put(x, y, outside + Mathf.Min(Mathf.Max(dx, dy), 0f) - r, false);
+                    Put(x, y, outside + Mathf.Min(Mathf.Max(dx, dy), 0f) - r, cut);
                 }
             }
         }
 
-        private static void Triangle(float ax, float ay, float bx, float by, float cx, float cy)
+        private static void Triangle(float ax, float ay, float bx, float by, float cx, float cy, bool cut = false)
         {
             Vector2 a = new Vector2(ax, ay);
             Vector2 b = new Vector2(bx, by);
@@ -231,7 +299,7 @@ namespace CityGame.Phones.UI
                 for (int x = 0; x < Size; x++)
                 {
                     Vector2 p = new Vector2(x + 0.5f, y + 0.5f);
-                    Put(x, y, Mathf.Max(Edge(a, b, p), Mathf.Max(Edge(b, c, p), Edge(c, a, p))), false);
+                    Put(x, y, Mathf.Max(Edge(a, b, p), Mathf.Max(Edge(b, c, p), Edge(c, a, p))), cut);
                 }
             }
         }

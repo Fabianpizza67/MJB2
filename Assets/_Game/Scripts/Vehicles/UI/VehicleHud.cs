@@ -41,17 +41,7 @@ namespace CityGame.Vehicles
             VehicleSnapshot shown = car.Shown;
             VehicleStatus status = car.Status;
             int kmh = Mathf.RoundToInt(shown.speed * 3.6f);
-            int worst = 0;
-            byte worstHealth = 100;
-            for (int i = 0; i < VehicleParts.Count; i++)
-            {
-                byte health = status.Part(i);
-                if (health < worstHealth)
-                {
-                    worstHealth = health;
-                    worst = i;
-                }
-            }
+            int worst = status.Worst(out byte worstHealth);
             int key = kmh;
             key = key * 31 + shown.gear;
             key = key * 31 + status.fuel;
@@ -137,6 +127,11 @@ namespace CityGame.Vehicles
             if (car.IsLocalDriver)
             {
                 builder.Append("\nHandling: ").Append(VehicleClientSettings.LevelName(status.level));
+            }
+            string screenHint = Screens.CarScreenController.Instance != null ? Screens.CarScreenController.Instance.Hint : null;
+            if (screenHint != null)
+            {
+                builder.Append('\n').Append(screenHint);
             }
             text = builder.ToString();
         }

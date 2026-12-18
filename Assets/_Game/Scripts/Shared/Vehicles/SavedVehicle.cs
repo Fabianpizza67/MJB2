@@ -29,6 +29,10 @@ namespace CityGame.Vehicles
         public bool locked;
         /// <summary>Health of every part group, 0..100 (see <see cref="VehicleParts"/>).</summary>
         public byte[] damage = VehicleParts.Full();
+        /// <summary>One bit for every part that fell off (see <see cref="VehicleLooseParts"/>).</summary>
+        public ushort missingParts;
+        /// <summary>The owner's brand app opens the car when they walk up to it.</summary>
+        public bool autoUnlock;
         public DateTime createdAt = DateTime.UtcNow;
 
         public SavedVehicle Copy()

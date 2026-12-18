@@ -6,7 +6,8 @@ namespace CityGame.Phones.UI
     public sealed class PhoneKeyboard
     {
         private const int Columns = 10;
-        private const float KeyHeight = 42f;
+        private const float TallestKey = 42f;
+        private const float TallestText = 92f;
 
         private static readonly string[] Small = Split("1234567890qwertyuiopasdfghjkl'zxcvbnm,.?");
         private static readonly string[] Large = Split("1234567890QWERTYUIOPASDFGHJKL\"ZXCVBNM-:/");
@@ -26,8 +27,10 @@ namespace CityGame.Phones.UI
         public void Draw(PhoneUi ui, Rect body)
         {
             PhoneTheme theme = ui.Theme;
-            const float top = 92f;
-            Rect area = new Rect(0f, body.yMax - top - 5f * KeyHeight - 8f, body.width, top + 5f * KeyHeight + 8f);
+            // On the low car screens the keys and the text shrink until everything fits.
+            float top = Mathf.Min(TallestText, body.height * 0.22f);
+            float keyHeight = Mathf.Min(TallestKey, (body.height - top - 8f) / 5f);
+            Rect area = new Rect(0f, body.yMax - top - 5f * keyHeight - 8f, body.width, top + 5f * keyHeight + 8f);
             ui.Fill(area, theme.contrast ? Color.black : new Color(0.05f, 0.06f, 0.08f, 1f), 12f);
             Rect shown = new Rect(10f, area.y + 8f, area.width - 20f, top - 16f);
             ui.Card(shown, theme.card, 8f);
@@ -40,25 +43,25 @@ namespace CityGame.Phones.UI
             float y = area.y + top;
             for (int i = 0; i < keys.Length; i++)
             {
-                if (ui.Button(new Rect(4f + i % Columns * width + 2f, y + i / Columns * KeyHeight + 2f, width - 4f, KeyHeight - 4f), keys[i]))
+                if (ui.Button(new Rect(4f + i % Columns * width + 2f, y + i / Columns * keyHeight + 2f, width - 4f, keyHeight - 4f), keys[i]))
                 {
                     ui.EditType(keys[i]);
                 }
             }
-            y += 4f * KeyHeight + 2f;
-            if (ui.Button(new Rect(6f, y, 62f, KeyHeight - 4f), shift ? "abc" : "ABC"))
+            y += 4f * keyHeight + 2f;
+            if (ui.Button(new Rect(6f, y, 62f, keyHeight - 4f), shift ? "abc" : "ABC"))
             {
                 shift = !shift;
             }
-            if (ui.Button(new Rect(72f, y, area.width - 72f - 148f, KeyHeight - 4f), "space"))
+            if (ui.Button(new Rect(72f, y, area.width - 72f - 148f, keyHeight - 4f), "space"))
             {
                 ui.EditType(" ");
             }
-            if (ui.IconButton(new Rect(area.width - 142f, y, 60f, KeyHeight - 4f), "erase", theme.card, theme.text, 10f))
+            if (ui.IconButton(new Rect(area.width - 142f, y, 60f, keyHeight - 4f), "erase", theme.card, theme.text, 10f))
             {
                 ui.EditErase();
             }
-            if (ui.Button(new Rect(area.width - 78f, y, 72f, KeyHeight - 4f), "Done", true))
+            if (ui.Button(new Rect(area.width - 78f, y, 72f, keyHeight - 4f), "Done", true))
             {
                 ui.EditDone();
             }

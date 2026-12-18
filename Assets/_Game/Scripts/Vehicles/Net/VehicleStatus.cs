@@ -15,6 +15,15 @@ namespace CityGame.Vehicles
         public const ushort Horn = 32;
         public const ushort All = Headlights | HighBeam | IndicatorLeft | IndicatorRight | Hazards | Horn;
 
+        /// <summary>The light switch: off, dipped, high beam, off. The other lamps stay as they are.</summary>
+        public static ushort NextLights(ushort lamps)
+        {
+            bool on = (lamps & Headlights) != 0;
+            bool high = (lamps & HighBeam) != 0;
+            int rest = lamps & ~(Headlights | HighBeam);
+            return (ushort)(!on ? rest | Headlights : !high ? rest | Headlights | HighBeam : rest);
+        }
+
         /// <summary>Indicators blink on the server's clock, so every computer blinks in step: 0.36 s on, 0.36 s off.</summary>
         public static bool BlinkOn(double serverTime)
         {
@@ -50,6 +59,23 @@ namespace CityGame.Vehicles
                 return (byte)(partsLow >> (index * 8));
             }
             return (byte)(partsHigh >> ((index - 8) * 8));
+        }
+
+        /// <summary>The part group with the least health (the first one of equals).</summary>
+        public int Worst(out byte health)
+        {
+            int worst = 0;
+            health = 100;
+            for (int i = 0; i < VehicleParts.Count; i++)
+            {
+                byte h = Part(i);
+                if (h < health)
+                {
+                    health = h;
+                    worst = i;
+                }
+            }
+            return worst;
         }
 
         public void SetPart(int index, byte value)

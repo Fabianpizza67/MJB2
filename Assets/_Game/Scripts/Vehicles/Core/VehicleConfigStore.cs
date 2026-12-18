@@ -103,7 +103,7 @@ namespace CityGame.Vehicles
                 {
                     return json;
                 }
-                Debug.Log(FileName + " is from an older version: the handling levels of this version are used, the other numbers are kept.");
+                Debug.Log(FileName + " is from an older version: what it does not have yet comes from this version, the other numbers are kept.");
                 return JsonUtility.ToJson(old);
             }
             catch (FormatException)

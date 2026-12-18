@@ -52,6 +52,9 @@ namespace CityGame.Phones.UI
 
         public PhoneTheme Theme { get; private set; }
 
+        /// <summary>Where the last click was, in screen units (for tapping a point on a map).</summary>
+        public Vector2 Pointer => controller ? selected.center : mouse;
+
         // ---------------------------------------------------------------- frame
 
         public void Begin(Rect screenRect, bool interactive)

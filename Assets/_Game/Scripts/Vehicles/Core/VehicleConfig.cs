@@ -65,6 +65,14 @@ namespace CityGame.Vehicles
         public int seats = 4;
         public int price_cents = 0;
 
+        /// <summary>none, small (clock, radio and speed), centre (tiles) or big (the same, larger). Empty: what fits the tier.</summary>
+        public string screen = string.Empty;
+        /// <summary>A digital display behind the steering wheel instead of round dials.</summary>
+        public bool driver_display = false;
+        /// <summary>That display also shows a small map.</summary>
+        public bool driver_map = false;
+
+        public VehicleScreen Screen => VehicleEquipment.ParseScreen(screen, Tier);
         public VehicleTier Tier => ParseTier(tier);
         public EnergyKind Energy => ParseEnergy(energy);
         public DriveKind Drive => ParseDrive(drive);
@@ -191,12 +199,14 @@ namespace CityGame.Vehicles
     [Serializable]
     public class VehicleConfig
     {
-        /// <summary>2 since the tyre curve, the steering help and the downforce came (see <see cref="Upgrade"/>).</summary>
-        public const int CurrentVersion = 2;
+        /// <summary>2 brought the tyre curve, the steering help and the downforce; 3 the brands, the screens and the loose parts.</summary>
+        public const int CurrentVersion = 3;
 
         public int version = 1;
         public VehicleEconomyConfig economy = new VehicleEconomyConfig();
         public DamageConfig damage = new DamageConfig();
+        public LoosePartsConfig loose_parts = new LoosePartsConfig();
+        public VehicleBrandConfig[] brands = new VehicleBrandConfig[0];
         public HandlingLevelConfig[] handling_levels = new HandlingLevelConfig[0];
         public SurfaceConfig[] surfaces = new SurfaceConfig[0];
         public VehicleModelConfig[] models = new VehicleModelConfig[0];
@@ -225,8 +235,9 @@ namespace CityGame.Vehicles
         }
 
         /// <summary>
-        /// Brings an older file up to date in memory: the handling levels and downforce of the defaults, everything else (prices, damage,
-        /// models) as it was. So a server whose config file cannot be written needs no manual step. False when it was already up to date.
+        /// Brings an older file up to date in memory: what its version did not know yet comes from the defaults, everything else (prices,
+        /// damage, models) stays as it was. So a server whose config file cannot be written needs no manual step. False when it was already
+        /// up to date.
         /// </summary>
         public bool Upgrade(VehicleConfig defaults)
         {
@@ -234,14 +245,29 @@ namespace CityGame.Vehicles
             {
                 return false;
             }
-            handling_levels = defaults.handling_levels;
+            bool oldHandling = version < 2;
+            if (oldHandling)
+            {
+                handling_levels = defaults.handling_levels;
+            }
+            brands = defaults.brands;
+            loose_parts = defaults.loose_parts;
             for (int i = 0; i < models.Length; i++)
             {
-                int same = defaults.ModelIndex(models[i].id);
-                if (same >= 0)
+                int index = defaults.ModelIndex(models[i].id);
+                if (index < 0)
                 {
-                    models[i].downforce_area = defaults.models[same].downforce_area;
+                    continue;
                 }
+                VehicleModelConfig same = defaults.models[index];
+                if (oldHandling)
+                {
+                    models[i].downforce_area = same.downforce_area;
+                }
+                models[i].brand = same.brand;
+                models[i].screen = same.screen;
+                models[i].driver_display = same.driver_display;
+                models[i].driver_map = same.driver_map;
             }
             version = CurrentVersion;
             return true;
@@ -252,6 +278,9 @@ namespace CityGame.Vehicles
         {
             economy = economy ?? new VehicleEconomyConfig();
             damage = damage ?? new DamageConfig();
+            loose_parts = loose_parts ?? new LoosePartsConfig();
+            loose_parts.Validate();
+            VehicleEquipment.ValidateBrands(ref brands);
             if (handling_levels == null || handling_levels.Length != MaxLevel)
             {
                 throw new FormatException("vehicles.config.json needs exactly 5 handling_levels.");
@@ -325,6 +354,7 @@ namespace CityGame.Vehicles
             }
             m.brand = string.IsNullOrEmpty(m.brand) ? "Car" : m.brand;
             m.name = string.IsNullOrEmpty(m.name) ? m.id : m.name;
+            m.screen = VehicleEquipment.CheckScreen(m);
             m.mass_kg = Mathf.Clamp(m.mass_kg, 400f, 6000f);
             m.power_kw = Mathf.Clamp(m.power_kw, 10f, 1500f);
             m.top_speed_kmh = Mathf.Clamp(m.top_speed_kmh, 20f, 400f);

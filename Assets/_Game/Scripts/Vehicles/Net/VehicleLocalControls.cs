@@ -31,6 +31,7 @@ namespace CityGame.Vehicles
             DontDestroyOnLoad(go);
             instance = go.AddComponent<VehicleLocalControls>();
             go.AddComponent<VehicleHud>();
+            go.AddComponent<Screens.CarScreenController>().Init(controls);
             go.AddComponent<VehicleForceFeedback>();
             go.AddComponent<WheelDebugView>().Init(controls);
             go.AddComponent<WheelFirstRun>();

@@ -20,11 +20,13 @@ namespace CityGame.Phones.UI
 
         public readonly GUIStyle label;
         public readonly GUIStyle wrap;
+        public readonly GUIStyle wrapMiddle;
         public readonly GUIStyle small;
         public readonly GUIStyle smallRight;
         public readonly GUIStyle centre;
         public readonly GUIStyle smallCentre;
         public readonly GUIStyle title;
+        public readonly GUIStyle titleCentre;
         public readonly GUIStyle big;
         public readonly GUIStyle field;
         public readonly GUIStyle area;
@@ -60,11 +62,13 @@ namespace CityGame.Phones.UI
 
             label = Style(15, TextAnchor.MiddleLeft, FontStyle.Normal, text, false);
             wrap = Style(15, TextAnchor.UpperLeft, FontStyle.Normal, text, true);
+            wrapMiddle = Style(15, TextAnchor.MiddleLeft, FontStyle.Normal, text, true);
             small = Style(12, TextAnchor.MiddleLeft, FontStyle.Normal, faint, false);
             smallRight = Style(12, TextAnchor.MiddleRight, FontStyle.Normal, faint, false);
             centre = Style(15, TextAnchor.MiddleCenter, FontStyle.Normal, text, true);
             smallCentre = Style(12, TextAnchor.MiddleCenter, FontStyle.Normal, faint, true);
             title = Style(18, TextAnchor.MiddleLeft, FontStyle.Bold, text, false);
+            titleCentre = Style(18, TextAnchor.MiddleCenter, FontStyle.Bold, text, false);
             big = Style(28, TextAnchor.MiddleCenter, FontStyle.Normal, text, false);
             field = Style(15, TextAnchor.MiddleLeft, FontStyle.Normal, text, false);
             field.padding = new RectOffset(10, 10, 4, 4);

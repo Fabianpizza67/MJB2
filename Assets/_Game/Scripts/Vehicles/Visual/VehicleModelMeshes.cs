@@ -342,16 +342,19 @@ namespace CityGame.Vehicles
                 new Vector3(-hw, layout.floorY + 0.3f, hoodRear), new Vector3(-hw, s.beltY + 0.03f, dashBack + 0.12f), new Vector3(hw, s.beltY + 0.03f, dashBack + 0.12f),
                 new Vector3(hw, s.beltY + 0.03f, hoodRear + 0.04f), new Vector3(-hw, s.beltY + 0.03f, hoodRear + 0.04f), Dash, false);
             Vector3 driver = layout.seatTop[0];
-            b.Box(new Vector3(driver.x - 0.17f, s.beltY + 0.02f, dashBack + 0.1f), new Vector3(driver.x + 0.17f, s.beltY + 0.09f, dashBack + 0.3f), Dash);
+            b.Box(new Vector3(driver.x - 0.17f, s.beltY + 0.02f, dashBack + 0.1f), new Vector3(driver.x + 0.17f, s.beltY + 0.105f, dashBack + 0.3f), Dash);
             // Dials behind the steering wheel.
             Color32 dial = new Color32(14, 16, 20, 200);
             b.Quad(new Vector3(driver.x - 0.15f, s.beltY - 0.06f, dashBack + 0.115f), new Vector3(driver.x - 0.15f, s.beltY + 0.02f, dashBack + 0.125f),
                 new Vector3(driver.x + 0.15f, s.beltY + 0.02f, dashBack + 0.125f), new Vector3(driver.x + 0.15f, s.beltY - 0.06f, dashBack + 0.115f), dial);
-            if (model.Tier != VehicleTier.Cheap)
+            if (model.Screen != VehicleScreen.None)
             {
-                // Centre screen (mid and top cars, the police car and the supercar).
-                b.Quad(new Vector3(-0.13f, s.beltY - 0.1f, dashBack + 0.08f), new Vector3(-0.13f, s.beltY + 0.06f, dashBack + 0.12f),
-                    new Vector3(0.13f, s.beltY + 0.06f, dashBack + 0.12f), new Vector3(0.13f, s.beltY - 0.1f, dashBack + 0.08f), Screen);
+                // The dark glass of the centre screen. CarDisplays puts the lit picture in front of it in the player's own car.
+                bool small = model.Screen == VehicleScreen.Small;
+                float half = small ? 0.085f : 0.13f;
+                float top = small ? 0.03f : 0.06f;
+                b.Quad(new Vector3(-half, s.beltY - 0.1f, dashBack + 0.08f), new Vector3(-half, s.beltY + top, dashBack + 0.12f),
+                    new Vector3(half, s.beltY + top, dashBack + 0.12f), new Vector3(half, s.beltY - 0.1f, dashBack + 0.08f), Screen);
             }
             if (layout.seats > 1)
             {

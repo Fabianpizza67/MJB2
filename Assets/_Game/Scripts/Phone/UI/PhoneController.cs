@@ -292,7 +292,7 @@ namespace CityGame.Phones.UI
             CallPhase phase = PhoneClient.Phase;
             bool silent = PhoneClient.Me != null && PhoneClient.Me.silent;
             PhoneSounds.Call(phase, silent);
-            if (phase == CallPhase.Incoming && !IsOpen && Allowed)
+            if (phase == CallPhase.Incoming && !IsOpen && Allowed && !Vehicles.Screens.CarScreenController.ShowsCalls)
             {
                 SetOpen(true);
                 openedByCall = true;

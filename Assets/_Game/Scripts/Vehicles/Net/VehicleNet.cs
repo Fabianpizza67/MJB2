@@ -29,6 +29,7 @@ namespace CityGame.Vehicles
         private readonly NetworkVariable<bool> locked = new NetworkVariable<bool>();
         private readonly NetworkVariable<ushort> lamps = new NetworkVariable<ushort>();
         private readonly NetworkVariable<VehicleStatus> status = new NetworkVariable<VehicleStatus>();
+        private readonly NetworkVariable<ushort> missingParts = new NetworkVariable<ushort>();
 
         /// <summary>Every spawned car on this computer.</summary>
         public static readonly List<VehicleNet> All = new List<VehicleNet>(64);
@@ -61,6 +62,9 @@ namespace CityGame.Vehicles
         public bool Locked => locked.Value;
         public ushort Lamps => lamps.Value;
         public VehicleStatus Status => status.Value;
+
+        /// <summary>One bit for every part that fell off (see <see cref="VehicleLooseParts"/>).</summary>
+        public ushort MissingParts => missingParts.Value;
         public VehicleLayout Layout => layout;
         public Transform VisualRoot => visualRoot;
         public BoxCollider Box => box;
