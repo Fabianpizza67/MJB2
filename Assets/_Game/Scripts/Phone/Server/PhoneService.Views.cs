@@ -75,14 +75,15 @@ namespace CityGame.Phones
                 return;
             }
             List<string> installed = new List<string>();
+            HashSet<string> fitting = BrandAppsOf(entry);
             for (int i = 0; i < PhoneApps.All.Length; i++)
             {
-                if (PhoneApps.IsInstalled(PhoneApps.All[i], entry.data.apps))
+                if (PhoneApps.IsInstalled(PhoneApps.All[i], entry.data.apps, fitting))
                 {
                     installed.Add(PhoneApps.All[i].id);
                 }
             }
-            Send(entry.clientId, PhoneSection.Apps, new PhoneAppsView { installed = installed.ToArray() });
+            Send(entry.clientId, PhoneSection.Apps, new PhoneAppsView { installed = installed.ToArray(), fitting = new List<string>(fitting).ToArray() });
         }
 
         private void SendNotes(PhoneEntry entry)

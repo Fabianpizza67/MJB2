@@ -357,7 +357,8 @@ namespace CityGame.Vehicles
             }
             if (visual != null)
             {
-                visual.Show(Shown, lamps.Value, status.Value, IsLocalDriver);
+                visual.Show(Shown, ShownLamps, status.Value, IsLocalDriver);
+                UpdateVapour();
             }
             int mine = IsClient ? now.SeatOf(NetworkManager.LocalClientId) : -1;
             if (mine >= 0)

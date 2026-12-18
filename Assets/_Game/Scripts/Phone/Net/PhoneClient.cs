@@ -17,6 +17,10 @@ namespace CityGame.Phones
         public static PhoneCallView[] Calls { get; private set; } = new PhoneCallView[0];
         public static PhoneNoteView[] Notes { get; private set; } = new PhoneNoteView[0];
         public static readonly HashSet<string> Installed = new HashSet<string>(StringComparer.Ordinal);
+
+        /// <summary>The car brand apps that fit this player's cars.</summary>
+        public static readonly HashSet<string> Fitting = new HashSet<string>(StringComparer.Ordinal);
+        public static PhoneBrandCarsView BrandCars { get; private set; }
         public static PhoneBankView Bank { get; private set; }
         public static PhoneCarsView Cars { get; private set; }
         public static PhoneCallStateView Call { get; private set; } = new PhoneCallStateView();
@@ -47,6 +51,8 @@ namespace CityGame.Phones
             Calls = new PhoneCallView[0];
             Notes = new PhoneNoteView[0];
             Installed.Clear();
+            Fitting.Clear();
+            BrandCars = null;
             Bank = null;
             Cars = null;
             Call = new PhoneCallStateView();
@@ -107,13 +113,19 @@ namespace CityGame.Phones
                     break;
                 case PhoneSection.Apps:
                     Installed.Clear();
-                    Installed.UnionWith(JsonUtility.FromJson<PhoneAppsView>(json).installed);
+                    Fitting.Clear();
+                    PhoneAppsView apps = JsonUtility.FromJson<PhoneAppsView>(json);
+                    Installed.UnionWith(apps.installed);
+                    Fitting.UnionWith(apps.fitting);
                     break;
                 case PhoneSection.Bank:
                     Bank = JsonUtility.FromJson<PhoneBankView>(json);
                     break;
                 case PhoneSection.Cars:
                     Cars = JsonUtility.FromJson<PhoneCarsView>(json);
+                    break;
+                case PhoneSection.BrandCars:
+                    BrandCars = JsonUtility.FromJson<PhoneBrandCarsView>(json);
                     break;
                 case PhoneSection.Call:
                     Call = JsonUtility.FromJson<PhoneCallStateView>(json);
@@ -228,6 +240,12 @@ namespace CityGame.Phones
         public static bool AskNumber(PhoneOp op, string number, string text = "", long id = 0)
         {
             return PhoneRunner.Ask(op, new PhoneRequest { number = number, text = text, id = id });
+        }
+
+        /// <summary>A brand app does something with one of the player's cars.</summary>
+        public static bool Command(string app, long car, string command, bool on)
+        {
+            return PhoneRunner.Ask(PhoneOp.CarCommand, new PhoneRequest { text = app, id = car, text2 = command, on = on });
         }
 
         public static bool AskText(PhoneOp op, string text, long id = 0, string text2 = "")

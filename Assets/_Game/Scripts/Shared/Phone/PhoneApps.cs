@@ -24,10 +24,8 @@ namespace CityGame.Phones
         /// <summary>Not shown anywhere, for apps that are not ready yet.</summary>
         public bool hidden;
 
-        /// <summary>Not empty = listed in the app store but not installable, with this reason.</summary>
-        public string lockedReason = string.Empty;
-
-        public bool Locked => lockedReason.Length > 0;
+        /// <summary>A car brand's app: only for owners of a car that comes with it.</summary>
+        public bool needsCar;
     }
 
     /// <summary>The one list of phone apps. To add an app: one entry here, one picture in PhoneIcons and one page in PhoneWindow.</summary>
@@ -42,7 +40,7 @@ namespace CityGame.Phones
         public const string Notes = "notes";
         public const string Store = "store";
         public const string Settings = "settings";
-        private const string NeedsCar = "Needs a compatible car";
+        public const string NeedsCarText = "Needs a compatible car";
 
         public static readonly PhoneAppInfo[] All =
         {
@@ -55,12 +53,9 @@ namespace CityGame.Phones
             App(Notes, "Notes", 0xC79A1E, "Short notes, kept on the server."),
             Fixed(Store, "App store", 0x5B55B8, "Add and remove apps."),
             Fixed(Settings, "Settings", 0x5A626B, "PIN, silent mode and display."),
-            CarBrand("zeppa", "Zeppa", 0x3C6E91),
-            CarBrand("orvik", "Orvik", 0x3F7F4C),
             CarBrand("lindro", "Lindro", 0x7A4C86),
-            CarBrand("corvane", "Corvane", 0x8C3B3B),
-            CarBrand("astrel", "Astrel", 0x2E2E3A),
-            CarBrand("velcore", "Velcore", 0xA85F1C)
+            CarBrand("corvane", "Corvane", 0x2F7F8C),
+            CarBrand("astrel", "Astrel", 0xA8571C)
         };
 
         private static readonly Dictionary<string, PhoneAppInfo> ById = Index();
@@ -70,10 +65,10 @@ namespace CityGame.Phones
             return id != null && ById.TryGetValue(id, out PhoneAppInfo app) ? app : null;
         }
 
-        /// <summary>Whether an app is on a phone, given the owner's choices.</summary>
-        public static bool IsInstalled(PhoneAppInfo app, Dictionary<string, bool> choices)
+        /// <summary>Whether an app is on a phone, given the owner's choices and the brand apps that fit their cars (null = no cars).</summary>
+        public static bool IsInstalled(PhoneAppInfo app, Dictionary<string, bool> choices, ICollection<string> fitting = null)
         {
-            if (app.hidden || app.Locked)
+            if (app.hidden || app.needsCar && (fitting == null || !fitting.Contains(app.id)))
             {
                 return false;
             }
@@ -106,7 +101,7 @@ namespace CityGame.Phones
         {
             return new PhoneAppInfo
             {
-                id = "car_" + brand, name = name, icon = "car", colour = colour, about = "For owners of this brand.", lockedReason = NeedsCar
+                id = "car_" + brand, name = name, icon = "car", colour = colour, about = "Lock, find and warm up your " + name + ".", needsCar = true
             };
         }
     }

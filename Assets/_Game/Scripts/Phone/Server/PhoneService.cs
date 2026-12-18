@@ -30,6 +30,7 @@ namespace CityGame.Phones
         public DateTime nextShare;
         public DateTime nextCall;
         public DateTime nextCars;
+        public DateTime nextBrandCars;
         public readonly Queue<DateTime> texts = new Queue<DateTime>();
         public CallSession call;
     }

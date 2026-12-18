@@ -18,6 +18,11 @@ namespace CityGame.Vehicles
         public bool dirty;
         public float lastBigHit;
         public float idleSeconds;
+
+        /// <summary>The brand app: until when the car pre-heats, when it may honk again, and whether the owner was close (auto-unlock).</summary>
+        public float heatUntil;
+        public float nextFind;
+        public bool ownerNear;
     }
 
     /// <summary>
@@ -177,6 +182,7 @@ namespace CityGame.Vehicles
             {
                 Log("There are now more than " + WarningCount + " cars (vehicle_warning_count).");
             }
+            RaiseOwnedChanged(ownerId);
             return entry;
         }
 
@@ -200,6 +206,7 @@ namespace CityGame.Vehicles
                 }
             }
             persistence?.DeleteVehicle(entry.saved.id);
+            RaiseOwnedChanged(entry.saved.ownerAccountId);
         }
 
         private static bool IsServerRunning()

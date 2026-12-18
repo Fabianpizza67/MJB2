@@ -107,6 +107,8 @@ namespace CityGame.Phones
                         Send(entry.clientId, PhoneSection.Cars, CarsOf(entry));
                     }
                     return null;
+                case PhoneOp.BrandCars: return BrandCars(entry, request.text);
+                case PhoneOp.CarCommand: return Command(entry, request);
                 default: return No("Unknown request.");
             }
         }
@@ -406,9 +408,9 @@ namespace CityGame.Phones
             {
                 return No("That app does not exist.");
             }
-            if (app.Locked)
+            if (app.needsCar && install && !BrandAppsOf(entry).Contains(app.id))
             {
-                return No(app.lockedReason + ".");
+                return No(PhoneApps.NeedsCarText + ".");
             }
             if (app.fixedApp)
             {
@@ -416,6 +418,10 @@ namespace CityGame.Phones
             }
             entry.data.apps[app.id] = install;
             Store(new AppSaved { accountId = entry.key, app = app.id, installed = install });
+            if (app.needsCar && !install)
+            {
+                PhoneCars.AppRemoved(entry, app.id);
+            }
             SendApps(entry);
             return Yes(app.name + (install ? " is installed." : " is removed."));
         }

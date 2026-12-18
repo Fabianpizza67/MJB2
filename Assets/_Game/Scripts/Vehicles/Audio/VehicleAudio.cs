@@ -97,7 +97,7 @@ namespace CityGame.Vehicles
                 shots.PlayOneShot(VehicleSoundBank.Chirp, 0.6f);
             }
             Drive(car.Shown, status);
-            Lamps(car.Lamps);
+            Lamps(car.ShownLamps);
         }
 
         private void Drive(in VehicleSnapshot shown, VehicleStatus status)

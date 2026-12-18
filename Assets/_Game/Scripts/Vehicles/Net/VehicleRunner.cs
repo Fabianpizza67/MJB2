@@ -65,6 +65,10 @@ namespace CityGame.Vehicles
             {
                 StopServerSide();
             }
+            if (serverRunning && VehicleService.Exists)
+            {
+                VehicleService.Current.Tick();
+            }
             if (serverRunning && VehicleService.Exists && Time.unscaledTime >= nextSave)
             {
                 nextSave = Time.unscaledTime + SaveInterval;

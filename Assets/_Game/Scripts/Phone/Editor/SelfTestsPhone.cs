@@ -103,22 +103,21 @@ namespace CityGame.Phones.EditorTools
             {
                 PhoneAppInfo app = PhoneApps.All[i];
                 unique &= ids.Add(app.id) && !string.IsNullOrEmpty(app.name) && !string.IsNullOrEmpty(app.icon);
-                brands += app.Locked ? 1 : 0;
-                Check(PhoneApps.IsInstalled(app, none) == !app.Locked, "apps: " + app.id + (app.Locked ? " is not installable yet" : " is on a new phone"));
+                brands += app.needsCar ? 1 : 0;
+                Check(PhoneApps.IsInstalled(app, none) == !app.needsCar, "apps: " + app.id + (app.needsCar ? " needs a car" : " is on a new phone"));
             }
             HashSet<string> cars = new HashSet<string>();
             for (int i = 0; i < VehicleConfigStore.Current.models.Length; i++)
             {
                 cars.Add(VehicleConfigStore.Current.models[i].brand);
             }
-            cars.Remove("Police");
             int listed = 0;
             for (int i = 0; i < PhoneApps.All.Length; i++)
             {
-                listed += PhoneApps.All[i].Locked && cars.Contains(PhoneApps.All[i].name) ? 1 : 0;
+                listed += PhoneApps.All[i].needsCar && cars.Contains(PhoneApps.All[i].name) ? 1 : 0;
             }
             Check(unique, "apps: every app has its own id, a name and an icon");
-            Check(brands == listed && brands >= 5, "apps: the car brand apps are brands of the game (" + listed + " of " + brands + ")");
+            Check(brands == listed && brands == 3 && cars.Count == 3, "apps: the car brand apps are brands of the game (" + listed + " of " + brands + ")");
         }
 
         private static void Trackers()
@@ -396,8 +395,8 @@ namespace CityGame.Phones.EditorTools
             config.max_notes = 50;
 
             Check(rig.Ask(alice, PhoneOp.RemoveApp, text: PhoneApps.Radio).ok && Array.IndexOf(rig.Last<PhoneAppsView>(alice).installed, PhoneApps.Radio) < 0, mode + "apps: an app is removed");
-            Check(!rig.Ask(alice, PhoneOp.RemoveApp, text: PhoneApps.Store).ok && !rig.Ask(alice, PhoneOp.InstallApp, text: "car_zeppa").ok && !rig.Ask(alice, PhoneOp.InstallApp, text: "x").ok,
-                mode + "apps: the store stays, brand apps and unknown apps cannot be installed");
+            Check(!rig.Ask(alice, PhoneOp.RemoveApp, text: PhoneApps.Store).ok && !rig.Ask(alice, PhoneOp.InstallApp, text: "car_lindro").ok && !rig.Ask(alice, PhoneOp.InstallApp, text: "x").ok,
+                mode + "apps: the store stays, a brand app without a car and unknown apps cannot be installed");
             rig.Ask(alice, PhoneOp.SetSilent, on: true);
             rig.Restart(alice, near, far);
             alice = rig.Login(a, "Sa_" + unique);

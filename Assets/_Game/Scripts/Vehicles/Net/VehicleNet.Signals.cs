@@ -1,0 +1,83 @@
+using CityGame.Core;
+using Unity.Netcode;
+using UnityEngine;
+
+namespace CityGame.Vehicles
+{
+    public enum VehicleSignal : byte
+    {
+        /// <summary>The owner looks for the car: the lights flash and the horn sounds once.</summary>
+        Find = 0,
+        /// <summary>The car warms up: a little white vapour at the back.</summary>
+        Heat = 1
+    }
+
+    /// <summary>Short effects the server sends to everybody. They do not change the lamps the driver chose.</summary>
+    public sealed partial class VehicleNet
+    {
+        private const float FindSeconds = 3f;
+        private const float HonkSeconds = 0.35f;
+        private const float FlashSeconds = 0.3f;
+        private const float VapourSeconds = 6f;
+
+        private float findStart = float.NegativeInfinity;
+        private ParticleSystem vapour;
+        private float vapourUntil;
+
+        /// <summary>The lamps as they look and sound right now: the driver's choice plus a short signal.</summary>
+        public ushort ShownLamps
+        {
+            get
+            {
+                float since = Time.unscaledTime - findStart;
+                if (since > FindSeconds)
+                {
+                    return lamps.Value;
+                }
+                int shown = lamps.Value & ~(VehicleLamps.Headlights | VehicleLamps.HighBeam);
+                shown |= Mathf.Repeat(since, 2f * FlashSeconds) < FlashSeconds ? VehicleLamps.Headlights : 0;
+                return (ushort)(shown | VehicleLamps.IndicatorLeft | VehicleLamps.IndicatorRight | (since < HonkSeconds ? VehicleLamps.Horn : 0));
+            }
+        }
+
+        public bool IsSignalling => Time.unscaledTime - findStart <= FindSeconds;
+
+        public bool HasVapour => Time.unscaledTime < vapourUntil;
+
+        public void ServerSignal(VehicleSignal signal)
+        {
+            if (IsServer && IsSpawned)
+            {
+                SignalRpc(signal);
+            }
+        }
+
+        [Rpc(SendTo.ClientsAndHost)]
+        private void SignalRpc(VehicleSignal signal)
+        {
+            if (signal == VehicleSignal.Find)
+            {
+                findStart = Time.unscaledTime;
+                return;
+            }
+            vapourUntil = Time.unscaledTime + VapourSeconds;
+            if (vapour == null && !HeadlessMode.Active)
+            {
+                VehicleMaterials materials = VehicleMaterials.Get();
+                vapour = VehicleSmoke.Create(visualRoot, new Vector3(0.35f, 0.3f, -box.size.z * 0.5f), materials != null ? materials.smoke : null);
+                ParticleSystem.MainModule main = vapour.main;
+                main.startColor = new Color(0.95f, 0.96f, 1f, 0.35f);
+                main.startSize = new ParticleSystem.MinMaxCurve(0.15f, 0.3f);
+            }
+        }
+
+        private void UpdateVapour()
+        {
+            if (vapour != null)
+            {
+                ParticleSystem.EmissionModule emission = vapour.emission;
+                emission.enabled = HasVapour;
+            }
+        }
+    }
+}

@@ -44,8 +44,9 @@ namespace CityGame.Phones.UI
             Ui.Card(icon, Theme.contrast ? Color.black : PhoneTheme.Rgb(app.colour), 12f);
             Ui.Picture(new Rect(icon.x + 8f, icon.y + 8f, 30f, 30f), PhoneIcons.Get(app.icon), Color.white);
             Ui.Label(new Rect(icon.xMax + 10f, card.y + 10f, card.width - 160f, 22f), app.name, Theme.label);
-            Ui.Label(new Rect(icon.xMax + 10f, card.y + 32f, card.width - 76f, 32f), app.Locked ? app.lockedReason : app.about, Theme.small);
-            if (app.Locked || app.fixedApp)
+            bool fits = !app.needsCar || PhoneClient.Fitting.Contains(app.id);
+            Ui.Label(new Rect(icon.xMax + 10f, card.y + 32f, card.width - 76f, 32f), fits ? app.about : PhoneApps.NeedsCarText, Theme.small);
+            if (!fits || app.fixedApp)
             {
                 return;
             }

@@ -66,6 +66,13 @@ namespace CityGame.Phones.UI
             Add(PhoneApps.Notes, new NotesPage());
             Add(PhoneApps.Store, new StorePage());
             Add(PhoneApps.Settings, new SettingsPage());
+            for (int i = 0; i < PhoneApps.All.Length; i++)
+            {
+                if (PhoneApps.All[i].needsCar)
+                {
+                    Add(PhoneApps.All[i].id, new BrandPage(PhoneApps.All[i]));
+                }
+            }
             pinPage.Attach(this);
         }
 

@@ -40,6 +40,7 @@ namespace CityGame.Phones
             go.hideFlags = HideFlags.HideInHierarchy;
             DontDestroyOnLoad(go);
             instance = go.AddComponent<PhoneRunner>();
+            VehicleService.OwnedChanged += OnOwnedChanged;
         }
 
         private void Update()
@@ -99,6 +100,14 @@ namespace CityGame.Phones
             }
         }
 
+        private static void OnOwnedChanged(long ownerId)
+        {
+            if (PhoneService.Exists)
+            {
+                PhoneService.Current.CarsChanged(ownerId);
+            }
+        }
+
         private void Serve()
         {
             if (served != PhoneService.Current)
@@ -124,6 +133,7 @@ namespace CityGame.Phones
         private void OnDestroy()
         {
             Unhook();
+            VehicleService.OwnedChanged -= OnOwnedChanged;
         }
 
         // ---------------------------------------------------------------- server
@@ -168,7 +178,7 @@ namespace CityGame.Phones
                 op = (PhoneOp)code;
                 good = TryReadText(reader, PhoneRequest.MaxBytes, out json);
             }
-            if (!RpcGuard.Allow(clientId, op == PhoneOp.Cars ? RpcGuard.Kind.Report : RpcGuard.Kind.Action))
+            if (!RpcGuard.Allow(clientId, op == PhoneOp.Cars || op == PhoneOp.BrandCars ? RpcGuard.Kind.Report : RpcGuard.Kind.Action))
             {
                 return;
             }

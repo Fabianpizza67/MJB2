@@ -30,7 +30,11 @@ namespace CityGame.Phones
         InstallApp = 23,
         RemoveApp = 24,
         Bank = 25,
-        Cars = 26
+        Cars = 26,
+        /// <summary>text = the brand app.</summary>
+        BrandCars = 27,
+        /// <summary>text = the brand app, id = the car, text2 = lock, find, heat or auto, on = the new state.</summary>
+        CarCommand = 28
     }
 
     /// <summary>What the server tells a phone.</summary>
@@ -48,7 +52,8 @@ namespace CityGame.Phones
         Cars = 10,
         Call = 11,
         Card = 12,
-        Result = 13
+        Result = 13,
+        BrandCars = 14
     }
 
     /// <summary>One request. Only the fields an op needs are filled in.</summary>
@@ -186,6 +191,9 @@ namespace CityGame.Phones
     public sealed class PhoneAppsView
     {
         public string[] installed;
+
+        /// <summary>The car brand apps that fit the owner's cars, installed or not.</summary>
+        public string[] fitting;
     }
 
     [Serializable]
@@ -219,6 +227,26 @@ namespace CityGame.Phones
 
         /// <summary>Your cars without a tracker.</summary>
         public int untracked;
+    }
+
+    [Serializable]
+    public struct PhoneBrandCarView
+    {
+        public long id;
+        public string name;
+        public string plate;
+        public float x;
+        public float z;
+        public bool locked;
+        public bool heating;
+        public bool autoUnlock;
+    }
+
+    [Serializable]
+    public sealed class PhoneBrandCarsView
+    {
+        public string app;
+        public PhoneBrandCarView[] cars;
     }
 
     public enum CallPhase : byte
