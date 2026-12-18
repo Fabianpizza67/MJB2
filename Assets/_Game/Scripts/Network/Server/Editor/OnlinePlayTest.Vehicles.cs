@@ -40,6 +40,7 @@ namespace CityGame.Network.Server.EditorTools
                 ulong idA = entryA.clientId;
                 // On the south straight of the test track, heading east: about 320 m of asphalt ahead (grass brakes far worse).
                 Vector3 spot = L.World(new Vector3(-130f, 0.1f, -L.TrackRadius));
+                ClearLane(spot);
                 car = VehicleService.Current.Create(entryA.accountId, entryA.record.citizenNumber, VehicleConfigStore.Current.ModelIndex("lindro_sedan"), 2,
                     spot, 90f, false);
                 await Until(() => car.net != null && car.net.IsSpawned, "car spawned");
@@ -91,6 +92,21 @@ namespace CityGame.Network.Server.EditorTools
             }
             CheckCarLogs(logA, logB);
             await StopServer(host);
+        }
+
+        /// <summary>
+        /// Removes cars an earlier test run left on the straight because it was stopped halfway: they stay in the test database and block the
+        /// drive. This test only ever runs on the memory store and on a database whose name ends with _test.
+        /// </summary>
+        private static void ClearLane(Vector3 spot)
+        {
+            foreach (VehicleEntry entry in new System.Collections.Generic.List<VehicleEntry>(VehicleService.Current.Entries))
+            {
+                if (Mathf.Abs(entry.saved.z - spot.z) < 8f && entry.saved.x > spot.x - 10f && entry.saved.x < spot.x + 350f)
+                {
+                    VehicleService.Current.Remove(entry);
+                }
+            }
         }
 
         /// <summary>The highest speed the server's own simulation reaches between two editor times.</summary>
