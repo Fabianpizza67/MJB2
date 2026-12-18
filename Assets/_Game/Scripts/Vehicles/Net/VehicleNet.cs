@@ -96,13 +96,23 @@ namespace CityGame.Vehicles
         }
 
         /// <summary>Server: sets what the car is before it is spawned.</summary>
-        public void ServerSetup(int modelIndex, int paintIndex, string plateText, bool isLocked, VehicleStatus startStatus)
+        public void ServerSetup(int modelIndex, int paintIndex, string plateText, bool isLocked, VehicleStatus startStatus, ushort partsGone)
         {
+            missingParts.Value = partsGone;
             model.Value = (byte)Mathf.Clamp(modelIndex, 0, 255);
             paint.Value = (byte)Mathf.Clamp(paintIndex, 0, 255);
             plate.Value = new FixedString32Bytes(plateText ?? string.Empty);
             locked.Value = isLocked;
             status.Value = startStatus;
+        }
+
+        /// <summary>Server: parts came off or were put back.</summary>
+        public void ServerSetMissingParts(ushort partsGone)
+        {
+            if (IsServer)
+            {
+                missingParts.Value = partsGone;
+            }
         }
 
         private void Awake()

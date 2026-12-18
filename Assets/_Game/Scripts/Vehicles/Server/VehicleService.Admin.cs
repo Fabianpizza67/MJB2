@@ -18,6 +18,8 @@ namespace CityGame.Vehicles
             + "  spawncar <model> [paint] [owner|-] [here|<player>|x,y,z]   new car (owner gets the key)\n"
             + "  removecar <plate>                    remove a car for good\n"
             + "  repaircar <plate>                    repair everything, free\n"
+            + "  detachpart <plate> <part>            take a part off (front_bumper, hood, door_front_left, mirror_right ...)\n"
+            + "  restoreparts <plate>                 put all missing parts back, free (damage stays)\n"
             + "  refuel <plate>                       fill the tank and the battery, free\n"
             + "  listcars [owner]                     cars with plate, model, owner and place\n"
             + "  setplate <plate> <new plate>         change a number plate (XX-999-X)\n"
@@ -25,7 +27,7 @@ namespace CityGame.Vehicles
             + "  lockcar <plate> <true|false>         lock or unlock a car\n"
             + "  reloadconfig                         read vehicles.config.json and player.config.json again";
 
-        private static readonly string[] Commands = { "spawncar", "removecar", "repaircar", "refuel", "listcars", "setplate", "teleportcar", "lockcar", "reloadconfig" };
+        private static readonly string[] Commands = { "spawncar", "removecar", "repaircar", "detachpart", "restoreparts", "refuel", "listcars", "setplate", "teleportcar", "lockcar", "reloadconfig" };
 
         public static bool IsAdminCommand(string name)
         {
@@ -114,10 +116,15 @@ namespace CityGame.Vehicles
                         return repairProblem;
                     }
                     entry.saved.damage = VehicleParts.Full();
+                    SetMissing(entry, 0);
                     AfterRepair(entry);
                     Save(entry);
                     changed = true;
                     return "Repaired " + entry.saved.plate + ".";
+                case "detachpart":
+                    return FindArg(args, 2, "detachpart <plate> <part>", out entry, out string detachProblem) ? AdminDetach(entry, args[1], out changed) : detachProblem;
+                case "restoreparts":
+                    return FindArg(args, 1, "restoreparts <plate>", out entry, out string partsProblem) ? AdminRestoreParts(entry, out changed) : partsProblem;
                 case "refuel":
                     {
                         if (!FindArg(args, 1, "refuel <plate>", out entry, out string fuelProblem))

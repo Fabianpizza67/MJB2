@@ -54,6 +54,21 @@ namespace CityGame.Vehicles
             return (ushort)(seats > 2 ? all : all & ~(1 << DoorRearLeft | 1 << DoorRearRight));
         }
 
+        /// <summary>Only parts this car has; a front door takes its mirror along.</summary>
+        public static ushort WithAttached(ushort missing, int seats)
+        {
+            int all = missing & Existing(seats);
+            if (Has((ushort)all, DoorFrontLeft))
+            {
+                all |= 1 << MirrorLeft;
+            }
+            if (Has((ushort)all, DoorFrontRight))
+            {
+                all |= 1 << MirrorRight;
+            }
+            return (ushort)all;
+        }
+
         public static bool Has(ushort parts, int part)
         {
             return (parts & (1 << part)) != 0;

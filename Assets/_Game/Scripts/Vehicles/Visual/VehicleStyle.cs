@@ -43,6 +43,7 @@ namespace CityGame.Vehicles
         public bool police;
         public bool lightBar;
         public bool electric;
+        public bool rearDoors;
         public byte paintGloss = 235;
 
         public static VehicleStyle For(VehicleModelConfig model, VehicleLayout layout)
@@ -51,7 +52,8 @@ namespace CityGame.Vehicles
             {
                 length = model.length, width = model.width, height = model.height, halfLength = model.length * 0.5f, halfWidth = model.width * 0.5f,
                 wheelRadius = model.wheel_radius, frontAxleZ = model.wheelbase * 0.47f, rearAxleZ = -model.wheelbase * 0.53f,
-                wheelX = model.track * 0.5f, wheelWidth = Mathf.Clamp(model.width * 0.11f, 0.18f, 0.27f), electric = model.Energy == EnergyKind.Electric
+                wheelX = model.track * 0.5f, wheelWidth = Mathf.Clamp(model.width * 0.11f, 0.18f, 0.27f), electric = model.Energy == EnergyKind.Electric,
+                rearDoors = layout.seats > 2
             };
             switch (model.Tier)
             {

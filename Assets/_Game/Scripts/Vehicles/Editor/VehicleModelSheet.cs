@@ -119,7 +119,7 @@ namespace CityGame.Vehicles.EditorTools
                 Add(root.transform, meshes.wheel, materials.body, p, Quaternion.Euler(0f, left ? 180f : 0f, 0f), ref drawCalls);
             }
             Add(root.transform, meshes.steeringWheel, materials.body, meshes.steeringWheelPosition, meshes.steeringWheelRotation, ref drawCalls);
-            Mesh plate = VehiclePlateMesh.Build("XB-123-K", s);
+            Mesh plate = VehiclePlateMesh.Build("XB-123-K", s, 0);
             Add(root.transform, plate, materials.body, Vector3.zero, Quaternion.identity, ref drawCalls);
             Material[] on = { materials.headOn, materials.tailOn, materials.brakeOn, materials.indicatorOn, materials.indicatorOn, materials.reverseOn, materials.beaconOn, materials.beaconOn };
             for (int g = 0; g < VehicleModelMeshes.LampGroups; g++)

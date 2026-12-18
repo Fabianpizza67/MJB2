@@ -227,6 +227,7 @@ namespace CityGame.Vehicles
                 Hurt(parts, VehicleParts.Windows, points * 1.2f);
             }
             entry.dirty = true;
+            LoseParts(entry, kmh, front || (!rear && !left && !right), rear, left, right);
             if (entry.net != null)
             {
                 entry.net.ServerSetStatus(StatusOf(entry, entry.net.Status.level));

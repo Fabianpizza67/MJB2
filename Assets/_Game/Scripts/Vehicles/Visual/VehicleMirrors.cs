@@ -20,9 +20,34 @@ namespace CityGame.Vehicles
         private MeshRenderer glassRenderer;
         private MaterialPropertyBlock block;
         private int frame;
+        private Mesh ownGlass;
 
-        public static VehicleMirrors Create(Transform car, VehicleModelMeshes meshes, Material mirrorMaterial, VehicleStyle style)
+        /// <summary>The mirror faces without those that fell off (two triangles each: left, right, inside).</summary>
+        private Mesh GlassOf(Mesh all, ushort missing)
         {
+            bool left = VehicleLooseParts.Has(missing, VehicleLooseParts.MirrorLeft);
+            bool right = VehicleLooseParts.Has(missing, VehicleLooseParts.MirrorRight);
+            if (!left && !right)
+            {
+                return all;
+            }
+            System.Collections.Generic.List<int> triangles = new System.Collections.Generic.List<int>(all.triangles);
+            if (right)
+            {
+                triangles.RemoveRange(6, 6);
+            }
+            if (left)
+            {
+                triangles.RemoveRange(0, 6);
+            }
+            ownGlass = Instantiate(all);
+            ownGlass.SetTriangles(triangles, 0);
+            return ownGlass;
+        }
+
+        public static VehicleMirrors Create(Transform car, VehicleModelMeshes meshes, Material mirrorMaterial, ushort missing)
+        {
+            VehicleStyle style = meshes.style;
             GameObject root = new GameObject("Mirrors");
             root.transform.SetParent(car, false);
             VehicleMirrors m = root.AddComponent<VehicleMirrors>();
@@ -31,7 +56,7 @@ namespace CityGame.Vehicles
 
             GameObject glass = new GameObject("MirrorGlass");
             glass.transform.SetParent(root.transform, false);
-            glass.AddComponent<MeshFilter>().sharedMesh = meshes.mirrors;
+            glass.AddComponent<MeshFilter>().sharedMesh = m.GlassOf(meshes.mirrors, missing);
             m.glassRenderer = glass.AddComponent<MeshRenderer>();
             m.glassRenderer.sharedMaterial = mirrorMaterial;
             m.glassRenderer.shadowCastingMode = ShadowCastingMode.Off;
@@ -89,6 +114,10 @@ namespace CityGame.Vehicles
             if (mirrorCamera != null)
             {
                 mirrorCamera.targetTexture = null;
+            }
+            if (ownGlass != null)
+            {
+                Destroy(ownGlass);
             }
             if (texture != null)
             {

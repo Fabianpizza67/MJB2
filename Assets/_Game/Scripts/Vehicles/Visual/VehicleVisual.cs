@@ -10,7 +10,7 @@ namespace CityGame.Vehicles
     /// plates, lamps (off/on material swap), dents, broken glass and lights, engine smoke, and mirrors for the local rider. Details are
     /// switched off with distance, so a car far away costs two draw calls. Nothing here allocates per frame.
     /// </summary>
-    public sealed class VehicleVisual : MonoBehaviour
+    public sealed partial class VehicleVisual : MonoBehaviour
     {
         private const float DetailDistance = 35f;
         private const float WheelDistance = 160f;
@@ -27,6 +27,7 @@ namespace CityGame.Vehicles
         private MeshRenderer bodyRenderer;
         private MeshFilter bodyFilter;
         private MeshRenderer glassRenderer;
+        private MeshFilter glassFilter;
         private readonly Transform[] wheels = new Transform[4];
         private readonly MeshRenderer[] wheelRenderers = new MeshRenderer[4];
         private Transform steeringWheel;
@@ -35,10 +36,6 @@ namespace CityGame.Vehicles
         private MeshFilter plateFilter;
         private readonly MeshRenderer[] lampRenderers = new MeshRenderer[VehicleModelMeshes.LampGroups];
         private readonly sbyte[] lampState = new sbyte[VehicleModelMeshes.LampGroups];
-        private Mesh dentedMesh;
-        private Vector3[] dentedVertices;
-        private ulong appliedDamage = ulong.MaxValue;
-        private ParticleSystem smoke;
         private Light headlight;
         private VehicleMirrors mirrors;
         private float wheelAngle;
@@ -62,7 +59,7 @@ namespace CityGame.Vehicles
             if (bodyRenderer == null)
             {
                 bodyRenderer = Part("Body", out bodyFilter, transform);
-                glassRenderer = Part("Glass", out _, transform);
+                glassRenderer = Part("Glass", out glassFilter, transform);
                 glassRenderer.shadowCastingMode = ShadowCastingMode.Off;
                 for (int i = 0; i < 4; i++)
                 {
@@ -83,7 +80,7 @@ namespace CityGame.Vehicles
             VehicleStyle s = meshes.style;
             bodyFilter.sharedMesh = meshes.body;
             bodyRenderer.sharedMaterial = materials != null ? materials.body : null;
-            glassRenderer.GetComponent<MeshFilter>().sharedMesh = meshes.glass;
+            glassFilter.sharedMesh = meshes.glass;
             glassRenderer.sharedMaterial = materials != null ? materials.glass : null;
             for (int i = 0; i < 4; i++)
             {
@@ -104,12 +101,7 @@ namespace CityGame.Vehicles
                 lampRenderers[g].enabled = meshes.lamps[g] != null;
                 lampState[g] = -1;
             }
-            if (dentedMesh != null)
-            {
-                Destroy(dentedMesh);
-                dentedMesh = null;
-            }
-            appliedDamage = ulong.MaxValue;
+            ForgetDamage();
             detailLevel = -1;
         }
 
@@ -120,7 +112,7 @@ namespace CityGame.Vehicles
             {
                 Destroy(plateFilter.sharedMesh);
             }
-            plateFilter.sharedMesh = VehiclePlateMesh.Build(builtPlate, meshes.style);
+            plateFilter.sharedMesh = VehiclePlateMesh.Build(builtPlate, meshes.style, shownMissing);
             plateRenderer.sharedMaterial = materials != null ? materials.body : null;
         }
 
@@ -137,10 +129,7 @@ namespace CityGame.Vehicles
 
         private void OnDestroy()
         {
-            if (dentedMesh != null)
-            {
-                Destroy(dentedMesh);
-            }
+            ForgetDamage();
             if (plateFilter != null && plateFilter.sharedMesh != null)
             {
                 Destroy(plateFilter.sharedMesh);
@@ -187,7 +176,7 @@ namespace CityGame.Vehicles
             }
 
             ShowLamps(shown, lamps, status, localDriver);
-            ShowDamage(status, model);
+            ShowDamage(status, shown);
             ShowMirrors(localInside);
         }
 
@@ -283,93 +272,12 @@ namespace CityGame.Vehicles
             r.sharedMaterial = state == 1 ? onMaterial : state == 2 ? materials.lampDead : materials.lampOff;
         }
 
-        private void ShowDamage(VehicleStatus status, VehicleModelConfig model)
-        {
-            ulong key = 0;
-            for (int i = 0; i < VehicleParts.Count; i++)
-            {
-                key = key * 31UL + status.Part(i);
-            }
-            if (key == appliedDamage)
-            {
-                return;
-            }
-            appliedDamage = key;
-            if (materials != null)
-            {
-                glassRenderer.sharedMaterial = status.Part(VehicleParts.Windows) < 40 ? materials.glassBroken : materials.glass;
-            }
-            ApplyDents(status);
-            for (int g = 0; g < lampState.Length; g++)
-            {
-                lampState[g] = -1;
-            }
-            bool smoking = status.Part(VehicleParts.Engine) < VehicleConfigStore.Current.damage.smoke_below;
-            if (smoking && smoke == null)
-            {
-                smoke = VehicleSmoke.Create(transform, meshes.smokePoint, materials != null ? materials.smoke : null);
-            }
-            if (smoke != null)
-            {
-                ParticleSystem.EmissionModule emission = smoke.emission;
-                emission.rateOverTime = smoking ? Mathf.Lerp(10f, 3f, status.Part(VehicleParts.Engine) / 30f) : 0f;
-            }
-        }
-
-        /// <summary>Pushes the body in where it was hit: the front, back or sides, deeper the more a part group lost.</summary>
-        private void ApplyDents(VehicleStatus status)
-        {
-            float front = (100 - status.Part(VehicleParts.Front)) / 100f;
-            float rear = (100 - status.Part(VehicleParts.Rear)) / 100f;
-            float left = (100 - status.Part(VehicleParts.Left)) / 100f;
-            float right = (100 - status.Part(VehicleParts.Right)) / 100f;
-            if (front + rear + left + right <= 0.001f)
-            {
-                bodyFilter.sharedMesh = meshes.body;
-                return;
-            }
-            if (dentedMesh == null)
-            {
-                dentedMesh = Instantiate(meshes.body);
-                dentedMesh.name = meshes.body.name + " dented";
-                dentedVertices = new Vector3[meshes.bodyVertices.Length];
-            }
-            VehicleStyle s = meshes.style;
-            Vector3[] source = meshes.bodyVertices;
-            byte[] regions = meshes.bodyRegions;
-            for (int i = 0; i < source.Length; i++)
-            {
-                Vector3 v = source[i];
-                float wobble = 0.6f + 0.4f * Mathf.Sin(v.x * 17f + v.y * 23f + v.z * 11f);
-                switch (regions[i])
-                {
-                    case 1:
-                        v.z -= front * 0.22f * wobble * Mathf.Clamp01((v.z - s.frontAxleZ * 0.5f) / (s.halfLength - s.frontAxleZ * 0.5f));
-                        v.y -= front * 0.04f * wobble;
-                        break;
-                    case 2:
-                        v.z += rear * 0.2f * wobble * Mathf.Clamp01((-v.z + s.rearAxleZ * 0.5f) / (s.halfLength + s.rearAxleZ * 0.5f));
-                        break;
-                    case 3:
-                        v.x += left * 0.12f * wobble * Mathf.Clamp01((-v.x) / s.halfWidth);
-                        break;
-                    case 4:
-                        v.x -= right * 0.12f * wobble * Mathf.Clamp01(v.x / s.halfWidth);
-                        break;
-                }
-                dentedVertices[i] = v;
-            }
-            dentedMesh.vertices = dentedVertices;
-            dentedMesh.RecalculateBounds();
-            bodyFilter.sharedMesh = dentedMesh;
-        }
-
         private void ShowMirrors(bool localInside)
         {
             bool want = localInside && VehicleClientSettings.MirrorsOn && materials != null && materials.mirror != null;
             if (want && mirrors == null)
             {
-                mirrors = VehicleMirrors.Create(transform, meshes, materials.mirror, meshes.style);
+                mirrors = VehicleMirrors.Create(transform, meshes, materials.mirror, shownMissing);
             }
             else if (!want && mirrors != null)
             {

@@ -4,6 +4,17 @@ using UnityEngine;
 
 namespace CityGame.Vehicles
 {
+    /// <summary>What happens on this computer when a part comes off a car.</summary>
+    public enum LoosePartsDetail
+    {
+        /// <summary>Parts stay on; only dents show.</summary>
+        Off,
+        /// <summary>The part disappears in a small puff.</summary>
+        Low,
+        /// <summary>The part falls on the road and lies there for a while.</summary>
+        Full
+    }
+
     /// <summary>
     /// The local player's own driving choices, saved with PlayerPrefs: handling level (1 arcade .. 5 realistic, the server may force a
     /// higher minimum), mirrors, steering sensitivity and reduced camera shake.
@@ -15,6 +26,11 @@ namespace CityGame.Vehicles
         private const string KeySteer = "vehicles.steerSensitivity";
         private const string KeyShake = "vehicles.reduceShake";
         private const string KeyOnlyWheel = "vehicles.wheelIgnoresPads";
+
+        private const string KeyParts = "vehicles.looseParts";
+
+        // Read every frame by every car, so it is kept here.
+        private static int partsChoice = -1;
 
         /// <summary>Raised after any choice changed.</summary>
         public static event Action Changed;
@@ -41,6 +57,34 @@ namespace CityGame.Vehicles
         }
 
         public static bool MirrorsOn => MirrorsChoice == 2 || (MirrorsChoice == 0 && QualityTier.Current != GraphicsPreset.Low);
+
+        /// <summary>0 = automatic (low on Low, full elsewhere), 1 = off, 2 = low, 3 = full.</summary>
+        public static int PartsChoice
+        {
+            get
+            {
+                if (partsChoice < 0)
+                {
+                    partsChoice = Mathf.Clamp(PlayerPrefs.GetInt(KeyParts, 0), 0, 3);
+                }
+                return partsChoice;
+            }
+            set
+            {
+                partsChoice = Mathf.Clamp(value, 0, 3);
+                PlayerPrefs.SetInt(KeyParts, partsChoice);
+                Changed?.Invoke();
+            }
+        }
+
+        public static LoosePartsDetail PartsDetail
+        {
+            get
+            {
+                int choice = PartsChoice;
+                return choice > 0 ? (LoosePartsDetail)(choice - 1) : QualityTier.Current == GraphicsPreset.Low ? LoosePartsDetail.Low : LoosePartsDetail.Full;
+            }
+        }
 
         /// <summary>0.5 .. 1.5, multiplies keyboard and controller steering. A wheel has its own (see WheelSettings).</summary>
         public static float SteerSensitivity

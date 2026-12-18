@@ -18,6 +18,7 @@ namespace CityGame.UI
         private const float WindowHeight = 600f;
         private static readonly string[] DistanceLabels = { "150 m", "300 m", "600 m" };
         private static readonly string[] LevelLabels = { "1", "2", "3", "4", "5" };
+        private static readonly string[] PartsLabels = { "Auto", "Off", "Low", "Full" };
         private static readonly string[] MirrorLabels = { "Auto (off on Low)", "Off", "On" };
 
         [SerializeField] private InputActionAsset controls;
@@ -176,6 +177,15 @@ namespace CityGame.UI
             if (newMirrors != mirrors)
             {
                 Vehicles.VehicleClientSettings.MirrorsChoice = newMirrors;
+            }
+
+            GUILayout.Space(6f);
+            GUILayout.Label("Car parts that come off (Auto: Low on Low, otherwise Full)");
+            int parts = Vehicles.VehicleClientSettings.PartsChoice;
+            int newParts = GUILayout.Toolbar(parts, PartsLabels);
+            if (newParts != parts)
+            {
+                Vehicles.VehicleClientSettings.PartsChoice = newParts;
             }
 
             GUILayout.Space(6f);

@@ -20,6 +20,26 @@ namespace CityGame.Vehicles
 
         public byte Region { get; set; }
 
+        /// <summary>Which loose part every vertex belongs to: 0 none, otherwise the number in <see cref="VehicleLooseParts"/> + 1.</summary>
+        public readonly List<byte> parts = new List<byte>(2048);
+
+        private byte part;
+
+        /// <summary>What is added from now on belongs to this part (-1 for none).</summary>
+        public void SetPart(int index)
+        {
+            part = (byte)(index + 1);
+        }
+
+        /// <summary>Gives vertices that were already added to a part.</summary>
+        public void TagFrom(int first, int count, int index)
+        {
+            for (int i = first; i < first + count; i++)
+            {
+                parts[i] = (byte)(index + 1);
+            }
+        }
+
         public int VertexCount => vertices.Count;
 
         public void Clear()
@@ -29,6 +49,8 @@ namespace CityGame.Vehicles
             colors.Clear();
             triangles.Clear();
             regions.Clear();
+            parts.Clear();
+            part = 0;
             Region = 0;
         }
 
@@ -51,6 +73,7 @@ namespace CityGame.Vehicles
                 normals.Add(n);
                 colors.Add(color);
                 regions.Add(Region);
+                parts.Add(part);
             }
             triangles.Add(i);
             triangles.Add(i + 1);
@@ -72,6 +95,7 @@ namespace CityGame.Vehicles
                 normals.Add(n);
                 colors.Add(color);
                 regions.Add(Region);
+                parts.Add(part);
             }
             triangles.Add(i);
             triangles.Add(i + 1);

@@ -28,11 +28,12 @@ namespace CityGame.Vehicles
             { 'X', "101101010101101" }, { 'Z', "111001010100111" }, { '-', "000000111000000" }
         };
 
-        public static Mesh Build(string plate, VehicleStyle s)
+        public static Mesh Build(string plate, VehicleStyle s, ushort missing)
         {
             CarMeshBuilder b = new CarMeshBuilder();
-            float frontZ = s.halfLength + 0.003f;
-            float rearZ = -s.halfLength - 0.003f;
+            // Without a bumper the plate hangs on the beam behind it: every car can still be recognised.
+            float frontZ = s.halfLength + 0.003f - (VehicleLooseParts.Has(missing, VehicleLooseParts.FrontBumper) ? 0.06f : 0f);
+            float rearZ = -s.halfLength - 0.003f + (VehicleLooseParts.Has(missing, VehicleLooseParts.RearBumper) ? 0.06f : 0f);
             float y = s.bottomY + 0.12f;
             AddPlate(b, plate, new Vector3(0f, y, frontZ), true);
             AddPlate(b, plate, new Vector3(0f, y, rearZ), false);
