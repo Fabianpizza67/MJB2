@@ -1248,3 +1248,38 @@ City/Run Movement Play Test: two real client programs, server in the editor on t
   The server restored the one parked car.
 - `cityserver-console settime` (no argument, read only) answered with the time, "clear" and the day; the live time and
   weather were not changed. The sudo rule `/etc/sudoers.d/90-claude` was left in place, as asked.
+
+## Steering wheel and handling feel (decisions made while unattended)
+
+### Part 1 - Diagnosis (read only, before any change)
+Measured with the car simulation on a flat test world (10 % of wheel travel = 45 degrees of a 900 degree wheel) and read from the code.
+- **The big deadzone is in Unity, not in our code.** Wheels have no layout of their own, so the Input System builds one from the HID
+  descriptor and puts an `axisDeadzone` processor on *every* axis (`HID.cs`, `DetermineProcessors`) with the default limits 0.125
+  and 0.925. `VehicleWheelInput` used `ReadValue()`, which includes it. So 12.5 % each side of the centre did nothing: 67 degrees
+  each way on a wheel set to 1080 degrees, 56 degrees at 900. Our own deadzone (1 %) came on top, with a jump at its edge.
+- **The same processor spoiled the pedals.** A pedal runs from -1 to 1, so it had a flat spot in the *middle* of its travel (44-56 %) and was
+  already "full" 4 % before the end, with another 4 % own deadzone at the start.
+- **Calibration took one sample** of each axis at the click on Next, so a pedal that was not held fully down gave a wrong end value for good, and
+  it left out the throttle's axis when looking for the brake: **combined pedals (one axis) could not be calibrated at all**.
+- **Pedal at half before the first touch**: until a HID device sends its first report, Unity shows the middle of every axis, which is
+  a half pressed pedal. The rest position was sampled in the same way.
+- **Not 1:1.** (a) The end of the wheel was always full lock whatever its range, but the drawn steering wheel turned at 14:1 and stopped at 450
+  degrees; (b) the wheel went through the same speed limit as the keyboard: the same 45 degrees of wheel gave 1.7 degrees of front wheel at
+  50 km/h and 0.6 at 240, at 100 km/h only a third of the lock was left, and the drawn wheel turned back while the real one was
+  held still. This is the "too slow"; (c) the sensitivity slider multiplied and then cut off, so 150 % threw away the last third of the wheel.
+- **Too sharp at speed**: both axles had the same cornering stiffness per load, which is a car without any understeer: its reaction to the wheel
+  keeps growing with speed. 45 degrees of wheel in the supercar gave 0.6 g at 100, 1.2 g at 180 and 1.7 g at 240 km/h (level 1).
+- **Steps**: steering was sent in 8 bits (127 steps a side). On a 900 degree wheel that is 3.5 degrees of wheel per step, at high speed
+  about 0.1 g per step.
+- **Keyboard twitch**: the steering speed was in full locks per second while the target was already cut down by the speed, so at 180 km/h
+  a tap on A or D reached its limit in 33-50 ms. On and off pedals without any ramp.
+- **Grip had no peak and no fall-off**: side force rose in a straight line and then stayed flat, so nothing announced the limit. A locked or
+  spinning axle lost 20 % of its drive force and about half its side grip in one step: the snap.
+- **Braking**: a fixed 65/35 split. At level 5 (no ABS) the rear tyres passed their limit first, so full braking could turn the car round.
+- **Floaty**: body springs of 1.9 Hz with damping 0.63 of critical: the body kept moving after each input. No downforce on any car.
+- **Not a cause**: network and tick rate. The driver's computer simulates every frame at once and the server only corrects differences; the
+  wheel took the keyboard's path but its speed limit (full lock in 0.14-0.28 s) is faster than a hand turns a wheel. Keyboard, controller
+  and wheel all met in the same three numbers, so the simulation could not treat them differently.
+- **Force feedback**: the only backend did nothing.
+- The other wheel that has been used on this computer is a Thrustmaster T248 (USB 044F:B696, found in the Windows device list; no wheel was
+  connected during this work).
