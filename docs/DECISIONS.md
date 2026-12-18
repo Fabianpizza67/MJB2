@@ -1436,3 +1436,9 @@ What changed in the simulation (the same code on client and server):
 - The car config on the VM is still the older file and was kept, like before.
 - Windows, Linux and Mac clients rebuilt with the real domain (which stays out of the repository). `Client-Windows.zip` and `Client-Linux.tar.gz` were made again and replace the protocol 7 archives. Protocol 8 and the domain were read from the compiled code of every build and of both unpacked archives.
 - Both archives were unpacked and started: the Windows client without a window for 15 seconds, the Linux client in a Debian 12 container with a virtual screen for 60 seconds. The Mac client was only built and read, never started. No client logged in on the live server, so playing through the real domain is not tested.
+
+## Unity's recovery scene (decisions made while unattended)
+
+- `Assets/_Recovery/0.unity` was saved by Unity on 18 December 2026 at 18:33, after the editor had closed unexpectedly. It is a copy of `Neighbourhood.unity`, which was last changed in a commit on 14 December.
+- Compared line by line and object by object with the committed scene: 307743 lines and 13612 objects in both, nothing added or removed. Only three numbers differ: the `GlobalObjectIdHash` of DayNight, Supermarket_Interior and Weather. Netcode calculates those from the identity of the scene file, so every copy of a scene gets other ones. This is noise, not work.
+- So nothing was taken over, and the committed scene was not touched. The recovery files were copied to `Backups/Recovery-20261218` next to the project folder, the copy was checked, and then they were taken out of `Assets`. No test suites were run, because no scene or code changed.
