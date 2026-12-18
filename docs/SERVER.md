@@ -156,7 +156,9 @@ Car console commands (also in the game under F10, "Run car command"; every chang
 |---|---|
 | `spawncar <model> [paint 0-9] [owner name or -] [here or player name or x,y,z]` | a new car (4 m in front of a player, or at a point) |
 | `removecar <plate>` | removes a car and its key (anyone inside is taken out first) |
-| `repaircar <plate>` / `refuel <plate>` | repairs everything / fills the tank and battery |
+| `repaircar <plate>` / `refuel <plate>` | repairs everything, also missing parts / fills the tank and battery |
+| `detachpart <plate> <part>` | takes a part off: `front_bumper`, `rear_bumper`, `hood`, `boot`, `door_front_left`, `door_front_right`, `door_rear_left`, `door_rear_right`, `mirror_left`, `mirror_right` |
+| `restoreparts <plate>` | puts all missing parts back; the damage stays |
 | `listcars [owner name]` | plate, model, owner, place, fuel and condition |
 | `setplate <plate> <new plate>` | a new plate (format `XX-999-X`, must be free) |
 | `teleportcar <plate> <player name or x,y,z>` | moves a car (takes everybody out first) |
@@ -176,8 +178,13 @@ defaults) when it is missing, and keeps it at later updates. The server cannot w
 logs "could not be read" and uses the defaults. To change the numbers: edit `/opt/cityserver/game/vehicles.config.json` with sudo,
 then type `reloadconfig` (no restart needed). A file with mistakes is refused and the log says why; the old numbers stay.
 
+Since version 3 the file also has `brands` (each brand has a phone app), `loose_parts` (when parts come off and what they cost) and, per model,
+`screen` (none, small, centre or big), `driver_display` and `driver_map`. An older file keeps working: what it does not have yet comes from the
+defaults. To change these, copy the new blocks from `vehicles.config.example.json` into your file and set `"version": 3`.
+
 Cars are stored in the tables `vehicles`, `vehicle_keys` and `account_items` (migration `003_vehicles.sql`, run automatically
-at start). Like money, do not edit cars in the database while the server runs.
+at start). Migration `006_car_parts.sql` adds two columns to `vehicles`: the missing parts and auto-unlock. It changes no existing data.
+Like money, do not edit cars in the database while the server runs.
 
 ### Phones and health
 

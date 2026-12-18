@@ -1457,3 +1457,49 @@ What changed in the simulation (the same code on client and server):
 - **Crash damage**: the server takes points from the part groups on the side that was hit (`VehicleService.ApplyHit`), synced in `VehicleStatus`, shown as dents.
 - **Roads**: built from code (`MapLayout`, `TerrainPart`, `NeighbourhoodBuilder`). Two main streets (z +-13) with bike lanes, a north road (z 67) and a south road (z -67), road bridges at x 0 and +-115 over the main canal and at x 0 over the other two. Places are in docs/MAP.md and `PhoneMap.Places`. There was no road graph, route, traffic light, traffic sign or speed limit. **There is no harbour in the world.**
 - **Tests**: City/Run Self-Tests (also runs the database tests when `server.config.json` names a database ending in `_test`), Run Vehicle Self-Tests, Run Self-Tests In Play Mode, and the Shop, Movement, Animation, Vehicle, Phone and Health, and Online play tests. The online test starts real clients from `Builds/Test-Client`.
+
+### Car screens and navigation (parts 1 and 2)
+
+- Three brands: Lindro (Uno, Familia, Sedan, police), Corvane (e-Mini, EQ) and Astrel (Terra, Fulmine). Model ids did not change, so stored cars keep working; only the shown brand did. `vehicles.config.json` is now version 3; an older file on the server is completed in memory and keeps its own prices.
+- Screens: Uno none, e-Mini small, Familia, Sedan and police a centre screen, EQ, Terra and Fulmine a big one with a driver display. EQ and Fulmine show a small map on it. A cheap car can never get more than the small screen, whatever the file says.
+- A screen is one small render texture on a quad, only for the car the player sits in, at 5 pictures per second on Low, 12 on Medium and 20 on High.
+- Only the front seats operate the screen. The key is the one the phone uses for the mouse. Calls show on the car screen instead of popping the phone up.
+- **There is no harbour in the world**, so none is in the graph, the places or the speed zones.
+- The road graph is a hand-made data file (`Resources/World/RoadGraph.json`: 20 points, 21 streets, 15 places), because the roads are separate blocks without any connection data. The street names are invented. The test pad is left out.
+- The town hall square is part of the route from the Gate Road to the shopping street. Beside the fountain there is room for one car at a time.
+- `RouteNavigator.Announced` already reports every turn, new route and arrival. A voice only has to listen to it.
+
+### Brand apps (part 3)
+
+- Mid and top cars and the supercar have the app; cheap cars and the police car do not. The player installs it from the store. Selling the last car of a brand hides the app.
+- Auto-unlock opens at 3 m and locks at 5 m, so it does not flicker in between. It only acts when the owner arrives or leaves: a car locked by hand stays locked while its owner stands next to it, and it waits while somebody is inside. Removing the app switches it off.
+- Find can be used once per 5 seconds. Pre-heating lasts 60 seconds and is only a message and some vapour.
+
+### Traffic lights (part 4)
+
+- Six junctions have lights: x -115, 0 and 115 on both main streets. The junctions on the north and south roads have give way and priority signs.
+- One round is 42 s: main street 20 s green, side street 12 s, 3 s orange and 2 s red for everybody. Neighbouring junctions start 8 s later. Walkers have green while the cars of the street they cross have red; it blinks for the last 4 s.
+- The colour is calculated from the shared server time. Nothing is sent.
+- The push buttons are only for show.
+- Low uses no real lights. Medium adds 2 and High 4, at night, at the nearest junction only.
+- `TrafficEvents.RedLightPassed` (car id, light id, time) fires on the server when a driven car crosses a stop line at red. Light id = junction x 4 + arm. Nobody listens yet.
+
+### Signs and speed limits (part 5)
+
+- `Resources/World/SpeedZones.json`: 50 in town, 30 on the square, the shopping street and both lanes over x 0, 80 on the Gate Road (the only street without a junction that leads out of town).
+- `Resources/World/RoadSigns.json` lists every pole. All sign faces together are one mesh with one 512 px picture made by code. The lowest sign hangs 2.2 m high.
+- A one-way sign exists in code but is not used: the city has no one-way street.
+- `TrafficEvents.SpeedCameraPassed` (car id, camera id, speed, limit, time) is ready. The camera list in `SpeedZones.json` is empty.
+
+### Roads (part 6)
+
+- See "Roads check" in docs/MAP.md for what was found, fixed and left.
+
+### Parts that come off (part 7)
+
+- Ten parts: two bumpers, hood, boot, four doors, two mirrors. Two-seaters have two doors. A front door takes its mirror along. The rules are in `loose_parts` in `vehicles.config.json`: the health of the zone after the hit, the least speed of the hit and the repair price per part.
+- Stored as one number per car (`vehicles.missing_parts`, migration 006, which also adds `auto_unlock`). It is saved at once when a part comes off.
+- The garage, `repaircar` and `restoreparts` put parts back. A repair kit does not and says so.
+- The graphics choice has an extra "Auto": Low on Low, Full on Medium and High. With Off the car looks complete for that player, but the parts are still gone for the server and the garage.
+- Parts on the road exist only on each player's own computer. They do not block cars or people. After a few seconds they lose their physics, and after 2 minutes they disappear. At most 24 exist at once, 8 on Low.
+- Number plates stay visible without a bumper, so a car can always be recognised.

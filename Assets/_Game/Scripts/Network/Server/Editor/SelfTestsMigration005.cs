@@ -55,16 +55,20 @@ namespace CityGame.Network.Server.EditorTools
                 }
                 new MySqlStore(config, old).Prepare();
                 DatabaseTools.Execute(config, config.db_name, Populate);
-                string characters = "SELECT " + string.Join(", ", DatabaseTools.Rows(config, config.db_name,
-                    "SELECT column_name FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'characters' ORDER BY ordinal_position")) + " FROM characters ORDER BY id";
-                List<string> before = Snapshot(config, characters);
+                // The columns of now: later migrations may add some, but these must keep every value.
+                List<string> queries = new List<string> { Query(config, "characters") };
+                for (int i = 0; i < Tables.Length; i++)
+                {
+                    queries.Add(Query(config, Tables[i]));
+                }
+                List<string> before = Snapshot(config, queries);
 
                 new MySqlStore(config, ServerHost.MigrationsFolder).Prepare();
                 DatabaseTools.Execute(config, config.db_name, "DELETE FROM schema_migrations WHERE number = 5");
                 MySqlStore store = new MySqlStore(config, ServerHost.MigrationsFolder);
                 store.Prepare();
                 SelfTests.Check(true, Mode + "running it a second time is fine");
-                SelfTests.Check(string.Join("\n", before) == string.Join("\n", Snapshot(config, characters)), Mode + "every row that was there is exactly the same");
+                SelfTests.Check(string.Join("\n", before) == string.Join("\n", Snapshot(config, queries)), Mode + "every row that was there is exactly the same");
                 SelfTests.Check(DatabaseTools.Rows(config, config.db_name, "SELECT COUNT(*) FROM characters WHERE health = 100")[0] == "2", Mode + "every existing character is healthy");
                 SelfTests.Check(store.LoadPlayer(1).health == 100f && store.LoadPlayer(1).bankCents == 7890123, Mode + "an existing player loads");
                 SelfTests.Check(store.LoadPhoneDirectory().phones.Count == 0 && store.LoadPhone(1).bank.Count == 0, Mode + "no phones yet");
@@ -96,13 +100,19 @@ namespace CityGame.Network.Server.EditorTools
             return rig;
         }
 
-        private static List<string> Snapshot(ServerConfig config, string characters)
+        private static string Query(ServerConfig config, string table)
         {
-            List<string> all = DatabaseTools.Rows(config, config.db_name, characters);
-            for (int i = 0; i < Tables.Length; i++)
+            return "SELECT " + string.Join(", ", DatabaseTools.Rows(config, config.db_name,
+                "SELECT column_name FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = '" + table + "' ORDER BY ordinal_position")) + " FROM " + table;
+        }
+
+        private static List<string> Snapshot(ServerConfig config, List<string> queries)
+        {
+            List<string> all = new List<string>();
+            for (int i = 0; i < queries.Count; i++)
             {
-                all.Add("-- " + Tables[i]);
-                all.AddRange(DatabaseTools.Rows(config, config.db_name, "SELECT * FROM " + Tables[i]));
+                all.Add("-- " + queries[i]);
+                all.AddRange(DatabaseTools.Rows(config, config.db_name, queries[i]));
             }
             return all;
         }

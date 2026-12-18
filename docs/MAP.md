@@ -47,3 +47,36 @@ Legend: `~` water, `#` bridge, `=` street (road and red bike lanes), `.` pavemen
 | Park | x -100 .. 100, z -73 .. -92 | main path z -76.5, pond (-30, -85.5), bandstand (30, -85) |
 | South district | x -148 .. -102 and 102 .. 148 beside the park | canal houses |
 | Boundary | hedge + invisible walls at the play-area edge | outer canal and far backdrop beyond |
+
+## Streets, speed limits and lights
+
+There is no harbour. The street names are invented and only used by the car navigation.
+
+| Street | Where | Limit (km/h) |
+|---|---|---|
+| North and South Canal Street | z 13 and z -13, x -150 .. 150 | 50 |
+| West, Middle and East Bridge | x -115, 0 and 115 over the main canal | 50 |
+| Town Lane / Park Lane | x 0, from z 17.5 to 60 and from -17.5 to -60 | 30 |
+| Gate Road | z 67, x -150 .. -60 | 80 up to x -84, then 50 |
+| Town Hall Square | z 77 north of the fountain, x -58 .. -12, one car at a time | 30 |
+| Shopping Street | z 67, x -10 .. 150 | 30 up to x 92, then 50 |
+| Park Road | z -67, x -150 .. 150 | 50 |
+
+Traffic lights stand at (x -115, 0, 115) on both canal streets. Zebra crossings without lights: x 20 on the Shopping Street and on the
+Park Road. The data is in `Assets/_Game/Resources/World` (`RoadGraph.json`, `SpeedZones.json`, `RoadSigns.json`).
+
+## Roads check
+
+`City/Run Roads Play Test` looks at every street with rays (holes, steps, things in the way, poles, places, the test pad) and then drives a car
+over every street in the graph.
+
+Fixed:
+- Two street lamps stood in the middle of Town Lane and Park Lane at z 18.35 and -18.35. They now stand at x -9.
+- Kerbs of 13 cm across the lanes at x 0 (z 18, 50, 61 and 64, north and south) and at both ends of the town hall square. They now have low ramps.
+
+Known and not changed:
+- The alleys north and south of the main streets at x -115 and 115 are dead ends at pavement height. They have dead-end signs and are not in the navigation.
+- The four ends of the main streets and the ends of the Shopping Street and Park Road stop at the edge of the map.
+- Driving slowly into the west end of the Gate Road (x -149 .. -143) takes a car to the test area. That is the car gate and works as before, so the navigation stops at x -138.
+- The bike bridges (x -35, 40, 60 and -50, 50) are for bikes. They have a no-entry sign but nothing stops a car.
+- The street edges away from the crossings still have a normal 13 cm kerb.

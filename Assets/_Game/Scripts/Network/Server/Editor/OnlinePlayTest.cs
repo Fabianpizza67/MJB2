@@ -81,6 +81,7 @@ namespace CityGame.Network.Server.EditorTools
                 await CarSyncPlayThrough(new ServerConfig(), memory);
                 await WorldPlayThrough(new ServerConfig(), memory);
                 await PhonePlayThrough(new ServerConfig(), memory);
+                await RoadsPlayThrough(new ServerConfig(), memory);
                 ServerConfig real = SelfTestsStore.FindTestDatabase(out string why);
                 database = real != null ? "also ran" : "skipped: " + why;
                 if (real != null)
@@ -92,6 +93,7 @@ namespace CityGame.Network.Server.EditorTools
                     await VehiclePlayThrough(real, null);
                     await WorldPlayThrough(real, null);
                     await PhonePlayThrough(real, null);
+                    await RoadsPlayThrough(real, null);
                 }
             }
             catch (Exception e)
