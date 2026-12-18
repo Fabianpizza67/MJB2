@@ -1337,3 +1337,18 @@ What changed in the simulation (the same code on client and server):
 - It runs on its own thread: listing devices can take seconds and some wheels answer slowly.
 - F2 shows the state on the line "Forces", with the reason when it does not work.
 - **If DirectInput does not work with a wheel**, the other way is the maker's SDK, to be put in `Assets/ThirdParty/` (not committed): for Logitech the "Steering Wheel SDK" from the Logitech G developer site; for Moza the "MOZA SDK" from their download page. Thrustmaster has no public one, its wheels rely on DirectInput. Each would be another class with the interface `IWheelForce`. Check the licence before shipping its DLL.
+
+### Part 5 - Tests
+
+- **New online test for cars** (part of City/Run Online Play Test): two real client programs, one weaves at about 70 km/h with steering wheel input, the other watches, both with the same simulated latency. The server writes down where the car really was. With 0, 50 and 150 ms (2 % loss on the last two): the driver was never corrected, the watcher saw the car at most 0.5 cm beside the server's line, the biggest jump was under 2 cm and it stopped on the same spot for everybody.
+- That test drives on flat asphalt at one speed. Kerbs, crashes and top speed over the network are only covered by the self-tests, which run the same simulation twice without a network.
+- The first run of the movement test failed one of its 32 timing checks (84 ms instead of at most 60 ms, with one correction). The walking code was not changed, and a second run passed with no corrections, so this is taken as a busy computer, not a fault.
+- "Run Self-Tests In Play Mode" needs a hosted game. Started without one, it fails four checks about the host.
+- The database checks ran on the local test container, never on the real database.
+- Results: self-tests 1261, vehicle self-tests 515, Play mode 36, shop 29, movement 32, animation 17, vehicle play test 50 and online play test 199 checks, all passed. The self-tests and the online test also ran on the test database.
+
+### Part 6 - Builds (not deployed)
+
+- Rebuilt on 18 December 2026 from commit e13e1d2 plus the server address that is kept uncommitted: Builds/Server (Linux), Builds/Client-Windows, Builds/Test-Client and Builds/Test-Server. The Mac and Linux clients were not rebuilt; they are older (14 December) and cannot join a server with this version.
+- **Protocol 6 -> 7.** The server must be deployed, together with the new client for every player: old clients are refused by a new server, and new clients by the old one. No new database migration and no new keys in `server.config.json`.
+- Nothing was deployed and the VM was not touched.

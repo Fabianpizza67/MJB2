@@ -173,12 +173,12 @@ its own mesh copy; undamaged cars share one mesh per model and paint.
 ### Network cost
 | Message | Size (payload) | Rate |
 |---|---|---|
-| Driver to server: commands (`VehicleBatch`) | 5 + 6 per command; with the two previous messages repeated about 40 bytes | 30/s, unreliable |
+| Driver to server: commands (`VehicleBatch`) | 5 + 7 per command (6 before protocol 7); with the two previous messages repeated about 45 bytes | 30/s, unreliable |
 | Server to driver: true state (`VehicleOwnerState`) | 83 bytes | 30/s while driving |
 | Server to everybody else (`VehicleOtherState`) | 28 bytes | 30/s while the car moves, about 1/s at rest |
 | Seats, lamps, lock, status (network variables) | 2-24 bytes | only when they change |
 
-So a driver sends about 1.2 KB/s and receives about 2.5 KB/s for the own car; every other moving car costs a watcher
+So a driver sends about 1.3 KB/s and receives about 2.5 KB/s for the own car; every other moving car costs a watcher
 about 0.85 KB/s (plus NGO headers). Twelve moving cars nearby: about 10 KB/s per player.
 
 ## Test pad lamps at night (2026-12-17)
@@ -197,3 +197,10 @@ curves), 6 floodlight masts on the edges of the car lot, 2 under the pump canopy
 0 bytes allocated per frame, 62 batches, about 12 400 triangles (the day measurement before was 1.76 ms, 69 batches, 13 500
 triangles from a slightly different view; the lamps fit in the same budget).
 
+## Steering wheel and handling rework (18 December 2026)
+
+`City/Run Vehicle Play Test` (Low, night, editor host, 12 cars driving on the pad) after the new tyre model, wheel input and force
+feedback: 1.69 ms per frame, 0 bytes allocated per frame, 49 batches, about 9 300 triangles (1.88 ms before). The camera view decides
+the batches and triangles, so only the first two numbers say something about this change. The extra sums for the telemetry overlay
+and the force feedback are only done for the own car, and only when the overlay is open or a wheel is in use. Force feedback runs on
+its own thread, at most 125 updates a second, and only sends what changed. Not measured on a weak laptop.
