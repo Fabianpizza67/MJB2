@@ -1422,3 +1422,17 @@ What changed in the simulation (the same code on client and server):
 - Migration 005 was tried on the local test database and on a scratch copy of an old database, not on the real one.
 - Not tried by hand: controller navigation in the phone, the drawn map on Low on a weak PC, playing a real music stream, and frame rates on the i3 or the MacBook.
 - The Linux server must be started through `server/run-server.sh` (the VM does). Started directly with `-batchmode -nographics` and without `SDL_VIDEODRIVER=dummy` it crashes while looking for a display. With the script it started, answered the new console commands and stopped cleanly.
+
+## Seventh deployment: phone and health (decisions made while unattended)
+
+- Installed on 18 December 2026: protocol 8 with migration 005_phones_health. Before it, protocol 7 was running; nobody was online. The firewall, nginx, router and `server.config.json` were left alone and the sudo rule was left in place. The server build is the one from commit 029bfd3; after it only documentation changed, so it was not built again.
+- Backups: `predeploy-protocol8-20261218-191202.sql.gz` in `/var/backups/cityserver`, made first; it is outside the nightly seven. `update-server.sh` made its own as well.
+- Rollback copies: `/opt/cityserver.previous` is protocol 7, `/opt/cityserver.previous2` is protocol 6; protocol 5 was removed. Going back to 7 needs no database restore: the protocol 7 build was started on a migrated copy and worked. Players then need the protocol 7 client again.
+- Copy test first, in temporary databases on the VM reached through an SSH tunnel: the new server ran migration 005 on the real data and every original column of all old tables stayed the same (only the migration list got its own row). Self-tests 1501 and online play test 235 passed against the copy, and the original rows were unchanged afterwards.
+- Both existing characters logged in on the copy (with a test password set only there): each got a phone number, full health, and kept position, money, cars and keys. A text between them arrived. Everything temporary was removed.
+- **The first install was rolled back by the script after about a minute, because of a fault in the check.** A clean stop saves every car, which changes `vehicles.last_saved_at`, and the new fingerprint included that column. A comparison with the backup showed that it was the only column that differed. It was left out and the second install passed every check. The rollback worked as meant.
+- The rollback copies were not rotated again at the second install, because that would have thrown protocol 6 away.
+- Phone numbers on the live server are made at the next login, so `phone info` says there is no phone until then. `sethealth` was only tried for a player who is offline (it says so), because nobody was online.
+- The car config on the VM is still the older file and was kept, like before.
+- Windows, Linux and Mac clients rebuilt with the real domain (which stays out of the repository). `Client-Windows.zip` and `Client-Linux.tar.gz` were made again and replace the protocol 7 archives. Protocol 8 and the domain were read from the compiled code of every build and of both unpacked archives.
+- Both archives were unpacked and started: the Windows client without a window for 15 seconds, the Linux client in a Debian 12 container with a virtual screen for 60 seconds. The Mac client was only built and read, never started. No client logged in on the live server, so playing through the real domain is not tested.
