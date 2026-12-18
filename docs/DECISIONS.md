@@ -1442,3 +1442,18 @@ What changed in the simulation (the same code on client and server):
 - `Assets/_Recovery/0.unity` was saved by Unity on 18 December 2026 at 18:33, after the editor had closed unexpectedly. It is a copy of `Neighbourhood.unity`, which was last changed in a commit on 14 December.
 - Compared line by line and object by object with the committed scene: 307743 lines and 13612 objects in both, nothing added or removed. Only three numbers differ: the `GlobalObjectIdHash` of DayNight, Supermarket_Interior and Weather. Netcode calculates those from the identity of the scene file, so every copy of a scene gets other ones. This is noise, not work.
 - So nothing was taken over, and the committed scene was not touched. The recovery files were copied to `Backups/Recovery-20261218` next to the project folder, the copy was checked, and then they were taken out of `Assets`. No test suites were run, because no scene or code changed.
+
+## Cars step 1b: screens, navigation, brand apps, traffic lights, signs, loose parts (decisions made while unattended)
+
+### What was there before (read-only look, part 0)
+
+- **Phone apps**: `Shared/Phone/PhoneApps.cs` is the registry (id, name, icon, colour, about, installed by default, fixed, hidden, locked reason). A choice per app is stored per account (`phone_apps`). A page is a `PhonePage` class made in `PhoneWindow.MakePages`; pictures come from `PhoneIcons`. Six car brand entries existed, all locked with "Needs a compatible car" and never installable.
+- **Maps app**: `PhoneMap` keeps one cached picture per area (a one-off photo of 768 px from above on Medium and High, a drawn plan of 384 px on Low) with named places. `PhoneMap.Get` and `PhoneMap.Areas` know nothing about the phone, so the car can use the same picture.
+- **Radio app**: `PhoneRadio` is a static player (stations, pasted link, volume, stop). The page only draws it, so the car can control the same player.
+- **Phone drawing**: `PhoneUi` is a small control set on IMGUI with mouse and controller support. It is not tied to the phone's size, so the car screens use it too.
+- **Cars**: `SavedVehicle` holds model, plate, paint, owner, place, fuel, charge, lock, damage (11 part groups as text) and the key is a separate row. There is no tracker flag: every car that is not "cheap" has one. Synced as network variables on `VehicleNet` (model, paint, plate, seats, lock, lamps, status).
+- **vehicles.config.json**: prices, damage, handling levels, surfaces and 8 models. Every model already had a brand, six different ones. The server keeps its own older file (`update-server.sh` never overwrites it), and `VehicleConfig.Upgrade` fills in newer numbers in memory.
+- **Inside a car**: the dials and the centre screen were plain dark quads in the body mesh. Speed, fuel and damage were only in the HUD text at the top left.
+- **Crash damage**: the server takes points from the part groups on the side that was hit (`VehicleService.ApplyHit`), synced in `VehicleStatus`, shown as dents.
+- **Roads**: built from code (`MapLayout`, `TerrainPart`, `NeighbourhoodBuilder`). Two main streets (z +-13) with bike lanes, a north road (z 67) and a south road (z -67), road bridges at x 0 and +-115 over the main canal and at x 0 over the other two. Places are in docs/MAP.md and `PhoneMap.Places`. There was no road graph, route, traffic light, traffic sign or speed limit. **There is no harbour in the world.**
+- **Tests**: City/Run Self-Tests (also runs the database tests when `server.config.json` names a database ending in `_test`), Run Vehicle Self-Tests, Run Self-Tests In Play Mode, and the Shop, Movement, Animation, Vehicle, Phone and Health, and Online play tests. The online test starts real clients from `Builds/Test-Client`.
