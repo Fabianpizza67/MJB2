@@ -47,6 +47,8 @@ namespace CityGame.Vehicles
         public float brake_g = 0.95f;
         /// <summary>Drag coefficient times frontal area, m².</summary>
         public float drag_area = 0.68f;
+        /// <summary>Downforce coefficient times frontal area, m². Presses the tyres down with the square of the speed.</summary>
+        public float downforce_area = 0f;
         public float wheelbase = 2.5f;
         public float track = 1.5f;
         public float length = 3.9f;
@@ -113,8 +115,14 @@ namespace CityGame.Vehicles
         public int level = 1;
         public string name = "Arcade";
         public float grip = 1.2f;
-        /// <summary>How quickly the tyres build up side force (cornering stiffness per unit of load).</summary>
-        public float cornering = 14f;
+        /// <summary>Slip angle in degrees at which the front and rear tyres grip best. Smaller is sharper; the front higher than the rear
+        /// makes the car run wide instead of spinning (understeer).</summary>
+        public float front_slip = 8.5f;
+        public float rear_slip = 6.5f;
+        /// <summary>Grip of the rear tyres compared with the front ones. Above 1 the car runs wide at the limit before the rear steps out.</summary>
+        public float rear_grip = 1.1f;
+        /// <summary>Grip that is left when a tyre slides far beyond its best slip angle or locks, as a fraction.</summary>
+        public float slide_grip = 0.9f;
         public float brake = 1.15f;
         public float weight_transfer = 0.4f;
         /// <summary>0..1: pulls the car back toward the path the wheels point at (stability control).</summary>
@@ -125,10 +133,12 @@ namespace CityGame.Vehicles
         public bool traction_control = true;
         /// <summary>Rear side grip while the handbrake is pulled, as a fraction.</summary>
         public float handbrake_rear_grip = 0.45f;
-        /// <summary>Steering angle at 100 km/h as a fraction of the full angle (less turns calmer at speed).</summary>
-        public float steer_at_100 = 0.35f;
-        /// <summary>Seconds from straight to full lock.</summary>
-        public float steer_time = 0.18f;
+        /// <summary>Keys and sticks: how far a full press steers past the best grip at speed, as a fraction of the front slip angle.</summary>
+        public float steer_margin = 0f;
+        /// <summary>Keys and sticks: seconds from straight to the furthest angle allowed at this speed.</summary>
+        public float steer_time = 0.22f;
+        /// <summary>0..1: help with steering into a slide, for every input. Starts only beyond a small slide.</summary>
+        public float steer_assist = 0.35f;
         /// <summary>Heavier cars feel heavier: inertia multiplier.</summary>
         public float inertia = 1f;
     }
@@ -181,6 +191,9 @@ namespace CityGame.Vehicles
     [Serializable]
     public class VehicleConfig
     {
+        /// <summary>2 since the tyre curve, the steering help and the downforce came (see <see cref="Upgrade"/>).</summary>
+        public const int CurrentVersion = 2;
+
         public int version = 1;
         public VehicleEconomyConfig economy = new VehicleEconomyConfig();
         public DamageConfig damage = new DamageConfig();
@@ -211,6 +224,29 @@ namespace CityGame.Vehicles
             return config;
         }
 
+        /// <summary>
+        /// Brings an older file up to date in memory: the handling levels and downforce of the defaults, everything else (prices, damage,
+        /// models) as it was. So a server whose config file cannot be written needs no manual step. False when it was already up to date.
+        /// </summary>
+        public bool Upgrade(VehicleConfig defaults)
+        {
+            if (version >= CurrentVersion)
+            {
+                return false;
+            }
+            handling_levels = defaults.handling_levels;
+            for (int i = 0; i < models.Length; i++)
+            {
+                int same = defaults.ModelIndex(models[i].id);
+                if (same >= 0)
+                {
+                    models[i].downforce_area = defaults.models[same].downforce_area;
+                }
+            }
+            version = CurrentVersion;
+            return true;
+        }
+
         /// <summary>Clamps every number into a range the physics can always handle and checks that the lists are complete.</summary>
         public void Validate()
         {
@@ -228,13 +264,17 @@ namespace CityGame.Vehicles
                     throw new FormatException("handling_levels must be listed in order 1 to 5.");
                 }
                 h.grip = Mathf.Clamp(h.grip, 0.4f, 2f);
-                h.cornering = Mathf.Clamp(h.cornering, 3f, 30f);
+                h.rear_slip = Mathf.Clamp(h.rear_slip, 3f, 15f);
+                h.front_slip = Mathf.Clamp(h.front_slip, h.rear_slip, 20f);
+                h.rear_grip = Mathf.Clamp(h.rear_grip, 0.9f, 1.4f);
+                h.slide_grip = Mathf.Clamp(h.slide_grip, 0.5f, 1f);
                 h.brake = Mathf.Clamp(h.brake, 0.3f, 2f);
                 h.weight_transfer = Mathf.Clamp(h.weight_transfer, 0f, 1.5f);
                 h.stability_assist = Mathf.Clamp01(h.stability_assist);
                 h.wet_sensitivity = Mathf.Clamp(h.wet_sensitivity, 0f, 1.5f);
                 h.handbrake_rear_grip = Mathf.Clamp(h.handbrake_rear_grip, 0.1f, 1f);
-                h.steer_at_100 = Mathf.Clamp(h.steer_at_100, 0.1f, 1f);
+                h.steer_margin = Mathf.Clamp(h.steer_margin, -0.5f, 2f);
+                h.steer_assist = Mathf.Clamp01(h.steer_assist);
                 h.steer_time = Mathf.Clamp(h.steer_time, 0.03f, 1f);
                 h.inertia = Mathf.Clamp(h.inertia, 0.5f, 2f);
             }
@@ -291,6 +331,7 @@ namespace CityGame.Vehicles
             m.grip = Mathf.Clamp(m.grip, 0.5f, 2f);
             m.brake_g = Mathf.Clamp(m.brake_g, 0.3f, 1.6f);
             m.drag_area = Mathf.Clamp(m.drag_area, 0.2f, 3f);
+            m.downforce_area = Mathf.Clamp(m.downforce_area, 0f, 4f);
             m.wheelbase = Mathf.Clamp(m.wheelbase, 1.8f, 4f);
             m.track = Mathf.Clamp(m.track, 1.1f, 2.1f);
             m.length = Mathf.Clamp(m.length, m.wheelbase + 0.4f, 6.5f);

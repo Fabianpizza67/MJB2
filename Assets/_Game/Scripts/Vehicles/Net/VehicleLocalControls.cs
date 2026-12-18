@@ -34,6 +34,7 @@ namespace CityGame.Vehicles
             go.AddComponent<VehicleForceFeedback>();
             go.AddComponent<WheelDebugView>().Init(controls);
             go.AddComponent<WheelFirstRun>();
+            go.AddComponent<VehicleTelemetryView>().Init(controls);
             VehicleControlsWindow.Init(controls);
             _ = VehicleWheelInput.Instance;
             instance.interact = controls.FindAction("Player/Interact", true);

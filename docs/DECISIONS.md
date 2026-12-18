@@ -1297,3 +1297,30 @@ Measured with the car simulation on a flat test world (10 % of wheel travel = 45
 - **F2** shows the raw input over the game, **F12** copies it as text (both can be changed). F11 is the telemetry of part 3.
 - **The steering in a command has 16 bits** instead of 8 (one step was 3.5 degrees of a 900 degree wheel) plus a flag "this is a wheel". That changes the messages: **protocol 6 became 7**, so the server and every client must be updated together.
 - Keys ramp the pedals in about a sixth of a second; triggers and wheel pedals pass at once.
+
+### Part 3 - Handling
+
+What changed in the simulation (the same code on client and server):
+
+| Was | Is now | Why |
+|---|---|---|
+| Side force straight up to a hard limit | A curve: peak at 6 to 8 degrees of slip, then a gentle fall to 80 to 92 % | A slide announces itself and can be caught |
+| Front and rear equal at the limit | Rear tyres 14 to 15 % more grip than the front | Cars run wide first instead of spinning |
+| A sliding axle lost half its side grip at once | Braking, driving and cornering share the grip without steps | That step was the snap |
+| Brakes fixed 65/35 | Brakes follow the load, 16 % towards the front | The rear locked first at level 5 |
+| Keys: speed limit of the steering angle from one number per level | Keys and sticks steer to about the best grip at this speed, and slower the faster the car goes | Full lock at 180 km/h was reached in 33 ms |
+| Help pulled towards the path without tyres | Help aims at what the tyres really give, and only beyond a small slide | Normal driving stays the driver's own |
+| No downforce | `downforce_area` per model (supercar about 23 % of its weight at 240 km/h) | Stable at 250 km/h |
+| Body springs 1.9 swings per second | 2.4, with more damping | Less floating |
+| Turning inertia of a solid box | As if the mass sits at the axles, like real cars | It kept swinging after a turn |
+| One surface for the whole car | The average per axle | One wheel on the grass was as bad as four |
+| Any engine pulled at most 1.6 g | 1.15 g | Half throttle in the supercar no longer spins its wheels |
+
+- **A steering wheel goes straight to the front wheels.** The speed-dependent lock is worked out on the client (it is the player's setting); the help with steering into a slide is 35, 25, 12, 5 and 0 % at levels 1 to 5.
+- **Level 4 now has traction control.** Without it the supercar spun on a third of throttle. Level 5 has no ABS, no traction control and no help.
+- **With a wheel, reverse needs a second press:** stop, let go of the brake, press again. Keys and controllers still go into reverse by holding the brake.
+- **The config file is version 2.** A server with a version 1 `vehicles.config.json` uses the new handling levels and downforce from the build and keeps its own prices, damage and models. The file is not changed and needs no manual step. Own changes to handling levels in a version 1 file are lost that way; change them in a version 2 file.
+- **Telemetry (F11):** speed, input against front wheel angle, slip and load per tyre, grip and how much of it is used per axle, pedals, wheel force, frame time.
+- Measured on a flat road (self-tests): full steering keys between 60 and 240 km/h slide at most 10 degrees at levels 1 to 3 and 14 at 4 and 5, for every car. A quick left-right-left with full keys above 200 km/h can still bring levels 4 and 5 sideways; that is meant to be possible there.
+- Sedan, 100 to 0 km/h: level 1 34 m dry and 36 m wet, level 5 51 and 68 m. Side grip at 60 km/h: 1.12, 0.92 and 0.77 g at levels 1, 3 and 5.
+- These numbers say it is stable and in proportion. **Whether it feels right can only be judged by driving.**

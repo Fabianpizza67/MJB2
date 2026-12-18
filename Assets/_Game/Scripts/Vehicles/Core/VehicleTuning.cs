@@ -30,15 +30,28 @@ namespace CityGame.Vehicles
         public float topSpeed;
         public float brakeForce;
         public float grip;
-        public float cornering;
+        /// <summary>Slip angles of the best grip, radians.</summary>
+        public float peakFront;
+        public float peakRear;
+        public float slideGrip;
+        /// <summary>Grip of each axle compared with the car's own; together they are 1.</summary>
+        public float frontBalance;
+        public float rearBalance;
+        /// <summary>Steering angle the tyres add at the limit, when the front is at its best and the rear still has some left, radians.</summary>
+        public float limitSlip;
+        /// <summary>Understeer per m/s² of side acceleration on a road with grip 1, radians.</summary>
+        public float understeer;
+        /// <summary>Downforce per (m/s)², newton.</summary>
+        public float downforceK;
         public float weightTransfer;
         public float assist;
         public float wetSensitivity;
         public bool abs;
         public bool tractionControl;
         public float handbrakeGrip;
-        public float steerAt100;
+        public float steerMargin;
         public float steerRate;
+        public float steerAssist;
         public float maxSteer;
         public float dragK;
         public float rolling;
@@ -77,19 +90,29 @@ namespace CityGame.Vehicles
             t.length = m.length;
             t.width = m.width;
             t.height = m.height;
-            t.inertia = m.mass_kg * (m.length * m.length + m.width * m.width) / 12f * 1.1f * h.inertia;
+            // Real cars turn about as if their mass sat at the axles; a solid box would be a quarter lazier and swing on after a turn.
+            t.inertia = m.mass_kg * t.a * t.b * h.inertia;
             t.power = m.power_kw * 1000f;
             t.topSpeed = m.top_speed_kmh / 3.6f;
             t.brakeForce = m.brake_g * h.brake * m.mass_kg * Gravity;
             t.grip = m.grip * h.grip;
-            t.cornering = h.cornering;
+            t.peakFront = h.front_slip * Mathf.Deg2Rad;
+            t.peakRear = h.rear_slip * Mathf.Deg2Rad;
+            t.slideGrip = h.slide_grip;
+            t.frontBalance = 1f / Mathf.Sqrt(h.rear_grip);
+            t.rearBalance = Mathf.Sqrt(h.rear_grip);
+            // Near its top the grip curve is 1 - 1.5 (1 - slip)²: that gives the rear's slip while the front is at the top.
+            t.limitSlip = t.peakFront - t.peakRear * (1f - Mathf.Sqrt(Mathf.Max(0f, 1f - 1f / h.rear_grip) / 1.5f));
+            t.understeer = (t.peakFront / t.frontBalance - t.peakRear / t.rearBalance) / (VehicleSimulator.CurveStart * Gravity);
+            t.downforceK = 0.5f * 1.2f * m.downforce_area;
             t.weightTransfer = h.weight_transfer;
             t.assist = h.stability_assist;
             t.wetSensitivity = h.wet_sensitivity;
             t.abs = h.abs;
             t.tractionControl = h.traction_control;
             t.handbrakeGrip = h.handbrake_rear_grip;
-            t.steerAt100 = h.steer_at_100;
+            t.steerMargin = h.steer_margin * t.peakFront;
+            t.steerAssist = h.steer_assist;
             t.steerRate = 1f / h.steer_time;
             t.maxSteer = m.max_steer_deg * Mathf.Deg2Rad;
             t.dragK = 0.5f * 1.2f * m.drag_area;

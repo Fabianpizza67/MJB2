@@ -2,94 +2,142 @@ using UnityEngine;
 
 namespace CityGame.Vehicles
 {
-    /// <summary>Tyre forces, stability help, standing still and speed limits.</summary>
+    /// <summary>
+    /// Tyre forces. Side force grows with the slip angle to a peak and then falls off gently, so a slide announces itself and can be
+    /// caught. Braking and driving share the same grip (friction circle) without sudden steps. Load moves forward, back and
+    /// sideways with the forces, and fast cars are pressed down by the air.
+    /// </summary>
     public sealed partial class VehicleSimulator
     {
         private const float SlipSpeedFloor = 3f;
         private const float MinAxleShare = 0.15f;
+        /// <summary>Steepness of the grip curve at zero slip, in peak grip per peak slip angle.</summary>
+        public const float CurveStart = 1.5f;
+        private const float FallOff = 0.8f;
+        /// <summary>Grip an axle loses when all its weight is on one wheel.</summary>
+        private const float SideLoadLoss = 0.12f;
+        private const float MaxSideLoad = 0.95f;
+        private const float FrontBrakeBias = 1.16f;
+        /// <summary>Strongest pull of any engine in first gear, in g: half throttle then asks half the grip instead of spinning a strong car's wheels.</summary>
+        private const float MostPull = 1.15f;
+        private const float DownforceRear = 0.55f;
+        /// <summary>Share of the side grip ABS and traction control keep free, and the least that is left without them.</summary>
+        private const float KeepSide = 0.8f;
+        private const float LeastSide = 0.5f;
+        private const float LeastSideLocked = 0.42f;
+        private const float LeastSideSpinning = 0.62f;
+        /// <summary>How far past the grip a wheel must be asked before it is fully locked or spinning.</summary>
+        private const float LockRange = 0.35f;
+        private const float SpinRange = 2.5f;
+
+        private float muFront = 1f;
+        private float muRear = 1f;
+
+        /// <summary>When true the numbers per tyre below are worked out too (telemetry and force feedback of the own car).</summary>
+        public bool Detailed { get; set; }
+
+        /// <summary>Per tyre (front left, front right, rear left, rear right): slip angle in degrees and load in newton.</summary>
+        public readonly float[] TyreSlipDeg = new float[4];
+        public readonly float[] TyreLoad = new float[4];
+
+        /// <summary>Per axle (front, rear): grip of the road and tyre, used share of it (1 = all) and slip as a share of the best slip angle.</summary>
+        public readonly float[] AxleGrip = new float[2];
+        public readonly float[] AxleUse = new float[2];
+        public readonly float[] AxleSlip = new float[2];
+
+        /// <summary>The turning force the front tyres give back to the steering wheel, about -1..1, positive = pushes it to the right. Weaker past the peak.</summary>
+        public float AlignTorque { get; private set; }
+
+        /// <summary>Surface under a wheel, or -1 in the air.</summary>
+        public int SurfaceUnder(int wheel)
+        {
+            return groundHit[wheel] ? groundSurface[wheel] : -1;
+        }
+
+        /// <summary>Grip per axle as the average under its wheels, so one wheel on the grass is half as bad as two.</summary>
+        private void GripUnderWheels(int surface)
+        {
+            muFront = AxleMu(0, surface) * Tuning.frontBalance;
+            muRear = AxleMu(2, surface) * Tuning.rearBalance;
+        }
+
+        private float AxleMu(int first, int fallback)
+        {
+            int left = groundHit[first] ? groundSurface[first] : fallback;
+            int rightSide = groundHit[first + 1] ? groundSurface[first + 1] : fallback;
+            float grip = Tuning.SurfaceGrip(left, Wetness);
+            return Tuning.grip * (left == rightSide ? grip : (grip + Tuning.SurfaceGrip(rightSide, Wetness)) * 0.5f);
+        }
+
+        /// <summary>Side force as a share of the peak for a slip angle as a share of the best one.</summary>
+        public static float Curve(float slip, float slideGrip)
+        {
+            if (slip <= 1f)
+            {
+                return slip * (CurveStart - 0.5f * slip * slip);
+            }
+            float past = (slip - 1f) * FallOff;
+            return slideGrip + (1f - slideGrip) / (1f + past * past);
+        }
 
         /// <summary>Forces of both axles in the car's frame (forward, right) and the turning moment around the centre of mass.</summary>
-        private void Tyres(ref VehicleState s, in VehicleCommand c, float vz, float vx, float throttle, float brake, int surface, float dt,
+        private void Tyres(ref VehicleState s, in VehicleCommand c, float vz, float vx, float throttle, float brake, float dt,
             out float fLong, out float fLat, out float torque)
         {
             VehicleTuning t = Tuning;
-            float mu = t.grip * t.SurfaceGrip(surface, Wetness);
-            float total = t.mass * VehicleTuning.Gravity;
+            float speedAbs = Mathf.Abs(vz);
+            float weight = t.mass * VehicleTuning.Gravity;
+            float down = t.downforceK * vz * vz;
             float shift = t.mass * s.accelForward * t.cgHeight / t.wheelbase * t.weightTransfer;
-            float nFront = Mathf.Clamp(total * t.b / t.wheelbase - shift, total * MinAxleShare, total * (1f - MinAxleShare));
-            float nRear = total - nFront;
+            float nFront = Mathf.Clamp(weight * t.b / t.wheelbase - shift, weight * MinAxleShare, weight * (1f - MinAxleShare));
+            float nRear = weight - nFront + down * DownforceRear;
+            nFront += down * (1f - DownforceRear);
+            float total = nFront + nRear;
+            float side = Mathf.Min(MaxSideLoad, Mathf.Abs(s.accelSide) * t.mass * t.cgHeight / (t.halfTrack * total) * t.weightTransfer);
+            float sideLoss = 1f - SideLoadLoss * side * side;
+            float limFront = muFront * nFront * sideLoss;
+            float limRear = muRear * nRear * sideLoss;
+
+            // Slip angles: where the tyres point against where they go.
             float delta = s.steer * t.maxSteer;
             float cosD = Mathf.Cos(delta);
             float sinD = Mathf.Sin(delta);
-            bool reverse = s.gear < 0;
-            float speedAbs = Mathf.Abs(vz);
-
-            // Engine: constant power, at most what the tyres can take at very low speed.
-            float drive = 0f;
-            if (Condition.power > 0f && throttle > 0f)
-            {
-                float limit = reverse ? VehicleTuning.ReverseTopSpeed : t.topSpeed * Mathf.Clamp01(Condition.topSpeed);
-                float along = reverse ? -vz : vz;
-                if (along < limit)
-                {
-                    float cut = s.shiftTimer > 0f ? 0.25f : 1f;
-                    drive = throttle * Condition.power * cut * t.power / Mathf.Max(speedAbs, 4f);
-                    drive = Mathf.Min(drive, total * 1.6f);
-                    // Fade out just below the limit so the speed settles instead of bouncing on it.
-                    drive *= Mathf.Clamp01((limit - along) / 1.5f);
-                }
-                if (reverse)
-                {
-                    drive = -drive;
-                }
-            }
-
-            // Brakes and engine braking only ever slow the car down, never push it the other way within a step.
-            float direction = vz >= 0f ? 1f : -1f;
-            float stopForce = t.mass * speedAbs / dt;
-            float brakeTotal = Mathf.Min(brake * t.brakeForce, stopForce);
-            float handbrake = c.Handbrake ? Mathf.Min(total * 0.7f, stopForce) : 0f;
-            float engineBrake = throttle < 0.05f && speedAbs > 1f ? Mathf.Min(t.mass * (t.electric ? 0.9f : 0.6f), stopForce) : 0f;
-
-            float fxFront = drive * t.frontDrive - direction * (brakeTotal * 0.65f + engineBrake * t.frontDrive);
-            float fxRear = drive * (1f - t.frontDrive) - direction * (brakeTotal * 0.35f + handbrake + engineBrake * (1f - t.frontDrive));
-            float limFront = mu * nFront;
-            float limRear = mu * nRear;
-            bool frontSlide = Limit(ref fxFront, limFront, drive);
-            bool rearSlide = Limit(ref fxRear, limRear, drive);
-            bool rearLocked = c.Handbrake && speedAbs > 0.5f;
-
-            // Side forces from the slip angles; less is left when the tyre already brakes or drives hard (friction circle).
             float vxFront = vx + t.a * s.yawRate;
             float vxRear = vx - t.b * s.yawRate;
-            float latFront = vxFront * cosD - vz * sinD;
-            float longFront = vxFront * sinD + vz * cosD;
-            float alphaFront = Mathf.Atan2(latFront, Mathf.Max(Mathf.Abs(longFront), SlipSpeedFloor));
+            float alphaFront = Mathf.Atan2(vxFront * cosD - vz * sinD, Mathf.Max(Mathf.Abs(vxFront * sinD + vz * cosD), SlipSpeedFloor));
             float alphaRear = Mathf.Atan2(vxRear, Mathf.Max(speedAbs, SlipSpeedFloor));
-            float stiffFront = t.cornering * nFront;
-            float stiffRear = t.cornering * nRear;
-            float latLimFront = Mathf.Sqrt(Mathf.Max(0f, limFront * limFront - fxFront * fxFront)) * (frontSlide ? 0.45f : 1f);
-            float latLimRear = Mathf.Sqrt(Mathf.Max(0f, limRear * limRear - fxRear * fxRear));
-            if (rearLocked)
+            float slipFront = Mathf.Abs(alphaFront) / t.peakFront;
+            float slipRear = Mathf.Abs(alphaRear) / t.peakRear;
+
+            float drive = Drive(s, throttle, vz, total);
+
+            // Brakes and engine braking only ever slow the car down, never push it the other way within a step. The front and rear brakes
+            // follow the load, with a little more on the front: without ABS the front locks first and the car stays straight.
+            float direction = vz >= 0f ? 1f : -1f;
+            float stopForce = t.mass * speedAbs / dt;
+            float brakeTotal = Mathf.Min(brake * t.brakeForce * (1f + down / weight), stopForce);
+            float handbrake = c.Handbrake ? Mathf.Min(weight * 0.7f, stopForce) : 0f;
+            float engineBrake = throttle < 0.05f && speedAbs > 1f ? Mathf.Min(t.mass * (t.electric ? 0.9f : 0.6f), stopForce) : 0f;
+            float frontShare = Mathf.Min(0.95f, limFront / (limFront + limRear) * FrontBrakeBias);
+            float fxFront = drive * t.frontDrive - direction * (brakeTotal * frontShare + engineBrake * t.frontDrive);
+            float fxRear = drive * (1f - t.frontDrive) - direction * (brakeTotal * (1f - frontShare) + handbrake + engineBrake * (1f - t.frontDrive));
+
+            float curveFront = Curve(slipFront, t.slideGrip);
+            float curveRear = Curve(slipRear, t.slideGrip);
+            float slideFront = Share(ref fxFront, limFront, drive * t.frontDrive, curveFront, out float latFront);
+            float slideRear = Share(ref fxRear, limRear, drive * (1f - t.frontDrive), curveRear, out float latRear);
+            if (c.Handbrake && speedAbs > 0.5f)
             {
-                latLimRear = Mathf.Min(latLimRear, limRear * t.handbrakeGrip);
+                latRear = Mathf.Min(latRear, limRear * t.handbrakeGrip);
+                slideRear = 1f;
             }
-            else if (rearSlide)
-            {
-                latLimRear *= 0.55f;
-            }
-            float fyFront = Mathf.Clamp(-stiffFront * alphaFront, -latLimFront, latLimFront);
-            float fyRear = Mathf.Clamp(-stiffRear * alphaRear, -latLimRear, latLimRear);
+            float fyFront = -Mathf.Sign(alphaFront) * curveFront * latFront;
+            float fyRear = -Mathf.Sign(alphaRear) * curveRear * latRear;
 
             if (s.velocity.sqrMagnitude > 9f)
             {
-                float over = Mathf.Max(Mathf.Abs(stiffFront * alphaFront) / Mathf.Max(latLimFront, 1f), Mathf.Abs(stiffRear * alphaRear) / Mathf.Max(latLimRear, 1f)) - 1f;
-                float slip = Mathf.Clamp01(over * 2f);
-                if (frontSlide || rearSlide || rearLocked)
-                {
-                    slip = 1f;
-                }
-                TyreSlip = Mathf.Max(TyreSlip, slip);
+                float slip = Mathf.Max(Mathf.Max(slipFront, slipRear) - 1f, Mathf.Max(slideFront, slideRear));
+                TyreSlip = Mathf.Max(TyreSlip, Mathf.Clamp01(slip));
             }
 
             fLong = fxFront * cosD - fyFront * sinD + fxRear;
@@ -100,85 +148,84 @@ namespace CityGame.Vehicles
 
             EnergyUsed += Mathf.Max(0f, drive * vz) * dt;
             EnergyRecovered += (brakeTotal * 0.35f + engineBrake) * speedAbs * dt;
+            if (Detailed)
+            {
+                AxleUse[0] = Mathf.Sqrt(fxFront * fxFront + fyFront * fyFront) / limFront;
+                AxleUse[1] = Mathf.Sqrt(fxRear * fxRear + fyRear * fyRear) / limRear;
+                AxleSlip[0] = slipFront;
+                AxleSlip[1] = slipRear;
+                // The trail of a real tyre shrinks as it starts to slide: the wheel goes light just before the front lets go.
+                float trail = Mathf.Lerp(1f, 0.2f, slipFront / 1.3f) * (1f - 0.7f * slideFront);
+                AlignTorque = Mathf.Clamp(-fyFront / (weight * 0.5f) * trail * 1.6f, -1.5f, 1.5f);
+                Details(s, vz, vx, delta, nFront, nRear, side * Mathf.Sign(s.accelSide));
+            }
         }
 
-        /// <summary>Keeps a driving or braking force within the tyre's grip. With ABS or traction control the tyre stays just below the
-        /// limit; without, it locks or spins and loses side grip. True when it slides.</summary>
-        private bool Limit(ref float force, float limit, float drive)
+        /// <summary>Engine: constant power, at most what the tyres can take at very low speed, fading out at the top speed.</summary>
+        private float Drive(in VehicleState s, float throttle, float vz, float load)
         {
-            if (Mathf.Abs(force) <= limit)
+            VehicleTuning t = Tuning;
+            if (Condition.power <= 0f || throttle <= 0f)
             {
-                return false;
+                return 0f;
             }
-            bool braking = drive == 0f || Mathf.Sign(force) != Mathf.Sign(drive);
-            bool assisted = braking ? Tuning.abs : Tuning.tractionControl;
-            force = Mathf.Sign(force) * limit * (assisted ? 0.97f : 0.8f);
-            return !assisted;
+            bool reverse = s.gear < 0;
+            float limit = reverse ? VehicleTuning.ReverseTopSpeed : t.topSpeed * Mathf.Clamp01(Condition.topSpeed);
+            float along = reverse ? -vz : vz;
+            if (along >= limit)
+            {
+                return 0f;
+            }
+            float cut = s.shiftTimer > 0f ? 0.25f : 1f;
+            float drive = Mathf.Min(throttle * Condition.power * cut * t.power / Mathf.Max(Mathf.Abs(vz), 4f), throttle * load * MostPull);
+            // Fade out just below the limit so the speed settles instead of bouncing on it.
+            drive *= Mathf.Clamp01((limit - along) / 1.5f);
+            return reverse ? -drive : drive;
         }
 
         /// <summary>
-        /// At walking pace the car simply goes where the wheels point (parking never slides). The stability help of the lower levels
-        /// pulls the turning rate toward that path and the movement toward the nose.
+        /// Divides an axle's grip between braking or driving and cornering. With ABS or traction control the force stays low enough to keep
+        /// steering; without, asking too much locks or spins the wheels, more and more instead of all at once. Returns 0..1 how far they do.
         /// </summary>
-        private void Stabilise(ref VehicleState s, Vector2 fwd, Vector2 right, float dt)
+        private float Share(ref float force, float limit, float drive, float sideUse, out float side)
         {
             VehicleTuning t = Tuning;
-            float speed = s.velocity.magnitude;
-            float vz = Vector2.Dot(s.velocity, fwd);
-            float delta = s.steer * t.maxSteer;
-            float kinematic = vz * Mathf.Tan(delta) / t.wheelbase;
-            float maxRate = t.grip * 1.2f * VehicleTuning.Gravity / Mathf.Max(speed, 1f);
-            kinematic = Mathf.Clamp(kinematic, -maxRate, maxRate);
-
-            if (speed < SlipSpeedFloor)
+            float wanted = Mathf.Abs(force);
+            bool braking = drive == 0f || force * drive < 0f;
+            if (braking ? t.abs : t.tractionControl)
             {
-                float k = 1f - speed / SlipSpeedFloor;
-                s.yawRate = Mathf.Lerp(s.yawRate, kinematic, Mathf.Min(1f, k * dt * 25f));
-                float vx = Vector2.Dot(s.velocity, right);
-                s.velocity -= right * (vx * (1f - Mathf.Exp(-dt * 10f * k)));
+                float keep = KeepSide * sideUse;
+                float most = limit * Mathf.Sqrt(1f - keep * keep);
+                force = Mathf.Sign(force) * Mathf.Min(wanted, most);
             }
-
-            float assist = t.assist * (s.gear < 0 ? 0.5f : 1f);
-            if (assist > 0f && speed > 1f && vz > 0f)
+            float over = wanted / limit - 1f;
+            float sliding = 0f;
+            if (Mathf.Abs(force) > limit)
             {
-                s.yawRate = Mathf.Lerp(s.yawRate, kinematic, Mathf.Min(1f, assist * dt * 3f));
-                float slipAngle = Mathf.Atan2(Vector2.Dot(s.velocity, right), vz);
-                float turn = -slipAngle * Mathf.Min(1f, assist * dt * 2.5f);
-                float cos = Mathf.Cos(turn);
-                float sin = Mathf.Sin(turn);
-                s.velocity = new Vector2(s.velocity.x * cos + s.velocity.y * sin, -s.velocity.x * sin + s.velocity.y * cos);
+                sliding = Mathf.Clamp01(over / (braking ? LockRange : SpinRange));
+                force = Mathf.Sign(force) * limit * Mathf.Lerp(1f, t.slideGrip, sliding);
             }
+            float share = force / limit;
+            side = limit * Mathf.Max(Mathf.Sqrt(Mathf.Max(0f, 1f - share * share)), Mathf.Lerp(LeastSide, braking ? LeastSideLocked : LeastSideSpinning, sliding));
+            return sliding;
         }
 
-        /// <summary>A car that is nearly still and braked (or on flat ground without throttle) stands exactly still.</summary>
-        private static void HoldStill(ref VehicleState s, in VehicleCommand c, float throttle, float brake, Vector3 groundNormal)
-        {
-            if (s.velocity.sqrMagnitude > 0.0625f || Mathf.Abs(s.yawRate) > 0.3f)
-            {
-                return;
-            }
-            bool flat = groundNormal.y > 0.997f;
-            if (brake > 0.05f || c.Handbrake || (throttle < 0.02f && flat))
-            {
-                s.velocity = Vector2.zero;
-                s.yawRate = 0f;
-            }
-        }
-
-        private void LimitSpeed(ref VehicleState s, Vector2 fwd)
+        private void Details(in VehicleState s, float vz, float vx, float delta, float nFront, float nRear, float side)
         {
             VehicleTuning t = Tuning;
-            float vz = Vector2.Dot(s.velocity, fwd);
-            float max = t.topSpeed * 1.15f;
-            if (vz > max)
+            AxleGrip[0] = muFront;
+            AxleGrip[1] = muRear;
+            for (int i = 0; i < 4; i++)
             {
-                s.velocity -= fwd * (vz - max);
+                bool front = i < 2;
+                float sign = (i & 1) == 0 ? -1f : 1f;
+                float along = vz - sign * t.halfTrack * s.yawRate;
+                float across = vx + (front ? t.a : -t.b) * s.yawRate;
+                float angle = Mathf.Atan2(across, Mathf.Max(Mathf.Abs(along), SlipSpeedFloor)) - (front && vz >= 0f ? delta : 0f);
+                TyreSlipDeg[i] = angle * Mathf.Rad2Deg;
+                // Cornering to the right (positive) presses on the left wheels.
+                TyreLoad[i] = (front ? nFront : nRear) * 0.5f * (1f - sign * side);
             }
-            else if (vz < -VehicleTuning.ReverseTopSpeed * 1.2f)
-            {
-                s.velocity -= fwd * (vz + VehicleTuning.ReverseTopSpeed * 1.2f);
-            }
-            s.yawRate = Mathf.Clamp(s.yawRate, -6f, 6f);
         }
     }
 }

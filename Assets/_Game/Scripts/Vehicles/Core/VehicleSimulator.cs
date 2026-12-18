@@ -7,7 +7,8 @@ namespace CityGame.Vehicles
     /// per handling level, a simple automatic gearbox, drag and rolling resistance. The horizontal motion is a rigid body
     /// integrated in small fixed steps; height, pitch and roll follow the ground through springs, which keeps it stable at
     /// any frame rate and speed (no WheelCollider, no PhysX joints). The client (prediction) and the server run this same
-    /// code with the same numbers. Tyre maths is in VehicleSimulator.Tyres.cs.
+    /// code with the same numbers. Tyres are in VehicleSimulator.Tyres.cs,
+    /// steering and stability help in VehicleSimulator.Steering.cs.
     /// </summary>
     public sealed partial class VehicleSimulator
     {
@@ -21,8 +22,7 @@ namespace CityGame.Vehicles
         private const float GroundedSlack = 0.06f;
         private const float MaxSpeed = 120f;
         private const int MaxContacts = 8;
-        /// <summary>Full locks per second a steering wheel can ask for, faster than any hand turns one.</summary>
-        private const float DirectSteerRate = 8f;
+        private const float NeedsBrakeRelease = -1f;
 
         private readonly IVehicleWorld world;
         private readonly VehicleContact[] contacts = new VehicleContact[MaxContacts];
@@ -126,13 +126,14 @@ namespace CityGame.Vehicles
             float vx = Vector2.Dot(s.velocity, right);
 
             Gearbox(ref s, c, vz, dt, out float throttle, out float brake);
-            Steering(ref s, c, vz, dt);
+            GripUnderWheels(surface);
+            Steering(ref s, c, vz, vx, dt);
 
             Vector2 force = Vector2.zero;
             float torque = 0f;
             if (grounded)
             {
-                Tyres(ref s, c, vz, vx, throttle, brake, surface, dt, out float fLong, out float fLat, out torque);
+                Tyres(ref s, c, vz, vx, throttle, brake, dt, out float fLong, out float fLat, out torque);
                 // Gravity along the slope (bridges are arched): the part of g that lies in the ground plane.
                 Vector2 slope = new Vector2(groundNormal.x, groundNormal.z) * (VehicleTuning.Gravity * groundNormal.y * t.mass);
                 force = fwd * fLong + right * fLat + slope;
@@ -249,8 +250,16 @@ namespace CityGame.Vehicles
             }
             else
             {
-                bool wantsReverse = c.Brake > 0.5f && c.Throttle < 0.1f && vz < 0.8f;
-                s.reverseHold = wantsReverse ? s.reverseHold + dt : 0f;
+                if (c.Direct && vz > 0.8f && c.Brake > 0.1f)
+                {
+                    // With pedals a stop is a stop: reverse only after the brake was let go and pressed again.
+                    s.reverseHold = NeedsBrakeRelease;
+                }
+                else if (s.reverseHold >= 0f || c.Brake < 0.1f)
+                {
+                    bool wantsReverse = c.Brake > 0.5f && c.Throttle < 0.1f && vz < 0.8f;
+                    s.reverseHold = wantsReverse ? s.reverseHold + dt : 0f;
+                }
                 if (s.reverseHold > 0.25f)
                 {
                     s.gear = -1;
@@ -288,22 +297,6 @@ namespace CityGame.Vehicles
             s.rpm = Mathf.MoveTowards(s.rpm, target, t.redlineRpm * 4f * dt);
         }
 
-        /// <summary>The wheels follow the stick at the level's speed; less angle is allowed as the car goes faster.</summary>
-        private void Steering(ref VehicleState s, in VehicleCommand c, float vz, float dt)
-        {
-            VehicleTuning t = Tuning;
-            if (c.Direct)
-            {
-                // A steering wheel: the front wheels follow it one to one, only as fast as a real steering rack can move.
-                s.steer = Mathf.MoveTowards(s.steer, Mathf.Clamp(c.Steer + Condition.pull * 0.08f, -1f, 1f), DirectSteerRate * dt);
-                return;
-            }
-            float speedFactor = Mathf.Abs(vz) / 27.78f;
-            float limit = 1f / (1f + (1f / t.steerAt100 - 1f) * speedFactor);
-            float target = Mathf.Clamp(c.Steer * limit + Condition.pull * 0.08f, -1f, 1f);
-            s.steer = Mathf.MoveTowards(s.steer, target, t.steerRate * dt);
-        }
-
         /// <summary>The ground carries the car; off the ground it falls. Small steps (kerbs) are climbed at once.</summary>
         private static void Vertical(ref VehicleState s, int hits, float groundHeight, float dt)
         {
@@ -329,8 +322,9 @@ namespace CityGame.Vehicles
             float lean = 0.3f + 0.7f * t.weightTransfer;
             float targetPitch = grounded ? pitchGround - s.accelForward * 0.32f * lean : s.pitch;
             float targetRoll = grounded ? rollGround + s.accelSide * 0.4f * lean : s.roll;
-            const float k = 140f;
-            const float damping = 15f;
+            // About 2.4 swings per second and nearly no swinging on: firm, not floating.
+            const float k = 225f;
+            const float damping = 25f;
             s.pitchRate += (k * (targetPitch - s.pitch) - damping * s.pitchRate) * dt;
             s.rollRate += (k * (targetRoll - s.roll) - damping * s.rollRate) * dt;
             s.pitch = Mathf.Clamp(s.pitch + s.pitchRate * dt, -30f, 30f);

@@ -90,7 +90,27 @@ namespace CityGame.Vehicles
                 Apply(DefaultsJson(), out _);
                 return FileName + " could not be read (" + e.Message + "); the defaults are used.";
             }
-            return Apply(json, out string error) ? null : error;
+            return Apply(Upgraded(json), out string error) ? null : error;
+        }
+
+        /// <summary>An older file with the current handling numbers; the file itself is left alone.</summary>
+        public static string Upgraded(string json)
+        {
+            try
+            {
+                VehicleConfig old = VehicleConfig.Parse(json);
+                if (!old.Upgrade(VehicleConfig.Parse(DefaultsJson())))
+                {
+                    return json;
+                }
+                Debug.Log(FileName + " is from an older version: the handling levels of this version are used, the other numbers are kept.");
+                return JsonUtility.ToJson(old);
+            }
+            catch (FormatException)
+            {
+                // Apply refuses it and says why.
+                return json;
+            }
         }
 
         /// <summary>Uses new numbers. False (with the reason) when they cannot be used; the old numbers stay then.</summary>
