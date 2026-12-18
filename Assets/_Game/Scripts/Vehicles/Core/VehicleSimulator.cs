@@ -21,6 +21,8 @@ namespace CityGame.Vehicles
         private const float GroundedSlack = 0.06f;
         private const float MaxSpeed = 120f;
         private const int MaxContacts = 8;
+        /// <summary>Full locks per second a steering wheel can ask for, faster than any hand turns one.</summary>
+        private const float DirectSteerRate = 8f;
 
         private readonly IVehicleWorld world;
         private readonly VehicleContact[] contacts = new VehicleContact[MaxContacts];
@@ -290,6 +292,12 @@ namespace CityGame.Vehicles
         private void Steering(ref VehicleState s, in VehicleCommand c, float vz, float dt)
         {
             VehicleTuning t = Tuning;
+            if (c.Direct)
+            {
+                // A steering wheel: the front wheels follow it one to one, only as fast as a real steering rack can move.
+                s.steer = Mathf.MoveTowards(s.steer, Mathf.Clamp(c.Steer + Condition.pull * 0.08f, -1f, 1f), DirectSteerRate * dt);
+                return;
+            }
             float speedFactor = Mathf.Abs(vz) / 27.78f;
             float limit = 1f / (1f + (1f / t.steerAt100 - 1f) * speedFactor);
             float target = Mathf.Clamp(c.Steer * limit + Condition.pull * 0.08f, -1f, 1f);

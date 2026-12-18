@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -6,26 +7,34 @@ using UnityEngine.InputSystem.Controls;
 namespace CityGame.Vehicles
 {
     /// <summary>
-    /// Steering wheels and pedal sets. Most wheels show up in the Input System as a generic HID joystick whose axes differ per make, so
-    /// instead of fixed bindings the player calibrates once (centre, full left, full right, throttle, brake) and the result is kept per
-    /// device name. Known wheel makers are recognised by USB vendor id so the window can suggest calibrating. The wheel only adds to
-    /// keyboard and controller input (the stronger input wins), so nothing breaks when it is unplugged.
+    /// The steering wheel in use. One device is the wheel: the one the player chose, or by itself the first calibrated or known wheel;
+    /// every other joystick or wheel is ignored. Values are read without Unity's own processing (its HID fallback adds a 12.5 % deadzone to
+    /// every axis) and turned into pedals and a wheel angle with the player's calibration, or the profile's typical values before the setup.
     /// </summary>
     public sealed class VehicleWheelInput : IVehicleInputSource
     {
-        private const float PedalDeadZone = 0.04f;
-        private const float SteerDeadZone = 0.01f;
-
-        // USB vendor ids of common wheel makers (Logitech, Thrustmaster, Moza, Fanatec), used only to recognise a wheel.
-        private static readonly int[] WheelVendors = { 0x046D, 0x044F, 0x346E, 0x0EB7 };
+        private const string KeyChoice = "vehicles.wheel.device";
+        private const string Automatic = "";
+        private const string Nothing = "none";
+        private const float ReleasedBelow = 0.1f;
 
         private static VehicleWheelInput instance;
 
+        private readonly List<InputDevice> candidates = new List<InputDevice>();
         private InputDevice device;
         private WheelCalibration calibration;
         private AxisControl steerAxis;
         private AxisControl throttleAxis;
         private AxisControl brakeAxis;
+        private bool guessed;
+        private bool guessWaits;
+        private bool throttleSeenReleased;
+        private bool brakeSeenReleased;
+        private float smoothed;
+        private bool hasSmoothed;
+
+        /// <summary>Raised after another wheel (or none) came into use or its calibration changed.</summary>
+        public event Action Changed;
 
         public static VehicleWheelInput Instance
         {
@@ -42,114 +51,70 @@ namespace CityGame.Vehicles
             }
         }
 
-        /// <summary>The calibrated wheel in use, or null.</summary>
-        public InputDevice Device => steerAxis != null ? device : null;
+        /// <summary>The wheel in use, or null.</summary>
+        public InputDevice Device => steerAxis != null && device != null && device.added ? device : null;
 
         public WheelCalibration Calibration => calibration;
 
-        /// <summary>The joysticks and HID devices that could be a wheel (gamepads have their own bindings and are left out).</summary>
-        public static void Candidates(List<InputDevice> into)
+        /// <summary>True while the wheel runs on typical values: the game offers the setup then.</summary>
+        public bool NeedsSetup => Device != null && !calibration.measured;
+
+        /// <summary>Which device is the wheel: "" = choose by itself, "none" = no wheel, otherwise a device key.</summary>
+        public string Choice
         {
-            into.Clear();
-            for (int i = 0; i < InputSystem.devices.Count; i++)
+            get => PlayerPrefs.GetString(KeyChoice, Automatic);
+            private set
             {
-                InputDevice d = InputSystem.devices[i];
-                if (d is Joystick || d.description.interfaceName == "HID" && !(d is Gamepad) && !(d is Keyboard) && !(d is Mouse) && HasAxes(d))
-                {
-                    into.Add(d);
-                }
+                PlayerPrefs.SetString(KeyChoice, value);
+                PlayerPrefs.Save();
+                Attach();
             }
         }
 
-        public static bool LooksLikeWheel(InputDevice d)
+        public bool IsOff => Choice == Nothing;
+        public bool IsAutomatic => Choice == Automatic;
+
+        public void ChooseAutomatic()
         {
-            int vendor = VendorId(d);
-            for (int i = 0; i < WheelVendors.Length; i++)
-            {
-                if (vendor == WheelVendors[i])
-                {
-                    return true;
-                }
-            }
-            string product = d.description.product ?? string.Empty;
-            return product.IndexOf("wheel", System.StringComparison.OrdinalIgnoreCase) >= 0
-                || product.IndexOf("racing", System.StringComparison.OrdinalIgnoreCase) >= 0;
+            Choice = Automatic;
         }
 
-        private static int VendorId(InputDevice d)
+        public void ChooseNone()
         {
-            string caps = d.description.capabilities;
-            if (string.IsNullOrEmpty(caps))
-            {
-                return -1;
-            }
-            int at = caps.IndexOf("\"vendorId\":", System.StringComparison.Ordinal);
-            if (at < 0)
-            {
-                return -1;
-            }
-            at += 11;
-            int value = 0;
-            bool any = false;
-            while (at < caps.Length && char.IsDigit(caps[at]))
-            {
-                value = value * 10 + (caps[at] - '0');
-                any = true;
-                at++;
-            }
-            return any ? value : -1;
+            Choice = Nothing;
         }
 
-        private static bool HasAxes(InputDevice d)
+        public void Choose(InputDevice d)
         {
-            for (int i = 0; i < d.allControls.Count; i++)
-            {
-                if (d.allControls[i] is AxisControl && !(d.allControls[i] is ButtonControl))
-                {
-                    return true;
-                }
-            }
-            return false;
+            Choice = WheelDevices.KeyOf(d);
         }
 
-        /// <summary>The device's axes (sticks are split into their x/y axes), for calibration and the raw input view.</summary>
-        public static void Axes(InputDevice d, List<AxisControl> into)
-        {
-            into.Clear();
-            if (d == null)
-            {
-                return;
-            }
-            for (int i = 0; i < d.allControls.Count; i++)
-            {
-                if (d.allControls[i] is AxisControl axis && !(axis is ButtonControl) && !axis.synthetic)
-                {
-                    into.Add(axis);
-                }
-            }
-        }
-
-        public static string KeyOf(InputDevice d)
-        {
-            return string.IsNullOrEmpty(d.description.product) ? d.layout : d.description.product;
-        }
-
-        /// <summary>Saves a new calibration and uses it at once.</summary>
+        /// <summary>Saves a new calibration or settings and uses them at once.</summary>
         public void Use(InputDevice d, WheelCalibration result)
         {
-            WheelCalibration.Save(KeyOf(d), result);
+            WheelCalibration.Save(WheelDevices.KeyOf(d), result);
+            if (device != d && !IsAutomatic)
+            {
+                Choose(d);
+                return;
+            }
             device = d;
-            Bind(result);
+            Bind(result, false);
+        }
+
+        /// <summary>Writes changed sliders. An unmeasured wheel stays marked as needing its setup.</summary>
+        public void SaveSettings()
+        {
+            if (Device != null)
+            {
+                WheelCalibration.Save(WheelDevices.KeyOf(device), calibration);
+                guessed = false;
+            }
         }
 
         public void Forget(InputDevice d)
         {
-            WheelCalibration.Delete(KeyOf(d));
-            if (device == d)
-            {
-                device = null;
-                Bind(null);
-            }
+            WheelCalibration.Delete(WheelDevices.KeyOf(d));
             Attach();
         }
 
@@ -162,122 +127,124 @@ namespace CityGame.Vehicles
             }
         }
 
-        /// <summary>Uses the first connected device that has a saved calibration.</summary>
-        private void Attach()
+        /// <summary>Finds the wheel again: after a device came or went, or after another choice.</summary>
+        public void Attach()
         {
-            List<InputDevice> list = new List<InputDevice>();
-            Candidates(list);
-            for (int i = 0; i < list.Count; i++)
+            WheelDevices.Candidates(candidates);
+            string choice = Choice;
+            InputDevice best = null;
+            int bestScore = 0;
+            for (int i = 0; i < candidates.Count && choice != Nothing; i++)
             {
-                WheelCalibration saved = WheelCalibration.Load(KeyOf(list[i]));
-                if (saved != null)
+                InputDevice d = candidates[i];
+                int score;
+                if (choice != Automatic)
                 {
-                    device = list[i];
-                    Bind(saved);
-                    return;
+                    score = WheelDevices.KeyOf(d) == choice ? 1 : 0;
+                }
+                else
+                {
+                    bool measured = WheelCalibration.Load(WheelDevices.KeyOf(d)) is { measured: true };
+                    bool wheel = WheelProfiles.LooksLikeWheel(d);
+                    score = measured ? (wheel ? 3 : 2) : wheel ? 1 : 0;
+                }
+                if (score > bestScore)
+                {
+                    bestScore = score;
+                    best = d;
                 }
             }
-            device = null;
-            Bind(null);
+            device = best;
+            WheelCalibration saved = best != null ? WheelCalibration.Load(WheelDevices.KeyOf(best)) : null;
+            guessWaits = best != null && saved == null && !WheelDevices.HasReported(best);
+            Bind(saved ?? (best != null ? WheelDevices.Guess(best) : null), saved == null);
         }
 
-        private void Bind(WheelCalibration result)
+        private void Bind(WheelCalibration result, bool isGuess)
         {
             calibration = result;
+            guessed = isGuess;
             steerAxis = null;
             throttleAxis = null;
             brakeAxis = null;
-            if (result == null || device == null)
+            throttleSeenReleased = false;
+            brakeSeenReleased = false;
+            hasSmoothed = false;
+            if (result != null && device != null)
             {
-                return;
+                steerAxis = device.TryGetChildControl<AxisControl>(result.steerPath);
+                throttleAxis = PedalAxis(result.throttle);
+                brakeAxis = PedalAxis(result.brake);
             }
-            steerAxis = device.TryGetChildControl<AxisControl>(result.steerPath);
-            throttleAxis = string.IsNullOrEmpty(result.throttlePath) ? null : device.TryGetChildControl<AxisControl>(result.throttlePath);
-            brakeAxis = string.IsNullOrEmpty(result.brakePath) ? null : device.TryGetChildControl<AxisControl>(result.brakePath);
+            Changed?.Invoke();
         }
 
-        public bool TryRead(out float throttle, out float brake, out float steer)
+        private AxisControl PedalAxis(WheelPedal pedal)
         {
-            throttle = 0f;
-            brake = 0f;
-            steer = 0f;
-            if (steerAxis == null || device == null || !device.added)
+            if (!pedal.Used)
+            {
+                return null;
+            }
+            if (string.IsNullOrEmpty(pedal.device))
+            {
+                return device.TryGetChildControl<AxisControl>(pedal.path);
+            }
+            WheelDevices.Candidates(candidates);
+            for (int i = 0; i < candidates.Count; i++)
+            {
+                if (WheelDevices.KeyOf(candidates[i]) == pedal.device)
+                {
+                    return candidates[i].TryGetChildControl<AxisControl>(pedal.path);
+                }
+            }
+            return null;
+        }
+
+        public bool TryRead(float deltaTime, out WheelReading reading)
+        {
+            reading = default;
+            if (Device == null || !WheelDevices.HasReported(device))
             {
                 return false;
             }
-            WheelCalibration c = calibration;
-            float raw = steerAxis.ReadValue();
-            // Works whichever way round the wheel reports: the side the calibration saw for "full left" is left.
-            bool towardLeft = (raw - c.steerCentre) * (c.steerLeft - c.steerCentre) > 0f;
-            steer = towardLeft ? -Mathf.InverseLerp(c.steerCentre, c.steerLeft, raw) : Mathf.InverseLerp(c.steerCentre, c.steerRight, raw);
-            if (Mathf.Abs(steer) < SteerDeadZone)
+            if (guessed && guessWaits)
             {
-                steer = 0f;
+                // The first report arrived: guess again, now that the pedals show where they rest.
+                guessWaits = false;
+                Bind(WheelDevices.Guess(device), true);
+                if (steerAxis == null)
+                {
+                    return false;
+                }
             }
-            throttle = Pedal(throttleAxis, c.throttleRest, c.throttleFull);
-            brake = Pedal(brakeAxis, c.brakeRest, c.brakeFull);
+            WheelCalibration c = calibration;
+            WheelSettings s = c.settings;
+            float steer = WheelMath.Deadzone(WheelMath.Steer(steerAxis.ReadUnprocessedValue(), c.steerLeft, c.steerCentre, c.steerRight), s.deadzone);
+            if (s.smoothing > 0.001f && hasSmoothed)
+            {
+                steer = Mathf.Lerp(steer, smoothed, Mathf.Exp(-deltaTime / s.smoothing));
+            }
+            smoothed = steer;
+            hasSmoothed = true;
+            reading.angle = WheelMath.Angle(steer, s.range);
+            reading.lockAngle = s.EffectiveCarRange * 0.5f / s.sensitivity;
+            reading.steer = WheelMath.Lock(reading.angle, s);
+            reading.speedLock = s.speedLock;
+            reading.throttle = ReadPedal(throttleAxis, c.throttle, s.pedalDeadzone, s.throttleCurve, ref throttleSeenReleased);
+            reading.brake = ReadPedal(brakeAxis, c.brake, s.pedalDeadzone, s.brakeCurve, ref brakeSeenReleased);
             return true;
         }
 
-        private static float Pedal(AxisControl axis, float rest, float full)
+        /// <summary>A pedal counts only after it was seen released once, so a wrong profile or a silent device never drives off by itself.</summary>
+        private static float ReadPedal(AxisControl axis, WheelPedal pedal, float zone, float curve, ref bool seenReleased)
         {
-            if (axis == null)
+            if (axis == null || !axis.device.added || !WheelDevices.HasReported(axis.device))
             {
                 return 0f;
             }
-            float v = Mathf.InverseLerp(rest, full, axis.ReadValue());
-            return v < PedalDeadZone ? 0f : (v - PedalDeadZone) / (1f - PedalDeadZone);
-        }
-    }
-
-    /// <summary>One wheel's calibration: which axes steer, accelerate and brake, and their end values. Kept in PlayerPrefs per device name.</summary>
-    [System.Serializable]
-    public sealed class WheelCalibration
-    {
-        public string steerPath;
-        public float steerCentre;
-        public float steerLeft;
-        public float steerRight;
-        public string throttlePath;
-        public float throttleRest;
-        public float throttleFull;
-        public string brakePath;
-        public float brakeRest;
-        public float brakeFull;
-
-        private static string Key(string device)
-        {
-            return "vehicles.wheel." + device;
-        }
-
-        public static WheelCalibration Load(string device)
-        {
-            string json = PlayerPrefs.GetString(Key(device), string.Empty);
-            if (string.IsNullOrEmpty(json))
-            {
-                return null;
-            }
-            try
-            {
-                WheelCalibration c = JsonUtility.FromJson<WheelCalibration>(json);
-                return c != null && !string.IsNullOrEmpty(c.steerPath) ? c : null;
-            }
-            catch (System.ArgumentException)
-            {
-                return null;
-            }
-        }
-
-        public static void Save(string device, WheelCalibration c)
-        {
-            PlayerPrefs.SetString(Key(device), JsonUtility.ToJson(c));
-            PlayerPrefs.Save();
-        }
-
-        public static void Delete(string device)
-        {
-            PlayerPrefs.DeleteKey(Key(device));
-            PlayerPrefs.Save();
+            float v = WheelMath.Pedal(axis.ReadUnprocessedValue(), pedal.rest, pedal.full, zone, 1f);
+            seenReleased |= v < ReleasedBelow;
+            return seenReleased ? WheelMath.Pedal(axis.ReadUnprocessedValue(), pedal.rest, pedal.full, zone, curve) : 0f;
         }
     }
 }

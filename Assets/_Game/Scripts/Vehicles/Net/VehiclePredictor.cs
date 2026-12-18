@@ -51,7 +51,7 @@ namespace CityGame.Vehicles
         }
 
         /// <summary>Runs this frame's input; the car has moved when this returns.</summary>
-        public void Advance(float seconds, float throttle, float brake, float steer, bool handbrake)
+        public void Advance(float seconds, float throttle, float brake, float steer, bool handbrake, bool direct = false)
         {
             float left = Mathf.Min(seconds, LongestFrame);
             while (left > 0f)
@@ -59,7 +59,7 @@ namespace CityGame.Vehicles
                 float part = Mathf.Min(left, VehicleCommand.MaxSeconds - openSeconds);
                 left -= part;
                 openSeconds += part;
-                open = new VehicleCommand(Newest + 1, openSeconds, throttle, brake, steer, handbrake);
+                open = new VehicleCommand(Newest + 1, openSeconds, throttle, brake, steer, handbrake, direct);
                 hasOpen = true;
                 Current = simulator.Step(finished, open);
                 if (openSeconds >= MinSeconds)
@@ -202,7 +202,7 @@ namespace CityGame.Vehicles
             if (hasDriver)
             {
                 budget = Mathf.Max(0f, budget - part);
-                Run(new VehicleCommand(0, part, 0f, 0f, Last.Steer, false));
+                Run(new VehicleCommand(0, part, 0f, 0f, Last.Steer, false, Last.Direct));
             }
             else
             {

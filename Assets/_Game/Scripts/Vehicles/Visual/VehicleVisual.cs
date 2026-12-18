@@ -180,7 +180,9 @@ namespace CityGame.Vehicles
             }
             if (steeringRenderer.enabled)
             {
-                float turn = Mathf.Clamp(steerDeg * SteeringRatio, -360f * MaxWheelTurns, 360f * MaxWheelTurns);
+                // With a steering wheel the drawn one stands exactly like the real one; otherwise it follows the front wheels.
+                float real = localDriver ? VehicleInputProcessing.WheelAngle : float.NaN;
+                float turn = !float.IsNaN(real) ? real : Mathf.Clamp(steerDeg * SteeringRatio, -360f * MaxWheelTurns, 360f * MaxWheelTurns);
                 steeringWheel.localRotation = meshes.steeringWheelRotation * Quaternion.Euler(0f, 0f, -turn);
             }
 

@@ -59,6 +59,9 @@ namespace CityGame.Vehicles
         public static float TestSteer { get; set; }
         public static bool TestHandbrake { get; set; }
 
+        /// <summary>The test steering counts as a steering wheel's.</summary>
+        public static bool TestDirect { get; set; }
+
         /// <summary>Plays a cheater: the own car's power is multiplied on the own computer. The server must not believe it.</summary>
         public static float TestPowerCheat { get; set; } = 1f;
 
@@ -148,42 +151,41 @@ namespace CityGame.Vehicles
 
         private bool HasControl => Cursor.lockState == CursorLockMode.Locked && !UiFocus.IsOpen;
 
-        private void ReadDriving(out float throttle, out float brake, out float steer, out bool handbrake)
+        private DrivingInput ReadDriving()
         {
-            throttle = 0f;
-            brake = 0f;
-            steer = 0f;
-            handbrake = false;
+            DrivingInput input = default;
             if (actionsOn && HasControl)
             {
-                throttle = Mathf.Clamp01(throttleAction.ReadValue<float>());
-                brake = Mathf.Clamp01(brakeAction.ReadValue<float>());
-                steer = Mathf.Clamp(steerAction.ReadValue<float>(), -1f, 1f);
-                handbrake = handbrakeAction.IsPressed();
-                VehicleInputProcessing.Apply(ref throttle, ref brake, ref steer);
+                float throttle = Mathf.Clamp01(VehicleInputProcessing.Read(throttleAction, out bool throttleIsKey));
+                float brake = Mathf.Clamp01(VehicleInputProcessing.Read(brakeAction, out bool brakeIsKey));
+                float steer = Mathf.Clamp(VehicleInputProcessing.Read(steerAction, out _), -1f, 1f);
+                input = VehicleInputProcessing.Merge(throttle, throttleIsKey, brake, brakeIsKey, steer, Shown.speed, Time.deltaTime);
+                input.handbrake = handbrakeAction.IsPressed();
+            }
+            else
+            {
+                VehicleInputProcessing.Forget();
             }
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             if (!float.IsNaN(TestThrottle))
             {
-                throttle = TestThrottle;
-                brake = TestBrake;
-                steer = TestSteer;
-                handbrake = TestHandbrake;
+                input = new DrivingInput { throttle = TestThrottle, brake = TestBrake, steer = TestSteer, handbrake = TestHandbrake, direct = TestDirect };
             }
 #endif
+            return input;
         }
 
         /// <summary>The driver's own computer, every frame: drive at once and show the result.</summary>
         private void DriveLocal()
         {
-            ReadDriving(out float throttle, out float brake, out float steer, out bool handbrake);
+            DrivingInput input = ReadDriving();
             ReadLampInput();
             if (IsServer)
             {
                 // The host drives its own car directly: there is no network in between.
                 for (float left = Time.deltaTime; left > 0f; left -= VehicleCommand.MaxSeconds)
                 {
-                    authority.RunOwn(new VehicleCommand(0, Mathf.Min(left, VehicleCommand.MaxSeconds), throttle, brake, steer, handbrake));
+                    authority.RunOwn(new VehicleCommand(0, Mathf.Min(left, VehicleCommand.MaxSeconds), input.throttle, input.brake, input.steer, input.handbrake, input.direct));
                 }
                 ShowOnServer();
                 return;
@@ -197,15 +199,15 @@ namespace CityGame.Vehicles
             if (Time.unscaledTime - heardAt > MaxSilence)
             {
                 // The connection hangs: driving on would only end in a long jump back.
-                throttle = 0f;
-                brake = 1f;
+                input.throttle = 0f;
+                input.brake = 1f;
             }
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             simulator.Condition = TestPowerCheat != 1f
                 ? new VehicleCondition { power = status.Value.Condition.power * TestPowerCheat, pull = status.Value.Condition.pull, topSpeed = 2f }
                 : status.Value.Condition;
 #endif
-            predictor.Advance(Time.deltaTime, throttle, brake, steer, handbrake);
+            predictor.Advance(Time.deltaTime, input.throttle, input.brake, input.steer, input.handbrake, input.direct);
             glide *= Mathf.Exp(-Time.unscaledDeltaTime / GlideSeconds);
             VehicleState s = predictor.Current;
             Shown = VehicleSnapshot.From(s, predictor.LastCommand, simulator.TyreSlip);

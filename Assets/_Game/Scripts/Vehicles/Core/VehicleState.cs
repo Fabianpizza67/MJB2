@@ -105,37 +105,42 @@ namespace CityGame.Vehicles
     public struct VehicleCommand
     {
         public const float MaxSeconds = 0.05f;
-        public const int WireSize = 6;
+        public const int WireSize = 7;
 
         private const float TimeScale = 10000f;
         private const ushort MaxTime = 500;
         private const byte HandbrakeFlag = 1;
+        private const byte DirectFlag = 2;
+        private const float SteerScale = 32767f;
 
         public uint sequence;
         private ushort time;
         private byte throttle;
         private byte brake;
-        private sbyte steer;
+        private short steer;
         private byte flags;
 
-        public VehicleCommand(uint sequence, float seconds, float throttle, float brake, float steer, bool handbrake)
+        public VehicleCommand(uint sequence, float seconds, float throttle, float brake, float steer, bool handbrake, bool direct = false)
         {
             this.sequence = sequence;
             time = (ushort)Mathf.Clamp(Mathf.RoundToInt(seconds * TimeScale), 1, MaxTime);
             this.throttle = (byte)Mathf.RoundToInt(Mathf.Clamp01(throttle) * 255f);
             this.brake = (byte)Mathf.RoundToInt(Mathf.Clamp01(brake) * 255f);
-            this.steer = (sbyte)Mathf.RoundToInt(Mathf.Clamp(steer, -1f, 1f) * 127f);
-            flags = handbrake ? HandbrakeFlag : (byte)0;
+            this.steer = (short)Mathf.RoundToInt(Mathf.Clamp(steer, -1f, 1f) * SteerScale);
+            flags = (byte)((handbrake ? HandbrakeFlag : 0) | (direct ? DirectFlag : 0));
         }
 
         public float Seconds => time / TimeScale;
         public float Throttle => throttle / 255f;
         public float Brake => brake / 255f;
-        public float Steer => Mathf.Clamp(steer / 127f, -1f, 1f);
+        public float Steer => Mathf.Clamp(steer / SteerScale, -1f, 1f);
         public bool Handbrake => (flags & HandbrakeFlag) != 0;
 
+        /// <summary>The steering is a wheel's: the front wheels go exactly where it points.</summary>
+        public bool Direct => (flags & DirectFlag) != 0;
+
         /// <summary>False for values the real game never sends.</summary>
-        public bool IsValid => time >= 1 && time <= MaxTime && flags <= HandbrakeFlag;
+        public bool IsValid => time >= 1 && time <= MaxTime && flags <= (HandbrakeFlag | DirectFlag);
 
         public void Serialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
         {

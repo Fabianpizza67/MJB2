@@ -1283,3 +1283,17 @@ Measured with the car simulation on a flat test world (10 % of wheel travel = 45
 - **Force feedback**: the only backend did nothing.
 - The other wheel that has been used on this computer is a Thrustmaster T248 (USB 044F:B696, found in the Windows device list; no wheel was
   connected during this work).
+
+### Part 2 - Wheel input
+
+- **Axes are read without Unity's processing** (`ReadUnprocessedValue`). Unity's HID fallback puts an `axisDeadzone` of 12.5 % on every axis, which was the big deadzone and the pedals that did not reach their ends. The self-test keeps proving that the package still does this and that the game no longer sees it.
+- **Profiles by USB id** (`WheelProfiles.cs`): Thrustmaster T150, TMX, T248, T300, T500, TX/TS, Logitech G25/G27, G29, G920, G923, Moza R3, R5, R9, R12. The ids and Thrustmaster/Logitech axis orders come from open source drivers (Linux kernel, hid-tmff2, Oversteer, SDL). **The Moza axis order is a guess**; the guided setup measures it anyway.
+- **Rotation range:** what the device reports, else 900 degrees for every known wheel, 540 for others. The setup measures it with a quarter turn, and it can be typed in. Range = full lock, so one degree of wheel is always the same amount of steering; "Car steers fully at" gives a smaller range with a soft lock.
+- **Drawn steering wheel** = the real wheel's angle, not 14:1 from the front wheels.
+- **Defaults:** steering deadzone 0.5 % (0 to 10 %), curve straight, smoothing off, sensitivity 100 %, speed lock 50 % (all the lock up to 60 km/h, 70 % of it at 250 km/h), throttle straight, brake curve 1.2, pedal deadzone 2 % at both ends.
+- **Pedals count only after they were seen released once**, and nothing counts before the device's first report: Unity shows the middle of an axis until then, which was a half pressed throttle and brake.
+- **Guided setup** (`WheelCalibrator.cs`): straight, full left, full right, quarter turn, throttle, brake. It records the real lowest and highest value, so inverted axes, both pedals on one axis and pedals with their own USB plug all work. It opens by itself once per new wheel, when the player sits in a standing car. Old calibrations are ignored, because they were measured through the deadzone.
+- **Device choice:** automatic (a calibrated wheel, then a known one), a chosen device, or none. An unplugged chosen wheel does not hand over to another device. Controllers do not steer while a wheel is in use (can be switched off); the keyboard always works and takes over the steering while a key is pressed.
+- **F2** shows the raw input over the game, **F12** copies it as text (both can be changed). F11 is the telemetry of part 3.
+- **The steering in a command has 16 bits** instead of 8 (one step was 3.5 degrees of a 900 degree wheel) plus a flag "this is a wheel". That changes the messages: **protocol 6 became 7**, so the server and every client must be updated together.
+- Keys ramp the pedals in about a sixth of a second; triggers and wheel pedals pass at once.

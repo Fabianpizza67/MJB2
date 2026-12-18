@@ -967,6 +967,33 @@
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": false
+                },
+                {
+                    "name": "WheelDebug",
+                    "type": "Button",
+                    "id": "7736c350-1403-4f47-8f33-e8f20c64ac22",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "Telemetry",
+                    "type": "Button",
+                    "id": "972d8932-b210-48c1-98d0-4d8839401d64",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "CopyWheelReport",
+                    "type": "Button",
+                    "id": "ced3a6b9-df54-40a3-9f88-160807ed46cb",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
                 }
             ],
             "bindings": [
@@ -1275,6 +1302,39 @@
                     "processors": "",
                     "groups": "Keyboard&Mouse",
                     "action": "RepairKit",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "5d31edaf-4aef-4406-be01-7b522f1f9293",
+                    "path": "<Keyboard>/f2",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "WheelDebug",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "596cb534-5340-4e9e-a399-8327176296f2",
+                    "path": "<Keyboard>/f11",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "Telemetry",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "c77ec930-6acc-493b-b12b-c078f6db9368",
+                    "path": "<Keyboard>/f12",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "CopyWheelReport",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

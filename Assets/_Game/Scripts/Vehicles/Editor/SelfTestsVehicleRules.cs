@@ -6,13 +6,12 @@ using CityGame.Net;
 using CityGame.Network.Server;
 using CityGame.Server;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace CityGame.Vehicles.EditorTools
 {
     /// <summary>
     /// Car rules without Play mode: plates, the config file (bad values and broken files), the store (a paid refill is saved with its
-    /// money or not at all, cars come back after a restart, plates stay unique) and steering wheel calibration with a virtual joystick.
+    /// money or not at all, cars come back after a restart, plates stay unique).
     /// </summary>
     public static class SelfTestsVehicleRules
     {
@@ -24,7 +23,6 @@ namespace CityGame.Vehicles.EditorTools
             FailingStore();
             MemoryStore memory = new MemoryStore(() => DateTime.UtcNow);
             SelfTestsVehicleStore.RunOn(memory, () => memory, "[-nodb] ");
-            Wheel();
         }
 
         private static void Plates()
@@ -197,44 +195,6 @@ namespace CityGame.Vehicles.EditorTools
             {
                 queue.Dispose();
             }
-        }
-
-        private static void Wheel()
-        {
-            Joystick stick = InputSystem.AddDevice<Joystick>("Test Wheel");
-            try
-            {
-                VehicleWheelInput.Axes(stick, new List<UnityEngine.InputSystem.Controls.AxisControl>());
-                WheelCalibration c = new WheelCalibration
-                {
-                    steerPath = "stick/x", steerCentre = 0f, steerLeft = 0.9f, steerRight = -0.9f,
-                    throttlePath = "stick/y", throttleRest = -1f, throttleFull = 1f
-                };
-                VehicleWheelInput wheel = VehicleWheelInput.Instance;
-                wheel.Use(stick, c);
-                Set(stick, new Vector2(0.45f, 0f));
-                wheel.TryRead(out float throttle, out float brake, out float steer);
-                SelfTests.Check(Mathf.Abs(steer + 0.5f) < 0.05f && Mathf.Abs(throttle - 0.48f) < 0.06f && brake == 0f,
-                    "wheel: a reversed steering axis and a -1..1 pedal are read through the calibration (steer " + steer.ToString("0.00")
-                    + ", throttle " + throttle.ToString("0.00") + ")");
-                Set(stick, new Vector2(-0.9f, -1f));
-                wheel.TryRead(out throttle, out brake, out steer);
-                SelfTests.Check(Mathf.Abs(steer - 1f) < 0.02f && throttle == 0f, "wheel: full right and a released pedal (dead zone)");
-                float t = 0f, b = 0f, s = 0.2f;
-                VehicleInputProcessing.Apply(ref t, ref b, ref s);
-                SelfTests.Check(s > 0.9f, "wheel: the stronger of keyboard and wheel steering wins");
-                wheel.Forget(stick);
-                SelfTests.Check(wheel.Device == null && WheelCalibration.Load(VehicleWheelInput.KeyOf(stick)) == null, "wheel: forgetting removes the calibration");
-            }
-            finally
-            {
-                InputSystem.RemoveDevice(stick);
-            }
-        }
-
-        private static void Set(Joystick stick, Vector2 value)
-        {
-            UnityEngine.InputSystem.LowLevel.InputState.Change(stick.stick, value);
         }
     }
 }

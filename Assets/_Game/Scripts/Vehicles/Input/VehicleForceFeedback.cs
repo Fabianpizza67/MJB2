@@ -56,6 +56,13 @@ namespace CityGame.Vehicles
         public static float LastConstant { get; private set; }
         public static float LastRumble { get; private set; }
 
+        /// <summary>One line for the raw input view.</summary>
+        public static string Describe()
+        {
+            return (Backend.Available ? "on" : "no backend") + ", spring " + LastSpring.ToString("0.00") + ", push " + LastConstant.ToString("0.00") + ", rumble "
+                + LastRumble.ToString("0.00");
+        }
+
         private int lastHealth = -1;
         private float bump;
         private bool rumbling;
