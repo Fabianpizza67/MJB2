@@ -281,7 +281,7 @@ namespace CityGame.World.Details
             {
                 string n = p.name;
                 if (n.StartsWith("Tree") || n.StartsWith("Bench") || n.StartsWith("Bollard") || n.StartsWith("BikeRack") ||
-                    n.StartsWith("Sign") || n.StartsWith("Boat"))
+                    n.StartsWith("Sign") || n.StartsWith("TrafficPole") || n.StartsWith("Boat"))
                 {
                     return true;
                 }

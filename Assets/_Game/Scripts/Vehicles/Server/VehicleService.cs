@@ -23,6 +23,10 @@ namespace CityGame.Vehicles
         public float heatUntil;
         public float nextFind;
         public bool ownerNear;
+
+        /// <summary>Where the car was when the traffic was last looked at.</summary>
+        public Vector2 watchedAt;
+        public bool watched;
     }
 
     /// <summary>

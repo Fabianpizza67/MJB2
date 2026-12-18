@@ -85,6 +85,7 @@ namespace CityGame.World.Expansion
             CivicPart.Build(root, palette);
             ParkPart.Build(root, palette);
             BoundaryPart.Build(root, palette);
+            Roads.TrafficLightsPart.Build(root, palette);
             if (CityGame.Core.HeadlessMode.Active)
             {
                 // No detail has a collider and nothing is drawn, so a server skips details and mesh merging.
@@ -103,6 +104,10 @@ namespace CityGame.World.Expansion
             Transform merged = PropKit.Group(root, MergedName);
             MeshMerger.Merge(root, merged, MergeCellSize, editorPreview, palette.Get(LowCombined.MaterialName));
 
+            if (Application.isPlaying)
+            {
+                Roads.TrafficLightsView.Build(root, palette);
+            }
             if (editorPreview)
             {
                 MarkDontSave(root);

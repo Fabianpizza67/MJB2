@@ -30,6 +30,19 @@ namespace CityGame.World.Roads
         public float halfWidth;
         /// <summary>The line runs along x (the street along z) or the other way around.</summary>
         public bool acrossX;
+
+        /// <summary>Somebody driving from one point to the other went over the line.</summary>
+        public bool Passed(Vector2 before, Vector2 now)
+        {
+            float from = acrossX ? before.y - z : before.x - x;
+            float to = acrossX ? now.y - z : now.x - x;
+            if (from > 0f == to > 0f)
+            {
+                return false;
+            }
+            Vector2 at = Vector2.Lerp(before, now, from / (from - to));
+            return Mathf.Abs(acrossX ? at.x - x : at.y - z) <= halfWidth;
+        }
     }
 
     /// <summary>Speed limits per area, from Resources/World/SpeedZones.json. Only shown to drivers; nobody is fined for them yet.</summary>
