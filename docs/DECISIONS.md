@@ -1366,3 +1366,24 @@ What changed in the simulation (the same code on client and server):
 - The protocol number was read from the compiled connect code of every build (7 in all six). A release build does not keep the constant itself.
 - The Linux client from the archive was started in a Debian 12 container without internet, with a virtual screen and software graphics (OpenGL): it showed the street and the login screen and was still running after 60 seconds. A real graphics card, sound, input and the connection from a Linux desktop are not tested.
 - **The Linux client crashes after about 3 seconds when it is started without any display** (`-batchmode -nographics`). The cause was not looked for, because players always have a screen. The server is another build and is not affected.
+
+## Phone and health (decisions made while unattended)
+
+### Part 0 - What was there before (discovery)
+- **UI system**: everything on screen is IMGUI (`OnGUI`): HUD (`UI/PlayerHud`), pause menu, settings, login, admin panel, character
+  creator. No uGUI or UI Toolkit anywhere. Every window scales with screen height / 1080. There was **no UI scale and no high-contrast
+  setting**, so a small shared pair (`Core/UiPrefs`, PlayerPrefs) is added; it is used by the phone and the health bar only.
+- **Wallet**: `IWalletService` keeps **cash and bank apart** (`MoneyKind.Cash` / `MoneyKind.Bank`) in integer cents, so dropping the cash of a
+  collapsed player is possible. Only an admin `money_log` (90 days) existed, **no bank history per player**.
+- **Hunger and thirst do not exist.** Input goes through `Settings/Controls.inputactions` (maps Player, System, Character, Vehicle); rebinding is
+  the window in `Vehicles/Input/VehicleControlsWindow`, overrides are saved for the whole asset in PlayerPrefs.
+- **Character data**: one character per account. `ServerHost.LoadAndAdmit` loads on a worker thread, then `CharacterService.Admit` takes over;
+  a hosted game (no server) makes a test character with account id 0.
+- **Cars and people**: `VehicleService.Crash(entry, impact m/s, ...)` gets every hard hit, `PedestriansTouched` only pushed people aside and, above
+  10 km/h, showed "You need a hospital". Tier is the `tier` word per model in the vehicle config (cheap, mid, top, super, police).
+- **Admin**: the console calls `ServerAdmin.Execute(line)`; the F10 panel sends the same lines through `PlayerAdmin` (`AdminRequest.World`).
+- **Config on the server**: `update-server.sh` keeps an existing `vehicles.config.json` and makes it from `vehicles.config.example.json` when missing.
+- **Tests**: menus City/Run Self-Tests, Run Vehicle Self-Tests, Run Self-Tests In Play Mode, Run Shop / Vehicle / Movement / Animation Play Test and
+  Run Online Play Test (real clients from `Builds/Test-Client`, first with the memory store and then on the local MariaDB test database). The
+  migration test fills a scratch copy of an old database and runs the migrations twice.
+- **No harbour exists on the map** and there are **no free audio tracks** in the project.
