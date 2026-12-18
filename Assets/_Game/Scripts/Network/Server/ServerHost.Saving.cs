@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using CityGame.Characters;
+using CityGame.Health;
 using CityGame.Net;
 using CityGame.Player;
 using CityGame.Server;
@@ -63,8 +64,10 @@ namespace CityGame.Network.Server
                 // Still in the character creator (waiting below the city): the saved place stays as it was.
                 return;
             }
+            float health = PlayerHealth.ForSaving(session.clientId, ref position, ref yaw);
             queue.Add(new PositionJob
             {
+                health = health,
                 accountId = session.accountId,
                 position = new SavedPosition { exists = true, x = position.x, y = position.y, z = position.z, yaw = yaw }
             });

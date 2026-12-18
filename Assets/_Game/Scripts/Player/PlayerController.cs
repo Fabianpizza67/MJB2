@@ -151,7 +151,7 @@ namespace CityGame.Player
             move = Vector2.zero;
             jump = false;
             sprint = false;
-            if (view.HasControl || Core.PhoneFocus.CanMove)
+            if ((view.HasControl || Core.PhoneFocus.CanMove) && !Health.PlayerHealth.LocalCollapsed)
             {
                 move = moveAction.ReadValue<Vector2>();
                 jump = jumpAction.WasPressedThisFrame();

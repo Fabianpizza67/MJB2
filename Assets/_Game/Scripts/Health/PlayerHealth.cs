@@ -1,0 +1,201 @@
+using System;
+using System.Collections.Generic;
+using CityGame.Characters;
+using CityGame.Core;
+using CityGame.Economy;
+using CityGame.Network;
+using CityGame.Phones;
+using CityGame.Player;
+using CityGame.Vehicles;
+using Unity.Netcode;
+using UnityEngine;
+
+namespace CityGame.Health
+{
+    /// <summary>
+    /// On the player prefab. The server keeps the health, hurts, heals and lets a player collapse: out of the car, all cash on the ground,
+    /// and after a few seconds up again at the arrival area. The owner only gets the number to show.
+    /// </summary>
+    public sealed class PlayerHealth : NetworkBehaviour
+    {
+        private const float TickSeconds = 0.25f;
+
+        private static readonly Dictionary<ulong, PlayerHealth> Server = new Dictionary<ulong, PlayerHealth>();
+        private static PlayerHealth local;
+
+        /// <summary>Health rounded up in the low byte (0 = collapsed), the maximum in the high byte.</summary>
+        private readonly NetworkVariable<ushort> shown = new NetworkVariable<ushort>(0, NetworkVariableReadPermission.Owner, NetworkVariableWritePermission.Server);
+
+        private HealthState state;
+        private PlayerController controller;
+        private float nextTick;
+
+        /// <summary>Online server: the stored health of a returning player. Null in host mode (everybody starts healthy).</summary>
+        public static Func<ulong, float> SavedHealth { get; set; }
+
+        /// <summary>Server: something worth a line in the log.</summary>
+        public static event Action<string> Logged;
+
+        public static PlayerHealth Local => local;
+
+        /// <summary>The own player lies on the ground: no walking, no interacting, no phone.</summary>
+        public static bool LocalCollapsed => local != null && local.Max > 0 && local.Current == 0;
+
+        public int Current => shown.Value & 0xFF;
+
+        public int Max => shown.Value >> 8;
+
+        /// <summary>Server only (null elsewhere).</summary>
+        public HealthState State => state;
+
+        private static HealthConfig Config => PlayerConfigStore.Current.health;
+
+        public override void OnNetworkSpawn()
+        {
+            controller = GetComponent<PlayerController>();
+            if (IsServer)
+            {
+                state = new HealthState(Config, SavedHealth != null ? SavedHealth(OwnerClientId) : Config.max_health);
+                Server[OwnerClientId] = this;
+                controller.Authority.Landed += OnLanded;
+                Show();
+            }
+            if (IsOwner)
+            {
+                local = this;
+                if (!HeadlessMode.Active)
+                {
+                    gameObject.AddComponent<HealthHud>();
+                }
+            }
+        }
+
+        public override void OnNetworkDespawn()
+        {
+            if (IsServer && Server.TryGetValue(OwnerClientId, out PlayerHealth registered) && registered == this)
+            {
+                Server.Remove(OwnerClientId);
+                controller.Authority.Landed -= OnLanded;
+            }
+            if (local == this)
+            {
+                local = null;
+            }
+        }
+
+        // ---------------------------------------------------------------- server
+
+        public static bool TryGet(ulong clientId, out PlayerHealth health)
+        {
+            return Server.TryGetValue(clientId, out health) && health != null;
+        }
+
+        public static bool IsCollapsed(ulong clientId)
+        {
+            return TryGet(clientId, out PlayerHealth health) && health.state.Collapsed;
+        }
+
+        /// <summary>Server: hurts a player. Nothing happens to somebody who is still making a character.</summary>
+        public static void Hurt(ulong clientId, float amount, string cause)
+        {
+            if (amount > 0f && TryGet(clientId, out PlayerHealth health) && health.InWorld && !health.state.Collapsed)
+            {
+                health.After(health.state.Damage(amount), cause);
+            }
+        }
+
+        /// <summary>Server, for admins: sets the health; 0 or less lets the player collapse. False when that is not possible now.</summary>
+        public bool ServerSet(float value, string cause)
+        {
+            if (!InWorld || state.Collapsed)
+            {
+                return false;
+            }
+            After(state.Set(Config, value), cause);
+            return true;
+        }
+
+        /// <summary>
+        /// What to save for a player. Leaving while on the ground is no way out: that player is saved as already up again, at the arrival
+        /// area. Returns -1 (leave the stored health alone) for somebody without health here.
+        /// </summary>
+        public static float ForSaving(ulong clientId, ref Vector3 position, ref float yaw)
+        {
+            if (!TryGet(clientId, out PlayerHealth health))
+            {
+                return -1f;
+            }
+            if (!health.state.Collapsed)
+            {
+                return health.state.Value;
+            }
+            CharacterService.Current.ArrivalSpot(clientId, out position, out yaw);
+            return Config.respawn_health;
+        }
+
+        private bool InWorld
+        {
+            get
+            {
+                CharacterEntry character = CharacterService.Exists ? CharacterService.Current.Find(OwnerClientId) : null;
+                return character == null || character.inWorld;
+            }
+        }
+
+        private void Update()
+        {
+            if (state == null || !IsSpawned || !IsServer || Time.unscaledTime < nextTick)
+            {
+                return;
+            }
+            float seconds = Mathf.Min(1f, Time.unscaledTime - nextTick + TickSeconds);
+            nextTick = Time.unscaledTime + TickSeconds;
+            if (state.Tick(Config, seconds, Nutrition.IsFed(OwnerClientId)))
+            {
+                CharacterService.Current.ArrivalSpot(OwnerClientId, out Vector3 spot, out float yaw);
+                state.GetUp(Config);
+                controller.Authority.Frozen = false;
+                controller.ServerTeleport(spot, yaw);
+            }
+            Show();
+        }
+
+        private void OnLanded(float metres)
+        {
+            Hurt(OwnerClientId, HealthRules.Fall(Config, metres), "a fall");
+        }
+
+        private void After(bool collapsed, string cause)
+        {
+            if (collapsed)
+            {
+                Collapse(cause);
+            }
+            Show();
+        }
+
+        private void Collapse(string cause)
+        {
+            if (VehicleService.Exists && VehicleService.Current.SeatOf(OwnerClientId, out VehicleEntry car) >= 0)
+            {
+                VehicleService.Current.TryExit(car.net, OwnerClientId, true);
+            }
+            controller.Authority.Frozen = true;
+            string account = Wallets.PlayerAccount(OwnerClientId);
+            long cash = Wallets.Service.GetCash(account);
+            bool dropped = cash > 0 && CashPickup.Drop(account, cash, controller.Authority.State.position);
+            Logged?.Invoke(PlayerAccounts.DisplayName(OwnerClientId) + " collapsed (" + cause + ")" + (dropped ? " and dropped " + Money.Format(cash) + "." : "."));
+        }
+
+        private void Show()
+        {
+            int max = Mathf.CeilToInt(Config.max_health);
+            int value = state.Collapsed ? 0 : Mathf.Clamp(Mathf.CeilToInt(state.Value), 1, max);
+            ushort packed = (ushort)(max << 8 | value);
+            if (shown.Value != packed)
+            {
+                shown.Value = packed;
+            }
+        }
+    }
+}

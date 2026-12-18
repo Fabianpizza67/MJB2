@@ -14,7 +14,7 @@ namespace CityGame.Phones.UI
     {
         public const float Width = 360f;
         public const float Height = 740f;
-        private const float Bezel = 11f;
+        public const float Bezel = 11f;
         private const float StatusHeight = 28f;
         private const float TitleHeight = 46f;
         private const float NavHeight = 40f;
@@ -166,7 +166,6 @@ namespace CityGame.Phones.UI
         {
             Rect place = Place(Screen.width, Screen.height, UiPrefs.Scale, out float unit);
             Matrix4x4 previous = GUI.matrix;
-            int depth = GUI.depth;
             GUI.depth = -10;
             GUI.matrix = Matrix4x4.TRS(new Vector3(place.x, place.y, 0f), Quaternion.identity, new Vector3(unit, unit, 1f));
 
@@ -196,7 +195,6 @@ namespace CityGame.Phones.UI
             Ui.End();
             GUI.EndGroup();
             GUI.matrix = previous;
-            GUI.depth = depth;
         }
 
         private void DrawHint(PhoneTheme theme)

@@ -296,6 +296,11 @@ namespace CityGame.UI
             WorldButton("Clear", "setweather clear");
             WorldButton("Rain", "setweather rain");
             WorldButton("Storm", "setweather storm");
+            GUILayout.Space(20f);
+            GUILayout.Label("Player above:", GUILayout.Width(90f));
+            WorldButton("Heal", "heal " + target.Trim());
+            WorldButton("Kill", "kill " + target.Trim());
+            WorldButton("Phone", "phone info " + target.Trim());
             GUILayout.EndHorizontal();
         }
 

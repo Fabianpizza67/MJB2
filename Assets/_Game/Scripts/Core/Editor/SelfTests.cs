@@ -40,6 +40,8 @@ namespace CityGame.Core.EditorTools
             Run("Characters", CityGame.Characters.EditorTools.SelfTestsCharacterService.Run);
             Run("Animation", CityGame.Characters.EditorTools.SelfTestsAnimation.Run);
             Run("Phone", CityGame.Phones.EditorTools.SelfTestsPhone.Run);
+            Run("PhoneScreens", CityGame.Phones.EditorTools.SelfTestsPhoneScreens.Run);
+            Run("Health", CityGame.Health.EditorTools.SelfTestsHealth.Run);
             RunVehicleGroups();
             Report("SELFTEST");
         }
@@ -61,6 +63,8 @@ namespace CityGame.Core.EditorTools
             Failures.Clear();
             checks = 0;
             Run("Phone", CityGame.Phones.EditorTools.SelfTestsPhone.Run);
+            Run("PhoneScreens", CityGame.Phones.EditorTools.SelfTestsPhoneScreens.Run);
+            Run("Health", CityGame.Health.EditorTools.SelfTestsHealth.Run);
             Report("SELFTEST");
         }
 

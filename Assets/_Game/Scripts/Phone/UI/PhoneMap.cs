@@ -21,6 +21,9 @@ namespace CityGame.Phones.UI
         private const float CameraHeight = 120f;
         private const float NoonHours = 13f;
 
+        /// <summary>Brighter than real noon: the picture is small and dark roofs must still be readable.</summary>
+        private const float PhotoSun = 5f;
+
         public struct Place
         {
             public string name;
@@ -141,7 +144,15 @@ namespace CityGame.Phones.UI
             DayNightCycle day = DayNightCycle.Instance;
             bool fog = RenderSettings.fog;
             RenderSettings.fog = false;
+            StreetLightPool lamps = Object.FindFirstObjectByType<StreetLightPool>();
             day?.ApplyLighting(NoonHours);
+            lamps?.Refresh(Vector3.zero, GraphicsPreset.Low, 0f);
+            // Ambient light only follows at the end of a frame, so the sun does all the work. ApplyLighting sets it back, and the
+            // pool turns its street lights on again itself.
+            if (RenderSettings.sun != null)
+            {
+                RenderSettings.sun.intensity = PhotoSun;
+            }
             camera.Render();
             day?.ApplyLighting(day.DisplayHours);
             RenderSettings.fog = fog;

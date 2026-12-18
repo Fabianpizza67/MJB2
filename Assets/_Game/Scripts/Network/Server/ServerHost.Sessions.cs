@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using CityGame.Characters;
 using CityGame.Economy;
+using CityGame.Health;
 using CityGame.Net;
 using CityGame.Phones;
 using CityGame.Player;
@@ -32,6 +33,8 @@ namespace CityGame.Network.Server
             network.OnClientConnectedCallback += OnEntered;
             network.OnClientDisconnectCallback += OnLeft;
             PlayerController.SavedSpawn = FindSavedSpawn;
+            PlayerHealth.SavedHealth = FindSavedHealth;
+            PlayerHealth.Logged += ServerLog.Info;
             PlayerController.ServerLeaving += OnPlayerLeaving;
         }
 
@@ -39,6 +42,8 @@ namespace CityGame.Network.Server
         {
             PlayerController.ServerLeaving -= OnPlayerLeaving;
             PlayerController.SavedSpawn = null;
+            PlayerHealth.SavedHealth = null;
+            PlayerHealth.Logged -= ServerLog.Info;
             if (network != null)
             {
                 network.OnClientConnectedCallback -= OnEntered;
@@ -154,6 +159,7 @@ namespace CityGame.Network.Server
             }
             session.isAdmin = account.isAdmin;
             session.savedPosition = player.position;
+            session.savedHealth = player.health;
             wallet.Load(WalletAccounts.ForAccount(session.accountId), player.cashCents, player.bankCents);
             PlayerAccounts.Set(session.clientId, new PlayerAccounts.Entry
             {
@@ -245,6 +251,12 @@ namespace CityGame.Network.Server
             {
                 network.DisconnectClient(session.clientId, reason);
             }
+        }
+
+        private float FindSavedHealth(ulong clientId)
+        {
+            OnlineSession session = sessions.FindClient(clientId);
+            return session != null ? session.savedHealth : PlayerConfigStore.Current.health.max_health;
         }
 
         private bool FindSavedSpawn(ulong clientId, out Vector3 position, out float yaw)

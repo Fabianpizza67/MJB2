@@ -145,9 +145,11 @@ namespace CityGame.Phones.UI
             {
                 Vector2 at = middle + To(me.x, me.z) * pixelsPerMetre;
                 Matrix4x4 previous = GUI.matrix;
-                GUI.matrix = previous * Matrix4x4.TRS(at, Quaternion.Euler(0f, 0f, yaw), Vector3.one);
-                Ui.Fill(new Rect(-13f, -13f, 26f, 26f), new Color(0f, 0f, 0f, 0.55f), 13f);
-                Ui.Picture(new Rect(-10f, -10f, 20f, 20f), PhoneIcons.Get("arrow"), MeColour);
+                // The matrix works on the whole phone, not on this group: turn around the arrow's place there.
+                Vector2 pivot = at + map.position + new Vector2(PhoneWindow.Bezel, PhoneWindow.Bezel);
+                GUI.matrix = previous * Matrix4x4.TRS(pivot, Quaternion.Euler(0f, 0f, yaw), Vector3.one) * Matrix4x4.Translate(-pivot);
+                Ui.Fill(new Rect(at.x - 13f, at.y - 13f, 26f, 26f), new Color(0f, 0f, 0f, 0.55f), 13f);
+                Ui.Picture(new Rect(at.x - 10f, at.y - 10f, 20f, 20f), PhoneIcons.Get("arrow"), MeColour);
                 GUI.matrix = previous;
             }
             GUI.EndGroup();

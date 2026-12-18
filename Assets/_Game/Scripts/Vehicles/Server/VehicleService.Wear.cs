@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using CityGame.Health;
+using CityGame.Phones;
 using CityGame.Player;
 using Unity.Netcode;
 using UnityEngine;
@@ -131,6 +133,7 @@ namespace CityGame.Vehicles
             }
             entry.lastBigHit = Time.unscaledTime;
             ApplyHit(entry, kmh, local);
+            HurtOccupants(entry.net, kmh);
             VehicleEntry other = otherId != 0 ? FindNetwork(otherId) : null;
             if (other != null && other != entry && other.net != null)
             {
@@ -142,6 +145,7 @@ namespace CityGame.Vehicles
                 {
                     other.lastBigHit = Time.unscaledTime;
                     ApplyHit(other, kmh, otherLocal);
+                    HurtOccupants(other.net, kmh);
                 }
                 if (other.net.Seats.Driver != VehicleSeats.Empty)
                 {
@@ -151,6 +155,24 @@ namespace CityGame.Vehicles
                     other.net.Authority.Push(new Vector2(push.x, push.z).normalized * (impact * share * 0.6f));
                 }
                 Log(entry.saved.plate + " hit " + other.saved.plate + " at " + kmh.ToString("0") + " km/h.");
+            }
+        }
+
+        /// <summary>Everybody in a car that hit something hard. Who collapses is taken out of the car, so this works on a copy of the seats.</summary>
+        private static void HurtOccupants(VehicleNet net, float kmh)
+        {
+            float damage = HealthRules.Crash(PlayerConfigStore.Current.health, kmh);
+            if (net == null || damage <= 0f)
+            {
+                return;
+            }
+            VehicleSeats seats = net.Seats;
+            for (int i = 0; i < VehicleSeats.Max; i++)
+            {
+                if (seats[i] != VehicleSeats.Empty)
+                {
+                    PlayerHealth.Hurt(seats[i], damage, "a car crash at " + kmh.ToString("0") + " km/h");
+                }
             }
         }
 
@@ -216,7 +238,7 @@ namespace CityGame.Vehicles
             parts[part] = (byte)Mathf.Clamp(Mathf.RoundToInt(parts[part] - points), 0, 100);
         }
 
-        /// <summary>The car touched walking players: push them out of its way and, above walking pace, report the hit.</summary>
+        /// <summary>The car touched walking players: push them out of its way and, above walking pace, hurt them.</summary>
         public void PedestriansTouched(VehicleNet net, VehicleSimulator sim)
         {
             VehicleEntry entry = Find(net);
@@ -241,15 +263,14 @@ namespace CityGame.Vehicles
                 }
                 pedestrianHits[key] = Time.unscaledTime;
                 PushAside(net, victim);
+                PlayerHealth.Hurt(clientId, HealthRules.CarHit(PlayerConfigStore.Current.health, kmh), "hit by a car at " + kmh.ToString("0") + " km/h");
                 if (kmh < d.pedestrian_hurt_kmh)
                 {
                     continue;
                 }
                 bool hospital = kmh >= d.pedestrian_hospital_kmh;
-                Log(entry.saved.plate + " hit " + NameOf(clientId) + " at " + kmh.ToString("0") + " km/h" + (hospital ? " (hospital)." : "."));
-                PlayerMessages.Send(clientId, hospital
-                    ? "You were hit hard by a car (" + kmh.ToString("0") + " km/h). You need a hospital."
-                    : "You were hit by a car (" + kmh.ToString("0") + " km/h).");
+                Log(entry.saved.plate + " hit " + NameOf(clientId) + " at " + kmh.ToString("0") + " km/h" + (hospital ? " (hard)." : "."));
+                PlayerMessages.Send(clientId, "You were hit by a car (" + kmh.ToString("0") + " km/h).");
                 PedestrianHit?.Invoke(clientId, kmh, hospital);
             }
         }

@@ -21,11 +21,18 @@ namespace CityGame.Characters
             }
             else
             {
-                Vector3 spot = settings.ArrivalPosition + new Vector3((entry.clientId % 5) * 0.9f - 1.8f, 0f, 0f);
-                Place(entry.clientId, spot, settings.arrival_yaw);
+                ArrivalSpot(entry.clientId, out Vector3 spot, out float yaw);
+                Place(entry.clientId, spot, yaw);
             }
             RefreshArea(entry);
             Changed?.Invoke(entry.clientId);
+        }
+
+        /// <summary>Where this player arrives for the first time and gets up after collapsing (players stand side by side).</summary>
+        public void ArrivalSpot(ulong clientId, out Vector3 position, out float yaw)
+        {
+            position = settings.ArrivalPosition + new Vector3((clientId % 5) * 0.9f - 1.8f, 0f, 0f);
+            yaw = settings.arrival_yaw;
         }
 
         /// <summary>Server, a few times a second per player: inside or outside the arrival area. Leaving it once ends the free redo.</summary>

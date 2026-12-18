@@ -19,12 +19,20 @@ namespace CityGame.Player.Movement
         private readonly IMoveSimulator simulator;
         private float budget = Burst;
         private float behindInAir;
+        private float highest;
 
         public MoveAuthority(IMoveSimulator simulator, MoveState start)
         {
             this.simulator = simulator;
             State = start;
+            highest = start.position.y;
         }
+
+        /// <summary>Raised when the player lands, with the metres between the highest point of the jump or fall and the ground.</summary>
+        public event System.Action<float> Landed;
+
+        /// <summary>The player lies on the ground: commands still count, but nobody walks or jumps.</summary>
+        public bool Frozen { get; set; }
 
         public MoveState State { get; private set; }
 
@@ -49,6 +57,7 @@ namespace CityGame.Player.Movement
         public void Place(Vector3 position, float yaw)
         {
             State = new MoveState(position);
+            highest = position.y;
             Yaw = yaw;
             behindInAir = 0f;
         }
@@ -100,9 +109,17 @@ namespace CityGame.Player.Movement
             Run(command);
         }
 
-        private void Run(in MoveCommand command)
+        private void Run(in MoveCommand received)
         {
+            MoveCommand command = Frozen ? new MoveCommand(received.sequence, received.Seconds, Vector2.zero, Yaw, false, false) : received;
+            bool wasGrounded = State.grounded;
+            highest = wasGrounded ? State.position.y : highest;
             State = simulator.Step(State, command);
+            highest = Mathf.Max(highest, State.position.y);
+            if (!wasGrounded && State.grounded)
+            {
+                Landed?.Invoke(highest - State.position.y);
+            }
             Yaw = command.Yaw;
             Sprinting = command.Sprint;
             if (command.Jump || command.Move != Vector2.zero)

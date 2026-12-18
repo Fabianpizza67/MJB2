@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using CityGame.Characters;
+using CityGame.Health;
 using CityGame.Network;
 using CityGame.Player;
 using Unity.Netcode;
@@ -327,6 +328,10 @@ namespace CityGame.Vehicles
             if (character != null && character.Mode != CharacterMode.Playing)
             {
                 return "Make your character first.";
+            }
+            if (PlayerHealth.IsCollapsed(clientId))
+            {
+                return "Not now.";
             }
             if (SeatOf(clientId, out _) >= 0)
             {

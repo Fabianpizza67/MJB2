@@ -180,7 +180,7 @@ namespace CityGame.Vehicles.EditorTools
             }
         }
 
-        private static void Register(GameObject prefab)
+        public static void Register(GameObject prefab)
         {
             NetworkPrefabsList list = AssetDatabase.LoadAssetAtPath<NetworkPrefabsList>(NetworkPrefabsPath);
             if (list == null)

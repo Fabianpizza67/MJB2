@@ -21,6 +21,9 @@ namespace CityGame.Server
 
         /// <summary>Position loaded from the store; valid until the player has been placed.</summary>
         public CityGame.Net.SavedPosition savedPosition;
+
+        /// <summary>Health loaded from the store.</summary>
+        public float savedHealth;
     }
 
     /// <summary>Who is online. One session per account, at most max players. Thread safe: the auth API reads it too.</summary>

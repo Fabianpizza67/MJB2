@@ -87,7 +87,7 @@ namespace CityGame.Phones.UI
             window = null;
         }
 
-        private bool Allowed => character != null && character.IsSpawned && character.Own.inWorld;
+        private bool Allowed => character != null && character.IsSpawned && character.Own.inWorld && !Health.PlayerHealth.LocalCollapsed;
 
         private void Update()
         {

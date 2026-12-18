@@ -2,7 +2,9 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using CityGame.Health;
 using CityGame.Phones;
+using CityGame.Server;
 
 namespace CityGame.Network.Server
 {
@@ -18,9 +20,11 @@ namespace CityGame.Network.Server
             + "  lockphone <name> / unlockphone <name>  switch a phone off / on again\n"
             + "  reports                              open chat reports, newest first\n"
             + "  report <id>                          one report with the last messages of the chat\n"
-            + "  clearreport <id|all>                 a report is dealt with\n";
+            + "  clearreport <id|all>                 a report is dealt with\n"
+            + "  sethealth <name> <n>                 health of an online player (0 = collapse)\n"
+            + "  heal <name> / kill <name>            full health / collapse at once (drops all cash)\n";
 
-        private static readonly string[] PlayerCommandNames = { "phone", "resetphone", "lockphone", "unlockphone", "reports", "report", "clearreport" };
+        private static readonly string[] PlayerCommandNames = { "phone", "resetphone", "lockphone", "unlockphone", "reports", "report", "clearreport", "sethealth", "heal", "kill" };
 
         public static bool IsPlayerCommand(string name)
         {
@@ -29,6 +33,10 @@ namespace CityGame.Network.Server
 
         private string RunPlayerCommand(string by, string name, List<string> args)
         {
+            if (name == "sethealth" || name == "heal" || name == "kill")
+            {
+                return RunHealthCommand(by, name, args);
+            }
             if (!PhoneService.Exists)
             {
                 return "The phones are not running.";
@@ -76,6 +84,30 @@ namespace CityGame.Network.Server
                     Log(by, "clearreport " + args[0]);
                     return cleared + " report(s) cleared.";
             }
+        }
+
+        private string RunHealthCommand(string by, string name, List<string> args)
+        {
+            float max = PlayerConfigStore.Current.health.max_health;
+            float value = name == "heal" ? max : 0f;
+            bool good = name == "sethealth"
+                ? args.Count == 2 && float.TryParse(args[1], NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out value) && value <= max
+                : args.Count == 1;
+            if (!good)
+            {
+                return name == "sethealth" ? "Use: sethealth <name> <0-" + max.ToString("0", CultureInfo.InvariantCulture) + ">" : "Use: " + name + " <name>";
+            }
+            OnlineSession session = host.Sessions.FindName(args[0]);
+            if (session == null || !PlayerHealth.TryGet(session.clientId, out PlayerHealth health))
+            {
+                return args[0] + " is not online.";
+            }
+            if (!health.ServerSet(value, "admin"))
+            {
+                return session.username + " is making a character or has just collapsed.";
+            }
+            Log(by, name + " " + session.username + (name == "sethealth" ? " " + value.ToString("0.#", CultureInfo.InvariantCulture) : string.Empty));
+            return value > 0f ? session.username + " now has " + health.State.Value.ToString("0.#", CultureInfo.InvariantCulture) + " health." : session.username + " collapsed.";
         }
 
         private static string OnPhone(string name, Func<PhoneRecord, string> work)

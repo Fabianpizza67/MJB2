@@ -74,7 +74,7 @@ namespace CityGame.Player
             }
 
             // Inside a vehicle E gets out; nothing outside can be used through the windows.
-            Target = view.HasControl && !InVehicle ? FindTarget() : null;
+            Target = view.HasControl && !InVehicle && !Health.PlayerHealth.LocalCollapsed ? FindTarget() : null;
             if (Target == null)
             {
                 heldTime = 0f;

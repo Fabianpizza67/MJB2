@@ -63,7 +63,7 @@ namespace CityGame.Phones.UI
             inScroll = false;
             drawingModal = false;
             modalOpen = editKey != null;
-            if (Interactive && !interactive)
+            if (Interactive != interactive)
             {
                 StopTyping();
                 pressed = false;
@@ -127,7 +127,8 @@ namespace CityGame.Phones.UI
         public void End()
         {
             Event e = Event.current;
-            Typing = Interactive && GUIUtility.keyboardControl != 0;
+            // Another window can leave the keyboard on one of its own controls: only the phone's fields have a name here.
+            Typing = Interactive && GUIUtility.keyboardControl != 0 && GUI.GetNameOfFocusedControl().Length > 0;
             dragged = Vector2.zero;
             if (e.type == EventType.Repaint)
             {
