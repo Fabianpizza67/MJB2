@@ -54,6 +54,12 @@ namespace CityGame.Vehicles
             return groundHit[wheel] ? groundSurface[wheel] : -1;
         }
 
+        /// <summary>Height of the ground under a wheel (only when <see cref="SurfaceUnder"/> is not -1).</summary>
+        public float GroundUnder(int wheel)
+        {
+            return groundY[wheel];
+        }
+
         /// <summary>Grip per axle as the average under its wheels, so one wheel on the grass is half as bad as two.</summary>
         private void GripUnderWheels(int surface)
         {

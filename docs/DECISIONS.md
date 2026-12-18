@@ -1324,3 +1324,16 @@ What changed in the simulation (the same code on client and server):
 - Measured on a flat road (self-tests): full steering keys between 60 and 240 km/h slide at most 10 degrees at levels 1 to 3 and 14 at 4 and 5, for every car. A quick left-right-left with full keys above 200 km/h can still bring levels 4 and 5 sideways; that is meant to be possible there.
 - Sedan, 100 to 0 km/h: level 1 34 m dry and 36 m wet, level 5 51 and 68 m. Side grip at 60 km/h: 1.12, 0.92 and 0.77 g at levels 1, 3 and 5.
 - These numbers say it is stable and in proportion. **Whether it feels right can only be judged by driving.**
+
+### Part 4 - Force feedback (UNVERIFIED)
+
+**Nothing about what a real wheel does with these forces is verified.** No wheel was connected. Proven by tests: direction and size of the forces the game works out, the memory layout DirectInput expects, that DirectInput starts and lists devices on this PC, and that a wheel without force feedback ends in a plain reason instead of an error.
+
+- **DirectInput 8**, called straight from C# (`Vehicles/Force/`). It is part of Windows, so nothing is added to the game or the repository, and the drivers of Thrustmaster, Logitech and Moza support it. Windows only; on Mac and Linux, and on the server, there is none.
+- **The maker's own Windows driver must be installed.** Without it Windows often shows the wheel but no force feedback.
+- Effects: a push from the front tyres (rises with the corner and drops when the front slides), a spring to the middle (weak when standing still, also lighter when sliding), a little damping, vibration from cobbles, grass, paving, kerbs and crashes, and a stop when the wheel goes past the car's own range.
+- Sliders: all forces 60 %, pull to the middle 40 %, front tyres 80 %, road and kerbs 50 %. Forces fade in over a second and stop in menus, outside the car and when the game is not in front.
+- **"Push the other way round"** is there because drivers differ in what they call left. If the wheel pulls itself to the side instead of back to straight, switch it on.
+- It runs on its own thread: listing devices can take seconds and some wheels answer slowly.
+- F2 shows the state on the line "Forces", with the reason when it does not work.
+- **If DirectInput does not work with a wheel**, the other way is the maker's SDK, to be put in `Assets/ThirdParty/` (not committed): for Logitech the "Steering Wheel SDK" from the Logitech G developer site; for Moza the "MOZA SDK" from their download page. Thrustmaster has no public one, its wheels rely on DirectInput. Each would be another class with the interface `IWheelForce`. Check the licence before shipping its DLL.

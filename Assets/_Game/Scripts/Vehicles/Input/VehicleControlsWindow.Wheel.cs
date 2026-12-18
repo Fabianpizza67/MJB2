@@ -264,15 +264,22 @@ namespace CityGame.Vehicles
 
         private static void DrawForce()
         {
-            float strength = VehicleForceFeedback.Strength;
-            float newStrength = Slider("Force feedback and rumble " + Mathf.RoundToInt(strength * 100f) + " %", strength, 0f, 1f);
-            if (Mathf.Abs(newStrength - strength) > 0.005f)
+            GUILayout.Label("Force feedback: " + VehicleForceFeedback.Backend.State);
+            VehicleForceFeedback.Strength = Force("All forces and rumble", VehicleForceFeedback.Strength);
+            VehicleForceFeedback.SpringStrength = Force("Pull to the middle", VehicleForceFeedback.SpringStrength);
+            VehicleForceFeedback.TyreStrength = Force("Front tyres (light when they slide)", VehicleForceFeedback.TyreStrength);
+            VehicleForceFeedback.RoadStrength = Force("Road, kerbs and crashes", VehicleForceFeedback.RoadStrength);
+            bool invert = VehicleForceFeedback.Invert;
+            if (GUILayout.Toggle(invert, " Push the other way round (when the wheel pulls itself to the side)") != invert)
             {
-                VehicleForceFeedback.Strength = newStrength;
+                VehicleForceFeedback.Invert = !invert;
             }
-            GUILayout.Label(VehicleForceFeedback.Backend.Available
-                ? "Force feedback is sent to the wheel."
-                : "No force feedback goes to the wheel now; controllers rumble.");
+        }
+
+        private static float Force(string label, float value)
+        {
+            float result = Slider(label + " " + Mathf.RoundToInt(value * 100f) + " %", value, 0f, 1f);
+            return Mathf.Abs(result - value) > 0.005f ? result : value;
         }
 
         private static void DrawRaw()

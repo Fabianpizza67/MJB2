@@ -179,7 +179,7 @@ namespace CityGame.Vehicles
         private void DriveLocal()
         {
             DrivingInput input = ReadDriving();
-            simulator.Detailed = VehicleTelemetryView.Visible || VehicleForceFeedback.Backend.Available;
+            simulator.Detailed = VehicleTelemetryView.Visible || VehicleWheelInput.Instance.Device != null;
             ReadLampInput();
             if (IsServer)
             {

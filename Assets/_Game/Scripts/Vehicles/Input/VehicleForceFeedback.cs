@@ -4,23 +4,18 @@ using UnityEngine.InputSystem;
 namespace CityGame.Vehicles
 {
     /// <summary>
-    /// What a force feedback wheel would need to do. The Input System cannot send force feedback to HID wheels (that needs DirectInput
-    /// or a maker's own SDK on each platform), so the only backend now is <see cref="NoWheelForce"/>. UNVERIFIED: no wheel was
-    /// available to test with; a real backend plugs in through <see cref="VehicleForceFeedback.Backend"/>.
+    /// A way to send forces to a steering wheel. On Windows this is DirectInput (<c>DirectInputForce</c>); everywhere else
+    /// <see cref="NoWheelForce"/>. UNVERIFIED on real hardware. A maker's own SDK would plug in here as another implementation.
     /// </summary>
     public interface IWheelForce
     {
+        /// <summary>True while a wheel really takes the forces.</summary>
         bool Available { get; }
 
-        /// <summary>Centring spring, 0..1 strength.</summary>
-        void Spring(float strength);
+        /// <summary>One line about what it is doing or why it does not work, for the raw input view.</summary>
+        string State { get; }
 
-        /// <summary>A steady push, -1 (left) .. 1 (right): the tyres' self-aligning force.</summary>
-        void Constant(float force);
-
-        /// <summary>A short knock (kerb, crash), 0..1.</summary>
-        void Bump(float strength);
-
+        void Apply(in WheelForces forces);
         void Stop();
     }
 
@@ -28,91 +23,232 @@ namespace CityGame.Vehicles
     public sealed class NoWheelForce : IWheelForce
     {
         public bool Available => false;
-        public void Spring(float strength) { }
-        public void Constant(float force) { }
-        public void Bump(float strength) { }
+        public string State { get; set; } = "starts when you drive with a wheel";
+        public void Apply(in WheelForces forces) { }
         public void Stop() { }
     }
 
     /// <summary>
-    /// Works out the forces from the own car each frame and sends them to the wheel backend; with a controller it rumbles on crashes and
-    /// when the tyres slide. Strength is a player setting (0 turns it off).
+    /// Works out the forces from the own car each frame and sends them to the wheel; with a controller it rumbles on crashes, kerbs and
+    /// when the tyres slide. Fades in over a second, and gives nothing while a menu is open or the game is in the background.
     /// </summary>
     public sealed class VehicleForceFeedback : MonoBehaviour
     {
         private const string KeyStrength = "vehicles.forceFeedback";
+        private const string KeySpring = "vehicles.force.spring";
+        private const string KeyTyres = "vehicles.force.tyres";
+        private const string KeyRoad = "vehicles.force.road";
+        private const string KeyInvert = "vehicles.force.invert";
+        private const float KnockFade = 4f;
+        private const float SlideRumble = 0.4f;
+        private const float FadeInSeconds = 1f;
+
+        private static readonly string[] SettingKeys = { KeyStrength, KeySpring, KeyTyres, KeyRoad };
+        private static readonly float[] Defaults = { 0.6f, 0.4f, 0.8f, 0.5f };
+        private static readonly float[] Settings = { -1f, -1f, -1f, -1f };
 
         public static IWheelForce Backend { get; set; } = new NoWheelForce();
 
-        /// <summary>0..1, multiplies every force and rumble.</summary>
+        /// <summary>0..1, multiplies every force and rumble. 0 turns everything off.</summary>
         public static float Strength
         {
-            get => Mathf.Clamp01(PlayerPrefs.GetFloat(KeyStrength, 0.7f));
-            set => PlayerPrefs.SetFloat(KeyStrength, Mathf.Clamp01(value));
+            get => Read(0);
+            set => Write(0, value);
+        }
+
+        /// <summary>The spring toward straight ahead.</summary>
+        public static float SpringStrength
+        {
+            get => Read(1);
+            set => Write(1, value);
+        }
+
+        /// <summary>What the front tyres give back; this is what goes light when they slide.</summary>
+        public static float TyreStrength
+        {
+            get => Read(2);
+            set => Write(2, value);
+        }
+
+        /// <summary>Cobbles, grass, kerbs and crashes.</summary>
+        public static float RoadStrength
+        {
+            get => Read(3);
+            set => Write(3, value);
+        }
+
+        /// <summary>For a wheel whose driver pushes the other way round.</summary>
+        public static bool Invert
+        {
+            get => PlayerPrefs.GetInt(KeyInvert, 0) == 1;
+            set => PlayerPrefs.SetInt(KeyInvert, value ? 1 : 0);
         }
 
         /// <summary>The last forces worked out (shown in the raw input view so they can be checked without a wheel).</summary>
-        public static float LastSpring { get; private set; }
-        public static float LastConstant { get; private set; }
-        public static float LastRumble { get; private set; }
+        public static WheelForces Last { get; private set; }
+
+        private readonly float[] heights = new float[2];
+        private readonly bool[] hadHeight = new bool[2];
+        private int lastHealth = -1;
+        private float knock;
+        private float fade;
+        private bool rumbling;
+        private InputDevice openFor;
+
+        private static float Read(int setting)
+        {
+            if (Settings[setting] < 0f)
+            {
+                Settings[setting] = Mathf.Clamp01(PlayerPrefs.GetFloat(SettingKeys[setting], Defaults[setting]));
+            }
+            return Settings[setting];
+        }
+
+        private static void Write(int setting, float value)
+        {
+            if (!Mathf.Approximately(value, Read(setting)))
+            {
+                Settings[setting] = Mathf.Clamp01(value);
+                PlayerPrefs.SetFloat(SettingKeys[setting], Settings[setting]);
+            }
+        }
 
         /// <summary>One line for the raw input view.</summary>
         public static string Describe()
         {
-            return (Backend.Available ? "on" : "no backend") + ", spring " + LastSpring.ToString("0.00") + ", push " + LastConstant.ToString("0.00") + ", rumble "
-                + LastRumble.ToString("0.00");
+            WheelForces f = Last;
+            return Backend.State + "; spring " + f.spring.ToString("0.00") + ", push " + f.push.ToString("0.00") + ", vibration " + f.vibration.ToString("0.00") + " at "
+                + f.vibrationHz.ToString("0") + " Hz";
         }
-
-        private int lastHealth = -1;
-        private float bump;
-        private bool rumbling;
 
         private void Update()
         {
             VehicleNet car = VehicleNet.LocalVehicle;
             float strength = Strength;
-            if (car == null || !car.IsLocalDriver || strength <= 0f)
+            if (car == null || !car.IsLocalDriver || car.Simulator == null || strength <= 0f || !Application.isFocused || Core.UiFocus.IsOpen)
             {
                 Release();
-                lastHealth = -1;
                 return;
             }
+            OpenBackend();
+            fade = Mathf.MoveTowards(fade, 1f, Time.unscaledDeltaTime / FadeInSeconds);
             VehicleSnapshot shown = car.Shown;
+            WheelForces forces = WheelForceModel.Compute(Situation(car, shown), new WheelForceStrengths
+            {
+                overall = strength * fade, spring = SpringStrength, tyres = TyreStrength, road = RoadStrength
+            });
+            if (Invert)
+            {
+                forces.push = -forces.push;
+            }
+            Last = forces;
+            Backend.Apply(forces);
+            Rumble(Mathf.Clamp01(Mathf.Max(forces.vibration, Mathf.Clamp01(shown.slip - 0.3f) * SlideRumble * strength)));
+        }
+
+        private WheelForceSituation Situation(VehicleNet car, in VehicleSnapshot shown)
+        {
+            VehicleSimulator sim = car.Simulator;
+            VehicleConfig config = VehicleConfigStore.Current;
+            WheelForceSituation now = new WheelForceSituation
+            {
+                speed = shown.speed, align = sim.AlignTorque, frontSlip = sim.AxleSlip[0], wheelAngle = VehicleInputProcessing.LastWheel.angle,
+                lockAngle = VehicleInputProcessing.LastWheel.lockAngle
+            };
+            float distance = Mathf.Abs(shown.speed) * Time.deltaTime;
+            for (int i = 0; i < heights.Length; i++)
+            {
+                int surface = sim.SurfaceUnder(i);
+                bool on = surface >= 0 && surface < config.surfaces.Length;
+                if (on)
+                {
+                    now.roughness += WheelForceModel.Roughness(config.surfaces[surface].name) * 0.5f;
+                    float height = sim.GroundUnder(i);
+                    if (hadHeight[i])
+                    {
+                        knock = Mathf.Max(knock, WheelForceModel.Kerb(height - heights[i], distance));
+                    }
+                    heights[i] = height;
+                }
+                hadHeight[i] = on;
+            }
+            knock = Mathf.Max(knock, Crash(car));
+            now.knock = knock;
+            knock = Mathf.MoveTowards(knock, 0f, Time.unscaledDeltaTime * KnockFade);
+            return now;
+        }
+
+        /// <summary>A knock when the car was damaged since the last frame.</summary>
+        private float Crash(VehicleNet car)
+        {
             VehicleStatus status = car.Status;
             int health = 0;
             for (int i = 0; i < VehicleParts.Count; i++)
             {
                 health += status.Part(i);
             }
-            if (lastHealth >= 0 && health < lastHealth - 2)
-            {
-                bump = Mathf.Clamp01((lastHealth - health) / 40f + 0.3f);
-                Backend.Bump(bump * strength);
-            }
+            float hit = lastHealth >= 0 && health < lastHealth - 2 ? Mathf.Clamp01((lastHealth - health) / 40f + 0.3f) : 0f;
             lastHealth = health;
-            bump = Mathf.MoveTowards(bump, 0f, Time.unscaledDeltaTime * 3f);
+            return hit;
+        }
 
-            float speed = Mathf.Abs(shown.speed);
-            LastSpring = Mathf.Clamp01(0.15f + speed / 30f) * strength;
-            // Aligning force pulls toward the straight-ahead position and fades as the front tyres slide.
-            LastConstant = -shown.steer * Mathf.Clamp01(speed / 15f) * (1f - Mathf.Clamp01(shown.slip)) * 0.6f * strength;
-            Backend.Spring(LastSpring);
-            Backend.Constant(LastConstant);
-
-            LastRumble = Mathf.Clamp01(bump + Mathf.Clamp01(shown.slip - 0.3f) * 0.4f) * strength;
-            Gamepad pad = Gamepad.current;
-            if (pad != null && (LastRumble > 0.02f || rumbling))
+        /// <summary>Starts the Windows backend for the wheel in use, once each time another wheel comes into use.</summary>
+        private void OpenBackend()
+        {
+            InputDevice wheel = VehicleWheelInput.Instance.Device;
+            if (wheel == openFor)
             {
-                rumbling = LastRumble > 0.02f;
-                pad.SetMotorSpeeds(LastRumble * 0.8f, LastRumble);
+                return;
+            }
+            CloseBackend();
+            if (wheel == null)
+            {
+                return;
+            }
+            if (!WheelProfiles.ReadIds(wheel, out int vendor, out int product))
+            {
+                openFor = wheel;
+                Backend = new NoWheelForce { State = "not possible: the wheel does not tell its USB ids" };
+                return;
+            }
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+            System.IntPtr window = DirectInputForce.GameWindow;
+            if (window == System.IntPtr.Zero)
+            {
+                return;
+            }
+            Backend = new DirectInputForce(vendor, product, window);
+#else
+            Backend = new NoWheelForce { State = "only on Windows (" + vendor.ToString("X4") + ":" + product.ToString("X4") + ")" };
+#endif
+            openFor = wheel;
+        }
+
+        private void CloseBackend()
+        {
+            openFor = null;
+            (Backend as System.IDisposable)?.Dispose();
+            Backend = new NoWheelForce();
+        }
+
+        private void Rumble(float size)
+        {
+            Gamepad pad = Gamepad.current;
+            if (pad != null && (size > 0.02f || rumbling))
+            {
+                rumbling = size > 0.02f;
+                pad.SetMotorSpeeds(size * 0.8f, size);
             }
         }
 
         private void Release()
         {
-            LastSpring = 0f;
-            LastConstant = 0f;
-            LastRumble = 0f;
+            Last = default;
+            fade = 0f;
+            knock = 0f;
+            lastHealth = -1;
+            hadHeight[0] = false;
+            hadHeight[1] = false;
             if (rumbling)
             {
                 rumbling = false;
@@ -124,6 +260,7 @@ namespace CityGame.Vehicles
         private void OnDisable()
         {
             Release();
+            CloseBackend();
         }
     }
 }
