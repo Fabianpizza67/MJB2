@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using CityGame.Core.EditorTools;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -18,6 +19,7 @@ namespace CityGame.Vehicles.EditorTools
         {
             string choice = PlayerPrefs.GetString(KeyChoice, string.Empty);
             bool ignore = VehicleClientSettings.WheelIgnoresControllers;
+            List<InputDevice> real = SetRealDevicesAside();
             try
             {
                 VehicleWheelInput.Instance.ChooseAutomatic();
@@ -37,8 +39,30 @@ namespace CityGame.Vehicles.EditorTools
                 PlayerPrefs.SetString(KeyChoice, choice);
                 VehicleClientSettings.WheelIgnoresControllers = ignore;
                 PlayerPrefs.Save();
+                foreach (InputDevice device in real)
+                {
+                    InputSystem.AddDevice(device);
+                }
                 VehicleWheelInput.Instance.Attach();
             }
+        }
+
+        /// <summary>A wheel or controller that is really plugged in would be chosen instead of the pretend ones.</summary>
+        private static List<InputDevice> SetRealDevicesAside()
+        {
+            List<InputDevice> real = new List<InputDevice>();
+            foreach (InputDevice device in InputSystem.devices)
+            {
+                if (!(device is Keyboard) && !(device is Pointer))
+                {
+                    real.Add(device);
+                }
+            }
+            foreach (InputDevice device in real)
+            {
+                InputSystem.RemoveDevice(device);
+            }
+            return real;
         }
 
         private static bool Near(float a, float b, float tolerance = 0.005f)
