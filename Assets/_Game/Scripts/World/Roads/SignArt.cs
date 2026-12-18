@@ -53,12 +53,17 @@ namespace CityGame.World.Roads
                 cellY = i / Columns * Cell;
                 Draw((SignKind)i);
             }
+            cellX = cellY = (Columns - 1) * Cell;
+            Fill(new Color(0.42f, 0.43f, 0.44f));
             Texture2D texture = new Texture2D(Size, Size, TextureFormat.RGB24, true) { name = "RoadSigns", wrapMode = TextureWrapMode.Clamp, anisoLevel = 4 };
             texture.SetPixels(sheet);
             texture.Apply(true, true);
             sheet = null;
             return texture;
         }
+
+        /// <summary>The middle of the last picture, which is plain grey: the back of every sign.</summary>
+        public static Vector2 BackUv => Uv((SignKind)(Columns * Columns - 1), Vector2.zero);
 
         /// <summary>The place of a point of a picture on the sheet.</summary>
         public static Vector2 Uv(SignKind kind, Vector2 at)

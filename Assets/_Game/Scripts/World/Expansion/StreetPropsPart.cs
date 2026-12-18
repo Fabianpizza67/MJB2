@@ -67,7 +67,8 @@ namespace CityGame.World.Expansion
                 for (int s = -1; s <= 1; s += 2)
                 {
                     float wx = s * x;
-                    if (Mathf.Abs(Mathf.Abs(wx) - 115f) < 6f)
+                    // Keeps the bridges and the traffic lights of these junctions free.
+                    if (Mathf.Abs(Mathf.Abs(wx) - 115f) < 8f)
                     {
                         continue;
                     }

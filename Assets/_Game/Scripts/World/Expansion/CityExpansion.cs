@@ -86,6 +86,8 @@ namespace CityGame.World.Expansion
             ParkPart.Build(root, palette);
             BoundaryPart.Build(root, palette);
             Roads.TrafficLightsPart.Build(root, palette);
+            Roads.RoadSignsPart.Build(root, palette);
+            Roads.RoadRampsPart.Build(root, palette);
             if (CityGame.Core.HeadlessMode.Active)
             {
                 // No detail has a collider and nothing is drawn, so a server skips details and mesh merging.
@@ -107,6 +109,7 @@ namespace CityGame.World.Expansion
             if (Application.isPlaying)
             {
                 Roads.TrafficLightsView.Build(root, palette);
+                Roads.RoadSignsPart.BuildFaces(root, palette);
             }
             if (editorPreview)
             {
