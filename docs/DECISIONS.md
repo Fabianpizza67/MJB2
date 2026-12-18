@@ -1412,3 +1412,12 @@ What changed in the simulation (the same code on client and server):
 - Health commands only work for players who are online.
 - **Older bug found and fixed**: on the online server a player who came back with a finished character was never marked as "in the world" (`CharacterEntry.inWorld`). Their position was not saved after the first session, and the town hall, barber and ID card refused them. `CharacterService.Admit` sets it now, with a self-test. Earlier tests only looked at the first session.
 - `Assets/_Recovery` (a scene Unity saved after it closed unexpectedly) is not part of the project work: left on disk, not committed.
+
+### Tests and builds of this step (protocol 8, migration 005)
+
+- Passed: self-tests 1501, vehicle self-tests 515, self-tests in Play mode 36, shop 29, movement 32, animation 17, vehicle play test 50, phone and health play test 41 (new) and online play test 235. The self-tests and the online test also ran on the local MariaDB test database.
+- The online test has a new part with two real client programs: a text to somebody who is offline, read at the next login, an answer, a call that is picked up and ended, a collapse, the dropped cash taken by the other player, and leaving while collapsed. It also checks that a protocol 7 client is refused with "update the game".
+- A car that a stopped earlier run left on the test track (in the test database) blocked the anti-cheat part of the online car test. The test now clears that lane first.
+- Built: Client-Windows, Test-Client, Linux server, Test-Server. The last two were started without a database and reached "Ready" (the Linux one in a Debian 12 container). **Not rebuilt: the Mac and Linux clients and the two archives `Client-Windows.zip` and `Client-Linux.tar.gz`; those are still protocol 7 and the new server refuses them.**
+- Migration 005 was tried on the local test database and on a scratch copy of an old database, not on the real one.
+- Not tried by hand: controller navigation in the phone, the drawn map on Low on a weak PC, playing a real music stream, and frame rates on the i3 or the MacBook.
