@@ -83,6 +83,12 @@ namespace CityGame.Network
                     Say("brake speed " + (car != null ? Mathf.RoundToInt(Mathf.Abs(car.Shown.speed) * 3.6f) : -1));
                     break;
                 }
+                case "weave":
+                    yield return Weave(Number(words, 1), Number(words, 2), Number(words, 3));
+                    break;
+                case "carwatch":
+                    yield return CarWatch(Number(words, 1));
+                    break;
                 case "carcheat":
                     VehicleNet.TestPowerCheat = Number(words, 1);
                     Say("carcheat " + words[1]);

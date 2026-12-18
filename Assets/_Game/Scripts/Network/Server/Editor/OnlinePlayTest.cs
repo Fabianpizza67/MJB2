@@ -78,6 +78,7 @@ namespace CityGame.Network.Server.EditorTools
                 await CharacterPlayThrough(new ServerConfig(), memory);
                 await AnimationPlayThrough(new ServerConfig(), memory);
                 await VehiclePlayThrough(new ServerConfig(), memory);
+                await CarSyncPlayThrough(new ServerConfig(), memory);
                 await WorldPlayThrough(new ServerConfig(), memory);
                 ServerConfig real = SelfTestsStore.FindTestDatabase(out string why);
                 database = real != null ? "also ran" : "skipped: " + why;
