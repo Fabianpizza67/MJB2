@@ -134,7 +134,7 @@ namespace CityGame.Server
                 StoredPlayer player = account.player;
                 return new StoredPlayer
                 {
-                    displayName = player.displayName, position = player.position, cashCents = player.cashCents, bankCents = player.bankCents,
+                    displayName = player.displayName, position = player.position, cashCents = player.cashCents, bankCents = player.bankCents, health = player.health,
                     character = StoredCharacter(account)
                 };
             }

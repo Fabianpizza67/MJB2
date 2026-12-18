@@ -27,6 +27,9 @@ namespace CityGame.Server
     {
         public long accountId;
         public SavedPosition position;
+
+        /// <summary>Saved together with the place. Below 0 = leave the stored health alone.</summary>
+        public float health = -1f;
     }
 
     public sealed class ShopCreateJob : WriteJob
@@ -128,6 +131,12 @@ namespace CityGame.Server
     {
         public SavedVehicleKey key;
         public bool delete;
+    }
+
+    /// <summary>One change on a phone (a text, a contact, a call, a report...).</summary>
+    public sealed class PhoneJob : WriteJob
+    {
+        public CityGame.Phones.PhoneChange change;
     }
 
     /// <summary>An item stack of an account (count 0 removes it), stored as one unit with an optional purchase.</summary>

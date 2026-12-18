@@ -26,6 +26,7 @@ namespace CityGame.Network.Server
             + "  say <message>                        message on every player's screen\n"
             + "  save                                 save everything now\n"
             + "  stop                                 save everything and shut down\n"
+            + PlayerHelp
             + WorldHelp
             + VehicleService.AdminHelp;
 
@@ -105,6 +106,10 @@ namespace CityGame.Network.Server
                     host.Stop();
                     return string.Empty;
                 default:
+                    if (IsPlayerCommand(command.name))
+                    {
+                        return RunPlayerCommand(ConsoleName, command.name, args);
+                    }
                     if (IsWorldCommand(command.name))
                     {
                         return RunWorldCommand(ConsoleName, command.name, args);

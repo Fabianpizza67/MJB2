@@ -39,6 +39,7 @@ namespace CityGame.Core.EditorTools
             Run("CharacterRules", CityGame.Characters.EditorTools.SelfTestsCharacterRules.Run);
             Run("Characters", CityGame.Characters.EditorTools.SelfTestsCharacterService.Run);
             Run("Animation", CityGame.Characters.EditorTools.SelfTestsAnimation.Run);
+            Run("Phone", CityGame.Phones.EditorTools.SelfTestsPhone.Run);
             RunVehicleGroups();
             Report("SELFTEST");
         }
@@ -50,6 +51,16 @@ namespace CityGame.Core.EditorTools
             Failures.Clear();
             checks = 0;
             RunVehicleGroups();
+            Report("SELFTEST");
+        }
+
+        /// <summary>Only the phone and health groups (the full run includes them, also on MariaDB).</summary>
+        [MenuItem("City/Run Phone Self-Tests", priority = 103)]
+        public static void RunPhone()
+        {
+            Failures.Clear();
+            checks = 0;
+            Run("Phone", CityGame.Phones.EditorTools.SelfTestsPhone.Run);
             Report("SELFTEST");
         }
 

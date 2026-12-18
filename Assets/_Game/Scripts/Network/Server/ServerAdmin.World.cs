@@ -24,10 +24,14 @@ namespace CityGame.Network.Server
             return Array.IndexOf(WorldCommandNames, name) >= 0;
         }
 
-        /// <summary>A world command from the F10 panel (the whole line, split over the three text fields).</summary>
+        /// <summary>A world, phone or health command from the F10 panel (the whole line, split over the three text fields).</summary>
         private string RunWorldLine(string by, string line)
         {
             ServerCommand command = ServerCommand.Parse(line);
+            if (command != null && IsPlayerCommand(command.name))
+            {
+                return RunPlayerCommand(by, command.name, command.args);
+            }
             if (command == null || !IsWorldCommand(command.name))
             {
                 return WorldHelp.TrimEnd('\n');

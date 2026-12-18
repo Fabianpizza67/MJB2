@@ -17,11 +17,16 @@ STAGE="$(mktemp -d /opt/cityserver/new.XXXXXX)"
 trap 'rm -rf "$STAGE"' EXIT
 cp -r "$NEW/." "$STAGE/"
 cp -p "$GAME/server.config.json" "$STAGE/server.config.json"
-# Keep the edited car numbers too (they are made from the defaults only when missing).
+# Keep the edited car, phone and health numbers too (they are made from the defaults only when missing).
 if [ -f "$GAME/vehicles.config.json" ]; then cp -p "$GAME/vehicles.config.json" "$STAGE/vehicles.config.json"; fi
+if [ -f "$GAME/player.config.json" ]; then cp -p "$GAME/player.config.json" "$STAGE/player.config.json"; fi
 # The server cannot write in its own folder, so a missing car config is made here from the example (the same numbers as the defaults).
 if [ ! -f "$STAGE/vehicles.config.json" ] && [ -f "$STAGE/vehicles.config.example.json" ]; then
     cp "$STAGE/vehicles.config.example.json" "$STAGE/vehicles.config.json"
+fi
+# The same for the phone and health numbers.
+if [ ! -f "$STAGE/player.config.json" ] && [ -f "$STAGE/player.config.example.json" ]; then
+    cp "$STAGE/player.config.example.json" "$STAGE/player.config.json"
 fi
 chown -R root:cityserver "$STAGE"
 chmod -R u=rwX,g=rX,o= "$STAGE"

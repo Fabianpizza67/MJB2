@@ -91,7 +91,7 @@ namespace CityGame.Server
             {
                 StoredPlayer player;
                 using (MySqlCommand command = Command(connection, null,
-                    "SELECT c.display_name, c.pos_x, c.pos_y, c.pos_z, c.rotation, c.last_saved_at, w.cash_cents, w.bank_cents, "
+                    "SELECT c.display_name, c.health, c.pos_x, c.pos_y, c.pos_z, c.rotation, c.last_saved_at, w.cash_cents, w.bank_cents, "
                     + CharacterColumns + ", (g.account_id IS NOT NULL) AS start_given "
                     + "FROM characters c JOIN wallets w ON w.account_id = c.account_id "
                     + "LEFT JOIN starting_grants g ON g.account_id = c.account_id WHERE c.account_id = @0", accountId))
@@ -106,6 +106,7 @@ namespace CityGame.Server
                         displayName = reader.GetString("display_name"),
                         cashCents = reader.GetInt64("cash_cents"),
                         bankCents = reader.GetInt64("bank_cents"),
+                        health = reader.GetFloat("health"),
                         position = new SavedPosition
                         {
                             exists = ReadTime(reader, "last_saved_at").HasValue,

@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using CityGame.Characters;
 using CityGame.Economy;
 using CityGame.Net;
+using CityGame.Phones;
 using CityGame.Server;
 using CityGame.Shop;
 using CityGame.Vehicles;
@@ -157,6 +158,7 @@ namespace CityGame.Network.Server
             List<IpBan> bans = await Task.Run(() => store.LoadIpBans());
             HashSet<string> citizenNumbers = await Task.Run(() => store.LoadCitizenNumbers());
             SavedVehicles vehicles = await Task.Run(() => store.LoadVehicles());
+            PhoneDirectory phones = await Task.Run(() => store.LoadPhoneDirectory());
             if (this == null || closed)
             {
                 return;
@@ -176,6 +178,7 @@ namespace CityGame.Network.Server
             CharacterService.Begin(new CharacterSaver(queue), citizenNumbers);
             CharacterService.Logged += ServerLog.Info;
             StartVehicles(vehicles);
+            StartPhones(phones);
             RestoreWorld(world);
             StartNetwork();
             admin = new ServerAdmin(this);
@@ -210,6 +213,19 @@ namespace CityGame.Network.Server
             VehicleService.Logged += ServerLog.Info;
             ServerLog.Info("Vehicles: " + vehicles.vehicles.Count + " stored car(s), " + VehicleConfigStore.Current.models.Length + " models, handling level at least "
                 + service.MinHandlingLevel + ".");
+        }
+
+        /// <summary>The phones: player.config.json next to the executable, then every number, block and open report.</summary>
+        private void StartPhones(PhoneDirectory phones)
+        {
+            string problem = PlayerConfigStore.LoadRuntime(BaseFolder);
+            if (problem != null)
+            {
+                ServerLog.Warning(PlayerConfigStore.FileName + ": " + problem);
+            }
+            PhoneService.Logged += ServerLog.Info;
+            PhoneService.Begin(new PhoneSaver(queue), phones);
+            ServerLog.Info("Phones: " + phones.phones.Count + " number(s), " + phones.reports.Count + " open report(s).");
         }
 
         private void StartNetwork()
@@ -329,6 +345,7 @@ namespace CityGame.Network.Server
                     VehicleService.Current.SaveAll(true);
                 }
                 SaveEverything();
+                PhoneService.End();
                 queue.Publish();
                 bool stored = queue.WaitUntilStored(20000);
                 ServerLog.Info(stored ? "Everything is saved. Bye." : "The database did not answer in time; the last changes are lost.");
@@ -340,6 +357,8 @@ namespace CityGame.Network.Server
             CharacterService.End();
             VehicleService.Logged -= ServerLog.Info;
             VehicleService.End();
+            PhoneService.Logged -= ServerLog.Info;
+            PhoneService.End();
             PlayerAdminBackend.Current = null;
             PlayerAccounts.Clear();
             ServerLog.Close();

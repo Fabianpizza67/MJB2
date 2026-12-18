@@ -125,3 +125,6 @@ Assets/_Game/Settings/Local.meta
 
 # Vehicles: the runtime copy of the vehicle numbers (the defaults are in Resources and server/vehicles.config.example.json)
 /vehicles.config.json
+
+# Phones and health: the runtime copy of the numbers (the defaults are in PlayerConfig and server/player.config.example.json)
+/player.config.json

@@ -42,11 +42,16 @@ namespace CityGame.Server
                     Execute(connection, transaction,
                         "INSERT INTO money_log (at, from_account, from_kind, to_account, to_kind, amount_cents, reason) VALUES (@0, @1, @2, @3, @4, @5, @6)",
                         money.at, money.from, LogLines.KindName(money.fromKind), money.to, LogLines.KindName(money.toKind), money.amountCents, Cut(money.reason, 100));
+                    WriteBankHistory(connection, transaction, money);
                     break;
                 case PositionJob position:
                     Execute(connection, transaction,
                         "UPDATE characters SET pos_x = @1, pos_y = @2, pos_z = @3, rotation = @4, last_saved_at = @5 WHERE account_id = @0",
                         position.accountId, position.position.x, position.position.y, position.position.z, position.position.yaw, position.at);
+                    if (position.health >= 0f)
+                    {
+                        Execute(connection, transaction, "UPDATE characters SET health = @1 WHERE account_id = @0", position.accountId, position.health);
+                    }
                     break;
                 case ShopCreateJob create:
                     Execute(connection, transaction, "INSERT IGNORE INTO shops (shop_id, last_changed) VALUES (@0, @1)", create.shopId, create.at);
@@ -83,6 +88,9 @@ namespace CityGame.Server
                     break;
                 case CharacterJob character:
                     ApplyCharacter(connection, transaction, character);
+                    break;
+                case PhoneJob phone:
+                    ApplyPhone(connection, transaction, phone);
                     break;
                 default:
                     if (!ApplyVehicleJob(connection, transaction, job))

@@ -1,0 +1,33 @@
+{
+    "phone": {
+        "max_text_length": 300,
+        "text_rate_count": 10,
+        "text_rate_seconds": 20.0,
+        "max_contacts": 200,
+        "max_notes": 50,
+        "max_note_length": 1000,
+        "call_ring_seconds": 25.0,
+        "share_distance_m": 4.0,
+        "report_threshold": 3,
+        "report_window_hours": 24.0,
+        "texting_off_minutes": 30.0,
+        "report_context_messages": 30,
+        "pin_attempts": 5,
+        "pin_wait_seconds": 60.0
+    },
+    "health": {
+        "max_health": 100.0,
+        "respawn_health": 50.0,
+        "car_hit_min_kmh": 4.0,
+        "car_hit_per_kmh_squared": 0.02,
+        "crash_min_kmh": 45.0,
+        "crash_per_kmh": 1.2,
+        "fall_min_m": 3.0,
+        "fall_per_m": 8.0,
+        "regen_wait_seconds": 15.0,
+        "regen_per_second": 0.25,
+        "regen_fed_factor": 2.0,
+        "collapse_seconds": 4.0,
+        "cash_pickup_seconds": 300.0
+    }
+}

@@ -20,6 +20,7 @@ namespace CityGame.Economy
         private readonly Dictionary<string, Balance> accounts = new Dictionary<string, Balance>();
 
         public event Action<string> Changed;
+        public event Action<MoneyMove> Moved;
 
         public bool Open(string account, long cashCents, long bankCents)
         {
@@ -90,6 +91,7 @@ namespace CityGame.Economy
             {
                 Changed?.Invoke(to);
             }
+            Moved?.Invoke(new MoneyMove { from = from, fromKind = fromKind, to = to, toKind = toKind, amountCents = amountCents, reason = reason ?? string.Empty });
             return true;
         }
 

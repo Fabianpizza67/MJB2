@@ -14,6 +14,9 @@ namespace CityGame.Economy
         /// <summary>Raised with the account id after its balance changed.</summary>
         event Action<string> Changed;
 
+        /// <summary>Raised after every move that happened, also bundled ones (the bank history listens).</summary>
+        event Action<MoneyMove> Moved;
+
         /// <summary>Creates the account with these balances if it does not exist yet. True when it was created.</summary>
         bool Open(string account, long cashCents, long bankCents);
 

@@ -66,9 +66,14 @@ namespace CityGame.Server
                     Change(money.to, money.toKind, money.amountCents);
                     Log(LogKind.Money, money.at, LogLines.Money(money.at, money.from, LogLines.KindName(money.fromKind),
                         money.to, LogLines.KindName(money.toKind), money.amountCents, money.reason));
+                    WriteBankHistory(money);
                     break;
                 case PositionJob position:
                     byId[position.accountId].player.position = position.position;
+                    if (position.health >= 0f)
+                    {
+                        byId[position.accountId].player.health = position.health;
+                    }
                     break;
                 case ShopCreateJob create:
                     Shop(create.shopId);
@@ -103,11 +108,15 @@ namespace CityGame.Server
                 case CharacterJob character:
                     ApplyCharacter(character);
                     break;
+                case PhoneJob phone:
+                    ApplyPhone(phone.change);
+                    break;
             }
         }
 
         private void UndoMoney(MoneyJob money)
         {
+            UndoBankHistory(money);
             Change(money.to, money.toKind, -money.amountCents);
             Change(money.from, money.fromKind, money.amountCents);
             List<Row> rows = logs[(int)LogKind.Money];

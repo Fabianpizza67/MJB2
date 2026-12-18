@@ -22,6 +22,7 @@ namespace CityGame.Server
         private readonly WriteQueue queue;
 
         public event Action<string> Changed;
+        public event Action<MoneyMove> Moved;
 
         public DbWalletService(WriteQueue queue)
         {
@@ -140,7 +141,8 @@ namespace CityGame.Server
                     queue.Add(new MoneyJob { from = from, fromKind = fromKind, to = to, toKind = toKind, amountCents = amountCents, reason = reason ?? string.Empty });
                 }
             }
-            bundle?.Invoke(new MoneyMove { from = from, fromKind = fromKind, to = to, toKind = toKind, amountCents = amountCents, reason = reason ?? string.Empty });
+            MoneyMove done = new MoneyMove { from = from, fromKind = fromKind, to = to, toKind = toKind, amountCents = amountCents, reason = reason ?? string.Empty };
+            bundle?.Invoke(done);
             if (!fromExternal)
             {
                 Changed?.Invoke(from);
@@ -149,6 +151,7 @@ namespace CityGame.Server
             {
                 Changed?.Invoke(to);
             }
+            Moved?.Invoke(done);
             return true;
         }
 

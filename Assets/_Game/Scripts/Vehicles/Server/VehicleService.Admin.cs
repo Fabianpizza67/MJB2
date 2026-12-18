@@ -23,7 +23,7 @@ namespace CityGame.Vehicles
             + "  setplate <plate> <new plate>         change a number plate (XX-999-X)\n"
             + "  teleportcar <plate> <here|player|x,y,z>  move a car (riders get out first)\n"
             + "  lockcar <plate> <true|false>         lock or unlock a car\n"
-            + "  reloadconfig                         read vehicles.config.json again";
+            + "  reloadconfig                         read vehicles.config.json and player.config.json again";
 
         private static readonly string[] Commands = { "spawncar", "removecar", "repaircar", "refuel", "listcars", "setplate", "teleportcar", "lockcar", "reloadconfig" };
 
@@ -195,6 +195,11 @@ namespace CityGame.Vehicles
                         if (runtimeFolder == null)
                         {
                             return "Reloading needs the server's own folder.";
+                        }
+                        string playerProblem = CityGame.Phones.PlayerConfigStore.LoadRuntime(runtimeFolder);
+                        if (playerProblem != null)
+                        {
+                            return CityGame.Phones.PlayerConfigStore.FileName + " was not used: " + playerProblem + " The old numbers stay.";
                         }
                         string problem = VehicleConfigStore.LoadRuntime(runtimeFolder);
                         if (problem != null)

@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using CityGame.Characters;
 using CityGame.Economy;
 using CityGame.Net;
+using CityGame.Phones;
 using CityGame.Player;
 using CityGame.Server;
 using Unity.Netcode;
@@ -110,6 +111,7 @@ namespace CityGame.Network.Server
         {
             AccountRecord account = null;
             StoredPlayer player = null;
+            StoredPhone phone = null;
             string refusal = null;
             try
             {
@@ -123,6 +125,7 @@ namespace CityGame.Network.Server
                     }
                     account = store.FindAccount(session.username);
                     player = store.LoadPlayer(session.accountId);
+                    phone = store.LoadPhone(session.accountId);
                 });
                 if (account.banned)
                 {
@@ -159,6 +162,7 @@ namespace CityGame.Network.Server
             bool hasSpot = SpawnRules.TryUse(player.position, out Vector3 spot, out float spotYaw);
             CharacterService.Current.Admit(session.clientId, session.accountId, session.username, WalletAccounts.ForAccount(session.accountId),
                 player.character, hasSpot, spot, spotYaw);
+            PhoneService.Current.Admit(session.clientId, session.accountId, session.username, WalletAccounts.ForAccount(session.accountId), phone);
             response.Approved = true;
             response.Pending = false;
         }
@@ -197,6 +201,10 @@ namespace CityGame.Network.Server
             sessions.Release(session);
             PlayerAccounts.Remove(session.clientId);
             RpcGuard.Forget(session.clientId);
+            if (PhoneService.Exists)
+            {
+                PhoneService.Current.Forget(session.clientId);
+            }
             if (CharacterService.Exists)
             {
                 CharacterService.Current.Forget(session.clientId);

@@ -49,6 +49,9 @@ namespace CityGame.Server
         public long cashCents;
         public long bankCents;
 
+        /// <summary>0 to the maximum of the settings; a new character has 100.</summary>
+        public float health = 100f;
+
         /// <summary>Looks, names, citizen number and ID card. Never null.</summary>
         public CharacterRecord character = new CharacterRecord();
     }
@@ -103,6 +106,12 @@ namespace CityGame.Server
 
         /// <summary>Every car, car key and item stack (cars are spawned again where they were parked).</summary>
         CityGame.Vehicles.SavedVehicles LoadVehicles();
+
+        /// <summary>All phone numbers, blocks and open reports, read once when the server starts.</summary>
+        CityGame.Phones.PhoneDirectory LoadPhoneDirectory();
+
+        /// <summary>Contacts, chats, calls, notes, apps and the bank history of one player.</summary>
+        CityGame.Phones.StoredPhone LoadPhone(long accountId);
 
         /// <summary>
         /// Stores a group of changes: all or nothing. When the same batch id was already stored (a retry after a
