@@ -1503,3 +1503,12 @@ What changed in the simulation (the same code on client and server):
 - The graphics choice has an extra "Auto": Low on Low, Full on Medium and High. With Off the car looks complete for that player, but the parts are still gone for the server and the garage.
 - Parts on the road exist only on each player's own computer. They do not block cars or people. After a few seconds they lose their physics, and after 2 minutes they disappear. At most 24 exist at once, 8 on Low.
 - Number plates stay visible without a bumper, so a car can always be recognised.
+
+### Tests and builds (protocol 9, migration 006, not deployed)
+
+- Passed: self-tests 1587 (with the MariaDB test database), Play mode 36, shop 29, movement 32, animation 17, vehicle play 50, phone and health 41, roads 59 (new), online 261 (real clients, memory store and MariaDB).
+- The online test checks that a protocol 8 client is refused, that two clients and the server have the same traffic light states, and that a lost door and auto-unlock survive a server restart.
+- The migration 005 test compared all columns after running every migration, so the new columns of 006 made it fail. It now compares the columns that existed before, in every table.
+- Car screens in the editor on this PC: about 0.05 ms per frame, and at most about 50 bytes allocated per frame on average (the rest of the game's interface in the editor: about 24.7 kB, the same with the screens off).
+- Built: Windows client, Linux server, Test-Client and Test-Server. Not rebuilt: Mac and Linux clients and the old archives. They are protocol 8 and cannot join a protocol 9 server.
+- Not tested by hand or on a weak PC: controller use of the car screens, an incoming call on the car screen, frame rate on an i3 or MacBook Air.
