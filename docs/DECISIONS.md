@@ -1512,3 +1512,43 @@ What changed in the simulation (the same code on client and server):
 - Car screens in the editor on this PC: about 0.05 ms per frame, and at most about 50 bytes allocated per frame on average (the rest of the game's interface in the editor: about 24.7 kB, the same with the screens off).
 - Built: Windows client, Linux server, Test-Client and Test-Server. Not rebuilt: Mac and Linux clients and the old archives. They are protocol 8 and cannot join a protocol 9 server.
 - Not tested by hand or on a weak PC: controller use of the car screens, an incoming call on the car screen, frame rate on an i3 or MacBook Air.
+
+## Car step 2: interiors, screens, keys and bodies that fit (decisions made while unattended)
+
+### How it worked before (read-only discovery)
+
+- **Interior**: a floor box, a roof sheet, one dash block, a binnacle box and box seats, all inside the body mesh of the car
+  (`VehicleModelMeshes.BuildInterior`), with fixed grey colours. The same for every tier.
+- **Driver's place**: `VehicleLayout` works out seats, eyes, floor and dashboard from the car's size. The camera sits on the fixed point "Eye0",
+  looks up to 150 degrees sideways and 85 up and down, and cannot be moved.
+- **Steering wheel**: a flat ring with three spokes that turns 14 times the road wheel angle. **It looked tilted down because its lean was -24 degrees
+  instead of +24**: the top of the rim came towards the driver, so the face looked at the floor.
+- **Screens**: two quads with a render texture, painted with the phone's drawing code. Left Alt (or the left shoulder button) freed the mouse and drew the
+  screen large over the view. The instruments were drawn in the same way.
+- **Keys**: every action is in `Controls.inputactions`; own keys are saved on the computer under "vehicles.bindings" and changed in F10, Vehicle keys. That
+  window listed only the car and phone keys and did not warn about two actions on one key. Car keys were: throttle W or up, brake S or down, steer A and D
+  or left and right, handbrake Space, horn H, lights L, left indicator Q, right indicator **R**, hazards X, lock K, repair kit J, wheel debug F2, telemetry F11,
+  wheel report F12, and E or the left mouse button (Interact) to get in and out. The right indicator is R in the project, not E. E for both can only come from
+  an own key saved on that computer; in that case the same key press also got the player out.
+- **Seated bodies**: one fixed pose (thighs -84, shins 80 degrees), the same for a bench and a car. Only the seat height was corrected for the body height.
+  Three builds (slim, average, broad) and 21 heights (1.55 to 1.95 m). Measured in all eight cars:
+
+| Car | Feet below the cabin floor (short / tall) | Widest point of a tall broad body, inner door | Top of a tall head, roof lining |
+|---|---|---|---|
+| Uno | 0.20 / 0.31 m | 0.77, 0.75 m | 1.49, 1.43 m |
+| e-Mini | 0.20 / 0.31 m | 0.77, 0.76 m | 1.51, 1.50 m |
+| Familia, Sedan, police | 0.20 / 0.31 m | 0.80, 0.83 m | 1.48, 1.40 m |
+| EQ | 0.20 / 0.31 m | 0.80, 0.89 m | 1.48, 1.40 m |
+| Terra | 0.20 / 0.31 m | 0.80, 0.90 m | 1.57, 1.67 m |
+| Fulmine | 0.29 / 0.40 m | 0.80, 0.92 m | 1.39, 1.13 m (a short one also hits: 1.18) |
+
+- **Creator and fee**: `AppearanceRules` checks every choice on the server. A change at the barber that alters the body costs
+  `fee_look_change_cents` from `CharacterSettings.json`. The looks are columns of the `characters` table; both packed 8 byte values are full, so
+  a new choice needs its own byte. The collision body is 1.8 m for everybody.
+- **Quality**: `GraphicsSettings` picks Low, Medium or High and `QualityTier.Current` tells everyone. Car screens refresh 5, 12 or 20 times per second.
+- **Car data**: one row per car in `vehicles`, kept in memory and saved when something changes. Other computers get it through network variables on `VehicleNet`.
+  `vehicles.config.json` is version 3; the server completes an older file in memory.
+- **Brand app**: the phone asks the server (lock, find, heat, auto-unlock), which checks that the app is installed and the car belongs to the caller.
+- **The radio** plays only on the computer of the person who turned it on. Nobody else hears it.
+- **Protocol 9 and migration 006 are built but not deployed.** The live server runs protocol 8 with migration 005. This build goes to protocol 10 and
+  migration 007, and is not deployed either.
