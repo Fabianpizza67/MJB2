@@ -8,7 +8,7 @@ namespace CityGame.Vehicles.Screens
         public static readonly string[] Names =
         {
             "Get in or out", "Start or stop the engine", "Select D: drive", "Select R: reverse", "Select N: neutral", "Select P: park", "Shift up", "Shift down", "Clutch (full manual)",
-            "Use what you look at", "Left indicator", "Right indicator", "Hazard lights", "Headlights", "Horn", "Handbrake", "Wipers",
+            "Use what you look at", "Left indicator", "Right indicator", "Hazard lights", "Headlights", "Horn", "Siren (police car)", "Wailing siren (police car)", "Handbrake", "Wipers",
             "My window", "Seatbelt", "Lock or unlock", "Cruise control: set", "Cruise control: resume", "Cruise control: cancel", "Cruise control: faster", "Cruise control: slower",
             "Volume up", "Volume down", "Next station", "Previous station", "Answer a call", "Hang up", "Seat forward", "Seat back", "Seat up", "Seat down", "Use a repair kit", "Show or hide the keys"
         };
@@ -16,7 +16,7 @@ namespace CityGame.Vehicles.Screens
         public static readonly string[] Actions =
         {
             "Player/EnterExit", "Vehicle/EngineStart", "Vehicle/GearDrive", "Vehicle/GearReverse", "Vehicle/GearNeutral", "Vehicle/GearPark", "Vehicle/ShiftUp", "Vehicle/ShiftDown", "Vehicle/Clutch",
-            "Vehicle/CabinClick", "Vehicle/IndicatorLeft", "Vehicle/IndicatorRight", "Vehicle/Hazards", "Vehicle/Lights", "Vehicle/Horn",
+            "Vehicle/CabinClick", "Vehicle/IndicatorLeft", "Vehicle/IndicatorRight", "Vehicle/Hazards", "Vehicle/Lights", "Vehicle/Horn", "Vehicle/Siren", "Vehicle/SirenWail",
             "Vehicle/Handbrake", "Vehicle/Wipers", "Vehicle/Window", "Vehicle/Seatbelt", "Vehicle/Lock", "Vehicle/CruiseSet", "Vehicle/CruiseResume", "Vehicle/CruiseCancel",
             "Vehicle/CruiseUp", "Vehicle/CruiseDown", "Vehicle/VolumeUp", "Vehicle/VolumeDown", "Vehicle/NextTrack", "Vehicle/PreviousTrack", "Vehicle/Answer", "Vehicle/HangUp",
             "Vehicle/SeatForward", "Vehicle/SeatBack", "Vehicle/SeatUp", "Vehicle/SeatDown", "Vehicle/RepairKit", "Vehicle/ControlsPanel"

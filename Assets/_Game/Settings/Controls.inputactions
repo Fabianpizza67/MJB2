@@ -1349,6 +1349,24 @@
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": false
+                },
+                {
+                    "name": "Siren",
+                    "type": "Button",
+                    "id": "7cae53a5-5fcb-59d5-a962-5cb918243768",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "SirenWail",
+                    "type": "Button",
+                    "id": "f660e432-ebb0-5d2c-9995-49a03e5801a7",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
                 }
             ],
             "bindings": [
@@ -2955,6 +2973,72 @@
                     "processors": "",
                     "groups": "Wheel",
                     "action": "Gear7",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "eb15a8cb-f429-5f63-986b-5a05d3246d68",
+                    "path": "<Keyboard>/m",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "Siren",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "5e84cd29-8b56-545d-9db7-b16539389b51",
+                    "path": "",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "Siren",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "5a541163-7fb6-5cf8-937d-01d653f00235",
+                    "path": "",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Wheel",
+                    "action": "Siren",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "e77ff2b7-1478-5799-b2e1-2c94c6ae1787",
+                    "path": "<Keyboard>/8",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "SirenWail",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "63e6cece-9926-567e-bf88-e1539b4aceef",
+                    "path": "",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "SirenWail",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "1b116ee7-6715-5825-9df7-8d75c41f8437",
+                    "path": "",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Wheel",
+                    "action": "SirenWail",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

@@ -98,7 +98,7 @@ namespace CityGame.Vehicles
         {
             int speed = Mathf.Clamp(net.Cabin.wipers, 0, CabinRules.MaxWipers);
             float dt = Time.deltaTime;
-            bool near = detailLevel == 0;
+            bool near = bodyDetail != CarDetail.Far;
             if (wiperRenderers[0].enabled != near)
             {
                 wiperRenderers[0].enabled = wiperRenderers[1].enabled = near;

@@ -20,6 +20,7 @@ Shader "CityGame/Vehicle"
             half4 _Tint;
             half4 _Emission;
         CBUFFER_END
+        float4 _CarGlow; // y = night (0..1), set by CarBeams
         ENDHLSL
 
         Pass
@@ -32,6 +33,7 @@ Shader "CityGame/Vehicle"
             #pragma fragment Frag
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
+            #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #pragma multi_compile_fragment _ _CAR_GLOSS
             #pragma multi_compile_fog
@@ -76,12 +78,15 @@ Shader "CityGame/Vehicle"
                 half3 light = SampleSH(n) + sun.color * (saturate(dot(n, sun.direction)) * sun.shadowAttenuation);
 
                 #if defined(_ADDITIONAL_LIGHTS)
-                uint count = GetAdditionalLightsCount();
-                for (uint i = 0u; i < count; i++)
-                {
-                    Light extra = GetAdditionalLight(i, input.positionWS);
+                // High draws with Forward+, where a pixel finds its lights by its place on the screen.
+                InputData inputData = (InputData)0;
+                inputData.positionWS = input.positionWS;
+                inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(input.positionCS);
+                uint lightCount = GetAdditionalLightsCount();
+                LIGHT_LOOP_BEGIN(lightCount)
+                    Light extra = GetAdditionalLight(lightIndex, input.positionWS);
                     light += extra.color * (saturate(dot(n, extra.direction)) * extra.distanceAttenuation);
-                }
+                LIGHT_LOOP_END
                 #endif
 
                 half gloss = input.color.a;
@@ -92,7 +97,9 @@ Shader "CityGame/Vehicle"
                 half roughness = lerp(0.9h, 0.2h, gloss);
                 #if defined(_CAR_GLOSS)
                 // High: the surroundings in the paint, also a little where it is looked at straight on.
-                color += GlossyEnvironmentReflection(reflect(-viewDir, n), roughness, 1.0h) * (0.04h + 0.05h * gloss + (0.1h + 0.5h * gloss) * fresnel);
+                color += GlossyEnvironmentReflection(reflect(-viewDir, n), roughness, 1.0h) * ((0.04h + 0.05h * gloss + (0.1h + 0.5h * gloss) * fresnel)
+                    // The picture of the surroundings was made by day.
+                    * lerp(1.0h, 0.08h, (half)_CarGlow.y));
                 #else
                 // Low and Medium: the light of the sky along the edges, without reading a reflection picture.
                 color += SampleSH(half3(0.0h, 1.0h, 0.0h)) * ((0.02h + 0.4h * gloss) * fresnel);

@@ -96,11 +96,7 @@ namespace CityGame.Vehicles
                 return;
             }
             // Hazards and indicators work without power; the rest needs a working electric system (the lights part).
-            if (status.Value.Part(VehicleParts.Lights) == 0)
-            {
-                wanted &= VehicleLamps.Horn | VehicleLamps.Hazards | VehicleLamps.IndicatorLeft | VehicleLamps.IndicatorRight;
-            }
-            lamps.Value = wanted;
+            lamps.Value = VehicleLamps.Allowed(wanted, HasSiren, status.Value.Part(VehicleParts.Lights) > 0);
         }
 
         [Rpc(SendTo.Server)]

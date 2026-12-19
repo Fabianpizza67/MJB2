@@ -50,6 +50,8 @@ namespace CityGame.Vehicles
         private InputAction indicatorLeftAction;
         private InputAction indicatorRightAction;
         private InputAction hazardsAction;
+        private InputAction sirenAction;
+        private InputAction wailAction;
         private bool actionsOn;
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -112,6 +114,7 @@ namespace CityGame.Vehicles
                 playback?.Add(0d, Shown, true, Time.unscaledTimeAsDouble);
             }
             EnableActions(IsLocalDriver);
+            RememberAutoLights();
             autoStartFor = 0;
             nextAutoStart = Time.unscaledTime + AutoStartDelay;
             cruise.Reset();
@@ -140,11 +143,13 @@ namespace CityGame.Vehicles
                 indicatorLeftAction = controls.FindAction("Vehicle/IndicatorLeft", true);
                 indicatorRightAction = controls.FindAction("Vehicle/IndicatorRight", true);
                 hazardsAction = controls.FindAction("Vehicle/Hazards", true);
+                sirenAction = controls.FindAction("Vehicle/Siren", true);
+                wailAction = controls.FindAction("Vehicle/SirenWail", true);
                 gearInput = new GearInput(controls);
             }
             actionsOn = on;
             gearInput.Enable(on);
-            InputAction[] all = { throttleAction, brakeAction, steerAction, handbrakeAction, hornAction, lightsAction, indicatorLeftAction, indicatorRightAction, hazardsAction };
+            InputAction[] all = { throttleAction, brakeAction, steerAction, handbrakeAction, hornAction, lightsAction, indicatorLeftAction, indicatorRightAction, hazardsAction, sirenAction, wailAction };
             for (int i = 0; i < all.Length; i++)
             {
                 if (on)
@@ -240,6 +245,15 @@ namespace CityGame.Vehicles
             if (lightsAction.WasPressedThisFrame())
             {
                 wanted = VehicleLamps.NextLights(wanted);
+                VehicleClientSettings.AutoLights = (wanted & VehicleLamps.Auto) != 0;
+            }
+            if (HasSiren && sirenAction.WasPressedThisFrame())
+            {
+                wanted = VehicleLamps.NextSiren(wanted, false);
+            }
+            if (HasSiren && wailAction.WasPressedThisFrame())
+            {
+                wanted = VehicleLamps.NextSiren(wanted, true);
             }
             // The same key again switches an indicator off.
             if (indicatorLeftAction.WasPressedThisFrame())
@@ -263,6 +277,26 @@ namespace CityGame.Vehicles
         }
 
         private ushort requestedLamps = ushort.MaxValue;
+
+        /// <summary>Whoever leaves the dial on automatic finds it there in every car.</summary>
+        private void RememberAutoLights()
+        {
+            if (IsLocalDriver && VehicleClientSettings.AutoLights && VehicleLamps.LightsOf(lamps.Value) == 0)
+            {
+                RequestLamps((ushort)(lamps.Value | VehicleLamps.Auto));
+            }
+        }
+
+        /// <summary>One turn of the light dial, from the dial itself or from the car's screen.</summary>
+        public void RequestNextLights()
+        {
+            if (IsLocalDriver)
+            {
+                ushort wanted = VehicleLamps.NextLights(lamps.Value);
+                VehicleClientSettings.AutoLights = (wanted & VehicleLamps.Auto) != 0;
+                RequestLamps(wanted);
+            }
+        }
 
         /// <summary>The driver used a lamp button on the car's screen.</summary>
         public void RequestLamps(ushort wanted)

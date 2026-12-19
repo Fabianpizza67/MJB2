@@ -42,6 +42,8 @@ namespace CityGame.Vehicles
         public Mesh glass;
         public Mesh mirrors;
         public readonly Mesh[] lamps = new Mesh[LampGroups];
+        /// <summary>The soft light round the lamps of a group that is on.</summary>
+        public readonly Mesh[] glows = new Mesh[LampGroups];
         public Vector3 smokePoint;
         public Vector3 headlightPoint;
         public VehicleStyle style;
@@ -105,6 +107,7 @@ namespace CityGame.Vehicles
                 b.Clear();
                 CarLampMeshes.AddLit(b, shape, (LampGroup)g);
                 m.lamps[g] = b.VertexCount > 0 ? b.ToMesh(model.id + " " + (LampGroup)g) : null;
+                m.glows[g] = CarGlowMeshes.Lamp(shape, (LampGroup)g);
             }
             m.smokePoint = new Vector3(0f, shape.HoodY(0f, s.halfLength - 0.5f) + 0.05f, s.halfLength - 0.5f);
             Vector3 lamp = CarLampMeshes.Centre(shape, LampGroup.Head, 1);

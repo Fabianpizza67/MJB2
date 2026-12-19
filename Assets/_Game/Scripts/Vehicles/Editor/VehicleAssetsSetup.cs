@@ -37,7 +37,6 @@ namespace CityGame.Vehicles.EditorTools
             Shader glass = Shader.Find("CityGame/VehicleGlass");
             list.body = Lit("Vehicle_Body", vehicle, Color.white, Color.black);
             list.interior = Load("Vehicle_Interior", Shader.Find("CityGame/VehicleInterior"));
-            list.lampOff = Lit("Vehicle_LampOff", vehicle, new Color(0.75f, 0.75f, 0.72f), Color.black);
             list.lampDead = Lit("Vehicle_LampDead", vehicle, new Color(0.18f, 0.18f, 0.18f), Color.black);
             list.headOn = Lit("Vehicle_HeadOn", vehicle, Color.white, new Color(2.4f, 2.3f, 2.0f));
             list.tailOn = Lit("Vehicle_TailOn", vehicle, new Color(0.5f, 0.05f, 0.05f), new Color(1.1f, 0.05f, 0.03f));
@@ -45,6 +44,8 @@ namespace CityGame.Vehicles.EditorTools
             list.indicatorOn = Lit("Vehicle_IndicatorOn", vehicle, new Color(0.9f, 0.5f, 0.1f), new Color(2.6f, 1.1f, 0.1f));
             list.reverseOn = Lit("Vehicle_ReverseOn", vehicle, Color.white, new Color(1.8f, 1.8f, 1.8f));
             list.beaconOn = Lit("Vehicle_BeaconOn", vehicle, new Color(0.1f, 0.2f, 0.9f), new Color(0.3f, 0.6f, 4f));
+            list.glow = Load("Vehicle_Glow", Shader.Find("CityGame/VehicleGlow"));
+            list.glow.enableInstancing = true;
             list.glass = Glass("Vehicle_Glass", glass, 0f);
             list.glassBroken = Glass("Vehicle_GlassBroken", glass, 1f);
             list.mirror = Mirror();

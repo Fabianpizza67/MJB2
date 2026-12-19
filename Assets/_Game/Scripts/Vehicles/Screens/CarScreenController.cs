@@ -295,7 +295,7 @@ namespace CityGame.Vehicles.Screens
             {
                 case CabinControl.Engine: return cabin.EngineOn ? "Stop the engine" : "Start the engine";
                 case CabinControl.Hazards: return (lamps & VehicleLamps.Hazards) != 0 ? "Hazard lights: on" : "Hazard lights: off";
-                case CabinControl.LightDial: return (lamps & VehicleLamps.HighBeam) != 0 ? "Headlights: high beam" : (lamps & VehicleLamps.Headlights) != 0 ? "Headlights: on" : "Headlights: off";
+                case CabinControl.LightDial: return (lamps & VehicleLamps.Auto) != 0 ? "Headlights: automatic" : (lamps & VehicleLamps.HighBeam) != 0 ? "Headlights: high beam" : (lamps & VehicleLamps.Headlights) != 0 ? "Headlights: on" : "Headlights: off";
                 case CabinControl.WiperStalk: return Wipers[Mathf.Min(cabin.wipers, Wipers.Length - 1)];
                 case CabinControl.DoorLock: return car.Locked ? "Unlock the doors" : "Lock the doors";
                 case CabinControl.Belt: return cabin.Belted(0) ? "Seatbelt: take it off" : "Seatbelt: put it on";

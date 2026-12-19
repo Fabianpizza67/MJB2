@@ -4,7 +4,7 @@ namespace CityGame.Vehicles
 {
     /// <summary>
     /// The few shared materials every car uses (made by City/Vehicles/Build Vehicle Assets, kept in Resources so builds include the
-    /// shaders). Paint is a vertex colour, so all cars share one body material and lamps only swap between an off and an on material.
+    /// shaders). Paint is a vertex colour, so all cars share one body material and lamps only swap their material.
     /// </summary>
     [CreateAssetMenu(menuName = "City/Vehicle Materials")]
     public sealed class VehicleMaterials : ScriptableObject
@@ -15,7 +15,6 @@ namespace CityGame.Vehicles
         public Material interior;
         public Material glass;
         public Material glassBroken;
-        public Material lampOff;
         public Material lampDead;
         public Material headOn;
         public Material tailOn;
@@ -23,6 +22,7 @@ namespace CityGame.Vehicles
         public Material indicatorOn;
         public Material reverseOn;
         public Material beaconOn;
+        public Material glow;
         public Material mirror;
         public Material smoke;
         public Material rain;

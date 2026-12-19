@@ -47,7 +47,7 @@ namespace CityGame.Vehicles
             int key = readout ? kmh * 127 + gear : -1;
             key = key * 31 + (status.fuel == 0 ? 1 : 0) + (status.charge == 0 ? 2 : 0) + status.power * 4 + (status.EngineBroken ? 2048 : 0) + (shown.OffWheels ? 4096 : 0);
             key = key * 31 + worst * 101 + worstHealth;
-            key = key * 31 + car.Lamps;
+            key = key * 31 + car.EffectiveLamps;
             key = key * 31 + (car.Locked ? 1 : 0);
             key = key * 31 + status.level;
             key = key * 31 + (car.IsLocalDriver ? 1 : 0);
@@ -90,7 +90,7 @@ namespace CityGame.Vehicles
             {
                 builder.Append("\nOut of energy: push it to a pump or charger");
             }
-            int lamps = car.Lamps;
+            int lamps = car.EffectiveLamps;
             if (lamps != 0 || car.Locked)
             {
                 builder.Append('\n');

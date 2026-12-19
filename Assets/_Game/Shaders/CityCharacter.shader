@@ -45,6 +45,7 @@ Shader "CityGame/Character"
             #pragma fragment Frag
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
+            #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #pragma multi_compile_fog
 
@@ -98,12 +99,15 @@ Shader "CityGame/Character"
                 half3 lit = SampleSH(n) + sun.color * (saturate(dot(n, sun.direction)) * sun.shadowAttenuation);
 
                 #if defined(_ADDITIONAL_LIGHTS)
-                uint count = GetAdditionalLightsCount();
-                for (uint i = 0u; i < count; i++)
-                {
-                    Light extra = GetAdditionalLight(i, input.positionWS);
+                // High draws with Forward+, where a pixel finds its lights by its place on the screen.
+                InputData inputData = (InputData)0;
+                inputData.positionWS = input.positionWS;
+                inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(input.positionCS);
+                uint lightCount = GetAdditionalLightsCount();
+                LIGHT_LOOP_BEGIN(lightCount)
+                    Light extra = GetAdditionalLight(lightIndex, input.positionWS);
                     lit += extra.color * (saturate(dot(n, extra.direction)) * extra.distanceAttenuation);
-                }
+                LIGHT_LOOP_END
                 #endif
 
                 // A little extra light so faces stay readable at night and with the sun behind them.

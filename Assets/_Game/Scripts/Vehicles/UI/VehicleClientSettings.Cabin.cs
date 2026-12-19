@@ -14,6 +14,7 @@ namespace CityGame.Vehicles
         public const float SeatUp = 0.06f;
 
         private const string KeyAutoStart = "vehicles.autoStart";
+        private const string KeyAutoLights = "vehicles.autoLights";
         private const string KeyReadout = "vehicles.speedReadout";
         private const string KeyChime = "vehicles.beltChime";
         private const string KeyFov = "vehicles.cabinFov";
@@ -25,6 +26,7 @@ namespace CityGame.Vehicles
         private static readonly Dictionary<string, Vector2> Seats = new Dictionary<string, Vector2>();
         private static int autoStart = -1;
         private static int readout = -1;
+        private static int autoLights = -1;
         private static int chime = -1;
         private static int gears = -1;
         private static float fov = -1f;
@@ -34,6 +36,19 @@ namespace CityGame.Vehicles
         {
             get => Flag(ref autoStart, KeyAutoStart, 0);
             set => SetFlag(ref autoStart, KeyAutoStart, value);
+        }
+
+        /// <summary>The light dial was last left on automatic, so it stands there in the next car too.</summary>
+        public static bool AutoLights
+        {
+            get => Flag(ref autoLights, KeyAutoLights, 0);
+            set
+            {
+                if (value != AutoLights)
+                {
+                    SetFlag(ref autoLights, KeyAutoLights, value);
+                }
+            }
         }
 
         /// <summary>A small speed and gear line on the screen, next to the instruments in the car. Off by default.</summary>
@@ -127,7 +142,7 @@ namespace CityGame.Vehicles
         /// <summary>Forgets the cached values (tests change PlayerPrefs underneath).</summary>
         public static void ReloadCabin()
         {
-            autoStart = readout = chime = gears = -1;
+            autoStart = autoLights = readout = chime = gears = -1;
             fov = -1f;
             Seats.Clear();
         }

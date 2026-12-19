@@ -16,7 +16,6 @@ MonoBehaviour:
   interior: {fileID: 2100000, guid: 14671268d672eb043859a4eeb648d994, type: 2}
   glass: {fileID: 2100000, guid: 3b6e5c725ac1c864293ae9644d36813d, type: 2}
   glassBroken: {fileID: 2100000, guid: 6dcc87aceb919c7449b62952e51978ed, type: 2}
-  lampOff: {fileID: 2100000, guid: f96ba2c1de5e00544a0c3383b17e6f95, type: 2}
   lampDead: {fileID: 2100000, guid: 3a0405ef26e39b74c86a566066e996aa, type: 2}
   headOn: {fileID: 2100000, guid: 9d4c51c5641b3a744965bbb197cfb2ee, type: 2}
   tailOn: {fileID: 2100000, guid: ff85876e95d04f54985cff3ccf9ed879, type: 2}
@@ -24,6 +23,7 @@ MonoBehaviour:
   indicatorOn: {fileID: 2100000, guid: 971f3fdae5733ac43b8f74dcc6652995, type: 2}
   reverseOn: {fileID: 2100000, guid: b220d2f5e8167ae4993a8bb2cd37b0d9, type: 2}
   beaconOn: {fileID: 2100000, guid: fd8780d396914384d9c6ea34421ac53c, type: 2}
+  glow: {fileID: 2100000, guid: 4f58db588484d214db2e96c632fc1352, type: 2}
   mirror: {fileID: 2100000, guid: 7277c9e5bcf96c340b18eb91bf5d9efe, type: 2}
   smoke: {fileID: 2100000, guid: 52262ea57f234ba478c998aef155ad0c, type: 2}
   rain: {fileID: 2100000, guid: 9096fce3edd528c428b7a1715c2c8150, type: 2}

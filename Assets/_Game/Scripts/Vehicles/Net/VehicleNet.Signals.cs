@@ -32,7 +32,7 @@ namespace CityGame.Vehicles
                 float since = Time.unscaledTime - findStart;
                 if (since > FindSeconds)
                 {
-                    return lamps.Value;
+                    return EffectiveLamps;
                 }
                 int shown = lamps.Value & ~(VehicleLamps.Headlights | VehicleLamps.HighBeam);
                 shown |= Mathf.Repeat(since, 2f * FlashSeconds) < FlashSeconds ? VehicleLamps.Headlights : 0;

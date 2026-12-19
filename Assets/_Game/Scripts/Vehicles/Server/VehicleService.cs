@@ -423,7 +423,7 @@ namespace CityGame.Vehicles
             net.ServerSetSeats(seats);
             if (seat == 0)
             {
-                net.ServerSetLamps((ushort)(net.Lamps & ~VehicleLamps.Horn));
+                net.ServerSetLamps((ushort)(net.Lamps & ~(VehicleLamps.Horn | VehicleLamps.AnySiren)));
             }
             LeftSeat(net, seat);
             if (seats.Count == 0)

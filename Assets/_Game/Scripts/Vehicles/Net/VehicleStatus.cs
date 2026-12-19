@@ -4,33 +4,6 @@ using UnityEngine;
 
 namespace CityGame.Vehicles
 {
-    /// <summary>Lamps and horn as the driver switched them; synced to everyone, also late joiners.</summary>
-    public static class VehicleLamps
-    {
-        public const ushort Headlights = 1;
-        public const ushort HighBeam = 2;
-        public const ushort IndicatorLeft = 4;
-        public const ushort IndicatorRight = 8;
-        public const ushort Hazards = 16;
-        public const ushort Horn = 32;
-        public const ushort All = Headlights | HighBeam | IndicatorLeft | IndicatorRight | Hazards | Horn;
-
-        /// <summary>The light switch: off, dipped, high beam, off. The other lamps stay as they are.</summary>
-        public static ushort NextLights(ushort lamps)
-        {
-            bool on = (lamps & Headlights) != 0;
-            bool high = (lamps & HighBeam) != 0;
-            int rest = lamps & ~(Headlights | HighBeam);
-            return (ushort)(!on ? rest | Headlights : !high ? rest | Headlights | HighBeam : rest);
-        }
-
-        /// <summary>Indicators blink on the server's clock, so every computer blinks in step: 0.36 s on, 0.36 s off.</summary>
-        public static bool BlinkOn(double serverTime)
-        {
-            return serverTime % 0.72d < 0.36d;
-        }
-    }
-
     /// <summary>
     /// What the server decided about a car, synced on change (about 18 bytes): what the engine may do, fuel and charge, the handling level
     /// of the current driver and the health of every part group.

@@ -32,7 +32,7 @@ namespace CityGame.Vehicles
             switch (control)
             {
                 case CabinControl.Hazards: car.RequestCabin(CabinAction.Hazards); break;
-                case CabinControl.LightDial: car.RequestLamps(VehicleLamps.NextLights(car.Lamps)); break;
+                case CabinControl.LightDial: car.RequestNextLights(); break;
                 case CabinControl.WiperStalk: car.RequestCabin(CabinAction.Wipers, CabinRules.MaxWipers + 1); break;
                 case CabinControl.Engine: car.RequestCabin(CabinAction.Engine, 2); break;
                 case CabinControl.DoorLock: car.RequestToggleLock(); break;

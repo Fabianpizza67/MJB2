@@ -7,7 +7,7 @@ namespace CityGame.Vehicles.Screens
     public sealed class CarSettingsPage : CarPage
     {
         private const float BrightnessStep = 0.1f;
-        private static readonly string[] LightNames = { "Off", "Dipped", "High beam" };
+        private static readonly string[] LightNames = { "Off", "Dipped", "High beam", "Automatic" };
 
         private readonly NumberText brightness = new NumberText("Brightness ", " %");
         private float scroll;
@@ -30,10 +30,10 @@ namespace CityGame.Vehicles.Screens
             ui.Label(new Rect(Pad, y, width, 20f), car.IsLocalDriver ? "This car" : "This car (only the driver changes the headlights)", ui.Theme.small);
             y += 22f;
             ushort lamps = car.Lamps;
-            int lights = (lamps & VehicleLamps.HighBeam) != 0 ? 2 : (lamps & VehicleLamps.Headlights) != 0 ? 1 : 0;
+            int lights = VehicleLamps.LightsOf(lamps);
             if (ListRow(ui, new Rect(Pad, y, width, Row), "Lights", LightNames[lights]))
             {
-                car.RequestLamps(VehicleLamps.NextLights(lamps));
+                car.RequestNextLights();
             }
             y += Row + Gap;
             if (ui.Toggle(new Rect(Pad, y, width, Row), "Hazard lights", (lamps & VehicleLamps.Hazards) != 0))

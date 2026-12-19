@@ -39,6 +39,7 @@ namespace CityGame.Vehicles
         public void Build(VehicleNet owner)
         {
             net = owner;
+            CarBeams.Add(this);
             materials = VehicleMaterials.Get();
             Rebuild();
         }
@@ -98,6 +99,7 @@ namespace CityGame.Vehicles
 
         private void OnDestroy()
         {
+            CarBeams.Remove(this);
             ForgetDamage();
             ForgetInterior();
             ForgetRain();
@@ -137,7 +139,7 @@ namespace CityGame.Vehicles
                 steeringWheel.localRotation = cabin.wheelRotation * WheelTurn;
             }
 
-            ShowLamps(shown, lamps, status, localDriver);
+            ShowLamps(shown, lamps, status);
             ShowOpenings();
             ShowDamage(status, shown);
             ShowWipers(localInside);

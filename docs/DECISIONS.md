@@ -1764,3 +1764,11 @@ Corvane EQ, speed readout on, in the editor on the development computer (bytes p
 - **Prices** are only in the config. Nothing sells cars yet and nothing shows a price.
 - **Boot:** `boot_litres` per model, shown in the Car tile. `VehicleBoot` is the one place a later boot inventory has to ask.
 - **A model that is missing from the live `vehicles.config.json`** is added in memory from the built-in copy of the example file, at the end of the list. The file is never written. So a model cannot be removed by deleting it from the file. No migration was needed: cars are stored by model name.
+
+### Lights (part 3)
+- **Real lights:** at most 4 on High (the own car and the nearest 3), 1 on Medium (only the own car), none on Low. The place of the own car is never given away. They are picked four times a second and only exist at night. Each is one spot light without shadows per car, a little above the lamps so it falls on the road.
+- **Every other car** has a soft patch of light on the road (one shared mesh, only adds light). On Medium and High lamps also have a soft glow around them. On Low the lamps are only bright.
+- **Found on the way:** quality High draws with Forward+, and the game's own shaders did not support it. Real lights (also the street lights) did not shine on the test pad, cars and people on High. That works now in the car, ground and character shaders. The inside of cars was left as it is.
+- **Paint at night:** the reflection picture was made by day, so it is turned down at night. Without that every car looked grey in the dark.
+- **The light dial** is now off, dipped, high beam, automatic. Automatic follows the darkness (a storm counts) and needs a running engine. Whoever leaves it on automatic finds it there in every next car (remembered on their computer).
+- **Siren:** M is the Dutch two-tone, 8 the quieter wail, both only in the police car and checked by the server. Both flash the light bar; the hazard lights still flash it without sound. The siren stops when the driver gets out.
