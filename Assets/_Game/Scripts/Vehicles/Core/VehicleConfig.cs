@@ -59,6 +59,11 @@ namespace CityGame.Vehicles
         public float wheel_radius = 0.31f;
         public float max_steer_deg = 34f;
         public int gears = 5;
+        /// <summary>One ratio per forward gear, first gear first. Left out: worked out from the top speed.</summary>
+        public float[] gear_ratios = new float[0];
+        public float final_drive = 4f;
+        public float redline_rpm = 6500f;
+        public float idle_rpm = 800f;
         public float fuel_litres = 40f;
         public float fuel_l_per_100km = 6f;
         public float battery_kwh = 0f;
@@ -311,7 +316,13 @@ namespace CityGame.Vehicles
                 int index = defaults.ModelIndex(models[i].id);
                 if (index >= 0)
                 {
-                    models[i].stop_from_100_m = defaults.models[index].stop_from_100_m;
+                    VehicleModelConfig same = defaults.models[index];
+                    models[i].stop_from_100_m = same.stop_from_100_m;
+                    models[i].gears = same.gears;
+                    models[i].gear_ratios = same.gear_ratios;
+                    models[i].final_drive = same.final_drive;
+                    models[i].redline_rpm = same.redline_rpm;
+                    models[i].idle_rpm = same.idle_rpm;
                 }
             }
         }
@@ -416,7 +427,11 @@ namespace CityGame.Vehicles
             m.cg_height = Mathf.Clamp(m.cg_height, 0.3f, 1.2f);
             m.wheel_radius = Mathf.Clamp(m.wheel_radius, 0.22f, 0.45f);
             m.max_steer_deg = Mathf.Clamp(m.max_steer_deg, 15f, 45f);
-            m.gears = Mathf.Clamp(m.gears, 1, 9);
+            m.gears = m.Energy == EnergyKind.Electric ? 1 : Mathf.Clamp(m.gears, 1, 9);
+            m.final_drive = Mathf.Clamp(m.final_drive, 1f, 20f);
+            m.redline_rpm = Mathf.Clamp(m.redline_rpm, 2000f, 20000f);
+            m.idle_rpm = Mathf.Clamp(m.idle_rpm, 400f, m.redline_rpm * 0.3f);
+            VehicleTuning.CheckRatios(m);
             m.fuel_litres = Mathf.Clamp(m.fuel_litres, 0f, 200f);
             m.fuel_l_per_100km = Mathf.Clamp(m.fuel_l_per_100km, 0f, 60f);
             m.battery_kwh = Mathf.Clamp(m.battery_kwh, 0f, 200f);

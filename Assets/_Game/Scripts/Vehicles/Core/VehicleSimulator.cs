@@ -7,8 +7,8 @@ namespace CityGame.Vehicles
     /// per handling level, a simple automatic gearbox, drag and rolling resistance. The horizontal motion is a rigid body
     /// integrated in small fixed steps; height, pitch and roll follow the ground through springs, which keeps it stable at
     /// any frame rate and speed (no WheelCollider, no PhysX joints). The client (prediction) and the server run this same
-    /// code with the same numbers. Tyres are in VehicleSimulator.Tyres.cs,
-    /// steering and stability help in VehicleSimulator.Steering.cs.
+    /// code with the same numbers. Tyres are in VehicleSimulator.Tyres.cs, steering and stability help in VehicleSimulator.Steering.cs,
+    /// engine and gears in VehicleSimulator.Gearbox.cs.
     /// </summary>
     public sealed partial class VehicleSimulator
     {
@@ -22,7 +22,6 @@ namespace CityGame.Vehicles
         private const float GroundedSlack = 0.06f;
         private const float MaxSpeed = 120f;
         private const int MaxContacts = 8;
-        private const float NeedsBrakeRelease = -1f;
 
         private readonly IVehicleWorld world;
         private readonly VehicleContact[] contacts = new VehicleContact[MaxContacts];
@@ -82,6 +81,7 @@ namespace CityGame.Vehicles
             EnergyUsed = 0f;
             EnergyRecovered = 0f;
             VehicleState state = start;
+            Shift(ref state, command);
             float left = command.Seconds;
             int steps = 0;
             while (left > 1e-6f && steps < MaxSubSteps)
@@ -228,73 +228,6 @@ namespace CityGame.Vehicles
                 return (groundY[i] + groundY[j]) * 0.5f;
             }
             return groundHit[i] ? groundY[i] : groundHit[j] ? groundY[j] : fallback;
-        }
-
-        /// <summary>Automatic gearbox and reverse: holding the brake while standing still selects reverse, throttle selects drive again.</summary>
-        private void Gearbox(ref VehicleState s, in VehicleCommand c, float vz, float dt, out float throttle, out float brake)
-        {
-            VehicleTuning t = Tuning;
-            throttle = c.Throttle;
-            brake = c.Brake;
-            if (s.gear < 0)
-            {
-                throttle = c.Brake;
-                brake = c.Throttle;
-                bool wantsForward = c.Throttle > 0.5f && c.Brake < 0.1f && vz > -0.8f;
-                s.reverseHold = wantsForward ? s.reverseHold + dt : 0f;
-                if (s.reverseHold > 0.2f)
-                {
-                    s.gear = 1;
-                    s.reverseHold = 0f;
-                }
-            }
-            else
-            {
-                if (c.Direct && vz > 0.8f && c.Brake > 0.1f)
-                {
-                    // With pedals a stop is a stop: reverse only after the brake was let go and pressed again.
-                    s.reverseHold = NeedsBrakeRelease;
-                }
-                else if (s.reverseHold >= 0f || c.Brake < 0.1f)
-                {
-                    bool wantsReverse = c.Brake > 0.5f && c.Throttle < 0.1f && vz < 0.8f;
-                    s.reverseHold = wantsReverse ? s.reverseHold + dt : 0f;
-                }
-                if (s.reverseHold > 0.25f)
-                {
-                    s.gear = -1;
-                    s.reverseHold = 0f;
-                }
-            }
-            if (s.gear == 0)
-            {
-                s.gear = 1;
-            }
-
-            s.shiftTimer = Mathf.Max(0f, s.shiftTimer - dt);
-            if (s.gear > 0 && t.gears > 1 && s.shiftTimer <= 0f)
-            {
-                float rpm = t.Rpm(vz, s.gear);
-                if (rpm > t.redlineRpm * 0.9f && s.gear < t.gears)
-                {
-                    s.gear++;
-                    s.shiftTimer = t.shiftTime;
-                }
-                else if (s.gear > 1 && rpm < t.redlineRpm * (throttle > 0.6f ? 0.5f : 0.35f))
-                {
-                    s.gear--;
-                    s.shiftTimer = t.shiftTime * 0.5f;
-                }
-            }
-
-            float wheelRpm = t.Rpm(vz, s.gear);
-            float launch = t.electric ? 0f : t.idleRpm + throttle * Condition.power * (t.redlineRpm * 0.45f - t.idleRpm);
-            float target = Mathf.Clamp(Mathf.Max(wheelRpm, s.gear == 1 || s.gear < 0 ? launch : t.idleRpm), t.idleRpm, t.redlineRpm);
-            if (Condition.power <= 0f && !t.electric)
-            {
-                target = 0f;
-            }
-            s.rpm = Mathf.MoveTowards(s.rpm, target, t.redlineRpm * 4f * dt);
         }
 
         /// <summary>The ground carries the car; off the ground it falls. Small steps (kerbs) are climbed at once.</summary>

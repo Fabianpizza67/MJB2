@@ -34,7 +34,6 @@ namespace CityGame.Vehicles.EditorTools
             MixedSurface(config);
             Downforce(config);
             SteeringHelp(config);
-            ReverseWithPedals(config);
             WheelForce(config);
             ForceModel();
 #if UNITY_EDITOR_WIN
@@ -49,7 +48,7 @@ namespace CityGame.Vehicles.EditorTools
 
         private static Trip At(float kmh)
         {
-            return new Trip { state = new VehicleState(Vector3.zero, 0f) { velocity = new Vector2(0f, kmh / 3.6f) }, finite = true };
+            return new Trip { state = VehicleState.InDrive(Vector3.zero, 0f, new Vector2(0f, kmh / 3.6f)), finite = true };
         }
 
         private static float Slide(in VehicleState s)
@@ -296,7 +295,7 @@ namespace CityGame.Vehicles.EditorTools
             for (int level = 1; level <= 5; level++)
             {
                 VehicleSimulator sim = Sim(model, level);
-                VehicleState s = new VehicleState(Vector3.zero, 15f) { velocity = new Vector2(0f, 80f / 3.6f) };
+                VehicleState s = VehicleState.InDrive(Vector3.zero, 15f, new Vector2(0f, 80f / 3.6f));
                 s = sim.Step(s, new VehicleCommand(0, Dt, 0f, 0f, 0f, false, true));
                 float help = -s.steer * sim.Tuning.maxSteer * Mathf.Rad2Deg;
                 less &= help < before;
@@ -355,17 +354,6 @@ namespace CityGame.Vehicles.EditorTools
             }
         }
 #endif
-
-        private static void ReverseWithPedals(VehicleConfig config)
-        {
-            VehicleSimulator sim = Sim(config.ModelIndex("lindro_sedan"), 3);
-            Trip r = At(30f);
-            Drive(sim, ref r, 5f, 0f, 1f, 0f, true);
-            SelfTests.Check(r.state.gear > 0 && r.state.velocity.sqrMagnitude < 0.0001f, "handling: holding the brake pedal stops the car and does not drive it backwards");
-            Drive(sim, ref r, 0.2f, 0f, 0f, 0f, true);
-            Drive(sim, ref r, 2f, 0f, 1f, 0f, true);
-            SelfTests.Check(r.state.gear < 0 && r.state.ForwardSpeed < -1f, "handling: letting go and pressing again selects reverse");
-        }
 
         private static void WheelForce(VehicleConfig config)
         {

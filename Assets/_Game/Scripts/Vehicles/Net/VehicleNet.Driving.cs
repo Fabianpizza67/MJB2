@@ -85,6 +85,10 @@ namespace CityGame.Vehicles
                 authority.StartDriver(0);
                 restCount = 0;
                 sentMoveTime = -1d;
+                if (Driver == VehicleSeats.Empty)
+                {
+                    authority.Park();
+                }
                 if (VehicleService.Exists)
                 {
                     VehicleService.Current.OnDriverChanged(this);
@@ -136,8 +140,10 @@ namespace CityGame.Vehicles
                 indicatorLeftAction = controls.FindAction("Vehicle/IndicatorLeft", true);
                 indicatorRightAction = controls.FindAction("Vehicle/IndicatorRight", true);
                 hazardsAction = controls.FindAction("Vehicle/Hazards", true);
+                gearInput = new GearInput(controls);
             }
             actionsOn = on;
+            gearInput.Enable(on);
             InputAction[] all = { throttleAction, brakeAction, steerAction, handbrakeAction, hornAction, lightsAction, indicatorLeftAction, indicatorRightAction, hazardsAction };
             for (int i = 0; i < all.Length; i++)
             {
@@ -182,17 +188,21 @@ namespace CityGame.Vehicles
         private void DriveLocal()
         {
             DrivingInput input = ReadDriving();
+            ReadGears(ref input);
             AssistDriver(ref input);
             simulator.Detailed = VehicleTelemetryView.Visible || VehicleWheelInput.Instance.Device != null;
             ReadLampInput();
             if (IsServer)
             {
                 // The host drives its own car directly: there is no network in between.
+                GearShift once = input.shift;
                 for (float left = Time.deltaTime; left > 0f; left -= VehicleCommand.MaxSeconds)
                 {
-                    authority.RunOwn(new VehicleCommand(0, Mathf.Min(left, VehicleCommand.MaxSeconds), input.throttle, input.brake, input.steer, input.handbrake, input.direct));
+                    authority.RunOwn(input.ToCommand(0, Mathf.Min(left, VehicleCommand.MaxSeconds), once));
+                    once = GearShift.None;
                 }
                 ShowOnServer();
+                ExplainGears(input);
                 return;
             }
             if (predictor == null)
@@ -212,11 +222,12 @@ namespace CityGame.Vehicles
                 ? new VehicleCondition { power = ConditionNow.power * TestPowerCheat, pull = status.Value.Condition.pull, topSpeed = 2f }
                 : ConditionNow;
 #endif
-            predictor.Advance(Time.deltaTime, input.throttle, input.brake, input.steer, input.handbrake, input.direct);
+            predictor.Advance(Time.deltaTime, input);
             glide *= Mathf.Exp(-Time.unscaledDeltaTime / GlideSeconds);
             VehicleState s = predictor.Current;
-            Shown = VehicleSnapshot.From(s, predictor.LastCommand, simulator.TyreSlip);
+            Shown = VehicleSnapshot.From(s, predictor.LastCommand, simulator.TyreSlip, simulator.EngineLoad);
             Place(s.position, s.Rotation, glide);
+            ExplainGears(input);
         }
 
         private void ReadLampInput()
@@ -323,9 +334,10 @@ namespace CityGame.Vehicles
             {
                 // Performance tests: empty cars drive slow circles on the server as if someone drove them.
                 simulator.Condition = ConditionNow;
+                GearShift drive = authority.State.gear == 0 ? GearShift.Drive : GearShift.None;
                 for (float left = Time.deltaTime; left > 0f; left -= VehicleCommand.MaxSeconds)
                 {
-                    authority.RunOwn(new VehicleCommand(0, Mathf.Min(left, VehicleCommand.MaxSeconds), 0.45f, 0f, 0.35f, false));
+                    authority.RunOwn(new VehicleCommand(0, Mathf.Min(left, VehicleCommand.MaxSeconds), 0.45f, 0f, 0.35f, false, false, drive));
                 }
                 hasDriver = true;
             }
@@ -373,7 +385,16 @@ namespace CityGame.Vehicles
                 return;
             }
             placement++;
-            authority.Place(new VehicleState(position, yaw));
+            VehicleState placed = new VehicleState(position, yaw);
+            VehicleState before = authority.State;
+            if (Driver != VehicleSeats.Empty && before.gear != 0)
+            {
+                // The lever stays where the driver had it.
+                placed.selector = before.selector;
+                placed.byHand = before.byHand;
+                placed.gear = (sbyte)(before.gear < 0 ? -1 : 1);
+            }
+            authority.Place(placed);
             transform.SetPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f));
         }
 
@@ -400,7 +421,7 @@ namespace CityGame.Vehicles
             {
                 return;
             }
-            VehicleSnapshot snapshot = VehicleSnapshot.From(s, authority.Last, simulator.TyreSlip);
+            VehicleSnapshot snapshot = VehicleSnapshot.From(s, authority.Last, simulator.TyreSlip, simulator.EngineLoad);
             VehicleOtherState message = new VehicleOtherState(authority.MoveTime, snapshot, placement);
             hostPlayback?.Add(message.Time, message.Snapshot, placement != sentPlacement, Time.unscaledTimeAsDouble);
             sentMoveTime = authority.MoveTime;

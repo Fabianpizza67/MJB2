@@ -135,8 +135,6 @@ namespace CityGame.Vehicles.EditorTools
             Check(!cabin.EngineOn && cabin.wipers == 0 && !cabin.Belted(0) && cabin.Belted(1) && cabin.radio == 50, "the driver leaving stops the engine and the wipers; the passenger keeps belt and radio");
             CabinRules.LeftSeat(ref cabin, 1, true);
             Check(cabin.belts == 0 && cabin.radio == 0, "with nobody in front the radio stops");
-            Check(CabinRules.GearLetter(false, 1, 0f, false, true) == 'P' && CabinRules.GearLetter(true, 1, 0f, true, true) == 'P' && CabinRules.GearLetter(true, -1, 0f, false, true) == 'R'
-                && CabinRules.GearLetter(true, 1, 0f, false, false) == 'N' && CabinRules.GearLetter(true, 1, 0f, false, true) == 'D', "gear letters P R N D");
         }
 
         private static void WindowsAndWipers()

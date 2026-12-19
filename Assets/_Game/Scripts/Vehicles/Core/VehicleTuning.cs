@@ -127,18 +127,14 @@ namespace CityGame.Vehicles
             t.rolling = 0.012f * m.mass_kg * Gravity;
             t.frontDrive = m.Drive == DriveKind.Front ? 1f : m.Drive == DriveKind.Rear ? 0f : 0.45f;
             t.electric = m.Energy == EnergyKind.Electric;
-            t.gears = t.electric ? 1 : Mathf.Max(1, m.gears);
-            t.idleRpm = t.electric ? 0f : 800f;
-            t.redlineRpm = t.electric ? 12000f : m.Tier == VehicleTier.Super ? 8500f : 6500f;
+            t.gears = m.gears;
+            t.idleRpm = t.electric ? 0f : m.idle_rpm;
+            t.redlineRpm = m.redline_rpm;
             t.shiftTime = Mathf.Lerp(0.12f, 0.3f, (t.level - 1) / 4f);
             t.ratios = new float[t.gears + 1];
-            // The top gear reaches the redline just above the top speed; lower gears follow a geometric spread.
-            float top = t.redlineRpm * (2f * Mathf.PI / 60f) * t.wheelRadius / (t.topSpeed * 1.05f);
-            float spread = t.gears == 1 ? 1f : Mathf.Lerp(2.6f, 4.2f, (t.gears - 2) / 7f);
             for (int g = 1; g <= t.gears; g++)
             {
-                float f = t.gears == 1 ? 0f : (t.gears - g) / (float)(t.gears - 1);
-                t.ratios[g] = top * Mathf.Pow(spread, f);
+                t.ratios[g] = m.gear_ratios[g - 1] * m.final_drive;
             }
             t.reverseRatio = t.ratios[1];
             t.surfaceDry = new float[config.surfaces.Length];
@@ -149,6 +145,31 @@ namespace CityGame.Vehicles
                 t.surfaceWet[i] = config.surfaces[i].wet;
             }
             return t;
+        }
+
+        /// <summary>
+        /// A model without usable ratios gets them from its top speed: the top gear reaches the redline just above it, and the lower gears
+        /// follow in even steps.
+        /// </summary>
+        public static void CheckRatios(VehicleModelConfig m)
+        {
+            float[] given = m.gear_ratios;
+            bool usable = given != null && given.Length == m.gears;
+            for (int i = 0; usable && i < given.Length; i++)
+            {
+                usable = given[i] > 0.1f && given[i] < 30f && (i == 0 || given[i] < given[i - 1]);
+            }
+            if (usable)
+            {
+                return;
+            }
+            float top = m.redline_rpm * (2f * Mathf.PI / 60f) * m.wheel_radius / (m.top_speed_kmh / 3.6f * 1.05f) / m.final_drive;
+            float spread = m.gears == 1 ? 1f : Mathf.Lerp(2.6f, 4.2f, (m.gears - 2) / 7f);
+            m.gear_ratios = new float[m.gears];
+            for (int i = 0; i < m.gears; i++)
+            {
+                m.gear_ratios[i] = top * Mathf.Pow(spread, m.gears == 1 ? 0f : (m.gears - 1 - i) / (float)(m.gears - 1));
+            }
         }
 
         /// <summary>Grip factor of a surface at a wetness, as this handling level feels it.</summary>

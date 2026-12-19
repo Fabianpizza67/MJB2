@@ -130,7 +130,7 @@ namespace CityGame.Vehicles
             bool abs = t.abs && s.lockSeconds >= t.lockSeconds;
             float brakeTotal = Mathf.Min(brake * t.brakeDecel * t.mass * (1f + down / weight) * (abs ? 1f : StampedPedal), stopForce);
             float handbrake = c.Handbrake ? Mathf.Min(weight * 0.7f, stopForce) : 0f;
-            float engineBrake = throttle < 0.05f && speedAbs > 1f ? Mathf.Min(t.mass * (t.electric ? 0.9f : 0.6f), stopForce) : 0f;
+            float engineBrake = Mathf.Min(EngineBrake(s, throttle, speedAbs), stopForce);
             float frontShare = Mathf.Min(0.95f, limFront / (limFront + limRear) * (abs ? 1f : FrontBrakeBias));
             float fxFront = drive * t.frontDrive - direction * (brakeTotal * frontShare + engineBrake * t.frontDrive);
             float fxRear = drive * (1f - t.frontDrive) - direction * (brakeTotal * (1f - frontShare) + handbrake + engineBrake * (1f - t.frontDrive));
@@ -180,28 +180,6 @@ namespace CityGame.Vehicles
                 AlignTorque = Mathf.Clamp(-fyFront / (weight * 0.5f) * trail * 1.6f, -1.5f, 1.5f);
                 Details(s, vz, vx, delta, nFront, nRear, side * Mathf.Sign(s.accelSide));
             }
-        }
-
-        /// <summary>Engine: constant power, at most what the tyres can take at very low speed, fading out at the top speed.</summary>
-        private float Drive(in VehicleState s, float throttle, float vz, float load)
-        {
-            VehicleTuning t = Tuning;
-            if (Condition.power <= 0f || throttle <= 0f)
-            {
-                return 0f;
-            }
-            bool reverse = s.gear < 0;
-            float limit = reverse ? VehicleTuning.ReverseTopSpeed : t.topSpeed * Mathf.Clamp01(Condition.topSpeed);
-            float along = reverse ? -vz : vz;
-            if (along >= limit)
-            {
-                return 0f;
-            }
-            float cut = s.shiftTimer > 0f ? 0.25f : 1f;
-            float drive = Mathf.Min(throttle * Condition.power * cut * t.power / Mathf.Max(Mathf.Abs(vz), 4f), throttle * load * MostPull);
-            // Fade out just below the limit so the speed settles instead of bouncing on it.
-            drive *= Mathf.Clamp01((limit - along) / 1.5f);
-            return reverse ? -drive : drive;
         }
 
         /// <summary>

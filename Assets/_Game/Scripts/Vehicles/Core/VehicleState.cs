@@ -24,7 +24,7 @@ namespace CityGame.Vehicles
         /// <summary>Actual front wheel angle as a fraction of full lock (-1 left .. 1 right).</summary>
         public float steer;
         public float rpm;
-        /// <summary>-1 reverse, 1..n forward.</summary>
+        /// <summary>-1 reverse, 0 none (park and neutral), 1..n forward.</summary>
         public sbyte gear;
         public float shiftTimer;
         /// <summary>Accelerations of the last step in the car's frame, for weight transfer (m/s²).</summary>
@@ -33,16 +33,24 @@ namespace CityGame.Vehicles
         public bool grounded;
         /// <summary>Seconds the wheels have been locked since the brake was pressed (ABS may step in late).</summary>
         public float lockSeconds;
-        /// <summary>Seconds the driver has held the brake while standing (to engage reverse).</summary>
-        public float reverseHold;
+        public GearSelector selector;
+        /// <summary>The driver shifts by hand (a personal setting; never in an electric car).</summary>
+        public bool byHand;
+        /// <summary>The engine died because the clutch came up too early. The server switches it off; starting it again clears this.</summary>
+        public bool stalled;
 
         public VehicleState(Vector3 position, float yaw)
         {
             this = default;
             this.position = position;
             this.yaw = yaw;
-            gear = 1;
             grounded = true;
+        }
+
+        /// <summary>The same, but in D instead of P (tests and cars without a driver).</summary>
+        public static VehicleState InDrive(Vector3 position, float yaw, Vector2 velocity = default)
+        {
+            return new VehicleState(position, yaw) { selector = GearSelector.Drive, gear = 1, velocity = velocity };
         }
 
         public Quaternion Rotation => Quaternion.Euler(pitch, yaw, roll);
@@ -94,11 +102,15 @@ namespace CityGame.Vehicles
             serializer.SerializeValue(ref accelSide);
             serializer.SerializeValue(ref grounded);
             serializer.SerializeValue(ref lockSeconds);
-            serializer.SerializeValue(ref reverseHold);
+            byte lever = (byte)((int)selector | (byHand ? 4 : 0) | (stalled ? 8 : 0));
+            serializer.SerializeValue(ref lever);
+            selector = (GearSelector)(lever & 3);
+            byHand = (lever & 4) != 0;
+            stalled = (lever & 8) != 0;
         }
 
         /// <summary>Bytes of <see cref="Serialize"/>.</summary>
-        public const int WireSize = 12 + 4 + 8 + 4 * 7 + 4 + 1 + 4 + 4 + 4 + 1 + 4 + 4;
+        public const int WireSize = 12 + 4 + 8 + 4 * 7 + 4 + 1 + 4 + 4 + 4 + 1 + 4 + 1;
     }
 
     /// <summary>
@@ -108,12 +120,14 @@ namespace CityGame.Vehicles
     public struct VehicleCommand
     {
         public const float MaxSeconds = 0.05f;
-        public const int WireSize = 7;
+        public const int WireSize = 9;
 
         private const float TimeScale = 10000f;
         private const ushort MaxTime = 500;
         private const byte HandbrakeFlag = 1;
         private const byte DirectFlag = 2;
+        private const int ModeShift = 2;
+        private const byte HighestFlags = 3 | (int)GearMode.Manual << ModeShift;
         private const float SteerScale = 32767f;
 
         public uint sequence;
@@ -122,15 +136,20 @@ namespace CityGame.Vehicles
         private byte brake;
         private short steer;
         private byte flags;
+        private byte clutch;
+        private byte shift;
 
-        public VehicleCommand(uint sequence, float seconds, float throttle, float brake, float steer, bool handbrake, bool direct = false)
+        public VehicleCommand(uint sequence, float seconds, float throttle, float brake, float steer, bool handbrake, bool direct = false,
+            GearShift shift = GearShift.None, GearMode mode = GearMode.Automatic, float clutch = 0f)
         {
             this.sequence = sequence;
             time = (ushort)Mathf.Clamp(Mathf.RoundToInt(seconds * TimeScale), 1, MaxTime);
             this.throttle = (byte)Mathf.RoundToInt(Mathf.Clamp01(throttle) * 255f);
             this.brake = (byte)Mathf.RoundToInt(Mathf.Clamp01(brake) * 255f);
             this.steer = (short)Mathf.RoundToInt(Mathf.Clamp(steer, -1f, 1f) * SteerScale);
-            flags = (byte)((handbrake ? HandbrakeFlag : 0) | (direct ? DirectFlag : 0));
+            flags = (byte)((handbrake ? HandbrakeFlag : 0) | (direct ? DirectFlag : 0) | (int)mode << ModeShift);
+            this.clutch = (byte)Mathf.RoundToInt(Mathf.Clamp01(clutch) * 255f);
+            this.shift = (byte)shift;
         }
 
         public float Seconds => time / TimeScale;
@@ -142,8 +161,15 @@ namespace CityGame.Vehicles
         /// <summary>The steering is a wheel's: the front wheels go exactly where it points.</summary>
         public bool Direct => (flags & DirectFlag) != 0;
 
+        /// <summary>How the driver shifts.</summary>
+        public GearMode Mode => (GearMode)(flags >> ModeShift);
+        /// <summary>0 released .. 1 pressed.</summary>
+        public float Clutch => clutch / 255f;
+        /// <summary>What to do with the lever, once, at the start of this command.</summary>
+        public GearShift Shift => (GearShift)shift;
+
         /// <summary>False for values the real game never sends.</summary>
-        public bool IsValid => time >= 1 && time <= MaxTime && flags <= (HandbrakeFlag | DirectFlag);
+        public bool IsValid => time >= 1 && time <= MaxTime && flags <= HighestFlags && shift <= (byte)GearShift.Gear9;
 
         public void Serialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
         {
@@ -152,6 +178,8 @@ namespace CityGame.Vehicles
             serializer.SerializeValue(ref brake);
             serializer.SerializeValue(ref steer);
             serializer.SerializeValue(ref flags);
+            serializer.SerializeValue(ref clutch);
+            serializer.SerializeValue(ref shift);
         }
     }
 

@@ -25,6 +25,7 @@ namespace CityGame.Vehicles
         private VehicleCommand open;
         private float openSeconds;
         private bool hasOpen;
+        private GearShift pendingShift;
 
         public VehiclePredictor(VehicleSimulator simulator, VehicleState start, uint firstSequence)
         {
@@ -51,15 +52,20 @@ namespace CityGame.Vehicles
         }
 
         /// <summary>Runs this frame's input; the car has moved when this returns.</summary>
-        public void Advance(float seconds, float throttle, float brake, float steer, bool handbrake, bool direct = false)
+        public void Advance(float seconds, in DrivingInput input)
         {
+            if (input.shift != GearShift.None)
+            {
+                // Kept until the command it belongs to is finished: the open one is made again every frame.
+                pendingShift = input.shift;
+            }
             float left = Mathf.Min(seconds, LongestFrame);
             while (left > 0f)
             {
                 float part = Mathf.Min(left, VehicleCommand.MaxSeconds - openSeconds);
                 left -= part;
                 openSeconds += part;
-                open = new VehicleCommand(Newest + 1, openSeconds, throttle, brake, steer, handbrake, direct);
+                open = input.ToCommand(Newest + 1, openSeconds, pendingShift);
                 hasOpen = true;
                 Current = simulator.Step(finished, open);
                 if (openSeconds >= MinSeconds)
@@ -70,6 +76,7 @@ namespace CityGame.Vehicles
                     finished = Current;
                     openSeconds = Mathf.Max(0f, openSeconds - open.Seconds);
                     hasOpen = false;
+                    pendingShift = GearShift.None;
                 }
             }
         }
@@ -122,7 +129,7 @@ namespace CityGame.Vehicles
             return (a.position - b.position).sqrMagnitude <= PositionTolerance * PositionTolerance
                 && Mathf.Abs(Mathf.DeltaAngle(a.yaw, b.yaw)) <= YawTolerance
                 && (a.velocity - b.velocity).sqrMagnitude <= SpeedTolerance * SpeedTolerance
-                && a.gear == b.gear;
+                && a.gear == b.gear && a.selector == b.selector && a.stalled == b.stalled;
         }
     }
 
@@ -175,6 +182,17 @@ namespace CityGame.Vehicles
             silent = 0f;
         }
 
+        /// <summary>Nobody is behind the wheel any more: the lever goes to P and the car holds still.</summary>
+        public void Park()
+        {
+            VehicleState s = State;
+            s.selector = GearSelector.Park;
+            s.gear = 0;
+            s.stalled = false;
+            State = s;
+            Last = default;
+        }
+
         /// <summary>A new driver: their command numbers start again from this one.</summary>
         public void StartDriver(uint sequence)
         {
@@ -202,7 +220,7 @@ namespace CityGame.Vehicles
             if (hasDriver)
             {
                 budget = Mathf.Max(0f, budget - part);
-                Run(new VehicleCommand(0, part, 0f, 0f, Last.Steer, false, Last.Direct));
+                Run(new VehicleCommand(0, part, 0f, 0f, Last.Steer, false, Last.Direct, GearShift.None, Last.Mode, 1f));
             }
             else
             {

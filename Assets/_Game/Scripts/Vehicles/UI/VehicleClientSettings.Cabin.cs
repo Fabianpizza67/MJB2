@@ -18,13 +18,15 @@ namespace CityGame.Vehicles
         private const string KeyChime = "vehicles.beltChime";
         private const string KeyFov = "vehicles.cabinFov";
         private const string KeyPanel = "vehicles.keysPanel";
-        private const string KeyHint = "vehicles.cabinHintSeen";
+        private const string KeyHint = "vehicles.gearHintSeen";
+        private const string KeyGears = "vehicles.gears";
         private const string KeySeat = "vehicles.seat.";
 
         private static readonly Dictionary<string, Vector2> Seats = new Dictionary<string, Vector2>();
         private static int autoStart = -1;
         private static int readout = -1;
         private static int chime = -1;
+        private static int gears = -1;
         private static float fov = -1f;
 
         /// <summary>The engine starts by itself when you sit down behind the wheel (you still need the key). Off by default.</summary>
@@ -39,6 +41,25 @@ namespace CityGame.Vehicles
         {
             get => Flag(ref readout, KeyReadout, 0);
             set => SetFlag(ref readout, KeyReadout, value);
+        }
+
+        /// <summary>Shift by yourself, or not (the default). Electric cars always shift by themselves.</summary>
+        public static GearMode Gears
+        {
+            get
+            {
+                if (gears < 0)
+                {
+                    gears = Mathf.Clamp(PlayerPrefs.GetInt(KeyGears, 0), 0, 2);
+                }
+                return (GearMode)gears;
+            }
+            set
+            {
+                gears = (int)value;
+                PlayerPrefs.SetInt(KeyGears, gears);
+                Changed?.Invoke();
+            }
         }
 
         public static bool BeltChime
@@ -106,7 +127,7 @@ namespace CityGame.Vehicles
         /// <summary>Forgets the cached values (tests change PlayerPrefs underneath).</summary>
         public static void ReloadCabin()
         {
-            autoStart = readout = chime = -1;
+            autoStart = readout = chime = gears = -1;
             fov = -1f;
             Seats.Clear();
         }

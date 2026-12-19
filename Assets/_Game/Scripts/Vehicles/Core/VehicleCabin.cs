@@ -312,16 +312,6 @@ namespace CityGame.Vehicles
         {
             return belted ? damage * beltFactor : damage;
         }
-
-        /// <summary>P, R, N or D, as the instruments show it.</summary>
-        public static char GearLetter(bool engineOn, int gear, float speedKmh, bool handbrake, bool power)
-        {
-            if (!engineOn || handbrake && Math.Abs(speedKmh) < 1f)
-            {
-                return 'P';
-            }
-            return !power ? 'N' : gear < 0 ? 'R' : 'D';
-        }
     }
 
     /// <summary>

@@ -1641,3 +1641,15 @@ What changed in the simulation (the same code on client and server):
 - Levels 1 and 2 never lock. Level 3 may lock for 0.25 s after a stamp (`lock_seconds`), then ABS steps in. Levels 4 and 5 have no ABS and lock above about 80 % of the pedal; locked wheels steer badly and brake 7-8 % less (`lock_grip`).
 - The weight that moves forward is counted as if the brakes were ordinary ones. Otherwise braking into a bend would spin the Fulmine, and the levels must keep their character.
 - An older `vehicles.config.json` gets the new values in memory (config version 5), so the server's own file needs no change.
+
+### Gearbox and handbrake (parts 2 and 3)
+- The car has a lever: P, R, N, D (`GearSelector`). The brake pedal only brakes. D and R are refused while the car rolls the other way faster than 5 km/h, P is refused above 5 km/h, N always works. You do not need the brake to leave P, and the car does not creep. Without a driver the car goes to P, which locks the wheels.
+- Default keys: D = G, R = R, N = N, P = O, shift up = Left Shift, shift down = Left Ctrl, clutch = T, gears 1 to 7 = the number keys (only with manual gears). Controller: RB up, LB down. In automatic the up and down buttons step through P R N D. RB also locks the car, but not for the person who is driving; with the phone out LB still belongs to the phone.
+- Wheel paddles work without setup on Logitech (buttons 5 and 6) and Thrustmaster (buttons 2 and 1). These numbers come from documentation and are NOT tested on real wheels. On Moza and other wheels you choose them in Controls, where everything can be changed. A wheel button that you use for something else is left alone.
+- Personal setting "Gears": Automatic, Sequential, Full manual. An H-shifter uses the actions Gear 1 to Gear 7; taking it out of a gear is neutral. A clutch pedal is set on the Steering wheel page with its own small button, so the existing wheel setup is unchanged. The clutch key comes up slowly, so you can also drive off with a keyboard.
+- Manual gears: the pull depends on the engine speed and the gear, with a limiter at the redline. A gear that would over-rev is refused. With Full manual you need the clutch to shift, and the engine stalls when you let the clutch up with too few revs and little throttle, or brake to a stop in gear. Then you press the clutch and start the engine again.
+- Electric cars have one gear, so the manual settings change nothing for them.
+- `gear_ratios`, `final_drive`, `redline_rpm` and `idle_rpm` are in the config per model. They were chosen so that the automatic drives as before.
+- For the sound later: `VehicleNet.EngineRpm`, `EngineGear` and `EngineLoad` (0 to 1) work on every computer.
+- The gauges and the readout show the lever, or the number of the gear when you shift by hand. The old letter was a guess from the handbrake and the engine.
+- The handbrake already existed (Space, controller A, any wheel button). It locks the rear wheels and is now tested at every level.

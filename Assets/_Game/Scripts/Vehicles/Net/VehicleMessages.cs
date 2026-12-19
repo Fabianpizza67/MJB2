@@ -78,6 +78,8 @@ namespace CityGame.Vehicles
         public const byte ReverseFlag = 2;
         public const byte HandbrakeFlag = 4;
         public const byte ThrottleFlag = 8;
+        public const byte ParkFlag = 16;
+        public const byte ByHandFlag = 32;
 
         public Vector3 position;
         public float yaw;
@@ -91,23 +93,26 @@ namespace CityGame.Vehicles
         public byte flags;
         /// <summary>Tyre slide 0..1 for the squeal.</summary>
         public float slip;
+        /// <summary>0..1 how hard the engine works.</summary>
+        public float load;
 
         public bool Braking => (flags & BrakeFlag) != 0;
         public bool Reversing => (flags & ReverseFlag) != 0;
         public bool Handbrake => (flags & HandbrakeFlag) != 0;
         public bool Throttle => (flags & ThrottleFlag) != 0;
+        public bool Parked => (flags & ParkFlag) != 0;
 
-        public static VehicleSnapshot From(in VehicleState s, in VehicleCommand last, float slip)
+        /// <summary>P, R, N, D, or the gear's number when the driver shifts by hand.</summary>
+        public char GearLetter => Parked ? 'P' : GearRules.Letter(gear < 0 ? GearSelector.Reverse : gear == 0 ? GearSelector.Neutral : GearSelector.Drive, gear, (flags & ByHandFlag) != 0);
+
+        public static VehicleSnapshot From(in VehicleState s, in VehicleCommand last, float slip, float load)
         {
             byte flags = 0;
-            bool reverse = s.gear < 0;
-            float brakePedal = reverse ? last.Throttle : last.Brake;
-            float throttlePedal = reverse ? last.Brake : last.Throttle;
-            if (brakePedal > 0.05f)
+            if (last.Brake > 0.05f)
             {
                 flags |= BrakeFlag;
             }
-            if (reverse)
+            if (s.gear < 0)
             {
                 flags |= ReverseFlag;
             }
@@ -115,14 +120,22 @@ namespace CityGame.Vehicles
             {
                 flags |= HandbrakeFlag;
             }
-            if (throttlePedal > 0.3f)
+            if (last.Throttle > 0.3f)
             {
                 flags |= ThrottleFlag;
+            }
+            if (s.selector == GearSelector.Park)
+            {
+                flags |= ParkFlag;
+            }
+            if (s.byHand)
+            {
+                flags |= ByHandFlag;
             }
             return new VehicleSnapshot
             {
                 position = s.position, yaw = s.yaw, pitch = s.pitch, roll = s.roll, speed = s.ForwardSpeed, steer = s.steer, rpm = s.rpm,
-                gear = s.gear, flags = flags, slip = slip
+                gear = s.gear, flags = flags, slip = slip, load = load
             };
         }
 
@@ -130,33 +143,36 @@ namespace CityGame.Vehicles
         {
             return new VehicleSnapshot
             {
-                position = Vector3.Lerp(a.position, b.position, t), yaw = Mathf.LerpAngle(a.yaw, b.yaw, t), pitch = Mathf.Lerp(a.pitch, b.pitch, t),
-                roll = Mathf.Lerp(a.roll, b.roll, t), speed = Mathf.Lerp(a.speed, b.speed, t), steer = Mathf.Lerp(a.steer, b.steer, t),
-                rpm = Mathf.Lerp(a.rpm, b.rpm, t), gear = t < 0.5f ? a.gear : b.gear, flags = t < 0.5f ? a.flags : b.flags, slip = Mathf.Lerp(a.slip, b.slip, t)
+                position = Vector3.Lerp(a.position, b.position, t), yaw = Mathf.LerpAngle(a.yaw, b.yaw, t), pitch = Mathf.LerpAngle(a.pitch, b.pitch, t),
+                roll = Mathf.LerpAngle(a.roll, b.roll, t), speed = Mathf.Lerp(a.speed, b.speed, t), steer = Mathf.Lerp(a.steer, b.steer, t),
+                rpm = Mathf.Lerp(a.rpm, b.rpm, t), gear = t < 0.5f ? a.gear : b.gear, flags = t < 0.5f ? a.flags : b.flags, slip = Mathf.Lerp(a.slip, b.slip, t),
+                load = Mathf.Lerp(a.load, b.load, t)
             };
         }
     }
 
     /// <summary>
-    /// Server to everybody but the driver, every tick while the car moves (about once a second while it stands): 28 bytes of
+    /// Server to everybody but the driver, every tick while the car moves (about once a second while it stands): 31 bytes of
     /// payload. Angles and engine values are packed small; the position stays exact.
     /// </summary>
     public struct VehicleOtherState : INetworkSerializable
     {
-        public const int WireSize = 4 + 12 + 2 + 1 + 1 + 2 + 1 + 1 + 1 + 1 + 1 + 1;
+        public const int WireSize = 4 + 12 + 2 + 2 + 2 + 2 + 1 + 1 + 1 + 1 + 1 + 1 + 1;
+        private const float AngleScale = 100f;
         private const double TimeScale = 10000d;
 
         private uint time;
         private Vector3 position;
         private ushort yaw;
-        private sbyte pitch;
-        private sbyte roll;
+        private short pitch;
+        private short roll;
         private short speed;
         private sbyte steer;
         private byte rpm;
         private sbyte gear;
         private byte flags;
         private byte slip;
+        private byte load;
         public byte placement;
 
         public VehicleOtherState(double moveTime, in VehicleSnapshot s, byte placement)
@@ -164,14 +180,15 @@ namespace CityGame.Vehicles
             time = (uint)(moveTime * TimeScale);
             position = s.position;
             yaw = (ushort)(Mathf.RoundToInt(Mathf.Repeat(s.yaw, 360f) / 360f * 65536f) & 0xFFFF);
-            pitch = (sbyte)Mathf.Clamp(Mathf.RoundToInt(s.pitch * 4f), -127, 127);
-            roll = (sbyte)Mathf.Clamp(Mathf.RoundToInt(s.roll * 4f), -127, 127);
+            pitch = (short)Mathf.RoundToInt(Mathf.DeltaAngle(0f, s.pitch) * AngleScale);
+            roll = (short)Mathf.RoundToInt(Mathf.DeltaAngle(0f, s.roll) * AngleScale);
             speed = (short)Mathf.Clamp(Mathf.RoundToInt(s.speed * 100f), short.MinValue, short.MaxValue);
             steer = (sbyte)Mathf.RoundToInt(Mathf.Clamp(s.steer, -1f, 1f) * 127f);
             rpm = (byte)Mathf.Clamp(Mathf.RoundToInt(s.rpm / 50f), 0, 255);
             gear = s.gear;
             flags = s.flags;
             slip = (byte)Mathf.RoundToInt(Mathf.Clamp01(s.slip) * 255f);
+            load = (byte)Mathf.RoundToInt(Mathf.Clamp01(s.load) * 255f);
             this.placement = placement;
         }
 
@@ -179,8 +196,8 @@ namespace CityGame.Vehicles
 
         public VehicleSnapshot Snapshot => new VehicleSnapshot
         {
-            position = position, yaw = yaw * (360f / 65536f), pitch = pitch / 4f, roll = roll / 4f, speed = speed / 100f, steer = steer / 127f,
-            rpm = rpm * 50f, gear = gear, flags = flags, slip = slip / 255f
+            position = position, yaw = yaw * (360f / 65536f), pitch = pitch / AngleScale, roll = roll / AngleScale, speed = speed / 100f, steer = steer / 127f,
+            rpm = rpm * 50f, gear = gear, flags = flags, slip = slip / 255f, load = load / 255f
         };
 
         public bool IsValid => float.IsFinite(position.x) && float.IsFinite(position.y) && float.IsFinite(position.z);
@@ -198,6 +215,7 @@ namespace CityGame.Vehicles
             serializer.SerializeValue(ref gear);
             serializer.SerializeValue(ref flags);
             serializer.SerializeValue(ref slip);
+            serializer.SerializeValue(ref load);
             serializer.SerializeValue(ref placement);
         }
     }

@@ -165,7 +165,7 @@ namespace CityGame.Vehicles
             }
 
             VehicleState start = new VehicleState(transform.position, transform.eulerAngles.y);
-            Shown = VehicleSnapshot.From(start, default, 0f);
+            Shown = VehicleSnapshot.From(start, default, 0f, 0f);
             seats.OnValueChanged += OnSeatsChanged;
             status.OnValueChanged += OnStatusChanged;
             cabin.OnValueChanged += OnCabinChanged;
@@ -298,7 +298,7 @@ namespace CityGame.Vehicles
         {
             VehicleState s = authority.State;
             Quaternion rotation = s.Rotation;
-            VehicleSnapshot snapshot = VehicleSnapshot.From(s, authority.Last, simulator.TyreSlip);
+            VehicleSnapshot snapshot = VehicleSnapshot.From(s, authority.Last, simulator.TyreSlip, simulator.EngineLoad);
             transform.SetPositionAndRotation(s.position, rotation);
             if (hostPlayback != null && Driver != VehicleSeats.Empty && Driver != NetworkManager.LocalClientId
                 && hostPlayback.Read(Time.unscaledTimeAsDouble, Time.unscaledDeltaTime, out VehicleSnapshot shown))

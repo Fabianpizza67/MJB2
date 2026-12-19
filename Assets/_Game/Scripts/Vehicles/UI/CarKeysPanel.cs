@@ -62,7 +62,7 @@ namespace CityGame.Vehicles
 
         private void OnGUI()
         {
-            if (seatedIn == null || Event.current.type != EventType.Repaint || UiFocus.IsOpen || !shown && !HintShown)
+            if (seatedIn == null || Event.current.type != EventType.Repaint || UiFocus.IsOpen || !shown && !HintShown && Message() == null)
             {
                 return;
             }
@@ -85,13 +85,20 @@ namespace CityGame.Vehicles
                 }
                 GUI.Label(new Rect(box.x, box.yMax - LineHeight - 6f, box.width, LineHeight), footer, centre);
             }
-            else
+            string message = Message();
+            if (message != null || HintShown)
             {
                 Rect box = new Rect(width * 0.5f - 420f, height * 0.16f, 840f, 62f);
                 Back(box);
-                GUI.Label(box, hint, centre);
+                GUI.Label(box, message ?? hint, centre);
             }
             GUI.matrix = previous;
+        }
+
+        /// <summary>Why the gears did nothing, for the driver.</summary>
+        private string Message()
+        {
+            return seatedIn.IsLocalDriver ? seatedIn.GearMessage : null;
         }
 
         private static void Back(Rect box)
@@ -115,8 +122,8 @@ namespace CityGame.Vehicles
             }
             textsFor = InputLabels.Version;
             footer = InputLabels.Key("Vehicle/ControlsPanel") + " hides this list";
-            hint = "Start the engine with " + InputLabels.Key("Vehicle/EngineStart") + ", get out with " + InputLabels.Key("Player/EnterExit")
-                + ". Look at a button or the screen and click to use it.\n" + InputLabels.Key("Vehicle/ControlsPanel") + " shows all keys of the car.";
+            hint = VehicleNet.GearHint("Start the engine with " + InputLabels.Key("Vehicle/EngineStart") + ". ") + " The brake only brakes.\nGet out with " + InputLabels.Key("Player/EnterExit")
+                + ". Look at a button or the screen and click to use it. " + InputLabels.Key("Vehicle/ControlsPanel") + " shows all keys.";
         }
     }
 }

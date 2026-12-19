@@ -41,8 +41,7 @@ namespace CityGame.Vehicles.Screens
             float kmh = Mathf.Abs(shown.speed) * 3.6f;
             ui.Fill(new Rect(0f, 0f, Width, Height), Back, 0f);
             UpdateDamage(status, car.MissingParts);
-            char gear = CabinRules.GearLetter(car.Cabin.EngineOn, shown.gear, kmh, shown.Handbrake, status.power > 0);
-            string letter = gear == 'P' ? "P" : gear == 'R' ? "R" : gear == 'N' ? "N" : "D";
+            string letter = GearRules.Text(shown.GearLetter);
             Vector3 at = shown.position;
             int allowed = SpeedZones.City.LimitAt(at.x, at.z);
             if (model.driver_display)

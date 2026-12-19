@@ -211,44 +211,35 @@ namespace CityGame.Vehicles.EditorTools
                     }
                     break;
                 case 8:
-                    if (car.net.Authority.State.SpeedKmh < 0.5f && VehicleNet.TestBrake > 0f && Waited > 0.3f)
+                    if (car.net.Authority.State.SpeedKmh < 0.5f && stoppedAfter <= 0f && Waited > 0.3f)
                     {
-                        // Stopped: let go of the brake (holding it would start reversing) and pull the handbrake.
-                        VehicleNet.TestBrake = 0f;
-                        VehicleNet.TestHandbrake = true;
                         stoppedAfter = Waited;
                     }
-                    if (Waited > 4f)
+                    if (Waited > 5f)
                     {
-                        Check(stoppedAfter > 0f && stoppedAfter < 3.5f && car.net.Authority.State.SpeedKmh < 1f,
-                            "brake: the car stops from " + topKmh.ToString("0") + " km/h in " + stoppedAfter.ToString("0.0") + " s");
-                        VehicleNet.TestHandbrake = false;
-                        VehicleNet.TestBrake = 1f;
+                        VehicleState held = car.net.Authority.State;
+                        Check(stoppedAfter > 0f && stoppedAfter < 3.5f, "brake: the car stops from " + topKmh.ToString("0") + " km/h in " + stoppedAfter.ToString("0.0") + " s");
+                        Check(held.gear > 0 && held.SpeedKmh < 0.1f, "brake: holding the brake on does not drive backwards");
+                        VehicleNet.TestBrake = 0f;
+                        VehicleNet.TestThrottle = 1f;
+                        VehicleNet.TestShift = GearShift.Reverse;
                         Next();
                     }
                     break;
                 case 9:
                     if (Waited > 2.5f)
                     {
-                        Check(car.net.Authority.State.gear < 0 && car.net.Authority.State.ForwardSpeed < -2f,
-                            "reverse: holding the brake when stopped drives backwards (" + car.net.Authority.State.ForwardSpeed.ToString("0.0") + " m/s)");
-                        // Throttle while reversing brakes again.
-                        VehicleNet.TestBrake = 0f;
-                        VehicleNet.TestThrottle = 1f;
-                        stoppedAfter = 0f;
+                        Check(car.net.Authority.State.gear < 0 && car.net.Authority.State.ForwardSpeed < -2f && car.net.Shown.GearLetter == 'R',
+                            "reverse: R and the throttle drive backwards (" + car.net.Authority.State.ForwardSpeed.ToString("0.0") + " m/s)");
+                        VehicleNet.TestThrottle = 0f;
+                        VehicleNet.TestHandbrake = true;
                         Next();
                     }
                     break;
                 case 10:
-                    if (stoppedAfter <= 0f && car.net.Authority.State.SpeedKmh < 0.5f && Waited > 0.2f)
-                    {
-                        VehicleNet.TestThrottle = 0f;
-                        VehicleNet.TestHandbrake = true;
-                        stoppedAfter = Waited;
-                    }
                     if (Waited > 3f)
                     {
-                        Check(stoppedAfter > 0f && car.net.Authority.State.SpeedKmh < 1f, "reverse: throttle while reversing stops the car");
+                        Check(car.net.Authority.State.SpeedKmh < 1f, "reverse: the handbrake stops the car");
                         Check(VehicleLamps.BlinkOn(0.1d) && !VehicleLamps.BlinkOn(0.5d), "lamps: indicators blink on the server clock");
                         car.net.ServerSetLamps(VehicleLamps.Headlights | VehicleLamps.Hazards);
                         Next();
@@ -272,6 +263,7 @@ namespace CityGame.Vehicles.EditorTools
                         Vector3 local = car.net.transform.InverseTransformPoint(Player.transform.position);
                         Check(Mathf.Abs(local.x) > car.net.Model.width * 0.5f, "exit: standing beside the car, not in it (" + local.ToString("F1") + ")");
                         Check(car.net.Seats.Count == 0, "exit: the seat is free");
+                        Check(car.net.Authority.State.selector == GearSelector.Park && car.net.Shown.Parked, "exit: the car is in P");
                         Fuel();
                         Next();
                     }

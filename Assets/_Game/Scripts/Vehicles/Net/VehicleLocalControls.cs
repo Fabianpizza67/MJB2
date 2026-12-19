@@ -32,6 +32,7 @@ namespace CityGame.Vehicles
         private InputAction enterExit;
         private InputAction lockAction;
         private InputAction repairKitAction;
+        private InputAction shiftUp;
         private InputAction windowAction;
         private InputAction hazardsAction;
         private InputAction seatForward;
@@ -71,6 +72,7 @@ namespace CityGame.Vehicles
             }
             enterExit = Enabled(controls, "Player/EnterExit");
             lockAction = Enabled(controls, "Vehicle/Lock");
+            shiftUp = controls.FindAction("Vehicle/ShiftUp", true);
             repairKitAction = Enabled(controls, "Vehicle/RepairKit");
             windowAction = Enabled(controls, "Vehicle/Window");
             hazardsAction = Enabled(controls, "Vehicle/Hazards");
@@ -117,7 +119,8 @@ namespace CityGame.Vehicles
                 // Next to (or in) a car: the server finds the car and checks that you have a kit.
                 VehicleWorldNet.Instance?.RequestGarage(2);
             }
-            if (lockAction.WasPressedThisFrame())
+            bool shifts = car != null && car.IsLocalDriver && shiftUp.WasPressedThisFrame() && shiftUp.activeControl == lockAction.activeControl;
+            if (lockAction.WasPressedThisFrame() && !shifts)
             {
                 VehicleNet target = car != null ? car : Nearest();
                 if (target != null)

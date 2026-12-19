@@ -57,7 +57,7 @@ namespace CityGame.Vehicles
             long person = OwnerIdOf(clientId);
             return new CabinFacts
             {
-                speedKmh = s.SpeedKmh, forwardGear = s.gear >= 0 && Vector3.Dot(s.velocity, s.Rotation * Vector3.forward) >= 0f,
+                speedKmh = s.SpeedKmh, forwardGear = s.gear > 0 && Vector3.Dot(s.velocity, s.Rotation * Vector3.forward) >= 0f,
                 hasKey = current.CanStart(person, entry), isOwner = person == entry.saved.ownerAccountId, hasEnergy = HasEnergy(model, entry.saved),
                 hasApp = VehicleEquipment.AppOf(VehicleConfigStore.Current, model) != null,
                 engineWorks = entry.saved.damage == null || entry.saved.damage[VehicleParts.Engine] > 0, windows = VehicleStyle.For(model, net.Layout).rearDoors ? 4 : 2,
@@ -87,13 +87,13 @@ namespace CityGame.Vehicles
             VehicleCabin cabin = net.Cabin;
             VehicleState s = net.Authority.State;
             VehicleCommand last = net.Authority.Last;
-            if (cabin.CruiseOn && CabinRules.CruiseMustStop(cabin, s.SpeedKmh, s.gear >= 0, last.Brake > 0.05f, last.Handbrake))
+            if (cabin.CruiseOn && CabinRules.CruiseMustStop(cabin, s.SpeedKmh, s.gear > 0, last.Brake > 0.05f || last.Clutch > GearRules.ClutchDown, last.Handbrake))
             {
                 cabin.CruiseOn = false;
             }
-            if (cabin.EngineOn && net.Status.power == 0)
+            if (cabin.EngineOn && (net.Status.power == 0 || s.stalled))
             {
-                // Out of energy or broken.
+                // Out of energy, broken, or stalled with the clutch.
                 CabinRules.EngineOff(ref cabin);
             }
             cabin.Heating = IsHeating(entry);

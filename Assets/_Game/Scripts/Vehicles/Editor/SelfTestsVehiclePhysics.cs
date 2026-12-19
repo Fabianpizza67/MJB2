@@ -19,7 +19,6 @@ namespace CityGame.Vehicles.EditorTools
             Braking(config);
             Cornering(config);
             Walls(config);
-            Reverse(config);
             Damaged(config);
             Determinism(config);
         }
@@ -63,7 +62,7 @@ namespace CityGame.Vehicles.EditorTools
                         for (int wet = 0; wet <= 1; wet++)
                         {
                             VehicleSimulator sim = Sim(m, level, wet, null, surface);
-                            VehicleState s = new VehicleState(Vector3.zero, 0f);
+                            VehicleState s = VehicleState.InDrive(Vector3.zero, 0f);
                             float max = 0f;
                             s = Drive(sim, s, 12f, 1f, 0f, 0f, false, ref max);
                             s = Drive(sim, s, 3f, 1f, 0f, 1f, false, ref max);
@@ -106,13 +105,13 @@ namespace CityGame.Vehicles.EditorTools
             }
             float max = 0f;
             VehicleSimulator sim = Sim(superIndex, 1, 0f);
-            VehicleState s = Drive(sim, new VehicleState(Vector3.zero, 0f), 60f, 1f, 0f, 0f, false, ref max);
+            VehicleState s = Drive(sim, VehicleState.InDrive(Vector3.zero, 0f), 60f, 1f, 0f, 0f, false, ref max);
             float kmh = s.ForwardSpeed * 3.6f;
             SelfTests.Check(kmh > 240f && kmh < 256f, "Vehicles: the supercar tops out at about 250 km/h (" + kmh.ToString("0") + ")");
 
             max = 0f;
             sim = Sim(cheapIndex, 3, 0f);
-            s = new VehicleState(Vector3.zero, 0f);
+            s = VehicleState.InDrive(Vector3.zero, 0f);
             float time = 0f;
             while (s.ForwardSpeed < 100f / 3.6f && time < 30f)
             {
@@ -129,7 +128,7 @@ namespace CityGame.Vehicles.EditorTools
         private static float BrakingDistance(int model, int level, float wetness)
         {
             VehicleSimulator sim = Sim(model, level, wetness);
-            VehicleState s = new VehicleState(Vector3.zero, 0f) { velocity = new Vector2(0f, 100f / 3.6f) };
+            VehicleState s = VehicleState.InDrive(Vector3.zero, 0f, new Vector2(0f, 100f / 3.6f));
             float start = s.position.z;
             for (int i = 0; i < 2000 && s.velocity.sqrMagnitude > 0.0001f; i++)
             {
@@ -157,7 +156,7 @@ namespace CityGame.Vehicles.EditorTools
         private static float SkidPad(int model, int level, float wetness)
         {
             VehicleSimulator sim = Sim(model, level, wetness);
-            VehicleState s = new VehicleState(Vector3.zero, 0f) { velocity = new Vector2(0f, 60f / 3.6f) };
+            VehicleState s = VehicleState.InDrive(Vector3.zero, 0f, new Vector2(0f, 60f / 3.6f));
             float best = 0f;
             for (int i = 0; i < 300; i++)
             {
@@ -191,7 +190,7 @@ namespace CityGame.Vehicles.EditorTools
             {
                 FlatVehicleWorld world = new FlatVehicleWorld { hasWall = true, wallZ = 40f };
                 VehicleSimulator sim = Sim(config.ModelIndex("velcore_fulmine"), 1, 0f, world);
-                VehicleState s = new VehicleState(Vector3.zero, 0f) { velocity = new Vector2(0f, speed / 3.6f) };
+                VehicleState s = VehicleState.InDrive(Vector3.zero, 0f, new Vector2(0f, speed / 3.6f));
                 float impact = 0f;
                 for (int i = 0; i < 240; i++)
                 {
@@ -205,33 +204,19 @@ namespace CityGame.Vehicles.EditorTools
             }
         }
 
-        private static void Reverse(VehicleConfig config)
-        {
-            VehicleSimulator sim = Sim(config.ModelIndex("zeppa_uno"), 1, 0f);
-            float max = 0f;
-            VehicleState s = Drive(sim, new VehicleState(Vector3.zero, 0f), 6f, 0f, 1f, 0f, false, ref max);
-            SelfTests.Check(s.gear < 0, "Vehicles: holding the brake while standing selects reverse");
-            SelfTests.Check(s.ForwardSpeed < -5f && s.ForwardSpeed > -VehicleTuning.ReverseTopSpeed * 1.21f,
-                "Vehicles: reverse drives backwards at most about 30 km/h (" + (s.ForwardSpeed * 3.6f).ToString("0") + ")");
-            s = Drive(sim, s, 4f, 1f, 0f, 0f, false, ref max);
-            SelfTests.Check(s.gear > 0 && s.ForwardSpeed > 3f, "Vehicles: throttle after reversing stops and drives forward again");
-            s = Drive(sim, s, 3f, 0f, 0f, 0f, true, ref max);
-            SelfTests.Check(s.velocity.sqrMagnitude < 0.0001f, "Vehicles: a braked car stands perfectly still");
-        }
-
         private static void Damaged(VehicleConfig config)
         {
             VehicleSimulator sim = Sim(config.ModelIndex("lindro_sedan"), 3, 0f);
             sim.Condition = new VehicleCondition { power = 0f, pull = 0f, topSpeed = 1f };
             float max = 0f;
-            VehicleState s = Drive(sim, new VehicleState(Vector3.zero, 0f), 5f, 1f, 0f, 0f, false, ref max);
+            VehicleState s = Drive(sim, VehicleState.InDrive(Vector3.zero, 0f), 5f, 1f, 0f, 0f, false, ref max);
             SelfTests.Check(max < 0.01f, "Vehicles: without fuel or engine the car does not move");
             sim.Condition = new VehicleCondition { power = 1f, pull = 1f, topSpeed = 1f };
-            s = Drive(sim, new VehicleState(Vector3.zero, 0f), 8f, 0.7f, 0f, 0f, false, ref max);
+            s = Drive(sim, VehicleState.InDrive(Vector3.zero, 0f), 8f, 0.7f, 0f, 0f, false, ref max);
             SelfTests.Check(s.position.x > 1f, "Vehicles: a damaged front pulls the car to one side (" + s.position.x.ToString("0.0") + " m)");
             sim.Condition = new VehicleCondition { power = 0.4f, pull = 0f, topSpeed = 0.5f };
             max = 0f;
-            Drive(sim, new VehicleState(Vector3.zero, 0f), 40f, 1f, 0f, 0f, false, ref max);
+            Drive(sim, VehicleState.InDrive(Vector3.zero, 0f), 40f, 1f, 0f, 0f, false, ref max);
             SelfTests.Check(max < sim.Tuning.topSpeed * 0.55f, "Vehicles: damaged wheels lower the top speed");
         }
 
@@ -239,7 +224,7 @@ namespace CityGame.Vehicles.EditorTools
         {
             VehicleSimulator a = Sim(config.ModelIndex("astrel_terra"), 4, 0.5f);
             VehicleSimulator b = Sim(config.ModelIndex("astrel_terra"), 4, 0.5f);
-            VehicleState sa = new VehicleState(Vector3.zero, 30f);
+            VehicleState sa = VehicleState.InDrive(Vector3.zero, 30f);
             VehicleState sb = sa;
             System.Random random = new System.Random(3);
             for (int i = 0; i < 500; i++)

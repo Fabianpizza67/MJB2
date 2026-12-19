@@ -75,7 +75,18 @@ namespace CityGame.Core
         /// <summary>F10 is one button on purpose: for an admin it opens the admin panel, for everybody else the settings.</summary>
         private static bool Allowed(InputAction a, InputAction b)
         {
+            // While driving these two controller buttons shift; the passenger and somebody on foot lock with the one, and with the phone out
+            // the other is for the phone.
+            if (Pair(a, b, "Lock", "ShiftUp") || Pair(a, b, "UseMouse", "ShiftDown"))
+            {
+                return true;
+            }
             return a.name == "ToggleSettings" && b.name == "ToggleAdmin" || a.name == "ToggleAdmin" && b.name == "ToggleSettings";
+        }
+
+        private static bool Pair(InputAction a, InputAction b, string one, string other)
+        {
+            return a.name == one && b.name == other || a.name == other && b.name == one;
         }
 
         private static bool Has(string[] names, string name)

@@ -70,7 +70,6 @@ namespace CityGame.Network
                     VehicleNet.TestThrottle = 0f;
                     VehicleNet.TestBrake = 1f;
                     VehicleNet.TestSteer = 0f;
-                    // Let go once stopped: holding the brake at a standstill engages reverse.
                     float until = Time.unscaledTime + Number(words, 1);
                     while (Time.unscaledTime < until && (car == null || Mathf.Abs(car.Shown.speed) > 0.4f))
                     {

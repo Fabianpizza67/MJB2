@@ -32,6 +32,16 @@ namespace CityGame.Vehicles
         public bool handbrake;
         /// <summary>The steering comes from a wheel: the front wheels follow it directly, without the keyboard's speed limit.</summary>
         public bool direct;
+        /// <summary>The gear lever, once per press.</summary>
+        public GearShift shift;
+        public GearMode mode;
+        /// <summary>0 released .. 1 pressed.</summary>
+        public float clutch;
+
+        public VehicleCommand ToCommand(uint sequence, float seconds, GearShift once)
+        {
+            return new VehicleCommand(sequence, seconds, throttle, brake, steer, handbrake, direct, once, mode, clutch);
+        }
     }
 
     /// <summary>

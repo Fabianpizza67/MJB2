@@ -43,7 +43,7 @@ namespace CityGame.Vehicles
             int kmh = Mathf.RoundToInt(shown.speed * 3.6f);
             int worst = status.Worst(out byte worstHealth);
             bool readout = VehicleClientSettings.SpeedReadout;
-            char gear = CabinRules.GearLetter(car.EngineOn, shown.gear, kmh, shown.Handbrake, status.power > 0);
+            char gear = shown.GearLetter;
             int key = readout ? kmh * 127 + gear : -1;
             key = key * 31 + (status.fuel == 0 ? 1 : 0) + (status.charge == 0 ? 2 : 0) + status.power * 4;
             key = key * 31 + worst * 101 + worstHealth;

@@ -29,6 +29,7 @@ namespace CityGame.Vehicles
         private void StopSetup()
         {
             setup = null;
+            ClutchPedal.StopLearning();
             setupMessage = string.Empty;
             rangeText = null;
             if (settingsChanged)
@@ -41,6 +42,7 @@ namespace CityGame.Vehicles
         private void SampleSetup()
         {
             setup?.Sample();
+            ClutchPedal.Learn();
         }
 
         private void DrawWheel()
@@ -226,6 +228,7 @@ namespace CityGame.Vehicles
             Set(ref s.throttleCurve, Slider("Throttle curve " + s.throttleCurve.ToString("0.00") + " (1 = straight)", s.throttleCurve, 0.5f, 3f));
             Set(ref s.brakeCurve, Slider("Brake curve " + s.brakeCurve.ToString("0.00") + " (higher = gentler start)", s.brakeCurve, 0.5f, 3f));
             Set(ref s.pedalDeadzone, Slider("Pedal deadzone at both ends " + (s.pedalDeadzone * 100f).ToString("0.0") + " %", s.pedalDeadzone, 0f, WheelSettings.MaxDeadzone));
+            DrawClutch();
             GUILayout.Space(8f);
             DrawForce();
             GUILayout.BeginHorizontal();
@@ -241,6 +244,30 @@ namespace CityGame.Vehicles
             {
                 settingsChanged = false;
                 wheel.Forget(wheel.Device);
+            }
+        }
+
+        /// <summary>The clutch pedal has its own small setup; the one of the wheel stays as it is.</summary>
+        private static void DrawClutch()
+        {
+            GUILayout.Space(8f);
+            GUILayout.BeginHorizontal();
+            GUILayout.Label(ClutchPedal.Learning ? "Press the clutch pedal to the floor once and let go."
+                : ClutchPedal.IsSet ? "Clutch pedal " + Mathf.RoundToInt(ClutchPedal.Read() * 100f) + " % (used with Full manual gears)" : "Clutch pedal: not set (only for Full manual gears)");
+            bool press = GUILayout.Button(ClutchPedal.Learning ? "Cancel" : ClutchPedal.IsSet ? "Set again" : "Set", GUILayout.Width(100f));
+            bool remove = GUILayout.Button("Remove", GUILayout.Width(80f));
+            GUILayout.EndHorizontal();
+            if (remove)
+            {
+                ClutchPedal.Forget();
+            }
+            else if (press && ClutchPedal.Learning)
+            {
+                ClutchPedal.StopLearning();
+            }
+            else if (press)
+            {
+                ClutchPedal.StartLearning();
             }
         }
 

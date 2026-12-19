@@ -27,7 +27,7 @@ namespace CityGame.Vehicles.EditorTools
 
         private static VehicleState Rolling()
         {
-            return new VehicleState(Vector3.zero, 0f) { velocity = new Vector2(0f, From) };
+            return VehicleState.InDrive(Vector3.zero, 0f, new Vector2(0f, From));
         }
 
         /// <summary>Metres to standing still; also the longest time the tyres were sliding and the deepest dip of the nose.</summary>

@@ -160,6 +160,13 @@ namespace CityGame.UI
             }
         }
 
+        private static readonly string[] GearLabels = { "Automatic", "Sequential", "Full manual" };
+        private static readonly string[] GearNotes =
+        {
+            "Gears: the car shifts by itself (you choose P, R, N or D)", "Gears: you shift up and down, the clutch works by itself (not in electric cars)",
+            "Gears: you shift and work the clutch; the engine can stall (not in electric cars)"
+        };
+
         private static void DrawCarSettings()
         {
             GUILayout.Space(14f);
@@ -176,6 +183,15 @@ namespace CityGame.UI
                 }
             }
             GUILayout.Label("1 is the easiest (most help), 5 is a raw simulation. The server can set a lowest allowed level.");
+
+            GUILayout.Space(6f);
+            int gears = (int)Vehicles.VehicleClientSettings.Gears;
+            GUILayout.Label(GearNotes[gears]);
+            int newGears = GUILayout.Toolbar(gears, GearLabels);
+            if (newGears != gears)
+            {
+                Vehicles.VehicleClientSettings.Gears = (Vehicles.GearMode)newGears;
+            }
 
             GUILayout.Space(6f);
             GUILayout.Label("Car mirrors");
