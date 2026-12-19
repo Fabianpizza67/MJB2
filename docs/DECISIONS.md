@@ -1756,3 +1756,11 @@ Corvane EQ, speed readout on, in the editor on the development computer (bytes p
 - **Lamps that are off** are part of the body mesh. A parked car close by went from up to 17 draw calls to 9 (13 on High, with brake discs).
 - **Paint:** six colours were added at the end of the list (the number is stored with every car). High has reflections of the surroundings; Low and Medium have a plain shine along the edges without a reflection lookup. Every model has its own colour when nobody chooses one; the supercar is red.
 - **Badges** are invented: Lindro an L with a dot, Corvane an open six-sided ring, Astrel a roof over a line.
+
+### The ninth model (part 2)
+- **Corvane Halden** (`corvane_halden`), a tall five-seat hybrid estate with four driven wheels. Corvane, because that brand already stands for quiet and clever cars and had only one car with an app.
+- It uses 3.2 l / 10.5 kWh per 100 km (next best: 4.6 l and 12 kWh), has a 720 litre boot (next: 580) and costs 62,000 euro in the list (the EQ 48,000, the supercar 145,000).
+- **Screen kind `wide`** is new: 56 x 21 cm, from beside the instruments to in front of the passenger. It shows the same pages as `big` with more room.
+- **Prices** are only in the config. Nothing sells cars yet and nothing shows a price.
+- **Boot:** `boot_litres` per model, shown in the Car tile. `VehicleBoot` is the one place a later boot inventory has to ask.
+- **A model that is missing from the live `vehicles.config.json`** is added in memory from the built-in copy of the example file, at the end of the list. The file is never written. So a model cannot be removed by deleting it from the file. No migration was needed: cars are stored by model name.

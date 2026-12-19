@@ -216,11 +216,11 @@ namespace CityGame.Vehicles
                 return;
             }
             CabinPanel p = cabin.screen;
-            float border = cabin.screenKind == VehicleScreen.Big ? 0.008f : 0.013f;
-            float thick = cabin.screenKind == VehicleScreen.Big ? 0.018f : 0.06f;
+            float border = cabin.screenKind >= VehicleScreen.Big ? 0.008f : 0.013f;
+            float thick = cabin.screenKind >= VehicleScreen.Big ? 0.018f : 0.06f;
             b.RoundBox(p.centre + p.rotation * V(0f, 0f, 0.002f + thick * 0.5f), V(p.size.x + 2f * border, p.size.y + 2f * border, thick), 0.007f, p.rotation, detail > 0 ? 2 : 1,
-                cabin.screenKind == VehicleScreen.Big ? m.glass : m.dark);
-            if (cabin.screenKind == VehicleScreen.Big)
+                cabin.screenKind >= VehicleScreen.Big ? m.glass : m.dark);
+            if (cabin.screenKind >= VehicleScreen.Big)
             {
                 // The foot it stands on.
                 b.RoundBox(p.centre + V(0f, -0.04f, 0.065f), V(0.16f, 0.12f, 0.09f), 0.02f, Quaternion.identity, 1, m.dashTop);

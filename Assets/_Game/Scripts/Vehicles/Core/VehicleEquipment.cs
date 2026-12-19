@@ -12,7 +12,9 @@ namespace CityGame.Vehicles
         /// <summary>Tiles: navigation, radio, phone and settings.</summary>
         Centre = 2,
         /// <summary>The same as Centre, larger.</summary>
-        Big = 3
+        Big = 3,
+        /// <summary>The same as Big and much wider: the largest there is.</summary>
+        Wide = 4
     }
 
     /// <summary>One invented car brand. Its phone app has the id "car_" + id in the phone's app registry.</summary>
@@ -93,6 +95,7 @@ namespace CityGame.Vehicles
                 case "small": return VehicleScreen.Small;
                 case "centre": return VehicleScreen.Centre;
                 case "big": return VehicleScreen.Big;
+                case "wide": return VehicleScreen.Wide;
                 default:
                     return tier == VehicleTier.Cheap ? VehicleScreen.None
                         : tier == VehicleTier.Top || tier == VehicleTier.Super ? VehicleScreen.Big : VehicleScreen.Centre;
@@ -103,14 +106,14 @@ namespace CityGame.Vehicles
         public static string CheckScreen(VehicleModelConfig model)
         {
             string text = (model.screen ?? string.Empty).ToLowerInvariant();
-            if (text.Length > 0 && text != "none" && text != "small" && text != "centre" && text != "big")
+            if (text.Length > 0 && text != "none" && text != "small" && text != "centre" && text != "big" && text != "wide")
             {
-                throw new FormatException("The screen of " + model.id + " must be none, small, centre or big.");
+                throw new FormatException("The screen of " + model.id + " must be none, small, centre, big or wide.");
             }
             if (model.Tier == VehicleTier.Cheap)
             {
                 model.driver_display = false;
-                if (text == "centre" || text == "big")
+                if (text == "centre" || text == "big" || text == "wide")
                 {
                     text = "small";
                 }

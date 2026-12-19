@@ -69,6 +69,8 @@ namespace CityGame.Vehicles
         public float battery_kwh = 0f;
         public float battery_kwh_per_100km = 0f;
         public int seats = 4;
+        /// <summary>Litres of room in the boot (shown in the car; storing things comes later, see <see cref="VehicleBoot"/>).</summary>
+        public int boot_litres = 300;
         public int price_cents = 0;
 
         /// <summary>none, small (clock, radio and speed), centre (tiles) or big (the same, larger). Empty: what fits the tier.</summary>
@@ -188,11 +190,11 @@ namespace CityGame.Vehicles
     /// the console command reloadconfig. km/h everywhere players see a speed.
     /// </summary>
     [Serializable]
-    public class VehicleConfig
+    public partial class VehicleConfig
     {
         /// <summary>2 brought the tyre curve, the steering help and the downforce; 3 the brands, the screens and the loose
-        /// parts; 4 the seatbelt; 5 the brakes, the gears, tipping over and the gentler damage.</summary>
-        public const int CurrentVersion = 5;
+        /// parts; 4 the seatbelt; 5 the brakes, the gears, tipping over and the gentler damage; 6 the size of the boot and catalogue prices.</summary>
+        public const int CurrentVersion = 6;
 
         public int version = 1;
         public VehicleEconomyConfig economy = new VehicleEconomyConfig();
@@ -225,102 +227,6 @@ namespace CityGame.Vehicles
             }
             config.Validate();
             return config;
-        }
-
-        /// <summary>
-        /// Brings an older file up to date in memory: what its version did not know yet comes from the defaults, everything else (prices,
-        /// damage, models) stays as it was. So a server whose config file cannot be written needs no manual step. False when it was already
-        /// up to date.
-        /// </summary>
-        public bool Upgrade(VehicleConfig defaults)
-        {
-            if (version >= CurrentVersion)
-            {
-                return false;
-            }
-            UpgradeDriving(defaults);
-            if (version == 4)
-            {
-                version = CurrentVersion;
-                return true;
-            }
-            damage.seatbelt_injury_factor = defaults.damage.seatbelt_injury_factor;
-            if (version == 3)
-            {
-                version = CurrentVersion;
-                return true;
-            }
-            bool oldHandling = version < 2;
-            if (oldHandling)
-            {
-                handling_levels = defaults.handling_levels;
-            }
-            brands = defaults.brands;
-            loose_parts = defaults.loose_parts;
-            for (int i = 0; i < models.Length; i++)
-            {
-                int index = defaults.ModelIndex(models[i].id);
-                if (index < 0)
-                {
-                    continue;
-                }
-                VehicleModelConfig same = defaults.models[index];
-                if (oldHandling)
-                {
-                    models[i].downforce_area = same.downforce_area;
-                }
-                models[i].brand = same.brand;
-                models[i].screen = same.screen;
-                models[i].driver_display = same.driver_display;
-                models[i].driver_map = same.driver_map;
-            }
-            version = CurrentVersion;
-            return true;
-        }
-
-        /// <summary>Version 5: numbers that are new in it. What it replaced (brake_g and brake) has no meaning any more.</summary>
-        private void UpgradeDriving(VehicleConfig defaults)
-        {
-            for (int i = 0; i < handling_levels.Length; i++)
-            {
-                HandlingLevelConfig from = defaults.handling_levels[i];
-                HandlingLevelConfig to = handling_levels[i];
-                to.stop_factor = from.stop_factor;
-                to.lock_seconds = from.lock_seconds;
-                to.lock_grip = from.lock_grip;
-                to.abs = from.abs;
-                to.tip_margin = from.tip_margin;
-                to.flip_side_kmh = from.flip_side_kmh;
-            }
-            // Small bumps do nothing any more. What happens to people who are hit stays as it was in the file.
-            damage.min_impact_kmh = defaults.damage.min_impact_kmh;
-            damage.points_per_kmh = defaults.damage.points_per_kmh;
-            damage.lights_break_kmh = defaults.damage.lights_break_kmh;
-            damage.glass_breaks_kmh = defaults.damage.glass_breaks_kmh;
-            for (int i = 0; loose_parts != null && loose_parts.rules != null && i < loose_parts.rules.Length; i++)
-            {
-                for (int j = 0; j < defaults.loose_parts.rules.Length; j++)
-                {
-                    if (loose_parts.rules[i].part == defaults.loose_parts.rules[j].part)
-                    {
-                        loose_parts.rules[i].min_hit_kmh = defaults.loose_parts.rules[j].min_hit_kmh;
-                    }
-                }
-            }
-            for (int i = 0; i < models.Length; i++)
-            {
-                int index = defaults.ModelIndex(models[i].id);
-                if (index >= 0)
-                {
-                    VehicleModelConfig same = defaults.models[index];
-                    models[i].stop_from_100_m = same.stop_from_100_m;
-                    models[i].gears = same.gears;
-                    models[i].gear_ratios = same.gear_ratios;
-                    models[i].final_drive = same.final_drive;
-                    models[i].redline_rpm = same.redline_rpm;
-                    models[i].idle_rpm = same.idle_rpm;
-                }
-            }
         }
 
         /// <summary>Clamps every number into a range the physics can always handle and checks that the lists are complete.</summary>
@@ -439,6 +345,7 @@ namespace CityGame.Vehicles
             m.battery_kwh = Mathf.Clamp(m.battery_kwh, 0f, 200f);
             m.battery_kwh_per_100km = Mathf.Clamp(m.battery_kwh_per_100km, 0f, 80f);
             m.seats = Mathf.Clamp(m.seats, 1, VehicleSeats.Max);
+            m.boot_litres = Mathf.Clamp(m.boot_litres, 0, 5000);
             m.price_cents = Mathf.Max(0, m.price_cents);
             if (m.UsesFuel && m.fuel_litres <= 0f)
             {

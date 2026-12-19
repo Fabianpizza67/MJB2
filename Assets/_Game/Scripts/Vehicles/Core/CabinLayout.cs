@@ -88,6 +88,10 @@ namespace CityGame.Vehicles
             instruments = new CabinPanel(new Vector3(driverX, beltY - 0.018f, dashBack + 0.03f), Quaternion.Euler(14f, 0f, 0f), new Vector2(0.3f, 0.3f * 140f / 320f));
             switch (screenKind)
             {
+                case VehicleScreen.Wide:
+                    // From beside the driver's instruments to in front of the passenger.
+                    screen = new CabinPanel(new Vector3(0.11f, beltY + 0.024f, dashBack + 0.005f), Quaternion.Euler(12f, 0f, 0f), new Vector2(0.56f, 0.21f));
+                    break;
                 case VehicleScreen.Big:
                     screen = new CabinPanel(new Vector3(0.03f, beltY + 0.02f, dashBack + 0.005f), Quaternion.Euler(12f, 0f, 0f), new Vector2(0.4f, 0.2f));
                     break;

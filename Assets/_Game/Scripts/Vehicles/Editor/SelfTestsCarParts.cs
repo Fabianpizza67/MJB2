@@ -42,7 +42,7 @@ namespace CityGame.Vehicles.EditorTools
             {
                 bool cheap = m.Tier == VehicleTier.Cheap;
                 bool top = m.Tier == VehicleTier.Top || m.Tier == VehicleTier.Super;
-                tiers &= cheap ? m.Screen <= VehicleScreen.Small && !m.driver_display : top ? m.Screen == VehicleScreen.Big && m.driver_display : m.Screen == VehicleScreen.Centre && !m.driver_display;
+                tiers &= cheap ? m.Screen <= VehicleScreen.Small && !m.driver_display : top ? m.Screen >= VehicleScreen.Big && m.driver_display : m.Screen == VehicleScreen.Centre && !m.driver_display;
                 tiers &= VehicleEquipment.HasApp(m) == (VehicleEquipment.AppOf(Config, m) != null);
                 tiers &= !cheap || VehicleEquipment.AppOf(Config, m) == null;
             }

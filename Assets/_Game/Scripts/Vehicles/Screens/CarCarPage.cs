@@ -24,6 +24,7 @@ namespace CityGame.Vehicles.Screens
 
         private readonly NumberText forward = new NumberText("Forward  ", " cm");
         private readonly NumberText up = new NumberText("Height  ", " cm");
+        private readonly NumberText boot = new NumberText("", " litres");
         private View view;
         private float scroll;
 
@@ -86,7 +87,7 @@ namespace CityGame.Vehicles.Screens
                 case View.Seat: return 3;
                 case View.Windows: return WindowNames.Length;
                 case View.Keys: return CarKeyList.Count + 1;
-                default: return 11;
+                default: return 12;
             }
         }
 
@@ -128,6 +129,7 @@ namespace CityGame.Vehicles.Screens
             }
             CabinLevel level = CabinLayout.LevelOf(car.Model.Tier);
             ListRow(ui, Line(row++, width), "Tracker", level == CabinLevel.Cheap ? "None" : "Working");
+            ListRow(ui, Line(row++, width), "Boot", boot.Of(VehicleBoot.Litres(car.Model)));
             if (owner && level != CabinLevel.Cheap)
             {
                 DrawAmbient(ui, car, Line(row++, width));

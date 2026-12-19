@@ -93,17 +93,25 @@ namespace CityGame.Vehicles
             return Apply(Upgraded(json), out string error) ? null : error;
         }
 
-        /// <summary>An older file with the current handling numbers; the file itself is left alone.</summary>
+        /// <summary>A kept file with everything it does not have yet, also whole new models; the file itself is left alone.</summary>
         public static string Upgraded(string json)
         {
             try
             {
                 VehicleConfig old = VehicleConfig.Parse(json);
-                if (!old.Upgrade(VehicleConfig.Parse(DefaultsJson())))
+                int had = old.version;
+                if (!old.Upgrade(VehicleConfig.Parse(DefaultsJson()), out string added))
                 {
                     return json;
                 }
-                Debug.Log(FileName + " is from an older version: what it does not have yet comes from this version, the other numbers are kept.");
+                if (had < VehicleConfig.CurrentVersion)
+                {
+                    Debug.Log(FileName + " is from an older version: what it does not have yet comes from this version, the other numbers are kept.");
+                }
+                if (added.Length > 0)
+                {
+                    Debug.Log(FileName + " does not have " + added + "; the built-in numbers are used for it. The file itself is not changed.");
+                }
                 return JsonUtility.ToJson(old);
             }
             catch (FormatException)

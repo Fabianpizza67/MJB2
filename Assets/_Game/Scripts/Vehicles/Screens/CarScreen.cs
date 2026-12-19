@@ -57,7 +57,7 @@ namespace CityGame.Vehicles.Screens
 
         public static Vector2 SizeOf(VehicleScreen kind)
         {
-            return kind == VehicleScreen.Big ? new Vector2(560f, 280f) : kind == VehicleScreen.Small ? new Vector2(250f, 150f) : new Vector2(420f, 260f);
+            return kind == VehicleScreen.Wide ? new Vector2(768f, 288f) : kind == VehicleScreen.Big ? new Vector2(560f, 280f) : kind == VehicleScreen.Small ? new Vector2(250f, 150f) : new Vector2(420f, 260f);
         }
 
         public void Use(VehicleNet car)
@@ -185,7 +185,7 @@ namespace CityGame.Vehicles.Screens
 
         private void DrawHome(PhoneUi ui, Rect body)
         {
-            bool big = Kind == VehicleScreen.Big;
+            bool big = Kind >= VehicleScreen.Big;
             int shown = 0;
             for (int i = 0; i < CarScreenPrefs.Order.Count; i++)
             {

@@ -1,0 +1,159 @@
+using System;
+using UnityEngine;
+
+namespace CityGame.Vehicles
+{
+    public partial class VehicleConfig
+    {
+        /// <summary>
+        /// Brings a file up to date in memory: what its version did not know yet comes from the defaults, and so does every model it does not
+        /// have; everything else (prices, damage, models) stays as it was. So a server whose config file is kept at every update needs no
+        /// manual step. False when nothing had to be added. <paramref name="added"/> names the new models.
+        /// </summary>
+        public bool Upgrade(VehicleConfig defaults, out string added)
+        {
+            bool old = version < CurrentVersion;
+            if (version < 5)
+            {
+                UpgradeToFive(defaults);
+            }
+            if (version < 6)
+            {
+                UpgradeBoots(defaults);
+            }
+            version = Mathf.Max(version, CurrentVersion);
+            added = AddMissingModels(defaults);
+            return old || added.Length > 0;
+        }
+
+        /// <summary>Version 6: the boots, and a price for every model that had none.</summary>
+        private void UpgradeBoots(VehicleConfig defaults)
+        {
+            for (int i = 0; i < models.Length; i++)
+            {
+                int index = defaults.ModelIndex(models[i].id);
+                if (index >= 0)
+                {
+                    models[i].boot_litres = defaults.models[index].boot_litres;
+                    models[i].price_cents = models[i].price_cents > 0 ? models[i].price_cents : defaults.models[index].price_cents;
+                }
+            }
+        }
+
+        /// <summary>New models go at the end, so the numbers of the models in the file do not change. A brand comes along when it is new too.</summary>
+        private string AddMissingModels(VehicleConfig defaults)
+        {
+            string added = string.Empty;
+            for (int i = 0; i < defaults.models.Length; i++)
+            {
+                VehicleModelConfig model = defaults.models[i];
+                if (ModelIndex(model.id) >= 0)
+                {
+                    continue;
+                }
+                Array.Resize(ref models, models.Length + 1);
+                models[models.Length - 1] = model;
+                added += (added.Length > 0 ? ", " : string.Empty) + model.id;
+                AddBrand(defaults, model.brand);
+            }
+            return added;
+        }
+
+        private void AddBrand(VehicleConfig defaults, string name)
+        {
+            if (Array.Exists(brands, b => string.Equals(b.name, name, StringComparison.OrdinalIgnoreCase)))
+            {
+                return;
+            }
+            VehicleBrandConfig brand = Array.Find(defaults.brands, b => string.Equals(b.name, name, StringComparison.OrdinalIgnoreCase));
+            if (brand != null && !Array.Exists(brands, b => b.id == brand.id))
+            {
+                Array.Resize(ref brands, brands.Length + 1);
+                brands[brands.Length - 1] = brand;
+            }
+        }
+
+        private void UpgradeToFive(VehicleConfig defaults)
+        {
+            UpgradeDriving(defaults);
+            if (version == 4)
+            {
+                return;
+            }
+            damage.seatbelt_injury_factor = defaults.damage.seatbelt_injury_factor;
+            if (version == 3)
+            {
+                return;
+            }
+            bool oldHandling = version < 2;
+            if (oldHandling)
+            {
+                handling_levels = defaults.handling_levels;
+            }
+            brands = defaults.brands;
+            loose_parts = defaults.loose_parts;
+            for (int i = 0; i < models.Length; i++)
+            {
+                int index = defaults.ModelIndex(models[i].id);
+                if (index < 0)
+                {
+                    continue;
+                }
+                VehicleModelConfig same = defaults.models[index];
+                if (oldHandling)
+                {
+                    models[i].downforce_area = same.downforce_area;
+                }
+                models[i].brand = same.brand;
+                models[i].screen = same.screen;
+                models[i].driver_display = same.driver_display;
+                models[i].driver_map = same.driver_map;
+            }
+        }
+
+        /// <summary>Version 5: numbers that are new in it. What it replaced (brake_g and brake) has no meaning any more.</summary>
+        private void UpgradeDriving(VehicleConfig defaults)
+        {
+            for (int i = 0; i < handling_levels.Length; i++)
+            {
+                HandlingLevelConfig from = defaults.handling_levels[i];
+                HandlingLevelConfig to = handling_levels[i];
+                to.stop_factor = from.stop_factor;
+                to.lock_seconds = from.lock_seconds;
+                to.lock_grip = from.lock_grip;
+                to.abs = from.abs;
+                to.tip_margin = from.tip_margin;
+                to.flip_side_kmh = from.flip_side_kmh;
+            }
+            // Small bumps do nothing any more. What happens to people who are hit stays as it was in the file.
+            damage.min_impact_kmh = defaults.damage.min_impact_kmh;
+            damage.points_per_kmh = defaults.damage.points_per_kmh;
+            damage.lights_break_kmh = defaults.damage.lights_break_kmh;
+            damage.glass_breaks_kmh = defaults.damage.glass_breaks_kmh;
+            for (int i = 0; loose_parts != null && loose_parts.rules != null && i < loose_parts.rules.Length; i++)
+            {
+                for (int j = 0; j < defaults.loose_parts.rules.Length; j++)
+                {
+                    if (loose_parts.rules[i].part == defaults.loose_parts.rules[j].part)
+                    {
+                        loose_parts.rules[i].min_hit_kmh = defaults.loose_parts.rules[j].min_hit_kmh;
+                    }
+                }
+            }
+            for (int i = 0; i < models.Length; i++)
+            {
+                int index = defaults.ModelIndex(models[i].id);
+                if (index >= 0)
+                {
+                    VehicleModelConfig same = defaults.models[index];
+                    models[i].stop_from_100_m = same.stop_from_100_m;
+                    models[i].gears = same.gears;
+                    models[i].gear_ratios = same.gear_ratios;
+                    models[i].final_drive = same.final_drive;
+                    models[i].redline_rpm = same.redline_rpm;
+                    models[i].idle_rpm = same.idle_rpm;
+                }
+            }
+        }
+    }
+}

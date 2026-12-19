@@ -110,7 +110,7 @@ namespace CityGame.Vehicles.Screens
         }
 
         /// <summary>The map picture is only made once something on the screens shows a map.</summary>
-        private bool NeedsMap => car.Model.driver_map || Screen.Kind == VehicleScreen.Big && Screen.Open == null || Screen.Open == CarTile.Navigation;
+        private bool NeedsMap => car.Model.driver_map || Screen.Kind >= VehicleScreen.Big && Screen.Open == null || Screen.Open == CarTile.Navigation;
 
         private void Use(VehicleNet now)
         {

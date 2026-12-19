@@ -166,7 +166,7 @@ Car console commands (also in the game under F10, "Run car command"; every chang
 | `setinterior <plate> <part> <value>` | changes the inside of a car; parts are `seat`, `seatcolour`, `trim`, `dash`, `ambient`, `brightness` and `light`. `setinterior <plate> standard` puts the normal interior back, `setinterior <plate>` shows it |
 | `reloadconfig` | reads `vehicles.config.json` again and sends it to everybody |
 
-Models: `zeppa_uno`, `orvik_e`, `lindro_familia`, `lindro_sedan`, `corvane_eq`, `astrel_terra`, `velcore_fulmine`, `politie`.
+Models: `zeppa_uno`, `orvik_e`, `lindro_familia`, `lindro_sedan`, `corvane_eq`, `astrel_terra`, `velcore_fulmine`, `politie`, `corvane_halden`.
 
 Settings in `server.config.json`:
 - `min_handling_level` (1-5, default 1): the lowest handling level drivers may use. 1 is the most help, 5 a raw simulation;
@@ -180,7 +180,7 @@ logs "could not be read" and uses the defaults. To change the numbers: edit `/op
 then type `reloadconfig` (no restart needed). A file with mistakes is refused and the log says why; the old numbers stay.
 
 Since version 3 the file also has `brands` (each brand has a phone app), `loose_parts` (when parts come off and what they cost) and, per model,
-`screen` (none, small, centre or big), `driver_display` and `driver_map`. An older file keeps working: what it does not have yet comes from the
+`screen` (none, small, centre, big or wide), `driver_display` and `driver_map`. An older file keeps working: what it does not have yet comes from the
 defaults. To change these, copy the new blocks from `vehicles.config.example.json` into your file and set `"version": 3`.
 Version 4 adds `seatbelt_injury_factor` to `damage`: what is left of a crash injury when somebody wears a seatbelt (0.4 = 40 %, 1 = the belt does
 nothing). A version 3 file keeps working and uses 0.4.
@@ -196,6 +196,11 @@ Version 5 (game protocol 11) changes how cars drive:
 
 A file from before version 5 keeps working: your prices and the numbers for people who are hit stay, and the driving, braking, gearbox and crash numbers
 above come from the defaults. They are not written into your file. To change them, copy the new blocks from `vehicles.config.example.json` and set `"version": 5`.
+
+Version 6 (game protocol 12) adds `boot_litres` per model, a `price_cents` for every model (shown nowhere and charged nowhere yet), the screen
+kind `wide`, and the model `corvane_halden`. **You do not have to edit your file.** A model that is missing from your `vehicles.config.json` is used with
+the numbers of `vehicles.config.example.json` (they are built into the server), and the log says so at the start and at `reloadconfig`. That also means
+that a model cannot be taken out of the game by deleting it from the file. The file itself is never changed.
 
 Cars are stored in the tables `vehicles`, `vehicle_keys` and `account_items` (migration `003_vehicles.sql`, run automatically
 at start). Migration `006_car_parts.sql` adds two columns to `vehicles`: the missing parts and auto-unlock. It changes no existing data.
