@@ -18,6 +18,8 @@ namespace CityGame.Vehicles
     /// </summary>
     public sealed class VehicleStyle
     {
+        public const float WheelInset = 0.03f;
+
         public VehicleShape shape;
         public float length;
         public float width;
@@ -68,10 +70,11 @@ namespace CityGame.Vehicles
                 case "corvane_eq": s.shape = VehicleShape.Sedan; s.paintGloss = 255; break;
                 case "astrel_terra": s.shape = VehicleShape.Suv; break;
                 case "velcore_fulmine": s.shape = VehicleShape.Coupe; s.spoiler = true; s.paintGloss = 255; break;
+                case "corvane_halden": s.shape = VehicleShape.Estate; s.paintGloss = 255; break;
                 case "politie": s.police = true; s.lightBar = true; break;
             }
-            // Wheels sit flush with the body side (a little out), whatever the physics track is: visible, never inside the body.
-            s.wheelX = Mathf.Max(s.wheelX, s.halfWidth - s.wheelWidth * 0.5f + 0.015f);
+            // Tyres stand a little inside the widest line of the body, whatever the physics track is: in the arch, never through the side.
+            s.wheelX = s.halfWidth - WheelInset - s.wheelWidth * 0.5f;
             if (model.Tier == VehicleTier.Police)
             {
                 s.police = true;

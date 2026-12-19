@@ -61,12 +61,12 @@ namespace CityGame.Vehicles
         /// <summary>Somebody gets in or out through this door. Again while it moves: it simply opens once more. A door that fell off does nothing.</summary>
         public void SwingDoor(int seat)
         {
-            if (meshes == null || net == null || net.Layout == null || detailLevel > 1)
+            if (meshes == null || net == null || net.Layout == null || bodyDetail == CarDetail.Far)
             {
                 return;
             }
             int part = DoorOfSeat(seat, meshes.style.rearDoors, net.Layout.seatTop[Mathf.Clamp(seat, 0, net.Layout.seats - 1)].x);
-            LoosePieceMesh shape = VehicleLooseParts.Has(shownMissing, part) ? null : meshes.Loose(part);
+            LoosePieceMesh shape = VehicleLooseParts.Has(shownMissing, part) ? null : meshes.Loose(part, bodyDetail);
             if (shape == null)
             {
                 return;
@@ -89,7 +89,7 @@ namespace CityGame.Vehicles
             Set(swing.glass, swing.glassMesh, WindowDown(at) < 0.05f ? meshes.DoorGlass(part) : null, -hinge, glassRenderer.sharedMaterial);
             Set(swing.inside, swing.insideMesh, interior != null && interiorRenderer.enabled ? interior.body.Door(part) : null, -hinge, interiorRenderer.sharedMaterial);
             int mirrorPart = part == VehicleLooseParts.DoorFrontLeft ? VehicleLooseParts.MirrorLeft : part == VehicleLooseParts.DoorFrontRight ? VehicleLooseParts.MirrorRight : -1;
-            LoosePieceMesh mirror = mirrorPart >= 0 && !VehicleLooseParts.Has(shownMissing, mirrorPart) ? meshes.Loose(mirrorPart) : null;
+            LoosePieceMesh mirror = mirrorPart >= 0 && !VehicleLooseParts.Has(shownMissing, mirrorPart) ? meshes.Loose(mirrorPart, bodyDetail) : null;
             Set(swing.mirror, swing.mirrorMesh, mirror?.mesh, mirror != null ? mirror.centre - hinge : Vector3.zero, bodyRenderer.sharedMaterial);
             openDoors |= (ushort)(1 << part | (mirror != null ? 1 << mirrorPart : 0));
             swing.hinge.gameObject.SetActive(true);

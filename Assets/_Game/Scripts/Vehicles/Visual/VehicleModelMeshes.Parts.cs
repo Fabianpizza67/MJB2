@@ -17,19 +17,18 @@ namespace CityGame.Vehicles
     {
         private const float ThinnestPart = 0.06f;
 
-        public byte[] bodyParts;
         public byte[] glassParts;
         public Vector3[] glassVertices;
         private readonly Mesh[] doorGlass = new Mesh[VehicleLooseParts.Count];
         private Mesh wiper;
-        private int[] bodyTriangles;
         private int[] glassTriangles;
-        private readonly LoosePieceMesh[] loose = new LoosePieceMesh[VehicleLooseParts.Count];
+        private readonly LoosePieceMesh[] loose = new LoosePieceMesh[VehicleLooseParts.Count * Details];
 
         /// <summary>The body's triangles without the missing parts.</summary>
-        public List<int> BodyWithout(ushort missing)
+        public List<int> BodyWithout(ushort missing, CarDetail detail = CarDetail.Simple)
         {
-            return Without(bodyTriangles, bodyParts, missing);
+            CarBodyMesh body = Body(detail);
+            return Without(body.indices, body.parts, missing);
         }
 
         /// <summary>The windows without those in missing doors.</summary>
@@ -99,8 +98,9 @@ namespace CityGame.Vehicles
             return mesh;
         }
 
-        public bool HasPart(int part)
+        public bool HasPart(int part, CarDetail detail = CarDetail.Simple)
         {
+            byte[] bodyParts = Body(detail).parts;
             for (int i = 0; i < bodyParts.Length; i++)
             {
                 if (bodyParts[i] == part + 1)
@@ -128,14 +128,19 @@ namespace CityGame.Vehicles
         }
 
         /// <summary>The mesh of one part, seen from both sides, or null when this model has no such part.</summary>
-        public LoosePieceMesh Loose(int part)
+        public LoosePieceMesh Loose(int part, CarDetail detail = CarDetail.Simple)
         {
-            if (loose[part] != null || !HasPart(part))
+            int at = (int)detail * VehicleLooseParts.Count + part;
+            if (loose[at] != null || !HasPart(part, detail))
             {
-                return loose[part];
+                return loose[at];
             }
-            Vector3[] normals = body.normals;
-            Color32[] colors = body.colors32;
+            CarBodyMesh body = Body(detail);
+            Vector3[] bodyVertices = body.vertices;
+            int[] bodyTriangles = body.indices;
+            byte[] bodyParts = body.parts;
+            Vector3[] normals = body.mesh.normals;
+            Color32[] colors = body.mesh.colors32;
             List<Vector3> vertices = new List<Vector3>();
             List<Vector3> outNormals = new List<Vector3>();
             List<Color32> outColors = new List<Color32>();
@@ -165,14 +170,14 @@ namespace CityGame.Vehicles
             {
                 vertices[i] -= centre;
             }
-            Mesh mesh = new Mesh { name = body.name + " " + VehicleLooseParts.Ids[part] };
+            Mesh mesh = new Mesh { name = body.mesh.name + " " + VehicleLooseParts.Ids[part] };
             mesh.SetVertices(vertices);
             mesh.SetNormals(outNormals);
             mesh.SetColors(outColors);
             mesh.SetTriangles(triangles, 0);
             mesh.RecalculateBounds();
-            loose[part] = new LoosePieceMesh { mesh = mesh, centre = centre, size = Vector3.Max(max - min, Vector3.one * ThinnestPart) };
-            return loose[part];
+            loose[at] = new LoosePieceMesh { mesh = mesh, centre = centre, size = Vector3.Max(max - min, Vector3.one * ThinnestPart) };
+            return loose[at];
         }
     }
 }

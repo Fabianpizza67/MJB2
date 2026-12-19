@@ -102,6 +102,98 @@ namespace CityGame.Vehicles
             triangles.Add(i + 2);
         }
 
+        /// <summary>A quad in any winding that shows the side pointing along <paramref name="outward"/>; a corner that falls together with the next leaves a triangle.</summary>
+        public void Face(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 outward, Color32 color)
+        {
+            const float same = 1e-7f;
+            if ((a - b).sqrMagnitude < same)
+            {
+                Tri(a, c, d, outward, color);
+            }
+            else if ((c - d).sqrMagnitude < same)
+            {
+                Tri(a, b, c, outward, color);
+            }
+            else if ((b - c).sqrMagnitude < same)
+            {
+                Tri(a, b, d, outward, color);
+            }
+            else if ((a - d).sqrMagnitude < same)
+            {
+                Tri(a, b, c, outward, color);
+            }
+            else if (Vector3.Dot(Vector3.Cross(c - a, d - b), outward) >= 0f)
+            {
+                Quad(a, b, c, d, color);
+            }
+            else
+            {
+                Quad(a, d, c, b, color);
+            }
+        }
+
+        public void Tri(Vector3 a, Vector3 b, Vector3 c, Vector3 outward, Color32 color)
+        {
+            Vector3 n = Vector3.Cross(b - a, c - a);
+            if (n.sqrMagnitude < 1e-12f)
+            {
+                return;
+            }
+            if (Vector3.Dot(n, outward) >= 0f)
+            {
+                Triangle(a, b, c, color);
+            }
+            else
+            {
+                Triangle(a, c, b, color);
+            }
+        }
+
+        private readonly Dictionary<long, int> first = new Dictionary<long, int>(2048);
+        private int[] next = new int[0];
+        private readonly List<Vector3> smooth = new List<Vector3>(2048);
+
+        /// <summary>Rounds the light over edges flatter than an angle: corners in the same place share their normal. Sharper edges stay sharp.</summary>
+        public void Smooth(int from, float degrees)
+        {
+            float limit = Mathf.Cos(degrees * Mathf.Deg2Rad);
+            first.Clear();
+            smooth.Clear();
+            if (next.Length < vertices.Count)
+            {
+                next = new int[vertices.Count * 2];
+            }
+            for (int i = from; i < vertices.Count; i++)
+            {
+                long key = Key(vertices[i]);
+                next[i] = first.TryGetValue(key, out int other) ? other : -1;
+                first[key] = i;
+            }
+            for (int i = from; i < vertices.Count; i++)
+            {
+                Vector3 own = normals[i];
+                Vector3 sum = Vector3.zero;
+                for (int j = first[Key(vertices[i])]; j >= 0; j = next[j])
+                {
+                    if (Vector3.Dot(own, normals[j]) >= limit)
+                    {
+                        sum += normals[j];
+                    }
+                }
+                smooth.Add(sum.normalized);
+            }
+            for (int i = 0; i < smooth.Count; i++)
+            {
+                normals[from + i] = smooth[i];
+            }
+        }
+
+        /// <summary>The place in half millimetres.</summary>
+        private static long Key(Vector3 p)
+        {
+            return ((long)Mathf.RoundToInt(p.x * 2000f) & 0xFFFFF) << 40 | ((long)Mathf.RoundToInt(p.y * 2000f) & 0xFFFFF) << 20 | (long)Mathf.RoundToInt(p.z * 2000f) & 0xFFFFF;
+        }
+
         /// <summary>An axis-aligned box between two corners.</summary>
         public void Box(Vector3 min, Vector3 max, Color32 color, bool bottom = true)
         {

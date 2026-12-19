@@ -154,7 +154,7 @@ Car console commands (also in the game under F10, "Run car command"; every chang
 
 | Command | What it does |
 |---|---|
-| `spawncar <model> [paint 0-9] [owner name or -] [here or player name or x,y,z]` | a new car (4 m in front of a player, or at a point) |
+| `spawncar <model> [paint 0-15] [owner name or -] [here or player name or x,y,z]` | a new car (4 m in front of a player, or at a point) |
 | `removecar <plate>` | removes a car and its key (anyone inside is taken out first) |
 | `repaircar <plate>` / `refuel <plate>` | repairs everything, also missing parts and a broken engine / fills the tank and battery |
 | `detachpart <plate> <part>` | takes a part off: `front_bumper`, `rear_bumper`, `hood`, `boot`, `door_front_left`, `door_front_right`, `door_rear_left`, `door_rear_right`, `mirror_left`, `mirror_right` |

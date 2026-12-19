@@ -15,7 +15,7 @@ namespace CityGame.Vehicles.EditorTools
     /// </summary>
     public static class VehicleModelSheet
     {
-        private const int Cell = 384;
+        private const int Cell = 480;
 
         [MenuItem("City/Vehicles/Render Model Sheet", priority = 41)]
         public static void Render()
@@ -58,8 +58,8 @@ namespace CityGame.Vehicles.EditorTools
                 StringBuilder report = new StringBuilder("VEHICLE MODELS (triangles, draw calls close up):");
                 for (int i = 0; i < models.Length; i++)
                 {
-                    GameObject car = BuildPreview(i, i % VehiclePaints.Count, materials, scene, out int triangles, out int drawCalls);
                     VehicleModelConfig m = models[i];
+                    GameObject car = BuildPreview(i, VehiclePaints.Default(m), CarDetail.High, false, materials, scene, out int triangles, out int drawCalls);
                     report.Append("\n  ").Append(m.id).Append(": ").Append(triangles).Append(" triangles, ").Append(drawCalls).Append(" draw calls");
 
                     cam.transform.position = new Vector3(m.length * 1.25f, m.height * 1.3f, m.length * 1.35f);
@@ -96,6 +96,7 @@ namespace CityGame.Vehicles.EditorTools
                     cam.fieldOfView = 30f;
                     Object.DestroyImmediate(car);
                 }
+                report.Append(Outside(models, materials, scene, cam, rt));
                 Directory.CreateDirectory("Temp");
                 File.WriteAllBytes("Temp/VehicleModels.png", sheet.EncodeToPNG());
                 File.WriteAllBytes("Temp/VehicleInterior.png", inside.EncodeToPNG());
@@ -113,6 +114,37 @@ namespace CityGame.Vehicles.EditorTools
             }
         }
 
+        private static readonly Vector3[] Views =
+        {
+            new Vector3(0.95f, 0.75f, 1.15f), new Vector3(-0.95f, 0.75f, -1.15f), new Vector3(1.75f, 0.3f, 0f), new Vector3(0.95f, 0.75f, 1.15f), new Vector3(0.95f, 0.75f, 1.15f)
+        };
+
+        /// <summary>Temp/VehicleLods.png: one row per model with the front, the back with the lights on and the side on High, then the simple and the far shape.</summary>
+        private static string Outside(VehicleModelConfig[] models, VehicleMaterials materials, Scene scene, Camera cam, RenderTexture rt)
+        {
+            StringBuilder report = new StringBuilder("\nOUTSIDE (triangles High / Simple / Far, without interior):");
+            Texture2D sheet = new Texture2D(Cell * Views.Length, Cell * models.Length, TextureFormat.RGB24, false);
+            for (int i = 0; i < models.Length; i++)
+            {
+                VehicleModelConfig m = models[i];
+                for (int v = 0; v < Views.Length; v++)
+                {
+                    CarDetail detail = v < 3 ? CarDetail.High : v == 3 ? CarDetail.Simple : CarDetail.Far;
+                    GameObject car = BuildPreview(i, VehiclePaints.Default(m), detail, v == 1, materials, scene, out _, out _);
+                    cam.transform.position = Views[v] * (m.length * 0.5f + 2.6f) * 1.12f;
+                    cam.transform.LookAt(new Vector3(0f, m.height * 0.42f, 0f));
+                    Capture(cam, rt, sheet, v, models.Length - 1 - i);
+                    Object.DestroyImmediate(car);
+                }
+                VehicleModelMeshes meshes = VehicleModelMeshes.Get(i, VehiclePaints.Default(m));
+                report.Append("\n  ").Append(m.id).Append(": ").Append(meshes.TrianglesAt(CarDetail.High)).Append(" / ").Append(meshes.TrianglesAt(CarDetail.Simple)).Append(" / ")
+                    .Append(meshes.TrianglesAt(CarDetail.Far));
+            }
+            File.WriteAllBytes("Temp/VehicleLods.png", sheet.EncodeToPNG());
+            Object.DestroyImmediate(sheet);
+            return report.ToString();
+        }
+
         private static void Capture(Camera cam, RenderTexture rt, Texture2D target, int column, int row)
         {
             cam.Render();
@@ -124,20 +156,27 @@ namespace CityGame.Vehicles.EditorTools
         }
 
         /// <summary>The same parts VehicleVisual makes, with every lamp on so they can be checked.</summary>
-        private static GameObject BuildPreview(int model, int paint, VehicleMaterials materials, Scene scene, out int triangles, out int drawCalls)
+        private static GameObject BuildPreview(int model, int paint, CarDetail detail, bool lit, VehicleMaterials materials, Scene scene, out int triangles, out int drawCalls)
         {
             VehicleModelMeshes meshes = VehicleModelMeshes.Get(model, paint);
             GameObject root = new GameObject("Preview");
             SceneManager.MoveGameObjectToScene(root, scene);
             drawCalls = 0;
-            Add(root.transform, meshes.body, materials.body, Vector3.zero, Quaternion.identity, ref drawCalls);
+            Add(root.transform, meshes.Body(detail).mesh, materials.body, Vector3.zero, Quaternion.identity, ref drawCalls);
             Add(root.transform, meshes.glass, materials.glass, Vector3.zero, Quaternion.identity, ref drawCalls);
             VehicleStyle s = meshes.style;
             for (int i = 0; i < 4; i++)
             {
                 bool left = (i & 1) == 0;
                 Vector3 p = new Vector3(left ? -s.wheelX : s.wheelX, s.wheelRadius, i < 2 ? s.frontAxleZ : s.rearAxleZ);
-                Add(root.transform, meshes.wheel, materials.body, p, Quaternion.Euler(0f, left ? 180f : 0f, 0f), ref drawCalls);
+                if (detail != CarDetail.Far)
+                {
+                    Add(root.transform, meshes.Wheel(detail), materials.body, p, Quaternion.Euler(0f, left ? 180f : 0f, 0f), ref drawCalls);
+                }
+                if (detail == CarDetail.High)
+                {
+                    Add(root.transform, meshes.Brake(), materials.body, p, Quaternion.Euler(0f, left ? 180f : 0f, 0f), ref drawCalls);
+                }
             }
             InteriorMeshes inside = InteriorMeshes.Get(model, CarInteriorRules.Standard(CabinLayout.LevelOf(VehicleConfigStore.Current.Model(model).Tier)), InteriorDetail.High);
             MeshRenderer cabin = Add(root.transform, inside.body.mesh, materials.interior, Vector3.zero, Quaternion.identity, ref drawCalls);
@@ -150,12 +189,12 @@ namespace CityGame.Vehicles.EditorTools
             Material[] on = { materials.headOn, materials.tailOn, materials.brakeOn, materials.indicatorOn, materials.indicatorOn, materials.reverseOn, materials.beaconOn, materials.beaconOn };
             for (int g = 0; g < VehicleModelMeshes.LampGroups; g++)
             {
-                if (meshes.lamps[g] != null)
+                if (lit && meshes.lamps[g] != null)
                 {
-                    Add(root.transform, meshes.lamps[g], g == (int)LampGroup.Brake ? materials.lampOff : on[g], Vector3.zero, Quaternion.identity, ref drawCalls);
+                    Add(root.transform, meshes.lamps[g], on[g], Vector3.zero, Quaternion.identity, ref drawCalls);
                 }
             }
-            triangles = meshes.triangles + inside.Triangles + plate.triangles.Length / 3;
+            triangles = meshes.TrianglesAt(detail) + inside.Triangles + plate.triangles.Length / 3;
             return root;
         }
 

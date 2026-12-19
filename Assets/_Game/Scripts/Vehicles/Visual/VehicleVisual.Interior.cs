@@ -10,6 +10,8 @@ namespace CityGame.Vehicles
         private static readonly int AmbientId = Shader.PropertyToID("_Ambient");
         private static readonly int NightId = Shader.PropertyToID("_CarNight");
         private const string DetailKeyword = "_CAR_DETAIL";
+        /// <summary>Reflections of the surroundings in the paint; without it the paint has a plain, cheap shine.</summary>
+        private const string GlossKeyword = "_CAR_GLOSS";
 
         private static int sharedFrame = -1;
         private static int sharedDetail = -1;
@@ -55,19 +57,25 @@ namespace CityGame.Vehicles
             }
             sharedFrame = Time.frameCount;
             Shader.SetGlobalFloat(NightId, Night);
-            int rich = QualityTier.Current == GraphicsPreset.Low ? 0 : 1;
+            int rich = (int)QualityTier.Current;
             if (rich == sharedDetail)
             {
                 return;
             }
             sharedDetail = rich;
-            if (rich == 1)
+            SetKeyword(DetailKeyword, QualityTier.Current != GraphicsPreset.Low);
+            SetKeyword(GlossKeyword, QualityTier.Current == GraphicsPreset.High);
+        }
+
+        private static void SetKeyword(string keyword, bool on)
+        {
+            if (on)
             {
-                Shader.EnableKeyword(DetailKeyword);
+                Shader.EnableKeyword(keyword);
             }
             else
             {
-                Shader.DisableKeyword(DetailKeyword);
+                Shader.DisableKeyword(keyword);
             }
         }
 

@@ -81,6 +81,7 @@ namespace CityGame.Core.EditorTools
             Run("WheelInput", CityGame.Vehicles.EditorTools.SelfTestsWheelInput.Run);
             Run("VehicleLamps", CityGame.Vehicles.EditorTools.SelfTestsVehicleLamps.Run);
             Run("Roads", CityGame.Vehicles.EditorTools.SelfTestsRoads.Run);
+            Run("CarBodies", CityGame.Vehicles.EditorTools.SelfTestsCarBodies.Run);
             Run("CarParts", CityGame.Vehicles.EditorTools.SelfTestsCarParts.Run);
             Run("Cabin", CityGame.Vehicles.EditorTools.SelfTestsCabin.Run);
         }

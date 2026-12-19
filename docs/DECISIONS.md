@@ -1745,3 +1745,14 @@ Corvane EQ, speed readout on, in the editor on the development computer (bytes p
 - **Models** are entries in `vehicles.config.json` (brand, tier, energy, seats, screen, driver display, price). The app of a car follows from the brand name and the tier. The kiosk of the test lot and `spawncar` list every model in the config. Every `price_cents` was 0: nothing in the game sells cars yet.
 - **The live file.** The server reads its own `vehicles.config.json` and brings an older one up to date in memory (`VehicleConfig.Upgrade`); the file itself is never written. A model that was missing in it stayed missing.
 - **Tests** are menu items: `City/Run Self-Tests` (with the database part when `server.config.json` names a `_test` database), `Run Vehicle Self-Tests`, `Run Self-Tests In Play Mode`, and the play tests Shop, Movement, Animation, Vehicle, Phone And Health, Roads, Cabin, Driving and Online. Each ends with one PASS or FAIL line in the console.
+
+### Bodies, wheels and paint (part 1)
+- **One surface, three shapes.** `CarBodyShape` is a set of sums that says where the skin of a car is. `CarBodyBuilder` samples it three times: High (about 6500 triangles with wheels, only on quality High within 28 m), Simple (about 1900) and Far (about 700, wheels included, two draw calls). Low and Medium only use Simple and Far. The change to Far is at 32 / 60 / 90 m on Low / Medium / High.
+- **The glass did not move**, so interiors, seats, screens and views are exactly as they were. Colliders did not change either.
+- **Wheels.** There are real arches now, 7.5 cm wider than the tyre. The tyre stands 3 cm inside the widest line of the body. The drawn track is within 5 % of the config for every model.
+- **Full steering.** The physics turns the wheels up to 36 degrees; no body of this width has room for that. The *drawn* wheel turns at most 26 degrees and slides inwards as it turns. Steering, the steering wheel and force feedback are not changed.
+- **Suspension** is drawn now: the wheel stays on the road while the body leans, at most 5.5 cm up or down.
+- **Dents** depend only on the place on the body, so pieces no longer tear apart, and only go inwards.
+- **Lamps that are off** are part of the body mesh. A parked car close by went from up to 17 draw calls to 9 (13 on High, with brake discs).
+- **Paint:** six colours were added at the end of the list (the number is stored with every car). High has reflections of the surroundings; Low and Medium have a plain shine along the edges without a reflection lookup. Every model has its own colour when nobody chooses one; the supercar is red.
+- **Badges** are invented: Lindro an L with a dot, Corvane an open six-sided ring, Astrel a roof over a line.

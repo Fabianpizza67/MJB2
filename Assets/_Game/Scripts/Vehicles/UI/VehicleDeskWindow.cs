@@ -10,7 +10,7 @@ namespace CityGame.Vehicles
     public sealed class VehicleDeskWindow : MonoBehaviour
     {
         private const float Width = 560f;
-        private const float Height = 470f;
+        private const float Height = 505f;
         private const float ReferenceHeight = 1080f;
         private const float MinScale = 0.8f;
         private const float MaxDistance = 7f;
@@ -20,6 +20,9 @@ namespace CityGame.Vehicles
         private VehicleDesk.Kind kind;
         private int model;
         private int paint;
+        /// <summary>The model the colour was set for: another model starts in its own colour.</summary>
+        private int paintFor = -1;
+        private const int PaintsInRow = 8;
         private Vector3 openedAt;
         private Vector2 scroll;
 
@@ -105,6 +108,11 @@ namespace CityGame.Vehicles
                 }
             }
             GUILayout.EndScrollView();
+            if (paintFor != model)
+            {
+                paintFor = model;
+                paint = VehiclePaints.Default(config.Model(model));
+            }
             bool police = config.Model(model).Tier == VehicleTier.Police;
             GUILayout.Label(police ? "Colour: police livery" : "Colour: " + VehiclePaints.Name(paint));
             if (!police)
@@ -112,6 +120,11 @@ namespace CityGame.Vehicles
                 GUILayout.BeginHorizontal();
                 for (int i = 0; i < VehiclePaints.Count; i++)
                 {
+                    if (i > 0 && i % PaintsInRow == 0)
+                    {
+                        GUILayout.EndHorizontal();
+                        GUILayout.BeginHorizontal();
+                    }
                     Color32 c = VehiclePaints.Color(i);
                     Color old = GUI.backgroundColor;
                     GUI.backgroundColor = new Color(c.r / 255f, c.g / 255f, c.b / 255f) * 1.6f;

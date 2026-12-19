@@ -6,6 +6,7 @@ namespace CityGame.Vehicles
     public sealed partial class VehicleVisual
     {
         private Mesh dentedMesh;
+        private CarBodyMesh dentedOf;
         private Vector3[] dentedVertices;
         private ushort dentedMissing;
         private Mesh openGlass;
@@ -40,7 +41,7 @@ namespace CityGame.Vehicles
             {
                 if ((fresh & (1 << part)) != 0)
                 {
-                    VehicleLoosePieces.Drop(net, meshes, part, materials, velocity);
+                    VehicleLoosePieces.Drop(net, meshes, bodyDetail, part, materials, velocity);
                 }
             }
             bool changed = missing != shownMissing;
@@ -79,10 +80,7 @@ namespace CityGame.Vehicles
                 glassRenderer.sharedMaterial = status.Part(VehicleParts.Windows) < 40 ? materials.glassBroken : materials.glass;
             }
             ApplyDents(status);
-            for (int g = 0; g < lampState.Length; g++)
-            {
-                lampState[g] = -1;
-            }
+            ForgetLamps();
             bool smoking = status.Part(VehicleParts.Engine) < VehicleConfigStore.Current.damage.smoke_below;
             if (smoking && smoke == null)
             {
@@ -102,51 +100,53 @@ namespace CityGame.Vehicles
             float rear = (100 - status.Part(VehicleParts.Rear)) / 100f;
             float left = (100 - status.Part(VehicleParts.Left)) / 100f;
             float right = (100 - status.Part(VehicleParts.Right)) / 100f;
+            CarBodyMesh body = meshes.Body(bodyDetail);
             if (front + rear + left + right <= 0.001f && HiddenParts == 0)
             {
-                bodyFilter.sharedMesh = meshes.body;
+                bodyFilter.sharedMesh = body.mesh;
                 return;
             }
-            if (dentedMesh == null)
+            if (dentedMesh == null || dentedOf != body)
             {
-                dentedMesh = Instantiate(meshes.body);
-                dentedMesh.name = meshes.body.name + " dented";
-                dentedVertices = new Vector3[meshes.bodyVertices.Length];
+                if (dentedMesh != null)
+                {
+                    Destroy(dentedMesh);
+                }
+                dentedOf = body;
+                dentedMesh = Instantiate(body.mesh);
+                dentedMesh.name = body.mesh.name + " dented";
+                dentedVertices = new Vector3[body.vertices.Length];
                 dentedMissing = 0;
             }
             VehicleStyle s = meshes.style;
-            Vector3[] source = meshes.bodyVertices;
-            byte[] regions = meshes.bodyRegions;
-            for (int i = 0; i < source.Length; i++)
+            for (int i = 0; i < dentedVertices.Length; i++)
             {
-                Vector3 v = source[i];
-                float wobble = 0.6f + 0.4f * Mathf.Sin(v.x * 17f + v.y * 23f + v.z * 11f);
-                switch (regions[i])
-                {
-                    case 1:
-                        v.z -= front * 0.22f * wobble * Mathf.Clamp01((v.z - s.frontAxleZ * 0.5f) / (s.halfLength - s.frontAxleZ * 0.5f));
-                        v.y -= front * 0.04f * wobble;
-                        break;
-                    case 2:
-                        v.z += rear * 0.2f * wobble * Mathf.Clamp01((-v.z + s.rearAxleZ * 0.5f) / (s.halfLength + s.rearAxleZ * 0.5f));
-                        break;
-                    case 3:
-                        v.x += left * 0.12f * wobble * Mathf.Clamp01((-v.x) / s.halfWidth);
-                        break;
-                    case 4:
-                        v.x -= right * 0.12f * wobble * Mathf.Clamp01(v.x / s.halfWidth);
-                        break;
-                }
-                dentedVertices[i] = v;
+                dentedVertices[i] = body.regions[i] == 0 ? body.vertices[i] : Dented(body.vertices[i], s, front, rear, left, right);
             }
             dentedMesh.vertices = dentedVertices;
             if (dentedMissing != HiddenParts)
             {
                 dentedMissing = HiddenParts;
-                dentedMesh.SetTriangles(meshes.BodyWithout(HiddenParts), 0, false);
+                dentedMesh.SetTriangles(meshes.BodyWithout(HiddenParts, bodyDetail), 0, false);
             }
             dentedMesh.RecalculateBounds();
             bodyFilter.sharedMesh = dentedMesh;
+        }
+
+        /// <summary>
+        /// Where a point of the body ends up. Only the place counts, so pieces that meet stay together; towards the windows, the sill and the
+        /// wheels the dent runs out. Always inwards: a dent never reaches a wheel from outside.
+        /// </summary>
+        public static Vector3 Dented(Vector3 v, VehicleStyle s, float front, float rear, float left, float right)
+        {
+            float wobble = 0.6f + 0.4f * Mathf.Sin(v.x * 17f + v.y * 23f + v.z * 11f);
+            float nose = Mathf.Clamp01((v.z - s.windshieldBottomZ) / (s.halfLength - s.windshieldBottomZ));
+            float tail = Mathf.Clamp01((s.rearAxleZ - v.z) / (s.halfLength + s.rearAxleZ));
+            float door = Mathf.Sin(Mathf.Clamp01((v.y - s.bottomY) / (s.beltY - s.bottomY)) * Mathf.PI) * Mathf.Clamp01((Mathf.Abs(v.x) - s.halfWidth * 0.7f) / (s.halfWidth * 0.25f));
+            v.z += (rear * 0.2f * tail - front * 0.22f * nose) * wobble;
+            v.y -= front * 0.04f * wobble * nose;
+            v.x -= Mathf.Sign(v.x) * (v.x < 0f ? left : right) * 0.12f * wobble * door;
+            return v;
         }
     }
 }

@@ -33,6 +33,7 @@ Shader "CityGame/Vehicle"
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
+            #pragma multi_compile_fragment _ _CAR_GLOSS
             #pragma multi_compile_fog
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
@@ -88,8 +89,14 @@ Shader "CityGame/Vehicle"
                 half3 viewDir = normalize(GetWorldSpaceViewDir(input.positionWS));
                 half fresnel = pow(1.0h - saturate(dot(n, viewDir)), 4.0h);
                 // Paint: a sharper sky reflection and a small sun highlight; plastic and rubber stay matte.
-                half roughness = lerp(0.9h, 0.25h, gloss);
-                color += GlossyEnvironmentReflection(reflect(-viewDir, n), roughness, 1.0h) * (0.04h + (0.1h + 0.45h * gloss) * fresnel);
+                half roughness = lerp(0.9h, 0.2h, gloss);
+                #if defined(_CAR_GLOSS)
+                // High: the surroundings in the paint, also a little where it is looked at straight on.
+                color += GlossyEnvironmentReflection(reflect(-viewDir, n), roughness, 1.0h) * (0.04h + 0.05h * gloss + (0.1h + 0.5h * gloss) * fresnel);
+                #else
+                // Low and Medium: the light of the sky along the edges, without reading a reflection picture.
+                color += SampleSH(half3(0.0h, 1.0h, 0.0h)) * ((0.02h + 0.4h * gloss) * fresnel);
+                #endif
                 half3 h = normalize(sun.direction + viewDir);
                 color += sun.color * (pow(saturate(dot(n, h)), 90.0h) * 0.6h * gloss * sun.shadowAttenuation);
                 color += _Emission.rgb;

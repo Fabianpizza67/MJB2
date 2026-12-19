@@ -37,7 +37,7 @@ namespace CityGame.Vehicles
         public static int Count => instance != null ? instance.pieces.Count : 0;
 
         /// <summary>A part came off a car: a small puff, and with Full detail the part itself falls on the road.</summary>
-        public static void Drop(VehicleNet car, VehicleModelMeshes meshes, int part, VehicleMaterials materials, Vector3 velocity)
+        public static void Drop(VehicleNet car, VehicleModelMeshes meshes, CarDetail detail, int part, VehicleMaterials materials, Vector3 velocity)
         {
             Camera camera = Camera.main;
             if (camera == null || (camera.transform.position - car.transform.position).sqrMagnitude > FarAway * FarAway)
@@ -48,7 +48,7 @@ namespace CityGame.Vehicles
             {
                 instance = new GameObject("LooseCarParts").AddComponent<VehicleLoosePieces>();
             }
-            LoosePieceMesh shape = meshes.Loose(part);
+            LoosePieceMesh shape = meshes.Loose(part, detail);
             if (shape == null)
             {
                 return;

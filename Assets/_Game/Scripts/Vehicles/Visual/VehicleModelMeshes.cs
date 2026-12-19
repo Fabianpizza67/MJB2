@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace CityGame.Vehicles
 {
-    /// <summary>Lamp groups: each is one small mesh and one renderer that swaps between an off and an on material.</summary>
+    /// <summary>Lamp groups: each is one small mesh and one renderer that is only drawn while the lamp shines.</summary>
     public enum LampGroup
     {
         Head,
@@ -16,26 +16,44 @@ namespace CityGame.Vehicles
         BeaconRight
     }
 
+    /// <summary>The outside of a car at one level of detail, with what is needed to dent it and to take parts off.</summary>
+    public sealed class CarBodyMesh
+    {
+        public Mesh mesh;
+        public Vector3[] vertices;
+        /// <summary>0: never dented.</summary>
+        public byte[] regions;
+        public byte[] parts;
+        public int[] indices;
+
+        public int Triangles => indices.Length / 3;
+    }
+
     /// <summary>
-    /// The meshes of one car model in one colour: body, glass, a wheel, mirror glass and the lamp groups (the inside is InteriorMeshes).
-    /// Built once from primitives and code and shared by every car of that model and colour.
+    /// The meshes of one car model in one colour: the body and the wheels at three levels of detail, glass, mirror glass and the lamps (the
+    /// inside is InteriorMeshes). Built by code when first needed and shared by every car of that model and colour.
     /// </summary>
     public sealed partial class VehicleModelMeshes
     {
         public const int LampGroups = 8;
 
-        public Mesh body;
-        public Vector3[] bodyVertices;
-        public byte[] bodyRegions;
+        public const int Details = 3;
+
         public Mesh glass;
-        public Mesh wheel;
         public Mesh mirrors;
         public readonly Mesh[] lamps = new Mesh[LampGroups];
         public Vector3 smokePoint;
         public Vector3 headlightPoint;
         public VehicleStyle style;
-        public int triangles;
+        public CarBodyShape shape;
 
+        private readonly CarBodyMesh[] bodies = new CarBodyMesh[Details];
+        private readonly Mesh[] wheels = new Mesh[Details];
+        private Mesh brake;
+        private string id;
+        private Color32 paint;
+
+        private static readonly CarMeshBuilder Builder = new CarMeshBuilder();
         private static readonly Dictionary<long, VehicleModelMeshes> Cache = new Dictionary<long, VehicleModelMeshes>();
         private static int cacheGeneration = -1;
 
@@ -61,45 +79,21 @@ namespace CityGame.Vehicles
             return meshes;
         }
 
-        private static readonly Color32 Trim = new Color32(30, 31, 34, 20);
-        private static readonly Color32 TrimLight = new Color32(58, 60, 64, 40);
-        private static readonly Color32 Interior = new Color32(38, 38, 40, 0);
-        private static readonly Color32 Grille = new Color32(18, 18, 20, 60);
-        private static readonly Color32 Tyre = new Color32(22, 22, 23, 10);
-        private static readonly Color32 Rim = new Color32(170, 172, 176, 200);
-        private static readonly Color32 RimDark = new Color32(70, 72, 76, 150);
-        private static readonly Color32 PoliceBlue = new Color32(26, 52, 150, 220);
-        private static readonly Color32 PoliceOrange = new Color32(230, 110, 20, 220);
-
         private static VehicleModelMeshes Build(VehicleModelConfig model, int paintIndex)
         {
-            VehicleLayout layout = new VehicleLayout(model);
-            VehicleStyle s = VehicleStyle.For(model, layout);
+            VehicleStyle s = VehicleStyle.For(model, new VehicleLayout(model));
             Color32 paint = VehiclePaints.Color(paintIndex);
             paint.a = s.paintGloss;
-            VehicleModelMeshes m = new VehicleModelMeshes { style = s };
-            CarMeshBuilder b = new CarMeshBuilder();
+            CarBodyShape shape = new CarBodyShape(model, s);
+            VehicleModelMeshes m = new VehicleModelMeshes { id = model.id, style = s, shape = shape, paint = paint };
 
-            BuildExterior(b, s, paint);
-            m.body = b.ToMesh(model.id + " body");
-            m.bodyVertices = b.vertices.ToArray();
-            m.bodyRegions = b.regions.ToArray();
-            m.bodyParts = b.parts.ToArray();
-            m.bodyTriangles = b.triangles.ToArray();
-            m.triangles += b.triangles.Count / 3;
-
+            CarMeshBuilder b = Builder;
             b.Clear();
             BuildGlass(b, s);
             m.glassParts = b.parts.ToArray();
             m.glassTriangles = b.triangles.ToArray();
             m.glassVertices = b.vertices.ToArray();
             m.glass = b.ToMesh(model.id + " glass");
-            m.triangles += b.triangles.Count / 3;
-
-            b.Clear();
-            b.Cylinder(Vector3.zero, s.wheelRadius, s.wheelWidth, 14, Tyre, model.Tier == VehicleTier.Cheap ? RimDark : Rim, RimDark);
-            m.wheel = b.ToMesh(model.id + " wheel");
-            m.triangles += b.triangles.Count / 3 * 4;
 
             b.Clear();
             BuildMirrorGlass(b, s);
@@ -109,16 +103,71 @@ namespace CityGame.Vehicles
             for (int g = 0; g < LampGroups; g++)
             {
                 b.Clear();
-                BuildLamps(b, s, (LampGroup)g);
+                CarLampMeshes.AddLit(b, shape, (LampGroup)g);
                 m.lamps[g] = b.VertexCount > 0 ? b.ToMesh(model.id + " " + (LampGroup)g) : null;
-                m.triangles += b.triangles.Count / 3;
             }
-            m.smokePoint = new Vector3(0f, s.hoodFrontY + 0.05f, s.halfLength - 0.5f);
-            m.headlightPoint = new Vector3(0f, s.hoodFrontY - 0.1f, s.halfLength + 0.05f);
+            m.smokePoint = new Vector3(0f, shape.HoodY(0f, s.halfLength - 0.5f) + 0.05f, s.halfLength - 0.5f);
+            Vector3 lamp = CarLampMeshes.Centre(shape, LampGroup.Head, 1);
+            m.headlightPoint = new Vector3(0f, lamp.y, lamp.z + 0.1f);
             return m;
         }
 
-        // ---------------------------------------------------------------- glass, wheel, mirrors, lamps
+        /// <summary>The outside at a level of detail, made the first time a car needs it.</summary>
+        public CarBodyMesh Body(CarDetail detail)
+        {
+            int at = (int)detail;
+            if (bodies[at] == null)
+            {
+                CarMeshBuilder b = Builder;
+                b.Clear();
+                new CarBodyBuilder(b, shape, detail, paint).Build();
+                bodies[at] = new CarBodyMesh
+                {
+                    mesh = b.ToMesh(id + " body " + detail), vertices = b.vertices.ToArray(), regions = b.regions.ToArray(), parts = b.parts.ToArray(), indices = b.triangles.ToArray()
+                };
+            }
+            return bodies[at];
+        }
+
+        /// <summary>One wheel, or null far away: there the wheels are part of the body.</summary>
+        public Mesh Wheel(CarDetail detail)
+        {
+            int at = (int)detail;
+            if (wheels[at] == null && detail != CarDetail.Far)
+            {
+                CarMeshBuilder b = Builder;
+                b.Clear();
+                CarWheelBuilder.Wheel(b, style, shape.rim, detail);
+                wheels[at] = b.ToMesh(id + " wheel " + detail);
+            }
+            return wheels[at];
+        }
+
+        /// <summary>Disc and caliper of one wheel; only drawn close by on High.</summary>
+        public Mesh Brake()
+        {
+            if (brake == null)
+            {
+                CarMeshBuilder b = Builder;
+                b.Clear();
+                CarWheelBuilder.Brake(b, style);
+                brake = b.ToMesh(id + " brake");
+            }
+            return brake;
+        }
+
+        /// <summary>Triangles of a whole car from outside at a level of detail: body, glass, wheels and brakes; no interior and no lamps.</summary>
+        public int TrianglesAt(CarDetail detail)
+        {
+            int n = Body(detail).Triangles + glassTriangles.Length / 3;
+            if (detail != CarDetail.Far)
+            {
+                n += (int)(Wheel(detail).GetIndexCount(0) / 3) * 4;
+            }
+            return detail == CarDetail.High ? n + (int)(Brake().GetIndexCount(0) / 3) * 4 : n;
+        }
+
+        // ---------------------------------------------------------------- glass and mirrors
 
         private static void BuildGlass(CarMeshBuilder b, VehicleStyle s)
         {
@@ -194,74 +243,32 @@ namespace CityGame.Vehicles
             mirrorUvs.Clear();
         }
 
-        private static void BuildLamps(CarMeshBuilder b, VehicleStyle s, LampGroup group)
+        // ---------------------------------------------------------------- doors, also used by the interior
+
+        internal static int FrontDoor(int side)
         {
-            Color32 white = new Color32(255, 255, 255, 255);
-            float hl = s.halfLength;
-            float hw = s.halfWidth;
-            float frontZ = hl - 0.205f;
-            float rearZ = -hl + 0.155f;
-            float headY = s.hoodFrontY - 0.07f;
-            float tailY = s.trunkY - 0.1f;
-            switch (group)
-            {
-                case LampGroup.Head:
-                    for (int side = -1; side <= 1; side += 2)
-                    {
-                        float x0 = side * (hw - 0.12f);
-                        float x1 = side * (hw - 0.4f);
-                        FrontQuad(b, Mathf.Min(x0, x1), Mathf.Max(x0, x1), headY - 0.06f, headY + 0.03f, frontZ + 0.012f, white);
-                    }
-                    break;
-                case LampGroup.IndicatorLeft:
-                case LampGroup.IndicatorRight:
-                    {
-                        int side = group == LampGroup.IndicatorLeft ? -1 : 1;
-                        float x0 = side * (hw - 0.05f);
-                        float x1 = side * (hw - 0.12f);
-                        FrontQuad(b, Mathf.Min(x0, x1), Mathf.Max(x0, x1), headY - 0.06f, headY + 0.03f, frontZ + 0.01f, white);
-                        RearQuad(b, Mathf.Min(x0, x1), Mathf.Max(x0, x1), tailY - 0.05f, tailY + 0.06f, rearZ - 0.012f, white);
-                        break;
-                    }
-                case LampGroup.Tail:
-                case LampGroup.Brake:
-                    for (int side = -1; side <= 1; side += 2)
-                    {
-                        float x0 = side * (hw - 0.12f);
-                        float x1 = side * (hw - 0.38f);
-                        float y0 = group == LampGroup.Tail ? tailY + 0.0f : tailY - 0.05f;
-                        float y1 = group == LampGroup.Tail ? tailY + 0.06f : tailY;
-                        RearQuad(b, Mathf.Min(x0, x1), Mathf.Max(x0, x1), y0, y1, rearZ - 0.012f, white);
-                    }
-                    if (group == LampGroup.Brake)
-                    {
-                        // Third brake light high in the rear window.
-                        RearQuad(b, -0.2f, 0.2f, s.roofY - 0.1f, s.roofY - 0.07f, s.roofRearZ - 0.01f, white);
-                    }
-                    break;
-                case LampGroup.Reverse:
-                    RearQuad(b, -hw + 0.42f, -hw + 0.52f, tailY - 0.04f, tailY + 0.04f, rearZ - 0.012f, white);
-                    RearQuad(b, hw - 0.52f, hw - 0.42f, tailY - 0.04f, tailY + 0.04f, rearZ - 0.012f, white);
-                    break;
-                case LampGroup.BeaconLeft:
-                case LampGroup.BeaconRight:
-                    if (s.lightBar)
-                    {
-                        float x0 = group == LampGroup.BeaconLeft ? -0.48f : 0.04f;
-                        b.Box(new Vector3(x0, s.roofY + 0.04f, s.roofFrontZ - 0.44f), new Vector3(x0 + 0.44f, s.roofY + 0.12f, s.roofFrontZ - 0.26f), white);
-                    }
-                    break;
-            }
+            return side < 0 ? VehicleLooseParts.DoorFrontLeft : VehicleLooseParts.DoorFrontRight;
         }
 
-        private static void FrontQuad(CarMeshBuilder b, float x0, float x1, float y0, float y1, float z, Color32 c)
+        internal static int RearDoor(int side)
         {
-            b.Quad(new Vector3(x1, y0, z), new Vector3(x1, y1, z), new Vector3(x0, y1, z), new Vector3(x0, y0, z), c);
+            return side < 0 ? VehicleLooseParts.DoorRearLeft : VehicleLooseParts.DoorRearRight;
         }
 
-        private static void RearQuad(CarMeshBuilder b, float x0, float x1, float y0, float y1, float z, Color32 c)
+        /// <summary>Where the front door ends and the rear door (or the panel behind it) begins.</summary>
+        internal static float DoorLine(VehicleStyle s)
         {
-            b.Quad(new Vector3(x0, y0, z), new Vector3(x0, y1, z), new Vector3(x1, y1, z), new Vector3(x1, y0, z), c);
+            return s.roofFrontZ + (s.windshieldBottomZ - s.roofFrontZ) * 0.2f - 0.95f;
+        }
+
+        internal static float RearDoorStart(VehicleStyle s, float rearFront)
+        {
+            return Mathf.Clamp(s.rearAxleZ + s.wheelRadius + 0.02f, rearFront, DoorLine(s) - 0.35f);
+        }
+
+        internal static float FrontDoorEnd(VehicleStyle s, float hoodRear)
+        {
+            return Mathf.Min(hoodRear, s.frontAxleZ - s.wheelRadius - 0.02f);
         }
     }
 }

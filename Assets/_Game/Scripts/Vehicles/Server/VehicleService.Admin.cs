@@ -75,7 +75,7 @@ namespace CityGame.Vehicles
                         {
                             return "Unknown model. Models: " + ModelList();
                         }
-                        int paint = 0;
+                        int paint = VehiclePaints.Default(VehicleConfigStore.Current.models[model]);
                         if (args.Count > 1 && (!int.TryParse(args[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out paint) || paint < 0 || paint >= VehiclePaints.Count))
                         {
                             return "Paint is a number from 0 to " + (VehiclePaints.Count - 1) + ".";
