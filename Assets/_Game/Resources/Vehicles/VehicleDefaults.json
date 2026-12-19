@@ -12,10 +12,10 @@
         "mechanic_cents": 7500
     },
     "damage": {
-        "min_impact_kmh": 8,
-        "points_per_kmh": 2.2,
-        "lights_break_kmh": 20,
-        "glass_breaks_kmh": 35,
+        "min_impact_kmh": 15,
+        "points_per_kmh": 1.1,
+        "lights_break_kmh": 30,
+        "glass_breaks_kmh": 45,
         "pedestrian_hurt_kmh": 10,
         "pedestrian_hospital_kmh": 35,
         "smoke_below": 30,
@@ -42,16 +42,16 @@
         "keep_seconds": 120,
         "most_on_the_road": 24,
         "rules": [
-            { "part": "front_bumper", "health_below": 60, "min_hit_kmh": 25, "repair_cents": 18000 },
-            { "part": "rear_bumper", "health_below": 60, "min_hit_kmh": 25, "repair_cents": 16000 },
+            { "part": "front_bumper", "health_below": 60, "min_hit_kmh": 35, "repair_cents": 18000 },
+            { "part": "rear_bumper", "health_below": 60, "min_hit_kmh": 35, "repair_cents": 16000 },
             { "part": "hood", "health_below": 25, "min_hit_kmh": 45, "repair_cents": 24000 },
             { "part": "boot", "health_below": 25, "min_hit_kmh": 45, "repair_cents": 22000 },
             { "part": "door_front_left", "health_below": 30, "min_hit_kmh": 40, "repair_cents": 28000 },
             { "part": "door_front_right", "health_below": 30, "min_hit_kmh": 40, "repair_cents": 28000 },
             { "part": "door_rear_left", "health_below": 20, "min_hit_kmh": 45, "repair_cents": 26000 },
             { "part": "door_rear_right", "health_below": 20, "min_hit_kmh": 45, "repair_cents": 26000 },
-            { "part": "mirror_left", "health_below": 75, "min_hit_kmh": 15, "repair_cents": 6000 },
-            { "part": "mirror_right", "health_below": 75, "min_hit_kmh": 15, "repair_cents": 6000 }
+            { "part": "mirror_left", "health_below": 75, "min_hit_kmh": 30, "repair_cents": 6000 },
+            { "part": "mirror_right", "health_below": 75, "min_hit_kmh": 30, "repair_cents": 6000 }
         ]
     },
     "handling_levels": [

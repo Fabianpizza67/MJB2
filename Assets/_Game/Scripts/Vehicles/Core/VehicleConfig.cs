@@ -179,10 +179,10 @@ namespace CityGame.Vehicles
     [Serializable]
     public class DamageConfig
     {
-        public float min_impact_kmh = 8f;
-        public float points_per_kmh = 2.2f;
-        public float lights_break_kmh = 20f;
-        public float glass_breaks_kmh = 35f;
+        public float min_impact_kmh = 15f;
+        public float points_per_kmh = 1.1f;
+        public float lights_break_kmh = 30f;
+        public float glass_breaks_kmh = 45f;
         public float pedestrian_hurt_kmh = 10f;
         public float pedestrian_hospital_kmh = 35f;
         /// <summary>Engine health (0..100) below which the car smokes.</summary>
@@ -320,6 +320,21 @@ namespace CityGame.Vehicles
                 to.abs = from.abs;
                 to.tip_margin = from.tip_margin;
                 to.flip_side_kmh = from.flip_side_kmh;
+            }
+            // Small bumps do nothing any more. What happens to people who are hit stays as it was in the file.
+            damage.min_impact_kmh = defaults.damage.min_impact_kmh;
+            damage.points_per_kmh = defaults.damage.points_per_kmh;
+            damage.lights_break_kmh = defaults.damage.lights_break_kmh;
+            damage.glass_breaks_kmh = defaults.damage.glass_breaks_kmh;
+            for (int i = 0; loose_parts != null && loose_parts.rules != null && i < loose_parts.rules.Length; i++)
+            {
+                for (int j = 0; j < defaults.loose_parts.rules.Length; j++)
+                {
+                    if (loose_parts.rules[i].part == defaults.loose_parts.rules[j].part)
+                    {
+                        loose_parts.rules[i].min_hit_kmh = defaults.loose_parts.rules[j].min_hit_kmh;
+                    }
+                }
             }
             for (int i = 0; i < models.Length; i++)
             {

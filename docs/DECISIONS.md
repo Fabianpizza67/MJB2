@@ -1667,3 +1667,8 @@ What changed in the simulation (the same code on client and server):
 - A broken engine is `engine_broken` in the table `vehicles` (migration 008, adds one column). It does not start, the engine lamp is red instead of amber, and the car says "Engine broken". A garage repair (350 euro on top) or `repaircar` fixes it, a repair kit does not.
 - **Added because a car with a broken engine cannot drive to the garage:** when you ask for a repair at the garage and no damaged car is there, a mechanic repairs your car with the broken engine where it stands, for 75 euro more (`mechanic_cents`). Without this a player would need an admin.
 - That a car lies on its roof is not stored: after a server restart it stands on its wheels in the same place. `teleportcar` also puts it on its wheels.
+
+### Damage from small bumps (part 5)
+- Damage starts at 15 km/h straight into something (`min_impact_kmh`, was 8) and grows by 1.1 points per km/h above that (was 2.2). Only the speed into the object counts, so scraping along a wall is not a hit. Lights break from 30 km/h, glass from 45, bumpers can fall off from 35 and mirrors from 30.
+- Straight into a wall: 10 km/h nothing, 20 about 5 points, 40 about 27, 80 about 70 with the bumper off, 120 the whole front.
+- A `vehicles.config.json` from before version 5 gets these numbers in memory. The numbers for people who are hit were not touched.

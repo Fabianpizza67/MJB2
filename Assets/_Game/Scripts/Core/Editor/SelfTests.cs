@@ -76,6 +76,7 @@ namespace CityGame.Core.EditorTools
             Run("Brakes", CityGame.Vehicles.EditorTools.SelfTestsBrakes.Run);
             Run("Gears", CityGame.Vehicles.EditorTools.SelfTestsGears.Run);
             Run("Rollover", CityGame.Vehicles.EditorTools.SelfTestsRollover.Run);
+            Run("Damage", CityGame.Vehicles.EditorTools.SelfTestsDamage.Run);
             Run("WheelInput", CityGame.Vehicles.EditorTools.SelfTestsWheelInput.Run);
             Run("VehicleLamps", CityGame.Vehicles.EditorTools.SelfTestsVehicleLamps.Run);
             Run("Roads", CityGame.Vehicles.EditorTools.SelfTestsRoads.Run);
