@@ -141,6 +141,7 @@ namespace CityGame.Vehicles.Editor
             QualitySettings.SetQualityLevel(quality, true);
             SessionState.SetBool(RunningKey, false);
             SessionState.SetBool(CostOnlyKey, false);
+            SessionState.SetBool(GarbageOnlyKey, false);
             EditorApplication.update -= Tick;
             begun = false;
             Debug.Log(failures.Length == 0 ? "CABIN PLAYTEST PASS (" + checks + " checks)" : "CABIN PLAYTEST FAIL (" + checks + " checks)" + failures);
@@ -162,6 +163,11 @@ namespace CityGame.Vehicles.Editor
             // A steering wheel may be plugged into this computer: its pedals must not move the test cars.
             VehicleNet.TestThrottle = 0f;
             VehicleNet.TestKeepEngine = true;
+            if (SessionState.GetBool(GarbageOnlyKey, false))
+            {
+                yield return Garbage();
+                yield break;
+            }
             if (!SessionState.GetBool(CostOnlyKey, false))
             {
                 yield return Pictures();
@@ -169,6 +175,7 @@ namespace CityGame.Vehicles.Editor
                 yield return Sizes();
             }
             yield return Cost();
+            yield return Garbage();
         }
 
         private static int LevelOf(GraphicsPreset preset)

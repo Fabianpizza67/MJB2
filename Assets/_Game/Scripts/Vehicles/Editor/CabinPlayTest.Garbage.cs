@@ -1,0 +1,130 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Text;
+using CityGame.Settings;
+using UnityEditor;
+using UnityEditor.Profiling;
+using UnityEditorInternal;
+using UnityEngine;
+using UnityEngine.Profiling;
+
+namespace CityGame.Vehicles.Editor
+{
+    /// <summary>
+    /// How much memory the game itself throws away per frame while somebody sits in a car, and where it comes from. Only what happens inside the
+    /// game's own loop counts; the editor's own windows do not. Writes "SEATED GARBAGE" lines with the largest sources.
+    /// </summary>
+    public static partial class CabinPlayTest
+    {
+        private const string GarbageOnlyKey = "City.CabinPlayTest.GarbageOnly";
+        private const int GarbageFrames = 120;
+        /// <summary>Per frame, while driving: what is left over may only be a text that really changed.</summary>
+        private const float MostGarbage = 400f;
+        private static readonly Dictionary<string, double> Sources = new Dictionary<string, double>();
+        private static double garbagePerFrame;
+
+        [MenuItem("City/Measure Seated Garbage", priority = 109)]
+        public static void RunGarbage()
+        {
+            SessionState.SetBool(GarbageOnlyKey, true);
+            Run();
+        }
+
+        private static IEnumerator Garbage()
+        {
+            bool readout = VehicleClientSettings.SpeedReadout;
+            VehicleClientSettings.SpeedReadout = true;
+            int model = VehicleConfigStore.Current.ModelIndex("corvane_eq");
+            foreach (GraphicsPreset level in new[] { GraphicsPreset.Low, GraphicsPreset.High })
+            {
+                QualitySettings.SetQualityLevel(LevelOf(level), true);
+                yield return Beside(model);
+                yield return 2f;
+                yield return CountGarbage(level + ", standing next to the car");
+                SitDown(0);
+                yield return 0.5f;
+                Service.TryCabin(car.net, Me, CabinAction.Engine, 1);
+                yield return 2.5f;
+                yield return CountGarbage(level + ", sitting still");
+                Check(garbagePerFrame < MostGarbage, "garbage, " + level + ": sitting still throws away next to nothing (" + garbagePerFrame.ToString("0") + " bytes per frame)");
+                VehicleNet.TestThrottle = 0.35f;
+                VehicleNet.TestSteer = 0.5f;
+                yield return 2f;
+                yield return CountGarbage(level + ", driving");
+                Check(garbagePerFrame < MostGarbage, "garbage, " + level + ": driving throws away next to nothing (" + garbagePerFrame.ToString("0") + " bytes per frame)");
+                VehicleNet.TestThrottle = 0f;
+                VehicleNet.TestSteer = 0f;
+                yield return LeaveAndRemove();
+            }
+            VehicleClientSettings.SpeedReadout = readout;
+        }
+
+        private static IEnumerator CountGarbage(string what)
+        {
+            bool editorToo = ProfilerDriver.profileEditor;
+            bool was = ProfilerDriver.enabled;
+            ProfilerDriver.profileEditor = false;
+            ProfilerDriver.ClearAllFrames();
+            ProfilerDriver.enabled = true;
+            int from = Time.frameCount;
+            while (Time.frameCount - from < GarbageFrames)
+            {
+                yield return null;
+            }
+            ProfilerDriver.enabled = was;
+            ProfilerDriver.profileEditor = editorToo;
+            Sources.Clear();
+            double total = 0d;
+            int frames = 0;
+            for (int f = ProfilerDriver.firstFrameIndex + 5; f <= ProfilerDriver.lastFrameIndex; f++)
+            {
+                using HierarchyFrameDataView view = ProfilerDriver.GetHierarchyFrameDataView(f, 0, HierarchyFrameDataView.ViewModes.MergeSamplesWithTheSameName, HierarchyFrameDataView.columnGcMemory, false);
+                if (view == null || !view.valid)
+                {
+                    continue;
+                }
+                frames++;
+                List<int> tops = new List<int>();
+                view.GetItemChildren(view.GetRootItemID(), tops);
+                foreach (int top in tops)
+                {
+                    if (view.GetItemName(top) == "PlayerLoop")
+                    {
+                        total += view.GetItemColumnDataAsFloat(top, HierarchyFrameDataView.columnGcMemory);
+                        Collect(view, top, string.Empty);
+                    }
+                }
+            }
+            garbagePerFrame = total / Mathf.Max(1, frames);
+            StringBuilder text = new StringBuilder("SEATED GARBAGE " + what + ": " + garbagePerFrame.ToString("0", CultureInfo.InvariantCulture) + " bytes per frame (" + frames + " frames)");
+            foreach (KeyValuePair<string, double> s in Sources.OrderByDescending(p => p.Value).Take(14))
+            {
+                text.Append("\nGARBAGE FROM ").Append((s.Value / Mathf.Max(1, frames)).ToString("0", CultureInfo.InvariantCulture)).Append("  ").Append(s.Key);
+            }
+            Debug.Log(text.ToString());
+        }
+
+        private static void Collect(HierarchyFrameDataView view, int item, string path)
+        {
+            List<int> children = new List<int>();
+            view.GetItemChildren(item, children);
+            float own = view.GetItemColumnDataAsFloat(item, HierarchyFrameDataView.columnGcMemory);
+            foreach (int child in children)
+            {
+                float part = view.GetItemColumnDataAsFloat(child, HierarchyFrameDataView.columnGcMemory);
+                if (part > 0f && view.GetItemName(child) != "GC.Alloc")
+                {
+                    own -= part;
+                    Collect(view, child, path + " > " + view.GetItemName(child));
+                }
+            }
+            if (own > 0.5f)
+            {
+                Sources.TryGetValue(path, out double before);
+                Sources[path] = before + own;
+            }
+        }
+    }
+}
