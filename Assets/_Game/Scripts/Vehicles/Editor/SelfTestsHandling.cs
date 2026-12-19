@@ -1,5 +1,3 @@
-using System.Collections.Generic;
-using System.Runtime.InteropServices;
 using CityGame.Core.EditorTools;
 using UnityEngine;
 
@@ -35,10 +33,6 @@ namespace CityGame.Vehicles.EditorTools
             Downforce(config);
             SteeringHelp(config);
             WheelForce(config);
-            ForceModel();
-#if UNITY_EDITOR_WIN
-            DirectInputLayout();
-#endif
         }
 
         private static VehicleSimulator Sim(int model, int level, float wetness = 0f)
@@ -308,52 +302,6 @@ namespace CityGame.Vehicles.EditorTools
             }
             SelfTests.Check(less, "handling: the help with steering into a slide of 15 deg gets smaller every level (deg:" + log + ")");
         }
-
-        /// <summary>Direction and size of what goes to a wheel. What the wheel does with it is UNVERIFIED.</summary>
-        private static void ForceModel()
-        {
-            WheelForceStrengths full = new WheelForceStrengths { overall = 1f, spring = 1f, tyres = 1f, road = 1f };
-            WheelForceSituation s = new WheelForceSituation { speed = 25f, align = -0.4f, frontSlip = 0.5f, roughness = 0.02f, wheelAngle = 60f, lockAngle = 450f };
-            WheelForces corner = WheelForceModel.Compute(s, full);
-            s.align = -0.15f;
-            s.frontSlip = 2f;
-            WheelForces sliding = WheelForceModel.Compute(s, full);
-            SelfTests.Check(corner.push < -0.3f && sliding.spring < corner.spring * 0.4f && sliding.push > corner.push, "force: pulls back in a right-hand corner and goes light when the front slides");
-            s = new WheelForceSituation { speed = 0f, wheelAngle = 20f, lockAngle = 450f };
-            SelfTests.Check(WheelForceModel.Compute(s, full).spring < corner.spring * 0.3f, "force: the spring is weak in a standing car");
-            s = new WheelForceSituation { wheelAngle = 280f, lockAngle = 270f };
-            float right = WheelForceModel.Compute(s, full).push;
-            s.wheelAngle = -300f;
-            SelfTests.Check(right < -0.5f && WheelForceModel.Compute(s, full).push > 0.95f, "force: past the car's own range the wheel is pushed back (soft lock)");
-            s = new WheelForceSituation { speed = 20f, align = -1.5f, roughness = 1f, knock = 1f, lockAngle = 450f };
-            WheelForces off = WheelForceModel.Compute(s, new WheelForceStrengths { spring = 1f, tyres = 1f, road = 1f });
-            WheelForces most = WheelForceModel.Compute(s, full);
-            SelfTests.Check(off.push == 0f && off.spring == 0f && off.vibration == 0f && off.damper == 0f && Mathf.Abs(most.push) <= 1f && most.vibration <= 1f && most.spring <= 1f,
-                "force: strength 0 gives nothing, and nothing is ever above 100 %");
-            SelfTests.Check(WheelForceModel.Kerb(0.12f, 0.2f) > 0.5f && WheelForceModel.Kerb(0.02f, 0.3f) == 0f && WheelForceModel.Roughness("cobbles") > WheelForceModel.Roughness("asphalt") * 5f,
-                "force: a kerb knocks, a slope does not, cobbles are rougher than asphalt");
-        }
-
-#if UNITY_EDITOR_WIN
-        /// <summary>The memory layout DirectInput expects on 64 bit Windows, and that it starts and lists devices. Sends no force to anything.</summary>
-        private static void DirectInputLayout()
-        {
-            SelfTests.Check(Marshal.SizeOf<DirectInputApi.Effect>() == 80 && Marshal.SizeOf<DirectInputApi.DataFormat>() == 32 && Marshal.SizeOf<DirectInputApi.ObjectFormat>() == 24
-                && Marshal.SizeOf<DirectInputApi.DeviceInstance>() == 1100 && Marshal.SizeOf<DirectInputApi.PropertyNumber>() == 20, "force: DirectInput's structures have the size Windows expects");
-            List<string> names = new List<string>();
-            int result = DirectInputForce.List(names);
-            SelfTests.Check(result >= 0, "force: DirectInput starts and lists force feedback devices (" + names.Count + " now, result " + result.ToString("X8") + ")");
-            // A wheel that does not exist: the thread must end by itself with a reason.
-            using (DirectInputForce none = new DirectInputForce(0x1234, 0x4321, System.IntPtr.Zero))
-            {
-                for (int i = 0; i < 100 && none.State == "starting"; i++)
-                {
-                    System.Threading.Thread.Sleep(50);
-                }
-                SelfTests.Check(!none.Available && none.State.Contains("no force feedback for this wheel"), "force: an unknown wheel ends in a clear reason (" + none.State + ")");
-            }
-        }
-#endif
 
         private static void WheelForce(VehicleConfig config)
         {

@@ -12,6 +12,7 @@ namespace CityGame.Vehicles
         private readonly int[] sent;
         private readonly DirectInputApi.PointerAndFlags setParameters;
         private readonly DirectInputApi.TwoNumbers start;
+        private readonly DirectInputApi.GetState status;
         private IntPtr effect;
         private IntPtr block;
         private IntPtr numbers;
@@ -42,14 +43,15 @@ namespace CityGame.Vehicles
             {
                 setParameters = DirectInputApi.Function<DirectInputApi.PointerAndFlags>(effect, DirectInputApi.EffectSetParameters);
                 start = DirectInputApi.Function<DirectInputApi.TwoNumbers>(effect, DirectInputApi.EffectStart);
+                status = DirectInputApi.Function<DirectInputApi.GetState>(effect, DirectInputApi.EffectGetStatus);
                 result = start(effect, 1, 0);
             }
         }
 
         /// <summary>Makes and starts an effect, or returns null when this wheel does not know it.</summary>
-        public static DirectInputEffect Create(IntPtr device, Guid kind, params int[] first)
+        public static DirectInputEffect Create(IntPtr device, Guid kind, out int result, params int[] first)
         {
-            DirectInputEffect made = new DirectInputEffect(device, kind, first, out int result);
+            DirectInputEffect made = new DirectInputEffect(device, kind, first, out result);
             if (result >= 0 && made.start != null)
             {
                 return made;
@@ -57,6 +59,9 @@ namespace CityGame.Vehicles
             made.Dispose();
             return null;
         }
+
+        /// <summary>What the driver says, not what we hope.</summary>
+        public bool IsPlaying => status(effect, out uint flags) >= 0 && (flags & DirectInputApi.StatusPlaying) != 0;
 
         public void Restart()
         {

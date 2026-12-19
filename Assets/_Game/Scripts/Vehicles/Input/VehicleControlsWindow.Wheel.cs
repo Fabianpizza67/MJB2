@@ -230,7 +230,7 @@ namespace CityGame.Vehicles
             Set(ref s.pedalDeadzone, Slider("Pedal deadzone at both ends " + (s.pedalDeadzone * 100f).ToString("0.0") + " %", s.pedalDeadzone, 0f, WheelSettings.MaxDeadzone));
             DrawClutch();
             GUILayout.Space(8f);
-            DrawForce();
+            GUILayout.Label("How strong the forces are: see the tab Force feedback.");
             GUILayout.BeginHorizontal();
             bool reset = GUILayout.Button("Default feel");
             bool forget = GUILayout.Button("Forget this setup");
@@ -289,28 +289,12 @@ namespace CityGame.Vehicles
             }
         }
 
-        private static void DrawForce()
+        private void DrawRaw()
         {
-            GUILayout.Label("Force feedback: " + VehicleForceFeedback.Backend.State);
-            VehicleForceFeedback.Strength = Force("All forces and rumble", VehicleForceFeedback.Strength);
-            VehicleForceFeedback.SpringStrength = Force("Pull to the middle", VehicleForceFeedback.SpringStrength);
-            VehicleForceFeedback.TyreStrength = Force("Front tyres (light when they slide)", VehicleForceFeedback.TyreStrength);
-            VehicleForceFeedback.RoadStrength = Force("Road, kerbs and crashes", VehicleForceFeedback.RoadStrength);
-            bool invert = VehicleForceFeedback.Invert;
-            if (GUILayout.Toggle(invert, " Push the other way round (when the wheel pulls itself to the side)") != invert)
+            if (GUILayout.Button("Force feedback: state, tests and log", GUILayout.Height(28f)))
             {
-                VehicleForceFeedback.Invert = !invert;
+                tab = ForceTab;
             }
-        }
-
-        private static float Force(string label, float value)
-        {
-            float result = Slider(label + " " + Mathf.RoundToInt(value * 100f) + " %", value, 0f, 1f);
-            return Mathf.Abs(result - value) > 0.005f ? result : value;
-        }
-
-        private static void DrawRaw()
-        {
             GUILayout.Label("The same view can stay open while you drive: press F2 (F12 copies the text; both can be changed on the first tab).");
             if (GUILayout.Button("Copy this as text", GUILayout.Height(28f)))
             {

@@ -153,6 +153,10 @@ namespace CityGame.UI
             {
                 Vehicles.VehicleControlsWindow.Open();
             }
+            if (GUILayout.Button("Force feedback: strength, tests and log..."))
+            {
+                Vehicles.VehicleControlsWindow.OpenForce();
+            }
             GUILayout.Label(gpuLabel);
             if (GUILayout.Button("Close (F10)"))
             {

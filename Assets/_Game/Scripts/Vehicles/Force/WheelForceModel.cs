@@ -7,6 +7,8 @@ namespace CityGame.Vehicles
     {
         /// <summary>Spring toward straight ahead.</summary>
         public float spring;
+        /// <summary>The same pull to the middle as a push, for wheels without a usable spring: -1 (to the left) .. 1 (to the right).</summary>
+        public float centre;
         /// <summary>Resistance against quick movement, keeps the wheel from shaking by itself.</summary>
         public float damper;
         /// <summary>A push, -1 (to the left) .. 1 (to the right).</summary>
@@ -22,6 +24,7 @@ namespace CityGame.Vehicles
         public float spring;
         public float tyres;
         public float road;
+        public float jolts;
     }
 
     /// <summary>What the car and the wheel do, as far as the forces need it.</summary>
@@ -48,6 +51,7 @@ namespace CityGame.Vehicles
         private const float SpringSpeed = 20f;
         private const float SpringLostSliding = 0.75f;
         private const float StopDegrees = 12f;
+        private const float HalfPullDegrees = 45f;
         private const float RoadSpeed = 12f;
         private const float MetresPerBump = 0.5f;
         private const float MinHz = 8f;
@@ -62,6 +66,8 @@ namespace CityGame.Vehicles
             // Past their best slip the front tyres hold less and less, and so must the wheel.
             float light = 1f - SpringLostSliding * Mathf.Clamp01((s.frontSlip - 0.8f) / 0.8f);
             f.spring = Mathf.Lerp(SpringStill, 1f, moving) * light * strength.spring * strength.overall;
+            // Grows with the steering angle, quickest around the middle where the wheel is most of the time.
+            f.centre = -s.wheelAngle / (Mathf.Abs(s.wheelAngle) + HalfPullDegrees) * f.spring;
             f.damper = Mathf.Lerp(0.3f, 0.12f, moving) * strength.overall;
             f.push = Mathf.Clamp(s.align * strength.tyres, -1f, 1f) * strength.overall;
             // Soft lock: past the car's own range the wheel pushes back, rising over a few degrees.
@@ -70,11 +76,31 @@ namespace CityGame.Vehicles
             {
                 f.push = -Mathf.Sign(s.wheelAngle) * Mathf.Clamp01(past / StopDegrees) * strength.overall;
                 f.spring = 0f;
+                f.centre = 0f;
             }
             float road = Mathf.Clamp01(s.roughness) * Mathf.Clamp01(speed / RoadSpeed);
             float knock = Mathf.Clamp01(s.knock);
-            f.vibration = Mathf.Max(road, knock) * strength.road * strength.overall;
+            f.vibration = Mathf.Max(road * strength.road, knock * strength.jolts) * strength.overall;
             f.vibrationHz = knock > road ? KnockHz : Mathf.Clamp(speed / MetresPerBump, MinHz, MaxHz);
+            return f;
+        }
+
+        /// <summary>The forces of a test on the force feedback page: gentle, growing over a second and dying away at the end.</summary>
+        public static WheelForces Test(WheelForceTest kind, float sinceStart, float left, float wheelAngle)
+        {
+            WheelForces f = default;
+            float size = Mathf.Clamp01(Mathf.Min(sinceStart, left * 2f));
+            if (kind == WheelForceTest.Rumble)
+            {
+                f.vibration = 0.3f * size;
+                f.vibrationHz = KnockHz;
+            }
+            else if (kind == WheelForceTest.Spring)
+            {
+                f.spring = 0.5f * size;
+                f.centre = -wheelAngle / (Mathf.Abs(wheelAngle) + HalfPullDegrees) * f.spring;
+                f.damper = 0.15f * size;
+            }
             return f;
         }
 
@@ -87,7 +113,7 @@ namespace CityGame.Vehicles
                 case "grass": return 0.35f;
                 case "wood": return 0.25f;
                 case "paving": return 0.18f;
-                default: return 0.02f;
+                default: return 0.08f;
             }
         }
 

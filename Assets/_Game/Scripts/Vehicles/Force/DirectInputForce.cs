@@ -1,6 +1,6 @@
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
 using System;
-using System.Collections.Generic;
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Threading;
 
@@ -9,50 +9,60 @@ namespace CityGame.Vehicles
     /// <summary>
     /// Force feedback through DirectInput, which the drivers of Thrustmaster, Logitech, Moza and most other wheels support.
     /// UNVERIFIED: written from the documentation, never tried on a real wheel. Everything runs on its own thread, because looking
-    /// for devices can take seconds and some wheels answer slowly; the game only leaves the newest forces here. Every failure ends in
-    /// "no force feedback" with the reason in the raw input view, never in an error for the player.
+    /// for devices can take seconds and some wheels answer slowly; the game only leaves the newest forces here. Every step and every error
+    /// goes to force-feedback.log. After an error it keeps trying, every few seconds, for as long as the wheel is in use.
     /// </summary>
     public sealed class DirectInputForce : IWheelForce, IDisposable
     {
-        private const int UpdateMilliseconds = 8;
-        private const int Step = 40;
-        private const int FailuresBeforeGivingUp = 50;
-        private const int StopMilliseconds = 1000;
+        private const int UpdateMilliseconds = 6;
+        private const int Step = 25;
+        private const int FailuresBeforeReopening = 40;
+        private const int RetryMilliseconds = 3000;
+        private const int QuitMilliseconds = 1500;
+        private const int StaleMilliseconds = 300;
+        private const int SummaryMilliseconds = 5000;
         private const uint AxisAnyInstance = 0x00FFFF03;
         private const int StillPeriod = 40000;
+        private const double TwoPi = Math.PI * 2.0;
+
+        /// <summary>Only one thread may hold the wheel: after another wheel was chosen the new one waits for the old one to let go.</summary>
+        private static readonly object DeviceGate = new object();
 
         private readonly object gate = new object();
         private readonly int vendor;
         private readonly int product;
         private readonly IntPtr window;
         private readonly Thread thread;
+        private readonly WheelForceStatus status = new WheelForceStatus();
         private volatile bool stop;
-        private volatile bool ready;
-        private volatile string state = "starting";
         private WheelForces wanted;
+        private int wantedAt;
+        private WheelForceProfile profile;
 
-        /// <summary>Starts looking for the wheel with these USB ids. Call on the main thread while the game has the focus.</summary>
+        /// <summary>Starts looking for the wheel with these USB ids (0 when unknown). Call on the main thread while the game has the focus.</summary>
         public DirectInputForce(int vendor, int product, IntPtr window)
         {
             this.vendor = vendor;
             this.product = product;
             this.window = window;
+            profile = WheelForceProfile.For(vendor);
+            status.state = "starting";
             thread = new Thread(Work) { IsBackground = true, Name = "Wheel force feedback" };
             thread.Start();
         }
 
-        private delegate bool Found(in DirectInputApi.DeviceInstance device);
-
         public static IntPtr GameWindow => DirectInputApi.GetActiveWindow();
 
-        public bool Available => ready;
-        public string State => state;
+        public bool Available => status.ready;
+        public string State => status.state;
+        public WheelForceStatus Status => status;
 
         public void Apply(in WheelForces forces)
         {
             lock (gate)
             {
                 wanted = forces;
+                wantedAt = Environment.TickCount;
             }
         }
 
@@ -61,109 +71,162 @@ namespace CityGame.Vehicles
             Apply(default);
         }
 
+        /// <summary>Lets go of the wheel without making the game wait.</summary>
         public void Dispose()
         {
             stop = true;
-            thread.Join(StopMilliseconds);
         }
 
-        /// <summary>Names of the force feedback devices Windows knows. Only looks, sends nothing. Returns DirectInput's result.</summary>
-        public static int List(List<string> names)
+        /// <summary>For when the game closes: waits until the wheel is really free.</summary>
+        public void Quit()
         {
-            int result = Open(out IntPtr input);
-            if (result >= 0)
-            {
-                result = Enumerate(input, (in DirectInputApi.DeviceInstance d) =>
-                {
-                    names.Add(d.productName);
-                    return false;
-                });
-            }
-            DirectInputApi.Free(ref input);
-            return result;
-        }
-
-        private static int Open(out IntPtr input)
-        {
-            return DirectInputApi.DirectInput8Create(DirectInputApi.GetModuleHandleW(null), DirectInputApi.Version, ref DirectInputApi.InterfaceInput8, out input, IntPtr.Zero);
-        }
-
-        private static int Enumerate(IntPtr input, Found found)
-        {
-            DirectInputApi.OnDevice callback = (pointer, reference) => found(Marshal.PtrToStructure<DirectInputApi.DeviceInstance>(pointer)) ? 0 : 1;
-            int result = DirectInputApi.Function<DirectInputApi.EnumDevices>(input, DirectInputApi.InputEnumDevices)(input, DirectInputApi.GameControllers, callback, IntPtr.Zero,
-                DirectInputApi.AttachedOnly | DirectInputApi.WithForceFeedback);
-            GC.KeepAlive(callback);
-            return result;
+            stop = true;
+            thread.Join(QuitMilliseconds);
         }
 
         private void Work()
+        {
+            lock (DeviceGate)
+            {
+                int com = DirectInputApi.CoInitializeEx(IntPtr.Zero, DirectInputApi.ApartmentThreaded);
+                WheelForceLog.Result("start COM on the force thread", com);
+                try
+                {
+                    WheelForceLog.Write("wanted wheel " + WheelForceLog.Ids(vendor, product) + ", force profile: " + profile.name);
+                    while (!stop)
+                    {
+                        Session();
+                        for (int waited = 0; !stop && waited < RetryMilliseconds; waited += 50)
+                        {
+                            Thread.Sleep(50);
+                        }
+                    }
+                }
+                catch (Exception e)
+                {
+                    // Nothing on this thread may ever reach the game: without the wheel forces everything else still works.
+                    status.state = "not possible on this computer (" + e.GetType().Name + ")";
+                    WheelForceLog.Write(status.state + ": " + e.Message);
+                }
+                finally
+                {
+                    status.ready = false;
+                    status.playing = string.Empty;
+                    if (com >= 0)
+                    {
+                        DirectInputApi.CoUninitialize();
+                    }
+                    WheelForceLog.Write("force thread ended");
+                }
+            }
+        }
+
+        /// <summary>From looking for the wheel until it stops answering or is no longer wanted.</summary>
+        private void Session()
         {
             IntPtr input = IntPtr.Zero;
             IntPtr device = IntPtr.Zero;
             try
             {
-                if (!Failed(Open(out input), "DirectInput does not start") && Connect(input, out device))
+                if (!Failed(DirectInputDevices.Open(out input), "start DirectInput", "DirectInput does not start") && Connect(input, out device))
                 {
                     Play(device);
                 }
             }
-            catch (Exception e) when (e is DllNotFoundException || e is EntryPointNotFoundException || e is MarshalDirectiveException || e is ArgumentException)
-            {
-                state = "not possible on this computer (" + e.GetType().Name + ")";
-            }
             finally
             {
-                ready = false;
+                status.ready = false;
+                status.now = 0f;
                 if (device != IntPtr.Zero)
                 {
-                    DirectInputApi.Function<DirectInputApi.OneNumber>(device, DirectInputApi.DeviceSendCommand)(device, DirectInputApi.CommandStopAll);
-                    DirectInputApi.Function<DirectInputApi.Plain>(device, DirectInputApi.DeviceUnacquire)(device);
+                    Command(device, DirectInputApi.CommandStopAll, "stop all forces");
+                    WheelForceLog.Result("let go of the wheel", DirectInputApi.Function<DirectInputApi.Plain>(device, DirectInputApi.DeviceUnacquire)(device));
                 }
                 DirectInputApi.Free(ref device);
                 DirectInputApi.Free(ref input);
             }
         }
 
-        private bool Failed(int result, string what)
+        private bool Failed(int result, string step, string told)
         {
+            WheelForceLog.Result(step, result);
             if (result >= 0)
             {
                 return false;
             }
-            state = what + " (" + result.ToString("X8") + ")";
+            status.Error(step, result);
+            status.state = told + " (" + DirectInputErrors.Name(result) + ")";
             return true;
+        }
+
+        private static int Command(IntPtr device, uint command, string step)
+        {
+            int result = DirectInputApi.Function<DirectInputApi.OneNumber>(device, DirectInputApi.DeviceSendCommand)(device, command);
+            WheelForceLog.Result(step, result);
+            return result;
         }
 
         private bool Connect(IntPtr input, out IntPtr device)
         {
             device = IntPtr.Zero;
-            Guid instance = Guid.Empty;
-            // The first four bytes of a USB device's product id: vendor in the low half, product in the high half.
-            int wantedId = (product << 16) | vendor;
-            int listed = Enumerate(input, (in DirectInputApi.DeviceInstance d) =>
-            {
-                if (BitConverter.ToInt32(d.product.ToByteArray(), 0) != wantedId)
-                {
-                    return false;
-                }
-                instance = d.instance;
-                return true;
-            });
-            if (Failed(listed, "the devices cannot be listed"))
+            if (Failed(DirectInputDevices.Find(input, out System.Collections.Generic.List<DirectInputDevices.Found> found), "list the game controllers", "the devices cannot be listed"))
             {
                 return false;
             }
-            if (instance == Guid.Empty)
+            for (int i = 0; i < found.Count; i++)
             {
-                state = "Windows knows no force feedback for this wheel (is the maker's driver installed?)";
+                WheelForceLog.Write("  Windows knows: " + found[i]);
+            }
+            int chosen = DirectInputDevices.Choose(found, vendor, product, out string why);
+            status.supported = chosen >= 0;
+            if (chosen < 0)
+            {
+                status.device = DirectInputDevices.NameOf(found, vendor, product);
+                status.state = why;
+                WheelForceLog.Write(why);
                 return false;
             }
+            DirectInputDevices.Found wheel = found[chosen];
+            profile = WheelForceProfile.For(wheel.vendor);
+            status.device = wheel.name + " (" + WheelForceLog.Ids(wheel.vendor, wheel.product) + ")";
+            WheelForceLog.Write("chosen: " + wheel + ", " + why + ", force profile: " + profile.name);
+            Guid instance = wheel.instance;
             return !Failed(DirectInputApi.Function<DirectInputApi.CreateDevice>(input, DirectInputApi.InputCreateDevice)(input, ref instance, out device, IntPtr.Zero),
-                "the wheel cannot be opened") && SetUp(device);
+                "open the wheel", "the wheel cannot be opened") && SetUp(device);
         }
 
+        /// <summary>The order matters: format, window, the driver's spring off and gain while the wheel is not yet taken, and only then take it.</summary>
         private bool SetUp(IntPtr device)
+        {
+            DirectInputApi.Capabilities can = new DirectInputApi.Capabilities { size = (uint)Marshal.SizeOf<DirectInputApi.Capabilities>() };
+            int known = DirectInputApi.Function<DirectInputApi.GetCapabilities>(device, DirectInputApi.DeviceGetCapabilities)(device, ref can);
+            WheelForceLog.Result("ask what it can (flags " + can.flags.ToString("X") + ", axes " + can.axes + ", force driver " + can.forceDriver.ToString("X") + ")", known);
+            if (Failed(SetFormat(device), "choose the steering axis", "the steering axis was refused"))
+            {
+                return false;
+            }
+            WheelForceLog.Write("window handle " + (window != IntPtr.Zero ? "present" : "MISSING"));
+            DirectInputApi.WindowAndFlags level = DirectInputApi.Function<DirectInputApi.WindowAndFlags>(device, DirectInputApi.DeviceSetCooperativeLevel);
+            int exclusive = level(device, window, DirectInputApi.Exclusive | DirectInputApi.Background);
+            WheelForceLog.Result("ask exclusive access, also in the background", exclusive);
+            if (exclusive < 0 && Failed(level(device, window, DirectInputApi.Exclusive | DirectInputApi.Foreground), "ask exclusive access in the foreground", "no exclusive access to the wheel"))
+            {
+                return false;
+            }
+            SetNumber(device, DirectInputApi.PropertyAutoCentre, 0, "turn the driver's own spring off");
+            SetNumber(device, DirectInputApi.PropertyGain, DirectInputApi.Full, "set the gain to full");
+            if (Failed(DirectInputApi.Function<DirectInputApi.Plain>(device, DirectInputApi.DeviceAcquire)(device), "take the wheel", "another program holds the wheel"))
+            {
+                return false;
+            }
+            Command(device, DirectInputApi.CommandReset, "reset the forces");
+            Command(device, DirectInputApi.CommandActuatorsOn, "switch the motor on");
+            // A reset can put the gain back to what the device starts with.
+            SetNumber(device, DirectInputApi.PropertyGain, DirectInputApi.Full, "set the gain to full again");
+            return true;
+        }
+
+        private static int SetFormat(IntPtr device)
         {
             IntPtr axis = Marshal.AllocHGlobal(Marshal.SizeOf<Guid>());
             IntPtr axisFormat = Marshal.AllocHGlobal(Marshal.SizeOf<DirectInputApi.ObjectFormat>());
@@ -176,80 +239,52 @@ namespace CityGame.Vehicles
                     size = (uint)Marshal.SizeOf<DirectInputApi.DataFormat>(), objectSize = (uint)Marshal.SizeOf<DirectInputApi.ObjectFormat>(), flags = 1, dataSize = 4,
                     objectCount = 1, objects = axisFormat
                 };
-                if (Failed(DirectInputApi.Function<DirectInputApi.SetDataFormat>(device, DirectInputApi.DeviceSetDataFormat)(device, ref format), "the steering axis was refused"))
-                {
-                    return false;
-                }
+                return DirectInputApi.Function<DirectInputApi.SetDataFormat>(device, DirectInputApi.DeviceSetDataFormat)(device, ref format);
             }
             finally
             {
                 Marshal.FreeHGlobal(axisFormat);
                 Marshal.FreeHGlobal(axis);
             }
-            if (Failed(DirectInputApi.Function<DirectInputApi.WindowAndFlags>(device, DirectInputApi.DeviceSetCooperativeLevel)(device, window,
-                DirectInputApi.Exclusive | DirectInputApi.Background), "another program holds the wheel"))
+        }
+
+        /// <summary>Not every driver allows every property, which does no harm.</summary>
+        private static void SetNumber(IntPtr device, int property, int value, string step)
+        {
+            DirectInputApi.PropertyNumber number = new DirectInputApi.PropertyNumber { size = (uint)Marshal.SizeOf<DirectInputApi.PropertyNumber>(), headerSize = 16, value = (uint)value };
+            WheelForceLog.Result(step, DirectInputApi.Function<DirectInputApi.SetProperty>(device, DirectInputApi.DeviceSetProperty)(device, (IntPtr)property, ref number));
+        }
+
+        private DirectInputEffect Make(IntPtr device, string name, Guid kind, params int[] first)
+        {
+            DirectInputEffect effect = DirectInputEffect.Create(device, kind, out int result, first);
+            WheelForceLog.Result("create and start the effect " + name, result);
+            if (effect == null)
             {
-                return false;
+                status.Error("effect " + name, result);
             }
-            // The driver's own centring off: the game gives the spring. Not every driver allows it, which does no harm.
-            DirectInputApi.PropertyNumber off = new DirectInputApi.PropertyNumber { size = (uint)Marshal.SizeOf<DirectInputApi.PropertyNumber>(), headerSize = 16 };
-            DirectInputApi.Function<DirectInputApi.SetProperty>(device, DirectInputApi.DeviceSetProperty)(device, (IntPtr)DirectInputApi.PropertyAutoCentre, ref off);
-            if (Failed(DirectInputApi.Function<DirectInputApi.Plain>(device, DirectInputApi.DeviceAcquire)(device), "the wheel cannot be taken"))
-            {
-                return false;
-            }
-            DirectInputApi.OneNumber command = DirectInputApi.Function<DirectInputApi.OneNumber>(device, DirectInputApi.DeviceSendCommand);
-            command(device, DirectInputApi.CommandReset);
-            command(device, DirectInputApi.CommandActuatorsOn);
-            return true;
+            return effect;
         }
 
         private void Play(IntPtr device)
         {
-            DirectInputEffect push = DirectInputEffect.Create(device, DirectInputApi.ConstantForce, 0);
-            DirectInputEffect spring = DirectInputEffect.Create(device, DirectInputApi.Spring, 0, 0, 0, DirectInputApi.Full, DirectInputApi.Full, 0);
-            DirectInputEffect damper = DirectInputEffect.Create(device, DirectInputApi.Damper, 0, 0, 0, DirectInputApi.Full, DirectInputApi.Full, 0);
-            DirectInputEffect shake = DirectInputEffect.Create(device, DirectInputApi.Sine, 0, 0, 0, StillPeriod);
+            DirectInputEffect push = Make(device, "constant force", DirectInputApi.ConstantForce, 0);
+            DirectInputEffect spring = profile.springInForce && push != null ? null : Make(device, "spring", DirectInputApi.Spring, 0, 0, 0, DirectInputApi.Full, DirectInputApi.Full, 0);
+            DirectInputEffect damper = Make(device, "damper", DirectInputApi.Damper, 0, 0, 0, DirectInputApi.Full, DirectInputApi.Full, 0);
+            DirectInputEffect shake = Make(device, "sine", DirectInputApi.Sine, 0, 0, 0, StillPeriod);
             try
             {
+                status.effects = "constant force " + Known(push) + ", spring " + (spring == null && push != null ? "as part of the constant force" : Known(spring)) + ", damper " + Known(damper)
+                    + ", vibration " + (shake == null && push != null ? "as part of the constant force" : Known(shake));
+                WheelForceLog.Write("effects: " + status.effects);
                 if (push == null && spring == null)
                 {
-                    state = "the wheel refuses the effects";
+                    status.state = "the wheel refuses the effects (" + DirectInputErrors.Name(status.error) + ")";
                     return;
                 }
-                state = "on (push " + Known(push) + ", spring " + Known(spring) + ", damper " + Known(damper) + ", vibration " + Known(shake) + ")";
-                ready = true;
-                DirectInputApi.Plain acquire = DirectInputApi.Function<DirectInputApi.Plain>(device, DirectInputApi.DeviceAcquire);
-                int failures = 0;
-                while (!stop && failures < FailuresBeforeGivingUp)
-                {
-                    WheelForces f;
-                    lock (gate)
-                    {
-                        f = wanted;
-                    }
-                    if (Send(push, spring, damper, shake, f))
-                    {
-                        failures = 0;
-                    }
-                    else
-                    {
-                        // Lost for a moment (another program, a driver reset): take it back and start the effects again.
-                        failures++;
-                        if (acquire(device) >= 0)
-                        {
-                            push?.Restart();
-                            spring?.Restart();
-                            damper?.Restart();
-                            shake?.Restart();
-                        }
-                    }
-                    Thread.Sleep(UpdateMilliseconds);
-                }
-                if (!stop)
-                {
-                    state = "the wheel stopped answering";
-                }
+                status.state = "connected";
+                status.ready = true;
+                Loop(device, push, spring, damper, shake);
             }
             finally
             {
@@ -260,12 +295,105 @@ namespace CityGame.Vehicles
             }
         }
 
+        private void Loop(IntPtr device, DirectInputEffect push, DirectInputEffect spring, DirectInputEffect damper, DirectInputEffect shake)
+        {
+            DirectInputApi.Plain acquire = DirectInputApi.Function<DirectInputApi.Plain>(device, DirectInputApi.DeviceAcquire);
+            DirectInputApi.GetState motor = DirectInputApi.Function<DirectInputApi.GetState>(device, DirectInputApi.DeviceGetForceState);
+            WheelForceLimiter limiter = default;
+            Stopwatch clock = Stopwatch.StartNew();
+            double before = 0.0;
+            double turn = 0.0;
+            double nextSummary = 0.0;
+            float strongest = 0f;
+            int failures = 0;
+            while (!stop && failures < FailuresBeforeReopening)
+            {
+                double time = clock.Elapsed.TotalSeconds;
+                float dt = (float)Math.Min(0.05, time - before);
+                before = time;
+                WheelForces target;
+                lock (gate)
+                {
+                    // When the game hangs or loads, the wheel must not keep the last force.
+                    target = unchecked(Environment.TickCount - wantedAt) < StaleMilliseconds ? wanted : default;
+                }
+                WheelForces f = limiter.Next(target, dt, spring == null, profile.most);
+                if (shake == null)
+                {
+                    turn = (turn + f.vibrationHz * dt) % 1.0;
+                    f.push = Math.Max(-profile.most, Math.Min(profile.most, f.push + f.vibration * (float)Math.Sin(turn * TwoPi)));
+                }
+                status.now = f.push;
+                strongest = Math.Max(strongest, Math.Max(Math.Abs(f.push), Math.Max(f.spring, f.vibration)));
+                int result = Send(push, spring, damper, shake, f);
+                if (result >= 0)
+                {
+                    failures = 0;
+                }
+                else
+                {
+                    // Lost for a moment (another program, a driver reset): take it back and start the effects again.
+                    failures++;
+                    status.Error("send a force", result);
+                    if (failures == 1)
+                    {
+                        WheelForceLog.Result("send a force", result);
+                    }
+                    int taken = acquire(device);
+                    if (taken >= 0)
+                    {
+                        push?.Restart();
+                        spring?.Restart();
+                        damper?.Restart();
+                        shake?.Restart();
+                    }
+                    else if (failures == 1)
+                    {
+                        WheelForceLog.Result("take the wheel again", taken);
+                    }
+                }
+                if (time >= nextSummary)
+                {
+                    nextSummary = time + SummaryMilliseconds / 1000.0;
+                    Summary(device, motor, push, spring, damper, shake, strongest);
+                    strongest = 0f;
+                }
+                DirectInputApi.Pump();
+                Thread.Sleep(UpdateMilliseconds);
+            }
+            status.ready = false;
+            if (!stop)
+            {
+                status.state = "the wheel stopped answering, trying again (" + DirectInputErrors.Name(status.error) + ")";
+                WheelForceLog.Write(status.state);
+            }
+        }
+
+        private void Summary(IntPtr device, DirectInputApi.GetState motor, DirectInputEffect push, DirectInputEffect spring, DirectInputEffect damper, DirectInputEffect shake, float strongest)
+        {
+            int asked = motor(device, out uint flags);
+            string motorText = asked >= 0 ? DirectInputErrors.Motor(flags) : "unknown (" + DirectInputErrors.Name(asked) + ")";
+            string playing = "constant force " + Playing(push) + ", spring " + Playing(spring) + ", damper " + Playing(damper) + ", vibration " + Playing(shake);
+            bool changed = playing != status.playing || motorText != status.motor;
+            status.playing = playing;
+            status.motor = motorText;
+            if (changed || strongest > 0.01f)
+            {
+                WheelForceLog.Write("strongest force in the last seconds " + (strongest * 100f).ToString("0") + " %, motor: " + motorText + "; " + playing);
+            }
+        }
+
         private static string Known(DirectInputEffect effect)
         {
             return effect != null ? "yes" : "no";
         }
 
-        private static bool Send(DirectInputEffect push, DirectInputEffect spring, DirectInputEffect damper, DirectInputEffect shake, in WheelForces f)
+        private static string Playing(DirectInputEffect effect)
+        {
+            return effect == null ? "-" : effect.IsPlaying ? "playing" : "STOPPED";
+        }
+
+        private static int Send(DirectInputEffect push, DirectInputEffect spring, DirectInputEffect damper, DirectInputEffect shake, in WheelForces f)
         {
             int result = 0;
             if (push != null)
@@ -290,7 +418,7 @@ namespace CityGame.Vehicles
                 int size = Size(f.vibration);
                 result = Math.Min(result, size >= Step ? shake.Send(Step, size, 0, 0, period) : shake.Send(1, 0, 0, 0, StillPeriod));
             }
-            return result >= 0;
+            return result;
         }
 
         private static int Size(float share)

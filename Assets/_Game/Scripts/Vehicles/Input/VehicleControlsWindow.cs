@@ -14,7 +14,7 @@ namespace CityGame.Vehicles
         private const float Width = 860f;
         private const float Height = 820f;
         private const float ReferenceHeight = 1080f;
-        private static readonly string[] Tabs = { "Keys and buttons", "Steering wheel", "Raw input" };
+        private static readonly string[] Tabs = { "Keys and buttons", "Steering wheel", "Raw input", "Force feedback" };
 
         private static VehicleControlsWindow instance;
         private static InputActionAsset controls;
@@ -126,6 +126,10 @@ namespace CityGame.Vehicles
             else if (tab == 1)
             {
                 DrawWheel();
+            }
+            else if (tab == ForceTab)
+            {
+                DrawForce();
             }
             else
             {
