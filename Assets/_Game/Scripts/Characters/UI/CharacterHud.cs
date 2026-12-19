@@ -35,6 +35,7 @@ namespace CityGame.Characters.UI
 
         private void Awake()
         {
+            useGUILayout = false;
             if (controls != null)
             {
                 holdAction = controls.FindAction("Player/HoldItem", true);

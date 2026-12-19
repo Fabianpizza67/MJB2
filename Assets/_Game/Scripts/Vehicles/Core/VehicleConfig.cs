@@ -80,7 +80,22 @@ namespace CityGame.Vehicles
 
         public VehicleScreen Screen => VehicleEquipment.ParseScreen(screen, Tier);
         public VehicleTier Tier => ParseTier(tier);
-        public EnergyKind Energy => ParseEnergy(energy);
+        /// <summary>Asked every frame by every car, so the word from the file is only read again when it changed.</summary>
+        public EnergyKind Energy
+        {
+            get
+            {
+                if (!ReferenceEquals(energyRead, energy))
+                {
+                    energyRead = energy;
+                    energyKind = ParseEnergy(energy);
+                }
+                return energyKind;
+            }
+        }
+
+        [System.NonSerialized] private string energyRead;
+        [System.NonSerialized] private EnergyKind energyKind;
         public DriveKind Drive => ParseDrive(drive);
         public bool UsesFuel => Energy != EnergyKind.Electric;
         public bool UsesBattery => Energy != EnergyKind.Petrol;

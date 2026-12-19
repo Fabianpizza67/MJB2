@@ -36,11 +36,7 @@ namespace CityGame.Core
         /// <summary>The binding in a group: Keyboard&amp;Mouse, Gamepad or Wheel.</summary>
         public static string Of(string action, string group)
         {
-            string id = group + "|" + action;
-            if (group == "Keyboard&Mouse")
-            {
-                id = action;
-            }
+            string id = group == "Keyboard&Mouse" ? action : group + "|" + action;
             if (Keys.TryGetValue(id, out string text))
             {
                 return text;

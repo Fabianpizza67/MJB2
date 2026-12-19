@@ -75,6 +75,7 @@ namespace CityGame.Characters.UI
 
         private void Awake()
         {
+            useGUILayout = false;
             if (controls != null)
             {
                 navigateAction = controls.FindAction("Character/Navigate", true);

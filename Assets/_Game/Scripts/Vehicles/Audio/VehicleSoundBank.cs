@@ -88,6 +88,11 @@ namespace CityGame.Vehicles
                 return;
             }
             made = true;
+            Build();
+        }
+
+        private static void Build()
+        {
             System.Random random = new System.Random(1234);
             engine = Loop("CarEngine", 1f, (t, i) => EngineSample(t, random));
             whine = Loop("CarWhine", 1f, (t, i) => 0.55f * Mathf.Sin(2f * Mathf.PI * WhineBaseHz * t) + 0.18f * Mathf.Sin(2f * Mathf.PI * WhineBaseHz * 3f * t)

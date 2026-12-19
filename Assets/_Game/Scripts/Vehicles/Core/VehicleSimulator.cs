@@ -92,7 +92,7 @@ namespace CityGame.Vehicles
             while (left > 1e-6f && steps < MaxSubSteps)
             {
                 float speed = state.velocity.magnitude;
-                float dt = Mathf.Min(left, MaxSubStep, speed > 1f ? MaxTravelPerStep / speed : MaxSubStep);
+                float dt = Mathf.Min(left, speed > 1f ? Mathf.Min(MaxSubStep, MaxTravelPerStep / speed) : MaxSubStep);
                 dt = Mathf.Max(dt, Mathf.Min(left, 0.001f));
                 VehicleState before = state;
                 SubStep(ref state, command, dt);

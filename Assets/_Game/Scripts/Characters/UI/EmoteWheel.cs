@@ -33,6 +33,7 @@ namespace CityGame.Characters.UI
 
         private void Awake()
         {
+            useGUILayout = false;
             if (controls != null)
             {
                 emoteAction = controls.FindAction("Player/Emote", true);

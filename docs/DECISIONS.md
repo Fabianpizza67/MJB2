@@ -1683,3 +1683,17 @@ What changed in the simulation (the same code on client and server):
 - **Settings:** on/off, all forces, pull to the middle, front tyres, road texture, kerbs and crashes (new), invert. Reached from Settings and from the raw input view. There is no engine rumble.
 - **Log:** `force-feedback.log` next to `Player.log`, new at every start. It holds the wheel names, USB ids, every step with DirectInput's answer and the strongest force every 5 s. It holds no player names, accounts, addresses or folders.
 - The steering input itself was not touched.
+
+### Memory thrown away per frame (part 8)
+Corvane EQ, speed readout on, in the editor on the development computer (bytes per frame, before -> after):
+
+| | Low | High |
+| --- | --- | --- |
+| Standing next to the car | 5924 -> 130 | 5922 -> 130 |
+| Sitting still | 7292 -> 264 | 7376 -> 329 |
+| Driving | 7654 -> 483 | 7863 -> 558 |
+
+- The largest part was Unity's automatic layout, which ran for twelve windows that were closed. It is now on only while a window is open.
+- Further: the HUD blocks keep their height and text, the number plate and the kind of engine are no longer worked out as text every frame, one physics step made a small list, and the engine sound was asked for in an expensive way.
+- What is left is almost only Unity's own text drawing: about 43 bytes per text on the screen and a new mesh when the speed changes (at most 8 times a second). The game's own code makes less than 60 bytes. Really zero would need another UI system than IMGUI, which is outside this work.
+- The cabin play test now fails above 100 bytes of the game's own or 700 bytes in total. The figures of a built game were not measured.

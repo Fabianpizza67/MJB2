@@ -94,7 +94,7 @@ namespace CityGame.Phones.UI
         {
             if (Event.current.type == EventType.Repaint && !string.IsNullOrEmpty(text))
             {
-                GUI.Label(rect, text, style);
+                GUI.Label(rect, Core.GuiText.Of(text), style);
             }
         }
 

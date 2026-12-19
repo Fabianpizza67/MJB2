@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using CityGame.Core;
 using CityGame.Player;
 using Unity.Netcode;
@@ -16,13 +17,23 @@ namespace CityGame.UI
         private const float PanelWidth = 340f;
         private const float BarWidth = 260f;
 
+        private const float Margin = 16f;
+        private const float BlockSpace = 10f;
+
+        private sealed class Block
+        {
+            public GUIContent content;
+            public float height;
+        }
+
+        private readonly List<Block> blocks = new List<Block>(8);
         private GUIStyle promptStyle;
         private GUIStyle messageStyle;
         private GUIStyle panelStyle;
-        private GUIStyle dotStyle;
 
         public override void OnNetworkSpawn()
         {
+            useGUILayout = false;
             if (!IsOwner)
             {
                 enabled = false;
@@ -31,7 +42,7 @@ namespace CityGame.UI
 
         private void OnGUI()
         {
-            if (!IsSpawned || !IsOwner)
+            if (Event.current.type != EventType.Repaint || !IsSpawned || !IsOwner)
             {
                 return;
             }
@@ -45,12 +56,12 @@ namespace CityGame.UI
 
             if (!UiFocus.IsOpen)
             {
-                GUI.Label(new Rect(width * 0.5f - 3f, height * 0.5f - 3f, 6f, 6f), GUIContent.none, dotStyle);
+                GUI.DrawTexture(new Rect(width * 0.5f - 3f, height * 0.5f - 3f, 6f, 6f), Texture2D.whiteTexture);
                 PlayerInteractor interactor = PlayerInteractor.Local;
                 string prompt = interactor != null && interactor.Target != null ? interactor.Target.Prompt : null;
                 if (!string.IsNullOrEmpty(prompt))
                 {
-                    GUI.Label(new Rect(width * 0.5f - 300f, height * 0.5f + 24f, 600f, 60f), prompt, promptStyle);
+                    GUI.Label(new Rect(width * 0.5f - 300f, height * 0.5f + 24f, 600f, 60f), GuiText.Of(prompt), promptStyle);
                     DrawProgress(interactor.Target.Progress, width * 0.5f, height * 0.5f + 60f);
                 }
             }
@@ -60,23 +71,38 @@ namespace CityGame.UI
                 string message = GameMessages.Get(i);
                 if (message != null)
                 {
-                    GUI.Label(new Rect(width * 0.5f - 350f, 70f + i * 34f, 700f, 32f), message, messageStyle);
+                    GUI.Label(new Rect(width * 0.5f - 350f, 70f + i * 34f, 700f, 32f), GuiText.Of(message), messageStyle);
                 }
             }
 
-            GUILayout.BeginArea(new Rect(16f, 16f, PanelWidth, height - 32f));
+            DrawPanel();
+            GUI.matrix = previous;
+        }
+
+        /// <summary>The blocks in the corner, under each other. A height is only worked out again when its text changed.</summary>
+        private void DrawPanel()
+        {
+            float y = Margin;
             for (int i = 0; i < HudSources.All.Count; i++)
             {
                 string text = HudSources.All[i].HudText;
-                if (!string.IsNullOrEmpty(text))
+                if (string.IsNullOrEmpty(text))
                 {
-                    GUILayout.Label(text, panelStyle);
-                    GUILayout.Space(6f);
+                    continue;
                 }
+                while (blocks.Count <= i)
+                {
+                    blocks.Add(new Block { content = new GUIContent() });
+                }
+                Block block = blocks[i];
+                if (!ReferenceEquals(block.content.text, text))
+                {
+                    block.content.text = text;
+                    block.height = panelStyle.CalcHeight(block.content, PanelWidth);
+                }
+                GUI.Label(new Rect(Margin, y, PanelWidth, block.height), block.content, panelStyle);
+                y += block.height + BlockSpace;
             }
-            GUILayout.EndArea();
-
-            GUI.matrix = previous;
         }
 
         private void DrawProgress(float progress, float centre, float y)
@@ -105,8 +131,6 @@ namespace CityGame.UI
             messageStyle.normal.textColor = new Color(1f, 0.95f, 0.7f);
             panelStyle = new GUIStyle(GUI.skin.box) { alignment = TextAnchor.UpperLeft, fontSize = 16, wordWrap = true, padding = new RectOffset(10, 10, 8, 8) };
             panelStyle.normal.textColor = Color.white;
-            dotStyle = new GUIStyle(GUI.skin.box);
-            dotStyle.normal.background = Texture2D.whiteTexture;
         }
     }
 }

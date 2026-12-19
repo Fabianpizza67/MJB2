@@ -83,7 +83,7 @@ namespace CityGame.Health
             GUI.color = part > 0.5f ? new Color(0.16f, 0.55f, 0.27f) : part > 0.25f ? new Color(0.72f, 0.42f, 0.05f) : new Color(0.75f, 0.14f, 0.12f);
             GUI.DrawTexture(new Rect(inside.x, inside.y, inside.width * part, inside.height), Texture2D.whiteTexture);
             GUI.color = Color.white;
-            GUI.Label(bar, text, number);
+            GUI.Label(bar, Core.GuiText.Of(text), number);
         }
     }
 }

@@ -8,9 +8,15 @@ namespace CityGame.Characters.UI
     {
         // ---------------------------------------------------------------- drawing
 
+        /// <summary>Unity's automatic layout costs memory every frame, also while nothing is drawn: only on while this is open.</summary>
+        private void LateUpdate()
+        {
+            useGUILayout = open;
+        }
+
         private void OnGUI()
         {
-            if (!open || PlayerCharacter.Local == null)
+            if (!open || !useGUILayout || PlayerCharacter.Local == null)
             {
                 return;
             }

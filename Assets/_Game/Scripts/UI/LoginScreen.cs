@@ -61,9 +61,15 @@ namespace CityGame.UI
             }
         }
 
+        /// <summary>Unity's automatic layout costs memory every frame, also while nothing is drawn: only on while this is open.</summary>
+        private void LateUpdate()
+        {
+            useGUILayout = !InGame && !OnlineClient.IsOnline;
+        }
+
         private void OnGUI()
         {
-            if (InGame || OnlineClient.Instance == null || OnlineClient.IsOnline || SettingsWindow.IsShown)
+            if (!useGUILayout || InGame || OnlineClient.Instance == null || OnlineClient.IsOnline || SettingsWindow.IsShown)
             {
                 return;
             }

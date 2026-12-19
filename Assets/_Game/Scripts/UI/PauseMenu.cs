@@ -61,6 +61,8 @@ namespace CityGame.UI
 
         private void LateUpdate()
         {
+            // Automatic layout costs memory every frame, also while nothing is drawn.
+            useGUILayout = open;
             // Esc also closes shop menus; the same press must not open this one as well.
             otherWindowOpen = (UiFocus.IsOpen || PhoneFocus.Active) && !open;
         }
@@ -84,7 +86,7 @@ namespace CityGame.UI
 
         private void OnGUI()
         {
-            if (!open || SettingsWindow.IsShown)
+            if (!open || !useGUILayout || SettingsWindow.IsShown)
             {
                 return;
             }

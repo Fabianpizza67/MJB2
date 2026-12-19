@@ -159,9 +159,15 @@ namespace CityGame.UI
             }
         }
 
+        /// <summary>Unity's automatic layout costs memory every frame, also while nothing is drawn: only on while this is open.</summary>
+        private void LateUpdate()
+        {
+            useGUILayout = open;
+        }
+
         private void OnGUI()
         {
-            if (!open)
+            if (!open || !useGUILayout)
             {
                 return;
             }

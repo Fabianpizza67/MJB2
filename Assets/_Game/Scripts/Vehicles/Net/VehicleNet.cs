@@ -58,7 +58,21 @@ namespace CityGame.Vehicles
         public int ModelIndex => model.Value;
         public VehicleModelConfig Model => VehicleConfigStore.Current.Model(model.Value);
         public int Paint => paint.Value;
-        public string Plate => plate.Value.ToString();
+        public string Plate
+        {
+            get
+            {
+                if (plateText == null || !plateRead.Equals(plate.Value))
+                {
+                    plateRead = plate.Value;
+                    plateText = plateRead.ToString();
+                }
+                return plateText;
+            }
+        }
+
+        private Unity.Collections.FixedString32Bytes plateRead;
+        private string plateText;
         public VehicleSeats Seats => seats.Value;
         public bool Locked => locked.Value;
         public ushort Lamps => lamps.Value;

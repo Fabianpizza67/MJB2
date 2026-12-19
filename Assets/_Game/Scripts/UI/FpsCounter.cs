@@ -37,6 +37,7 @@ namespace CityGame.UI
 
         private void Awake()
         {
+            useGUILayout = false;
             if (controls != null)
             {
                 toggleAction = controls.FindAction("System/ToggleFps", true);

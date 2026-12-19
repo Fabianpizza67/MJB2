@@ -20,10 +20,14 @@ namespace CityGame.Vehicles.Editor
     {
         private const string GarbageOnlyKey = "City.CabinPlayTest.GarbageOnly";
         private const int GarbageFrames = 120;
-        /// <summary>Per frame, while driving: what is left over may only be a text that really changed.</summary>
-        private const float MostGarbage = 400f;
+        /// <summary>Per frame, made by the game's own code: only texts that really changed.</summary>
+        private const float MostOwnGarbage = 100f;
+        /// <summary>Per frame, everything together. Unity itself takes about 43 bytes for every text on the screen, and more when a text changes.</summary>
+        private const float MostGarbage = 700f;
         private static readonly Dictionary<string, double> Sources = new Dictionary<string, double>();
+        private static readonly Dictionary<string, double> Callers = new Dictionary<string, double>();
         private static double garbagePerFrame;
+        private static double ownPerFrame;
 
         [MenuItem("City/Measure Seated Garbage", priority = 109)]
         public static void RunGarbage()
@@ -48,12 +52,12 @@ namespace CityGame.Vehicles.Editor
                 Service.TryCabin(car.net, Me, CabinAction.Engine, 1);
                 yield return 2.5f;
                 yield return CountGarbage(level + ", sitting still");
-                Check(garbagePerFrame < MostGarbage, "garbage, " + level + ": sitting still throws away next to nothing (" + garbagePerFrame.ToString("0") + " bytes per frame)");
+                Check(garbagePerFrame < MostGarbage && ownPerFrame < MostOwnGarbage, "garbage, " + level + ": sitting still throws away next to nothing (" + garbagePerFrame.ToString("0") + " bytes per frame, of which the game itself " + ownPerFrame.ToString("0") + ")");
                 VehicleNet.TestThrottle = 0.35f;
                 VehicleNet.TestSteer = 0.5f;
                 yield return 2f;
                 yield return CountGarbage(level + ", driving");
-                Check(garbagePerFrame < MostGarbage, "garbage, " + level + ": driving throws away next to nothing (" + garbagePerFrame.ToString("0") + " bytes per frame)");
+                Check(garbagePerFrame < MostGarbage && ownPerFrame < MostOwnGarbage, "garbage, " + level + ": driving throws away next to nothing (" + garbagePerFrame.ToString("0") + " bytes per frame, of which the game itself " + ownPerFrame.ToString("0") + ")");
                 VehicleNet.TestThrottle = 0f;
                 VehicleNet.TestSteer = 0f;
                 yield return LeaveAndRemove();
@@ -67,6 +71,7 @@ namespace CityGame.Vehicles.Editor
             bool was = ProfilerDriver.enabled;
             ProfilerDriver.profileEditor = false;
             ProfilerDriver.ClearAllFrames();
+            ProfilerDriver.memoryRecordMode = ProfilerMemoryRecordMode.GCAlloc;
             ProfilerDriver.enabled = true;
             int from = Time.frameCount;
             while (Time.frameCount - from < GarbageFrames)
@@ -74,8 +79,10 @@ namespace CityGame.Vehicles.Editor
                 yield return null;
             }
             ProfilerDriver.enabled = was;
+            ProfilerDriver.memoryRecordMode = ProfilerMemoryRecordMode.None;
             ProfilerDriver.profileEditor = editorToo;
             Sources.Clear();
+            Callers.Clear();
             double total = 0d;
             int frames = 0;
             for (int f = ProfilerDriver.firstFrameIndex + 5; f <= ProfilerDriver.lastFrameIndex; f++)
@@ -86,6 +93,7 @@ namespace CityGame.Vehicles.Editor
                     continue;
                 }
                 frames++;
+                CollectCallers(f);
                 List<int> tops = new List<int>();
                 view.GetItemChildren(view.GetRootItemID(), tops);
                 foreach (int top in tops)
@@ -98,12 +106,49 @@ namespace CityGame.Vehicles.Editor
                 }
             }
             garbagePerFrame = total / Mathf.Max(1, frames);
-            StringBuilder text = new StringBuilder("SEATED GARBAGE " + what + ": " + garbagePerFrame.ToString("0", CultureInfo.InvariantCulture) + " bytes per frame (" + frames + " frames)");
+            ownPerFrame = Callers.Where(p => !p.Key.Contains("UnityEngine::GUIStyle.")).Sum(p => p.Value) / Mathf.Max(1, frames);
+            StringBuilder text = new StringBuilder("SEATED GARBAGE " + what + ": " + garbagePerFrame.ToString("0", CultureInfo.InvariantCulture) + " bytes per frame, the game itself " + ownPerFrame.ToString("0", CultureInfo.InvariantCulture) + " (" + frames + " frames)");
+            foreach (KeyValuePair<string, double> s in Callers.OrderByDescending(p => p.Value).Take(12))
+            {
+                text.Append("\nALLOCATED IN ").Append((s.Value / Mathf.Max(1, frames)).ToString("0", CultureInfo.InvariantCulture)).Append("  ").Append(s.Key);
+            }
             foreach (KeyValuePair<string, double> s in Sources.OrderByDescending(p => p.Value).Take(14))
             {
                 text.Append("\nGARBAGE FROM ").Append((s.Value / Mathf.Max(1, frames)).ToString("0", CultureInfo.InvariantCulture)).Append("  ").Append(s.Key);
             }
             Debug.Log(text.ToString());
+        }
+
+        /// <summary>The code lines that made the garbage.</summary>
+        private static void CollectCallers(int frame)
+        {
+            using RawFrameDataView raw = ProfilerDriver.GetRawFrameDataView(frame, 0);
+            if (raw == null || !raw.valid)
+            {
+                return;
+            }
+            int marker = raw.GetMarkerId("GC.Alloc");
+            List<ulong> stack = new List<ulong>();
+            for (int i = 0; i < raw.sampleCount; i++)
+            {
+                if (raw.GetSampleMarkerId(i) != marker)
+                {
+                    continue;
+                }
+                raw.GetSampleCallstack(i, stack);
+                string who = string.Empty;
+                for (int j = 0, named = 0; j < stack.Count && named < 5; j++)
+                {
+                    string name = raw.ResolveMethodInfo(stack[j]).methodName;
+                    if (!string.IsNullOrEmpty(name))
+                    {
+                        named++;
+                        who += " < " + name;
+                    }
+                }
+                Callers.TryGetValue(who, out double before);
+                Callers[who] = before + raw.GetSampleMetadataAsLong(i, 0);
+            }
         }
 
         private static void Collect(HierarchyFrameDataView view, int item, string path)

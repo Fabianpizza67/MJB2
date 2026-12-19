@@ -80,8 +80,18 @@ namespace CityGame.Network
 
         private bool IsRunning => networkManager.IsServer || networkManager.IsClient;
 
+        /// <summary>Unity's automatic layout costs memory every frame, also while nothing is drawn: only on while this is open.</summary>
+        private void LateUpdate()
+        {
+            useGUILayout = IsRunning ? showStatus : Application.isEditor;
+        }
+
         private void OnGUI()
         {
+            if (!useGUILayout)
+            {
+                return;
+            }
             float scale = Mathf.Max(1f, Screen.height / ReferenceHeight);
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
 
