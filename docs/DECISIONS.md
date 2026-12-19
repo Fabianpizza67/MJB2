@@ -1697,3 +1697,11 @@ Corvane EQ, speed readout on, in the editor on the development computer (bytes p
 - Further: the HUD blocks keep their height and text, the number plate and the kind of engine are no longer worked out as text every frame, one physics step made a small list, and the engine sound was asked for in an expensive way.
 - What is left is almost only Unity's own text drawing: about 43 bytes per text on the screen and a new mesh when the speed changes (at most 8 times a second). The game's own code makes less than 60 bytes. Really zero would need another UI system than IMGUI, which is outside this work.
 - The cabin play test now fails above 100 bytes of the game's own or 700 bytes in total. The figures of a built game were not measured.
+
+### Tests, checks and what they found (part 9; protocol 11, migration 008, not deployed)
+- **Found by the two-client test and fixed:** a car that rolled against a wall could rock against it for 14 to 30 seconds, and a car that does not lie still cannot be pushed back. The wall now takes the rolling away and the car can stay leaning against it. A new self-test throws every model against a wall 90 times; the longest takes about 8 seconds, with up to 23 m of sliding before the wall.
+- New: `OnlinePlayTest.Rollover.cs`, with two real clients: gears seen by both, a roll that looks the same for both, two people pushing (about 3 s), a broken engine that both see and that is still broken after a server restart, and `repaircar`. `City/Run Online Rollover Test` runs only this part, without a database.
+- The vehicle play test now hits a car at 135 km/h instead of 70 to get a damaged engine, because crashes do less damage now (part 5).
+- The config classes for surfaces, damage and prices moved to `VehicleConfig.Parts.cs`, because the file had grown past 500 lines. `VehicleService.cs` and `VehiclePlayTest.cs` were already longer than that and were left as they are.
+- Migration 008 was run twice on a filled test database. The live server and its database were not touched.
+- `Builds/Client-Windows` is now protocol 11 and cannot join the live server until that is updated. The protocol 10 client is kept as `Builds/Client-Windows-protocol10.zip`. The Mac and Linux clients were not rebuilt and are still protocol 10.

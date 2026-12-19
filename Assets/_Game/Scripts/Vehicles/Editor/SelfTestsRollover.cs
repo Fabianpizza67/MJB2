@@ -19,6 +19,7 @@ namespace CityGame.Vehicles.EditorTools
             Swinging();
             Crashes();
             OnItsRoof();
+            AgainstAWall();
             StepSizes();
             Jitter();
             Rules();
@@ -309,6 +310,44 @@ namespace CityGame.Vehicles.EditorTools
             VehicleStatus broken = service.StatusOf(car, 1);
             Check((Screens.CarWarnings.Of(default, broken, 0, 0, false, true, false, 0, false) & Screens.CarWarning.EngineBroken) != 0, "a broken engine has its own red lamp");
             Check(car.saved.Copy().engineBroken, "it is stored with the car");
+        }
+
+        /// <summary>Thrown against a wall with its side: it must come to rest soon (lying, leaning or standing), not rock against it for ages.</summary>
+        private static void AgainstAWall()
+        {
+            for (int m = 0; m < config.models.Length; m++)
+            {
+                float longest = 0f;
+                string worst = string.Empty;
+                int down = 0;
+                int runs = 0;
+                for (float wall = 2f; wall <= 23f; wall += 1.5f)
+                {
+                    for (float strength = 1.1f; strength < 1.7f; strength += 0.1f)
+                    {
+                        VehicleSimulator sim = Sim(m, 2, new FlatVehicleWorld { hasWall = true, wallZ = wall });
+                        VehicleState s = VehicleState.InDrive(Vector3.zero, runs % 2 == 0 ? 90f : 270f, Vector2.zero);
+                        Vector2 push = new Vector2(0f, sim.Tuning.flipSide * strength);
+                        s.velocity += push;
+                        sim.Jolt(ref s, push);
+                        float time = 0f;
+                        while (time < 30f && (!s.grounded || s.velocity.sqrMagnitude > 0.01f))
+                        {
+                            Step(sim, ref s, 0f, 1f, 0f, true);
+                            time += Dt;
+                        }
+                        runs++;
+                        down += s.Overturned ? 1 : 0;
+                        if (time > longest)
+                        {
+                            longest = time;
+                            worst = "wall at " + wall.ToString("0.0") + " m, push " + strength.ToString("0.0") + ", ends at " + s.roll.ToString("0") + " deg";
+                        }
+                    }
+                }
+                // A slide of 20 metres before the wall takes about four seconds by itself.
+                Check(longest < 9f, config.models[m].id + " comes to rest against a wall within 9 s (longest " + longest.ToString("0.0") + " s: " + worst + "; " + down + " of " + runs + " lie down)");
+            }
         }
 
         /// <summary>Flat ground with a kerb 12 cm high from x = 6 on.</summary>

@@ -27,6 +27,7 @@ namespace CityGame.Network.Server.EditorTools
     public static partial class OnlinePlayTest
     {
         private const string RunningKey = "CityGame.OnlinePlayTest.Running";
+        private const string RolloverOnlyKey = "CityGame.OnlinePlayTest.RolloverOnly";
         internal const string ClientExe = "Builds/Test-Client/Game.exe";
         private const int GamePort = 17787;
         private const int AuthPort = 18090;
@@ -40,6 +41,14 @@ namespace CityGame.Network.Server.EditorTools
         static OnlinePlayTest()
         {
             EditorApplication.playModeStateChanged += OnPlayModeChanged;
+        }
+
+        /// <summary>Only the part with the gears and the rollover, without a database: about two minutes.</summary>
+        [MenuItem("City/Run Online Rollover Test", priority = 102)]
+        public static void RunRollover()
+        {
+            SessionState.SetBool(RolloverOnlyKey, true);
+            Run();
         }
 
         [MenuItem("City/Run Online Play Test", priority = 102)]
@@ -74,11 +83,19 @@ namespace CityGame.Network.Server.EditorTools
             {
                 mode = "[-nodb] ";
                 MemoryStore memory = new MemoryStore(() => DateTime.UtcNow);
+                if (SessionState.GetBool(RolloverOnlyKey, false))
+                {
+                    SessionState.SetBool(RolloverOnlyKey, false);
+                    await RolloverPlayThrough(new ServerConfig(), memory);
+                    Report("not used");
+                    return;
+                }
                 await PlayThrough(new ServerConfig(), memory);
                 await CharacterPlayThrough(new ServerConfig(), memory);
                 await AnimationPlayThrough(new ServerConfig(), memory);
                 await VehiclePlayThrough(new ServerConfig(), memory);
                 await CarSyncPlayThrough(new ServerConfig(), memory);
+                await RolloverPlayThrough(new ServerConfig(), memory);
                 await WorldPlayThrough(new ServerConfig(), memory);
                 await PhonePlayThrough(new ServerConfig(), memory);
                 await RoadsPlayThrough(new ServerConfig(), memory);
@@ -92,6 +109,7 @@ namespace CityGame.Network.Server.EditorTools
                     await CharacterPlayThrough(real, null);
                     await AnimationPlayThrough(real, null);
                     await VehiclePlayThrough(real, null);
+                    await RolloverPlayThrough(real, null);
                     await WorldPlayThrough(real, null);
                     await PhonePlayThrough(real, null);
                     await RoadsPlayThrough(real, null);
@@ -102,6 +120,11 @@ namespace CityGame.Network.Server.EditorTools
             {
                 Failures.Add(mode + "threw " + e.GetType().Name + ": " + e.Message);
             }
+            Report(database);
+        }
+
+        private static void Report(string database)
+        {
             string text = (Failures.Count == 0 ? "ONLINE PLAYTEST PASS (" : "ONLINE PLAYTEST FAIL (") + checks + " checks, MariaDB " + database + ")";
             if (Failures.Count == 0)
             {

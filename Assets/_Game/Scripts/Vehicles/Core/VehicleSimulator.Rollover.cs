@@ -36,6 +36,9 @@ namespace CityGame.Vehicles
         /// <summary>What every roll costs: dented metal (a share per second) and rubbing that ends the last slow rocking (radians per s²).</summary>
         private const float RollLoss = 1.7f;
         private const float RollStop = 0.8f;
+        /// <summary>Scraping along a wall: how fast that ends the rolling (a share per second), and from which angle the car can rest against it.</summary>
+        private const float WallLoss = 9f;
+        private const float LeanRest = 20f;
         private const float RightingDegrees = 170f;
 
         private readonly float[] outlineX = new float[OutlinePoints];
@@ -44,6 +47,7 @@ namespace CityGame.Vehicles
         private readonly float[] rubbed = new float[OutlinePoints];
         private readonly float[] wanted = new float[OutlinePoints];
         private VehicleTuning outlineFor;
+        private int tumbleTouching;
 
         /// <summary>0..1 and more: how close the car is to tipping over by its own swing (telemetry and tests).</summary>
         public float TipShare { get; private set; }
@@ -188,6 +192,7 @@ namespace CityGame.Vehicles
             float vy = s.verticalVelocity - VehicleTuning.Gravity * dt;
             float spin = s.rollRate * Mathf.Deg2Rad;
             int touching = Touch(centre.y - ground, slope, angle, ref vx, ref vy, ref spin, out float deepest, out float carried, out bool onWheels);
+            tumbleTouching = touching;
             if (touching > 0)
             {
                 vz = Mathf.MoveTowards(vz, 0f, carried * SlideOn);
@@ -216,12 +221,32 @@ namespace CityGame.Vehicles
             }
             else if (touching >= 2 && !onWheels && s.velocity.sqrMagnitude < 0.04f && Mathf.Abs(spin) < 0.12f && Mathf.Abs(vy) < 0.3f)
             {
-                s.velocity = Vector2.zero;
-                s.yawRate = 0f;
-                s.rollRate = 0f;
-                s.pitchRate = 0f;
-                s.verticalVelocity = 0f;
-                s.grounded = true;
+                LieStill(ref s);
+            }
+        }
+
+        private static void LieStill(ref VehicleState s)
+        {
+            s.velocity = Vector2.zero;
+            s.yawRate = 0f;
+            s.rollRate = 0f;
+            s.pitchRate = 0f;
+            s.verticalVelocity = 0f;
+            s.grounded = true;
+        }
+
+        /// <summary>A rolling car that touches a wall rubs along it, and can stay leaning against it instead of rocking on and on.</summary>
+        private void LeanOnWall(ref VehicleState s, float dt)
+        {
+            if (s.righting || s.grounded || !s.tumbling)
+            {
+                return;
+            }
+            s.rollRate *= Mathf.Exp(-WallLoss * dt);
+            s.velocity *= Mathf.Exp(-WallLoss * 0.3f * dt);
+            if (tumbleTouching > 0 && Mathf.Abs(s.roll) > LeanRest && s.velocity.sqrMagnitude < 0.16f && Mathf.Abs(s.rollRate) < 25f && Mathf.Abs(s.verticalVelocity) < 0.5f)
+            {
+                LieStill(ref s);
             }
         }
 

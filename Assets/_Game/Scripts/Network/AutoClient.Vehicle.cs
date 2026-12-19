@@ -130,7 +130,7 @@ namespace CityGame.Network
                     break;
                 }
                 default:
-                    yield return WorldStep(words);
+                    yield return RolloverStep(words);
                     break;
             }
         }

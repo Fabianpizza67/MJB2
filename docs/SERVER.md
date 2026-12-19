@@ -156,12 +156,12 @@ Car console commands (also in the game under F10, "Run car command"; every chang
 |---|---|
 | `spawncar <model> [paint 0-9] [owner name or -] [here or player name or x,y,z]` | a new car (4 m in front of a player, or at a point) |
 | `removecar <plate>` | removes a car and its key (anyone inside is taken out first) |
-| `repaircar <plate>` / `refuel <plate>` | repairs everything, also missing parts / fills the tank and battery |
+| `repaircar <plate>` / `refuel <plate>` | repairs everything, also missing parts and a broken engine / fills the tank and battery |
 | `detachpart <plate> <part>` | takes a part off: `front_bumper`, `rear_bumper`, `hood`, `boot`, `door_front_left`, `door_front_right`, `door_rear_left`, `door_rear_right`, `mirror_left`, `mirror_right` |
 | `restoreparts <plate>` | puts all missing parts back; the damage stays |
 | `listcars [owner name]` | plate, model, owner, place, fuel and condition |
 | `setplate <plate> <new plate>` | a new plate (format `XX-999-X`, must be free) |
-| `teleportcar <plate> <player name or x,y,z>` | moves a car (takes everybody out first) |
+| `teleportcar <plate> <player name or x,y,z>` | moves a car (takes everybody out first); a car that lies on its roof comes back on its wheels |
 | `lockcar <plate> true or false` | locks or unlocks |
 | `setinterior <plate> <part> <value>` | changes the inside of a car; parts are `seat`, `seatcolour`, `trim`, `dash`, `ambient`, `brightness` and `light`. `setinterior <plate> standard` puts the normal interior back, `setinterior <plate>` shows it |
 | `reloadconfig` | reads `vehicles.config.json` again and sends it to everybody |
@@ -185,10 +185,22 @@ defaults. To change these, copy the new blocks from `vehicles.config.example.jso
 Version 4 adds `seatbelt_injury_factor` to `damage`: what is left of a crash injury when somebody wears a seatbelt (0.4 = 40 %, 1 = the belt does
 nothing). A version 3 file keeps working and uses 0.4.
 
+Version 5 (game protocol 11) changes how cars drive:
+- per model: `stop_from_100_m` (stopping distance in metres from 100 km/h on dry asphalt) and the gearbox numbers (gear ratios, final drive, redline);
+- `handling_levels`: how the brakes may lock (`lock_seconds`, `lock_grip`, `stop_factor`) and how easily a car rolls over (`tip_margin` for steering:
+  lower tips sooner; `flip_side_kmh` for a hit from the side);
+- `rollover`: from which speed a roll breaks the engine (`engine_breaks_kmh`, or `damaged_engine_breaks_kmh` when the engine is below
+  `damaged_engine_below` %), the damage of a roll, and how long pushing back takes (`push_seconds` alone, never under `push_min_seconds`, at most `push_helpers` people count);
+- `economy`: `engine_repair_cents` (extra for a broken engine at the garage) and `mechanic_cents` (extra when the mechanic comes to the car);
+- `damage` and `loose_parts`: small bumps do nothing (`min_impact_kmh` 15).
+
+A file from before version 5 keeps working: your prices and the numbers for people who are hit stay, and the driving, braking, gearbox and crash numbers
+above come from the defaults. They are not written into your file. To change them, copy the new blocks from `vehicles.config.example.json` and set `"version": 5`.
+
 Cars are stored in the tables `vehicles`, `vehicle_keys` and `account_items` (migration `003_vehicles.sql`, run automatically
 at start). Migration `006_car_parts.sql` adds two columns to `vehicles`: the missing parts and auto-unlock. It changes no existing data.
 Migration `007_interiors.sql` adds the interior to `vehicles` and the body width to `characters` (100 % for everybody who exists). It also
-changes no existing data.
+changes no existing data. Migration `008_engine_broken.sql` adds one column to `vehicles`: whether the engine is broken (no for every existing car).
 Like money, do not edit cars in the database while the server runs.
 
 ### Phones and health

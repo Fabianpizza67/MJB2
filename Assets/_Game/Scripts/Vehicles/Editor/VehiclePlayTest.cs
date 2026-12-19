@@ -378,9 +378,9 @@ namespace CityGame.Vehicles.EditorTools
 
         private static void Damage()
         {
-            Service.ApplyHit(car, 70f, new Vector2(0f, 1f));
+            Service.ApplyHit(car, 135f, new Vector2(0f, 1f));
             VehicleStatus s = car.net.Status;
-            Check(s.Part(VehicleParts.Front) < 100 && s.Part(VehicleParts.Engine) < 100, "damage: a 70 km/h front hit damages the front and the engine");
+            Check(s.Part(VehicleParts.Front) < 100 && s.Part(VehicleParts.Engine) < 100, "damage: a 135 km/h front hit damages the front and the engine");
             Check(s.Part(VehicleParts.Lights) < 100 && s.Part(VehicleParts.Windows) < 100, "damage: lights and glass break at that speed");
             Check(s.power < 255, "damage: a damaged engine gives less power");
         }

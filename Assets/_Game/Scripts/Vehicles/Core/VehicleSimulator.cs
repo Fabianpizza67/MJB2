@@ -123,8 +123,12 @@ namespace CityGame.Vehicles
             {
                 // Not on its wheels: nothing the driver does moves the car.
                 Gearbox(ref s, c, 0f, dt, out _, out _);
+                tumbleTouching = 0;
                 Tumble(ref s, dt);
-                Collide(ref s);
+                if (Collide(ref s))
+                {
+                    LeanOnWall(ref s, dt);
+                }
                 return;
             }
             VehicleTuning t = Tuning;
@@ -288,9 +292,10 @@ namespace CityGame.Vehicles
         }
 
         /// <summary>Pushes the body out of walls and other cars and removes the speed into them. Walking people are only reported.</summary>
-        private void Collide(ref VehicleState s)
+        private bool Collide(ref VehicleState s)
         {
             VehicleTuning t = Tuning;
+            bool touched = false;
             // The box leans and climbs with the body, so it lies flat on a steep bridge instead of cutting into it.
             Quaternion rotation = s.Rotation;
             for (int pass = 0; pass < 2; pass++)
@@ -331,9 +336,11 @@ namespace CityGame.Vehicles
                 }
                 if (!pushed)
                 {
-                    return;
+                    return touched;
                 }
+                touched = true;
             }
+            return touched;
         }
 
         private void AddPedestrian(ulong id)
