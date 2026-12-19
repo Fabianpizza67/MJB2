@@ -1753,7 +1753,7 @@ Corvane EQ, speed readout on, in the editor on the development computer (bytes p
 - **Full steering.** The physics turns the wheels up to 36 degrees; no body of this width has room for that. The *drawn* wheel turns at most 26 degrees and slides inwards as it turns. Steering, the steering wheel and force feedback are not changed.
 - **Suspension** is drawn now: the wheel stays on the road while the body leans, at most 5.5 cm up or down.
 - **Dents** depend only on the place on the body, so pieces no longer tear apart, and only go inwards.
-- **Lamps that are off** are part of the body mesh. A parked car close by went from up to 17 draw calls to 9 (13 on High, with brake discs).
+- **Lamps that are off** are part of the body mesh. A parked car close by went from up to 17 draw calls to 11 (15 on High, with brake discs; both with the two wipers).
 - **Paint:** six colours were added at the end of the list (the number is stored with every car). High has reflections of the surroundings; Low and Medium have a plain shine along the edges without a reflection lookup. Every model has its own colour when nobody chooses one; the supercar is red.
 - **Badges** are invented: Lindro an L with a dot, Corvane an open six-sided ring, Astrel a roof over a line.
 
@@ -1772,3 +1772,16 @@ Corvane EQ, speed readout on, in the editor on the development computer (bytes p
 - **Paint at night:** the reflection picture was made by day, so it is turned down at night. Without that every car looked grey in the dark.
 - **The light dial** is now off, dipped, high beam, automatic. Automatic follows the darkness (a storm counts) and needs a running engine. Whoever leaves it on automatic finds it there in every next car (remembered on their computer).
 - **Siren:** M is the Dutch two-tone, 8 the quieter wail, both only in the police car and checked by the server. Both flash the light bar; the hazard lights still flash it without sound. The siren stops when the driver gets out.
+
+### Sounds (part 4)
+- **Baked, not synthesised live.** All sounds are numbers made in code (`EngineSynth`, `EffectSynth`) on the other cores when the first car appears. Each engine has five loops from idle to the red line, a whole number of turns long, plus the same five as heard inside with the windows shut. Two loops play at once, both at the real engine speed, and start at the same point of the engine's turn so they do not cancel each other.
+- **Nine engine kinds**, one per model: rattly three-cylinder (Zeppa), smooth four with a soft turbo (Lindro Sedan), droning four plus motor (Familia), six plus big motor (Terra), hardly audible four plus motor (Halden), uneven V8 with crackle (Fulmine), six with a strong turbo (police), small and big electric whine. A new model gets the sound of its class.
+- **Hybrids** fade between motor and engine: engine above 50 km/h, above 2600 rpm or with an empty battery. A hybrid that stands still with charge is silent.
+- **Volumes per group:** engines; tyres, road and wind; crashes, horns, doors and indicators. Plus one for everything. In the settings window (F10), kept on the computer.
+- **How much is heard:** 6 / 4 / 3 full cars on High / Medium / Low, then 8 / 6 / 3 with one loop, up to 70 m. A siren is heard up to 260 m, at most three at once. The own car always comes first.
+- **Doppler** is worked out from the synced speed, not by Unity: cars of others move in small steps and that would warble.
+- **Synced:** one free bit in the message about other cars now says "scraping along a wall". Everything else follows from what was already sent. The physics is the same.
+- **Road noise** of other cars only on High; on Low and Medium only the own car looks at the road under it. Bumps are only heard in the own car. Stalling is heard by the driver; others hear the engine go off.
+- **Indicators** are clear inside; outside about a seventh as loud and gone at 10 m.
+- **Found by looking at the spectrum:** the first engine loops had nearly everything under 250 Hz, which small speakers cannot play. They were made brighter. How it really sounds can only be judged by ear.
+- **Tests:** `SelfTestsCarSound` (seams, peaks, bad samples, time, pitch, caps) and the sound part of `City/Run Car Look And Sound Play Test`.

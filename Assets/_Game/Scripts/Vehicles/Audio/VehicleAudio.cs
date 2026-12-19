@@ -1,326 +1,205 @@
-using System.Collections.Generic;
-using CityGame.Settings;
 using UnityEngine;
 
 namespace CityGame.Vehicles
 {
-    /// <summary>
-    /// A car's sounds: engine or electric whine by rpm and speed, horn, tyre squeal, crash, lock chirp and (own car only) the indicator
-    /// tick. Voice limit: only the nearest cars within <see cref="MaxDistance"/> make sound (8, or 4 at Low; your own car always);
-    /// the others stop their sources so they cost nothing. Sources are made the first time a car becomes audible.
-    /// </summary>
-    public sealed class VehicleAudio : MonoBehaviour
+    /// <summary>How much of a car is heard.</summary>
+    public enum CarSoundLevel
     {
-        public const float MaxDistance = 70f;
-        private const float RadioDistance = 28f;
-        private const int VoicesHigh = 8;
-        private const int VoicesLow = 4;
-        private const float SelectInterval = 0.25f;
-        private const float FiringPerRpm = 1.6f / 60f;
-        private const float EnginePitchBaseHz = 80f;
+        Silent,
+        /// <summary>One plain loop and the horn.</summary>
+        Simple,
+        Full
+    }
 
-        private static readonly List<VehicleAudio> all = new List<VehicleAudio>();
-        private static VehicleAudio[] ranked = new VehicleAudio[16];
-        private static float[] rankedDistance = new float[16];
-        private static float nextSelect;
-        private static int selectedFrame = -1;
-
+    /// <summary>
+    /// All sounds of one car: the engine (VehicleAudio.Engine.cs), tyres and road (VehicleAudio.Road.cs), what happens once, doors and the radio
+    /// others hear (VehicleAudio.Events.cs), and here the horn and the siren. Everything follows what every computer already knows of the car.
+    /// <see cref="CarSoundMixer"/> decides how much of it is heard and calls <see cref="Tick"/>.
+    /// </summary>
+    public sealed partial class VehicleAudio : MonoBehaviour
+    {
         private VehicleNet car;
-        private AudioSource engine;
-        private AudioSource horn;
-        private AudioSource squeal;
-        private AudioSource shots;
-        private AudioSource radio;
-        private AudioLowPassFilter radioMuffle;
-        private bool inside;
-        private bool audible;
-        private bool wantAudible;
-        private int lastHealth = -1;
-        private bool lastLocked;
-        private bool lastBlink;
+        private VehicleModelConfig model;
+        private EngineKind kind;
+        private EngineVoice voice;
+        private CarSound hornSound;
+        private bool solidDoors;
 
-        /// <summary>How many cars are making sound now (tests, performance overlay).</summary>
-        public static int AudibleCount { get; private set; }
+        private CarLoop engineA;
+        private CarLoop engineB;
+        private CarLoop third;
+        private CarLoop squeal;
+        private CarLoop roadLoop;
+        private CarLoop wind;
+        private CarLoop scrapeLoop;
+        private CarLoop horn;
+        private CarLoop siren;
 
-        public bool Audible => audible;
+        /// <summary>How closed the own car is, 0..1, moving smoothly. 0 for other cars.</summary>
+        private float shut;
+        private bool known;
+        private bool wasInside;
+
+        internal CarSoundLevel Wanted { get; set; }
+        internal bool SirenWanted { get; set; }
+
+        /// <summary>How many cars have all their sounds now (tests, performance overlay).</summary>
+        public static int AudibleCount => CarSoundMixer.FullCount;
+
+        public CarSoundLevel Level { get; private set; }
+        public bool Audible => Level != CarSoundLevel.Silent;
+        public bool Usable => car != null && car.IsSpawned;
+        /// <summary>The local player sits in it.</summary>
+        public bool Own => car.HasLocalPlayer;
+        public bool SirenOn => (car.ShownLamps & VehicleLamps.AnySiren) != 0;
+        public EngineKind Kind => kind;
+        public CarLoop HornLoop => horn;
+        public CarLoop SirenLoop => siren;
 
         public void Build(VehicleNet owner)
         {
             car = owner;
-            lastLocked = owner.Locked;
+            model = owner.Model;
+            kind = EngineVoices.KindOf(model);
+            voice = EngineVoices.Of(kind);
+            hornSound = CarSoundRules.HornOf(model.Tier);
+            solidDoors = model.Tier != VehicleTier.Cheap;
+            engineA = new CarLoop(gameObject, 4f, CarSoundRules.MaxDistance, 100);
+            engineB = new CarLoop(gameObject, 4f, CarSoundRules.MaxDistance, 100);
+            third = new CarLoop(gameObject, 3f, CarSoundRules.MaxDistance, 120);
+            squeal = new CarLoop(gameObject, 4f, CarSoundRules.MaxDistance, 110);
+            roadLoop = new CarLoop(gameObject, 3f, 45f, 150);
+            wind = new CarLoop(gameObject, 4f, 20f, 60);
+            scrapeLoop = new CarLoop(gameObject, 4f, CarSoundRules.MaxDistance, 110);
+            horn = new CarLoop(gameObject, 6f, CarSoundRules.MaxDistance, 70);
+            siren = new CarLoop(gameObject, 10f, CarSoundRules.SirenDistance, 50);
+            CarSoundMixer.Add(this);
         }
 
         private void OnEnable()
         {
-            all.Add(this);
+            if (car != null)
+            {
+                CarSoundMixer.Add(this);
+            }
         }
 
         private void OnDisable()
         {
-            all.Remove(this);
-            SetAudible(false);
+            CarSoundMixer.Remove(this);
+            if (car != null)
+            {
+                SetLevel(CarSoundLevel.Silent);
+                siren.Stop();
+            }
         }
 
-        private void Update()
+        /// <summary>Once a frame, from the mixer.</summary>
+        internal void Tick(float dt)
         {
-            if (car == null || !car.IsSpawned)
+            if (!Usable)
             {
                 return;
             }
-            if (selectedFrame != Time.frameCount && Time.unscaledTime >= nextSelect)
+            if (Wanted != Level)
             {
-                selectedFrame = Time.frameCount;
-                nextSelect = Time.unscaledTime + SelectInterval;
-                Select();
+                SetLevel(Wanted);
             }
-            if (wantAudible != audible)
+            if (Level == CarSoundLevel.Silent && !SirenWanted)
             {
-                SetAudible(wantAudible);
+                siren.Stop();
+                return;
+            }
+            bool own = Own;
+            VehicleSnapshot shown = car.Shown;
+            VehicleCabin cabin = car.Cabin;
+            if (own != wasInside)
+            {
+                wasInside = own;
+                SetInside(own);
+            }
+            shut = own ? Mathf.MoveTowards(shut, CabinSound.Closed(cabin.windows, (car.MissingParts & CabinSound.Doors) != 0), dt * 2f) : 0f;
+            float doppler = own ? 1f : Doppler(shown);
+            ushort lamps = car.ShownLamps;
+            Siren(lamps, doppler);
+            if (Level == CarSoundLevel.Silent)
+            {
+                return;
             }
             VehicleStatus status = car.Status;
-            int health = 0;
-            for (int i = 0; i < VehicleParts.Count; i++)
+            float other = VehicleClientSettings.OtherCarSound;
+            horn.Play(CarSoundBank.Get(hornSound), (lamps & VehicleLamps.Horn) != 0 ? other * (own ? Mathf.Lerp(0.9f, 0.6f, shut) : 1f) : 0f, doppler);
+            if (Level == CarSoundLevel.Simple)
             {
-                health += status.Part(i);
+                SimpleEngine(shown, status, doppler);
+                return;
             }
-            int drop = lastHealth < 0 ? 0 : lastHealth - health;
-            lastHealth = health;
-            bool locked = car.Locked;
-            bool lockChanged = locked != lastLocked;
-            lastLocked = locked;
-            if (!audible)
+            if (!known)
+            {
+                Remember(shown, status);
+            }
+            Events(shown, status, other);
+            Engine(shown, status, doppler, dt);
+            Tyres(shown, doppler, dt);
+            Indicators(lamps, other);
+            Radio(cabin);
+        }
+
+        private float Doppler(in VehicleSnapshot shown)
+        {
+            Vector3 to = transform.position - CarSoundMixer.Ear;
+            float distance = to.magnitude;
+            return distance < 1f ? 1f : CarSoundRules.Doppler(Vector3.Dot(CarSoundMixer.Velocity(shown) - CarSoundMixer.EarVelocity, to) / distance);
+        }
+
+        private void Siren(ushort lamps, float doppler)
+        {
+            bool wail = (lamps & VehicleLamps.SirenWail) != 0;
+            bool on = SirenWanted && (wail || (lamps & VehicleLamps.Siren) != 0);
+            siren.Play(CarSoundBank.Get(wail ? CarSound.Wail : CarSound.TwoTone), on ? VehicleClientSettings.OtherCarSound * (Own ? Mathf.Lerp(0.75f, 0.4f, shut) : 1f) : 0f, doppler);
+        }
+
+        private void SetInside(bool inside)
+        {
+            engineA.Inside(inside);
+            engineB.Inside(inside);
+            third.Inside(inside);
+            squeal.Inside(inside);
+            roadLoop.Inside(inside);
+            wind.Inside(inside);
+            scrapeLoop.Inside(inside);
+            horn.Inside(inside);
+            siren.Inside(inside);
+            if (shots != null)
+            {
+                CarLoop.SetInside(shots, inside, ShotPriority);
+            }
+        }
+
+        private void SetLevel(CarSoundLevel level)
+        {
+            Level = level;
+            known = false;
+            if (level == CarSoundLevel.Full)
             {
                 return;
             }
-            if (drop >= 3)
+            HeardRpm = 0f;
+            engineB.Stop();
+            third.Stop();
+            squeal.Stop();
+            roadLoop.Stop();
+            wind.Stop();
+            scrapeLoop.Stop();
+            if (radio != null)
             {
-                shots.PlayOneShot(VehicleSoundBank.Crash, Mathf.Clamp(0.35f + drop / 60f, 0.35f, 1f));
+                radio.Stop();
             }
-            if (lockChanged)
+            if (level == CarSoundLevel.Silent)
             {
-                shots.PlayOneShot(VehicleSoundBank.Chirp, 0.6f);
-            }
-            if (inside != car.HasLocalPlayer)
-            {
-                // Your own car sounds as it always did; only what is outside gets quieter (see CabinSound).
-                inside = car.HasLocalPlayer;
-                engine.bypassListenerEffects = horn.bypassListenerEffects = squeal.bypassListenerEffects = shots.bypassListenerEffects = inside;
-            }
-            Drive(car.Shown, status);
-            Radio();
-            Lamps(car.ShownLamps);
-        }
-
-        private void Drive(in VehicleSnapshot shown, VehicleStatus status)
-        {
-            VehicleModelConfig model = car.Model;
-            float speed = Mathf.Abs(shown.speed);
-            bool electricNow = model.Energy == EnergyKind.Electric || model.Energy == EnergyKind.Hybrid && speed < 50f / 3.6f && shown.rpm < 2600f;
-            bool running = status.power > 0 && car.EngineOn;
-            if (!running)
-            {
-                StopLoop(engine);
-            }
-            else if (electricNow)
-            {
-                Loop(engine, VehicleSoundBank.Whine);
-                engine.pitch = 0.45f + Mathf.Min(speed / 45f, 1.4f);
-                engine.volume = 0.05f + Mathf.Min(speed / 40f, 1f) * (shown.Throttle ? 0.4f : 0.22f);
-            }
-            else
-            {
-                Loop(engine, VehicleSoundBank.Engine);
-                float rpm = Mathf.Max(shown.rpm, 700f);
-                engine.pitch = Mathf.Clamp(rpm * FiringPerRpm / EnginePitchBaseHz, 0.2f, 3f);
-                engine.volume = shown.Throttle ? 0.75f : 0.4f;
-            }
-            if (shown.slip > 0.25f && speed > 3f)
-            {
-                Loop(squeal, VehicleSoundBank.Squeal);
-                squeal.volume = Mathf.Clamp01((shown.slip - 0.25f) * 1.6f) * Mathf.Clamp01(speed / 10f) * 0.7f;
-                squeal.pitch = 0.9f + Mathf.Min(speed / 60f, 0.3f);
-            }
-            else
-            {
-                StopLoop(squeal);
-            }
-        }
-
-        /// <summary>A radio in somebody else's car, heard from outside: soft and dull with the windows shut.</summary>
-        private void Radio()
-        {
-            VehicleCabin cabin = car.Cabin;
-            if (cabin.radio == 0 || inside)
-            {
-                if (radio != null)
-                {
-                    StopLoop(radio);
-                }
-                return;
-            }
-            if (radio == null)
-            {
-                GameObject go = new GameObject("Radio");
-                go.transform.SetParent(transform, false);
-                go.transform.localPosition = new Vector3(0f, 1f, 0.5f);
-                radio = go.AddComponent<AudioSource>();
-                Set(radio, true);
-                radio.maxDistance = RadioDistance;
-                radio.minDistance = 2f;
-                radioMuffle = go.AddComponent<AudioLowPassFilter>();
-            }
-            bool open = cabin.windows != 0;
-            Loop(radio, VehicleSoundBank.Music);
-            radio.volume = RadioVolume(cabin.radio, open);
-            radioMuffle.cutoffFrequency = open ? 5000f : 500f;
-        }
-
-        public static float RadioVolume(int percent, bool windowOpen)
-        {
-            return percent / 100f * (windowOpen ? 0.55f : 0.16f);
-        }
-
-        private void Lamps(int lamps)
-        {
-            if ((lamps & VehicleLamps.Horn) != 0)
-            {
-                Loop(horn, VehicleSoundBank.Horn);
-                horn.volume = 0.9f;
-            }
-            else
-            {
-                StopLoop(horn);
-            }
-            bool blinking = (lamps & (VehicleLamps.IndicatorLeft | VehicleLamps.IndicatorRight | VehicleLamps.Hazards)) != 0;
-            bool on = blinking && VehicleLamps.BlinkOn(car.NetworkManager.ServerTime.Time);
-            if (on != lastBlink)
-            {
-                lastBlink = on;
-                if (blinking && car.HasLocalPlayer)
-                {
-                    shots.PlayOneShot(VehicleSoundBank.Tick, on ? 0.5f : 0.3f);
-                }
-            }
-        }
-
-        private static void Loop(AudioSource source, AudioClip clip)
-        {
-            if (source.clip != clip)
-            {
-                source.clip = clip;
-                source.Play();
-            }
-            else if (!source.isPlaying)
-            {
-                source.Play();
-            }
-        }
-
-        private static void StopLoop(AudioSource source)
-        {
-            if (source.isPlaying)
-            {
-                source.Stop();
-            }
-        }
-
-        private void SetAudible(bool value)
-        {
-            audible = value;
-            if (value && engine == null)
-            {
-                engine = MakeSource(true);
-                horn = MakeSource(true);
-                squeal = MakeSource(true);
-                shots = MakeSource(false);
-            }
-            if (engine == null)
-            {
-                return;
-            }
-            if (!value)
-            {
-                engine.Stop();
+                engineA.Stop();
                 horn.Stop();
-                squeal.Stop();
-                shots.Stop();
-                if (radio != null)
-                {
-                    radio.Stop();
-                }
             }
-        }
-
-        private AudioSource MakeSource(bool loop)
-        {
-            AudioSource source = gameObject.AddComponent<AudioSource>();
-            Set(source, loop);
-            return source;
-        }
-
-        private static void Set(AudioSource source, bool loop)
-        {
-            source.playOnAwake = false;
-            source.loop = loop;
-            source.spatialBlend = 1f;
-            source.rolloffMode = AudioRolloffMode.Linear;
-            source.minDistance = 4f;
-            source.maxDistance = MaxDistance;
-            source.dopplerLevel = 0f;
-            source.priority = 100;
-        }
-
-        /// <summary>Marks the nearest cars audible (own car first). No allocations: a small insertion-sorted array.</summary>
-        private static void Select()
-        {
-            Camera cam = Camera.main;
-            Vector3 listener = cam != null ? cam.transform.position : Vector3.zero;
-            int voices = QualityTier.Current == GraphicsPreset.Low ? VoicesLow : VoicesHigh;
-            if (ranked.Length < voices)
-            {
-                ranked = new VehicleAudio[voices];
-                rankedDistance = new float[voices];
-            }
-            int count = 0;
-            for (int i = 0; i < all.Count; i++)
-            {
-                VehicleAudio audio = all[i];
-                audio.wantAudible = false;
-                if (audio.car == null || !audio.car.IsSpawned)
-                {
-                    continue;
-                }
-                float d = audio.car.HasLocalPlayer ? -1f : (audio.transform.position - listener).sqrMagnitude;
-                if (d > MaxDistance * MaxDistance)
-                {
-                    continue;
-                }
-                int at = count < voices ? count : voices;
-                while (at > 0 && rankedDistance[at - 1] > d)
-                {
-                    if (at < voices)
-                    {
-                        ranked[at] = ranked[at - 1];
-                        rankedDistance[at] = rankedDistance[at - 1];
-                    }
-                    at--;
-                }
-                if (at < voices)
-                {
-                    ranked[at] = audio;
-                    rankedDistance[at] = d;
-                    if (count < voices)
-                    {
-                        count++;
-                    }
-                }
-            }
-            for (int i = 0; i < count; i++)
-            {
-                ranked[i].wantAudible = true;
-                ranked[i] = null;
-            }
-            AudibleCount = count;
         }
     }
 }

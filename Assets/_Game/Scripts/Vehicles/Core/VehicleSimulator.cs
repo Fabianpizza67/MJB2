@@ -76,11 +76,15 @@ namespace CityGame.Vehicles
         /// <summary>Times a broken state (NaN or absurd speed) had to be thrown away. Must stay 0.</summary>
         public int Recoveries { get; private set; }
 
+        /// <summary>Slid along something in the last command (only for the sound).</summary>
+        public bool Scraping { get; private set; }
+
         /// <summary>Runs one command from a state.</summary>
         public VehicleState Step(in VehicleState start, in VehicleCommand command)
         {
             LastImpact = 0f;
             LastImpactOther = 0;
+            Scraping = false;
             PedestrianCount = 0;
             TyreSlip = 0f;
             EnergyUsed = 0f;
@@ -291,6 +295,8 @@ namespace CityGame.Vehicles
             s.roll = Mathf.Clamp(s.roll + s.rollRate * dt, -30f, 30f);
         }
 
+        private const float ScrapeSpeed = 1.5f;
+
         /// <summary>Pushes the body out of walls and other cars and removes the speed into them. Walking people are only reported.</summary>
         private bool Collide(ref VehicleState s)
         {
@@ -316,6 +322,7 @@ namespace CityGame.Vehicles
                     s.position.z += n.y * contact.depth;
                     pushed = true;
                     float into = Vector2.Dot(s.velocity, n);
+                    Scraping |= Mathf.Abs(n.x * s.velocity.y - n.y * s.velocity.x) > ScrapeSpeed;
                     if (into < 0f)
                     {
                         if (-into > LastImpact)

@@ -176,7 +176,7 @@ namespace CityGame.Vehicles
             {
                 visual = visualRoot.gameObject.AddComponent<VehicleVisual>();
                 visual.Build(this);
-                visualRoot.gameObject.AddComponent<VehicleAudio>().Build(this);
+                BuildSound();
             }
             if (IsClient)
             {
@@ -317,7 +317,7 @@ namespace CityGame.Vehicles
         {
             VehicleState s = authority.State;
             Quaternion rotation = s.Rotation;
-            VehicleSnapshot snapshot = VehicleSnapshot.From(s, authority.Last, simulator.TyreSlip, simulator.EngineLoad);
+            VehicleSnapshot snapshot = VehicleSnapshot.From(s, authority.Last, simulator.TyreSlip, simulator.EngineLoad, simulator.Scraping);
             transform.SetPositionAndRotation(s.position, rotation);
             if (hostPlayback != null && Driver != VehicleSeats.Empty && Driver != NetworkManager.LocalClientId
                 && hostPlayback.Read(Time.unscaledTimeAsDouble, Time.unscaledDeltaTime, out VehicleSnapshot shown))
@@ -339,6 +339,7 @@ namespace CityGame.Vehicles
                 if (before[i] != after[i])
                 {
                     visual.SwingDoor(i);
+                    DoorSound();
                 }
             }
             ApplySeats(after);

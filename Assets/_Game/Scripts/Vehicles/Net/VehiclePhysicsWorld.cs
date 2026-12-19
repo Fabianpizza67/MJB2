@@ -153,6 +153,12 @@ namespace CityGame.Vehicles
             return id;
         }
 
+        /// <summary>The config's name of a surface that <see cref="ProbeGround"/> found.</summary>
+        public string SurfaceName(int surface)
+        {
+            return surfaceNames != null && surface >= 0 && surface < surfaceNames.Length ? surfaceNames[surface] : string.Empty;
+        }
+
         /// <summary>Surface type from the names of the object, its parents and its material: bike lanes, cobbles, paving, grass, wood.</summary>
         private int SurfaceOf(Collider collider)
         {

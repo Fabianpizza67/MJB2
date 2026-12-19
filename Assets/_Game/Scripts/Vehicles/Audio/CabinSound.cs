@@ -11,6 +11,7 @@ namespace CityGame.Vehicles
     {
         public const float ShutVolume = 0.42f;
         public const float ShutCutoff = 1500f;
+        public const int Doors = 1 << VehicleLooseParts.DoorFrontLeft | 1 << VehicleLooseParts.DoorFrontRight | 1 << VehicleLooseParts.DoorRearLeft | 1 << VehicleLooseParts.DoorRearRight;
         private const float FadeSeconds = 0.5f;
         private const float ChimeSeconds = 1.6f;
         private const int ChimesInRow = 12;
@@ -45,8 +46,7 @@ namespace CityGame.Vehicles
             float target = 0f;
             if (car != null)
             {
-                const int doors = 1 << VehicleLooseParts.DoorFrontLeft | 1 << VehicleLooseParts.DoorFrontRight | 1 << VehicleLooseParts.DoorRearLeft | 1 << VehicleLooseParts.DoorRearRight;
-                target = Closed(car.Cabin.windows, (car.MissingParts & doors) != 0);
+                target = Closed(car.Cabin.windows, (car.MissingParts & Doors) != 0);
             }
             shut = Mathf.MoveTowards(shut, target, Time.unscaledDeltaTime / FadeSeconds);
             if (shut > 0f && filter == null && Camera.main != null && Camera.main.TryGetComponent(out AudioListener listener))

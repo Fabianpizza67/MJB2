@@ -198,9 +198,8 @@ namespace CityGame.Vehicles.EditorTools
                         Check(Vector3.Distance(Player.transform.position, car.net.MountOf(0).SeatPosition) < 0.3f, "drive: the driver moves with the car");
                         Check(car.net.Shown.speed > 5f, "drive: the shown car moves");
                         VehicleAudio sound = car.net.GetComponentInChildren<VehicleAudio>();
-                        AudioSource engineSource = sound != null ? sound.GetComponent<AudioSource>() : null;
-                        Check(sound != null && sound.Audible && engineSource != null && engineSource.isPlaying && engineSource.pitch > 0.6f,
-                            "sound: the own car's engine plays and rises with rpm (pitch " + (engineSource != null ? engineSource.pitch.ToString("0.00") : "-") + ")");
+                        Check(sound != null && sound.Level == CarSoundLevel.Full && sound.EngineVolume > 0f && Mathf.Abs(sound.HeardRpm / car.net.Shown.rpm - 1f) < 0.2f,
+                            "sound: the own car's engine plays at its own speed (" + (sound != null ? sound.HeardRpm.ToString("0") : "-") + " of " + car.net.Shown.rpm.ToString("0") + " rpm)");
                         VehicleHud hud = Object.FindAnyObjectByType<VehicleHud>();
                         Check(hud != null && hud.HudText != null && hud.HudText.Contains("km/h"),
                             "hud: the comfort readout shows the speed (" + (hud != null && hud.HudText != null ? hud.HudText.Replace('\n', '|') : "none") + ")");
@@ -505,7 +504,7 @@ namespace CityGame.Vehicles.EditorTools
                 }
             }
             Check(moving >= 10, "perf: " + moving + " of " + driven + " cars are driving");
-            Check(VehicleAudio.AudibleCount <= 4, "sound: at Low at most 4 cars make sound (" + VehicleAudio.AudibleCount + ")");
+            Check(VehicleAudio.AudibleCount <= 3, "sound: at Low at most 3 cars have all their sounds (" + VehicleAudio.AudibleCount + ")");
             double ms = frameSeconds / frames * 1000d;
             long bytesPerFrame = (allocatedNow - allocatedStart) / Mathf.Max(1, frames - 1);
             Debug.Log("VEHICLE PERF (Low, night, editor host, " + driven + " cars driving): " + ms.ToString("0.00", CultureInfo.InvariantCulture) + " ms per frame, "

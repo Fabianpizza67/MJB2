@@ -230,7 +230,7 @@ namespace CityGame.Vehicles
             predictor.Advance(Time.deltaTime, input);
             glide *= Mathf.Exp(-Time.unscaledDeltaTime / GlideSeconds);
             VehicleState s = predictor.Current;
-            Shown = VehicleSnapshot.From(s, predictor.LastCommand, simulator.TyreSlip, simulator.EngineLoad);
+            Shown = VehicleSnapshot.From(s, predictor.LastCommand, simulator.TyreSlip, simulator.EngineLoad, simulator.Scraping);
             Place(s.position, s.Rotation, glide);
             ExplainGears(input);
         }
@@ -455,7 +455,7 @@ namespace CityGame.Vehicles
             {
                 return;
             }
-            VehicleSnapshot snapshot = VehicleSnapshot.From(s, authority.Last, simulator.TyreSlip, simulator.EngineLoad);
+            VehicleSnapshot snapshot = VehicleSnapshot.From(s, authority.Last, simulator.TyreSlip, simulator.EngineLoad, simulator.Scraping);
             VehicleOtherState message = new VehicleOtherState(authority.MoveTime, snapshot, placement);
             hostPlayback?.Add(message.Time, message.Snapshot, placement != sentPlacement, Time.unscaledTimeAsDouble);
             sentMoveTime = authority.MoveTime;

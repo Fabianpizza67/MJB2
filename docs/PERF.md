@@ -165,7 +165,10 @@ its own mesh copy; undamaged cars share one mesh per model and paint.
   about 13 500 triangles in view, **0 bytes allocated per frame** on the main thread while 12 cars drive and 4 make sound.
 - Simulation: one car step is four raycasts plus the tyre model; the server runs every driven car, clients only their own
   (prediction) and play the others back.
-- Sounds: at most 8 cars make sound (4 at Low), 3 looping sources each; the clips are made once in code (about 0.4 MB).
+- Sounds (car step 4): the nearest 6 / 4 / 3 cars (High / Medium / Low) have all their sounds, the next 8 / 6 / 3 one plain loop, the rest
+  none; at most 3 sirens. All clips (about 2.1 million samples) are made once in code: about 75 ms on 6 cores of the test computer, 320 ms on one, ready 0.3 s
+  after the first car. Measured in the editor with nine cars, engines and horns on: **0.023 / 0.020 / 0.015 ms per frame** on the main thread
+  on High / Medium / Low and 0.4 / 0.4 / 0.3 % load on the audio thread, no garbage. The test computer is fast; a weak PC was not measured.
 - Mirrors (own car only, off by default at Low): one 256x96 render texture drawn every second frame, no shadows, no
   post-processing, no small details.
 - Not measured on the target i3 laptop or the MacBook Air (no access while unattended).

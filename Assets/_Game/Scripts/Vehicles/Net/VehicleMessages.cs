@@ -81,6 +81,7 @@ namespace CityGame.Vehicles
         public const byte ParkFlag = 16;
         public const byte ByHandFlag = 32;
         public const byte TumblingFlag = 64;
+        public const byte ScrapeFlag = 128;
 
         public Vector3 position;
         public float yaw;
@@ -104,11 +105,13 @@ namespace CityGame.Vehicles
         public bool Parked => (flags & ParkFlag) != 0;
         /// <summary>Rolling over, or lying on its side or roof.</summary>
         public bool OffWheels => (flags & TumblingFlag) != 0;
+        /// <summary>Sliding along a wall or another car.</summary>
+        public bool Scraping => (flags & ScrapeFlag) != 0;
 
         /// <summary>P, R, N, D, or the gear's number when the driver shifts by hand.</summary>
         public char GearLetter => Parked ? 'P' : GearRules.Letter(gear < 0 ? GearSelector.Reverse : gear == 0 ? GearSelector.Neutral : GearSelector.Drive, gear, (flags & ByHandFlag) != 0);
 
-        public static VehicleSnapshot From(in VehicleState s, in VehicleCommand last, float slip, float load)
+        public static VehicleSnapshot From(in VehicleState s, in VehicleCommand last, float slip, float load, bool scraping = false)
         {
             byte flags = 0;
             if (last.Brake > 0.05f)
@@ -138,6 +141,10 @@ namespace CityGame.Vehicles
             if (s.tumbling)
             {
                 flags |= TumblingFlag;
+            }
+            if (scraping)
+            {
+                flags |= ScrapeFlag;
             }
             return new VehicleSnapshot
             {

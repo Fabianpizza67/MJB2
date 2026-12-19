@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 namespace CityGame.UI
 {
     /// <summary>
-    /// Temporary settings window (ToggleSettings action, F10): quality preset, resolution scale, view distance and the car settings
+    /// Temporary settings window (ToggleSettings action, F10): quality preset, resolution scale, view distance, sound volumes and the car settings
     /// (handling level, mirrors, steering sensitivity, comfort, view, engine start, seatbelt sound). Leads to the Controls page.
     /// Changes apply immediately; PlayerPrefs are written to disk when the window closes.
     /// </summary>
@@ -152,6 +152,7 @@ namespace CityGame.UI
                 graphics.SetViewDistance(newDistance);
             }
 
+            DrawSound();
             DrawCarSettings();
             GUILayout.EndScrollView();
 
@@ -168,6 +169,21 @@ namespace CityGame.UI
             {
                 SetOpen(false);
             }
+        }
+
+        private static void DrawSound()
+        {
+            GUILayout.Space(14f);
+            Vehicles.VehicleClientSettings.MasterVolume = VolumeSlider("Sound: everything", Vehicles.VehicleClientSettings.MasterVolume);
+            Vehicles.VehicleClientSettings.EngineSound = VolumeSlider("Cars: engines", Vehicles.VehicleClientSettings.EngineSound);
+            Vehicles.VehicleClientSettings.RoadSound = VolumeSlider("Cars: tyres, road and wind", Vehicles.VehicleClientSettings.RoadSound);
+            Vehicles.VehicleClientSettings.OtherCarSound = VolumeSlider("Cars: crashes, horns, doors and indicators", Vehicles.VehicleClientSettings.OtherCarSound);
+        }
+
+        private static float VolumeSlider(string label, float value)
+        {
+            GUILayout.Label(label + ": " + Mathf.RoundToInt(value * 100f) + " %");
+            return GUILayout.HorizontalSlider(value, 0f, 1f);
         }
 
         private static readonly string[] GearLabels = { "Automatic", "Sequential", "Full manual" };

@@ -1,0 +1,195 @@
+using UnityEngine;
+
+namespace CityGame.Vehicles
+{
+    /// <summary>What is heard once: crashes, glass, lost parts, the handbrake, the lock, doors, buttons and indicator ticks. Also the radio others hear.</summary>
+    public sealed partial class VehicleAudio
+    {
+        private const float RadioDistance = 28f;
+        private const int ShotPriority = 80;
+        /// <summary>From this window health down the glass is drawn broken.</summary>
+        private const byte GlassGone = 40;
+        private const float DoorSeconds = 0.75f;
+
+        private AudioSource shots;
+        private AudioSource radio;
+        private AudioLowPassFilter radioMuffle;
+        private int lastHealth;
+        private byte lastWindows;
+        private int lastMissing;
+        private bool lastLocked;
+        private bool lastHandbrake;
+        private bool lastBlink;
+        private float shutsAt;
+
+        /// <summary>The last sound that was played once, and how often each one was (tests).</summary>
+        public CarSound LastShot { get; private set; } = CarSound.Count;
+        private readonly int[] played = new int[(int)CarSound.Count];
+
+        public int Played(CarSound sound)
+        {
+            return played[(int)sound];
+        }
+
+        /// <summary>A car that just came within earshot: nothing that happened before is played.</summary>
+        private void Remember(in VehicleSnapshot shown, in VehicleStatus status)
+        {
+            known = true;
+            lastHealth = Health(status);
+            lastWindows = status.Part(VehicleParts.Windows);
+            lastMissing = car.MissingParts;
+            lastLocked = car.Locked;
+            lastHandbrake = shown.Handbrake;
+            lastGear = shown.gear;
+            wasStalled = car.EngineStalled;
+            wasOn = status.power > 0 && car.EngineOn && !wasStalled;
+            runs = wasOn ? 1f : 0f;
+            runsFrom = 0f;
+            revs = shown.rpm;
+            load = lastLoad = shown.load;
+            spool = 0f;
+            onBattery = CarSoundRules.OnBattery(model, shown.speed, shown.rpm, status.charge > 0) ? 1f : 0f;
+            rollQuarter = Quarter(shown);
+            shutsAt = 0f;
+        }
+
+        private static int Health(in VehicleStatus status)
+        {
+            int health = 0;
+            for (int i = 0; i < VehicleParts.Count; i++)
+            {
+                health += status.Part(i);
+            }
+            return health;
+        }
+
+        private void Events(in VehicleSnapshot shown, in VehicleStatus status, float other)
+        {
+            int health = Health(status);
+            int lost = lastHealth - health;
+            lastHealth = health;
+            if (lost >= 3)
+            {
+                bool heavy = CarSoundRules.IsHeavy(lost);
+                Shot(!heavy ? CarSound.CrashLight : (lost & 1) == 0 ? CarSound.CrashHeavy : CarSound.CrashHeavyB, other * CarSoundRules.CrashVolume(lost));
+            }
+            byte windows = status.Part(VehicleParts.Windows);
+            if (windows < GlassGone && lastWindows >= GlassGone || windows == 0 && lastWindows > 0)
+            {
+                Shot(CarSound.Glass, 0.8f * other);
+            }
+            lastWindows = windows;
+            int missing = car.MissingParts;
+            if ((missing & ~lastMissing) != 0)
+            {
+                Shot(CarSound.PartOff, 0.8f * other);
+            }
+            lastMissing = missing;
+            if (shown.Handbrake != lastHandbrake)
+            {
+                lastHandbrake = shown.Handbrake;
+                if (Own)
+                {
+                    Shot(lastHandbrake ? CarSound.HandbrakeOn : CarSound.HandbrakeOff, 0.6f * other);
+                }
+            }
+            bool locked = car.Locked;
+            if (locked != lastLocked)
+            {
+                lastLocked = locked;
+                Shot(CarSound.Chirp, 0.5f * other);
+            }
+            if (shutsAt > 0f && Time.time >= shutsAt)
+            {
+                shutsAt = 0f;
+                Shot(solidDoors ? CarSound.DoorShutSolid : CarSound.DoorShutThin, 0.8f * other);
+            }
+        }
+
+        /// <summary>The relay ticks behind the dashboard; from outside you only hear it standing next to the car.</summary>
+        private void Indicators(ushort lamps, float other)
+        {
+            bool blinking = (lamps & (VehicleLamps.IndicatorLeft | VehicleLamps.IndicatorRight | VehicleLamps.Hazards)) != 0;
+            bool on = blinking && VehicleLamps.BlinkOn(car.NetworkManager.ServerTime.Time);
+            if (on == lastBlink)
+            {
+                return;
+            }
+            lastBlink = on;
+            if (blinking)
+            {
+                float near = Own ? 1f : CarSoundRules.TickOutside(Vector3.Distance(transform.position, CarSoundMixer.Ear));
+                Shot(on ? CarSound.TickOn : CarSound.TickOff, 0.6f * near * other);
+            }
+        }
+
+        /// <summary>Somebody got in or out: the door opens now and falls shut a moment later.</summary>
+        public void Door()
+        {
+            if (Level == CarSoundLevel.Full)
+            {
+                shutsAt = Time.time + DoorSeconds;
+                Shot(CarSound.DoorOpen, 0.8f * VehicleClientSettings.OtherCarSound);
+            }
+        }
+
+        /// <summary>The local player pressed something on the dashboard.</summary>
+        public void Click()
+        {
+            if (Level == CarSoundLevel.Full)
+            {
+                Shot(CarSound.Click, 0.5f * VehicleClientSettings.OtherCarSound);
+            }
+        }
+
+        private void Shot(CarSound sound, float volume)
+        {
+            if (volume < 0.01f || !CarSoundBank.Ready)
+            {
+                return;
+            }
+            if (shots == null)
+            {
+                shots = CarLoop.Make(gameObject, false, 4f, CarSoundRules.MaxDistance, ShotPriority);
+                CarLoop.SetInside(shots, wasInside, ShotPriority);
+            }
+            shots.PlayOneShot(CarSoundBank.Get(sound), volume);
+            LastShot = sound;
+            played[(int)sound]++;
+        }
+
+        /// <summary>A radio in somebody else's car, heard from outside: soft and dull with the windows shut.</summary>
+        private void Radio(in VehicleCabin cabin)
+        {
+            if (cabin.radio == 0 || Own)
+            {
+                if (radio != null && radio.isPlaying)
+                {
+                    radio.Stop();
+                }
+                return;
+            }
+            if (radio == null)
+            {
+                GameObject go = new GameObject("Radio");
+                go.transform.SetParent(transform, false);
+                go.transform.localPosition = new Vector3(0f, 1f, 0.5f);
+                radio = CarLoop.Make(go, true, 2f, RadioDistance, 100);
+                radio.clip = VehicleSoundBank.Music;
+                radioMuffle = go.AddComponent<AudioLowPassFilter>();
+            }
+            if (!radio.isPlaying)
+            {
+                radio.Play();
+            }
+            bool open = cabin.windows != 0;
+            radio.volume = RadioVolume(cabin.radio, open);
+            radioMuffle.cutoffFrequency = open ? 5000f : 500f;
+        }
+
+        public static float RadioVolume(int percent, bool windowOpen)
+        {
+            return percent / 100f * (windowOpen ? 0.55f : 0.16f);
+        }
+    }
+}

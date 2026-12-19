@@ -23,6 +23,7 @@ namespace CityGame.Vehicles
                 return;
             }
             LastPressed = control;
+            car.ClickSound();
             int window = CabinControls.WindowOf(control);
             if (window >= 0)
             {

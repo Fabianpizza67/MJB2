@@ -23,6 +23,9 @@ namespace CityGame.Vehicles
         public int EngineGear => Shown.gear;
         public float EngineLoad => Shown.load;
 
+        /// <summary>The engine died with the clutch (known to the driver and the server; others see the engine go off).</summary>
+        public bool EngineStalled => Stalled;
+
         private bool Stalled => authority != null ? authority.State.stalled : predictor != null && predictor.Current.stalled;
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
