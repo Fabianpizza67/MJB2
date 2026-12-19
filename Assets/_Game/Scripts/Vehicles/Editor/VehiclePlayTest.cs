@@ -38,6 +38,7 @@ namespace CityGame.Vehicles.EditorTools
         private static int batches;
         private static int triangles;
         private static int quality;
+        private static bool readout;
 
         static VehiclePlayTest()
         {
@@ -116,6 +117,8 @@ namespace CityGame.Vehicles.EditorTools
                     quality = QualitySettings.GetQualityLevel();
                     VehicleNet.TestThrottle = float.NaN;
                     VehicleNet.TestAutopilot = false;
+                    readout = VehicleClientSettings.SpeedReadout;
+                    VehicleClientSettings.SpeedReadout = true;
                     stepStart = EditorApplication.timeSinceStartup;
                     step = 1;
                     break;
@@ -198,8 +201,8 @@ namespace CityGame.Vehicles.EditorTools
                         Check(sound != null && sound.Audible && engineSource != null && engineSource.isPlaying && engineSource.pitch > 0.6f,
                             "sound: the own car's engine plays and rises with rpm (pitch " + (engineSource != null ? engineSource.pitch.ToString("0.00") : "-") + ")");
                         VehicleHud hud = Object.FindAnyObjectByType<VehicleHud>();
-                        Check(hud != null && hud.HudText != null && hud.HudText.Contains("km/h") && hud.HudText.Contains("Fuel"),
-                            "hud: speed and fuel are shown (" + (hud != null && hud.HudText != null ? hud.HudText.Replace('\n', '|') : "none") + ")");
+                        Check(hud != null && hud.HudText != null && hud.HudText.Contains("km/h"),
+                            "hud: the comfort readout shows the speed (" + (hud != null && hud.HudText != null ? hud.HudText.Replace('\n', '|') : "none") + ")");
                         VehicleNet.TestThrottle = 0f;
                         VehicleNet.TestBrake = 1f;
                         stoppedAfter = 0f;
@@ -532,6 +535,7 @@ namespace CityGame.Vehicles.EditorTools
             VehicleNet.TestBrake = 0f;
             VehicleNet.TestHandbrake = false;
             VehicleNet.TestAutopilot = false;
+            VehicleClientSettings.SpeedReadout = readout;
             QualitySettings.SetQualityLevel(quality, true);
             SessionState.SetBool(RunningKey, false);
             EditorApplication.update -= Tick;

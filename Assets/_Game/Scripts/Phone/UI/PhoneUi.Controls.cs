@@ -50,6 +50,11 @@ namespace CityGame.Phones.UI
             else if (clip.Contains(mouse) && at.Contains(mouse) && !dragging)
             {
                 Fill(rect, new Color(1f, 1f, 1f, pressed ? 0.16f : 0.07f), radius);
+                if (pointerClick && clip.Contains(pressedAt) && at.Contains(pressedAt))
+                {
+                    pointerClick = false;
+                    return true;
+                }
             }
             return false;
         }
@@ -136,7 +141,7 @@ namespace CityGame.Phones.UI
         // ---------------------------------------------------------------- text fields
 
         /// <summary>
-        /// A text field. With the mouse it is a normal field; a controller opens the on-screen keyboard. <paramref name="key"/> must be
+        /// A text field. With the mouse it is a normal field; a controller (or looking at a car screen) opens the on-screen keyboard. <paramref name="key"/> must be
         /// different for every field that can be on the screen together.
         /// </summary>
         public string Field(string key, Rect rect, string value, int max, string hint, bool lines = false)
@@ -151,7 +156,7 @@ namespace CityGame.Phones.UI
             {
                 Label(rect, hint, style, Theme.faint);
             }
-            if (Interactive && !controller && !modalOpen)
+            if (Interactive && !controller && !pointing && !modalOpen)
             {
                 GUI.SetNextControlName(key);
                 return lines ? GUI.TextArea(rect, value, max, style) : GUI.TextField(rect, value, max, style);

@@ -49,6 +49,7 @@ namespace CityGame.Vehicles.EditorTools
             list.glassBroken = Glass("Vehicle_GlassBroken", glass, 1f);
             list.mirror = Mirror();
             list.smoke = Smoke();
+            list.rain = Load("Vehicle_Rain", Shader.Find("CityGame/VehicleRain"));
             EditorUtility.SetDirty(list);
             AssetDatabase.SaveAssets();
 

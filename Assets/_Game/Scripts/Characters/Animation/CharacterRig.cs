@@ -61,6 +61,11 @@ namespace CityGame.Characters.Animation
             }
         }
 
+        public void ScaleHead(Vector3 scale)
+        {
+            bones[(int)Bone.Head].localScale = scale;
+        }
+
         public void ApplyRest()
         {
             for (int i = 0; i < bones.Length; i++)

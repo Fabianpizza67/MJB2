@@ -1,5 +1,5 @@
 {
-    "version": 3,
+    "version": 4,
     "economy": {
         "fuel_cents_per_litre": 195,
         "charge_cents_per_kwh": 45,
@@ -17,7 +17,8 @@
         "pedestrian_hurt_kmh": 10,
         "pedestrian_hospital_kmh": 35,
         "smoke_below": 30,
-        "power_loss_below": 60
+        "power_loss_below": 60,
+        "seatbelt_injury_factor": 0.4
     },
     "brands": [
         { "id": "lindro", "name": "Lindro", "colour": "7A4C86" },

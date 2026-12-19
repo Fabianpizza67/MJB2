@@ -154,7 +154,7 @@ Shader "CityGame/VehicleInterior"
 
                 float4 shadowCoord = TransformWorldToShadowCoord(input.positionWS);
                 Light sun = GetMainLight(shadowCoord);
-                half3 light = SampleSH(n) * 0.9h + sun.color * (saturate(dot(n, sun.direction)) * sun.shadowAttenuation);
+                half3 light = SampleSH(n) * 1.3h + sun.color * (saturate(dot(n, sun.direction)) * sun.shadowAttenuation);
                 #if defined(_ADDITIONAL_LIGHTS)
                 uint count = GetAdditionalLightsCount();
                 for (uint i = 0u; i < count; i++)

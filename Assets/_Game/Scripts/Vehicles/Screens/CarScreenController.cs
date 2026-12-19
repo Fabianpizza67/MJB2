@@ -1,6 +1,5 @@
 using CityGame.Core;
 using CityGame.Phones;
-using CityGame.Phones.UI;
 using CityGame.Settings;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -8,36 +7,32 @@ using UnityEngine.InputSystem;
 namespace CityGame.Vehicles.Screens
 {
     /// <summary>
-    /// The local player's car screens: lights them when they sit down, keeps the navigation going and lets the two people in front use the
-    /// centre screen. The same key that gives the phone the mouse (left Alt, left shoulder) does it here while the phone is away; the screen
-    /// then also appears large in front of the player. Outside a car this does nothing at all.
+    /// Everything inside a car that the local player uses by looking at it: the centre screen and the buttons on the dashboard, the doors and
+    /// the steering wheel. A small dot shows that there is something to press; the click action (left mouse, controller west) presses it, and
+    /// holding it while looking around drags a list or the map. The view is never taken away. Outside a car this does nothing at all.
     /// </summary>
     public sealed class CarScreenController : MonoBehaviour
     {
         private const float NavigationSeconds = 0.25f;
-        private const float StickOn = 0.55f;
-        private const float RepeatFirst = 0.4f;
-        private const float RepeatNext = 0.14f;
-        private const float ScrollSpeed = 500f;
-        private const float PanelHeight = 0.46f;
+        private const float DragUnits = 12f;
+        private const float WheelUnits = 40f;
+        private const float RadioSeconds = 0.5f;
 
-        private readonly PhoneUi ui = new PhoneUi();
         private readonly CarDisplays displays = new CarDisplays();
-        private InputAction mouseAction;
-        private InputAction navigateAction;
-        private InputAction confirmAction;
-        private InputAction backAction;
+        private InputAction clickAction;
         private InputAction scrollAction;
-        private InputAction escapeAction;
         private VehicleNet car;
         private GraphicsPreset shownQuality;
         private int shownConfig;
-        private bool focused;
-        private bool byController;
-        private Vector2 heldDirection;
-        private float nextRepeat;
         private float nextNavigation;
-        private string hint = string.Empty;
+        private float nextRadio;
+        private float controlSince;
+        private bool held;
+        private bool heldOnScreen;
+        private bool dragging;
+        private Vector2 downAt;
+        private Vector2 last;
+        private GUIStyle labelStyle;
 
         public static CarScreenController Instance { get; private set; }
 
@@ -45,33 +40,39 @@ namespace CityGame.Vehicles.Screens
 
         public CarDisplays Displays => displays;
 
-        public bool IsFocused => focused;
+        /// <summary>The look hits the centre screen of this car.</summary>
+        public bool OnScreen { get; private set; }
+
+        /// <summary>Where on the screen, in its own units.</summary>
+        public Vector2 ScreenPoint { get; private set; }
+
+        /// <summary>The button the look hits, or None.</summary>
+        public CabinControl Target { get; private set; } = CabinControl.None;
+
+        public int Seat => car != null && car.IsSpawned ? car.Seats.SeatOf(car.NetworkManager.LocalClientId) : -1;
 
         /// <summary>Only the two people in front can reach the screen; people in the back just see it.</summary>
-        public bool CanUse => car != null && Screen.Kind != VehicleScreen.None && car.IsSpawned && car.Seats.SeatOf(car.NetworkManager.LocalClientId) <= 1;
+        public bool CanUse => car != null && Screen.Kind != VehicleScreen.None && CanUseScreen(Seat);
+
+        public static bool CanUseScreen(int seat)
+        {
+            return seat == 0 || seat == 1;
+        }
 
         /// <summary>A ringing phone does not have to come out: the car screen in front of the player shows the call.</summary>
         public static bool ShowsCalls => Instance != null && Instance.CanUse && Instance.Screen.Kind != VehicleScreen.Small && CarScreen.PhoneLinked;
-
-        public string Hint => CanUse ? hint : null;
 
         public void Init(InputActionAsset controls)
         {
             Instance = this;
             useGUILayout = false;
             Screen = new CarScreen();
-            InputActionMap map = controls.FindActionMap("Phone", true);
-            mouseAction = map.FindAction("UseMouse", true);
-            navigateAction = map.FindAction("Navigate", true);
-            confirmAction = map.FindAction("Confirm", true);
-            backAction = map.FindAction("Back", true);
-            scrollAction = map.FindAction("Scroll", true);
-            escapeAction = controls.FindAction("System/ReleaseCursor", true);
+            clickAction = controls.FindAction("Vehicle/CabinClick", true);
+            scrollAction = controls.FindAction("Vehicle/CabinScroll", true);
         }
 
         private void OnDestroy()
         {
-            SetFocus(false);
             displays.Release();
             if (Instance == this)
             {
@@ -104,7 +105,8 @@ namespace CityGame.Vehicles.Screens
                     Screen.Navigator.Update(new Vector2(at.x, at.z), Time.unscaledTimeAsDouble);
                 }
             }
-            UpdateFocus();
+            TellRadio();
+            Look();
         }
 
         /// <summary>The map picture is only made once something on the screens shows a map.</summary>
@@ -117,158 +119,189 @@ namespace CityGame.Vehicles.Screens
             shownConfig = VehicleConfigStore.Generation;
             if (!sameCar)
             {
-                SetFocus(false);
                 car = now;
                 Screen.Use(now);
                 Screen.Map.Forget();
-                if (now != null && PhoneClient.Me != null)
+                if (now != null)
                 {
-                    // The phone links by itself: ask for its calls and texts once.
-                    PhoneClient.Ask(PhoneOp.Open);
+                    clickAction.Enable();
+                    scrollAction.Enable();
+                    if (PhoneClient.Me != null)
+                    {
+                        // The phone links by itself: ask for its calls and texts once.
+                        PhoneClient.Ask(PhoneOp.Open);
+                    }
                 }
-                hint = "Car screen: " + Keys(mouseAction);
+                else
+                {
+                    clickAction.Disable();
+                    scrollAction.Disable();
+                }
             }
+            OnScreen = false;
+            Target = CabinControl.None;
+            held = false;
             displays.Show(now);
         }
 
-        // ---------------------------------------------------------------- mouse and controller
-
-        private static bool PhoneOpen => PhoneController.Local != null && PhoneController.Local.IsOpen;
-
-        private void UpdateFocus()
+        /// <summary>Others near the car hear that a radio plays. Only how loud goes over the network, never the link.</summary>
+        private void TellRadio()
         {
-            if (focused && (PhoneOpen || PhoneFocus.OtherWindowOpen || !CanUse))
-            {
-                SetFocus(false);
-            }
-            if (!PhoneOpen && CanUse && !ui.Typing && mouseAction.WasPressedThisFrame() && !PhoneFocus.OtherWindowOpen)
-            {
-                byController = mouseAction.activeControl != null && mouseAction.activeControl.device is Gamepad;
-                SetFocus(!focused);
-            }
-            if (!focused)
+            if (Time.unscaledTime < nextRadio || !CanUseScreen(Seat))
             {
                 return;
             }
-            if (ui.UsesController != byController && (byController || Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame))
+            nextRadio = Time.unscaledTime + RadioSeconds;
+            bool mine = Seat == 0 || car.Driver == VehicleSeats.Empty || Phones.UI.PhoneRadio.State == Phones.UI.RadioState.Playing;
+            int loud = Phones.UI.PhoneRadio.State == Phones.UI.RadioState.Playing ? Mathf.RoundToInt(Phones.UI.PhoneRadio.Volume * 20f) * 5 : 0;
+            if (mine && loud != car.Cabin.radio && (loud > 0 || toldRadio))
             {
-                byController = ui.UsesController;
+                toldRadio = loud > 0;
+                car.RequestCabin(CabinAction.Radio, loud);
             }
-            UpdateController();
-            if (focused && escapeAction.WasPressedThisFrame())
+        }
+
+        private bool toldRadio;
+
+        // ---------------------------------------------------------------- looking and clicking
+
+        private static bool HasControl => Cursor.lockState == CursorLockMode.Locked && !UiFocus.IsOpen && !PhoneFocus.Active;
+
+        private void Look()
+        {
+            Camera cam = Camera.main;
+            VehicleVisual visual = car.Visual;
+            if (cam == null || visual == null || visual.Cabin == null || !HasControl)
             {
-                if (ui.Typing)
+                OnScreen = false;
+                Target = CabinControl.None;
+                held = false;
+                controlSince = Time.unscaledTime;
+                displays.Point(false, default, false, default, false, default, 0f);
+                return;
+            }
+            Transform space = car.VisualRoot;
+            Vector3 from = space.InverseTransformPoint(cam.transform.position);
+            Vector3 way = space.InverseTransformDirection(cam.transform.forward);
+            Aim(visual, from, way);
+            // The click that gives the game the mouse back must not press a button as well.
+            bool pressed = clickAction.WasPressedThisFrame() && Time.unscaledTime - controlSince > 0.15f;
+            bool down = clickAction.IsPressed();
+            Act(pressed, down, scrollAction.ReadValue<float>());
+        }
+
+        /// <summary>Finds what a look hits: the screen or a button, whichever is nearer.</summary>
+        public void Aim(VehicleVisual visual, Vector3 from, Vector3 way)
+        {
+            CabinLayout cabin = visual.Cabin;
+            Target = CabinControls.Find(cabin, from, way, Seat, visual.WheelTurn, car.MissingParts, out float nearest);
+            OnScreen = false;
+            if (CanUse && CabinControls.Hit(cabin.screen, from, way, 0f, out Vector2 point, out float distance) && distance < CabinControls.Reach && distance < nearest)
+            {
+                OnScreen = true;
+                Target = CabinControl.None;
+                Vector2 size = CarScreen.SizeOf(Screen.Kind);
+                ScreenPoint = new Vector2(point.x * size.x, point.y * size.y);
+            }
+        }
+
+        /// <summary>What the click button does with what is looked at. A click counts when it is let go without having dragged.</summary>
+        public void Act(bool pressed, bool down, float wheel)
+        {
+            bool click = false;
+            Vector2 drag = Vector2.zero;
+            if (pressed)
+            {
+                held = true;
+                dragging = false;
+                heldOnScreen = OnScreen;
+                downAt = last = ScreenPoint;
+                if (!OnScreen && Target != CabinControl.None)
                 {
-                    ui.StopTyping();
+                    CabinButtons.Press(car, Target);
                 }
-                else if (!Screen.Back(ui))
+            }
+            if (held && heldOnScreen && OnScreen)
+            {
+                dragging |= (ScreenPoint - downAt).sqrMagnitude > DragUnits * DragUnits;
+                if (dragging)
                 {
-                    SetFocus(false);
+                    drag = ScreenPoint - last;
                 }
+                last = ScreenPoint;
             }
-            if (focused)
+            if (held && !down)
             {
-                PhoneFocus.Set(true, ui.Typing || byController);
+                click = heldOnScreen && OnScreen && !dragging;
+                held = false;
             }
-        }
-
-        private void UpdateController()
-        {
-            Vector2 stick = navigateAction.ReadValue<Vector2>();
-            Vector2 direction = Vector2.zero;
-            if (stick.magnitude > StickOn)
-            {
-                direction = Mathf.Abs(stick.x) > Mathf.Abs(stick.y) ? new Vector2(Mathf.Sign(stick.x), 0f) : new Vector2(0f, Mathf.Sign(stick.y));
-            }
-            if (direction != heldDirection)
-            {
-                heldDirection = direction;
-                nextRepeat = Time.unscaledTime + RepeatFirst;
-                Move(direction);
-            }
-            else if (direction != Vector2.zero && Time.unscaledTime >= nextRepeat)
-            {
-                nextRepeat = Time.unscaledTime + RepeatNext;
-                Move(direction);
-            }
-            if (confirmAction.WasPressedThisFrame())
-            {
-                byController = true;
-                ui.Confirm();
-            }
-            if (backAction.WasPressedThisFrame() && !Screen.Back(ui))
-            {
-                SetFocus(false);
-                return;
-            }
-            float scroll = scrollAction.ReadValue<float>();
-            if (Mathf.Abs(scroll) > 0.2f)
-            {
-                ui.Scroll(-scroll * ScrollSpeed * Time.unscaledDeltaTime);
-            }
-        }
-
-        private void Move(Vector2 direction)
-        {
-            if (direction != Vector2.zero)
-            {
-                byController = true;
-                ui.Navigate(direction);
-            }
-        }
-
-        public void SetFocus(bool on)
-        {
-            bool wanted = on && CanUse;
-            if (wanted == focused)
-            {
-                return;
-            }
-            focused = wanted;
-            heldDirection = Vector2.zero;
-            // When the phone came out it has taken the mouse already, or left it alone on purpose.
-            if (focused || !PhoneOpen)
-            {
-                PhoneFocus.Set(focused, focused && byController);
-            }
-        }
-
-        private static string Keys(InputAction action)
-        {
-            return action.GetBindingDisplayString(0) + (Gamepad.current != null ? " / " + action.GetBindingDisplayString(1) : string.Empty);
+            displays.Point(OnScreen, ScreenPoint, held && heldOnScreen, downAt, click, drag, Mathf.Abs(wheel) > 0.01f ? -Mathf.Sign(wheel) * WheelUnits : 0f);
         }
 
         // ---------------------------------------------------------------- drawing
 
-        /// <summary>Where the large copy is while the player uses the screen: low in the middle, over the dashboard.</summary>
-        public static Rect Panel(VehicleScreen kind, float screenWidth, float screenHeight, float uiScale, out float unit)
-        {
-            Vector2 size = CarScreen.SizeOf(kind);
-            unit = Mathf.Min(screenHeight * PanelHeight * uiScale / size.y, screenHeight * 0.9f / size.y, screenWidth * 0.9f / size.x);
-            return new Rect((screenWidth - size.x * unit) * 0.5f, screenHeight - (size.y + 14f) * unit, size.x * unit, size.y * unit);
-        }
-
         private void OnGUI()
         {
-            if (car == null || !car.IsSpawned)
+            if (car == null || !car.IsSpawned || Event.current.type != EventType.Repaint)
             {
                 return;
             }
             displays.Paint(Screen);
-            if (!focused)
+            if (!HasControl || !OnScreen && Target == CabinControl.None)
             {
                 return;
             }
-            Rect place = Panel(Screen.Kind, UnityEngine.Screen.width, UnityEngine.Screen.height, UiPrefs.Scale, out float unit);
-            Vector2 size = CarScreen.SizeOf(Screen.Kind);
-            Matrix4x4 previous = GUI.matrix;
-            GUI.depth = -9;
-            GUI.matrix = Matrix4x4.TRS(new Vector3(place.x, place.y, 0f), Quaternion.identity, new Vector3(unit, unit, 1f));
-            ui.Begin(new Rect(0f, 0f, size.x, size.y), true);
-            ui.Fill(new Rect(-7f, -7f, size.x + 14f, size.y + 14f), new Color(0.02f, 0.02f, 0.03f), 8f);
-            Screen.Draw(ui);
-            ui.End();
-            GUI.matrix = previous;
+            float unit = UnityEngine.Screen.height / 1080f * UiPrefs.Scale;
+            Vector2 middle = new Vector2(UnityEngine.Screen.width * 0.5f, UnityEngine.Screen.height * 0.5f);
+            float size = (held ? 5f : 7f) * unit;
+            Dot(middle, size + 2f * unit, new Color(0f, 0f, 0f, 0.55f));
+            Dot(middle, size, held ? new Color(1f, 0.8f, 0.3f) : Color.white);
+            if (OnScreen)
+            {
+                return;
+            }
+            if (labelStyle == null)
+            {
+                labelStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
+                labelStyle.normal.textColor = Color.white;
+            }
+            labelStyle.fontSize = Mathf.RoundToInt(17f * unit);
+            Rect box = new Rect(middle.x - 150f * unit, middle.y + 22f * unit, 300f * unit, 28f * unit);
+            GUI.DrawTexture(box, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f, new Color(0f, 0f, 0f, 0.6f), 0f, 8f * unit);
+            GUI.Label(box, CabinLabels.Text(car, Target), labelStyle);
+        }
+
+        private static void Dot(Vector2 at, float radius, Color colour)
+        {
+            GUI.DrawTexture(new Rect(at.x - radius, at.y - radius, 2f * radius, 2f * radius), Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f, colour, 0f, radius);
+        }
+    }
+
+    /// <summary>The short text under the dot, with the state of the thing where that helps. Fixed texts only, so drawing makes no garbage.</summary>
+    public static class CabinLabels
+    {
+        private static readonly string[] Wipers = { "Wipers: off", "Wipers: slow", "Wipers: fast" };
+
+        public static string Text(VehicleNet car, CabinControl control)
+        {
+            VehicleCabin cabin = car.Cabin;
+            ushort lamps = car.Lamps;
+            int window = CabinControls.WindowOf(control);
+            if (window >= 0)
+            {
+                return CabinControls.Label(control);
+            }
+            switch (control)
+            {
+                case CabinControl.Engine: return cabin.EngineOn ? "Stop the engine" : "Start the engine";
+                case CabinControl.Hazards: return (lamps & VehicleLamps.Hazards) != 0 ? "Hazard lights: on" : "Hazard lights: off";
+                case CabinControl.LightDial: return (lamps & VehicleLamps.HighBeam) != 0 ? "Headlights: high beam" : (lamps & VehicleLamps.Headlights) != 0 ? "Headlights: on" : "Headlights: off";
+                case CabinControl.WiperStalk: return Wipers[Mathf.Min(cabin.wipers, Wipers.Length - 1)];
+                case CabinControl.DoorLock: return car.Locked ? "Unlock the doors" : "Lock the doors";
+                case CabinControl.Belt: return cabin.Belted(0) ? "Seatbelt: take it off" : "Seatbelt: put it on";
+                case CabinControl.PassengerBelt: return cabin.Belted(1) ? "Seatbelt: take it off" : "Seatbelt: put it on";
+                default: return CabinControls.Label(control);
+            }
         }
     }
 }

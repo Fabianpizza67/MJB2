@@ -16,6 +16,22 @@ namespace CityGame.Player
         /// <summary>Camera position and the vehicle's rotation (the look is relative to it).</summary>
         Transform EyeAnchor { get; }
 
+        /// <summary>The moving thing the seat is in.</summary>
+        Transform Vehicle { get; }
+
+        /// <summary>The middle of the door opening at eye height: the view slides past it while getting in or out.</summary>
+        Vector3 DoorPoint { get; }
+
+        /// <summary>Makes the seated pose to measure for a body; false when the standard pose is good enough.</summary>
+        bool Fit(byte bodyType, Vector3 size, CityGame.Characters.Animation.SeatPose into);
+
+        /// <summary>How far the view turns up (negative) and down, in degrees: never through the roof.</summary>
+        float LookUp { get; }
+        float LookDown { get; }
+
+        /// <summary>The vertical field of view in this seat.</summary>
+        float FieldOfView { get; }
+
         /// <summary>A sensible place beside the seat, shown until the server's real place arrives, and saved on a disconnect.</summary>
         Vector3 ExitSpot { get; }
     }

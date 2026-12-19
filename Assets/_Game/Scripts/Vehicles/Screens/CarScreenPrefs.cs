@@ -10,7 +10,8 @@ namespace CityGame.Vehicles.Screens
         Navigation = 0,
         Radio = 1,
         Phone = 2,
-        Settings = 3
+        Settings = 3,
+        Car = 4
     }
 
     /// <summary>The player's own choices for car screens, the same in every car and kept on this computer.</summary>
@@ -21,7 +22,7 @@ namespace CityGame.Vehicles.Screens
         private const string KeyTiles = "carscreen.tiles";
         private const string KeyHidden = "carscreen.hidden";
 
-        public static readonly string[] Names = { "Navigation", "Radio", "Phone", "Settings" };
+        public static readonly string[] Names = { "Navigation", "Radio", "Phone", "Settings", "Car" };
 
         private static float brightness = -1f;
         private static List<CarTile> order;

@@ -19,7 +19,7 @@ namespace CityGame.Vehicles
     /// The local player's own driving choices, saved with PlayerPrefs: handling level (1 arcade .. 5 realistic, the server may force a
     /// higher minimum), mirrors, steering sensitivity and reduced camera shake.
     /// </summary>
-    public static class VehicleClientSettings
+    public static partial class VehicleClientSettings
     {
         private const string KeyLevel = "vehicles.handlingLevel";
         private const string KeyMirrors = "vehicles.mirrors";
@@ -31,6 +31,7 @@ namespace CityGame.Vehicles
 
         // Read every frame by every car, so it is kept here.
         private static int partsChoice = -1;
+        private static int mirrorsChoice = -1;
 
         /// <summary>Raised after any choice changed.</summary>
         public static event Action Changed;
@@ -48,15 +49,23 @@ namespace CityGame.Vehicles
         /// <summary>0 = automatic (off on Low, on elsewhere), 1 = off, 2 = on.</summary>
         public static int MirrorsChoice
         {
-            get => Mathf.Clamp(PlayerPrefs.GetInt(KeyMirrors, 0), 0, 2);
+            get
+            {
+                if (mirrorsChoice < 0)
+                {
+                    mirrorsChoice = Mathf.Clamp(PlayerPrefs.GetInt(KeyMirrors, 0), 0, 2);
+                }
+                return mirrorsChoice;
+            }
             set
             {
-                PlayerPrefs.SetInt(KeyMirrors, Mathf.Clamp(value, 0, 2));
+                mirrorsChoice = Mathf.Clamp(value, 0, 2);
+                PlayerPrefs.SetInt(KeyMirrors, mirrorsChoice);
                 Changed?.Invoke();
             }
         }
 
-        public static bool MirrorsOn => MirrorsChoice == 2 || (MirrorsChoice == 0 && QualityTier.Current != GraphicsPreset.Low);
+        public static MirrorQuality Mirrors => VehicleMirrors.For(QualityTier.Current, mirrorsChoice >= 0 ? mirrorsChoice : MirrorsChoice);
 
         /// <summary>0 = automatic (low on Low, full elsewhere), 1 = off, 2 = low, 3 = full.</summary>
         public static int PartsChoice

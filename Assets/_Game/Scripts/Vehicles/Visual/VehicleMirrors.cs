@@ -4,16 +4,40 @@ using UnityEngine.Rendering.Universal;
 
 namespace CityGame.Vehicles
 {
+    public enum MirrorQuality : byte
+    {
+        /// <summary>No camera: a still picture of sky, horizon and road in the light of the time of day.</summary>
+        Still = 0,
+        /// <summary>A small picture, a quarter of the frames.</summary>
+        Small = 1,
+        /// <summary>A sharp picture, every frame.</summary>
+        Full = 2
+    }
+
     /// <summary>
-    /// Cheap mirrors for the car the local player sits in: one small backward camera (256x96, no shadows, no post effects, short view,
-    /// no small details) that renders every second frame into one texture. The interior mirror shows its middle, the side mirrors its
-    /// left and right parts. Only one exists at a time, and it is switched off on Low unless the player turns mirrors on.
+    /// The mirrors of the car the local player sits in: one backward camera (no shadows, no post effects, short view, no small details) that
+    /// renders into one texture. The interior mirror shows its middle, the side mirrors its left and right parts. Only one exists at a time.
+    /// With <see cref="MirrorQuality.Still"/> there is no camera at all.
     /// </summary>
     public sealed class VehicleMirrors : MonoBehaviour
     {
-        private const int Width = 256;
-        private const int Height = 96;
-        private const float FarClip = 120f;
+        private const float Aspect = 8f / 3f;
+        private const float TintSeconds = 1f;
+        private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
+        private static Texture2D still;
+        private float nextTint;
+
+        public MirrorQuality Quality { get; private set; }
+
+        /// <summary>What a level shows: always a real picture on High and Medium; the player can switch it off, or on at Low.</summary>
+        public static MirrorQuality For(CityGame.Settings.GraphicsPreset level, int choice)
+        {
+            if (choice == 1 || choice == 0 && level == CityGame.Settings.GraphicsPreset.Low)
+            {
+                return MirrorQuality.Still;
+            }
+            return level == CityGame.Settings.GraphicsPreset.High ? MirrorQuality.Full : MirrorQuality.Small;
+        }
 
         private Camera mirrorCamera;
         private RenderTexture texture;
@@ -45,14 +69,19 @@ namespace CityGame.Vehicles
             return ownGlass;
         }
 
-        public static VehicleMirrors Create(Transform car, VehicleModelMeshes meshes, Material mirrorMaterial, ushort missing)
+        public static VehicleMirrors Create(Transform car, VehicleModelMeshes meshes, Material mirrorMaterial, ushort missing, MirrorQuality quality)
         {
             VehicleStyle style = meshes.style;
             GameObject root = new GameObject("Mirrors");
             root.transform.SetParent(car, false);
             VehicleMirrors m = root.AddComponent<VehicleMirrors>();
-            m.texture = new RenderTexture(Width, Height, 16, RenderTextureFormat.Default) { name = "Car mirror", antiAliasing = 1 };
-            m.texture.Create();
+            m.Quality = quality;
+            bool full = quality == MirrorQuality.Full;
+            if (quality != MirrorQuality.Still)
+            {
+                m.texture = new RenderTexture(full ? 512 : 192, full ? 192 : 72, 16, RenderTextureFormat.Default) { name = "Car mirror", antiAliasing = 1 };
+                m.texture.Create();
+            }
 
             GameObject glass = new GameObject("MirrorGlass");
             glass.transform.SetParent(root.transform, false);
@@ -62,8 +91,12 @@ namespace CityGame.Vehicles
             m.glassRenderer.shadowCastingMode = ShadowCastingMode.Off;
             m.glassRenderer.receiveShadows = false;
             m.block = new MaterialPropertyBlock();
-            m.block.SetTexture("_BaseMap", m.texture);
+            m.block.SetTexture("_BaseMap", m.texture != null ? m.texture : Still());
             m.glassRenderer.SetPropertyBlock(m.block);
+            if (quality == MirrorQuality.Still)
+            {
+                return m;
+            }
 
             GameObject camObject = new GameObject("MirrorCamera");
             camObject.transform.SetParent(root.transform, false);
@@ -73,8 +106,8 @@ namespace CityGame.Vehicles
             m.mirrorCamera.targetTexture = m.texture;
             m.mirrorCamera.fieldOfView = 34f;
             m.mirrorCamera.nearClipPlane = 0.3f;
-            m.mirrorCamera.farClipPlane = FarClip;
-            m.mirrorCamera.aspect = Width / (float)Height;
+            m.mirrorCamera.farClipPlane = full ? 160f : 90f;
+            m.mirrorCamera.aspect = Aspect;
             // Leave out UI, labels and the small detail layers (9 Detail, 10 Labels, 11 DetailSmall).
             m.mirrorCamera.cullingMask = ~((1 << 5) | (1 << 9) | (1 << 10) | (1 << 11));
             m.mirrorCamera.allowHDR = false;
@@ -92,16 +125,47 @@ namespace CityGame.Vehicles
 
         private void LateUpdate()
         {
-            // Every second frame is plenty for a mirror.
+            if (Quality == MirrorQuality.Still)
+            {
+                if (Time.unscaledTime >= nextTint)
+                {
+                    nextTint = Time.unscaledTime + TintSeconds;
+                    block.SetColor(BaseColor, StillTint(VehicleVisual.Night));
+                    glassRenderer.SetPropertyBlock(block);
+                }
+                return;
+            }
+            // A quarter of the frames is plenty for a small mirror.
             frame++;
-            if ((frame & 1) == 0 && mirrorCamera != null)
+            bool draw = Quality == MirrorQuality.Full || (frame & 3) == 0;
+            if (mirrorCamera.enabled != draw)
             {
-                mirrorCamera.enabled = true;
+                mirrorCamera.enabled = draw;
             }
-            else if (mirrorCamera != null)
+        }
+
+        /// <summary>The still picture in the light of now: full by day, dark blue at night.</summary>
+        public static Color StillTint(float night)
+        {
+            return Color.Lerp(new Color(0.85f, 0.87f, 0.9f), new Color(0.05f, 0.06f, 0.1f), Mathf.Clamp01(night));
+        }
+
+        /// <summary>1 x 32 pixels: road below, a soft horizon, sky above.</summary>
+        private static Texture2D Still()
+        {
+            if (still == null)
             {
-                mirrorCamera.enabled = false;
+                still = new Texture2D(1, 32, TextureFormat.RGBA32, false) { name = "Still mirror", wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave };
+                for (int y = 0; y < 32; y++)
+                {
+                    float up = y / 31f;
+                    Color road = Color.Lerp(new Color(0.2f, 0.21f, 0.22f), new Color(0.38f, 0.39f, 0.38f), up / 0.45f);
+                    Color sky = Color.Lerp(new Color(0.78f, 0.84f, 0.88f), new Color(0.45f, 0.62f, 0.82f), (up - 0.45f) / 0.55f);
+                    still.SetPixel(0, y, Color.Lerp(road, sky, Mathf.InverseLerp(0.4f, 0.5f, up)));
+                }
+                still.Apply(false, true);
             }
+            return still;
         }
 
         public void Release()

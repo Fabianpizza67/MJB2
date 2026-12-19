@@ -16,6 +16,8 @@ namespace CityGame.Vehicles.Screens
         private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
 
         private readonly PhoneUi ui = new PhoneUi();
+        /// <summary>The centre screen keeps its own: it remembers what is being typed.</summary>
+        private readonly PhoneUi screenUi = new PhoneUi();
         private readonly CarCluster cluster = new CarCluster();
         private RenderTexture screenTexture;
         private RenderTexture clusterTexture;
@@ -24,6 +26,14 @@ namespace CityGame.Vehicles.Screens
         private GameObject root;
         private float nextPaint;
         private float shownBrightness = -1f;
+        private const float PointSeconds = 0.05f;
+        private bool pointInside;
+        private Vector2 pointAt;
+        private bool pointHeld;
+        private Vector2 pointDownAt;
+        private bool pointClick;
+        private Vector2 pointDrag;
+        private float pointWheel;
 
         public VehicleNet Car { get; private set; }
 
@@ -38,6 +48,26 @@ namespace CityGame.Vehicles.Screens
         /// <summary>Seconds between two pictures: 5 per second on Low, 12 on Medium, 20 on High.</summary>
         public static float Interval => QualityTier.Current == GraphicsPreset.Low ? 0.2f : QualityTier.Current == GraphicsPreset.Medium ? 1f / 12f : 0.05f;
 
+        /// <summary>Pixels per unit of the pictures: 1 on Low, 1.5 on Medium, 2 on High.</summary>
+        public static float Sharpness => QualityTier.Current == GraphicsPreset.Low ? 1f : QualityTier.Current == GraphicsPreset.Medium ? 1.5f : 2f;
+
+        /// <summary>Between two pictures the looks, drags and clicks of several frames come together; a click is drawn (and used) at once.</summary>
+        public void Point(bool inside, Vector2 at, bool held, Vector2 downAt, bool click, Vector2 drag, float wheel)
+        {
+            bool changed = inside != pointInside || click || wheel != 0f || held != pointHeld || drag != Vector2.zero;
+            pointInside = inside;
+            pointAt = at;
+            pointHeld = held;
+            pointDownAt = downAt;
+            pointClick |= click;
+            pointDrag += drag;
+            pointWheel += wheel;
+            if (changed)
+            {
+                nextPaint = Mathf.Min(nextPaint, Time.unscaledTime + (click ? 0f : PointSeconds));
+            }
+        }
+
         public void Show(VehicleNet car)
         {
             Release();
@@ -48,16 +78,14 @@ namespace CityGame.Vehicles.Screens
             }
             Car = car;
             VehicleModelConfig model = car.Model;
-            VehicleStyle style = VehicleStyle.For(model, car.Layout);
-            float sharp = QualityTier.Current == GraphicsPreset.Low ? 1f : 1.6f;
+            CabinLayout cabin = new CabinLayout(model, car.Layout);
+            float sharp = Sharpness;
             root = new GameObject("Displays");
             root.transform.SetParent(car.VisualRoot, false);
 
             clusterTexture = NewTexture("Car instruments", CarCluster.Width, CarCluster.Height, sharp);
             clusterMaterial = NewMaterial(materials.mirror, clusterTexture);
-            float dashBack = car.Layout.dashZ - 0.05f;
-            float driver = car.Layout.seatTop[0].x;
-            NewQuad("Instruments", clusterMaterial, new Vector3(driver, style.beltY + 0.03f, dashBack + 0.088f), 0.32f, 0.14f, 0f);
+            NewQuad("Instruments", clusterMaterial, cabin.instruments);
 
             VehicleScreen kind = model.Screen;
             if (kind != VehicleScreen.None)
@@ -65,10 +93,7 @@ namespace CityGame.Vehicles.Screens
                 Vector2 units = CarScreen.SizeOf(kind);
                 screenTexture = NewTexture("Car screen", units.x, units.y, sharp);
                 screenMaterial = NewMaterial(materials.mirror, screenTexture);
-                float width = kind == VehicleScreen.Big ? 0.38f : kind == VehicleScreen.Small ? 0.17f : 0.27f;
-                float height = width * units.y / units.x;
-                float x = kind == VehicleScreen.Big ? 0.06f : 0.01f;
-                NewQuad("CentreScreen", screenMaterial, new Vector3(x, style.beltY - 0.06f + height * 0.5f, dashBack + 0.085f), width, height, 12f);
+                NewQuad("CentreScreen", screenMaterial, cabin.screen);
             }
             shownBrightness = -1f;
             nextPaint = 0f;
@@ -91,15 +116,15 @@ namespace CityGame.Vehicles.Screens
             return material;
         }
 
-        /// <summary>A quad facing the back of the car, leaning back a little, with its picture the right way round for the people inside.</summary>
-        private void NewQuad(string name, Material material, Vector3 at, float width, float height, float lean)
+        /// <summary>A quad facing the back of the car, at its place in the dashboard, with its picture the right way round for the people inside.</summary>
+        private void NewQuad(string name, Material material, CabinPanel place)
         {
             GameObject go = new GameObject(name);
             go.transform.SetParent(root.transform, false);
-            go.transform.localPosition = at;
-            go.transform.localRotation = Quaternion.Euler(lean, 0f, 0f);
-            float w = width * 0.5f;
-            float h = height * 0.5f;
+            go.transform.localPosition = place.centre;
+            go.transform.localRotation = place.rotation;
+            float w = place.size.x * 0.5f;
+            float h = place.size.y * 0.5f;
             Mesh mesh = new Mesh
             {
                 name = name,
@@ -138,14 +163,24 @@ namespace CityGame.Vehicles.Screens
             RenderTexture active = RenderTexture.active;
             GL.PushMatrix();
             Begin(clusterTexture, CarCluster.Width, CarCluster.Height);
+            ui.Begin(new Rect(0f, 0f, CarCluster.Width, CarCluster.Height), false);
             cluster.Draw(ui, screen, Car);
             ui.End();
             if (screenTexture != null)
             {
                 Vector2 units = CarScreen.SizeOf(screen.Kind);
                 Begin(screenTexture, units.x, units.y);
-                screen.Draw(ui);
-                ui.End();
+                screenUi.BeginPointed(new Rect(0f, 0f, units.x, units.y), pointInside, pointAt, pointHeld, pointDownAt, pointClick, pointDrag, pointWheel);
+                screen.Draw(screenUi);
+                if (pointInside)
+                {
+                    DrawPoint();
+                }
+                screenUi.End();
+                // Once used, a click does not count for the next picture.
+                pointClick = false;
+                pointDrag = Vector2.zero;
+                pointWheel = 0f;
             }
             RenderTexture.active = active;
             GL.PopMatrix();
@@ -159,8 +194,16 @@ namespace CityGame.Vehicles.Screens
             GL.Clear(false, true, Color.black);
             GL.LoadPixelMatrix(0f, target.width, target.height, 0f);
             GUI.matrix = Matrix4x4.Scale(new Vector3(target.width / width, target.height / height, 1f));
-            ui.Begin(new Rect(0f, 0f, width, height), false);
         }
+
+        /// <summary>A soft ring where the look hits the screen.</summary>
+        private void DrawPoint()
+        {
+            screenUi.Fill(new Rect(pointAt.x - 6f, pointAt.y - 6f, 12f, 12f), new Color(0f, 0f, 0f, 0.35f), 6f);
+            screenUi.Fill(new Rect(pointAt.x - 4f, pointAt.y - 4f, 8f, 8f), new Color(1f, 1f, 1f, 0.8f), 4f);
+        }
+
+        public PhoneUi ScreenUi => screenUi;
 
         public void PaintNow()
         {

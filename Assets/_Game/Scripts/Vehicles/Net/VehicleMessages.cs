@@ -94,6 +94,7 @@ namespace CityGame.Vehicles
 
         public bool Braking => (flags & BrakeFlag) != 0;
         public bool Reversing => (flags & ReverseFlag) != 0;
+        public bool Handbrake => (flags & HandbrakeFlag) != 0;
         public bool Throttle => (flags & ThrottleFlag) != 0;
 
         public static VehicleSnapshot From(in VehicleState s, in VehicleCommand last, float slip)

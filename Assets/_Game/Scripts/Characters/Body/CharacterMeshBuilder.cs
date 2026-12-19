@@ -70,6 +70,21 @@ namespace CityGame.Characters.Body
             return new Vector3(side, s, side);
         }
 
+        /// <summary>The same with the width slider on top: shoulders and hips follow it, the depth of the body a little less.</summary>
+        public static Vector3 Scale(CharacterLooks looks)
+        {
+            Vector3 scale = Scale(looks.height);
+            float width = looks.width == 0 ? 1f : looks.width * 0.01f;
+            return new Vector3(scale.x * width, scale.y, scale.z * Mathf.Lerp(1f, width, 0.6f));
+        }
+
+        /// <summary>The head hardly gets wider with the body: this takes most of the width off it again.</summary>
+        public static Vector3 HeadScale(CharacterLooks looks)
+        {
+            float width = looks.width == 0 ? 1f : looks.width * 0.01f;
+            return new Vector3(Mathf.Lerp(1f, width, 0.3f) / width, 1f, Mathf.Lerp(1f, width, 0.2f) / Mathf.Lerp(1f, width, 0.6f));
+        }
+
         public static Mesh Create(CharacterLooks looks)
         {
             Kit.Clear();

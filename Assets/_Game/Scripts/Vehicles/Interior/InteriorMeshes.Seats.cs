@@ -19,11 +19,11 @@ namespace CityGame.Vehicles
                 {
                     if (i == 2)
                     {
-                        Bench(l.seatTop[2], l.seatTop[3]);
+                        Bench(cabin.SeatTop(2), cabin.SeatTop(3));
                     }
                     continue;
                 }
-                Seat(l.seatTop[i], rear);
+                Seat(cabin.SeatTop(i), rear);
             }
         }
 

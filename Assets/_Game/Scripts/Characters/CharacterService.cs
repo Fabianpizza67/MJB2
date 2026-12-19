@@ -279,6 +279,7 @@ namespace CityGame.Characters
                 eyeColor = (byte)rng.Next(CharacterCatalog.EyeColors.Length),
                 facialHair = (byte)rng.Next(CharacterCatalog.FacialHairStyles.Length),
                 height = (byte)rng.Next(CharacterCatalog.HeightSteps),
+                width = (byte)rng.Next(CharacterCatalog.NarrowestPercent, CharacterCatalog.WidestPercent + 1),
                 gender = (byte)rng.Next(CharacterCatalog.Genders.Length)
             };
         }

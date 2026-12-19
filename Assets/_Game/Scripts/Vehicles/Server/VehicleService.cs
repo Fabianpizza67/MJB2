@@ -18,6 +18,7 @@ namespace CityGame.Vehicles
         public bool dirty;
         public float lastBigHit;
         public float idleSeconds;
+        public float beltSeconds;
 
         /// <summary>The brand app: until when the car pre-heats, when it may honk again, and whether the owner was close (auto-unlock).</summary>
         public float heatUntil;
@@ -327,7 +328,7 @@ namespace CityGame.Vehicles
 
         // ---------------------------------------------------------------- getting in and out
 
-        /// <summary>E on a car. Returns null when the player sits down, otherwise why not.</summary>
+        /// <summary>The enter key on a car. Returns null when the player sits down, otherwise why not.</summary>
         public string TryEnter(VehicleNet net, ulong clientId, int requestedLevel)
         {
             VehicleEntry entry = Find(net);
@@ -383,7 +384,7 @@ namespace CityGame.Vehicles
             return null;
         }
 
-        /// <summary>Gets a player out (E in the car). <paramref name="force"/>: logging out or an admin, which never fails.</summary>
+        /// <summary>Gets a player out. <paramref name="force"/>: logging out or an admin, which never fails.</summary>
         public string TryExit(VehicleNet net, ulong clientId, bool force)
         {
             VehicleEntry entry = Find(net);
@@ -418,6 +419,7 @@ namespace CityGame.Vehicles
             {
                 net.ServerSetLamps((ushort)(net.Lamps & ~VehicleLamps.Horn));
             }
+            LeftSeat(net, seat);
             if (seats.Count == 0)
             {
                 // Parked with the engine off: save now.
@@ -502,6 +504,7 @@ namespace CityGame.Vehicles
             VehicleSeats seats = entry.net.Seats;
             seats[seat] = VehicleSeats.Empty;
             entry.net.ServerSetSeats(seats);
+            LeftSeat(entry.net, seat);
             Save(entry);
         }
 

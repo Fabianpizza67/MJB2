@@ -21,6 +21,9 @@ namespace CityGame.Characters
         /// <summary>Step on the height slider, 0 (shortest) to <see cref="CharacterCatalog.HeightSteps"/> - 1.</summary>
         public byte height;
 
+        /// <summary>Width of the body in percent, <see cref="CharacterCatalog.NarrowestPercent"/> to <see cref="CharacterCatalog.WidestPercent"/>. Like the height it only scales the model.</summary>
+        public byte width;
+
         /// <summary>Shown on the ID card; changes nothing about the body.</summary>
         public byte gender;
 
@@ -42,10 +45,10 @@ namespace CityGame.Characters
         public static CharacterLooks Default => new CharacterLooks
         {
             bodyType = 1, skinTone = 2, faceShape = 1, hairStyle = 2, hairColor = 1, eyeColor = 0, facialHair = 0,
-            height = CharacterCatalog.DefaultHeight, gender = 0
+            height = CharacterCatalog.DefaultHeight, width = CharacterCatalog.DefaultWidth, gender = 0
         };
 
-        /// <summary>Body, face and hair in one number (also the key of the shared mesh cache).</summary>
+        /// <summary>Body, face and hair in one number (also the key of the shared mesh cache). The width does not fit in it and travels beside it.</summary>
         public ulong PackBody()
         {
             return bodyType | ((ulong)skinTone << 8) | ((ulong)faceShape << 16) | ((ulong)hairStyle << 24) | ((ulong)hairColor << 32)
@@ -59,7 +62,7 @@ namespace CityGame.Characters
                 | ((ulong)neck << 40) | ((ulong)wrist << 48) | ((ulong)face << 56);
         }
 
-        public static CharacterLooks Unpack(ulong body, ulong outfit, byte uniform)
+        public static CharacterLooks Unpack(ulong body, ulong outfit, byte uniform, byte width)
         {
             return new CharacterLooks
             {
@@ -67,19 +70,19 @@ namespace CityGame.Characters
                 hairColor = (byte)(body >> 32), eyeColor = (byte)(body >> 40), facialHair = (byte)(body >> 48), height = (byte)(body >> 56),
                 gender = (byte)outfit, top = (byte)(outfit >> 8), bottom = (byte)(outfit >> 16), shoes = (byte)(outfit >> 24),
                 ears = (byte)(outfit >> 32), neck = (byte)(outfit >> 40), wrist = (byte)(outfit >> 48), face = (byte)(outfit >> 56),
-                uniform = uniform
+                uniform = uniform, width = width
             };
         }
 
         /// <summary>The same body, face and hair (what the barber changes); gender and clothing are ignored.</summary>
         public bool SameBody(CharacterLooks other)
         {
-            return PackBody() == other.PackBody();
+            return PackBody() == other.PackBody() && width == other.width;
         }
 
         public bool Equals(CharacterLooks other)
         {
-            return PackBody() == other.PackBody() && PackOutfit() == other.PackOutfit() && uniform == other.uniform;
+            return PackBody() == other.PackBody() && PackOutfit() == other.PackOutfit() && uniform == other.uniform && width == other.width;
         }
 
         public override bool Equals(object obj)
@@ -89,7 +92,7 @@ namespace CityGame.Characters
 
         public override int GetHashCode()
         {
-            return PackBody().GetHashCode() ^ (PackOutfit().GetHashCode() * 31) ^ uniform;
+            return PackBody().GetHashCode() ^ (PackOutfit().GetHashCode() * 31) ^ uniform ^ (width << 8);
         }
 
         /// <summary>The accessory slots as JSON for the database, e.g. {"ears":0,"neck":0,"wrist":0,"face":0}.</summary>

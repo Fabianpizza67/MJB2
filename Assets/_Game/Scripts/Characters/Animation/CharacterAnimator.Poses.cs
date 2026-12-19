@@ -61,6 +61,11 @@ namespace CityGame.Characters.Animation
             {
                 return;
             }
+            if (Inputs.fit != null)
+            {
+                pose.BlendTowards(Inputs.fit.pose, Smooth(sitWeight));
+                return;
+            }
             layer.CopyFrom(pose);
             float seatLocal = SeatHeight / Mathf.Max(0.5f, HeightScale);
             layer.hipsOffset = new Vector3(0f, seatLocal + 0.085f - 0.95f, -0.02f);

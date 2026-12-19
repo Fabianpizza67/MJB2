@@ -214,6 +214,8 @@ namespace CityGame.Characters
                 inputs.seated = true;
                 inputs.seatPosition = mount.SeatPosition;
                 inputs.seatYaw = mount.SeatYaw;
+                inputs.seatTurn = mount.Vehicle.rotation;
+                inputs.fit = FitIn(mount);
                 inputs.velocity = Vector2.zero;
                 inputs.verticalVelocity = 0f;
                 inputs.grounded = true;
@@ -222,6 +224,7 @@ namespace CityGame.Characters
             else if (IsSeated && SeatRegistry.TryGet(seat.Value, out SeatInfo info))
             {
                 inputs.seated = true;
+                inputs.fit = null;
                 inputs.seatPosition = info.position;
                 inputs.seatYaw = info.yaw;
             }
@@ -230,6 +233,34 @@ namespace CityGame.Characters
             inputs.emote = walking ? Emotes.None : (byte)(packed & 7);
             inputs.emoteSerial = (byte)(packed >> 3);
             inputs.holding = character != null && character.Holding;
+        }
+
+        private readonly SeatPose fit = new SeatPose();
+        private IPlayerMount fitMount;
+        private Vector3 fitSize;
+        private byte fitBody;
+        private bool fitted;
+
+        /// <summary>The made-to-measure pose for a seat; worked out again only for another seat or another body.</summary>
+        private SeatPose FitIn(IPlayerMount mount)
+        {
+            CharacterModel model = Model;
+            if (model == null)
+            {
+                return null;
+            }
+            if (mount != fitMount || model.BaseScale != fitSize || model.BodyType != fitBody)
+            {
+                fitMount = mount;
+                fitSize = model.BaseScale;
+                fitBody = model.BodyType;
+                fitted = mount.Fit(fitBody, fitSize, fit);
+                if (IsOwner)
+                {
+                    Vehicles.VehicleSeatMount.LocalHeight = model.HeightScale;
+                }
+            }
+            return fitted ? fit : null;
         }
     }
 }

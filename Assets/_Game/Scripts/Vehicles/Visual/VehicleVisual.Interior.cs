@@ -107,7 +107,7 @@ namespace CityGame.Vehicles
         /// <summary>Leaves out the insides of doors that fell off or are swinging open.</summary>
         private void ShowInteriorDoors()
         {
-            ushort hidden = shownMissing;
+            ushort hidden = HiddenParts;
             if (openInterior != null)
             {
                 Destroy(openInterior);

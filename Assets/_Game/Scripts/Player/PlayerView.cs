@@ -42,6 +42,20 @@ namespace CityGame.Player
         private Camera sceneCamera;
         private bool uiWasOpen;
         private Vector3 eyePosition;
+        private float walkingFov;
+
+        /// <summary>Getting into or out of a seat takes this long for the view; the server has decided long before.</summary>
+        public const float SlideSeconds = 1f;
+        private const float LongestSlide = 5f;
+        private float slide = SlideSeconds;
+        private Vector3 slideFrom;
+        private Vector3 slideDoor;
+        private Quaternion slideTurn;
+        private float slideFov;
+        private IPlayerMount lastMount;
+
+        /// <summary>The view is on its way into or out of a seat.</summary>
+        public bool IsSliding => slide < SlideSeconds;
 
         /// <summary>Current local look yaw in degrees (owner only).</summary>
         public float Yaw => yaw;
@@ -62,6 +76,7 @@ namespace CityGame.Player
         private void Awake()
         {
             eyePosition = playerCamera.transform.localPosition;
+            walkingFov = playerCamera.fieldOfView;
             SetOwnerCameraActive(false);
         }
 
@@ -173,7 +188,8 @@ namespace CityGame.Player
             {
                 yaw = Mathf.Repeat(yaw + look.x * scale, 360f);
             }
-            pitch = Mathf.Clamp(pitch - look.y * scale, minPitch, maxPitch);
+            bool seated = controller.Mount != null;
+            pitch = Mathf.Clamp(pitch - look.y * scale, seated ? controller.Mount.LookUp : minPitch, seated ? controller.Mount.LookDown : maxPitch);
         }
 
         private void LateUpdate()
@@ -192,9 +208,11 @@ namespace CityGame.Player
                     wasMounted = true;
                     mountYaw = 0f;
                     pitch = 6f;
+                    StartSlide(mount);
                 }
+                lastMount = mount;
                 Transform eye = mount.EyeAnchor;
-                playerCamera.transform.SetPositionAndRotation(eye.position, eye.rotation * Quaternion.Euler(pitch, mountYaw, 0f));
+                Show(eye.position, eye.rotation * Quaternion.Euler(pitch, mountYaw, 0f), mount.FieldOfView);
                 return;
             }
             if (wasMounted)
@@ -203,10 +221,53 @@ namespace CityGame.Player
                 wasMounted = false;
                 yaw = Mathf.Repeat(playerCamera.transform.eulerAngles.y, 360f);
                 pitch = 0f;
+                StartSlide(lastMount);
+                lastMount = null;
             }
 
             // After a correction by the server the camera glides to the right place instead of jumping.
-            playerCamera.transform.SetPositionAndRotation(transform.TransformPoint(eyePosition) + controller.Glide, Quaternion.Euler(pitch, yaw, 0f));
+            Show(transform.TransformPoint(eyePosition) + controller.Glide, Quaternion.Euler(pitch, yaw, 0f), walkingFov);
+        }
+
+        private void StartSlide(IPlayerMount through)
+        {
+            slideFrom = playerCamera.transform.position;
+            slideTurn = playerCamera.transform.rotation;
+            slideFov = playerCamera.fieldOfView;
+            // A car that is already gone has no door to slide past.
+            bool there = through != null && through.EyeAnchor != null;
+            slideDoor = there ? through.DoorPoint : slideFrom;
+            slide = there ? 0f : SlideSeconds;
+        }
+
+        /// <summary>Puts the camera where it belongs, or somewhere on the way there while sliding through a door.</summary>
+        private void Show(Vector3 position, Quaternion rotation, float fov)
+        {
+            if (slide < SlideSeconds)
+            {
+                slide += Time.deltaTime;
+                if ((position - slideFrom).sqrMagnitude > LongestSlide * LongestSlide)
+                {
+                    // Put somewhere else by the server: no sliding through half the city.
+                    slide = SlideSeconds;
+                }
+                float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(slide / SlideSeconds));
+                position = SlidePoint(slideFrom, slideDoor, position, t);
+                rotation = Quaternion.Slerp(slideTurn, rotation, t);
+                fov = Mathf.Lerp(slideFov, fov, t);
+            }
+            playerCamera.transform.SetPositionAndRotation(position, rotation);
+            if (playerCamera.fieldOfView != fov)
+            {
+                playerCamera.fieldOfView = fov;
+            }
+        }
+
+        /// <summary>A smooth line from one place past the door to another, exactly through the door halfway.</summary>
+        public static Vector3 SlidePoint(Vector3 from, Vector3 door, Vector3 to, float t)
+        {
+            Vector3 pull = 2f * door - 0.5f * (from + to);
+            return (1f - t) * (1f - t) * from + 2f * t * (1f - t) * pull + t * t * to;
         }
 
         private void SetOwnerCameraActive(bool active)

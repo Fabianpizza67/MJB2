@@ -21,6 +21,7 @@ namespace CityGame.Player
         [SerializeField] private PlayerView view;
 
         private InputAction interactAction;
+        private InputAction enterAction;
         private Collider lastCollider;
         private Interactable lastInteractable;
         private float heldTime;
@@ -56,6 +57,8 @@ namespace CityGame.Player
             Local = this;
             interactAction = controls.FindAction("Player/Interact", true);
             interactAction.Enable();
+            enterAction = controls.FindAction("Player/EnterExit", true);
+            enterAction.Enable();
         }
 
         public override void OnNetworkDespawn()
@@ -73,7 +76,7 @@ namespace CityGame.Player
                 return;
             }
 
-            // Inside a vehicle E gets out; nothing outside can be used through the windows.
+            // Inside a vehicle the dashboard has its own way of clicking; nothing outside can be used through the windows.
             Target = view.HasControl && !InVehicle && !Health.PlayerHealth.LocalCollapsed ? FindTarget() : null;
             if (Target == null)
             {
@@ -81,13 +84,14 @@ namespace CityGame.Player
                 return;
             }
 
-            if (interactAction.WasPressedThisFrame())
+            InputAction action = Target.UsesEnterKey ? enterAction : interactAction;
+            if (action.WasPressedThisFrame())
             {
                 Target.Interact(false);
                 heldTime = 0f;
                 nextRepeat = HoldDelay;
             }
-            else if (interactAction.IsPressed() && Target.Repeats)
+            else if (action.IsPressed() && Target.Repeats)
             {
                 heldTime += Time.deltaTime;
                 if (heldTime >= nextRepeat)

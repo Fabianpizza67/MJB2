@@ -7,7 +7,7 @@ namespace CityGame.UI
 {
     /// <summary>
     /// Temporary settings window (ToggleSettings action, F10): quality preset, resolution scale, view distance and the car settings
-    /// (handling level, mirrors, steering sensitivity, less camera shake).
+    /// (handling level, mirrors, steering sensitivity, comfort, view, engine start, seatbelt sound). Leads to the Controls page.
     /// Changes apply immediately; PlayerPrefs are written to disk when the window closes.
     /// </summary>
     [RequireComponent(typeof(GraphicsSettings))]
@@ -15,11 +15,11 @@ namespace CityGame.UI
     {
         private const float ReferenceHeight = 1080f;
         private const float WindowWidth = 420f;
-        private const float WindowHeight = 600f;
+        private const float WindowHeight = 820f;
         private static readonly string[] DistanceLabels = { "150 m", "300 m", "600 m" };
         private static readonly string[] LevelLabels = { "1", "2", "3", "4", "5" };
         private static readonly string[] PartsLabels = { "Auto", "Off", "Low", "Full" };
-        private static readonly string[] MirrorLabels = { "Auto (off on Low)", "Off", "On" };
+        private static readonly string[] MirrorLabels = { "Auto (still on Low)", "Still", "Real" };
 
         [SerializeField] private InputActionAsset controls;
 
@@ -27,6 +27,7 @@ namespace CityGame.UI
         private InputAction toggleAction;
         private bool open;
         private Rect windowRect;
+        private Vector2 scroll;
         private string gpuLabel;
 
         private static SettingsWindow instance;
@@ -111,13 +112,15 @@ namespace CityGame.UI
             float width = Screen.width / scale;
             float height = Screen.height / scale;
             // Always centred, so it stays fully visible on 16:9, 21:9 and wider screens.
-            windowRect = new Rect((width - WindowWidth) * 0.5f, (height - WindowHeight) * 0.5f, WindowWidth, WindowHeight);
+            float tall = Mathf.Min(WindowHeight, height - 16f);
+            windowRect = new Rect((width - WindowWidth) * 0.5f, (height - tall) * 0.5f, WindowWidth, tall);
             GUI.Window(0, windowRect, DrawWindow, "Settings");
         }
 
         private void DrawWindow(int id)
         {
             GUILayout.Space(4f);
+            scroll = GUILayout.BeginScrollView(scroll);
             GUILayout.Label("Quality preset");
             int presetIndex = (int)graphics.Preset;
             int newPreset = GUILayout.Toolbar(presetIndex, GraphicsSettings.PresetNames);
@@ -144,8 +147,12 @@ namespace CityGame.UI
             }
 
             DrawCarSettings();
+            GUILayout.EndScrollView();
 
-            GUILayout.FlexibleSpace();
+            if (GUILayout.Button("Controls: keys, controller and steering wheel..."))
+            {
+                Vehicles.VehicleControlsWindow.Open();
+            }
             GUILayout.Label(gpuLabel);
             if (GUILayout.Button("Close (F10)"))
             {
@@ -206,9 +213,29 @@ namespace CityGame.UI
             }
 
             GUILayout.Space(6f);
-            if (GUILayout.Button("Car keys, controller and steering wheel..."))
+            float fov = Vehicles.VehicleClientSettings.CabinFov;
+            GUILayout.Label("View in cars: " + Mathf.RoundToInt(fov) + " degrees");
+            float newFov = GUILayout.HorizontalSlider(fov, Vehicles.VehicleClientSettings.MinCabinFov, Vehicles.VehicleClientSettings.MaxCabinFov);
+            if (Mathf.Abs(newFov - fov) > 0.25f)
             {
-                Vehicles.VehicleControlsWindow.Open();
+                Vehicles.VehicleClientSettings.CabinFov = newFov;
+            }
+
+            GUILayout.Space(6f);
+            bool start = Vehicles.VehicleClientSettings.AutoStart;
+            if (GUILayout.Toggle(start, " Start the engine automatically when I sit down") != start)
+            {
+                Vehicles.VehicleClientSettings.AutoStart = !start;
+            }
+            bool chime = Vehicles.VehicleClientSettings.BeltChime;
+            if (GUILayout.Toggle(chime, " Seatbelt warning sound") != chime)
+            {
+                Vehicles.VehicleClientSettings.BeltChime = !chime;
+            }
+            bool readout = Vehicles.VehicleClientSettings.SpeedReadout;
+            if (GUILayout.Toggle(readout, " Show speed and gear on the screen in cars") != readout)
+            {
+                Vehicles.VehicleClientSettings.SpeedReadout = !readout;
             }
         }
     }

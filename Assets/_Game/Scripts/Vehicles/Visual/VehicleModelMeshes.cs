@@ -92,6 +92,7 @@ namespace CityGame.Vehicles
             BuildGlass(b, s);
             m.glassParts = b.parts.ToArray();
             m.glassTriangles = b.triangles.ToArray();
+            m.glassVertices = b.vertices.ToArray();
             m.glass = b.ToMesh(model.id + " glass");
             m.triangles += b.triangles.Count / 3;
 

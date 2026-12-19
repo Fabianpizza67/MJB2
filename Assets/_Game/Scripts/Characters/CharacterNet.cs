@@ -5,7 +5,7 @@ using Unity.Netcode;
 namespace CityGame.Characters
 {
     /// <summary>
-    /// The look of a character as everyone receives it: 17 bytes (two packed numbers and the uniform). Late joiners get it
+    /// The look of a character as everyone receives it: 18 bytes (two packed numbers, the uniform and the width). Late joiners get it
     /// with the player object, like every NetworkVariable.
     /// </summary>
     public struct LooksState : INetworkSerializable, IEquatable<LooksState>
@@ -13,27 +13,29 @@ namespace CityGame.Characters
         public ulong body;
         public ulong outfit;
         public byte uniform;
+        public byte width;
         /// <summary>False until the character exists; others see nobody until then (the player waits below the city anyway).</summary>
         public bool made;
 
         public static LooksState From(CharacterLooks looks, bool made)
         {
-            return new LooksState { body = looks.PackBody(), outfit = looks.PackOutfit(), uniform = looks.uniform, made = made };
+            return new LooksState { body = looks.PackBody(), outfit = looks.PackOutfit(), uniform = looks.uniform, width = looks.width, made = made };
         }
 
-        public CharacterLooks Looks => CharacterLooks.Unpack(body, outfit, uniform);
+        public CharacterLooks Looks => CharacterLooks.Unpack(body, outfit, uniform, width);
 
         public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
         {
             serializer.SerializeValue(ref body);
             serializer.SerializeValue(ref outfit);
             serializer.SerializeValue(ref uniform);
+            serializer.SerializeValue(ref width);
             serializer.SerializeValue(ref made);
         }
 
         public bool Equals(LooksState other)
         {
-            return body == other.body && outfit == other.outfit && uniform == other.uniform && made == other.made;
+            return body == other.body && outfit == other.outfit && uniform == other.uniform && width == other.width && made == other.made;
         }
     }
 
@@ -136,6 +138,7 @@ namespace CityGame.Characters
         public long issuedTicks;
         public ulong body;
         public ulong outfit;
+        public byte width;
 
         public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
         {
@@ -148,6 +151,7 @@ namespace CityGame.Characters
             serializer.SerializeValue(ref issuedTicks);
             serializer.SerializeValue(ref body);
             serializer.SerializeValue(ref outfit);
+            serializer.SerializeValue(ref width);
         }
 
         public static ShownCard From(CharacterRecord record)
@@ -158,10 +162,10 @@ namespace CityGame.Characters
             return new ShownCard
             {
                 firstName = OwnCharacterState.Fit(card.firstName), lastName = OwnCharacterState.Fit(card.lastName), citizenNumber = card.citizenNumber ?? string.Empty,
-                gender = card.gender, pose = card.pose, version = card.version, issuedTicks = card.issuedAtUtc.Ticks, body = looks.PackBody(), outfit = looks.PackOutfit()
+                gender = card.gender, pose = card.pose, version = card.version, issuedTicks = card.issuedAtUtc.Ticks, body = looks.PackBody(), outfit = looks.PackOutfit(), width = looks.width
             };
         }
 
-        public CharacterLooks Looks => CharacterLooks.Unpack(body, outfit, 0);
+        public CharacterLooks Looks => CharacterLooks.Unpack(body, outfit, 0, width);
     }
 }

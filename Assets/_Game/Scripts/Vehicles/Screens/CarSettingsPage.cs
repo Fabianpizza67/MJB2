@@ -22,11 +22,12 @@ namespace CityGame.Vehicles.Screens
                 return;
             }
             float width = area.width - 2f * Pad - 6f;
-            int rows = 4 + CarScreenPrefs.Order.Count;
+            bool owner = car.Cabin.OwnerIn(car.Seats.SeatOf(car.NetworkManager.LocalClientId));
+            int rows = 4 + (owner ? 1 : 0) + CarScreenPrefs.Order.Count;
             scroll = ui.BeginList(new Rect(area.x, area.y, area.width, area.height - 4f), scroll, rows * (Row + Gap) + 44f);
             float y = 0f;
 
-            ui.Label(new Rect(Pad, y, width, 20f), car.IsLocalDriver ? "This car" : "This car (only the driver changes the lights)", ui.Theme.small);
+            ui.Label(new Rect(Pad, y, width, 20f), car.IsLocalDriver ? "This car" : "This car (only the driver changes the headlights)", ui.Theme.small);
             y += 22f;
             ushort lamps = car.Lamps;
             int lights = (lamps & VehicleLamps.HighBeam) != 0 ? 2 : (lamps & VehicleLamps.Headlights) != 0 ? 1 : 0;
@@ -37,7 +38,7 @@ namespace CityGame.Vehicles.Screens
             y += Row + Gap;
             if (ui.Toggle(new Rect(Pad, y, width, Row), "Hazard lights", (lamps & VehicleLamps.Hazards) != 0))
             {
-                car.RequestLamps((ushort)(lamps ^ VehicleLamps.Hazards));
+                car.RequestCabin(CabinAction.Hazards);
             }
             y += Row + Gap;
             if (ListRow(ui, new Rect(Pad, y, width, Row), "Doors", car.Locked ? "Locked" : "Unlocked"))
@@ -46,6 +47,13 @@ namespace CityGame.Vehicles.Screens
                 car.RequestToggleLock();
             }
             y += Row + Gap;
+
+            bool toInterior = false;
+            if (owner)
+            {
+                toInterior = ListRow(ui, new Rect(Pad, y, width, Row), "Interior materials and light", "Change");
+                y += Row + Gap;
+            }
 
             ui.Label(new Rect(Pad, y, width, 20f), "This screen", ui.Theme.small);
             y += 22f;
@@ -79,6 +87,10 @@ namespace CityGame.Vehicles.Screens
             }
             ui.EndList();
             CarScreenPrefs.MoveUp(up);
+            if (toInterior)
+            {
+                Screen.ShowInterior();
+            }
         }
     }
 }

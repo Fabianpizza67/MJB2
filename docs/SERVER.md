@@ -163,6 +163,7 @@ Car console commands (also in the game under F10, "Run car command"; every chang
 | `setplate <plate> <new plate>` | a new plate (format `XX-999-X`, must be free) |
 | `teleportcar <plate> <player name or x,y,z>` | moves a car (takes everybody out first) |
 | `lockcar <plate> true or false` | locks or unlocks |
+| `setinterior <plate> <part> <value>` | changes the inside of a car; parts are `seat`, `seatcolour`, `trim`, `dash`, `ambient`, `brightness` and `light`. `setinterior <plate> standard` puts the normal interior back, `setinterior <plate>` shows it |
 | `reloadconfig` | reads `vehicles.config.json` again and sends it to everybody |
 
 Models: `zeppa_uno`, `orvik_e`, `lindro_familia`, `lindro_sedan`, `corvane_eq`, `astrel_terra`, `velcore_fulmine`, `politie`.
@@ -181,9 +182,13 @@ then type `reloadconfig` (no restart needed). A file with mistakes is refused an
 Since version 3 the file also has `brands` (each brand has a phone app), `loose_parts` (when parts come off and what they cost) and, per model,
 `screen` (none, small, centre or big), `driver_display` and `driver_map`. An older file keeps working: what it does not have yet comes from the
 defaults. To change these, copy the new blocks from `vehicles.config.example.json` into your file and set `"version": 3`.
+Version 4 adds `seatbelt_injury_factor` to `damage`: what is left of a crash injury when somebody wears a seatbelt (0.4 = 40 %, 1 = the belt does
+nothing). A version 3 file keeps working and uses 0.4.
 
 Cars are stored in the tables `vehicles`, `vehicle_keys` and `account_items` (migration `003_vehicles.sql`, run automatically
 at start). Migration `006_car_parts.sql` adds two columns to `vehicles`: the missing parts and auto-unlock. It changes no existing data.
+Migration `007_interiors.sql` adds the interior to `vehicles` and the body width to `characters` (100 % for everybody who exists). It also
+changes no existing data.
 Like money, do not edit cars in the database while the server runs.
 
 ### Phones and health

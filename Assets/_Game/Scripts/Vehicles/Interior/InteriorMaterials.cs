@@ -19,7 +19,7 @@ namespace CityGame.Vehicles
         public readonly InteriorPaint dashLow;
         public readonly InteriorPaint trim;
         public readonly InteriorPaint metal = new InteriorPaint(InteriorSurface.Metal, 165, 168, 172, 190);
-        public readonly InteriorPaint plastic = new InteriorPaint(InteriorSurface.Plastic, 34, 35, 37, 40);
+        public readonly InteriorPaint plastic = new InteriorPaint(InteriorSurface.Plastic, 44, 45, 48, 40);
         public readonly InteriorPaint dark = new InteriorPaint(InteriorSurface.Plastic, 12, 12, 13, 20);
         public readonly InteriorPaint glass = new InteriorPaint(InteriorSurface.Glass, 5, 6, 8, 230);
         public readonly InteriorPaint carpet;

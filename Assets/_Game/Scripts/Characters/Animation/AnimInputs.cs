@@ -21,6 +21,10 @@ namespace CityGame.Characters.Animation
         public bool seated;
         public Vector3 seatPosition;
         public float seatYaw;
+        /// <summary>The pose made for this body in this seat (cars), or null for the standard one (benches).</summary>
+        public SeatPose fit;
+        /// <summary>With <see cref="fit"/>: how the seat itself is turned, so people tilt with their car.</summary>
+        public Quaternion seatTurn;
         /// <summary>0 = none (see <see cref="Emotes"/>).</summary>
         public byte emote;
         /// <summary>Changes every time an emote starts, so the same emote twice plays twice.</summary>

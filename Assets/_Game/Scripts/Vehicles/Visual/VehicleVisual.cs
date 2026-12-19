@@ -93,6 +93,7 @@ namespace CityGame.Vehicles
                 wheelRenderers[i].sharedMaterial = materials != null ? materials.body : null;
             }
             ForgetInterior();
+            BuildWipers();
             RebuildPlate();
             for (int g = 0; g < VehicleModelMeshes.LampGroups; g++)
             {
@@ -130,6 +131,7 @@ namespace CityGame.Vehicles
         {
             ForgetDamage();
             ForgetInterior();
+            ForgetRain();
             if (plateFilter != null && plateFilter.sharedMesh != null)
             {
                 Destroy(plateFilter.sharedMesh);
@@ -178,7 +180,9 @@ namespace CityGame.Vehicles
             }
 
             ShowLamps(shown, lamps, status, localDriver);
+            ShowOpenings();
             ShowDamage(status, shown);
+            ShowWipers(localInside);
             ShowMirrors(localInside);
         }
 
@@ -277,10 +281,16 @@ namespace CityGame.Vehicles
 
         private void ShowMirrors(bool localInside)
         {
-            bool want = localInside && VehicleClientSettings.MirrorsOn && materials != null && materials.mirror != null;
+            bool want = localInside && materials != null && materials.mirror != null;
+            MirrorQuality quality = VehicleClientSettings.Mirrors;
+            if (want && mirrors != null && mirrors.Quality != quality)
+            {
+                mirrors.Release();
+                mirrors = null;
+            }
             if (want && mirrors == null)
             {
-                mirrors = VehicleMirrors.Create(transform, meshes, materials.mirror, shownMissing);
+                mirrors = VehicleMirrors.Create(transform, meshes, materials.mirror, shownMissing, quality);
             }
             else if (!want && mirrors != null)
             {

@@ -27,7 +27,7 @@ namespace CityGame.Vehicles
             {
                 return;
             }
-            bool running = net.Driver != VehicleSeats.Empty;
+            bool running = net.EngineOn;
             if (running || energy > 0f)
             {
                 UseEnergy(entry, net, energy, recovered, running ? dt : 0f);
@@ -53,6 +53,7 @@ namespace CityGame.Vehicles
             }
             VehicleStatus wanted = StatusOf(entry, net.Status.level);
             net.ServerSetStatus(wanted);
+            WatchCabin(entry, dt);
         }
 
         /// <summary>What the car may do now: power from fuel and engine health, pull and top speed from the wheels.</summary>
@@ -134,6 +135,12 @@ namespace CityGame.Vehicles
             entry.lastBigHit = Time.unscaledTime;
             ApplyHit(entry, kmh, local);
             HurtOccupants(entry.net, kmh);
+            if (kmh >= CabinRules.CruiseCrashKmh)
+            {
+                VehicleCabin cabin = entry.net.Cabin;
+                cabin.CruiseOn = false;
+                entry.net.ServerSetCabin(cabin);
+            }
             VehicleEntry other = otherId != 0 ? FindNetwork(otherId) : null;
             if (other != null && other != entry && other.net != null)
             {
@@ -167,11 +174,13 @@ namespace CityGame.Vehicles
                 return;
             }
             VehicleSeats seats = net.Seats;
+            VehicleCabin belts = net.Cabin;
+            float factor = VehicleConfigStore.Current.damage.seatbelt_injury_factor;
             for (int i = 0; i < VehicleSeats.Max; i++)
             {
                 if (seats[i] != VehicleSeats.Empty)
                 {
-                    PlayerHealth.Hurt(seats[i], damage, "a car crash at " + kmh.ToString("0") + " km/h");
+                    PlayerHealth.Hurt(seats[i], CabinRules.Injury(damage, belts.Belted(i), factor), "a car crash at " + kmh.ToString("0") + " km/h");
                 }
             }
         }

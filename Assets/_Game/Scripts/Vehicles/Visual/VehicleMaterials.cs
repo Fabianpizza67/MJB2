@@ -25,6 +25,7 @@ namespace CityGame.Vehicles
         public Material beaconOn;
         public Material mirror;
         public Material smoke;
+        public Material rain;
 
         private static VehicleMaterials loaded;
 

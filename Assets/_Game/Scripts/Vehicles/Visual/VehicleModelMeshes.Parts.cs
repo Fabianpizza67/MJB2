@@ -19,6 +19,9 @@ namespace CityGame.Vehicles
 
         public byte[] bodyParts;
         public byte[] glassParts;
+        public Vector3[] glassVertices;
+        private readonly Mesh[] doorGlass = new Mesh[VehicleLooseParts.Count];
+        private Mesh wiper;
         private int[] bodyTriangles;
         private int[] glassTriangles;
         private readonly LoosePieceMesh[] loose = new LoosePieceMesh[VehicleLooseParts.Count];
@@ -33,6 +36,67 @@ namespace CityGame.Vehicles
         public List<int> GlassWithout(ushort missing)
         {
             return Without(glassTriangles, glassParts, missing);
+        }
+
+        /// <summary>Where the four corners of a side window start in the glass (0 front left, 1 front right, 2 rear left, 3 rear right).</summary>
+        public static int FirstVertexOfWindow(int window)
+        {
+            return window == 0 ? 8 : window == 1 ? 16 : window == 2 ? 12 : 20;
+        }
+
+        /// <summary>Only the window of one door, for while it swings open.</summary>
+        public Mesh DoorGlass(int part)
+        {
+            if (doorGlass[part] == null)
+            {
+                List<int> own = new List<int>(6);
+                for (int i = 0; i < glassTriangles.Length; i++)
+                {
+                    if (glassParts[glassTriangles[i]] == part + 1)
+                    {
+                        own.Add(glassTriangles[i]);
+                    }
+                }
+                Mesh mesh = Object.Instantiate(glass);
+                mesh.name = glass.name + " " + VehicleLooseParts.Ids[part];
+                mesh.SetTriangles(own, 0, true);
+                doorGlass[part] = mesh;
+            }
+            return doorGlass[part];
+        }
+
+        /// <summary>One wiper, its pivot at the origin and the blade up along Y; Z points away from the glass.</summary>
+        public Mesh Wiper(float length)
+        {
+            if (wiper == null)
+            {
+                CarMeshBuilder b = new CarMeshBuilder();
+                Color32 black = new Color32(16, 16, 18, 60);
+                b.Box(new Vector3(-0.011f, -0.012f, -0.004f), new Vector3(0.011f, length * 0.62f, 0.008f), black);
+                b.Box(new Vector3(-0.006f, length * 0.14f, -0.014f), new Vector3(0.006f, length, -0.004f), black);
+                wiper = b.ToMesh("Wiper");
+            }
+            return wiper;
+        }
+
+        /// <summary>The windscreen just inside the glass, with the place on it in metres as texture coordinates (x from the middle, y from below).</summary>
+        public Mesh RainGlass()
+        {
+            Vector3[] corners = { glassVertices[0], glassVertices[1], glassVertices[2], glassVertices[3] };
+            Vector3 bottom = (corners[0] + corners[3]) * 0.5f;
+            Vector3 up = ((corners[1] + corners[2]) * 0.5f - bottom).normalized;
+            Vector3 inward = Vector3.Cross(Vector3.right, up).normalized;
+            inward *= inward.z > 0f ? -0.006f : 0.006f;
+            Vector2[] at = new Vector2[4];
+            for (int i = 0; i < 4; i++)
+            {
+                at[i] = new Vector2(corners[i].x, Vector3.Dot(corners[i] - bottom, up));
+                corners[i] += inward;
+            }
+            Mesh mesh = new Mesh { name = "RainGlass", vertices = corners, uv = at, triangles = new[] { 0, 1, 2, 0, 2, 3 } };
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            return mesh;
         }
 
         public bool HasPart(int part)

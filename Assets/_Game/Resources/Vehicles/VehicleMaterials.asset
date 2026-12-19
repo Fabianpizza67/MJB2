@@ -26,3 +26,4 @@ MonoBehaviour:
   beaconOn: {fileID: 2100000, guid: fd8780d396914384d9c6ea34421ac53c, type: 2}
   mirror: {fileID: 2100000, guid: 7277c9e5bcf96c340b18eb91bf5d9efe, type: 2}
   smoke: {fileID: 2100000, guid: 52262ea57f234ba478c998aef155ad0c, type: 2}
+  rain: {fileID: 2100000, guid: 9096fce3edd528c428b7a1715c2c8150, type: 2}

@@ -43,6 +43,9 @@ namespace CityGame.Vehicles
         public readonly float roofY;
         public readonly float rearZ;
 
+        /// <summary>How much lower than the standard the seats are bolted in a low car, so people fit under its roof.</summary>
+        public readonly float seatSink;
+
         public readonly Vector3 wheelCentre;
         public readonly Quaternion wheelRotation;
         public readonly float wheelRadius;
@@ -75,11 +78,14 @@ namespace CityGame.Vehicles
             roofY = s.roofY - Lining;
             rearZ = Mathf.Max(s.rearGlassBottomZ, -s.halfLength + 0.24f);
 
+            seatSink = Mathf.Clamp(0.9f - (roofY - layout.cushionY), 0f, Mathf.Max(0f, layout.cushionY - floorY - 0.09f));
+
             wheelRadius = s.shape == VehicleShape.Coupe ? 0.172f : s.shape == VehicleShape.Suv ? 0.19f : 0.183f;
-            wheelCentre = new Vector3(driverX, beltY - 0.035f, layout.frontRowZ + 0.5f);
+            wheelCentre = new Vector3(driverX, beltY - 0.01f, layout.frontRowZ + 0.5f);
             wheelRotation = Quaternion.Euler(WheelTilt, 0f, 0f);
 
-            instruments = new CabinPanel(new Vector3(driverX, beltY + 0.03f, dashBack + 0.1f), Quaternion.Euler(14f, 0f, 0f), new Vector2(0.3f, 0.3f * 140f / 320f));
+            // Low enough to be read through the upper half of the steering wheel, between its rim and the airbag.
+            instruments = new CabinPanel(new Vector3(driverX, beltY - 0.018f, dashBack + 0.03f), Quaternion.Euler(14f, 0f, 0f), new Vector2(0.3f, 0.3f * 140f / 320f));
             switch (screenKind)
             {
                 case VehicleScreen.Big:
@@ -107,6 +113,12 @@ namespace CityGame.Vehicles
                 case VehicleTier.Super: return CabinLevel.Top;
                 default: return CabinLevel.Mid;
             }
+        }
+
+        /// <summary>The top of a seat's cushion as it is drawn and sat on.</summary>
+        public Vector3 SeatTop(int seat)
+        {
+            return seats.seatTop[Mathf.Clamp(seat, 0, seats.seats - 1)] + new Vector3(0f, -seatSink, 0f);
         }
 
         public bool HasScreen => screenKind != VehicleScreen.None;

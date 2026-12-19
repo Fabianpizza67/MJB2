@@ -106,10 +106,10 @@ namespace CityGame.Characters.EditorTools
             for (int i = 0; i < 500; i++)
             {
                 CharacterLooks looks = CharacterService.RandomLooks(random);
-                allValid &= AppearanceRules.Check(looks) == null && CharacterLooks.Unpack(looks.PackBody(), looks.PackOutfit(), looks.uniform).Equals(looks);
+                allValid &= AppearanceRules.Check(looks) == null && CharacterLooks.Unpack(looks.PackBody(), looks.PackOutfit(), looks.uniform, looks.width).Equals(looks);
             }
             SelfTests.Check(allValid, "looks: 500 random looks are valid and survive packing");
-            CharacterLooks[] wrong = new CharacterLooks[12];
+            CharacterLooks[] wrong = new CharacterLooks[14];
             for (int i = 0; i < wrong.Length; i++)
             {
                 wrong[i] = CharacterLooks.Default;
@@ -126,6 +126,8 @@ namespace CityGame.Characters.EditorTools
             wrong[9].top = 1;
             wrong[10].ears = 1;
             wrong[11].uniform = 1;
+            wrong[12].width = 79;
+            wrong[13].width = 126;
             for (int i = 0; i < wrong.Length; i++)
             {
                 SelfTests.Check(AppearanceRules.Check(wrong[i]) != null, "looks: invalid value " + i + " is refused");

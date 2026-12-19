@@ -71,6 +71,7 @@ namespace CityGame.Vehicles
 
         public VehicleLayout Layout => layout;
         public Transform VisualRoot => visualRoot;
+        public VehicleVisual Visual => visual;
         public BoxCollider Box => box;
         public VehicleSimulator Simulator => simulator;
 
@@ -147,9 +148,10 @@ namespace CityGame.Vehicles
             visualRoot = new GameObject("Visual").transform;
             visualRoot.SetParent(transform, false);
             mounts = new VehicleSeatMount[layout.seats];
+            CabinLayout cabinLayout = new CabinLayout(config, layout);
             for (int i = 0; i < mounts.Length; i++)
             {
-                mounts[i] = new VehicleSeatMount(visualRoot, layout, i);
+                mounts[i] = new VehicleSeatMount(visualRoot, cabinLayout, i);
             }
             if (!HeadlessMode.Active)
             {
@@ -166,6 +168,7 @@ namespace CityGame.Vehicles
             Shown = VehicleSnapshot.From(start, default, 0f);
             seats.OnValueChanged += OnSeatsChanged;
             status.OnValueChanged += OnStatusChanged;
+            cabin.OnValueChanged += OnCabinChanged;
             if (IsServer)
             {
                 authority = new VehicleAuthority(simulator, start);
@@ -190,6 +193,7 @@ namespace CityGame.Vehicles
             All.Remove(this);
             seats.OnValueChanged -= OnSeatsChanged;
             status.OnValueChanged -= OnStatusChanged;
+            cabin.OnValueChanged -= OnCabinChanged;
             if (NetworkManager != null && NetworkManager.NetworkTickSystem != null)
             {
                 NetworkManager.NetworkTickSystem.Tick -= ServerTick;
@@ -216,7 +220,7 @@ namespace CityGame.Vehicles
             int level = Mathf.Clamp(status.Value.level, VehicleConfig.MinLevel, VehicleConfig.MaxLevel);
             if (!force && tuningGeneration == VehicleConfigStore.Generation && tuningLevel == level && simulator != null)
             {
-                simulator.Condition = status.Value.Condition;
+                simulator.Condition = ConditionNow;
                 return;
             }
             tuningGeneration = VehicleConfigStore.Generation;
@@ -230,7 +234,7 @@ namespace CityGame.Vehicles
             {
                 simulator.Tuning = tuning;
             }
-            simulator.Condition = status.Value.Condition;
+            simulator.Condition = ConditionNow;
         }
 
         /// <summary>Every simulation step uses the colliders where they are this frame.</summary>
@@ -311,6 +315,13 @@ namespace CityGame.Vehicles
 
         private void OnSeatsChanged(VehicleSeats before, VehicleSeats after)
         {
+            for (int i = 0; i < VehicleSeats.Max && visual != null; i++)
+            {
+                if (before[i] != after[i])
+                {
+                    visual.SwingDoor(i);
+                }
+            }
             ApplySeats(after);
         }
 
@@ -378,7 +389,7 @@ namespace CityGame.Vehicles
             int mine = IsClient ? now.SeatOf(NetworkManager.LocalClientId) : -1;
             if (mine >= 0)
             {
-                mounts[mine].KeepLevel(VehicleClientSettings.ReduceShake);
+                mounts[mine].Follow(Model.id, Shown, VehicleClientSettings.ReduceShake, Time.deltaTime);
             }
         }
 
@@ -392,53 +403,6 @@ namespace CityGame.Vehicles
         public IPlayerMount MountOf(int seat)
         {
             return mounts != null && seat >= 0 && seat < mounts.Length ? mounts[seat] : null;
-        }
-    }
-
-    /// <summary>One seat as something a player can ride in. The eye anchor is a child of the car's picture, so riders move smoothly.</summary>
-    public sealed class VehicleSeatMount : IPlayerMount
-    {
-        private readonly Transform root;
-        private readonly Vector3 feet;
-        private readonly Vector3 exit;
-
-        public VehicleSeatMount(Transform root, VehicleLayout layout, int seat)
-        {
-            this.root = root;
-            feet = layout.SeatFeet(seat);
-            exit = layout.exit[seat];
-            Transform anchor = new GameObject("Eye" + seat).transform;
-            anchor.SetParent(root, false);
-            anchor.localPosition = layout.eye[seat];
-            EyeAnchor = anchor;
-        }
-
-        public Transform Vehicle => root;
-        public Vector3 SeatPosition => root.TransformPoint(feet);
-        public float SeatYaw => root.eulerAngles.y;
-        public Transform EyeAnchor { get; }
-
-        /// <summary>Comfort option: the view keeps the horizon level instead of rocking with the body's pitch and roll.</summary>
-        public void KeepLevel(bool level)
-        {
-            if (level)
-            {
-                EyeAnchor.rotation = Quaternion.Euler(0f, root.eulerAngles.y, 0f);
-            }
-            else
-            {
-                EyeAnchor.localRotation = Quaternion.identity;
-            }
-        }
-
-        public Vector3 ExitSpot
-        {
-            get
-            {
-                Vector3 spot = root.TransformPoint(exit);
-                spot.y = root.position.y + 0.05f;
-                return spot;
-            }
         }
     }
 

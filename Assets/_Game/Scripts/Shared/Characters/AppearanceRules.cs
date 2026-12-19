@@ -38,6 +38,10 @@ namespace CityGame.Characters
             {
                 return "Height out of range.";
             }
+            if (looks.width < CharacterCatalog.NarrowestPercent || looks.width > CharacterCatalog.WidestPercent)
+            {
+                return "Body width out of range.";
+            }
             if (looks.gender >= CharacterCatalog.Genders.Length)
             {
                 return "Unknown gender.";
@@ -73,6 +77,7 @@ namespace CityGame.Characters
             result.eyeColor = chosen.eyeColor;
             result.facialHair = chosen.facialHair;
             result.height = chosen.height;
+            result.width = chosen.width;
             result.gender = chosen.gender;
             return result;
         }

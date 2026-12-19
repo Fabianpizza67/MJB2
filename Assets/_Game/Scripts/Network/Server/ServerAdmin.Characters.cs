@@ -40,7 +40,7 @@ namespace CityGame.Network.Server
                 c.finished ? "Character: " + c.FullName + "   citizen " + CitizenNumbers.Format(c.citizenNumber) + (c.mustRename ? "   (must pick a new name)" : string.Empty)
                     : "Character: not made yet (goes through the creator at the next login)",
                 "Gender " + CharacterCatalog.Pick(CharacterCatalog.Genders, c.looks.gender) + "   " + CharacterCatalog.Pick(CharacterCatalog.BodyTypes, c.looks.bodyType)
-                    + ", " + CharacterCatalog.HeightLabel(c.looks.height) + ", hair " + CharacterCatalog.Pick(CharacterCatalog.HairStyles, c.looks.hairStyle).ToLowerInvariant(),
+                    + ", " + CharacterCatalog.HeightLabel(c.looks.height) + ", " + CharacterCatalog.WidthLabel(c.looks.width) + " wide" + ", hair " + CharacterCatalog.Pick(CharacterCatalog.HairStyles, c.looks.hairStyle).ToLowerInvariant(),
                 "ID card: " + (c.card == null ? "none" : "C" + c.card.version.ToString("D3", CultureInfo.InvariantCulture) + " " + c.card.status
                     + ", issued " + c.card.issuedAtUtc.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) + " UTC"),
                 "Arrival area done: " + (c.arrivalDone ? "yes" : "no") + "   starting money given: " + (c.startingMoneyGiven ? "yes" : "no"),

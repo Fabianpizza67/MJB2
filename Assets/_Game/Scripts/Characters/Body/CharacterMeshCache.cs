@@ -5,7 +5,7 @@ namespace CityGame.Characters.Body
 {
     /// <summary>
     /// One mesh per distinct look, shared by everyone who looks the same and freed when nobody uses it any more.
-    /// Height and gender do not change the mesh (height is the model's scale), so they are left out of the key.
+    /// Height, width and gender do not change the mesh (height and width are the model's scale), so they are left out of the key.
     /// All characters share two materials (<see cref="WorldMaterial"/> and <see cref="StudioMaterial"/>).
     /// </summary>
     public static class CharacterMeshCache

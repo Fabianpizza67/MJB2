@@ -193,6 +193,35 @@ namespace CityGame.Phones.UI
                     Box(16, 11, 48, 35, 4);
                     Ring(32, 38, 10, 3);
                     break;
+                case "belt":
+                    Disc(32, 50, 7);
+                    Box(19, 10, 45, 40, 8);
+                    CutLine(20, 42, 44, 12, 3f);
+                    break;
+                case "engine":
+                    Box(16, 16, 46, 42, 3);
+                    Box(24, 42, 40, 50, 1);
+                    Box(7, 22, 16, 36, 2);
+                    Box(46, 20, 56, 34, 2);
+                    Cut(31, 29, 6);
+                    break;
+                case "fuel":
+                    Box(12, 10, 38, 54, 3);
+                    CutBox(17, 34, 33, 48);
+                    Line(42, 44, 50, 36, 2.5f);
+                    Line(50, 36, 50, 18, 2.5f);
+                    Line(50, 18, 42, 18, 2.5f);
+                    break;
+                case "damage":
+                    Line(16, 12, 42, 38, 5);
+                    Disc(46, 44, 12);
+                    Cut(51, 50, 7);
+                    break;
+                case "cruise":
+                    Ring(32, 30, 20, 3);
+                    Line(32, 30, 43, 41, 3);
+                    Disc(32, 30, 5);
+                    break;
                 case "erase":
                     Box(24, 18, 56, 46, 3);
                     Triangle(8, 32, 26, 46, 26, 18);

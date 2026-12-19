@@ -7,7 +7,7 @@ using UnityEngine;
 namespace CityGame.Vehicles.Screens
 {
     /// <summary>
-    /// What the centre screen shows: a status bar with the clock, the home screen with tiles, the four apps and a call over everything.
+    /// What the centre screen shows: a status bar with the clock, the home screen with tiles, the apps and a call over everything.
     /// Cheap cars only have <see cref="CarSmallPage"/>. Works in its own units; <see cref="SizeOf"/> says how many there are.
     /// </summary>
     public sealed class CarScreen
@@ -15,8 +15,8 @@ namespace CityGame.Vehicles.Screens
         public const float BarHeight = 24f;
         private const float HeadHeight = 30f;
         private const float EndedSeconds = 4f;
-        private static readonly string[] TileIcons = { "maps", "radio", "phone", "settings" };
-        private static readonly int[] TileColours = { 0x3B8F6B, 0xB5472F, 0x2E9E4F, 0x5A626B };
+        private static readonly string[] TileIcons = { "maps", "radio", "phone", "settings", "car" };
+        private static readonly int[] TileColours = { 0x3B8F6B, 0xB5472F, 0x2E9E4F, 0x5A626B, 0x2F6FB0 };
 
         private readonly CarPage[] pages;
         private readonly CarSmallPage small = new CarSmallPage();
@@ -32,7 +32,7 @@ namespace CityGame.Vehicles.Screens
         {
             Navigator = new RouteNavigator(RoadGraph.City);
             Map = new CarMap();
-            pages = new CarPage[] { new CarNavigationPage(), new CarRadioPage(), new CarPhonePage(), new CarSettingsPage() };
+            pages = new CarPage[] { new CarNavigationPage(), new CarRadioPage(), new CarPhonePage(), new CarSettingsPage(), new CarCarPage() };
             for (int i = 0; i < pages.Length; i++)
             {
                 pages[i].Attach(this);
@@ -71,6 +71,12 @@ namespace CityGame.Vehicles.Screens
         {
             open = (int)tile;
             pages[open].Opened();
+        }
+
+        public void ShowInterior()
+        {
+            Show(CarTile.Car);
+            ((CarCarPage)pages[(int)CarTile.Car]).OpenInterior();
         }
 
         public void Home()
@@ -186,7 +192,8 @@ namespace CityGame.Vehicles.Screens
                 shown += CarScreenPrefs.IsHidden(CarScreenPrefs.Order[i]) ? 0 : 1;
             }
             Rect tiles = new Rect(body.x + 8f, body.y + 8f, (big ? body.width * 0.52f : body.width) - 16f, body.height - 16f);
-            int columns = shown > 1 ? 2 : 1;
+            // Two columns next to the map; a screen of its own has room for three.
+            int columns = shown <= 1 ? 1 : shown > 4 && !big ? 3 : 2;
             int rows = (shown + columns - 1) / columns;
             float w = (tiles.width - (columns - 1) * 8f) / columns;
             float h = (tiles.height - (rows - 1) * 8f) / rows;

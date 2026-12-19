@@ -248,7 +248,20 @@ namespace CityGame.Characters.Animation
                 float w = sit * sit * (3f - 2f * sit);
                 position = Vector3.Lerp(position, animator.Inputs.seatPosition, w);
             }
-            t.SetPositionAndRotation(position, Quaternion.Euler(0f, animator.BodyYaw, 0f));
+            Quaternion turn = Quaternion.Euler(0f, animator.BodyYaw, 0f);
+            Vector3 size = model.BaseScale;
+            SeatPose fit = animator.Inputs.fit;
+            if (sit > 0f && fit != null)
+            {
+                float w = sit * sit * (3f - 2f * sit);
+                turn = Quaternion.Slerp(turn, animator.Inputs.seatTurn, w);
+                size = Vector3.Scale(size, Vector3.Lerp(Vector3.one, fit.squeeze, w));
+            }
+            t.SetPositionAndRotation(position, turn);
+            if (t.localScale != size)
+            {
+                t.localScale = size;
+            }
         }
     }
 }

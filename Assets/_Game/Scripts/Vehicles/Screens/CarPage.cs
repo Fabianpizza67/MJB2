@@ -5,8 +5,7 @@ using UnityEngine;
 namespace CityGame.Vehicles.Screens
 {
     /// <summary>
-    /// One app on the centre screen. It is drawn on the dashboard and, while the player uses the screen, a second time large in front of
-    /// them, so it must not keep anything that depends on where it is drawn. Texts are cached; drawing makes no garbage.
+    /// One app on the centre screen, drawn in the units of the screen. Texts are cached; drawing makes no garbage.
     /// </summary>
     public abstract class CarPage
     {

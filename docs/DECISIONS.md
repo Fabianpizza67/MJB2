@@ -1560,3 +1560,39 @@ What changed in the simulation (the same code on client and server):
 - The ambient light is drawn by the material (glowing strips plus a colour baked into what is near them). No real lights are used, on any quality level.
 - The owner must sit in the car to change its interior; an admin can always use `setinterior`.
 - The protocol is now 10.
+
+### Screens, gauges and buttons (parts 2, 3 and 4)
+- Alt no longer takes the mouse away in a car. The middle of your view is the pointer: a dot shows when it is on something you can use, and left mouse (or the west button on a controller) clicks it. Everything flat on the dashboard is one list (`CabinControls`), checked with simple maths, no physics.
+- The driver and the front passenger can use the centre screen. People in the back see it but cannot use it. The server checks every request again by seat.
+- Screens: the Uno has none (a plain radio panel), the e-Mini a small one, mid cars a medium one, top cars a big one plus a digital driver display. Cheap cars therefore have no page to change their interior; an admin can do it with `setinterior`, and the garage will later.
+- The gauges sit low enough to be read through the upper half of the steering wheel. The speed, fuel and gear are not on the normal screen any more; the setting "Speed on screen" brings a small speed and gear line back.
+- Only the car you sit in draws screens. They refresh 5, 12 or 20 times per second on Low, Medium and High, with a smaller texture on Low.
+- All buttons send the same small request (`CabinAction`); `CabinRules` decides. Engine, windows, wipers, belts, radio volume and cruise control are one 7 byte network value on the car. They are not stored: after a restart every car is off with its windows shut.
+- **Engine**: only the driver, only with the key item. A car for which no key exists at all (placed by an admin) starts for anybody. Getting out stops it.
+- **Cruise control** is a foot on the throttle on the driver's computer, so the driving did not change; the server decides whether it is on, and at what speed. It lets go when braking, with the handbrake, in a hard crash, below 22 km/h and when leaving.
+- Hook for hands: `CabinControls.TryGetHandTarget` gives the place of every button, and `CabinButtons.LastPressed` the last one used.
+
+### Keys (part 5)
+- Getting in and out has its own key now (F), so E is free for the right indicator. New default keys in a car: F in and out, I engine, Q and E indicators, X hazards (as before), L lights, H horn, V wipers, U my window, B seatbelt, K lock (as before), C / Y / Z cruise set / resume / cancel, `=` and `-` cruise faster and slower, Page Up and Page Down volume, `.` and `,` next and previous station, Enter and Backspace answer and hang up, Home / End / Insert / Delete seat forward / back / up / down, Tab the key panel. On foot the ID card moved to 2.
+- "No clashes" means: no key does two things in the same situation (on foot, in a car, with the phone, in the creator). A self-test checks this, and the Controls page warns when you bind a key twice yourself. F10 for the settings and the admin console was shared on purpose before and stays so.
+- Every car action has an empty place for a controller button and a wheel button, so all of them can be bound in the Controls page.
+
+### Getting in and the view (parts 6 and 7)
+- The server seats you at once, as before. The door and the one second view slide are only pictures on each computer, so lag, a missing door or two people at one door cannot break anything. A door that is gone simply does not swing.
+- In a car you can look 48 degrees up and 74 down. The eyes stay at least 11 cm below the lining whatever the seat setting is. The head moves at most about 3 cm when braking, accelerating and turning; "reduce camera shake" switches that off.
+- The seat position is kept per model on your own computer. The field of view in a car has its own slider (45 to 85, default 60).
+
+### Mirrors, windows, rain, belts (parts 8 and 9)
+- Mirrors: High draws one wide picture behind the car every frame (512 x 192), Medium a small one every fourth frame (192 x 72), Low a fixed sky and road picture that gets darker at night. All three mirrors show parts of the same picture, so it costs one camera.
+- The driver can move every window, everybody else only their own.
+- With all windows shut everything outside is at 42 % with a soft low-pass; one open window brings most of it back. The own engine, horn and tyres are left out of this, because the car sounds must not change in this build.
+- People outside hear that a radio plays: the game sends only how loud, never which link. They hear the same made-up tune for every car. Sending the link would tell strangers what somebody listens to, and would start downloads on their computer.
+- Raindrops on the windscreen are worked out in the shader. No textures and no objects. Falling rain is taken away inside the car you sit in.
+- The seatbelt multiplies crash injuries by `damage.seatbelt_injury_factor` (0.4) from `vehicles.config.json`, version 4. An older file keeps working and gets this value in memory.
+- Hook for the law step: `VehicleService.UnbeltedRide` is raised about every 10 seconds for everybody who rides faster than 20 km/h without a belt. Nothing listens to it yet.
+
+### Bodies (part 10)
+- `SeatFit` makes the pose to measure when somebody sits down: lean back, slide forward, bend the legs until the feet are on the floor, hands on the wheel or the lap, then squeeze only what is left (at most 16 % in height). The seats of the Fulmine are drawn 6 cm lower. People now also tilt with their car on a slope.
+- Every body type in three heights and three widths is measured vertex by vertex in every seat of every model: nothing goes through the roof, the glass, the doors or the floor.
+- The width is a whole percentage from 80 to 125 in `characters.body_width`. It scales the body, so the clothes follow; the head only takes over about a third of it. It costs the normal look-change fee at the barber.
+- The collision body was already the same size for everybody and stays that way, so wide characters pass every door. That is simpler and safer than clamping.

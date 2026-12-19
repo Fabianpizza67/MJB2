@@ -108,6 +108,9 @@ namespace CityGame.Vehicles
                 playback?.Add(0d, Shown, true, Time.unscaledTimeAsDouble);
             }
             EnableActions(IsLocalDriver);
+            autoStartFor = 0;
+            nextAutoStart = Time.unscaledTime + AutoStartDelay;
+            cruise.Reset();
         }
 
         private void EndDriving()
@@ -179,6 +182,7 @@ namespace CityGame.Vehicles
         private void DriveLocal()
         {
             DrivingInput input = ReadDriving();
+            AssistDriver(ref input);
             simulator.Detailed = VehicleTelemetryView.Visible || VehicleWheelInput.Instance.Device != null;
             ReadLampInput();
             if (IsServer)
@@ -205,8 +209,8 @@ namespace CityGame.Vehicles
             }
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             simulator.Condition = TestPowerCheat != 1f
-                ? new VehicleCondition { power = status.Value.Condition.power * TestPowerCheat, pull = status.Value.Condition.pull, topSpeed = 2f }
-                : status.Value.Condition;
+                ? new VehicleCondition { power = ConditionNow.power * TestPowerCheat, pull = status.Value.Condition.pull, topSpeed = 2f }
+                : ConditionNow;
 #endif
             predictor.Advance(Time.deltaTime, input.throttle, input.brake, input.steer, input.handbrake, input.direct);
             glide *= Mathf.Exp(-Time.unscaledDeltaTime / GlideSeconds);
@@ -226,6 +230,7 @@ namespace CityGame.Vehicles
             {
                 wanted = VehicleLamps.NextLights(wanted);
             }
+            // The same key again switches an indicator off.
             if (indicatorLeftAction.WasPressedThisFrame())
             {
                 wanted = (ushort)((wanted & ~VehicleLamps.IndicatorRight) ^ VehicleLamps.IndicatorLeft);
@@ -317,6 +322,7 @@ namespace CityGame.Vehicles
             if (!hasDriver && TestAutopilot)
             {
                 // Performance tests: empty cars drive slow circles on the server as if someone drove them.
+                simulator.Condition = ConditionNow;
                 for (float left = Time.deltaTime; left > 0f; left -= VehicleCommand.MaxSeconds)
                 {
                     authority.RunOwn(new VehicleCommand(0, Mathf.Min(left, VehicleCommand.MaxSeconds), 0.45f, 0f, 0.35f, false));

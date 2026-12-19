@@ -4,7 +4,8 @@ namespace CityGame.Vehicles
 {
     /// <summary>
     /// All car sounds, made in code the first time a car is heard (no audio files): a combustion engine loop, an electric motor whine,
-    /// a two-tone horn, an indicator tick, tyre squeal, a crash and a lock chirp. Mono, 22 kHz, about 0.4 MB in all.
+    /// a two-tone horn, an indicator tick, tyre squeal, a crash and a lock chirp, plus the seatbelt
+    /// chime and the tune of a radio in somebody else's car (made when first needed). Mono, 22 kHz, about 0.8 MB in all.
     /// </summary>
     public static class VehicleSoundBank
     {
@@ -23,6 +24,8 @@ namespace CityGame.Vehicles
         private static AudioClip squeal;
         private static AudioClip crash;
         private static AudioClip chirp;
+        private static AudioClip chime;
+        private static AudioClip music;
 
         public static AudioClip Engine { get { Make(); return engine; } }
         public static AudioClip Whine { get { Make(); return whine; } }
@@ -31,6 +34,52 @@ namespace CityGame.Vehicles
         public static AudioClip Squeal { get { Make(); return squeal; } }
         public static AudioClip Crash { get { Make(); return crash; } }
         public static AudioClip Chirp { get { Make(); return chirp; } }
+
+        /// <summary>The soft two-tone seatbelt reminder.</summary>
+        public static AudioClip Chime
+        {
+            get
+            {
+                if (chime == null)
+                {
+                    chime = Shot("CarChime", 0.9f, (t, i) => Bell(t, 880f) + (t > 0.28f ? Bell(t - 0.28f, 698f) : 0f));
+                }
+                return chime;
+            }
+        }
+
+        /// <summary>What others hear of a radio: the same simple made-up tune for every car (what somebody really listens to stays private).</summary>
+        public static AudioClip Music
+        {
+            get
+            {
+                if (music == null)
+                {
+                    music = Loop("CarMusic", 8f, MusicSample);
+                }
+                return music;
+            }
+        }
+
+        private static float Bell(float t, float hz)
+        {
+            return Mathf.Sin(2f * Mathf.PI * hz * t) * Mathf.Exp(-t * 5f) * Mathf.Clamp01(t * 200f);
+        }
+
+        private static readonly float[] Bass = { 55f, 55f, 65.41f, 73.42f, 55f, 55f, 82.41f, 73.42f };
+        private static readonly float[] Tune = { 220f, 261.6f, 329.6f, 293.7f, 220f, 329.6f, 392f, 293.7f, 261.6f, 220f, 246.9f, 293.7f, 329.6f, 293.7f, 261.6f, 246.9f };
+
+        private static float MusicSample(float t, int i)
+        {
+            float beat = t * 2f;
+            float inBeat = beat - Mathf.Floor(beat);
+            float kick = Mathf.Sin(2f * Mathf.PI * (48f + 60f * Mathf.Exp(-inBeat * 20f)) * inBeat * 0.5f) * Mathf.Exp(-inBeat * 6f);
+            float half = beat * 2f;
+            float inHalf = half - Mathf.Floor(half);
+            float bass = Mathf.Sin(2f * Mathf.PI * Bass[(int)(beat / 2f) % Bass.Length] * t);
+            float tune = Mathf.Sin(2f * Mathf.PI * Tune[(int)half % Tune.Length] * t) * Mathf.Exp(-inHalf * 3f);
+            return 0.8f * kick + 0.5f * bass + 0.3f * tune;
+        }
 
         private static void Make()
         {

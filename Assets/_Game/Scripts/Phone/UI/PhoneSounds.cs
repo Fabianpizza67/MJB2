@@ -82,6 +82,7 @@ namespace CityGame.Phones.UI
                 source = go.AddComponent<AudioSource>();
                 source.playOnAwake = false;
                 source.spatialBlend = 0f;
+                source.bypassListenerEffects = true;
             }
             return source;
         }

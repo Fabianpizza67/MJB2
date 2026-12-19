@@ -27,6 +27,8 @@ namespace CityGame.Phones.UI
         private bool selectedScrolls;
         private bool controller;
         private bool confirm;
+        private bool pointing;
+        private bool pointerClick;
 
         private Vector2 origin;
         private Rect clip;
@@ -49,6 +51,9 @@ namespace CityGame.Phones.UI
         public bool Typing { get; private set; }
 
         public bool UsesController => controller;
+
+        /// <summary>Used by looking at it (a screen in a car): one point and a click, no mouse events and no real keyboard.</summary>
+        public bool Pointing => pointing;
 
         public PhoneTheme Theme { get; private set; }
 
@@ -74,6 +79,7 @@ namespace CityGame.Phones.UI
             Interactive = interactive;
             Event e = Event.current;
             mouse = e.mousePosition;
+            pointing = false;
             clicked = false;
             if (e.type == EventType.Repaint)
             {
@@ -113,6 +119,24 @@ namespace CityGame.Phones.UI
             }
         }
 
+        /// <summary>
+        /// A frame for a screen that is drawn into a texture and used by looking at it. Everything happens in the repaint: where the look
+        /// hits, whether the button is held since <paramref name="downAt"/>, a finished click, and how far a hold or the wheel moved.
+        /// </summary>
+        public void BeginPointed(Rect screenRect, bool inside, Vector2 at, bool held, Vector2 downAt, bool click, Vector2 drag, float wheel)
+        {
+            Begin(screenRect, inside);
+            pointing = true;
+            controller = false;
+            mouse = at;
+            pressed = held;
+            pressedAt = downAt;
+            dragging = held && drag != Vector2.zero;
+            dragged = drag;
+            pointerClick = inside && click;
+            scrollBy = inside ? wheel - drag.y : 0f;
+        }
+
         private Vector2 dragged;
 
         /// <summary>Mouse movement of this drag event when it started inside the rectangle (for the map).</summary>
@@ -131,11 +155,12 @@ namespace CityGame.Phones.UI
         {
             Event e = Event.current;
             // Another window can leave the keyboard on one of its own controls: only the phone's fields have a name here.
-            Typing = Interactive && GUIUtility.keyboardControl != 0 && GUI.GetNameOfFocusedControl().Length > 0;
+            Typing = Interactive && !pointing && GUIUtility.keyboardControl != 0 && GUI.GetNameOfFocusedControl().Length > 0;
             dragged = Vector2.zero;
             if (e.type == EventType.Repaint)
             {
                 confirm = false;
+                pointerClick = false;
                 scrollBy = 0f;
                 shownCount = targetCount;
                 if (controller && Interactive)

@@ -56,6 +56,16 @@ namespace CityGame.Characters
         public const float ShortestMetres = 1.55f;
         public const float TallestMetres = 1.95f;
 
+        /// <summary>The width slider. It scales the drawn body only: the collider stays the same for everybody, so wide people pass every door.</summary>
+        public const byte NarrowestPercent = 80;
+        public const byte WidestPercent = 125;
+        public const byte DefaultWidth = 100;
+
+        public static string WidthLabel(byte percent)
+        {
+            return percent.ToString(System.Globalization.CultureInfo.InvariantCulture) + " %";
+        }
+
         /// <summary>The collider stays this height for everybody, so doors, cars and colliders work the same for every body.</summary>
         public const float ColliderMetres = 1.8f;
 

@@ -45,19 +45,7 @@ namespace CityGame.Vehicles
             }
             bool changed = missing != shownMissing;
             shownMissing = missing;
-            if (missing == 0)
-            {
-                glassFilter.sharedMesh = meshes.glass;
-            }
-            else if (changed || openGlass == null)
-            {
-                if (openGlass == null)
-                {
-                    openGlass = Instantiate(meshes.glass);
-                }
-                openGlass.SetTriangles(meshes.GlassWithout(missing), 0);
-                glassFilter.sharedMesh = openGlass;
-            }
+            ShowGlass();
             if (changed)
             {
                 interiorStale = true;
@@ -114,7 +102,7 @@ namespace CityGame.Vehicles
             float rear = (100 - status.Part(VehicleParts.Rear)) / 100f;
             float left = (100 - status.Part(VehicleParts.Left)) / 100f;
             float right = (100 - status.Part(VehicleParts.Right)) / 100f;
-            if (front + rear + left + right <= 0.001f && shownMissing == 0)
+            if (front + rear + left + right <= 0.001f && HiddenParts == 0)
             {
                 bodyFilter.sharedMesh = meshes.body;
                 return;
@@ -152,10 +140,10 @@ namespace CityGame.Vehicles
                 dentedVertices[i] = v;
             }
             dentedMesh.vertices = dentedVertices;
-            if (dentedMissing != shownMissing)
+            if (dentedMissing != HiddenParts)
             {
-                dentedMissing = shownMissing;
-                dentedMesh.SetTriangles(meshes.BodyWithout(shownMissing), 0, false);
+                dentedMissing = HiddenParts;
+                dentedMesh.SetTriangles(meshes.BodyWithout(HiddenParts), 0, false);
             }
             dentedMesh.RecalculateBounds();
             bodyFilter.sharedMesh = dentedMesh;

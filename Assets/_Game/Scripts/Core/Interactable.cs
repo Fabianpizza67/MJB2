@@ -15,6 +15,9 @@ namespace CityGame.Core
         /// <summary>True when holding the Interact button should repeat the interaction.</summary>
         public virtual bool Repeats => false;
 
+        /// <summary>True for something you get into: it listens to the enter key (F) instead of Interact.</summary>
+        public virtual bool UsesEnterKey => false;
+
         /// <summary>Called on the local client when the player presses Interact (repeat = true while held).</summary>
         public abstract void Interact(bool repeat);
     }

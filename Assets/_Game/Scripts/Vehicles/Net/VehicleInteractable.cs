@@ -3,12 +3,14 @@ using UnityEngine;
 
 namespace CityGame.Vehicles
 {
-    /// <summary>Looking at a car and pressing E (or the left mouse button) asks the server for the nearest free seat.</summary>
+    /// <summary>Looking at a car and pressing the enter key (F) asks the server for the nearest free seat.</summary>
     [RequireComponent(typeof(VehicleNet))]
     public sealed class VehicleInteractable : Interactable
     {
-        private const string EnterPrompt = "E  Get in";
-        private const string LockedPrompt = "Locked  (E with the key)";
+        private static int promptsFor = -1;
+        private static string enterPrompt;
+        private static string lockedPrompt;
+
         private const string FullPrompt = "No free seat";
 
         private VehicleNet net;
@@ -17,6 +19,8 @@ namespace CityGame.Vehicles
         {
             net = GetComponent<VehicleNet>();
         }
+
+        public override bool UsesEnterKey => true;
 
         public override string Prompt
         {
@@ -30,7 +34,14 @@ namespace CityGame.Vehicles
                 {
                     return FullPrompt;
                 }
-                return net.Locked ? LockedPrompt : EnterPrompt;
+                if (promptsFor != InputLabels.Version)
+                {
+                    promptsFor = InputLabels.Version;
+                    string key = InputLabels.Key("Player/EnterExit");
+                    enterPrompt = key + "  Get in";
+                    lockedPrompt = "Locked  (" + key + " with the key)";
+                }
+                return net.Locked ? lockedPrompt : enterPrompt;
             }
         }
 

@@ -33,12 +33,12 @@ namespace CityGame.Characters
 
         public void SendCharacter(CharacterRequest kind, string firstName, string lastName, CharacterLooks chosen)
         {
-            CharacterRpc((byte)kind, NameRules.Tidy(firstName), NameRules.Tidy(lastName), chosen.PackBody(), chosen.PackOutfit());
+            CharacterRpc((byte)kind, NameRules.Tidy(firstName), NameRules.Tidy(lastName), chosen.PackBody(), chosen.PackOutfit(), chosen.width);
         }
 
         public void SendBarber(CharacterLooks chosen)
         {
-            BarberRpc(chosen.PackBody());
+            BarberRpc(chosen.PackBody(), chosen.width);
         }
 
         public void SendTownHall(TownHallService kind, byte pose, byte gender, string firstName, string lastName)
@@ -70,7 +70,7 @@ namespace CityGame.Characters
             return new ShownCard
             {
                 firstName = state.cardFirstName, lastName = state.cardLastName, citizenNumber = state.citizenNumber, gender = state.cardGender,
-                pose = state.cardPose, version = state.cardVersion, issuedTicks = state.cardIssuedTicks, body = body.PackBody(), outfit = body.PackOutfit()
+                pose = state.cardPose, version = state.cardVersion, issuedTicks = state.cardIssuedTicks, body = body.PackBody(), outfit = body.PackOutfit(), width = body.width
             };
         }
 
@@ -102,14 +102,14 @@ namespace CityGame.Characters
         }
 
         [Rpc(SendTo.Server)]
-        private void CharacterRpc(byte kind, string firstName, string lastName, ulong body, ulong outfit, RpcParams rpcParams = default)
+        private void CharacterRpc(byte kind, string firstName, string lastName, ulong body, ulong outfit, byte width, RpcParams rpcParams = default)
         {
             ulong sender = rpcParams.Receive.SenderClientId;
             if (!Accept(sender, "character", firstName, lastName))
             {
                 return;
             }
-            CharacterLooks chosen = CharacterLooks.Unpack(body, outfit, 0);
+            CharacterLooks chosen = CharacterLooks.Unpack(body, outfit, 0, width);
             string problem;
             switch ((CharacterRequest)kind)
             {
@@ -124,14 +124,14 @@ namespace CityGame.Characters
         }
 
         [Rpc(SendTo.Server)]
-        private void BarberRpc(ulong body, RpcParams rpcParams = default)
+        private void BarberRpc(ulong body, byte width, RpcParams rpcParams = default)
         {
             ulong sender = rpcParams.Receive.SenderClientId;
             if (!Accept(sender, "barber"))
             {
                 return;
             }
-            string problem = service.Barber(sender, CharacterLooks.Unpack(body, 0, 0));
+            string problem = service.Barber(sender, CharacterLooks.Unpack(body, 0, 0, width));
             AnswerRpc((byte)CharacterRequest.Barber, problem == null, problem ?? string.Empty);
         }
 

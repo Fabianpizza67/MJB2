@@ -143,6 +143,7 @@ namespace CityGame.Phones.UI
             instance = go.AddComponent<PhoneRadio>();
             instance.source = go.AddComponent<AudioSource>();
             instance.source.spatialBlend = 0f;
+            instance.source.bypassListenerEffects = true;
             instance.source.playOnAwake = false;
             instance.source.volume = Volume;
             instance.StartCoroutine(instance.Run(uri));

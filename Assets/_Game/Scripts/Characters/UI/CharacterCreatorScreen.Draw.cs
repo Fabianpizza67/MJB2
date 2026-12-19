@@ -164,7 +164,7 @@ namespace CityGame.Characters.UI
             string name = NameRules.Tidy(firstName) + " " + NameRules.Tidy(lastName);
             string lines = (mode == CreatorMode.Barber ? string.Empty : "Name:  " + name + "\nGender on ID:  " + CharacterCatalog.Pick(CharacterCatalog.Genders, looks.gender) + "\n")
                 + "Body:  " + CharacterCatalog.Pick(CharacterCatalog.BodyTypes, looks.bodyType) + ", " + CharacterCatalog.HeightLabel(looks.height)
-                + ", " + CharacterCatalog.Pick(CharacterCatalog.SkinToneNames, looks.skinTone) + " skin"
+                + ", " + CharacterCatalog.WidthLabel(looks.width) + " wide, " + CharacterCatalog.Pick(CharacterCatalog.SkinToneNames, looks.skinTone) + " skin"
                 + "\nFace:  " + CharacterCatalog.Pick(CharacterCatalog.FaceShapes, looks.faceShape) + ", " + CharacterCatalog.Pick(CharacterCatalog.EyeColorNames, looks.eyeColor)
                 + " eyes, " + CharacterCatalog.Pick(CharacterCatalog.FacialHairStyles, looks.facialHair).ToLowerInvariant()
                 + "\nHair:  " + CharacterCatalog.Pick(CharacterCatalog.HairStyles, looks.hairStyle) + ", " + CharacterCatalog.Pick(CharacterCatalog.HairColorNames, looks.hairColor).ToLowerInvariant();
@@ -237,6 +237,18 @@ namespace CityGame.Characters.UI
                 }
                 return;
             }
+            if (target == Row.Width)
+            {
+                GUI.Label(new Rect(value.x, value.y + 2f, value.width, 30f), CharacterCatalog.WidthLabel(looks.width), valueStyle);
+                float slid = GUI.HorizontalSlider(new Rect(value.x + 10f, value.y + 40f, value.width - 20f, 18f), looks.width, CharacterCatalog.NarrowestPercent, CharacterCatalog.WidestPercent);
+                byte percent = (byte)Mathf.RoundToInt(slid);
+                if (percent != looks.width)
+                {
+                    looks.width = percent;
+                    CharacterStudio.Get().SetLooks(looks);
+                }
+                return;
+            }
             GUI.Label(value, RowValue(target), valueStyle);
         }
 
@@ -301,6 +313,7 @@ namespace CityGame.Characters.UI
                 case Row.BodyType: return "Body type";
                 case Row.SkinTone: return "Skin tone";
                 case Row.Height: return "Height";
+                case Row.Width: return "Body width";
                 case Row.FaceShape: return "Face shape";
                 case Row.EyeColor: return "Eye colour";
                 case Row.FacialHair: return "Facial hair";

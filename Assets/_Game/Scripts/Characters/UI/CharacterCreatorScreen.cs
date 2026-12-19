@@ -27,7 +27,7 @@ namespace CityGame.Characters.UI
     {
         private enum Tab { Body, Face, Hair, Name, Finish }
 
-        private enum Row { BodyType, SkinTone, Height, FaceShape, EyeColor, FacialHair, HairStyle, HairColor, FirstName, LastName, Gender, Confirm, Cancel }
+        private enum Row { BodyType, SkinTone, Height, Width, FaceShape, EyeColor, FacialHair, HairStyle, HairColor, FirstName, LastName, Gender, Confirm, Cancel }
 
         private const float RepeatDelay = 0.35f;
         private const float RepeatRate = 0.12f;
@@ -270,6 +270,7 @@ namespace CityGame.Characters.UI
                     rows.Add(Row.BodyType);
                     rows.Add(Row.SkinTone);
                     rows.Add(Row.Height);
+                    rows.Add(Row.Width);
                     break;
                 case Tab.Face:
                     rows.Add(Row.FaceShape);
@@ -310,6 +311,7 @@ namespace CityGame.Characters.UI
                 case Row.BodyType: looks.bodyType = Wrap(looks.bodyType, delta, CharacterCatalog.BodyTypes.Length); break;
                 case Row.SkinTone: looks.skinTone = Wrap(looks.skinTone, delta, CharacterCatalog.SkinTones.Length); break;
                 case Row.Height: looks.height = (byte)Mathf.Clamp(looks.height + delta, 0, CharacterCatalog.HeightSteps - 1); break;
+                case Row.Width: looks.width = (byte)Mathf.Clamp(looks.width + delta, CharacterCatalog.NarrowestPercent, CharacterCatalog.WidestPercent); break;
                 case Row.FaceShape: looks.faceShape = Wrap(looks.faceShape, delta, CharacterCatalog.FaceShapes.Length); break;
                 case Row.EyeColor: looks.eyeColor = Wrap(looks.eyeColor, delta, CharacterCatalog.EyeColors.Length); break;
                 case Row.FacialHair: looks.facialHair = Wrap(looks.facialHair, delta, CharacterCatalog.FacialHairStyles.Length); break;

@@ -10,7 +10,7 @@ namespace CityGame.Server
     {
         private const string CharacterColumns =
             "c.first_name, c.last_name, c.citizen_number, c.gender, c.body_type, c.skin_tone, c.face_shape, c.hair_style, c.hair_color, "
-            + "c.eye_color, c.facial_hair, c.height, c.outfit, c.accessories, c.finished, c.must_rename, c.arrival_done, c.created_at";
+            + "c.eye_color, c.facial_hair, c.height, c.body_width, c.outfit, c.accessories, c.finished, c.must_rename, c.arrival_done, c.created_at";
 
         private static CharacterRecord ReadCharacter(MySqlDataReader reader)
         {
@@ -18,7 +18,7 @@ namespace CityGame.Server
             {
                 gender = reader.GetByte("gender"), bodyType = reader.GetByte("body_type"), skinTone = reader.GetByte("skin_tone"),
                 faceShape = reader.GetByte("face_shape"), hairStyle = reader.GetByte("hair_style"), hairColor = reader.GetByte("hair_color"),
-                eyeColor = reader.GetByte("eye_color"), facialHair = reader.GetByte("facial_hair"), height = reader.GetByte("height")
+                eyeColor = reader.GetByte("eye_color"), facialHair = reader.GetByte("facial_hair"), height = reader.GetByte("height"), width = reader.GetByte("body_width")
             };
             looks.ReadSlots(reader["outfit"] as string, reader["accessories"] as string);
             return new CharacterRecord
@@ -137,10 +137,10 @@ namespace CityGame.Server
                 int rows = Execute(connection, transaction,
                     "UPDATE characters SET first_name = @1, last_name = @2, citizen_number = @3, gender = @4, body_type = @5, skin_tone = @6, face_shape = @7, "
                     + "hair_style = @8, hair_color = @9, eye_color = @10, facial_hair = @11, height = @12, outfit = @13, accessories = @14, finished = @15, "
-                    + "must_rename = @16, arrival_done = @17, created_at = COALESCE(created_at, @18), updated_at = @18 WHERE account_id = @0",
+                    + "must_rename = @16, arrival_done = @17, body_width = @19, created_at = COALESCE(created_at, @18), updated_at = @18 WHERE account_id = @0",
                     job.accountId, Empty(c.firstName), Empty(c.lastName), Empty(c.citizenNumber), l.gender, l.bodyType, l.skinTone, l.faceShape,
                     l.hairStyle, l.hairColor, l.eyeColor, l.facialHair, l.height, l.OutfitJson(), l.AccessoriesJson(), c.finished, c.mustRename,
-                    c.arrivalDone, job.at);
+                    c.arrivalDone, job.at, l.width);
                 if (rows != 1)
                 {
                     throw new InvalidOperationException("Account " + job.accountId + " has no character row.");

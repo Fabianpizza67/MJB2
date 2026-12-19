@@ -56,7 +56,12 @@ namespace CityGame.Characters
         public CharacterRig Rig => rig;
 
         /// <summary>The height factor of the shown look (1 = 1.75 m).</summary>
-        public float HeightScale => transform.localScale.y;
+        public float HeightScale => BaseScale.y;
+
+        /// <summary>The size of the shown look, before a tight car seat squeezes it.</summary>
+        public Vector3 BaseScale { get; private set; } = Vector3.one;
+
+        public byte BodyType => shown.bodyType;
 
         public bool Visible => body.enabled;
 
@@ -72,7 +77,9 @@ namespace CityGame.Characters
             }
             shown = looks;
             made = visible;
-            transform.localScale = CharacterMeshBuilder.Scale(looks.height);
+            BaseScale = CharacterMeshBuilder.Scale(looks);
+            transform.localScale = BaseScale;
+            rig.ScaleHead(CharacterMeshBuilder.HeadScale(looks));
             body.enabled = visible && !hidden;
             card.enabled = holding && body.enabled;
             PlaceCard();

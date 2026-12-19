@@ -24,6 +24,12 @@ namespace CityGame.World
         [SerializeField] private Material dropMaterial;
 
         private ParticleSystem system;
+        private ParticleSystem.Particle[] drops;
+
+        /// <summary>A dry room (the car the local player sits in) and its size around <see cref="DryCentre"/>; null outside.</summary>
+        public static Transform DryRoom { get; set; }
+        public static Vector3 DryCentre { get; set; }
+        public static Vector3 DryHalf { get; set; }
         private int currentMax = -1;
         private bool currentStorm;
 
@@ -116,6 +122,41 @@ namespace CityGame.World
             {
                 system.Play(true);
                 Emitting = true;
+            }
+            if (DryRoom != null)
+            {
+                KeepDry();
+            }
+        }
+
+        /// <summary>Takes away the drops that fell through a car roof. One array that is kept, at most 1200 drops.</summary>
+        private void KeepDry()
+        {
+            if (drops == null)
+            {
+                drops = new ParticleSystem.Particle[StormDrops[StormDrops.Length - 1]];
+            }
+            int count = system.GetParticles(drops);
+            bool changed = false;
+            Vector3 room = DryRoom.TransformPoint(DryCentre);
+            float far = DryHalf.sqrMagnitude;
+            for (int i = 0; i < count; i++)
+            {
+                Vector3 at = drops[i].position;
+                if ((at - room).sqrMagnitude > far)
+                {
+                    continue;
+                }
+                Vector3 local = DryRoom.InverseTransformPoint(at) - DryCentre;
+                if (Mathf.Abs(local.x) < DryHalf.x && Mathf.Abs(local.y) < DryHalf.y && Mathf.Abs(local.z) < DryHalf.z)
+                {
+                    drops[i].remainingLifetime = 0f;
+                    changed = true;
+                }
+            }
+            if (changed)
+            {
+                system.SetParticles(drops, count);
             }
         }
     }

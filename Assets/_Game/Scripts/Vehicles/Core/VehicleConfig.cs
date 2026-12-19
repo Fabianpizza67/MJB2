@@ -174,6 +174,8 @@ namespace CityGame.Vehicles
         public float smoke_below = 30f;
         /// <summary>Engine health below which power starts to drop.</summary>
         public float power_loss_below = 60f;
+        /// <summary>What is left of a crash injury for somebody who wears their seatbelt (1 = the belt does nothing).</summary>
+        public float seatbelt_injury_factor = 0.4f;
     }
 
     /// <summary>Prices of the government stations and the garage, all in cents.</summary>
@@ -199,8 +201,9 @@ namespace CityGame.Vehicles
     [Serializable]
     public class VehicleConfig
     {
-        /// <summary>2 brought the tyre curve, the steering help and the downforce; 3 the brands, the screens and the loose parts.</summary>
-        public const int CurrentVersion = 3;
+        /// <summary>2 brought the tyre curve, the steering help and the downforce; 3 the brands, the screens and the loose
+        /// parts; 4 the seatbelt.</summary>
+        public const int CurrentVersion = 4;
 
         public int version = 1;
         public VehicleEconomyConfig economy = new VehicleEconomyConfig();
@@ -244,6 +247,12 @@ namespace CityGame.Vehicles
             if (version >= CurrentVersion)
             {
                 return false;
+            }
+            damage.seatbelt_injury_factor = defaults.damage.seatbelt_injury_factor;
+            if (version == 3)
+            {
+                version = CurrentVersion;
+                return true;
             }
             bool oldHandling = version < 2;
             if (oldHandling)
@@ -342,6 +351,7 @@ namespace CityGame.Vehicles
             damage.points_per_kmh = Mathf.Clamp(damage.points_per_kmh, 0f, 20f);
             damage.smoke_below = Mathf.Clamp(damage.smoke_below, 0f, 100f);
             damage.power_loss_below = Mathf.Clamp(damage.power_loss_below, 1f, 100f);
+            damage.seatbelt_injury_factor = Mathf.Clamp01(damage.seatbelt_injury_factor);
             damage.pedestrian_hurt_kmh = Mathf.Clamp(damage.pedestrian_hurt_kmh, 1f, 200f);
             damage.pedestrian_hospital_kmh = Mathf.Clamp(damage.pedestrian_hospital_kmh, damage.pedestrian_hurt_kmh, 300f);
         }

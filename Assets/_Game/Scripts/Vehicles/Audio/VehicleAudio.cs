@@ -12,6 +12,7 @@ namespace CityGame.Vehicles
     public sealed class VehicleAudio : MonoBehaviour
     {
         public const float MaxDistance = 70f;
+        private const float RadioDistance = 28f;
         private const int VoicesHigh = 8;
         private const int VoicesLow = 4;
         private const float SelectInterval = 0.25f;
@@ -29,6 +30,9 @@ namespace CityGame.Vehicles
         private AudioSource horn;
         private AudioSource squeal;
         private AudioSource shots;
+        private AudioSource radio;
+        private AudioLowPassFilter radioMuffle;
+        private bool inside;
         private bool audible;
         private bool wantAudible;
         private int lastHealth = -1;
@@ -96,7 +100,14 @@ namespace CityGame.Vehicles
             {
                 shots.PlayOneShot(VehicleSoundBank.Chirp, 0.6f);
             }
+            if (inside != car.HasLocalPlayer)
+            {
+                // Your own car sounds as it always did; only what is outside gets quieter (see CabinSound).
+                inside = car.HasLocalPlayer;
+                engine.bypassListenerEffects = horn.bypassListenerEffects = squeal.bypassListenerEffects = shots.bypassListenerEffects = inside;
+            }
             Drive(car.Shown, status);
+            Radio();
             Lamps(car.ShownLamps);
         }
 
@@ -105,7 +116,7 @@ namespace CityGame.Vehicles
             VehicleModelConfig model = car.Model;
             float speed = Mathf.Abs(shown.speed);
             bool electricNow = model.Energy == EnergyKind.Electric || model.Energy == EnergyKind.Hybrid && speed < 50f / 3.6f && shown.rpm < 2600f;
-            bool running = status.power > 0 && car.Seats.Count > 0;
+            bool running = status.power > 0 && car.EngineOn;
             if (!running)
             {
                 StopLoop(engine);
@@ -133,6 +144,40 @@ namespace CityGame.Vehicles
             {
                 StopLoop(squeal);
             }
+        }
+
+        /// <summary>A radio in somebody else's car, heard from outside: soft and dull with the windows shut.</summary>
+        private void Radio()
+        {
+            VehicleCabin cabin = car.Cabin;
+            if (cabin.radio == 0 || inside)
+            {
+                if (radio != null)
+                {
+                    StopLoop(radio);
+                }
+                return;
+            }
+            if (radio == null)
+            {
+                GameObject go = new GameObject("Radio");
+                go.transform.SetParent(transform, false);
+                go.transform.localPosition = new Vector3(0f, 1f, 0.5f);
+                radio = go.AddComponent<AudioSource>();
+                Set(radio, true);
+                radio.maxDistance = RadioDistance;
+                radio.minDistance = 2f;
+                radioMuffle = go.AddComponent<AudioLowPassFilter>();
+            }
+            bool open = cabin.windows != 0;
+            Loop(radio, VehicleSoundBank.Music);
+            radio.volume = RadioVolume(cabin.radio, open);
+            radioMuffle.cutoffFrequency = open ? 5000f : 500f;
+        }
+
+        public static float RadioVolume(int percent, bool windowOpen)
+        {
+            return percent / 100f * (windowOpen ? 0.55f : 0.16f);
         }
 
         private void Lamps(int lamps)
@@ -199,12 +244,22 @@ namespace CityGame.Vehicles
                 horn.Stop();
                 squeal.Stop();
                 shots.Stop();
+                if (radio != null)
+                {
+                    radio.Stop();
+                }
             }
         }
 
         private AudioSource MakeSource(bool loop)
         {
             AudioSource source = gameObject.AddComponent<AudioSource>();
+            Set(source, loop);
+            return source;
+        }
+
+        private static void Set(AudioSource source, bool loop)
+        {
             source.playOnAwake = false;
             source.loop = loop;
             source.spatialBlend = 1f;
@@ -213,7 +268,6 @@ namespace CityGame.Vehicles
             source.maxDistance = MaxDistance;
             source.dopplerLevel = 0f;
             source.priority = 100;
-            return source;
         }
 
         /// <summary>Marks the nearest cars audible (own car first). No allocations: a small insertion-sorted array.</summary>

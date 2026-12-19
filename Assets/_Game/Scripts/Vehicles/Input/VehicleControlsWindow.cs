@@ -5,13 +5,13 @@ using UnityEngine.InputSystem;
 namespace CityGame.Vehicles
 {
     /// <summary>
-    /// Car controls window (from Settings): change the keys and controller buttons of the car actions, calibrate a steering wheel, see
-    /// the raw values of any joystick or wheel, and set the force feedback strength. Key changes are saved as Input System overrides.
+    /// The Controls page (from Settings and from the car): every key, controller button and wheel button in the game, calibrate a steering
+    /// wheel, see the raw values of any joystick or wheel, and set the force feedback strength. The list is in VehicleControlsWindow.Keys.cs.
     /// </summary>
     public sealed partial class VehicleControlsWindow : MonoBehaviour
     {
         private const string KeyBindings = "vehicles.bindings";
-        private const float Width = 720f;
+        private const float Width = 860f;
         private const float Height = 820f;
         private const float ReferenceHeight = 1080f;
         private static readonly string[] Tabs = { "Keys and buttons", "Steering wheel", "Raw input" };
@@ -35,6 +35,7 @@ namespace CityGame.Vehicles
                 return;
             }
             controls = asset;
+            CityGame.Core.InputLabels.Use(asset);
             string json = PlayerPrefs.GetString(KeyBindings, string.Empty);
             if (!string.IsNullOrEmpty(json))
             {
@@ -47,6 +48,7 @@ namespace CityGame.Vehicles
                     Debug.LogWarning("[Vehicles] Saved key changes could not be read and were ignored: " + e.Message);
                     PlayerPrefs.DeleteKey(KeyBindings);
                 }
+                InputLabels.Changed();
             }
         }
 
@@ -107,7 +109,7 @@ namespace CityGame.Vehicles
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
             float height = Mathf.Min(Height, Screen.height / scale - 16f);
             Rect rect = new Rect((Screen.width / scale - Width) * 0.5f, (Screen.height / scale - height) * 0.5f, Width, height);
-            GUILayout.BeginArea(rect, "Car controls", GUI.skin.window);
+            GUILayout.BeginArea(rect, "Controls", GUI.skin.window);
             int newTab = GUILayout.Toolbar(tab, Tabs);
             if (newTab != tab)
             {
@@ -136,121 +138,6 @@ namespace CityGame.Vehicles
             }
             GUILayout.EndArea();
             GUI.matrix = previous;
-        }
-
-        // ---------------------------------------------------------------- keys
-
-        private void DrawBindings()
-        {
-            if (controls == null)
-            {
-                GUILayout.Label("The controls are not loaded yet.");
-                return;
-            }
-            InputActionMap vehicle = controls.FindActionMap("Vehicle", true);
-            InputActionMap phone = controls.FindActionMap("Phone", true);
-            if (rebinding != null)
-            {
-                GUILayout.Box("Press the new key or button for " + rebindingLabel + "  (Esc cancels)");
-            }
-            DrawMap(vehicle, string.Empty);
-            GUILayout.Space(8f);
-            DrawMap(phone, "Phone: ");
-            GUILayout.Space(8f);
-            if (GUILayout.Button("Reset all car and phone keys and buttons"))
-            {
-                vehicle.RemoveAllBindingOverrides();
-                phone.RemoveAllBindingOverrides();
-                SaveBindings();
-            }
-        }
-
-        private void DrawMap(InputActionMap map, string prefix)
-        {
-            foreach (InputAction action in map.actions)
-            {
-                for (int i = 0; i < action.bindings.Count; i++)
-                {
-                    InputBinding b = action.bindings[i];
-                    if (b.isComposite)
-                    {
-                        continue;
-                    }
-                    string label = prefix + Pretty(action.name) + (b.isPartOfComposite ? " (" + b.name + ")" : string.Empty);
-                    string device = b.effectivePath.StartsWith("<Gamepad>") ? "Controller" : "Keyboard";
-                    GUILayout.BeginHorizontal();
-                    GUILayout.Label(label, GUILayout.Width(250f));
-                    GUILayout.Label(device, GUILayout.Width(90f));
-                    GUILayout.Label(action.GetBindingDisplayString(i), GUILayout.Width(130f));
-                    GUI.enabled = rebinding == null;
-                    if (GUILayout.Button("Change", GUILayout.Width(80f)))
-                    {
-                        StartRebind(action, i, label);
-                    }
-                    GUI.enabled = true;
-                    GUILayout.EndHorizontal();
-                }
-            }
-        }
-
-        private static string Pretty(string name)
-        {
-            System.Text.StringBuilder b = new System.Text.StringBuilder(name.Length + 4);
-            for (int i = 0; i < name.Length; i++)
-            {
-                if (i > 0 && char.IsUpper(name[i]))
-                {
-                    b.Append(' ').Append(char.ToLowerInvariant(name[i]));
-                }
-                else
-                {
-                    b.Append(name[i]);
-                }
-            }
-            return b.ToString();
-        }
-
-        private void StartRebind(InputAction action, int index, string label)
-        {
-            bool wasEnabled = action.enabled;
-            action.Disable();
-            bool gamepad = action.bindings[index].effectivePath.StartsWith("<Gamepad>");
-            rebindingLabel = label;
-            rebinding = action.PerformInteractiveRebinding(index)
-                .WithControlsHavingToMatchPath(gamepad ? "<Gamepad>" : "<Keyboard>")
-                .WithCancelingThrough("<Keyboard>/escape")
-                .OnMatchWaitForAnother(0.1f)
-                .OnComplete(op => FinishRebind(action, wasEnabled, true))
-                .OnCancel(op => FinishRebind(action, wasEnabled, false))
-                .Start();
-        }
-
-        private void FinishRebind(InputAction action, bool wasEnabled, bool changed)
-        {
-            rebinding?.Dispose();
-            rebinding = null;
-            if (wasEnabled)
-            {
-                action.Enable();
-            }
-            if (changed)
-            {
-                SaveBindings();
-            }
-        }
-
-        private void CancelRebind()
-        {
-            if (rebinding != null)
-            {
-                rebinding.Cancel();
-            }
-        }
-
-        private static void SaveBindings()
-        {
-            PlayerPrefs.SetString(KeyBindings, controls.SaveBindingOverridesAsJson());
-            PlayerPrefs.Save();
         }
     }
 }
