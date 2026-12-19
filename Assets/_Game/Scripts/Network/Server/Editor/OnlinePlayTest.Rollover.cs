@@ -30,8 +30,8 @@ namespace CityGame.Network.Server.EditorTools
             ServerHost host = await StartServer(settings, store);
             await Until(() => VehicleService.Exists && VehicleWorldNet.Instance != null, "car service");
             Process clientA = StartClient("register " + a + " password1;login " + a + " password1;fps 60;untilcar;car;wait 3;gear D;drive 0.5 3;brake 6;gear N;gear R;drive 0.4 3;brake 6;gear P;"
-                + "untiloff 60;exitcar;wait 4;pushcar 20;untilon 10;untiloff 60;wait 2;quit", logA);
-            Process clientB = StartClient("register " + b + " password1;login " + b + " password1;fps 60;untilcar;gearwatch 30;untiloff 60;wait 6;pushcar 20;untilon 10;untiloff 60;wait 2;quit", logB);
+                + "untiloff 60;exitcar;wait 4;pushcar 20;untilon 10;untiloff 60 broken;wait 2;quit", logA);
+            Process clientB = StartClient("register " + b + " password1;login " + b + " password1;fps 60;untilcar;gearwatch 30;untiloff 60;wait 6;pushcar 20;untilon 10;untiloff 60 broken;wait 2;quit", logB);
             VehicleEntry car = null;
             long carId = 0;
             try

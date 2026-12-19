@@ -9,7 +9,7 @@ namespace CityGame.Network
     /// <summary>
     /// Steps of the test client for gears and rollovers: gear P|R|N|D (moves the own lever), gearwatch seconds (writes down the letters this
     /// client sees on the nearest car, each with its speed), untiloff and untilon seconds (until the nearest car is off or on its wheels for
-    /// this client), pushcar seconds (holds the interact key on it until it stands again).
+    /// this client and lies still; with the word broken also until this client sees the broken engine), pushcar seconds (holds the interact key on it until it stands again).
     /// </summary>
     public partial class AutoClient
     {
@@ -66,8 +66,13 @@ namespace CityGame.Network
                     float lastRoll = 999f;
                     while (Time.unscaledTime < until && car != null && still < 2f)
                     {
-                        still = Mathf.Abs(Mathf.DeltaAngle(lastRoll, car.Shown.roll)) < 0.2f ? still + Time.unscaledDeltaTime : 0f;
+                        still = Mathf.Abs(Mathf.DeltaAngle(lastRoll, car.Shown.roll)) < 0.05f ? still + Time.unscaledDeltaTime : 0f;
                         lastRoll = car.Shown.roll;
+                        yield return null;
+                    }
+                    // A car can balance on its edge for seconds and fall back; the server then throws it again.
+                    while (words.Length > 2 && Time.unscaledTime < until && car != null && !(car.Status.EngineBroken && car.OffWheels == off))
+                    {
                         yield return null;
                     }
                     Say(words[0] + (car == null ? " none" : " " + (car.OffWheels == off ? "yes" : "no") + " roll " + Mathf.RoundToInt(Mathf.Abs(Mathf.DeltaAngle(0f, car.Shown.roll)))
