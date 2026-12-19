@@ -173,9 +173,16 @@ namespace CityGame.Characters.EditorTools
             gender.gender = 2;
             SelfTests.Check(rig.service.Barber(1, gender) == null && entry.record.looks.hairStyle == 8 && entry.record.looks.gender == 0
                 && rig.wallet.GetBank(key) == 47500, mode + "barber: 25,00 charged on confirm, gender stays");
+            CharacterLooks wide = Looks(8);
+            wide.width = 126;
+            SelfTests.Check(rig.service.Barber(1, wide) != null && rig.wallet.GetBank(key) == 47500, mode + "width: outside 80 to 125 % is refused without a charge");
+            wide.width = 118;
+            SelfTests.Check(rig.service.Barber(1, wide) == null && entry.record.looks.width == 118 && rig.wallet.GetBank(key) == 45000, mode + "width: a change costs the same 25,00");
+            SelfTests.Check(rig.service.Barber(1, wide) != null && rig.wallet.GetBank(key) == 45000, mode + "width: the same width again is not a change");
             rig.Store();
             stored = rig.reopen().LoadPlayer(id);
-            SelfTests.Check(stored.character.looks.hairStyle == 8 && stored.bankCents == 47500 && stored.character.arrivalDone && stored.character.firstName == "Piet",
+            SelfTests.Check(stored.character.looks.width == 118, mode + "width: stored and loaded again");
+            SelfTests.Check(stored.character.looks.hairStyle == 8 && stored.bankCents == 45000 && stored.character.arrivalDone && stored.character.firstName == "Piet",
                 mode + "barber and redo: stored");
             CharacterInfo info = rig.reopen().LoadCharacterInfo(name);
             SelfTests.Check(info != null && info.history.Count == 2 && info.history[0].reason == "created" && info.history[1].firstName == "Piet",

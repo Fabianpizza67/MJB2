@@ -1596,3 +1596,12 @@ What changed in the simulation (the same code on client and server):
 - Every body type in three heights and three widths is measured vertex by vertex in every seat of every model: nothing goes through the roof, the glass, the doors or the floor.
 - The width is a whole percentage from 80 to 125 in `characters.body_width`. It scales the body, so the clothes follow; the head only takes over about a third of it. It costs the normal look-change fee at the barber.
 - The collision body was already the same size for everybody and stays that way, so wide characters pass every door. That is simpler and safer than clamping.
+
+### Tests and builds (part 11; protocol 10, migration 007, not deployed)
+- Passed: self-tests 1673 (with a local MariaDB test database), vehicle self-tests 666, Play mode 36, shop 29, movement 32, animation 17, vehicle play 50, cabin 82 (new), phone and health 41, roads 59, online 283 (real clients, memory store and MariaDB).
+- New: `SelfTestsCabin` (keys, look and click, every button rule, interiors, mirrors, view, bodies), `SelfTestsMigration007` (a filled version 6 database, run twice), City/Run Cabin Play Test, City/Measure Cabin Cost, and a part in the online test where two clients and the server compare engine, windows, wipers, belts and interior, also after a restart. The barber part of the online test now also changes the body width. A protocol 9 client is refused.
+- The built Test-Server was started without a database and a built Test-Client registered, logged in and entered the world.
+- Cost of sitting in the Corvane with everything on, in the editor on this fast PC, compared with standing next to it: about 0.1 to 0.3 ms per frame on Low and Medium and 0.5 to 1 ms on High. The screens, mirrors, wipers and rain make no garbage worth mentioning. Sitting in a car does make about 1.2 kB per frame in total: mostly the car's text block in the old HUD panel, the rest mostly its network traffic on the host.
+- The vehicle play test reports 0 bytes of garbage, but its counter does not work in this editor. The cabin test uses the profiler's counter instead.
+- Built: Windows client, Linux server, Test-Client and Test-Server. Not rebuilt: Mac and Linux clients and the old archives; they cannot join a protocol 10 server.
+- Not tested by hand: how it looks and feels while driving, look and click with a controller, buttons on a real steering wheel, sound through the windows, and the frame rate on an i3 or MacBook Air.

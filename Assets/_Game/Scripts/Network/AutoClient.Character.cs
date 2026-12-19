@@ -158,7 +158,7 @@ namespace CityGame.Network
                             continue;
                         }
                         count++;
-                        seen.Append(" [made ").Append(other.IsMade).Append(" hair ").Append(other.Looks.hairStyle).Append(" skin ").Append(other.Looks.skinTone)
+                        seen.Append(" [made ").Append(other.IsMade).Append(" hair ").Append(other.Looks.hairStyle).Append(" width ").Append(other.Looks.width).Append(" skin ").Append(other.Looks.skinTone)
                             .Append(" body ").Append(other.Looks.PackBody().ToString("X")).Append(']');
                     }
                     Say("others " + count + seen);
@@ -188,6 +188,7 @@ namespace CityGame.Network
                 {
                     CharacterLooks looks = c.Looks;
                     looks.hairStyle = (byte)Number(words, 1);
+                    looks.width = words.Length > 2 ? (byte)Number(words, 2) : looks.width;
                     c.SendBarber(looks);
                     break;
                 }

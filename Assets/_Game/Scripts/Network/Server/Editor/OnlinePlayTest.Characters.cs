@@ -39,7 +39,7 @@ namespace CityGame.Network.Server.EditorTools
 
             Process clientA = StartClient("register " + a + " password1;nocreate;login " + a + " password1;character;logout;login " + a + " password1;money;"
                 + "untilat " + Spot(counter) + ";townhall CollectId 1;townhall ChangeName 0 Jan Smit;townhall ChangeGender 2;hold;untilclose;wait 1;show;"
-                + "untilat " + Spot(chair) + ";barber 3;money;hold;drop;character;wait 12;quit", logA);
+                + "untilat " + Spot(chair) + ";barber 3 122;money;hold;drop;character;wait 12;quit", logA);
             Process clientB = null;
             try
             {
@@ -136,7 +136,7 @@ namespace CityGame.Network.Server.EditorTools
             Check(a.Contains("barber ok") && a.Contains("drop ok"), "client: barber and drop worked");
             Check(b.Contains("others 1 [made True"), "late joiner: sees the other player's finished look");
             Check(b.Contains("card shown to me: 'Jan Smit'"), "show: the player in front sees the card");
-            Check(b.Contains("hair 3 "), "sync: sees the new hair after the barber");
+            Check(b.Contains("hair 3 ") && b.Contains("width 122"), "sync: sees the new hair and body width after the barber");
             if (Failures.Count > 0)
             {
                 UnityEngine.Debug.Log("Character client A:\n" + a + "\nCharacter client B:\n" + b);

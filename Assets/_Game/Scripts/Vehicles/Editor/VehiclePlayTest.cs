@@ -173,7 +173,8 @@ namespace CityGame.Vehicles.EditorTools
                     }
                     break;
                 case 6:
-                    if (Waited > 0.5f)
+                    // The view slides through the door first.
+                    if (Waited > 0.5f && !(Player.TryGetComponent(out CityGame.Player.PlayerView view) && view.IsSliding))
                     {
                         Check(Player.Mount != null, "enter: the player rides in the car (mounted)");
                         Check(car.net.IsLocalDriver, "enter: this computer drives");

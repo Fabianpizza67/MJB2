@@ -53,6 +53,7 @@ namespace CityGame.Vehicles.EditorTools
                 car.yaw = 271f;
                 car.missingParts = 0x21;
                 car.autoUnlock = true;
+                car.interior = "1,4,2,1,6,7,1";
                 saver.SaveVehicle(car.Copy(), null);
                 Flush(queue);
                 SavedVehicles loaded = reopen().LoadVehicles();
@@ -60,8 +61,8 @@ namespace CityGame.Vehicles.EditorTools
                 SelfTests.Check(back != null && back.plate == car.plate && back.model == car.model && back.paint == car.paint && back.ownerAccountId == owner
                     && back.ownerCitizen == car.ownerCitizen && Mathf.Approximately(back.fuel, 33f) && back.damage[VehicleParts.Front] == 40
                     && Mathf.Abs(back.x - 120.5f) < 0.01f && Mathf.Abs(back.yaw - 271f) < 0.1f
-                    && back.missingParts == 0x21 && back.autoUnlock,
-                    prefix + "cars: a car comes back from a fresh store with its place, fuel, damage, missing parts, auto-unlock, paint and owner");
+                    && back.missingParts == 0x21 && back.autoUnlock && back.interior == "1,4,2,1,6,7,1",
+                    prefix + "cars: a car comes back from a fresh store with its place, fuel, damage, missing parts, auto-unlock, interior, paint and owner");
                 SelfTests.Check(KeyHolder(loaded, car.id) == other, prefix + "cars: the key comes back with its holder");
                 SelfTests.Check(Items(loaded, owner) == 2, prefix + "cars: repair kits come back as an item of the account");
 
