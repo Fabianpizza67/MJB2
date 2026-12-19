@@ -28,7 +28,11 @@ namespace CityGame.Vehicles
         public float height;
         public float power;
         public float topSpeed;
-        public float brakeForce;
+        /// <summary>Full braking on a dry road, m/s², and that as a share of what the tyres give sideways.</summary>
+        public float brakeDecel;
+        public float brakeGrip;
+        public float lockSeconds;
+        public float lockGrip;
         public float grip;
         /// <summary>Slip angles of the best grip, radians.</summary>
         public float peakFront;
@@ -94,8 +98,12 @@ namespace CityGame.Vehicles
             t.inertia = m.mass_kg * t.a * t.b * h.inertia;
             t.power = m.power_kw * 1000f;
             t.topSpeed = m.top_speed_kmh / 3.6f;
-            t.brakeForce = m.brake_g * h.brake * m.mass_kg * Gravity;
             t.grip = m.grip * h.grip;
+            const float from100 = 100f / 3.6f;
+            t.brakeDecel = from100 * from100 / (2f * m.stop_from_100_m * h.stop_factor);
+            t.brakeGrip = t.brakeDecel / (t.grip * Gravity);
+            t.lockSeconds = h.lock_seconds;
+            t.lockGrip = h.lock_grip;
             t.peakFront = h.front_slip * Mathf.Deg2Rad;
             t.peakRear = h.rear_slip * Mathf.Deg2Rad;
             t.slideGrip = h.slide_grip;

@@ -43,8 +43,9 @@ namespace CityGame.Vehicles
         public float top_speed_kmh = 170f;
         /// <summary>Tyre grip compared with an ordinary car (1).</summary>
         public float grip = 1f;
-        /// <summary>Best braking on dry asphalt at handling level 3, in g.</summary>
-        public float brake_g = 0.95f;
+        /// <summary>Metres from 100 km/h to standing on dry asphalt with the brake fully pressed. Shorter than real cars, because the map is
+        /// small. The level's stop_factor multiplies it; rain makes it longer.</summary>
+        public float stop_from_100_m = 28f;
         /// <summary>Drag coefficient times frontal area, m².</summary>
         public float drag_area = 0.68f;
         /// <summary>Downforce coefficient times frontal area, m². Presses the tyres down with the square of the speed.</summary>
@@ -131,7 +132,12 @@ namespace CityGame.Vehicles
         public float rear_grip = 1.1f;
         /// <summary>Grip that is left when a tyre slides far beyond its best slip angle or locks, as a fraction.</summary>
         public float slide_grip = 0.9f;
-        public float brake = 1.15f;
+        /// <summary>Multiplies the model's stop_from_100_m.</summary>
+        public float stop_factor = 1f;
+        /// <summary>With ABS: seconds the wheels may lock after a stamp on the pedal before it steps in (0 = never lock).</summary>
+        public float lock_seconds = 0f;
+        /// <summary>Braking that is left with fully locked wheels, as a fraction.</summary>
+        public float lock_grip = 0.93f;
         public float weight_transfer = 0.4f;
         /// <summary>0..1: pulls the car back toward the path the wheels point at (stability control).</summary>
         public float stability_assist = 0.8f;
@@ -202,8 +208,8 @@ namespace CityGame.Vehicles
     public class VehicleConfig
     {
         /// <summary>2 brought the tyre curve, the steering help and the downforce; 3 the brands, the screens and the loose
-        /// parts; 4 the seatbelt.</summary>
-        public const int CurrentVersion = 4;
+        /// parts; 4 the seatbelt; 5 the brakes, the gears, tipping over and the gentler damage.</summary>
+        public const int CurrentVersion = 5;
 
         public int version = 1;
         public VehicleEconomyConfig economy = new VehicleEconomyConfig();
@@ -248,6 +254,12 @@ namespace CityGame.Vehicles
             {
                 return false;
             }
+            UpgradeDriving(defaults);
+            if (version == 4)
+            {
+                version = CurrentVersion;
+                return true;
+            }
             damage.seatbelt_injury_factor = defaults.damage.seatbelt_injury_factor;
             if (version == 3)
             {
@@ -282,6 +294,28 @@ namespace CityGame.Vehicles
             return true;
         }
 
+        /// <summary>Version 5: numbers that are new in it. What it replaced (brake_g and brake) has no meaning any more.</summary>
+        private void UpgradeDriving(VehicleConfig defaults)
+        {
+            for (int i = 0; i < handling_levels.Length; i++)
+            {
+                HandlingLevelConfig from = defaults.handling_levels[i];
+                HandlingLevelConfig to = handling_levels[i];
+                to.stop_factor = from.stop_factor;
+                to.lock_seconds = from.lock_seconds;
+                to.lock_grip = from.lock_grip;
+                to.abs = from.abs;
+            }
+            for (int i = 0; i < models.Length; i++)
+            {
+                int index = defaults.ModelIndex(models[i].id);
+                if (index >= 0)
+                {
+                    models[i].stop_from_100_m = defaults.models[index].stop_from_100_m;
+                }
+            }
+        }
+
         /// <summary>Clamps every number into a range the physics can always handle and checks that the lists are complete.</summary>
         public void Validate()
         {
@@ -306,7 +340,9 @@ namespace CityGame.Vehicles
                 h.front_slip = Mathf.Clamp(h.front_slip, h.rear_slip, 20f);
                 h.rear_grip = Mathf.Clamp(h.rear_grip, 0.9f, 1.4f);
                 h.slide_grip = Mathf.Clamp(h.slide_grip, 0.5f, 1f);
-                h.brake = Mathf.Clamp(h.brake, 0.3f, 2f);
+                h.stop_factor = Mathf.Clamp(h.stop_factor, 0.7f, 3f);
+                h.lock_seconds = Mathf.Clamp(h.lock_seconds, 0f, 5f);
+                h.lock_grip = Mathf.Clamp(h.lock_grip, 0.4f, 1f);
                 h.weight_transfer = Mathf.Clamp(h.weight_transfer, 0f, 1.5f);
                 h.stability_assist = Mathf.Clamp01(h.stability_assist);
                 h.wet_sensitivity = Mathf.Clamp(h.wet_sensitivity, 0f, 1.5f);
@@ -369,7 +405,7 @@ namespace CityGame.Vehicles
             m.power_kw = Mathf.Clamp(m.power_kw, 10f, 1500f);
             m.top_speed_kmh = Mathf.Clamp(m.top_speed_kmh, 20f, 400f);
             m.grip = Mathf.Clamp(m.grip, 0.5f, 2f);
-            m.brake_g = Mathf.Clamp(m.brake_g, 0.3f, 1.6f);
+            m.stop_from_100_m = Mathf.Clamp(m.stop_from_100_m, 18f, 120f);
             m.drag_area = Mathf.Clamp(m.drag_area, 0.2f, 3f);
             m.downforce_area = Mathf.Clamp(m.downforce_area, 0f, 4f);
             m.wheelbase = Mathf.Clamp(m.wheelbase, 1.8f, 4f);

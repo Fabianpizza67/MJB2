@@ -1634,3 +1634,10 @@ What changed in the simulation (the same code on client and server):
 - **Walking bridges.** Five: x 40 over the main canal, x -35 and 60 in the north, x -50 and 50 in the south. 4 m wide, 12 flat boxes make the arch, 3.68 m between the railings, ends of 18 to 20 degrees. There is no invisible wall, layer or rule. The car itself was the wall: its flat collision box has its nose about 0.9 m in front of the axle and 0.2 m above the road, so on the steep end of the arch the nose touched the sloping deck, and every touch counted as a wall.
 - **Garbage per frame.** See part 8 below for the numbers. Nearly all of it is the old immediate-mode HUD: every component with an `OnGUI` costs about 370 bytes per frame for automatic layout, also when it draws nothing, and the HUD panel about 2 kB.
 - **Tests.** Menus under City: Run Self-Tests, Run Vehicle Self-Tests, Run Phone Self-Tests, Run Self-Tests In Play Mode, and the play tests Shop, Movement, Online, Animation, Vehicle, Roads, Phone And Health, Cabin, plus Measure Cabin Cost.
+
+### Brakes (part 1)
+- Each model has `stop_from_100_m` in the config: metres from 100 km/h on dry asphalt with the pedal fully down. Each level multiplies it (`stop_factor`). The old `brake_g` and `brake` are gone. Braking gets its own, higher limit than cornering; rain and surfaces work on it exactly as before.
+- Measured in the simulation, level 1 to 5, dry: small cars 27-30 m, family car, sedan and SUV 26-30 m, EQ 26-28 m, police 25-27 m, Fulmine 22-23.5 m. Wet: about 10 % longer at level 1 and 40 % at level 5.
+- Levels 1 and 2 never lock. Level 3 may lock for 0.25 s after a stamp (`lock_seconds`), then ABS steps in. Levels 4 and 5 have no ABS and lock above about 80 % of the pedal; locked wheels steer badly and brake 7-8 % less (`lock_grip`).
+- The weight that moves forward is counted as if the brakes were ordinary ones. Otherwise braking into a bend would spin the Fulmine, and the levels must keep their character.
+- An older `vehicles.config.json` gets the new values in memory (config version 5), so the server's own file needs no change.

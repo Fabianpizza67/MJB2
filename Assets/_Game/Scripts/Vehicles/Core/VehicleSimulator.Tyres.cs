@@ -17,7 +17,11 @@ namespace CityGame.Vehicles
         /// <summary>Grip an axle loses when all its weight is on one wheel.</summary>
         private const float SideLoadLoss = 0.12f;
         private const float MaxSideLoad = 0.95f;
-        private const float FrontBrakeBias = 1.16f;
+        /// <summary>Without ABS the front brakes get a little more than their share, so they lock first and the car stays straight; a fully
+        /// pressed pedal asks a little more than the tyres can give.</summary>
+        private const float FrontBrakeBias = 1.12f;
+        private const float StampedPedal = 1.1f;
+        private const float PedalReleased = 0.15f;
         /// <summary>Strongest pull of any engine in first gear, in g: half throttle then asks half the grip instead of spinning a strong car's wheels.</summary>
         private const float MostPull = 1.15f;
         private const float DownforceRear = 0.55f;
@@ -94,7 +98,9 @@ namespace CityGame.Vehicles
             float speedAbs = Mathf.Abs(vz);
             float weight = t.mass * VehicleTuning.Gravity;
             float down = t.downforceK * vz * vz;
-            float shift = t.mass * s.accelForward * t.cgHeight / t.wheelbase * t.weightTransfer;
+            // The extra strong brakes do not lift the rear more than ordinary ones would: braking into a corner stays as calm as it was.
+            float moved = s.accelForward < 0f ? s.accelForward / Mathf.Max(1f, t.brakeGrip) : s.accelForward;
+            float shift = t.mass * moved * t.cgHeight / t.wheelbase * t.weightTransfer;
             float nFront = Mathf.Clamp(weight * t.b / t.wheelbase - shift, weight * MinAxleShare, weight * (1f - MinAxleShare));
             float nRear = weight - nFront + down * DownforceRear;
             nFront += down * (1f - DownforceRear);
@@ -121,17 +127,26 @@ namespace CityGame.Vehicles
             // follow the load, with a little more on the front: without ABS the front locks first and the car stays straight.
             float direction = vz >= 0f ? 1f : -1f;
             float stopForce = t.mass * speedAbs / dt;
-            float brakeTotal = Mathf.Min(brake * t.brakeForce * (1f + down / weight), stopForce);
+            bool abs = t.abs && s.lockSeconds >= t.lockSeconds;
+            float brakeTotal = Mathf.Min(brake * t.brakeDecel * t.mass * (1f + down / weight) * (abs ? 1f : StampedPedal), stopForce);
             float handbrake = c.Handbrake ? Mathf.Min(weight * 0.7f, stopForce) : 0f;
             float engineBrake = throttle < 0.05f && speedAbs > 1f ? Mathf.Min(t.mass * (t.electric ? 0.9f : 0.6f), stopForce) : 0f;
-            float frontShare = Mathf.Min(0.95f, limFront / (limFront + limRear) * FrontBrakeBias);
+            float frontShare = Mathf.Min(0.95f, limFront / (limFront + limRear) * (abs ? 1f : FrontBrakeBias));
             float fxFront = drive * t.frontDrive - direction * (brakeTotal * frontShare + engineBrake * t.frontDrive);
             float fxRear = drive * (1f - t.frontDrive) - direction * (brakeTotal * (1f - frontShare) + handbrake + engineBrake * (1f - t.frontDrive));
 
             float curveFront = Curve(slipFront, t.slideGrip);
             float curveRear = Curve(slipRear, t.slideGrip);
-            float slideFront = Share(ref fxFront, limFront, drive * t.frontDrive, curveFront, out float latFront);
-            float slideRear = Share(ref fxRear, limRear, drive * (1f - t.frontDrive), curveRear, out float latRear);
+            float slideFront = Share(ref fxFront, limFront, drive * t.frontDrive, abs, curveFront, out float latFront);
+            float slideRear = Share(ref fxRear, limRear, drive * (1f - t.frontDrive), abs, curveRear, out float latRear);
+            if (brake < PedalReleased || speedAbs < 1f)
+            {
+                s.lockSeconds = 0f;
+            }
+            else if (direction * (fxFront + fxRear) < 0f && Mathf.Max(slideFront, slideRear) > 0.2f)
+            {
+                s.lockSeconds += dt;
+            }
             if (c.Handbrake && speedAbs > 0.5f)
             {
                 latRear = Mathf.Min(latRear, limRear * t.handbrakeGrip);
@@ -193,12 +208,15 @@ namespace CityGame.Vehicles
         /// Divides an axle's grip between braking or driving and cornering. With ABS or traction control the force stays low enough to keep
         /// steering; without, asking too much locks or spins the wheels, more and more instead of all at once. Returns 0..1 how far they do.
         /// </summary>
-        private float Share(ref float force, float limit, float drive, float sideUse, out float side)
+        private float Share(ref float force, float limit, float drive, bool abs, float sideUse, out float side)
         {
             VehicleTuning t = Tuning;
             float wanted = Mathf.Abs(force);
             bool braking = drive == 0f || force * drive < 0f;
-            if (braking ? t.abs : t.tractionControl)
+            float sideLimit = limit;
+            // Tyres hold better lengthways while braking than they do in a corner: that is what makes these brakes strong.
+            limit *= braking ? t.brakeGrip : 1f;
+            if (braking ? abs : t.tractionControl)
             {
                 float keep = KeepSide * sideUse;
                 float most = limit * Mathf.Sqrt(1f - keep * keep);
@@ -209,10 +227,10 @@ namespace CityGame.Vehicles
             if (Mathf.Abs(force) > limit)
             {
                 sliding = Mathf.Clamp01(over / (braking ? LockRange : SpinRange));
-                force = Mathf.Sign(force) * limit * Mathf.Lerp(1f, t.slideGrip, sliding);
+                force = Mathf.Sign(force) * limit * Mathf.Lerp(1f, braking ? t.lockGrip : t.slideGrip, sliding);
             }
             float share = force / limit;
-            side = limit * Mathf.Max(Mathf.Sqrt(Mathf.Max(0f, 1f - share * share)), Mathf.Lerp(LeastSide, braking ? LeastSideLocked : LeastSideSpinning, sliding));
+            side = sideLimit * Mathf.Max(Mathf.Sqrt(Mathf.Max(0f, 1f - share * share)), Mathf.Lerp(LeastSide, braking ? LeastSideLocked : LeastSideSpinning, sliding));
             return sliding;
         }
 

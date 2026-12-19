@@ -31,6 +31,8 @@ namespace CityGame.Vehicles
         public float accelForward;
         public float accelSide;
         public bool grounded;
+        /// <summary>Seconds the wheels have been locked since the brake was pressed (ABS may step in late).</summary>
+        public float lockSeconds;
         /// <summary>Seconds the driver has held the brake while standing (to engage reverse).</summary>
         public float reverseHold;
 
@@ -91,11 +93,12 @@ namespace CityGame.Vehicles
             serializer.SerializeValue(ref accelForward);
             serializer.SerializeValue(ref accelSide);
             serializer.SerializeValue(ref grounded);
+            serializer.SerializeValue(ref lockSeconds);
             serializer.SerializeValue(ref reverseHold);
         }
 
         /// <summary>Bytes of <see cref="Serialize"/>.</summary>
-        public const int WireSize = 12 + 4 + 8 + 4 * 7 + 4 + 1 + 4 + 4 + 4 + 1 + 4;
+        public const int WireSize = 12 + 4 + 8 + 4 * 7 + 4 + 1 + 4 + 4 + 4 + 1 + 4 + 4;
     }
 
     /// <summary>

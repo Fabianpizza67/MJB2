@@ -320,7 +320,8 @@ namespace CityGame.Vehicles
         {
             VehicleTuning t = Tuning;
             float lean = 0.3f + 0.7f * t.weightTransfer;
-            float targetPitch = grounded ? pitchGround - s.accelForward * 0.32f * lean : s.pitch;
+            // The brakes are far stronger than the springs of a real car are made for: the nose dips, it does not dive.
+            float targetPitch = grounded ? pitchGround - s.accelForward * (s.accelForward < 0f ? 0.15f : 0.32f) * lean : s.pitch;
             float targetRoll = grounded ? rollGround + s.accelSide * 0.4f * lean : s.roll;
             // About 2.4 swings per second and nearly no swinging on: firm, not floating.
             const float k = 225f;

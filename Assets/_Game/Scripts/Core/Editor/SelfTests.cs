@@ -73,6 +73,7 @@ namespace CityGame.Core.EditorTools
             Run("VehiclePhysics", CityGame.Vehicles.EditorTools.SelfTestsVehiclePhysics.Run);
             Run("VehicleRules", CityGame.Vehicles.EditorTools.SelfTestsVehicleRules.Run);
             Run("Handling", CityGame.Vehicles.EditorTools.SelfTestsHandling.Run);
+            Run("Brakes", CityGame.Vehicles.EditorTools.SelfTestsBrakes.Run);
             Run("WheelInput", CityGame.Vehicles.EditorTools.SelfTestsWheelInput.Run);
             Run("VehicleLamps", CityGame.Vehicles.EditorTools.SelfTestsVehicleLamps.Run);
             Run("Roads", CityGame.Vehicles.EditorTools.SelfTestsRoads.Run);
