@@ -179,6 +179,15 @@ namespace CityGame.Vehicles
             }
             Vector3 from = action == 0 ? counter : PlayerSpot(sender);
             VehicleEntry car = service.NearestCar(sender, from, action == 0 ? L.GarageReach : 6f);
+            if (action == 0 && (car == null || service.RepairCost(car) <= 0))
+            {
+                string mechanic = service.TryMechanic(sender);
+                if (mechanic != null)
+                {
+                    PlayerMessages.Send(sender, mechanic);
+                    return;
+                }
+            }
             if (car == null)
             {
                 PlayerMessages.Send(sender, action == 0 ? "Drive the car into the garage first." : "Stand next to the car.");

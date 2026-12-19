@@ -35,6 +35,8 @@ namespace CityGame.Vehicles
         public bool autoUnlock;
         /// <summary>What the inside is made of (see <see cref="CarInterior"/>); empty is the model's standard.</summary>
         public string interior = string.Empty;
+        /// <summary>The engine broke in a rollover: it does not start until a garage (or an admin) repaired it.</summary>
+        public bool engineBroken;
         public DateTime createdAt = DateTime.UtcNow;
 
         public SavedVehicle Copy()

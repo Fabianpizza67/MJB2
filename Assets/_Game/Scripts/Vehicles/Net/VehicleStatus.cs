@@ -32,7 +32,7 @@ namespace CityGame.Vehicles
     }
 
     /// <summary>
-    /// What the server decided about a car, synced on change (about 17 bytes): what the engine may do, fuel and charge, the handling level
+    /// What the server decided about a car, synced on change (about 18 bytes): what the engine may do, fuel and charge, the handling level
     /// of the current driver and the health of every part group.
     /// </summary>
     public struct VehicleStatus : INetworkSerializable, IEquatable<VehicleStatus>
@@ -47,8 +47,16 @@ namespace CityGame.Vehicles
         public byte fuel;
         public byte charge;
         public byte level;
+        /// <summary>1 = the engine is broken until a garage repairs it.</summary>
+        private byte faults;
         private ulong partsLow;
         private uint partsHigh;
+
+        public bool EngineBroken
+        {
+            get => (faults & 1) != 0;
+            set => faults = (byte)(value ? faults | 1 : faults & ~1);
+        }
 
         public VehicleCondition Condition => new VehicleCondition { power = power / 255f, pull = pull / 127f, topSpeed = topSpeed / 255f };
 
@@ -123,6 +131,7 @@ namespace CityGame.Vehicles
             serializer.SerializeValue(ref fuel);
             serializer.SerializeValue(ref charge);
             serializer.SerializeValue(ref level);
+            serializer.SerializeValue(ref faults);
             serializer.SerializeValue(ref partsLow);
             serializer.SerializeValue(ref partsHigh);
         }
@@ -130,7 +139,7 @@ namespace CityGame.Vehicles
         public bool Equals(VehicleStatus other)
         {
             return power == other.power && pull == other.pull && topSpeed == other.topSpeed && fuel == other.fuel && charge == other.charge
-                && level == other.level && partsLow == other.partsLow && partsHigh == other.partsHigh;
+                && level == other.level && faults == other.faults && partsLow == other.partsLow && partsHigh == other.partsHigh;
         }
 
         public override bool Equals(object obj)
@@ -140,7 +149,7 @@ namespace CityGame.Vehicles
 
         public override int GetHashCode()
         {
-            return (int)(partsLow ^ (partsLow >> 32)) ^ (int)partsHigh ^ (power << 8) ^ (fuel << 16) ^ (charge << 24) ^ level;
+            return (int)(partsLow ^ (partsLow >> 32)) ^ (int)partsHigh ^ (power << 8) ^ (fuel << 16) ^ (charge << 24) ^ level ^ (faults << 4);
         }
     }
 }

@@ -14,6 +14,7 @@ namespace CityGame.UI
     {
         private const float ReferenceHeight = 1080f;
         private const float PanelWidth = 340f;
+        private const float BarWidth = 260f;
 
         private GUIStyle promptStyle;
         private GUIStyle messageStyle;
@@ -50,6 +51,7 @@ namespace CityGame.UI
                 if (!string.IsNullOrEmpty(prompt))
                 {
                     GUI.Label(new Rect(width * 0.5f - 300f, height * 0.5f + 24f, 600f, 60f), prompt, promptStyle);
+                    DrawProgress(interactor.Target.Progress, width * 0.5f, height * 0.5f + 60f);
                 }
             }
 
@@ -75,6 +77,20 @@ namespace CityGame.UI
             GUILayout.EndArea();
 
             GUI.matrix = previous;
+        }
+
+        private void DrawProgress(float progress, float centre, float y)
+        {
+            if (progress < 0f)
+            {
+                return;
+            }
+            Color before = GUI.color;
+            GUI.color = new Color(0f, 0f, 0f, 0.6f);
+            GUI.DrawTexture(new Rect(centre - BarWidth * 0.5f - 3f, y - 3f, BarWidth + 6f, 18f), Texture2D.whiteTexture);
+            GUI.color = new Color(1f, 0.75f, 0.2f);
+            GUI.DrawTexture(new Rect(centre - BarWidth * 0.5f, y, BarWidth * Mathf.Clamp01(progress), 12f), Texture2D.whiteTexture);
+            GUI.color = before;
         }
 
         private void CreateStyles()

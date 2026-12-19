@@ -1653,3 +1653,17 @@ What changed in the simulation (the same code on client and server):
 - For the sound later: `VehicleNet.EngineRpm`, `EngineGear` and `EngineLoad` (0 to 1) work on every computer.
 - The gauges and the readout show the lever, or the number of the gear when you shift by hand. The old letter was a guess from the handbrake and the engine.
 - The handbrake already existed (Space, controller A, any wheel button). It locks the rear wheels and is now tested at every level.
+
+### Rollovers, recovery and broken engines (part 4)
+- **Tipping.** The body swings after the side force (about 0.8 times per second, it keeps swinging for a moment). Swing it further than `tip_margin` x what the tyres can give and the car tips. The limit is 1.5 times higher below 45 km/h and a little lower above 110 km/h, so full corners, a lane change, hard braking and a handbrake turn never tip a car. Steering left and right in the worst rhythm does: from about 110-190 km/h at level 1 and 90-110 km/h at level 5 (the supercar at level 5 slides first and tips later). Tall, narrow cars tip sooner, low and wide ones later.
+- **Crashes.** A hit that throws the car sideways at `flip_side_kmh` (50 at level 1, 32 at level 5, for an ordinary car) turns it over. Sliding sideways into a kerb at about 70 % of that speed trips it.
+- **Rolling** is a real two-dimensional roll of the car's outline over the ground, with friction and dents that take the speed away, the same on the server and the driver's computer. It ends on the roof, a side, or the wheels again. From then on nothing the driver does moves the car and the engine is off. Pitching end over end is not simulated.
+- The car now gets its vertical speed from the slope, so it can come off the ground over the top of a bridge, and kerbs are climbed in a few hundredths of a second instead of one jump. The collision box tilts with the car.
+- An older test that a level 3 supercar survives a full left-right slalom with the keys now stops at 150 km/h: at 240 km/h it may roll over.
+- **Getting out** works while it lies still. Getting in does not.
+- **Pushing back.** Hold the interact key (E or left mouse button) next to the car: 5 s alone, 2.5 s with two, 2 s with three or more. The server counts who really stands there. Letting go loses the progress in 2.5 s. Anyone may push, also without a key and while people are inside.
+- **Tow truck hook:** `VehicleService.TryUpright(car)` and the events `CarOverturned` and `CarRighted`.
+- **Engine.** A roll at 95 km/h or more breaks it. With an engine below 60 % a roll from 40 km/h does. The body takes 0.5 points on the sides and windows per km/h above 20. All of it is in `rollover` in the config. Rolling itself does not hurt people; the crash before it does, as before.
+- A broken engine is `engine_broken` in the table `vehicles` (migration 008, adds one column). It does not start, the engine lamp is red instead of amber, and the car says "Engine broken". A garage repair (350 euro on top) or `repaircar` fixes it, a repair kit does not.
+- **Added because a car with a broken engine cannot drive to the garage:** when you ask for a repair at the garage and no damaged car is there, a mechanic repairs your car with the broken engine where it stands, for 75 euro more (`mechanic_cents`). Without this a player would need an admin.
+- That a car lies on its roof is not stored: after a server restart it stands on its wheels in the same place. `teleportcar` also puts it on its wheels.

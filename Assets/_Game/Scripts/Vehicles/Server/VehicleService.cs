@@ -17,6 +17,7 @@ namespace CityGame.Vehicles
         public int modelIndex;
         public bool dirty;
         public float lastBigHit;
+        public readonly VehicleService.RollNotes roll = new VehicleService.RollNotes();
         public float idleSeconds;
         public float beltSeconds;
 
@@ -35,7 +36,8 @@ namespace CityGame.Vehicles
     /// damage, pedestrians, the stations and the garage, the test lot and the admin tools. Cars never despawn: every car is kept and saved
     /// (when it is parked, when its last rider leaves, every minute and at shutdown) and all of them are spawned again after a restart.
     /// Works the same in host mode (nothing saved), with -nodb and with the database.
-    /// Economy and items are in VehicleService.Economy.cs, damage and fuel in VehicleService.Wear.cs, admin tools in VehicleService.Admin.cs.
+    /// Economy and items are in VehicleService.Economy.cs, damage and fuel in VehicleService.Wear.cs, admin tools in VehicleService.Admin.cs,
+    /// cars that rolled over in VehicleService.Rollover.cs.
     /// </summary>
     public sealed partial class VehicleService
     {
@@ -353,6 +355,10 @@ namespace CityGame.Vehicles
             {
                 return "That car is too far away.";
             }
+            if (net.Authority.State.tumbling)
+            {
+                return "Push the car back onto its wheels first.";
+            }
             long ownerId = OwnerIdOf(clientId);
             if (net.Locked)
             {
@@ -431,7 +437,7 @@ namespace CityGame.Vehicles
         /// <summary>A free spot beside the seat's door, else the other side, behind, in front; above the car as the last resort.</summary>
         private static bool FindExitSpot(VehicleNet net, int seat, out Vector3 spot)
         {
-            Transform t = net.transform;
+            Vector3 origin = Footprint(net, out Quaternion heading);
             VehicleModelConfig model = net.Model;
             Vector3 door = net.Layout.exit[seat];
             Vector3[] tries =
@@ -440,14 +446,14 @@ namespace CityGame.Vehicles
             };
             for (int i = 0; i < tries.Length; i++)
             {
-                Vector3 p = t.position + Quaternion.Euler(0f, t.eulerAngles.y, 0f) * tries[i];
+                Vector3 p = origin + heading * tries[i];
                 if (Free(p, out Vector3 ground))
                 {
                     spot = ground;
                     return true;
                 }
             }
-            spot = t.position + Vector3.up * (model.height + 0.2f);
+            spot = origin + Vector3.up * (Mathf.Max(model.height, model.width) + 0.2f);
             return false;
         }
 
@@ -592,9 +598,11 @@ namespace CityGame.Vehicles
                 return;
             }
             VehicleState s = entry.net.Authority.State;
-            entry.saved.x = s.position.x;
-            entry.saved.y = s.position.y;
-            entry.saved.z = s.position.z;
+            // A car on its roof is stored where it stands on its wheels again after a restart.
+            Vector3 place = s.tumbling ? Footprint(entry.net, out _) : s.position;
+            entry.saved.x = place.x;
+            entry.saved.y = place.y;
+            entry.saved.z = place.z;
             entry.saved.yaw = s.yaw;
         }
 

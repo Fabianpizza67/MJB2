@@ -56,7 +56,8 @@ namespace CityGame.Vehicles
             // Furthest reach of the rotated box along +Z.
             Vector3 ax = rotation * new Vector3(halfExtents.x, 0f, 0f);
             Vector3 az = rotation * new Vector3(0f, 0f, halfExtents.z);
-            float reach = Mathf.Abs(ax.z) + Mathf.Abs(az.z);
+            Vector3 ay = rotation * new Vector3(0f, halfExtents.y, 0f);
+            float reach = Mathf.Abs(ax.z) + Mathf.Abs(ay.z) + Mathf.Abs(az.z);
             float depth = centre.z + reach - wallZ;
             if (depth <= 0f || contacts.Length == 0)
             {

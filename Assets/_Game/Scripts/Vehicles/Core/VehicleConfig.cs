@@ -143,6 +143,10 @@ namespace CityGame.Vehicles
         public float lock_seconds = 0f;
         /// <summary>Braking that is left with fully locked wheels, as a fraction.</summary>
         public float lock_grip = 0.93f;
+        /// <summary>How far the body may swing before the car tips over, as a multiple of the tyres' best side force. Lower tips sooner.</summary>
+        public float tip_margin = 1.7f;
+        /// <summary>A hit that throws an ordinary car sideways at this speed turns it over.</summary>
+        public float flip_side_kmh = 40f;
         public float weight_transfer = 0.4f;
         /// <summary>0..1: pulls the car back toward the path the wheels point at (stability control).</summary>
         public float stability_assist = 0.8f;
@@ -201,6 +205,9 @@ namespace CityGame.Vehicles
         /// <summary>Health points a repair kit gives back to every damaged part, up to this many.</summary>
         public int repair_kit_restore = 25;
         public int max_cars_per_account = 2;
+        /// <summary>A broken engine, on top of the damage, and a mechanic who comes to a car that cannot drive to the garage.</summary>
+        public int engine_repair_cents = 35000;
+        public int mechanic_cents = 7500;
     }
 
     /// <summary>
@@ -219,6 +226,7 @@ namespace CityGame.Vehicles
         public int version = 1;
         public VehicleEconomyConfig economy = new VehicleEconomyConfig();
         public DamageConfig damage = new DamageConfig();
+        public RolloverConfig rollover = new RolloverConfig();
         public LoosePartsConfig loose_parts = new LoosePartsConfig();
         public VehicleBrandConfig[] brands = new VehicleBrandConfig[0];
         public HandlingLevelConfig[] handling_levels = new HandlingLevelConfig[0];
@@ -310,6 +318,8 @@ namespace CityGame.Vehicles
                 to.lock_seconds = from.lock_seconds;
                 to.lock_grip = from.lock_grip;
                 to.abs = from.abs;
+                to.tip_margin = from.tip_margin;
+                to.flip_side_kmh = from.flip_side_kmh;
             }
             for (int i = 0; i < models.Length; i++)
             {
@@ -334,6 +344,8 @@ namespace CityGame.Vehicles
             damage = damage ?? new DamageConfig();
             loose_parts = loose_parts ?? new LoosePartsConfig();
             loose_parts.Validate();
+            rollover = rollover ?? new RolloverConfig();
+            rollover.Validate();
             VehicleEquipment.ValidateBrands(ref brands);
             if (handling_levels == null || handling_levels.Length != MaxLevel)
             {
@@ -353,6 +365,8 @@ namespace CityGame.Vehicles
                 h.slide_grip = Mathf.Clamp(h.slide_grip, 0.5f, 1f);
                 h.stop_factor = Mathf.Clamp(h.stop_factor, 0.7f, 3f);
                 h.lock_seconds = Mathf.Clamp(h.lock_seconds, 0f, 5f);
+                h.tip_margin = Mathf.Clamp(h.tip_margin, 1.05f, 5f);
+                h.flip_side_kmh = Mathf.Clamp(h.flip_side_kmh, 10f, 200f);
                 h.lock_grip = Mathf.Clamp(h.lock_grip, 0.4f, 1f);
                 h.weight_transfer = Mathf.Clamp(h.weight_transfer, 0f, 1.5f);
                 h.stability_assist = Mathf.Clamp01(h.stability_assist);
@@ -394,6 +408,8 @@ namespace CityGame.Vehicles
             economy.repair_kit_cents = Mathf.Clamp(economy.repair_kit_cents, 0, 10000000);
             economy.repair_kit_restore = Mathf.Clamp(economy.repair_kit_restore, 1, 100);
             economy.max_cars_per_account = Mathf.Clamp(economy.max_cars_per_account, 0, 100);
+            economy.engine_repair_cents = Mathf.Clamp(economy.engine_repair_cents, 0, 10000000);
+            economy.mechanic_cents = Mathf.Clamp(economy.mechanic_cents, 0, 10000000);
             damage.min_impact_kmh = Mathf.Clamp(damage.min_impact_kmh, 1f, 100f);
             damage.points_per_kmh = Mathf.Clamp(damage.points_per_kmh, 0f, 20f);
             damage.smoke_below = Mathf.Clamp(damage.smoke_below, 0f, 100f);

@@ -142,7 +142,8 @@ namespace CityGame.Vehicles
         {
             VehicleEconomyConfig prices = VehicleConfigStore.Current.economy;
             GUILayout.Label("Drive your car into the garage. Repairs cost " + Economy.Money.Format(prices.repair_cents_per_point) + " per damage point, at least "
-                + Economy.Money.Format(prices.repair_min_cents) + ". Nothing is ever beyond repair.");
+                + Economy.Money.Format(prices.repair_min_cents) + ". Nothing is ever beyond repair. A broken engine costs " + Economy.Money.Format(prices.engine_repair_cents)
+                + "; when your car cannot come, a mechanic drives to it for " + Economy.Money.Format(prices.mechanic_cents) + " more.");
             GUILayout.Space(6f);
             if (GUILayout.Button("Repair the car in the garage", GUILayout.Height(34f)))
             {

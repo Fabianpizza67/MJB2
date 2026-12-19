@@ -7,7 +7,9 @@
         "repair_min_cents": 2500,
         "repair_kit_cents": 4500,
         "repair_kit_restore": 25,
-        "max_cars_per_account": 2
+        "max_cars_per_account": 2,
+        "engine_repair_cents": 35000,
+        "mechanic_cents": 7500
     },
     "damage": {
         "min_impact_kmh": 8,
@@ -19,6 +21,16 @@
         "smoke_below": 30,
         "power_loss_below": 60,
         "seatbelt_injury_factor": 0.4
+    },
+    "rollover": {
+        "engine_breaks_kmh": 95,
+        "damaged_engine_below": 60,
+        "damaged_engine_breaks_kmh": 40,
+        "damage_from_kmh": 20,
+        "points_per_kmh": 0.5,
+        "push_seconds": 5,
+        "push_min_seconds": 2,
+        "push_helpers": 3
     },
     "brands": [
         { "id": "lindro", "name": "Lindro", "colour": "7A4C86" },
@@ -43,11 +55,11 @@
         ]
     },
     "handling_levels": [
-        { "level": 1, "name": "Arcade", "grip": 1.25, "front_slip": 8.0, "rear_slip": 7.0, "rear_grip": 1.14, "slide_grip": 0.92, "stop_factor": 0.97, "lock_seconds": 0, "lock_grip": 0.95, "weight_transfer": 0.45, "stability_assist": 0.8, "wet_sensitivity": 0.35, "abs": true, "traction_control": true, "handbrake_rear_grip": 0.5, "steer_margin": -0.1, "steer_time": 0.22, "steer_assist": 0.35, "inertia": 0.9 },
-        { "level": 2, "name": "Easy", "grip": 1.15, "front_slip": 7.7, "rear_slip": 6.7, "rear_grip": 1.14, "slide_grip": 0.9, "stop_factor": 0.98, "lock_seconds": 0, "lock_grip": 0.95, "weight_transfer": 0.6, "stability_assist": 0.6, "wet_sensitivity": 0.55, "abs": true, "traction_control": true, "handbrake_rear_grip": 0.45, "steer_margin": -0.05, "steer_time": 0.25, "steer_assist": 0.25, "inertia": 0.95 },
-        { "level": 3, "name": "Balanced", "grip": 1.05, "front_slip": 7.2, "rear_slip": 6.2, "rear_grip": 1.14, "slide_grip": 0.87, "stop_factor": 0.99, "lock_seconds": 0.25, "lock_grip": 0.94, "weight_transfer": 0.8, "stability_assist": 0.4, "wet_sensitivity": 0.75, "abs": true, "traction_control": true, "handbrake_rear_grip": 0.42, "steer_margin": 0.0, "steer_time": 0.28, "steer_assist": 0.12, "inertia": 1.0 },
-        { "level": 4, "name": "Demanding", "grip": 0.98, "front_slip": 6.8, "rear_slip": 5.8, "rear_grip": 1.15, "slide_grip": 0.84, "stop_factor": 0.95, "lock_seconds": 0, "lock_grip": 0.93, "weight_transfer": 0.95, "stability_assist": 0.25, "wet_sensitivity": 0.9, "abs": false, "traction_control": true, "handbrake_rear_grip": 0.38, "steer_margin": 0.0, "steer_time": 0.32, "steer_assist": 0.05, "inertia": 1.0 },
-        { "level": 5, "name": "Realistic", "grip": 0.92, "front_slip": 6.4, "rear_slip": 5.4, "rear_grip": 1.15, "slide_grip": 0.8, "stop_factor": 0.965, "lock_seconds": 0, "lock_grip": 0.92, "weight_transfer": 1.0, "stability_assist": 0, "wet_sensitivity": 1.05, "abs": false, "traction_control": false, "handbrake_rear_grip": 0.35, "steer_margin": 0.05, "steer_time": 0.36, "steer_assist": 0.0, "inertia": 1.05 }
+        { "level": 1, "name": "Arcade", "grip": 1.25, "front_slip": 8.0, "rear_slip": 7.0, "rear_grip": 1.14, "slide_grip": 0.92, "stop_factor": 0.97, "lock_seconds": 0, "lock_grip": 0.95, "tip_margin": 1.8, "flip_side_kmh": 50, "weight_transfer": 0.45, "stability_assist": 0.8, "wet_sensitivity": 0.35, "abs": true, "traction_control": true, "handbrake_rear_grip": 0.5, "steer_margin": -0.1, "steer_time": 0.22, "steer_assist": 0.35, "inertia": 0.9 },
+        { "level": 2, "name": "Easy", "grip": 1.15, "front_slip": 7.7, "rear_slip": 6.7, "rear_grip": 1.14, "slide_grip": 0.9, "stop_factor": 0.98, "lock_seconds": 0, "lock_grip": 0.95, "tip_margin": 1.77, "flip_side_kmh": 47, "weight_transfer": 0.6, "stability_assist": 0.6, "wet_sensitivity": 0.55, "abs": true, "traction_control": true, "handbrake_rear_grip": 0.45, "steer_margin": -0.05, "steer_time": 0.25, "steer_assist": 0.25, "inertia": 0.95 },
+        { "level": 3, "name": "Balanced", "grip": 1.05, "front_slip": 7.2, "rear_slip": 6.2, "rear_grip": 1.14, "slide_grip": 0.87, "stop_factor": 0.99, "lock_seconds": 0.25, "lock_grip": 0.94, "tip_margin": 1.74, "flip_side_kmh": 41, "weight_transfer": 0.8, "stability_assist": 0.4, "wet_sensitivity": 0.75, "abs": true, "traction_control": true, "handbrake_rear_grip": 0.42, "steer_margin": 0.0, "steer_time": 0.28, "steer_assist": 0.12, "inertia": 1.0 },
+        { "level": 4, "name": "Demanding", "grip": 0.98, "front_slip": 6.8, "rear_slip": 5.8, "rear_grip": 1.15, "slide_grip": 0.84, "stop_factor": 0.95, "lock_seconds": 0, "lock_grip": 0.93, "tip_margin": 1.58, "flip_side_kmh": 36, "weight_transfer": 0.95, "stability_assist": 0.25, "wet_sensitivity": 0.9, "abs": false, "traction_control": true, "handbrake_rear_grip": 0.38, "steer_margin": 0.0, "steer_time": 0.32, "steer_assist": 0.05, "inertia": 1.0 },
+        { "level": 5, "name": "Realistic", "grip": 0.92, "front_slip": 6.4, "rear_slip": 5.4, "rear_grip": 1.15, "slide_grip": 0.8, "stop_factor": 0.965, "lock_seconds": 0, "lock_grip": 0.92, "tip_margin": 1.5, "flip_side_kmh": 32, "weight_transfer": 1.0, "stability_assist": 0, "wet_sensitivity": 1.05, "abs": false, "traction_control": false, "handbrake_rear_grip": 0.35, "steer_margin": 0.05, "steer_time": 0.36, "steer_assist": 0.0, "inertia": 1.05 }
     ],
     "surfaces": [
         { "name": "asphalt", "dry": 1.0, "wet": 0.72 },

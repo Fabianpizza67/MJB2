@@ -60,7 +60,8 @@ namespace CityGame.Vehicles
                 speedKmh = s.SpeedKmh, forwardGear = s.gear > 0 && Vector3.Dot(s.velocity, s.Rotation * Vector3.forward) >= 0f,
                 hasKey = current.CanStart(person, entry), isOwner = person == entry.saved.ownerAccountId, hasEnergy = HasEnergy(model, entry.saved),
                 hasApp = VehicleEquipment.AppOf(VehicleConfigStore.Current, model) != null,
-                engineWorks = entry.saved.damage == null || entry.saved.damage[VehicleParts.Engine] > 0, windows = VehicleStyle.For(model, net.Layout).rearDoors ? 4 : 2,
+                engineWorks = !entry.saved.engineBroken && (entry.saved.damage == null || entry.saved.damage[VehicleParts.Engine] > 0), onWheels = !s.tumbling,
+                 windows = VehicleStyle.For(model, net.Layout).rearDoors ? 4 : 2,
                 topSpeedKmh = model.top_speed_kmh
             };
         }
@@ -91,9 +92,9 @@ namespace CityGame.Vehicles
             {
                 cabin.CruiseOn = false;
             }
-            if (cabin.EngineOn && (net.Status.power == 0 || s.stalled))
+            if (cabin.EngineOn && (net.Status.power == 0 || s.stalled || s.tumbling))
             {
-                // Out of energy, broken, or stalled with the clutch.
+                // Out of energy, broken, stalled with the clutch, or rolled over.
                 CabinRules.EngineOff(ref cabin);
             }
             cabin.Heating = IsHeating(entry);

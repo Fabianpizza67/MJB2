@@ -38,6 +38,16 @@ namespace CityGame.Vehicles
         public bool byHand;
         /// <summary>The engine died because the clutch came up too early. The server switches it off; starting it again clears this.</summary>
         public bool stalled;
+        /// <summary>How far the body swings after the side force (m/s²), and how fast that changes: too far and the car tips over.</summary>
+        public float sway;
+        public float swayRate;
+        /// <summary>Not on its wheels: rolling, or lying on its side or roof (then <see cref="grounded"/> is true). It cannot be driven.</summary>
+        public bool tumbling;
+        /// <summary>Being pushed back onto its wheels.</summary>
+        public bool righting;
+
+        /// <summary>Lying still on its side or roof.</summary>
+        public bool Overturned => tumbling && grounded;
 
         public VehicleState(Vector3 position, float yaw)
         {
@@ -74,7 +84,7 @@ namespace CityGame.Vehicles
         {
             return Finite(position.x) && Finite(position.y) && Finite(position.z) && Finite(yaw) && Finite(velocity.x) && Finite(velocity.y)
                 && Finite(yawRate) && Finite(verticalVelocity) && Finite(pitch) && Finite(roll) && Finite(pitchRate) && Finite(rollRate)
-                && Finite(rpm) && Finite(steer) && Finite(accelForward) && Finite(accelSide);
+                && Finite(rpm) && Finite(steer) && Finite(accelForward) && Finite(accelSide) && Finite(sway) && Finite(swayRate);
         }
 
         private static bool Finite(float value)
@@ -102,15 +112,19 @@ namespace CityGame.Vehicles
             serializer.SerializeValue(ref accelSide);
             serializer.SerializeValue(ref grounded);
             serializer.SerializeValue(ref lockSeconds);
-            byte lever = (byte)((int)selector | (byHand ? 4 : 0) | (stalled ? 8 : 0));
+            byte lever = (byte)((int)selector | (byHand ? 4 : 0) | (stalled ? 8 : 0) | (tumbling ? 16 : 0) | (righting ? 32 : 0));
             serializer.SerializeValue(ref lever);
             selector = (GearSelector)(lever & 3);
             byHand = (lever & 4) != 0;
             stalled = (lever & 8) != 0;
+            tumbling = (lever & 16) != 0;
+            righting = (lever & 32) != 0;
+            serializer.SerializeValue(ref sway);
+            serializer.SerializeValue(ref swayRate);
         }
 
         /// <summary>Bytes of <see cref="Serialize"/>.</summary>
-        public const int WireSize = 12 + 4 + 8 + 4 * 7 + 4 + 1 + 4 + 4 + 4 + 1 + 4 + 1;
+        public const int WireSize = 12 + 4 + 8 + 4 * 7 + 4 + 1 + 4 + 4 + 4 + 1 + 4 + 1 + 8;
     }
 
     /// <summary>

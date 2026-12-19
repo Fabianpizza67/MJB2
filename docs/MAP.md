@@ -78,5 +78,9 @@ Known and not changed:
 - The alleys north and south of the main streets at x -115 and 115 are dead ends at pavement height. They have dead-end signs and are not in the navigation.
 - The four ends of the main streets and the ends of the Shopping Street and Park Road stop at the edge of the map.
 - Driving slowly into the west end of the Gate Road (x -149 .. -143) takes a car to the test area. That is the car gate and works as before, so the navigation stops at x -138.
-- The bike bridges (x -35, 40, 60 and -50, 50) are for bikes. They have a no-entry sign but nothing stops a car.
+- The bike bridges (x -35, 40, 60 and -50, 50) are for bikes, but cars can drive over them too. The bridges were not changed: no geometry, signs or objects.
+  What stopped a car was the car's own collision box. It did not tilt with the car, and it bumped into the hidden ends of the boxes that make the arch and into the
+  seams of the pavement. Now it tilts, and it ignores those ends and everything lower than the car's belly. There was no invisible wall and no rule.
+  All ten bridges were walked and driven in both directions with the Lindro sedan (with a stop on the slope and on the top) and the Velcore Fulmine (City/Run Driving Play Test).
+- North of the bike bridge at x -35 the welcome desk of the town hall stands 0.7 m behind the bridge. People walk around it; a car can drive onto the bridge and back, but not past the desk. The desk was left where it is.
 - The street edges away from the crossings still have a normal 13 cm kerb.

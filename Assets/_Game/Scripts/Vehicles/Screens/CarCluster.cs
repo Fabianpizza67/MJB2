@@ -70,16 +70,19 @@ namespace CityGame.Vehicles.Screens
             ui.Label(line, damage, style, bad ? Low : ui.Theme.faint);
         }
 
+        /// <summary>Ends on 1: counts as bad (below 100 % health).</summary>
+        private const int BrokenKey = int.MaxValue / 1000 * 1000 - 999;
+
         private void UpdateDamage(VehicleStatus status, ushort missing)
         {
             int worst = status.Worst(out byte health);
-            int key = (missing * 16 + worst) * 1000 + health;
+            int key = status.EngineBroken ? BrokenKey : (missing * 16 + worst) * 1000 + health;
             if (key == damageKey)
             {
                 return;
             }
             damageKey = key;
-            damage = DamageText(worst, health, missing);
+            damage = key == BrokenKey ? "Engine broken" : DamageText(worst, health, missing);
         }
 
         public static string DamageText(int worst, byte health, ushort missing)

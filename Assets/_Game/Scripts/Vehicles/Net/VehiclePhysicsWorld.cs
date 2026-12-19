@@ -11,9 +11,16 @@ namespace CityGame.Vehicles
     public sealed class VehiclePhysicsWorld : IVehicleWorld
     {
         private const int MaxHits = 12;
+        /// <summary>A surface flatter than about 55 degrees is something to drive on, not a wall.</summary>
+        private const float GroundAbove = 0.57f;
+        private const float OnWheels = 0.8f;
+        /// <summary>The upward part of a ramp's own up direction: between 2 and 26 degrees.</summary>
+        private const float RampFlattest = 0.9994f;
+        private const float RampSteepest = 0.9f;
         private static readonly RaycastHit[] Hits = new RaycastHit[MaxHits];
         private static readonly Collider[] Overlaps = new Collider[24];
         private static readonly Dictionary<int, int> SurfaceCache = new Dictionary<int, int>();
+        private static readonly Dictionary<int, bool> RampCache = new Dictionary<int, bool>();
         private static readonly Dictionary<int, ulong> PlayerCache = new Dictionary<int, ulong>();
 
         /// <summary>Collider instance id to the car's network id, for every spawned car.</summary>
@@ -81,6 +88,8 @@ namespace CityGame.Vehicles
             int count = Physics.OverlapBoxNonAlloc(centre, halfExtents, Overlaps, rotation, Mask, QueryTriggerInteraction.Ignore);
             int found = 0;
             Vector3 origin = centre - rotation * own.center;
+            // Nothing lower than the belly of a car on its wheels is a wall: the nose that dips at the foot of a bridge touches the seams of the pavement.
+            float low = (rotation * Vector3.up).y > OnWheels ? origin.y + VehicleTuning.Clearance : float.MinValue;
             for (int i = 0; i < count && found < contacts.Length; i++)
             {
                 Collider other = Overlaps[i];
@@ -98,20 +107,38 @@ namespace CityGame.Vehicles
                     continue;
                 }
                 Vector2 flat = new Vector2(direction.x, direction.z);
-                if (flat.sqrMagnitude < 0.0001f)
+                bool vehicle = VehicleColliders.TryGetValue(other.GetInstanceID(), out ulong id);
+                if (flat.sqrMagnitude < 0.0001f || !vehicle && (direction.y > GroundAbove || other.bounds.max.y < low || IsRamp(other)))
                 {
-                    // Pushed straight up or down: that is ground, the wheels deal with it.
+                    // Pushed (mostly) up: that is ground or the deck of a bridge, the wheels deal with it.
                     continue;
                 }
                 float horizontal = flat.magnitude;
                 flat /= horizontal;
-                bool vehicle = VehicleColliders.TryGetValue(other.GetInstanceID(), out ulong id);
                 contacts[found++] = new VehicleContact
                 {
                     normal = flat, depth = depth * horizontal + 0.001f, otherVehicle = vehicle, otherId = vehicle ? id : 0
                 };
             }
             return found;
+        }
+
+        /// <summary>
+        /// A flat box that is tilted a little: one piece of a ramp or of an arched bridge. Such a bridge is a row of boxes, and the end of the
+        /// next one, hidden inside the one before it, would stop the nose of a car like a wall. The wheels decide whether it can be climbed.
+        /// </summary>
+        private static bool IsRamp(Collider collider)
+        {
+            int key = collider.GetInstanceID();
+            if (!RampCache.TryGetValue(key, out bool ramp))
+            {
+                Transform t = collider.transform;
+                Vector3 up = t.up;
+                Vector3 size = collider is BoxCollider box ? Vector3.Scale(box.size, t.lossyScale) : Vector3.zero;
+                ramp = up.y > RampSteepest && up.y < RampFlattest && size.y > 0f && size.y < size.x * 0.5f && size.y < size.z * 0.5f;
+                RampCache[key] = ramp;
+            }
+            return ramp;
         }
 
         private static ulong PlayerId(Collider collider)

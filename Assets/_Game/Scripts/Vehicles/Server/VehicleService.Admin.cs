@@ -17,7 +17,7 @@ namespace CityGame.Vehicles
         public const string AdminHelp = "Car commands:\n"
             + "  spawncar <model> [paint] [owner|-] [here|<player>|x,y,z]   new car (owner gets the key)\n"
             + "  removecar <plate>                    remove a car for good\n"
-            + "  repaircar <plate>                    repair everything, free\n"
+            + "  repaircar <plate>                    repair everything (also a broken engine), free\n"
             + "  detachpart <plate> <part>            take a part off (front_bumper, hood, door_front_left, mirror_right ...)\n"
             + "  restoreparts <plate>                 put all missing parts back, free (damage stays)\n"
             + "  refuel <plate>                       fill the tank and the battery, free\n"
@@ -117,6 +117,7 @@ namespace CityGame.Vehicles
                         return repairProblem;
                     }
                     entry.saved.damage = VehicleParts.Full();
+                    entry.saved.engineBroken = false;
                     SetMissing(entry, 0);
                     AfterRepair(entry);
                     Save(entry);
@@ -318,7 +319,8 @@ namespace CityGame.Vehicles
                     .Append("  at ").Append(p.x.ToString("0", CultureInfo.InvariantCulture)).Append(',').Append(p.y.ToString("0", CultureInfo.InvariantCulture))
                     .Append(',').Append(p.z.ToString("0", CultureInfo.InvariantCulture))
                     .Append(e.saved.locked ? "  locked" : string.Empty)
-                    .Append("  damage ").Append(VehicleParts.Missing(e.saved.damage));
+                    .Append("  damage ").Append(VehicleParts.Missing(e.saved.damage)).Append(e.saved.engineBroken ? "  engine broken" : string.Empty)
+                    .Append(e.net != null && e.net.IsSpawned && e.net.Authority.State.tumbling ? "  rolled over" : string.Empty);
                 if (e.net != null && e.net.Seats.Count > 0)
                 {
                     text.Append("  in use");

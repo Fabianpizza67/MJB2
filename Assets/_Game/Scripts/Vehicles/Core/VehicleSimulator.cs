@@ -8,7 +8,7 @@ namespace CityGame.Vehicles
     /// integrated in small fixed steps; height, pitch and roll follow the ground through springs, which keeps it stable at
     /// any frame rate and speed (no WheelCollider, no PhysX joints). The client (prediction) and the server run this same
     /// code with the same numbers. Tyres are in VehicleSimulator.Tyres.cs, steering and stability help in VehicleSimulator.Steering.cs,
-    /// engine and gears in VehicleSimulator.Gearbox.cs.
+    /// engine and gears in VehicleSimulator.Gearbox.cs, tipping over in VehicleSimulator.Rollover.cs.
     /// </summary>
     public sealed partial class VehicleSimulator
     {
@@ -19,7 +19,11 @@ namespace CityGame.Vehicles
         private const float ProbeLift = 0.9f;
         private const float ProbeLength = 2.2f;
         private const float StepUp = 0.4f;
-        private const float GroundedSlack = 0.06f;
+        /// <summary>How far the wheels hang down: within this distance from the ground the tyres still hold.</summary>
+        private const float GroundedSlack = 0.1f;
+        /// <summary>Within that distance the springs of the wheels pull the body back down, times gravity.</summary>
+        private const float SpringsPull = 2.2f;
+        private const float StepSoftness = 45f;
         private const float MaxSpeed = 120f;
         private const int MaxContacts = 8;
 
@@ -28,6 +32,7 @@ namespace CityGame.Vehicles
         private readonly float[] groundY = new float[4];
         private readonly bool[] groundHit = new bool[4];
         private readonly int[] groundSurface = new int[4];
+        private float groundNormalY = 1f;
 
         public VehicleSimulator(VehicleTuning tuning, IVehicleWorld world)
         {
@@ -114,12 +119,21 @@ namespace CityGame.Vehicles
 
         private void SubStep(ref VehicleState s, in VehicleCommand c, float dt)
         {
+            if (s.tumbling)
+            {
+                // Not on its wheels: nothing the driver does moves the car.
+                Gearbox(ref s, c, 0f, dt, out _, out _);
+                Tumble(ref s, dt);
+                Collide(ref s);
+                return;
+            }
             VehicleTuning t = Tuning;
             float yawRad = s.yaw * Mathf.Deg2Rad;
             Vector2 fwd = new Vector2(Mathf.Sin(yawRad), Mathf.Cos(yawRad));
             Vector2 right = new Vector2(fwd.y, -fwd.x);
 
             int hits = ProbeWheels(s, fwd, right, out float groundHeight, out float pitchGround, out float rollGround, out int surface, out Vector3 groundNormal);
+            groundNormalY = groundNormal.y;
             bool grounded = hits >= 2 && s.position.y - groundHeight <= GroundedSlack;
 
             float vz = Vector2.Dot(s.velocity, fwd);
@@ -165,10 +179,17 @@ namespace CityGame.Vehicles
             s.position.z += s.velocity.y * dt;
             s.yaw = Mathf.Repeat(s.yaw + s.yawRate * Mathf.Rad2Deg * dt, 360f);
 
-            Vertical(ref s, hits, groundHeight, dt);
-            Body(ref s, grounded, pitchGround, rollGround, dt);
-            Collide(ref s);
+            Vertical(ref s, hits, groundHeight, groundNormal, dt);
             s.grounded = grounded;
+            if (grounded)
+            {
+                Sway(ref s, right, dt);
+            }
+            if (!s.tumbling)
+            {
+                Body(ref s, grounded, pitchGround, rollGround, dt);
+            }
+            Collide(ref s);
         }
 
         /// <summary>Four probes under the wheels: average height, slope as pitch and roll, the most common surface and the normal.</summary>
@@ -230,22 +251,23 @@ namespace CityGame.Vehicles
             return groundHit[i] ? groundY[i] : groundHit[j] ? groundY[j] : fallback;
         }
 
-        /// <summary>The ground carries the car; off the ground it falls. Small steps (kerbs) are climbed at once.</summary>
-        private static void Vertical(ref VehicleState s, int hits, float groundHeight, float dt)
+        /// <summary>
+        /// The ground carries the car and gives it its speed up or down the slope, so a car that drives fast over the top of a bridge comes off
+        /// the ground. Small steps (kerbs) are climbed in a few hundredths of a second, not in one jump.
+        /// </summary>
+        private static void Vertical(ref VehicleState s, int hits, float groundHeight, Vector3 normal, float dt)
         {
-            if (hits >= 2 && s.position.y <= groundHeight + GroundedSlack)
+            bool near = hits >= 2 && s.position.y <= groundHeight + GroundedSlack;
+            s.verticalVelocity -= VehicleTuning.Gravity * (near ? SpringsPull : 1f) * dt;
+            s.position.y += s.verticalVelocity * dt;
+            if (hits < 2 || s.position.y > groundHeight)
             {
-                s.position.y = groundHeight;
-                s.verticalVelocity = 0f;
                 return;
             }
-            s.verticalVelocity -= VehicleTuning.Gravity * dt;
-            s.position.y += s.verticalVelocity * dt;
-            if (hits >= 2 && s.position.y < groundHeight)
-            {
-                s.position.y = groundHeight;
-                s.verticalVelocity = 0f;
-            }
+            float climb = -(normal.x * s.velocity.x + normal.z * s.velocity.y) / normal.y;
+            float below = groundHeight - s.position.y;
+            s.position.y += Mathf.Min(below, Mathf.Max(climb, 0f) * dt + below * Mathf.Min(1f, StepSoftness * dt));
+            s.verticalVelocity = climb;
         }
 
         /// <summary>Pitch and roll: the slope of the ground plus the lean from braking, accelerating and cornering, on damped springs.</summary>
@@ -255,7 +277,7 @@ namespace CityGame.Vehicles
             float lean = 0.3f + 0.7f * t.weightTransfer;
             // The brakes are far stronger than the springs of a real car are made for: the nose dips, it does not dive.
             float targetPitch = grounded ? pitchGround - s.accelForward * (s.accelForward < 0f ? 0.15f : 0.32f) * lean : s.pitch;
-            float targetRoll = grounded ? rollGround + s.accelSide * 0.4f * lean : s.roll;
+            float targetRoll = grounded ? rollGround + s.accelSide * 0.4f * lean + Lean(TipShare, s.sway) : s.roll;
             // About 2.4 swings per second and nearly no swinging on: firm, not floating.
             const float k = 225f;
             const float damping = 25f;
@@ -269,11 +291,12 @@ namespace CityGame.Vehicles
         private void Collide(ref VehicleState s)
         {
             VehicleTuning t = Tuning;
-            Quaternion yawOnly = Quaternion.Euler(0f, s.yaw, 0f);
+            // The box leans and climbs with the body, so it lies flat on a steep bridge instead of cutting into it.
+            Quaternion rotation = s.Rotation;
             for (int pass = 0; pass < 2; pass++)
             {
-                Vector3 centre = s.position + Vector3.up * t.BoxCentreY;
-                int count = world.Overlap(centre, yawOnly, t.BoxHalf, contacts);
+                Vector3 centre = s.position + rotation * new Vector3(0f, t.BoxCentreY, 0f);
+                int count = world.Overlap(centre, rotation, t.BoxHalf, contacts);
                 bool pushed = false;
                 for (int i = 0; i < count; i++)
                 {
@@ -300,8 +323,10 @@ namespace CityGame.Vehicles
                             LastImpactLocal = new Vector2(Vector2.Dot(-n, rightDir), Vector2.Dot(-n, fwd));
                         }
                         Vector2 tangent = s.velocity - into * n;
+                        Vector2 speedBefore = s.velocity;
                         s.velocity = tangent * 0.85f + n * Mathf.Min(-into * 0.1f, 1.5f);
                         s.yawRate *= 0.6f;
+                        Jolt(ref s, s.velocity - speedBefore);
                     }
                 }
                 if (!pushed)

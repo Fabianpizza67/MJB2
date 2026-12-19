@@ -42,6 +42,7 @@ namespace CityGame.Vehicles
         public bool hasApp;
         public bool hasEnergy;
         public bool engineWorks;
+        public bool onWheels;
         public int windows;
         public float topSpeedKmh;
     }
@@ -236,6 +237,10 @@ namespace CityGame.Vehicles
             if (!car.hasKey)
             {
                 return "You need the key of this car to start it.";
+            }
+            if (!car.onWheels)
+            {
+                return "The engine does not start: the car is not on its wheels.";
             }
             if (!car.engineWorks)
             {

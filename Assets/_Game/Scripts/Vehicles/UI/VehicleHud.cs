@@ -45,7 +45,7 @@ namespace CityGame.Vehicles
             bool readout = VehicleClientSettings.SpeedReadout;
             char gear = shown.GearLetter;
             int key = readout ? kmh * 127 + gear : -1;
-            key = key * 31 + (status.fuel == 0 ? 1 : 0) + (status.charge == 0 ? 2 : 0) + status.power * 4;
+            key = key * 31 + (status.fuel == 0 ? 1 : 0) + (status.charge == 0 ? 2 : 0) + status.power * 4 + (status.EngineBroken ? 2048 : 0) + (shown.OffWheels ? 4096 : 0);
             key = key * 31 + worst * 101 + worstHealth;
             key = key * 31 + car.Lamps;
             key = key * 31 + (car.Locked ? 1 : 0);
@@ -69,10 +69,18 @@ namespace CityGame.Vehicles
             {
                 builder.Append('\n').Append(Mathf.Abs(kmh)).Append(" km/h   ").Append(gear);
             }
+            if (car.OffWheels)
+            {
+                builder.Append("\nThe car is not on its wheels: get out and push it back");
+            }
+            if (status.EngineBroken)
+            {
+                builder.Append("\nEngine broken: ask the garage");
+            }
             if (worstHealth < 100)
             {
                 builder.Append("\nDamage: ").Append(VehicleParts.Names[worst]).Append(' ').Append(worstHealth).Append(" %");
-                if (status.power == 0 && status.fuel > 0 && status.charge > 0)
+                if (status.power == 0 && !status.EngineBroken && status.fuel > 0 && status.charge > 0)
                 {
                     builder.Append(" (engine dead: use a repair kit, ").Append(InputLabels.Key("Vehicle/RepairKit")).Append(')');
                 }

@@ -18,6 +18,9 @@ namespace CityGame.Core
         /// <summary>True for something you get into: it listens to the enter key (F) instead of Interact.</summary>
         public virtual bool UsesEnterKey => false;
 
+        /// <summary>0..1 for something that takes a while (a bar under the prompt), negative for no bar.</summary>
+        public virtual float Progress => -1f;
+
         /// <summary>Called on the local client when the player presses Interact (repeat = true while held).</summary>
         public abstract void Interact(bool repeat);
     }

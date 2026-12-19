@@ -33,6 +33,12 @@ namespace CityGame.Vehicles
         public float brakeGrip;
         public float lockSeconds;
         public float lockGrip;
+        /// <summary>How far past the tyres' best side force the body may swing before the car tips over.</summary>
+        public float tipMargin;
+        /// <summary>A hit that moves the car sideways this fast (m/s) turns it over.</summary>
+        public float flipSide;
+        /// <summary>Resistance against rolling over, per kilogram (m²).</summary>
+        public float rollInertia;
         public float grip;
         /// <summary>Slip angles of the best grip, radians.</summary>
         public float peakFront;
@@ -104,6 +110,11 @@ namespace CityGame.Vehicles
             t.brakeGrip = t.brakeDecel / (t.grip * Gravity);
             t.lockSeconds = h.lock_seconds;
             t.lockGrip = h.lock_grip;
+            // Low and wide cars tip later, tall ones sooner; 1.44 is an ordinary sedan.
+            float shape = Mathf.Clamp(m.track * 0.5f / m.cg_height / 1.44f, 0.95f, 1.16f);
+            t.tipMargin = h.tip_margin * shape;
+            t.flipSide = h.flip_side_kmh / 3.6f * shape;
+            t.rollInertia = (m.width * m.width + m.height * m.height) / 12f * 1.2f;
             t.peakFront = h.front_slip * Mathf.Deg2Rad;
             t.peakRear = h.rear_slip * Mathf.Deg2Rad;
             t.slideGrip = h.slide_grip;

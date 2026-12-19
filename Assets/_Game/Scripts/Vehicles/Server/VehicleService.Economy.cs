@@ -106,27 +106,36 @@ namespace CityGame.Vehicles
             VehicleEconomyConfig prices = VehicleConfigStore.Current.economy;
             int missing = VehicleParts.Missing(entry.saved.damage);
             long damage = missing <= 0 ? 0 : System.Math.Max(prices.repair_min_cents, (long)missing * prices.repair_cents_per_point);
-            return damage + PartsCost(entry.saved.missingParts);
+            return damage + PartsCost(entry.saved.missingParts) + (entry.saved.engineBroken ? prices.engine_repair_cents : 0);
         }
 
         public string TryGarageRepair(ulong clientId, VehicleEntry entry)
         {
+            return Repair(clientId, entry, 0);
+        }
+
+        /// <summary>Repairs everything. <paramref name="extra"/>: what it costs on top (a mechanic who has to come).</summary>
+        private string Repair(ulong clientId, VehicleEntry entry, long extra)
+        {
             long cost = RepairCost(entry);
+            bool engine = entry.saved.engineBroken;
             string parts = PartNames(entry.saved.missingParts);
-            if (cost <= 0 && parts.Length == 0)
+            if (cost <= 0 && parts.Length == 0 && !engine)
             {
                 return "Nothing to repair on " + entry.saved.plate + ".";
             }
+            cost += extra;
             if (!Pay(clientId, cost, "garage repair " + entry.saved.plate, out MoneyMove move))
             {
                 return "Not enough money: the repair costs " + Money(cost) + ".";
             }
             entry.saved.damage = VehicleParts.Full();
+            entry.saved.engineBroken = false;
             SetMissing(entry, 0);
             AfterRepair(entry);
             Save(entry, move);
             Log(NameOf(clientId) + " paid " + Money(cost) + " to repair " + entry.saved.plate + ".");
-            return "Repaired " + entry.saved.plate + " for " + Money(cost) + (parts.Length > 0 ? ", with a new " + parts : string.Empty) + ".";
+            return (extra > 0 ? "A mechanic repaired " : "Repaired ") + entry.saved.plate + " for " + Money(cost) + (parts.Length > 0 ? ", with a new " + parts : string.Empty) + ".";
         }
 
         public string TryBuyRepairKit(ulong clientId)
@@ -159,6 +168,10 @@ namespace CityGame.Vehicles
                 {
                     return "A repair kit cannot replace missing parts (" + gone + "). Go to the garage.";
                 }
+                if (entry.saved.engineBroken)
+                {
+                    return "A repair kit cannot fix a broken engine. Ask the garage.";
+                }
                 return "Nothing to repair on " + entry.saved.plate + ".";
             }
             if (entry.net != null && entry.net.Authority.State.SpeedKmh > 3f)
@@ -175,7 +188,8 @@ namespace CityGame.Vehicles
             StoreKits(ownerId, kits - 1, null);
             AfterRepair(entry);
             Save(entry);
-            return "Used a repair kit on " + entry.saved.plate + ". " + (kits - 1) + " left." + (gone.Length > 0 ? " The garage can replace the missing parts." : string.Empty);
+            return "Used a repair kit on " + entry.saved.plate + ". " + (kits - 1) + " left." + (gone.Length > 0 ? " The garage can replace the missing parts." : string.Empty)
+                + (entry.saved.engineBroken ? " The broken engine needs the garage." : string.Empty);
         }
 
         private void StoreKits(long ownerId, int count, MoneyMove move)

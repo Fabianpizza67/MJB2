@@ -3,15 +3,21 @@ using UnityEngine;
 
 namespace CityGame.Vehicles
 {
-    /// <summary>Looking at a car and pressing the enter key (F) asks the server for the nearest free seat.</summary>
+    /// <summary>
+    /// Looking at a car: the enter key (F) asks the server for the nearest free seat. A car that rolled over is pushed back by holding the
+    /// interact key (E) instead.
+    /// </summary>
     [RequireComponent(typeof(VehicleNet))]
     public sealed class VehicleInteractable : Interactable
     {
         private static int promptsFor = -1;
         private static string enterPrompt;
         private static string lockedPrompt;
+        private static string pushPrompt;
 
         private const string FullPrompt = "No free seat";
+        private const string PushingPrompt = "Pushing the car back";
+        private const string TogetherPrompt = "Pushing the car back together";
 
         private VehicleNet net;
 
@@ -20,7 +26,13 @@ namespace CityGame.Vehicles
             net = GetComponent<VehicleNet>();
         }
 
-        public override bool UsesEnterKey => true;
+        private bool OffWheels => net != null && net.IsSpawned && net.OffWheels;
+
+        public override bool UsesEnterKey => !OffWheels;
+
+        public override bool Repeats => OffWheels;
+
+        public override float Progress => OffWheels && net.PushProgress > 0f ? net.PushProgress : -1f;
 
         public override string Prompt
         {
@@ -30,16 +42,22 @@ namespace CityGame.Vehicles
                 {
                     return null;
                 }
-                if (net.Seats.Count >= net.Layout.seats)
-                {
-                    return FullPrompt;
-                }
                 if (promptsFor != InputLabels.Version)
                 {
                     promptsFor = InputLabels.Version;
                     string key = InputLabels.Key("Player/EnterExit");
                     enterPrompt = key + "  Get in";
                     lockedPrompt = "Locked  (" + key + " with the key)";
+                    pushPrompt = "Hold " + InputLabels.Key("Player/Interact") + "  Push the car back onto its wheels";
+                }
+                if (net.OffWheels)
+                {
+                    int people = net.PushPeople;
+                    return people == 0 ? pushPrompt : people == 1 ? PushingPrompt : TogetherPrompt;
+                }
+                if (net.Seats.Count >= net.Layout.seats)
+                {
+                    return FullPrompt;
                 }
                 return net.Locked ? lockedPrompt : enterPrompt;
             }
@@ -47,7 +65,11 @@ namespace CityGame.Vehicles
 
         public override void Interact(bool repeat)
         {
-            if (!repeat && net != null)
+            if (OffWheels)
+            {
+                net.RequestPush();
+            }
+            else if (!repeat && net != null)
             {
                 net.RequestEnter();
             }

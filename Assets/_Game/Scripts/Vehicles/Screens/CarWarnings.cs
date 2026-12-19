@@ -19,7 +19,9 @@ namespace CityGame.Vehicles.Screens
         Engine = 128,
         Cruise = 256,
         Locked = 512,
-        Right = 1024
+        Right = 1024,
+        /// <summary>No lamp of its own: the engine lamp turns red.</summary>
+        EngineBroken = 2048
     }
 
     /// <summary>Which warning lights are on, the same in every tier, and how they are drawn.</summary>
@@ -68,6 +70,10 @@ namespace CityGame.Vehicles.Screens
                 // Like a real car: it also shows while the engine is not running.
                 on |= CarWarning.Engine;
             }
+            if (status.EngineBroken)
+            {
+                on |= CarWarning.Engine | CarWarning.EngineBroken;
+            }
             if (!cabin.Belted(seat))
             {
                 on |= CarWarning.Seatbelt;
@@ -99,7 +105,8 @@ namespace CityGame.Vehicles.Screens
             for (int i = 0; i < Lamps; i++)
             {
                 bool lit = ((int)on & (1 << i)) != 0;
-                ui.Picture(new Rect(row.x + step * (i + 0.5f) - size * 0.5f, row.center.y - size * 0.5f, size, size), PhoneIcons.Get(Icons[i]), lit ? Colours[i] : Dark);
+                Color colour = 1 << i == (int)CarWarning.Engine && (on & CarWarning.EngineBroken) != 0 ? Red : Colours[i];
+                ui.Picture(new Rect(row.x + step * (i + 0.5f) - size * 0.5f, row.center.y - size * 0.5f, size, size), PhoneIcons.Get(Icons[i]), lit ? colour : Dark);
             }
         }
     }

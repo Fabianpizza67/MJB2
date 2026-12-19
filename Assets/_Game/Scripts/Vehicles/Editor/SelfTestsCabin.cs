@@ -107,7 +107,7 @@ namespace CityGame.Vehicles.EditorTools
 
         private static CabinFacts Facts(float kmh = 50f)
         {
-            return new CabinFacts { speedKmh = kmh, forwardGear = true, hasKey = true, isOwner = true, hasApp = true, hasEnergy = true, engineWorks = true, windows = 4, topSpeedKmh = 180f };
+            return new CabinFacts { speedKmh = kmh, forwardGear = true, hasKey = true, isOwner = true, hasApp = true, hasEnergy = true, engineWorks = true, onWheels = true, windows = 4, topSpeedKmh = 180f };
         }
 
         private static void Engine()
@@ -120,6 +120,10 @@ namespace CityGame.Vehicles.EditorTools
             car.hasEnergy = false;
             Check(CabinRules.Apply(ref cabin, CabinAction.Engine, 1, 0, car) != null && !cabin.EngineOn, "no fuel, no engine");
             car = Facts();
+            car.onWheels = false;
+            VehicleCabin upside = default;
+            SelfTests.Check(CabinRules.Apply(ref upside, CabinAction.Engine, 1, 0, car) != null && !upside.EngineOn, "cabin: the engine does not start when the car is not on its wheels");
+            car.onWheels = true;
             car.engineWorks = false;
             Check(CabinRules.Apply(ref cabin, CabinAction.Engine, 1, 0, car) != null && !cabin.EngineOn, "a broken engine does not start");
             Check(CabinRules.Apply(ref cabin, CabinAction.Engine, 2, 0, Facts()) == null && cabin.EngineOn, "the button starts it");

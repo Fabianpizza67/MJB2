@@ -51,6 +51,7 @@ namespace CityGame.Vehicles
                     Save(entry);
                 }
             }
+            WatchRollover(entry, impact, dt);
             VehicleStatus wanted = StatusOf(entry, net.Status.level);
             net.ServerSetStatus(wanted);
             WatchCabin(entry, dt);
@@ -66,7 +67,7 @@ namespace CityGame.Vehicles
             bool hasEnergy = HasEnergy(model, v);
             float engine = parts[VehicleParts.Engine];
             float lossBelow = config.damage.power_loss_below;
-            float enginePower = engine <= 0f ? 0f : engine >= lossBelow ? 1f : Mathf.Max(0.25f, engine / lossBelow);
+            float enginePower = engine <= 0f || v.engineBroken ? 0f : engine >= lossBelow ? 1f : Mathf.Max(0.25f, engine / lossBelow);
             float pull = (parts[VehicleParts.WheelFrontLeft] - parts[VehicleParts.WheelFrontRight]) / 100f * 0.9f;
             if (parts[VehicleParts.Front] < 50)
             {
@@ -78,7 +79,9 @@ namespace CityGame.Vehicles
             VehicleCondition condition = new VehicleCondition { power = hasEnergy ? enginePower : 0f, pull = Mathf.Clamp(pull, -1f, 1f), topSpeed = top };
             float fuel = model.UsesFuel && model.fuel_litres > 0f ? v.fuel / model.fuel_litres : 0f;
             float charge = model.UsesBattery && model.battery_kwh > 0f ? v.charge / model.battery_kwh : 0f;
-            return VehicleStatus.Make(condition, fuel, charge, level, parts);
+            VehicleStatus status = VehicleStatus.Make(condition, fuel, charge, level, parts);
+            status.EngineBroken = v.engineBroken;
+            return status;
         }
 
         public static bool HasEnergy(VehicleModelConfig model, SavedVehicle v)
@@ -288,17 +291,17 @@ namespace CityGame.Vehicles
         /// <summary>Moves a walking player out of the car's box, to the side they are on.</summary>
         private static void PushAside(VehicleNet net, NetworkObject victim)
         {
-            Transform car = net.transform;
-            Vector3 local = car.InverseTransformPoint(victim.transform.position);
+            Vector3 origin = Footprint(net, out Quaternion heading);
+            Vector3 local = Quaternion.Inverse(heading) * (victim.transform.position - origin);
             float side = local.x >= 0f ? 1f : -1f;
             float half = net.Model.width * 0.5f + 0.75f;
-            Vector3 target = car.TransformPoint(new Vector3(side * half, 0f, Mathf.Clamp(local.z, -net.Model.length * 0.5f, net.Model.length * 0.5f)));
+            Vector3 target = origin + heading * new Vector3(side * half, 0f, Mathf.Clamp(local.z, -net.Model.length * 0.5f, net.Model.length * 0.5f));
             if (!Free(target, out Vector3 ground))
             {
-                target = car.TransformPoint(new Vector3(-side * half, 0f, local.z));
+                target = origin + heading * new Vector3(-side * half, 0f, local.z);
                 if (!Free(target, out ground))
                 {
-                    ground = victim.transform.position + car.forward * (net.Model.length + 1f);
+                    ground = victim.transform.position + heading * new Vector3(0f, 0f, net.Model.length + 1f);
                 }
             }
             victim.GetComponent<PlayerController>().ServerTeleport(ground, victim.transform.eulerAngles.y);

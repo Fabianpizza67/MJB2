@@ -16,6 +16,7 @@ namespace CityGame.Vehicles
         public const float PositionTolerance = 0.05f;
         public const float YawTolerance = 0.5f;
         public const float SpeedTolerance = 0.3f;
+        public const float RollTolerance = 4f;
 
         private readonly VehicleSimulator simulator;
         private readonly VehicleCommand[] commands = new VehicleCommand[Capacity];
@@ -129,7 +130,8 @@ namespace CityGame.Vehicles
             return (a.position - b.position).sqrMagnitude <= PositionTolerance * PositionTolerance
                 && Mathf.Abs(Mathf.DeltaAngle(a.yaw, b.yaw)) <= YawTolerance
                 && (a.velocity - b.velocity).sqrMagnitude <= SpeedTolerance * SpeedTolerance
-                && a.gear == b.gear && a.selector == b.selector && a.stalled == b.stalled;
+                && a.gear == b.gear && a.selector == b.selector && a.stalled == b.stalled
+                && a.tumbling == b.tumbling && a.righting == b.righting && (!a.tumbling || Mathf.Abs(Mathf.DeltaAngle(a.roll, b.roll)) <= RollTolerance);
         }
     }
 
@@ -171,8 +173,18 @@ namespace CityGame.Vehicles
         {
             VehicleState s = State;
             s.velocity += velocityChange;
+            s.grounded &= !s.tumbling;
+            simulator.Jolt(ref s, velocityChange);
             State = s;
             silent = Mathf.Min(silent, 0.3f);
+        }
+
+        /// <summary>Back onto its wheels (pushed by players, later a tow truck). The next steps turn it.</summary>
+        public void Upright()
+        {
+            VehicleState s = State;
+            VehicleSimulator.StartRighting(ref s);
+            State = s;
         }
 
         /// <summary>The server put the car somewhere else (teleportcar, a reset), or a new driver starts from here.</summary>
