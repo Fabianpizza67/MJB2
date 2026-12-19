@@ -33,6 +33,8 @@ namespace CityGame.Vehicles
         public ushort missingParts;
         /// <summary>The owner's brand app opens the car when they walk up to it.</summary>
         public bool autoUnlock;
+        /// <summary>What the inside is made of (see <see cref="CarInterior"/>); empty is the model's standard.</summary>
+        public string interior = string.Empty;
         public DateTime createdAt = DateTime.UtcNow;
 
         public SavedVehicle Copy()

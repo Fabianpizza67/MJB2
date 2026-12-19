@@ -25,9 +25,10 @@ namespace CityGame.Vehicles
             + "  setplate <plate> <new plate>         change a number plate (XX-999-X)\n"
             + "  teleportcar <plate> <here|player|x,y,z>  move a car (riders get out first)\n"
             + "  lockcar <plate> <true|false>         lock or unlock a car\n"
+            + "  setinterior <plate> <part> <value>   seat, seatcolour, trim, dash, ambient, brightness, light (or: standard)\n"
             + "  reloadconfig                         read vehicles.config.json and player.config.json again";
 
-        private static readonly string[] Commands = { "spawncar", "removecar", "repaircar", "detachpart", "restoreparts", "refuel", "listcars", "setplate", "teleportcar", "lockcar", "reloadconfig" };
+        private static readonly string[] Commands = { "spawncar", "removecar", "repaircar", "detachpart", "restoreparts", "refuel", "listcars", "setplate", "teleportcar", "lockcar", "setinterior", "reloadconfig" };
 
         public static bool IsAdminCommand(string name)
         {
@@ -197,6 +198,8 @@ namespace CityGame.Vehicles
                     SetLocked(entry, locked);
                     changed = true;
                     return (locked ? "Locked " : "Unlocked ") + entry.saved.plate + ".";
+                case "setinterior":
+                    return FindArg(args, 1, SetInteriorUse, out entry, out string insideProblem) ? AdminInterior(entry, args, out changed) : insideProblem;
                 case "reloadconfig":
                     {
                         if (runtimeFolder == null)

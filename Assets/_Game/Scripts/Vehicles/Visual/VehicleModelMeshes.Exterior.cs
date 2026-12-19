@@ -195,28 +195,28 @@ namespace CityGame.Vehicles
             b.Quad(new Vector3(x, y0, from), new Vector3(x, y1, from), new Vector3(x, y1, to), new Vector3(x, y0, to), c);
         }
 
-        private static int FrontDoor(int side)
+        internal static int FrontDoor(int side)
         {
             return side < 0 ? VehicleLooseParts.DoorFrontLeft : VehicleLooseParts.DoorFrontRight;
         }
 
-        private static int RearDoor(int side)
+        internal static int RearDoor(int side)
         {
             return side < 0 ? VehicleLooseParts.DoorRearLeft : VehicleLooseParts.DoorRearRight;
         }
 
         /// <summary>Where the front door ends and the rear door (or the panel behind it) begins.</summary>
-        private static float DoorLine(VehicleStyle s)
+        internal static float DoorLine(VehicleStyle s)
         {
             return s.roofFrontZ + (s.windshieldBottomZ - s.roofFrontZ) * 0.2f - 0.95f;
         }
 
-        private static float RearDoorStart(VehicleStyle s, float rearFront)
+        internal static float RearDoorStart(VehicleStyle s, float rearFront)
         {
             return Mathf.Clamp(s.rearAxleZ + s.wheelRadius + 0.02f, rearFront, DoorLine(s) - 0.35f);
         }
 
-        private static float FrontDoorEnd(VehicleStyle s, float hoodRear)
+        internal static float FrontDoorEnd(VehicleStyle s, float hoodRear)
         {
             return Mathf.Min(hoodRear, s.frontAxleZ - s.wheelRadius - 0.02f);
         }

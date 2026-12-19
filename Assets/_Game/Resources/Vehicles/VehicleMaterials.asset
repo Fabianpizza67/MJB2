@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: VehicleMaterials
   m_EditorClassIdentifier: Assembly-CSharp::CityGame.Vehicles.VehicleMaterials
   body: {fileID: 2100000, guid: 6779b8eac5726c4449a7d89504c99cab, type: 2}
+  interior: {fileID: 2100000, guid: 14671268d672eb043859a4eeb648d994, type: 2}
   glass: {fileID: 2100000, guid: 3b6e5c725ac1c864293ae9644d36813d, type: 2}
   glassBroken: {fileID: 2100000, guid: 6dcc87aceb919c7449b62952e51978ed, type: 2}
   lampOff: {fileID: 2100000, guid: f96ba2c1de5e00544a0c3383b17e6f95, type: 2}

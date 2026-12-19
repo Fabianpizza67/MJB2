@@ -17,8 +17,8 @@ namespace CityGame.Vehicles
     }
 
     /// <summary>
-    /// The meshes of one car model in one colour: body with interior (one mesh), glass, a wheel, the steering wheel, mirror glass and
-    /// the lamp groups. Built once from primitives and code and shared by every car of that model and colour.
+    /// The meshes of one car model in one colour: body, glass, a wheel, mirror glass and the lamp groups (the inside is InteriorMeshes).
+    /// Built once from primitives and code and shared by every car of that model and colour.
     /// </summary>
     public sealed partial class VehicleModelMeshes
     {
@@ -29,11 +29,8 @@ namespace CityGame.Vehicles
         public byte[] bodyRegions;
         public Mesh glass;
         public Mesh wheel;
-        public Mesh steeringWheel;
         public Mesh mirrors;
         public readonly Mesh[] lamps = new Mesh[LampGroups];
-        public Vector3 steeringWheelPosition;
-        public Quaternion steeringWheelRotation;
         public Vector3 smokePoint;
         public Vector3 headlightPoint;
         public VehicleStyle style;
@@ -67,9 +64,6 @@ namespace CityGame.Vehicles
         private static readonly Color32 Trim = new Color32(30, 31, 34, 20);
         private static readonly Color32 TrimLight = new Color32(58, 60, 64, 40);
         private static readonly Color32 Interior = new Color32(38, 38, 40, 0);
-        private static readonly Color32 Seat = new Color32(48, 46, 46, 0);
-        private static readonly Color32 Dash = new Color32(28, 28, 30, 30);
-        private static readonly Color32 Screen = new Color32(8, 10, 14, 200);
         private static readonly Color32 Grille = new Color32(18, 18, 20, 60);
         private static readonly Color32 Tyre = new Color32(22, 22, 23, 10);
         private static readonly Color32 Rim = new Color32(170, 172, 176, 200);
@@ -87,7 +81,6 @@ namespace CityGame.Vehicles
             CarMeshBuilder b = new CarMeshBuilder();
 
             BuildExterior(b, s, paint);
-            BuildInterior(b, s, layout, model);
             m.body = b.ToMesh(model.id + " body");
             m.bodyVertices = b.vertices.ToArray();
             m.bodyRegions = b.regions.ToArray();
@@ -108,14 +101,6 @@ namespace CityGame.Vehicles
             m.triangles += b.triangles.Count / 3 * 4;
 
             b.Clear();
-            BuildSteeringWheel(b);
-            m.steeringWheel = b.ToMesh(model.id + " steering wheel");
-            m.triangles += b.triangles.Count / 3;
-            Vector3 driver = layout.seatTop[0];
-            m.steeringWheelPosition = new Vector3(driver.x, s.beltY - 0.02f, layout.frontRowZ + 0.5f);
-            m.steeringWheelRotation = Quaternion.Euler(-24f, 0f, 0f);
-
-            b.Clear();
             BuildMirrorGlass(b, s);
             m.mirrors = b.ToMesh(model.id + " mirrors");
             FinishMirrorUvs(m.mirrors);
@@ -130,74 +115,6 @@ namespace CityGame.Vehicles
             m.smokePoint = new Vector3(0f, s.hoodFrontY + 0.05f, s.halfLength - 0.5f);
             m.headlightPoint = new Vector3(0f, s.hoodFrontY - 0.1f, s.halfLength + 0.05f);
             return m;
-        }
-
-        // ---------------------------------------------------------------- inside
-
-        private static void BuildInterior(CarMeshBuilder b, VehicleStyle s, VehicleLayout layout, VehicleModelConfig model)
-        {
-            b.Region = 0;
-            float hw = s.halfWidth - 0.075f;
-            float hoodRear = s.windshieldBottomZ - 0.04f;
-            float rearFront = Mathf.Max(s.rearGlassBottomZ, -s.halfLength + 0.24f);
-            // Floor and the inside of the roof.
-            b.Box(new Vector3(-hw, s.bottomY + 0.02f, rearFront), new Vector3(hw, layout.floorY, hoodRear), Interior, false);
-            float roofX = s.halfWidth - s.cabinInset - 0.02f;
-            b.Quad(new Vector3(-roofX, s.roofY - 0.055f, s.roofFrontZ), new Vector3(roofX, s.roofY - 0.055f, s.roofFrontZ),
-                new Vector3(roofX, s.roofY - 0.055f, s.roofRearZ), new Vector3(-roofX, s.roofY - 0.055f, s.roofRearZ), new Color32(120, 118, 112, 0));
-            // Dashboard: a wide shelf under the windscreen, an instrument hood in front of the driver and a centre console.
-            float dashBack = layout.dashZ - 0.05f;
-            b.Hexahedron(
-                new Vector3(-hw, layout.floorY + 0.3f, dashBack), new Vector3(hw, layout.floorY + 0.3f, dashBack), new Vector3(hw, layout.floorY + 0.3f, hoodRear),
-                new Vector3(-hw, layout.floorY + 0.3f, hoodRear), new Vector3(-hw, s.beltY + 0.03f, dashBack + 0.12f), new Vector3(hw, s.beltY + 0.03f, dashBack + 0.12f),
-                new Vector3(hw, s.beltY + 0.03f, hoodRear + 0.04f), new Vector3(-hw, s.beltY + 0.03f, hoodRear + 0.04f), Dash, false);
-            Vector3 driver = layout.seatTop[0];
-            b.Box(new Vector3(driver.x - 0.17f, s.beltY + 0.02f, dashBack + 0.1f), new Vector3(driver.x + 0.17f, s.beltY + 0.105f, dashBack + 0.3f), Dash);
-            // Dials behind the steering wheel.
-            Color32 dial = new Color32(14, 16, 20, 200);
-            b.Quad(new Vector3(driver.x - 0.15f, s.beltY - 0.06f, dashBack + 0.115f), new Vector3(driver.x - 0.15f, s.beltY + 0.02f, dashBack + 0.125f),
-                new Vector3(driver.x + 0.15f, s.beltY + 0.02f, dashBack + 0.125f), new Vector3(driver.x + 0.15f, s.beltY - 0.06f, dashBack + 0.115f), dial);
-            if (model.Screen != VehicleScreen.None)
-            {
-                // The dark glass of the centre screen. CarDisplays puts the lit picture in front of it in the player's own car.
-                bool small = model.Screen == VehicleScreen.Small;
-                float half = small ? 0.085f : 0.13f;
-                float top = small ? 0.03f : 0.06f;
-                b.Quad(new Vector3(-half, s.beltY - 0.1f, dashBack + 0.08f), new Vector3(-half, s.beltY + top, dashBack + 0.12f),
-                    new Vector3(half, s.beltY + top, dashBack + 0.12f), new Vector3(half, s.beltY - 0.1f, dashBack + 0.08f), Screen);
-            }
-            if (layout.seats > 1)
-            {
-                b.Box(new Vector3(-0.1f, layout.floorY, layout.frontRowZ - 0.2f), new Vector3(0.1f, layout.cushionY + 0.05f, dashBack), Dash);
-            }
-            // Steering column.
-            b.Box(new Vector3(driver.x - 0.03f, s.beltY - 0.12f, layout.frontRowZ + 0.52f), new Vector3(driver.x + 0.03f, s.beltY - 0.06f, dashBack + 0.12f), Dash);
-
-            // Seats: a cushion and a slightly leaning backrest each; three rear seats share one bench.
-            for (int i = 0; i < layout.seats; i++)
-            {
-                Vector3 top = layout.seatTop[i];
-                bool rearBench = i >= 2 && layout.seats > 4;
-                if (rearBench && i > 2)
-                {
-                    continue;
-                }
-                float halfSeat = rearBench ? hw - 0.05f : 0.25f;
-                float cx = rearBench ? 0f : top.x;
-                b.Box(new Vector3(cx - halfSeat, layout.floorY, top.z - 0.28f), new Vector3(cx + halfSeat, top.y, top.z + 0.25f), Seat);
-                b.Hexahedron(
-                    new Vector3(cx - halfSeat, top.y, top.z - 0.36f), new Vector3(cx + halfSeat, top.y, top.z - 0.36f), new Vector3(cx + halfSeat, top.y, top.z - 0.24f),
-                    new Vector3(cx - halfSeat, top.y, top.z - 0.24f), new Vector3(cx - halfSeat + 0.02f, top.y + 0.58f, top.z - 0.5f),
-                    new Vector3(cx + halfSeat - 0.02f, top.y + 0.58f, top.z - 0.5f), new Vector3(cx + halfSeat - 0.02f, top.y + 0.58f, top.z - 0.38f),
-                    new Vector3(cx - halfSeat + 0.02f, top.y + 0.58f, top.z - 0.38f), Seat);
-                if (!rearBench)
-                {
-                    // Head rest.
-                    b.Box(new Vector3(cx - 0.12f, top.y + 0.62f, top.z - 0.52f), new Vector3(cx + 0.12f, top.y + 0.8f, top.z - 0.42f), Seat);
-                }
-            }
-            // Interior mirror housing under the front of the roof.
-            b.Box(new Vector3(-0.12f, s.roofY - 0.16f, s.roofFrontZ - 0.12f), new Vector3(0.12f, s.roofY - 0.09f, s.roofFrontZ - 0.08f), Dash);
         }
 
         // ---------------------------------------------------------------- glass, wheel, mirrors, lamps
@@ -236,18 +153,6 @@ namespace CityGame.Vehicles
             b.SetPart(-1);
         }
 
-        private static void BuildSteeringWheel(CarMeshBuilder b)
-        {
-            Color32 rim = new Color32(24, 24, 26, 40);
-            b.Ring(Vector3.zero, Quaternion.identity, 0.17f, 0.018f, 18, 5, rim);
-            b.Box(new Vector3(-0.05f, -0.04f, -0.03f), new Vector3(0.05f, 0.04f, 0.01f), rim);
-            b.Box(new Vector3(-0.17f, -0.012f, -0.012f), new Vector3(-0.05f, 0.012f, 0.012f), rim);
-            b.Box(new Vector3(0.05f, -0.012f, -0.012f), new Vector3(0.17f, 0.012f, 0.012f), rim);
-            b.Box(new Vector3(-0.012f, -0.17f, -0.012f), new Vector3(0.012f, -0.04f, 0.012f), rim);
-            // A light mark at the top so turning can be seen.
-            b.Box(new Vector3(-0.012f, 0.158f, -0.022f), new Vector3(0.012f, 0.19f, 0.022f), new Color32(200, 200, 200, 40));
-        }
-
         /// <summary>The mirror faces in one mesh: interior mirror uses the middle of the picture, side mirrors its left and right parts.</summary>
         private static void BuildMirrorGlass(CarMeshBuilder b, VehicleStyle s)
         {
@@ -260,7 +165,8 @@ namespace CityGame.Vehicles
                 Vector3 c = new Vector3(x1, s.beltY + 0.15f, mz);
                 AddMirrorQuad(b, new Vector3(Mathf.Max(x0, x1), a.y, mz), new Vector3(Mathf.Min(x0, x1), c.y, mz), side < 0 ? 0.7f : 0f, side < 0 ? 1f : 0.3f);
             }
-            AddMirrorQuad(b, new Vector3(0.11f, s.roofY - 0.155f, s.roofFrontZ - 0.125f), new Vector3(-0.11f, s.roofY - 0.095f, s.roofFrontZ - 0.125f), 0.2f, 0.8f);
+            Vector3 inner = new Vector3(0f, s.roofY - CabinLayout.Lining - 0.075f, s.roofFrontZ - 0.024f);
+            AddMirrorQuad(b, inner + new Vector3(0.115f, -0.028f, 0f), inner + new Vector3(-0.115f, 0.028f, 0f), 0.2f, 0.8f);
         }
 
         /// <summary>A quad facing backwards (-Z) between two corners, mapping u0..u1 of the mirror picture (flipped like a mirror).</summary>

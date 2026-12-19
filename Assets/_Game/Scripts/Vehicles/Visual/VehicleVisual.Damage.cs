@@ -60,6 +60,7 @@ namespace CityGame.Vehicles
             }
             if (changed)
             {
+                interiorStale = true;
                 RebuildPlate();
                 if (mirrors != null)
                 {

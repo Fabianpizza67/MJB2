@@ -6,7 +6,7 @@ using UnityEngine.Rendering;
 namespace CityGame.Vehicles
 {
     /// <summary>
-    /// Draws one car from shared code-built meshes: body with interior, glass, four turning wheels, a turning steering wheel, number
+    /// Draws one car from shared code-built meshes: body, interior, glass, four turning wheels, a turning steering wheel, number
     /// plates, lamps (off/on material swap), dents, broken glass and lights, engine smoke, and mirrors for the local rider. Details are
     /// switched off with distance, so a car far away costs two draw calls. Nothing here allocates per frame.
     /// </summary>
@@ -66,6 +66,8 @@ namespace CityGame.Vehicles
                     wheelRenderers[i] = Part(i < 2 ? "WheelFront" : "WheelRear", out _, transform);
                     wheels[i] = wheelRenderers[i].transform;
                 }
+                interiorRenderer = Part("Interior", out interiorFilter, transform);
+                interiorRenderer.shadowCastingMode = ShadowCastingMode.Off;
                 steeringRenderer = Part("SteeringWheel", out _, transform);
                 steeringRenderer.shadowCastingMode = ShadowCastingMode.Off;
                 steeringWheel = steeringRenderer.transform;
@@ -90,10 +92,7 @@ namespace CityGame.Vehicles
                 wheelRenderers[i].GetComponent<MeshFilter>().sharedMesh = meshes.wheel;
                 wheelRenderers[i].sharedMaterial = materials != null ? materials.body : null;
             }
-            steeringWheel.localPosition = meshes.steeringWheelPosition;
-            steeringWheel.localRotation = meshes.steeringWheelRotation;
-            steeringRenderer.GetComponent<MeshFilter>().sharedMesh = meshes.steeringWheel;
-            steeringRenderer.sharedMaterial = materials != null ? materials.body : null;
+            ForgetInterior();
             RebuildPlate();
             for (int g = 0; g < VehicleModelMeshes.LampGroups; g++)
             {
@@ -130,6 +129,7 @@ namespace CityGame.Vehicles
         private void OnDestroy()
         {
             ForgetDamage();
+            ForgetInterior();
             if (plateFilter != null && plateFilter.sharedMesh != null)
             {
                 Destroy(plateFilter.sharedMesh);
@@ -153,6 +153,7 @@ namespace CityGame.Vehicles
             }
             bool localInside = net.HasLocalPlayer;
             UpdateDetail(localInside);
+            ShowInterior(localInside);
             VehicleModelConfig model = net.Model;
             VehicleStyle s = meshes.style;
 
@@ -172,7 +173,8 @@ namespace CityGame.Vehicles
                 // With a steering wheel the drawn one stands exactly like the real one; otherwise it follows the front wheels.
                 float real = localDriver ? VehicleInputProcessing.WheelAngle : float.NaN;
                 float turn = !float.IsNaN(real) ? real : Mathf.Clamp(steerDeg * SteeringRatio, -360f * MaxWheelTurns, 360f * MaxWheelTurns);
-                steeringWheel.localRotation = meshes.steeringWheelRotation * Quaternion.Euler(0f, 0f, -turn);
+                WheelTurn = Quaternion.Euler(0f, 0f, -turn);
+                steeringWheel.localRotation = cabin.wheelRotation * WheelTurn;
             }
 
             ShowLamps(shown, lamps, status, localDriver);
@@ -197,6 +199,7 @@ namespace CityGame.Vehicles
             }
             detailLevel = level;
             steeringRenderer.enabled = level == 0;
+            interiorRenderer.enabled = level <= 1;
             plateRenderer.enabled = level <= 1;
             for (int i = 0; i < 4; i++)
             {

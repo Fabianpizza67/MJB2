@@ -36,6 +36,7 @@ namespace CityGame.Vehicles.EditorTools
             Shader vehicle = Shader.Find("CityGame/Vehicle");
             Shader glass = Shader.Find("CityGame/VehicleGlass");
             list.body = Lit("Vehicle_Body", vehicle, Color.white, Color.black);
+            list.interior = Load("Vehicle_Interior", Shader.Find("CityGame/VehicleInterior"));
             list.lampOff = Lit("Vehicle_LampOff", vehicle, new Color(0.75f, 0.75f, 0.72f), Color.black);
             list.lampDead = Lit("Vehicle_LampDead", vehicle, new Color(0.18f, 0.18f, 0.18f), Color.black);
             list.headOn = Lit("Vehicle_HeadOn", vehicle, Color.white, new Color(2.4f, 2.3f, 2.0f));

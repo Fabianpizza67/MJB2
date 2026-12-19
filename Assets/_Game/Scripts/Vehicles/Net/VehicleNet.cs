@@ -30,6 +30,7 @@ namespace CityGame.Vehicles
         private readonly NetworkVariable<ushort> lamps = new NetworkVariable<ushort>();
         private readonly NetworkVariable<VehicleStatus> status = new NetworkVariable<VehicleStatus>();
         private readonly NetworkVariable<ushort> missingParts = new NetworkVariable<ushort>();
+        private readonly NetworkVariable<ulong> interior = new NetworkVariable<ulong>();
 
         /// <summary>Every spawned car on this computer.</summary>
         public static readonly List<VehicleNet> All = new List<VehicleNet>(64);
@@ -65,6 +66,9 @@ namespace CityGame.Vehicles
 
         /// <summary>One bit for every part that fell off (see <see cref="VehicleLooseParts"/>).</summary>
         public ushort MissingParts => missingParts.Value;
+        /// <summary>What the inside is made of.</summary>
+        public CarInterior Interior => CarInterior.Unpack(interior.Value);
+
         public VehicleLayout Layout => layout;
         public Transform VisualRoot => visualRoot;
         public BoxCollider Box => box;
@@ -96,8 +100,9 @@ namespace CityGame.Vehicles
         }
 
         /// <summary>Server: sets what the car is before it is spawned.</summary>
-        public void ServerSetup(int modelIndex, int paintIndex, string plateText, bool isLocked, VehicleStatus startStatus, ushort partsGone)
+        public void ServerSetup(int modelIndex, int paintIndex, string plateText, bool isLocked, VehicleStatus startStatus, ushort partsGone, CarInterior inside)
         {
+            interior.Value = inside.Pack();
             missingParts.Value = partsGone;
             model.Value = (byte)Mathf.Clamp(modelIndex, 0, 255);
             paint.Value = (byte)Mathf.Clamp(paintIndex, 0, 255);

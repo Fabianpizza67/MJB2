@@ -12,6 +12,7 @@ namespace CityGame.Vehicles
         public const string ResourcePath = "Vehicles/VehicleMaterials";
 
         public Material body;
+        public Material interior;
         public Material glass;
         public Material glassBroken;
         public Material lampOff;

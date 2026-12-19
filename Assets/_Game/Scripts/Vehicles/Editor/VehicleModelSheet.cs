@@ -10,7 +10,7 @@ namespace CityGame.Vehicles.EditorTools
 {
     /// <summary>
     /// City/Vehicles/Render Model Sheet: draws every car model from the outside and the driver's view from the inside into
-    /// Temp/VehicleModels.png and Temp/VehicleInterior.png (in a preview scene, the open scene is not touched), and logs the
+    /// Temp/VehicleModels.png and Temp/VehicleInterior.png, with more of the inside in Temp/VehicleCabin.png (in a preview scene, the open scene is not touched), and logs the
     /// triangles and draw calls of each model for docs/PERF.md.
     /// </summary>
     public static class VehicleModelSheet
@@ -53,6 +53,8 @@ namespace CityGame.Vehicles.EditorTools
                 int rows = (models.Length + columns - 1) / columns;
                 Texture2D sheet = new Texture2D(Cell * columns, Cell * rows, TextureFormat.RGB24, false);
                 Texture2D inside = new Texture2D(Cell * columns, Cell * rows, TextureFormat.RGB24, false);
+                // One row per car: down at the console, the driver's door, the seats seen from the mirror, and the driver's view at night.
+                Texture2D cabin = new Texture2D(Cell * 4, Cell * models.Length, TextureFormat.RGB24, false);
                 StringBuilder report = new StringBuilder("VEHICLE MODELS (triangles, draw calls close up):");
                 for (int i = 0; i < models.Length; i++)
                 {
@@ -74,16 +76,35 @@ namespace CityGame.Vehicles.EditorTools
                     cam.transform.position = layout.eye[0];
                     cam.transform.rotation = Quaternion.Euler(6f, 0f, 0f);
                     Capture(cam, rt, inside, i % columns, rows - 1 - i / columns);
+                    int row = models.Length - 1 - i;
+                    cam.transform.rotation = Quaternion.Euler(38f, 32f, 0f);
+                    Capture(cam, rt, cabin, 0, row);
+                    cam.transform.rotation = Quaternion.Euler(34f, -62f, 0f);
+                    Capture(cam, rt, cabin, 1, row);
+                    cam.transform.position = new Vector3(0f, layout.eye[0].y + 0.02f, layout.dashZ - 0.1f);
+                    cam.transform.rotation = Quaternion.Euler(24f, 180f, 0f);
+                    cam.fieldOfView = 88f;
+                    Capture(cam, rt, cabin, 2, row);
+                    cam.fieldOfView = 70f;
+                    cam.transform.position = layout.eye[0];
+                    cam.transform.rotation = Quaternion.Euler(16f, 18f, 0f);
+                    sun.intensity = 0.03f;
+                    Shader.SetGlobalFloat("_CarNight", 1f);
+                    Capture(cam, rt, cabin, 3, row);
+                    Shader.SetGlobalFloat("_CarNight", 0f);
+                    sun.intensity = 1.2f;
                     cam.fieldOfView = 30f;
                     Object.DestroyImmediate(car);
                 }
                 Directory.CreateDirectory("Temp");
                 File.WriteAllBytes("Temp/VehicleModels.png", sheet.EncodeToPNG());
                 File.WriteAllBytes("Temp/VehicleInterior.png", inside.EncodeToPNG());
+                File.WriteAllBytes("Temp/VehicleCabin.png", cabin.EncodeToPNG());
                 cam.targetTexture = null;
                 Object.DestroyImmediate(rt);
                 Object.DestroyImmediate(sheet);
                 Object.DestroyImmediate(inside);
+                Object.DestroyImmediate(cabin);
                 Debug.Log(report.ToString());
             }
             finally
@@ -118,7 +139,12 @@ namespace CityGame.Vehicles.EditorTools
                 Vector3 p = new Vector3(left ? -s.wheelX : s.wheelX, s.wheelRadius, i < 2 ? s.frontAxleZ : s.rearAxleZ);
                 Add(root.transform, meshes.wheel, materials.body, p, Quaternion.Euler(0f, left ? 180f : 0f, 0f), ref drawCalls);
             }
-            Add(root.transform, meshes.steeringWheel, materials.body, meshes.steeringWheelPosition, meshes.steeringWheelRotation, ref drawCalls);
+            InteriorMeshes inside = InteriorMeshes.Get(model, CarInteriorRules.Standard(CabinLayout.LevelOf(VehicleConfigStore.Current.Model(model).Tier)), InteriorDetail.High);
+            MeshRenderer cabin = Add(root.transform, inside.body.mesh, materials.interior, Vector3.zero, Quaternion.identity, ref drawCalls);
+            MaterialPropertyBlock block = new MaterialPropertyBlock();
+            block.SetColor("_Ambient", InteriorMaterials.Ambient(inside.cabin.level, CarInteriorRules.Standard(inside.cabin.level)));
+            cabin.SetPropertyBlock(block);
+            Add(root.transform, inside.steeringWheel, materials.interior, inside.cabin.wheelCentre, inside.cabin.wheelRotation, ref drawCalls);
             Mesh plate = VehiclePlateMesh.Build("XB-123-K", s, 0);
             Add(root.transform, plate, materials.body, Vector3.zero, Quaternion.identity, ref drawCalls);
             Material[] on = { materials.headOn, materials.tailOn, materials.brakeOn, materials.indicatorOn, materials.indicatorOn, materials.reverseOn, materials.beaconOn, materials.beaconOn };
@@ -129,11 +155,11 @@ namespace CityGame.Vehicles.EditorTools
                     Add(root.transform, meshes.lamps[g], g == (int)LampGroup.Brake ? materials.lampOff : on[g], Vector3.zero, Quaternion.identity, ref drawCalls);
                 }
             }
-            triangles = meshes.triangles + plate.triangles.Length / 3;
+            triangles = meshes.triangles + inside.Triangles + plate.triangles.Length / 3;
             return root;
         }
 
-        private static void Add(Transform parent, Mesh mesh, Material material, Vector3 position, Quaternion rotation, ref int drawCalls)
+        private static MeshRenderer Add(Transform parent, Mesh mesh, Material material, Vector3 position, Quaternion rotation, ref int drawCalls)
         {
             GameObject go = new GameObject(mesh.name);
             go.transform.SetParent(parent, false);
@@ -144,6 +170,7 @@ namespace CityGame.Vehicles.EditorTools
             r.sharedMaterial = material;
             r.shadowCastingMode = ShadowCastingMode.On;
             drawCalls++;
+            return r;
         }
     }
 }

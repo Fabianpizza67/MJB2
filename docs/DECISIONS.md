@@ -1552,3 +1552,11 @@ What changed in the simulation (the same code on client and server):
 - **The radio** plays only on the computer of the person who turned it on. Nobody else hears it.
 - **Protocol 9 and migration 006 are built but not deployed.** The live server runs protocol 8 with migration 005. This build goes to protocol 10 and
   migration 007, and is not deployed either.
+
+### Interiors (part 1)
+- The inside of a car is now its own mesh (`Vehicles/Interior/InteriorMeshes`) with its own material, not part of the body mesh any more. The outside did not change. Cars with the same model and materials share one mesh. The car you sit in gets the full detail of your quality level; all other cars get the simple version, and beyond the far distance the inside is not drawn at all.
+- All places inside a car (steering wheel, screen, gauges, buttons, switches, mirror) come from one class, `CabinLayout`, so the mesh, the clicking, the body fit and the tests can never disagree. The steering wheel leans back 24 degrees; the old one leaned the other way because the sign of the angle was wrong.
+- The material, the colours and the ambient light are 7 small numbers, stored as text in `vehicles.interior` (migration 007). Empty means "the standard of this model", so every existing car keeps a fitting interior. Cheap cars can have fabric and plain plastic only (in other colours), and have no ambient light.
+- The ambient light is drawn by the material (glowing strips plus a colour baked into what is near them). No real lights are used, on any quality level.
+- The owner must sit in the car to change its interior; an admin can always use `setinterior`.
+- The protocol is now 10.
