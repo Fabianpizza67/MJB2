@@ -73,7 +73,8 @@ namespace CityGame.Vehicles
                 paint = 0;
             }
             long key = ((long)modelIndex << 8) | (long)(paint & 0xFF);
-            if (!Cache.TryGetValue(key, out VehicleModelMeshes meshes))
+            // The editor throws meshes away when Play mode ends, but keeps this list.
+            if (!Cache.TryGetValue(key, out VehicleModelMeshes meshes) || meshes.glass == null)
             {
                 meshes = Build(model, paint);
                 Cache[key] = meshes;

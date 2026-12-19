@@ -24,6 +24,8 @@ namespace CityGame.Vehicles.Editor
         private const float MostOwnGarbage = 100f;
         /// <summary>Per frame, everything together. Unity itself takes about 43 bytes for every text on the screen, and more when a text changes.</summary>
         private const float MostGarbage = 700f;
+        /// <summary>At speed Unity makes a new mesh for every text that changes: the speed in the display, on the screen and in the corner.</summary>
+        private const float MostGarbageDriving = 2000f;
         private static readonly Dictionary<string, double> Sources = new Dictionary<string, double>();
         private static readonly Dictionary<string, double> Callers = new Dictionary<string, double>();
         private static double garbagePerFrame;
@@ -53,11 +55,15 @@ namespace CityGame.Vehicles.Editor
                 yield return 2.5f;
                 yield return CountGarbage(level + ", sitting still");
                 Check(garbagePerFrame < MostGarbage && ownPerFrame < MostOwnGarbage, "garbage, " + level + ": sitting still throws away next to nothing (" + garbagePerFrame.ToString("0") + " bytes per frame, of which the game itself " + ownPerFrame.ToString("0") + ")");
+                // An earlier part of the test leaves the handbrake on: without this the car stood still here.
+                VehicleNet.TestHandbrake = false;
+                VehicleNet.TestBrake = 0f;
                 VehicleNet.TestThrottle = 0.35f;
                 VehicleNet.TestSteer = 0.5f;
                 yield return 2f;
                 yield return CountGarbage(level + ", driving");
-                Check(garbagePerFrame < MostGarbage && ownPerFrame < MostOwnGarbage, "garbage, " + level + ": driving throws away next to nothing (" + garbagePerFrame.ToString("0") + " bytes per frame, of which the game itself " + ownPerFrame.ToString("0") + ")");
+                Check(car.net.Shown.speed * 3.6f > 15f, "garbage, " + level + ": the car really drives (" + (car.net.Shown.speed * 3.6f).ToString("0") + " km/h)");
+                Check(garbagePerFrame < MostGarbageDriving && ownPerFrame < MostOwnGarbage, "garbage, " + level + ": driving throws away next to nothing (" + garbagePerFrame.ToString("0") + " bytes per frame, of which the game itself " + ownPerFrame.ToString("0") + ")");
                 VehicleNet.TestThrottle = 0f;
                 VehicleNet.TestSteer = 0f;
                 yield return LeaveAndRemove();
@@ -74,10 +80,12 @@ namespace CityGame.Vehicles.Editor
             ProfilerDriver.memoryRecordMode = ProfilerMemoryRecordMode.GCAlloc;
             ProfilerDriver.enabled = true;
             int from = Time.frameCount;
+            float began = Time.unscaledTime;
             while (Time.frameCount - from < GarbageFrames)
             {
                 yield return null;
             }
+            float rate = (Time.frameCount - from) / Mathf.Max(0.001f, Time.unscaledTime - began);
             ProfilerDriver.enabled = was;
             ProfilerDriver.memoryRecordMode = ProfilerMemoryRecordMode.None;
             ProfilerDriver.profileEditor = editorToo;
@@ -107,7 +115,8 @@ namespace CityGame.Vehicles.Editor
             }
             garbagePerFrame = total / Mathf.Max(1, frames);
             ownPerFrame = Callers.Where(p => !p.Key.Contains("UnityEngine::GUIStyle.")).Sum(p => p.Value) / Mathf.Max(1, frames);
-            StringBuilder text = new StringBuilder("SEATED GARBAGE " + what + ": " + garbagePerFrame.ToString("0", CultureInfo.InvariantCulture) + " bytes per frame, the game itself " + ownPerFrame.ToString("0", CultureInfo.InvariantCulture) + " (" + frames + " frames)");
+            StringBuilder text = new StringBuilder("SEATED GARBAGE " + what + ": " + garbagePerFrame.ToString("0", CultureInfo.InvariantCulture) + " bytes per frame, the game itself " + ownPerFrame.ToString("0", CultureInfo.InvariantCulture) + " (" + frames + " frames, " + rate.ToString("0", CultureInfo.InvariantCulture) + " per second, "
+                + (car != null && car.net != null ? (car.net.Shown.speed * 3.6f).ToString("0", CultureInfo.InvariantCulture) : "-") + " km/h)");
             foreach (KeyValuePair<string, double> s in Callers.OrderByDescending(p => p.Value).Take(12))
             {
                 text.Append("\nALLOCATED IN ").Append((s.Value / Mathf.Max(1, frames)).ToString("0", CultureInfo.InvariantCulture)).Append("  ").Append(s.Key);

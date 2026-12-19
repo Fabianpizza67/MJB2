@@ -201,6 +201,7 @@ Version 6 (game protocol 12) adds `boot_litres` per model, a `price_cents` for e
 kind `wide`, and the model `corvane_halden`. **You do not have to edit your file.** A model that is missing from your `vehicles.config.json` is used with
 the numbers of `vehicles.config.example.json` (they are built into the server), and the log says so at the start and at `reloadconfig`. That also means
 that a model cannot be taken out of the game by deleting it from the file. The file itself is never changed.
+Protocol 12 has no database migration: the newest one is still 008. Clients of protocol 11 are refused, so server and clients have to be replaced together.
 
 Cars are stored in the tables `vehicles`, `vehicle_keys` and `account_items` (migration `003_vehicles.sql`, run automatically
 at start). Migration `006_car_parts.sql` adds two columns to `vehicles`: the missing parts and auto-unlock. It changes no existing data.

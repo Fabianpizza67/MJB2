@@ -1785,3 +1785,13 @@ Corvane EQ, speed readout on, in the editor on the development computer (bytes p
 - **Indicators** are clear inside; outside about a seventh as loud and gone at 10 m.
 - **Found by looking at the spectrum:** the first engine loops had nearly everything under 250 Hz, which small speakers cannot play. They were made brighter. How it really sounds can only be judged by ear.
 - **Tests:** `SelfTestsCarSound` (seams, peaks, bad samples, time, pitch, caps) and the sound part of `City/Run Car Look And Sound Play Test`.
+
+### Tests, checks and what they found (part 5; protocol 12, no migration, not deployed)
+- **A protocol 11 client is refused.** Checked with a message of protocol 11 in the online test, and with the real protocol 11 test client that was still in `Builds`: the server answers "Update the game: your version does not match the server."
+- **New tests:** wheels in the arches, levels of detail, the estate, lights and sounds as self-tests (groups CarBodies, Estate, CarLights, CarSound), and `City/Run Car Look And Sound Play Test` in Play mode.
+- **Found and fixed in this build:** the check for a police siren read the tier of the car as text every frame (garbage); the tier is now remembered like the kind of engine. The shared car meshes were not made again after leaving Play mode in the editor.
+- **Older, found now:** texts on the screen could share one place in the small memory for labels and push each other out every frame. It was chance whether that happened. The memory is larger now and looks in eight places; sitting in a car makes 0 bytes of the game's own.
+- **A check that checked nothing:** in the full cabin test the handbrake was still on when the garbage of "driving" was measured, so the car stood still. It drives now and the test asks for that. Driving makes about 1100 to 1500 bytes per frame at 60 frames per second, of which 50 to 86 of the game itself; the rest is Unity drawing the changing speed. The limit for the total while driving is therefore 2000 bytes (it was 700, the same as sitting still). The limits for sitting still and for the game's own share are as before. The figures for driving in "Memory thrown away per frame" above may have been measured on a standing car.
+- **Database tests** ran on an empty test database. On a test database that was already used, four checks about starting money fail, because account 1 got it in an earlier run.
+- **Builds:** `Builds/Client-Windows`, `Builds/Server` and the test pair are protocol 12. `Client-Windows.zip` and the Mac and Linux clients are still protocol 11, which is what the live server runs: keep using those until protocol 12 is installed there.
+- Nothing was measured on a weak computer.

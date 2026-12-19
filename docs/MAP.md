@@ -78,6 +78,7 @@ Known and not changed:
 - The alleys north and south of the main streets at x -115 and 115 are dead ends at pavement height. They have dead-end signs and are not in the navigation.
 - The four ends of the main streets and the ends of the Shopping Street and Park Road stop at the edge of the map.
 - Driving slowly into the west end of the Gate Road (x -149 .. -143) takes a car to the test area. That is the car gate and works as before, so the navigation stops at x -138.
+- The kiosk of the test area (outside the map, around z 600) lends every model of the car config, nine now, with the Corvane Halden as the last one.
 - The bike bridges (x -35, 40, 60 and -50, 50) are for bikes, but cars can drive over them too. The bridges were not changed: no geometry, signs or objects.
   What stopped a car was the car's own collision box. It did not tilt with the car, and it bumped into the hidden ends of the boxes that make the arch and into the
   seams of the pavement. Now it tilts, and it ignores those ends and everything lower than the car's belly. There was no invisible wall and no rule.

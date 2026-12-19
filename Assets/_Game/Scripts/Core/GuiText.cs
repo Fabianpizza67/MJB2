@@ -9,23 +9,42 @@ namespace CityGame.Core
     /// </summary>
     public static class GuiText
     {
-        private const int Slots = 64;
+        private const int Slots = 256;
+        /// <summary>Places a text may be in. With one, two labels that land on the same place would push each other out every frame.</summary>
+        private const int Tries = 8;
         private static readonly string[] Texts = new string[Slots];
         private static readonly GUIContent[] Contents = new GUIContent[Slots];
+        private static int next;
 
         public static GUIContent Of(string text)
         {
-            int slot = (RuntimeHelpers.GetHashCode(text) & 0x7FFFFFFF) % Slots;
-            if (Contents[slot] == null)
+            int first = RuntimeHelpers.GetHashCode(text) & (Slots - 1);
+            int free = -1;
+            for (int i = 0; i < Tries; i++)
             {
-                Contents[slot] = new GUIContent();
+                int slot = (first + i) & (Slots - 1);
+                if (Contents[slot] == null)
+                {
+                    free = free < 0 ? slot : free;
+                }
+                else if (ReferenceEquals(Texts[slot], text))
+                {
+                    return Contents[slot];
+                }
             }
-            if (!ReferenceEquals(Texts[slot], text))
+            if (free < 0)
             {
-                Texts[slot] = text;
-                Contents[slot].text = text;
+                // All taken: push out one of them, another one each time.
+                next = (next + 1) % Tries;
+                free = (first + next) & (Slots - 1);
             }
-            return Contents[slot];
+            if (Contents[free] == null)
+            {
+                Contents[free] = new GUIContent();
+            }
+            Texts[free] = text;
+            Contents[free].text = text;
+            return Contents[free];
         }
     }
 }

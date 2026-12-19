@@ -81,7 +81,20 @@ namespace CityGame.Vehicles
         public bool driver_map = false;
 
         public VehicleScreen Screen => VehicleEquipment.ParseScreen(screen, Tier);
-        public VehicleTier Tier => ParseTier(tier);
+        /// <summary>Like <see cref="Energy"/>: asked every frame, read again only when the word changed.</summary>
+        public VehicleTier Tier
+        {
+            get
+            {
+                if (!ReferenceEquals(tierRead, tier))
+                {
+                    tierRead = tier;
+                    tierKind = ParseTier(tier);
+                }
+                return tierKind;
+            }
+        }
+
         /// <summary>Asked every frame by every car, so the word from the file is only read again when it changed.</summary>
         public EnergyKind Energy
         {
@@ -96,6 +109,8 @@ namespace CityGame.Vehicles
             }
         }
 
+        [System.NonSerialized] private string tierRead;
+        [System.NonSerialized] private VehicleTier tierKind;
         [System.NonSerialized] private string energyRead;
         [System.NonSerialized] private EnergyKind energyKind;
         public DriveKind Drive => ParseDrive(drive);
