@@ -1719,3 +1719,29 @@ Corvane EQ, speed readout on, in the editor on the development computer (bytes p
 - The car config on the VM is still the older file and was kept. The new braking, gearbox, damage and rollover numbers are filled in from memory. The three example files are the new ones (cars: version 5). Force feedback is a personal setting on the player's computer, so the server has no file for it.
 - Afterwards the three test databases, the test user and the working folder were removed by name. Nothing else on the VM was removed.
 - Windows, Linux and Mac clients were built again with the real domain (which stays out of the repository). All older archives are in `Builds/OLD-do-not-send`, also the protocol 8 one that had its own folder. `Client-Windows (2).zip` is the user's, holds protocol 10 and was left alone.
+
+## Car step 4: bodies, wheels, lights, a ninth model and sounds (decisions made while unattended)
+
+### How it worked before (part 0, read-only discovery)
+- **Bodies.** Everything is made by code, nothing is imported. `VehicleStyle` works the shape out of the model's length, width, height and seats, `VehicleModelMeshes` builds one body, one glass, one wheel and 8 lamp meshes per model and colour (about 1000 triangles) and shares them between cars. The paint is a vertex colour (10 colours), gloss is its alpha. There was one body for all quality levels; distance only switched small things off (35 and 160 m, 60 % of that on Low). No real LODs.
+- **Interior.** The seats, the dashboard, the windows and the view use the same `VehicleStyle` numbers (belt line, windscreen, roof). So the new bodies must keep the glass where it is.
+- **Why wheels stick out.** On every model, not only the top cars: the body had no wheel arches at all, only a flat side with three dark blocks over each wheel. To keep the wheel visible `VehicleStyle` moved it 1.5 cm outside the side. At full steering the front of the tyre came out much further. There was no suspension travel in the picture.
+
+| Model | L x W x H (m) | Wheelbase | Track in config | Track drawn | Tyre radius / width | Out at rest | Out at full lock |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| zeppa_uno | 3.65 x 1.65 x 1.48 | 2.38 | 1.42 | 1.50 | 0.29 / 0.18 | 1.5 cm | 17 cm |
+| orvik_e | 3.60 x 1.66 x 1.55 | 2.42 | 1.44 | 1.51 | 0.29 / 0.18 | 1.5 cm | 17 cm |
+| lindro_familia | 4.60 x 1.80 x 1.48 | 2.70 | 1.55 | 1.63 | 0.32 / 0.20 | 1.5 cm | 18 cm |
+| lindro_sedan | 4.65 x 1.80 x 1.44 | 2.72 | 1.56 | 1.63 | 0.32 / 0.20 | 1.5 cm | 18 cm |
+| corvane_eq | 4.95 x 1.93 x 1.45 | 2.95 | 1.65 | 1.75 | 0.34 / 0.21 | 1.5 cm | 19 cm |
+| astrel_terra | 4.85 x 1.95 x 1.72 | 2.90 | 1.66 | 1.77 | 0.37 / 0.21 | 1.5 cm | 20 cm |
+| velcore_fulmine | 4.55 x 1.98 x 1.18 | 2.65 | 1.65 | 1.79 | 0.34 / 0.22 | 1.5 cm | 18 cm |
+| politie | 4.75 x 1.82 x 1.46 | 2.72 | 1.58 | 1.65 | 0.33 / 0.20 | 1.5 cm | 19 cm |
+
+  On the supercar the top of the tyre (0.68 m) is almost as high as the belt line (0.69 m) and higher than the nose (0.47 m), so the wheel also came through the top.
+- **Lights.** Lamps swap between an off and an on material. One spot light, only for the local driver's own car and not on Low. The blue lights of the police car came on with the hazard lights.
+- **Sounds.** `VehicleSoundBank` makes one engine loop, one electric whine, horn, tick, squeal, crash and lock chirp by code the first time a car is heard. `VehicleAudio` plays them for the nearest 8 cars (4 on Low). There is no audio mixer: `CabinSound` puts a filter on the listener for shut windows, and the own car skips it. There was no volume setting.
+- **Hooks of the gearbox:** `VehicleNet.EngineRpm`, `EngineGear`, `EngineLoad` (0 to 1) on every computer, also for other people's cars. Also in the shown state: slip, throttle, brake, handbrake, lever and whether the car is off its wheels.
+- **Models** are entries in `vehicles.config.json` (brand, tier, energy, seats, screen, driver display, price). The app of a car follows from the brand name and the tier. The kiosk of the test lot and `spawncar` list every model in the config. Every `price_cents` was 0: nothing in the game sells cars yet.
+- **The live file.** The server reads its own `vehicles.config.json` and brings an older one up to date in memory (`VehicleConfig.Upgrade`); the file itself is never written. A model that was missing in it stayed missing.
+- **Tests** are menu items: `City/Run Self-Tests` (with the database part when `server.config.json` names a `_test` database), `Run Vehicle Self-Tests`, `Run Self-Tests In Play Mode`, and the play tests Shop, Movement, Animation, Vehicle, Phone And Health, Roads, Cabin, Driving and Online. Each ends with one PASS or FAIL line in the console.
