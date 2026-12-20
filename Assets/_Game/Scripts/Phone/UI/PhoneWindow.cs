@@ -49,6 +49,15 @@ namespace CityGame.Phones.UI
 
         public string OpenApp => pageId;
 
+        private Vector2 corner;
+        private float pixels = 1f;
+
+        /// <summary>Where a point of the phone's screen is in the game window, as it was last drawn. For the tests.</summary>
+        public Vector2 ToPixels(Vector2 at)
+        {
+            return corner + (at + new Vector2(Bezel, Bezel)) * pixels;
+        }
+
         private void Awake()
         {
             useGUILayout = false;
@@ -172,13 +181,16 @@ namespace CityGame.Phones.UI
         private void OnGUI()
         {
             Rect place = Place(Screen.width, Screen.height, UiPrefs.Scale, out float unit);
+            corner = place.position;
+            pixels = unit;
             Matrix4x4 previous = GUI.matrix;
             GUI.depth = -10;
             GUI.matrix = Matrix4x4.TRS(new Vector3(place.x, place.y, 0f), Quaternion.identity, new Vector3(unit, unit, 1f));
 
             Rect screen = new Rect(0f, 0f, Width - 2f * Bezel, Height - 2f * Bezel);
             PhoneTheme theme = PhoneTheme.Current;
-            Ui.Begin(new Rect(Bezel, Bezel, screen.width, screen.height), Focused);
+            // The case and the line above it only need to be drawn. Begin reads the mouse and may run only once per event: a second one would
+            // find the button already let go, and no click would ever count.
             Ui.Fill(new Rect(0f, 0f, Width, Height), theme.body, 38f);
             DrawHint(theme);
             GUI.BeginGroup(new Rect(Bezel, Bezel, screen.width, screen.height));

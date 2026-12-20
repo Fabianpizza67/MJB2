@@ -42,6 +42,7 @@ namespace CityGame.Phones.UI
         private bool modalOpen;
         private bool drawingModal;
         private float scrollBy;
+        private bool fieldFocused;
         private Rect scrollView;
 
         /// <summary>The phone has the mouse (or the controller); otherwise it is only shown.</summary>
@@ -56,6 +57,14 @@ namespace CityGame.Phones.UI
         public bool Pointing => pointing;
 
         public PhoneTheme Theme { get; private set; }
+
+        /// <summary>The controls of the last picture and where they are, in screen units. For the tests.</summary>
+        public int TargetCount => shownCount;
+
+        public Rect TargetAt(int index)
+        {
+            return targets[index].rect;
+        }
 
         /// <summary>Where the last click was, in screen units (for tapping a point on a map).</summary>
         public Vector2 Pointer => controller ? selected.center : mouse;
@@ -81,6 +90,7 @@ namespace CityGame.Phones.UI
             mouse = e.mousePosition;
             pointing = false;
             clicked = false;
+            fieldFocused = false;
             if (e.type == EventType.Repaint)
             {
                 targetCount = 0;
@@ -154,8 +164,8 @@ namespace CityGame.Phones.UI
         public void End()
         {
             Event e = Event.current;
-            // Another window can leave the keyboard on one of its own controls: only the phone's fields have a name here.
-            Typing = Interactive && !pointing && GUIUtility.keyboardControl != 0 && GUI.GetNameOfFocusedControl().Length > 0;
+            // Another window (or a page that was just left) can leave the keyboard on one of its own controls: only fields drawn now count.
+            Typing = Interactive && !pointing && GUIUtility.keyboardControl != 0 && fieldFocused;
             dragged = Vector2.zero;
             if (e.type == EventType.Repaint)
             {

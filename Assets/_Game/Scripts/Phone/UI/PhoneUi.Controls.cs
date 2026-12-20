@@ -14,8 +14,21 @@ namespace CityGame.Phones.UI
 
         public string EditText => editText;
 
+        /// <summary>What is in the field that has (or last had) the keyboard. For the tests.</summary>
+        public string FocusedText { get; private set; } = string.Empty;
+
+        /// <summary>How many times a control was used. For the tests.</summary>
+        public int Uses { get; private set; }
+
         /// <summary>Makes a rectangle clickable and selectable. True in the moment it is used.</summary>
         public bool Hit(Rect rect, float radius = 10f)
+        {
+            bool used = Used(rect, radius);
+            Uses += used ? 1 : 0;
+            return used;
+        }
+
+        private bool Used(Rect rect, float radius)
         {
             if (!Interactive || (modalOpen && !drawingModal))
             {
@@ -159,7 +172,13 @@ namespace CityGame.Phones.UI
             if (Interactive && !controller && !pointing && !modalOpen)
             {
                 GUI.SetNextControlName(key);
-                return lines ? GUI.TextArea(rect, value, max, style) : GUI.TextField(rect, value, max, style);
+                string typed = lines ? GUI.TextArea(rect, value, max, style) : GUI.TextField(rect, value, max, style);
+                if (GUI.GetNameOfFocusedControl() == key)
+                {
+                    fieldFocused = true;
+                    FocusedText = typed;
+                }
+                return typed;
             }
             Label(rect, value, style);
             if (Hit(rect, 8f))
