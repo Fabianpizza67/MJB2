@@ -1826,3 +1826,7 @@ Corvane EQ, speed readout on, in the editor on the development computer (bytes p
 - **Stored together:** the move, its money log line, the bank row and the admin log line are queued in the same frame and stored as one unit.
 - **The maximum** is `admin_money_max_euros` (1 to 1,000,000,000). An older `server.config.json` without it uses 1,000,000; the file on the server does not have to change.
 - **Protocol stays 12:** no message between client and server changed. There is no migration.
+
+### Click test that failed once
+- `Run Phone Click Play Test` failed once with 7 of 679 checks, all within a few seconds in the car on Low: clicks did nothing there, while the clicks before and after worked. The same code then passed 15 times in a row. The cause is not known; the real mouse or another window getting in between is only a guess.
+- A failed check now also tells the frame time, the focus, the real mouse and what the phone saw during the last click, so a next time can be explained.

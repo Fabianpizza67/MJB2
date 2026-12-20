@@ -30,6 +30,7 @@ namespace CityGame.Phones.EditorTools
         private static int checks;
         private static string where = string.Empty;
         private static VehicleEntry car;
+        private static string lastClick = string.Empty;
 
         static PhoneClickPlayTest()
         {
@@ -167,7 +168,7 @@ namespace CityGame.Phones.EditorTools
             checks++;
             if (!good)
             {
-                Failures.Add(where + ": " + what);
+                Failures.Add(where + ": " + what + "   [" + lastClick + "]");
             }
         }
 
@@ -252,10 +253,31 @@ namespace CityGame.Phones.EditorTools
         private static async Task Click(Vector2 at)
         {
             Vector2 pixel = Phone.Window.ToPixels(at);
+            string before = State();
             await Send(new Event { type = EventType.MouseDown, button = 0, clickCount = 1, mousePosition = pixel, modifiers = EventModifiers.Alt });
             await Frames(2);
+            string held = State();
             await Send(new Event { type = EventType.MouseUp, button = 0, clickCount = 1, mousePosition = pixel, modifiers = EventModifiers.Alt });
             await Frames(3);
+            lastClick = "click at " + pixel + "; before " + before + "; held " + held + "; after " + State();
+        }
+
+        /// <summary>What can get in the way of a click, for the line of a failed check: frame time, focus, the real mouse and what the phone saw.</summary>
+        private static string State()
+        {
+            System.Reflection.FieldInfo pressed = typeof(PhoneUi).GetField("pressed", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            System.Reflection.FieldInfo dragging = typeof(PhoneUi).GetField("dragging", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            string mice = string.Empty;
+            foreach (InputDevice device in InputSystem.devices)
+            {
+                if (device is Mouse m)
+                {
+                    mice += m.position.ReadValue() + (m.leftButton.isPressed ? "L" : "-") + (m.rightButton.isPressed ? "R" : "-");
+                }
+            }
+            return "f" + Time.frameCount + " dt" + (Time.unscaledDeltaTime * 1000f).ToString("0") + " focus " + Phone.IsFocused + " active " + UnityEditorInternal.InternalEditorUtility.isApplicationActive
+                + " win " + (EditorWindow.focusedWindow != null ? EditorWindow.focusedWindow.GetType().Name : "none") + " pressed " + pressed.GetValue(Ui) + " drag " + dragging.GetValue(Ui)
+                + " size " + Screen.width + "x" + Screen.height + " mouse " + mice;
         }
 
         private static Rect HomeBar => new Rect((PhoneWindow.Width - 2f * PhoneWindow.Bezel) * 0.5f - 60f, PhoneWindow.Height - 2f * PhoneWindow.Bezel - 36f, 120f, 30f);
