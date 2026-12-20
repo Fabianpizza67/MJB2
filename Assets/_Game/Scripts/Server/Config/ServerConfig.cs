@@ -51,6 +51,9 @@ namespace CityGame.Server
         /// <summary>Above this many cars in the world the log warns once (cars never despawn; there is no hard limit).</summary>
         public int vehicle_warning_count = 150;
 
+        /// <summary>The most one givemoney or takemoney command can move, in whole euros.</summary>
+        public int admin_money_max_euros = 1000000;
+
         /// <summary>Reads the file (missing = defaults) and the environment. Throws FormatException with a clear text.</summary>
         public static ServerConfig Load(string path, Func<string, string> environment)
         {
@@ -112,6 +115,7 @@ namespace CityGame.Server
             RequireRange(admin_log_days, 1, 3650, nameof(admin_log_days));
             RequireRange(min_handling_level, 1, 5, nameof(min_handling_level));
             RequireRange(vehicle_warning_count, 1, 100000, nameof(vehicle_warning_count));
+            RequireRange(admin_money_max_euros, 1, 1000000000, nameof(admin_money_max_euros));
             AuthEndPoint();
             List<string> proxies = new List<string>();
             for (int i = 0; trusted_proxy_ips != null && i < trusted_proxy_ips.Length; i++)

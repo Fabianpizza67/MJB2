@@ -14,5 +14,6 @@
     "backup_dir": "/var/backups/cityserver",
     "log_dir": "ServerLogs",
     "min_handling_level": 1,
-    "vehicle_warning_count": 150
+    "vehicle_warning_count": 150,
+    "admin_money_max_euros": 1000000
 }

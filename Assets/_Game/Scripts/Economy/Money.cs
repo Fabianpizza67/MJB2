@@ -9,6 +9,8 @@ namespace CityGame.Economy
         /// <summary>Card fee: 1 percent of the total (rounded half up to whole cents), at most 50 cents.</summary>
         public const long CardFeeCapCents = 50;
 
+        private const long MostTypedEuros = 1000000;
+
         public static long CardFee(long totalCents)
         {
             if (totalCents <= 0)
@@ -32,6 +34,12 @@ namespace CityGame.Economy
         /// <summary>Parses a typed euro amount ("1,29", "1.29", "€ 2", "0,5") into cents. False for anything else.</summary>
         public static bool TryParseEuros(string text, out long cents)
         {
+            return TryParseEuros(text, MostTypedEuros, out cents);
+        }
+
+        /// <summary>The same with another highest amount.</summary>
+        public static bool TryParseEuros(string text, long mostEuros, out long cents)
+        {
             cents = 0;
             if (string.IsNullOrWhiteSpace(text))
             {
@@ -47,7 +55,7 @@ namespace CityGame.Economy
             {
                 return false;
             }
-            if (euros < 0m || euros > 1000000m)
+            if (euros < 0m || euros > mostEuros)
             {
                 return false;
             }

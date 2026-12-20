@@ -113,6 +113,35 @@ namespace CityGame.Server
             });
         }
 
+        public List<CharacterInfo> FindCharacters(string name)
+        {
+            return Run(connection =>
+            {
+                List<CharacterInfo> found = new List<CharacterInfo>();
+                using (MySqlCommand command = Command(connection, null,
+                    "SELECT a.id, a.username, w.cash_cents, w.bank_cents, " + CharacterColumns + " "
+                    + "FROM accounts a JOIN characters c ON c.account_id = a.id JOIN wallets w ON w.account_id = a.id "
+                    + "WHERE a.username_lower = @0 OR (c.finished = 1 AND CONCAT(c.first_name, ' ', c.last_name) = @1) ORDER BY a.id", name.ToLowerInvariant(), name))
+                using (MySqlDataReader reader = command.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        CharacterInfo info = new CharacterInfo
+                        {
+                            accountId = Convert.ToInt64(reader["id"]), username = reader.GetString("username"),
+                            cashCents = reader.GetInt64("cash_cents"), bankCents = reader.GetInt64("bank_cents"), character = ReadCharacter(reader)
+                        };
+                        // The database also finds names with other accents.
+                        if (CharacterInfo.IsCalled(info.username, info.character, name))
+                        {
+                            found.Add(info);
+                        }
+                    }
+                }
+                return found;
+            });
+        }
+
         /// <summary>One CharacterJob: every part in the surrounding transaction, so all of it is stored or none of it.</summary>
         private static void ApplyCharacter(MySqlConnection connection, MySqlTransaction transaction, CharacterJob job)
         {

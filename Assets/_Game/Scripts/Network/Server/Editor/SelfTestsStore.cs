@@ -43,6 +43,7 @@ namespace CityGame.Network.Server.EditorTools
                 SelfTestsAccounts.Run(rig, "[MariaDB] ");
             }
             CityGame.Characters.EditorTools.SelfTestsCharacterService.RunOn(store, () => new MySqlStore(config, migrations), "[MariaDB] ");
+            SelfTestsAdminMoney.RunOn(store, () => new MySqlStore(config, migrations), "[MariaDB] ");
             Vehicles003(config);
             CityGame.World.EditorTools.SelfTestsWorldControls.StoreRoundTrip(store, () => new MySqlStore(config, migrations), "[MariaDB] ");
             CityGame.Vehicles.EditorTools.SelfTestsVehicleStore.RunOn(store, () => new MySqlStore(config, migrations), "[MariaDB] ");

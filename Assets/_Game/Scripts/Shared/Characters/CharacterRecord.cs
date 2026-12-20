@@ -102,6 +102,13 @@ namespace CityGame.Characters
         public List<NameHistoryEntry> history = new List<NameHistoryEntry>();
         public long cashCents;
         public long bankCents;
+
+        /// <summary>Whether a name typed by an admin is this account's username or its finished character's full name.</summary>
+        public static bool IsCalled(string username, CharacterRecord character, string name)
+        {
+            return string.Equals(username, name, StringComparison.OrdinalIgnoreCase)
+                || character.finished && string.Equals(character.FullName, name, StringComparison.OrdinalIgnoreCase);
+        }
     }
 
     /// <summary>Rules about ID cards that client and server share.</summary>

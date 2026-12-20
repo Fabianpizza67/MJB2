@@ -36,6 +36,7 @@ namespace CityGame.Core.EditorTools
             Run("Movement", CityGame.Player.EditorTools.SelfTestsMovement.Run);
             Run("Auth", CityGame.Network.Server.EditorTools.SelfTestsAuth.Run);
             Run("Store", CityGame.Network.Server.EditorTools.SelfTestsStore.Run);
+            Run("AdminMoney", CityGame.Network.Server.EditorTools.SelfTestsAdminMoney.Run);
             Run("Repository", CityGame.Network.Server.EditorTools.SelfTestsRepository.Run);
             Run("CharacterRules", CityGame.Characters.EditorTools.SelfTestsCharacterRules.Run);
             Run("Characters", CityGame.Characters.EditorTools.SelfTestsCharacterService.Run);

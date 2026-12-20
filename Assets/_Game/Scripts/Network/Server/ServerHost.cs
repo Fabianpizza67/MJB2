@@ -57,6 +57,7 @@ namespace CityGame.Network.Server
         public ServerConfig Config => config;
         public IGameStore Store => store;
         public WriteQueue Queue => queue;
+        public DbWalletService Wallet => wallet;
         public OnlineSessions Sessions => sessions;
         public SessionTokens Tokens => tokens;
         public IpBanList IpBans => ipBans;

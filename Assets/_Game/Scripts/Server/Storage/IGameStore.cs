@@ -102,6 +102,12 @@ namespace CityGame.Server
         /// <summary>Character, money and the whole name history of an account, for the admin console. Null when there is no such account.</summary>
         CharacterInfo LoadCharacterInfo(string username);
 
+        /// <summary>
+        /// Every finished character with exactly this first and last name, and the account with this username, with their money. Capitals do not
+        /// matter. Without card and name history.
+        /// </summary>
+        List<CharacterInfo> FindCharacters(string name);
+
         SavedWorld LoadWorld();
 
         /// <summary>Every car, car key and item stack (cars are spawned again where they were parked).</summary>

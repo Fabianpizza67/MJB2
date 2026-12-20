@@ -26,6 +26,7 @@ namespace CityGame.Network.Server
             + "  say <message>                        message on every player's screen\n"
             + "  save                                 save everything now\n"
             + "  stop                                 save everything and shut down\n"
+            + MoneyHelp
             + PlayerHelp
             + WorldHelp
             + VehicleService.AdminHelp;
@@ -97,6 +98,9 @@ namespace CityGame.Network.Server
                 case "deletechar":
                     return args.Count < 1 || args.Count > 2 ? "Use: deletechar <name> [confirm]"
                         : await DeleteCharacter(ConsoleName, args[0], args.Count == 2 && args[1] == ConfirmWord);
+                case "givemoney":
+                case "takemoney":
+                    return await AdjustMoney(ConsoleName, command.name == "givemoney", args);
                 case "say":
                     return Say(command.Rest(0));
                 case "save":

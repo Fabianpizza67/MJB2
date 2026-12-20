@@ -132,7 +132,22 @@ also copy them somewhere else now and then.
 Console commands: `help`, `list`, `kick <name> [reason]`, `ban <name> <30m|12h|2d|perm> <reason>`,
 `banip <ip> <time> <reason>`, `unban <name or ip>`, `setadmin <name> true|false`, `say <message>`, `save`, `stop`.
 After `stop` the server stays off until `sudo systemctl start cityserver`.
-Admins have the same in the game under F10 (without `banip`, `setadmin`, `say`, `save` and `stop`).
+Admins have the same in the game under F10 (without `banip`, `setadmin`, `say`, `save`, `stop` and the money commands).
+
+### Money
+
+Only on the server console:
+
+| Command | What it does |
+|---|---|
+| `givemoney <name> <euros> [cash]` | puts money in the bank of a character, or with `cash` in their pocket |
+| `takemoney <name> <euros> [cash]` | takes it away; a balance never goes below zero: when there is too little, nothing is taken and the answer says what they have |
+
+`<name>` is the name of the character (`givemoney Jan de Vries 12.50`) or the username. It also works for players who are offline. When more
+characters have the same name, the answer lists the usernames to choose from. Amounts are in euros and can have cents, with a point or a comma.
+The most per command is `admin_money_max_euros` in `server.config.json` (default 1000000; a file without it uses that).
+Every change is in the admin log (who, which character, how much, before and after) and the money log. Changes of the bank are also in the
+player's bank app as "Admin". Players who are online see their new balance at once and the message "Admin adjusted your balance".
 
 ### Time of day and weather
 
@@ -146,7 +161,7 @@ In the game: F10, the "Time" and "Weather" rows of buttons (admins only). Every 
 in `world_state` at once, so it survives a restart. Without commands the clock follows Amsterdam time. In development builds
 F5 moves the clock 3 hours on and F8 switches rain on or off on the host.
 
-Do not change money or shops in the database while the server runs: it keeps them in memory and would overwrite you.
+Do not change money or shops in the database while the server runs: it keeps them in memory and would overwrite you. Use `givemoney` and `takemoney`.
 
 ### Cars
 

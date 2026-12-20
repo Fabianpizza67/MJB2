@@ -147,6 +147,17 @@ namespace CityGame.Network
                     }
                     break;
                 }
+                case "untilmessage":
+                {
+                    // A message only stays for a moment, so this looks every frame.
+                    float until = Time.realtimeSinceStartup + 60f;
+                    while ((CityGame.Core.GameMessages.Last == null || !CityGame.Core.GameMessages.Last.Contains(words[1])) && Time.realtimeSinceStartup < until)
+                    {
+                        yield return null;
+                    }
+                    Say("message '" + CityGame.Core.GameMessages.Last + "'");
+                    break;
+                }
                 case "others":
                 {
                     StringBuilder seen = new StringBuilder();

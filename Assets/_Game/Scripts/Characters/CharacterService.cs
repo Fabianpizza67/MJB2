@@ -171,6 +171,9 @@ namespace CityGame.Characters
             }
         }
 
+        /// <summary>Everybody who is connected, also in the creator.</summary>
+        public ICollection<CharacterEntry> Entries => entries.Values;
+
         public CharacterEntry Find(ulong clientId)
         {
             return entries.TryGetValue(clientId, out CharacterEntry entry) ? entry : null;

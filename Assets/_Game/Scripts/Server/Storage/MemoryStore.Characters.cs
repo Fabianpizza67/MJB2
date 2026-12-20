@@ -80,6 +80,27 @@ namespace CityGame.Server
             }
         }
 
+        public List<CharacterInfo> FindCharacters(string name)
+        {
+            Ping();
+            lock (gate)
+            {
+                List<CharacterInfo> found = new List<CharacterInfo>();
+                foreach (Account account in byId.Values)
+                {
+                    if (CharacterInfo.IsCalled(account.record.username, account.character, name))
+                    {
+                        found.Add(new CharacterInfo
+                        {
+                            accountId = account.record.id, username = account.record.username, character = StoredCharacter(account),
+                            cashCents = account.player.cashCents, bankCents = account.player.bankCents
+                        });
+                    }
+                }
+                return found;
+            }
+        }
+
         /// <summary>Applies one CharacterJob and returns how to undo it (for a failed batch).</summary>
         private Action ApplyCharacter(CharacterJob job)
         {

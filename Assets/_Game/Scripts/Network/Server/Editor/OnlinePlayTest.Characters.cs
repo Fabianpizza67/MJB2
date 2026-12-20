@@ -60,7 +60,7 @@ namespace CityGame.Network.Server.EditorTools
                 Check(fees.InArrivalArea(Player(host, a).transform.position), "creator: the new character stands in the arrival area");
 
                 // The other client joins later and must see A's look.
-                clientB = StartClient("register " + b + " password1;login " + b + " password1;wait 1;others;untilcard;wait 8;others;quit", logB);
+                clientB = StartClient("register " + b + " password1;login " + b + " password1;wait 1;others;untilmessage Admin;wait 1;money;untilcard;wait 8;others;quit", logB);
 
                 // Town hall.
                 Player(host, a).GetComponent<PlayerController>().ServerTeleport(counter, 0f);
@@ -74,6 +74,13 @@ namespace CityGame.Network.Server.EditorTools
 
                 // Showing the card to the player in front.
                 await Until(() => Entry(host, b) != null && Entry(host, b).inWorld, "B in the world");
+                await Task.Delay(1500);
+                CharacterEntry entryB = Entry(host, b);
+                long hadB = Wallets.Service.GetBank(entryB.wallet);
+                string gave = await host.Admin.Execute("givemoney " + b + " 12.50");
+                Check(gave.Contains("12,50") && Wallets.Service.GetBank(entryB.wallet) == hadB + 1250, "console: givemoney to somebody who is online (" + gave + ")");
+                Check((await host.Admin.Execute("givemoney " + entryB.record.FullName + " 3 cash")).Length > 0 && (await host.Admin.Execute("takemoney " + b + " 1 cash")).Contains("2,00")
+                    && Wallets.Service.GetCash(entryB.wallet) == 200, "console: givemoney and takemoney with cash");
                 Player(host, a).GetComponent<PlayerController>().ServerTeleport(square, 0f);
                 await Task.Delay(1500);
                 Transform shower = Player(host, a).transform;
@@ -110,6 +117,12 @@ namespace CityGame.Network.Server.EditorTools
             Check((await Stored(host, a)).character.mustRename,
                 "console: forcerename is stored");
             Check((await host.Admin.Execute("setname " + a + " Piet de Vries")).Contains("Piet de Vries"), "console: setname with a two-word last name");
+            long had = (await Stored(host, a)).bankCents;
+            Check((await host.Admin.Execute("givemoney Piet de Vries 100")).Contains("got") && (await Stored(host, a)).bankCents == had + 10000, "console: givemoney by character name while offline");
+            Check((await host.Admin.Execute("takemoney " + a + " 900000")).Contains("below zero") && (await host.Admin.Execute("takemoney " + a + " 100")).Contains("lost")
+                && (await Stored(host, a)).bankCents == had, "console: takemoney refuses to go below zero, and takes what is there");
+            Check((await host.Admin.Execute("help")).Contains("givemoney") && (await host.Admin.Execute("givemoney " + a + " 1000000.01")).Contains("At most"), "console: help lists givemoney, and there is a maximum");
+            Check(host.Store.RecentLog(LogKind.Admin, 200).Exists(line => line.Contains("takemoney Piet de Vries (" + a + ") 100.00 bank")), "admin log: takemoney was written down");
             Check((await host.Admin.Execute("setname " + a + " x y")).Length > 0 && (await Stored(host, a)).character.firstName == "Piet", "console: a bad name is refused");
             Check((await host.Admin.Execute("deletechar " + a)).Contains("confirm") && (await Stored(host, a)).character.finished, "console: deletechar asks first");
             Check((await host.Admin.Execute("deletechar " + a + " confirm")).Contains("was deleted"), "console: deletechar with confirm");
@@ -136,6 +149,7 @@ namespace CityGame.Network.Server.EditorTools
             Check(a.Contains("barber ok") && a.Contains("drop ok"), "client: barber and drop worked");
             Check(b.Contains("others 1 [made True"), "late joiner: sees the other player's finished look");
             Check(b.Contains("card shown to me: 'Jan Smit'"), "show: the player in front sees the card");
+            Check(b.Contains("message 'Admin adjusted your balance'") && b.Contains("money 200 " + (Start + 1250)), "client: gets the message and sees the new balance");
             Check(b.Contains("hair 3 ") && b.Contains("width 122"), "sync: sees the new hair and body width after the barber");
             if (Failures.Count > 0)
             {
