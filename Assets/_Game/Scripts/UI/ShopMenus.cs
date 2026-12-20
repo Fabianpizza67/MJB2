@@ -230,7 +230,7 @@ namespace CityGame.UI
 
             GUILayout.BeginHorizontal();
             GUILayout.Label("Type a price (euro):", GUILayout.Width(170f));
-            string typed = GUILayout.TextField(typedPrice, 10, GUILayout.Width(120f));
+            string typed = GUILayout.TextField(TextPaste.Field("shop_price", typedPrice, 10), 10, GUILayout.Width(120f));
             if (typed != typedPrice)
             {
                 typedPrice = typed;

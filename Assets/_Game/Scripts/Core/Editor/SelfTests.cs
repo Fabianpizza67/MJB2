@@ -24,6 +24,7 @@ namespace CityGame.Core.EditorTools
             Run("Furniture", SelfTestsFurniture.Run);
             Run("DayNight", SelfTestsDayNight.Run);
             Run("Settings", SelfTestsSettings.Run);
+            Run("Text", SelfTestsText.Run);
             Run("ShopInterior", CityGame.Shop.EditorTools.SelfTestsShopInterior.Run);
             Run("Goods", CityGame.Shop.EditorTools.SelfTestsGoods.Run);
             Run("Money", CityGame.Economy.EditorTools.SelfTestsMoney.Run);
@@ -64,6 +65,7 @@ namespace CityGame.Core.EditorTools
             checks = 0;
             Run("Phone", CityGame.Phones.EditorTools.SelfTestsPhone.Run);
             Run("PhoneScreens", CityGame.Phones.EditorTools.SelfTestsPhoneScreens.Run);
+            Run("Text", SelfTestsText.Run);
             Run("Health", CityGame.Health.EditorTools.SelfTestsHealth.Run);
             Report("SELFTEST");
         }

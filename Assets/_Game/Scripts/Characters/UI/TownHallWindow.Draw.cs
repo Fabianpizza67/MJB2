@@ -1,3 +1,4 @@
+using CityGame.Core;
 using CityGame.Economy;
 using UnityEngine;
 
@@ -142,8 +143,7 @@ namespace CityGame.Characters.UI
         {
             GUILayout.BeginHorizontal();
             GUILayout.Label(label, textStyle, GUILayout.Width(150f));
-            GUI.SetNextControlName(control);
-            string typed = GUILayout.TextField(value, 20, GUILayout.Height(40f));
+            string typed = GUILayout.TextField(TextPaste.Field(control, value, 20), 20, GUILayout.Height(40f));
             if (typed != value)
             {
                 value = typed;

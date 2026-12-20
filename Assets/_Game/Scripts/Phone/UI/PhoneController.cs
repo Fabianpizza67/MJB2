@@ -100,7 +100,7 @@ namespace CityGame.Phones.UI
                 SetOpen(false);
                 return;
             }
-            if (!window.Ui.Typing && openAction.WasPressedThisFrame())
+            if (!TypesWith(openAction) && openAction.WasPressedThisFrame())
             {
                 if (IsOpen)
                 {
@@ -126,7 +126,7 @@ namespace CityGame.Phones.UI
             {
                 SetFocus(false);
             }
-            if (!window.Ui.Typing && mouseAction.WasPressedThisFrame() && !PhoneFocus.OtherWindowOpen)
+            if (!TypesWith(mouseAction) && mouseAction.WasPressedThisFrame() && !PhoneFocus.OtherWindowOpen)
             {
                 byController = mouseAction.activeControl != null && mouseAction.activeControl.device is Gamepad;
                 SetFocus(!focused);
@@ -158,8 +158,14 @@ namespace CityGame.Phones.UI
             }
             if (focused)
             {
-                PhoneFocus.Set(true, window.Ui.Typing || byController);
+                PhoneFocus.Set(true, window.Ui.Typing || window.Ui.Editing || byController);
             }
+        }
+
+        /// <summary>This key belongs to the text that is being typed. On the on-screen keyboard a controller keeps its own buttons.</summary>
+        private bool TypesWith(InputAction action)
+        {
+            return window.Ui.Typing || window.Ui.Editing && action.activeControl != null && action.activeControl.device is Keyboard;
         }
 
         private void UpdateController()

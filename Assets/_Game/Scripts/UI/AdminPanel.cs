@@ -292,7 +292,7 @@ namespace CityGame.UI
             WorldButton("Noon", "settime noon");
             WorldButton("Evening", "settime evening");
             WorldButton("Night", "settime night");
-            worldTime = GUILayout.TextField(worldTime, 5, GUILayout.Width(60f));
+            worldTime = GUILayout.TextField(TextPaste.Field("admin_time", worldTime, 5), 5, GUILayout.Width(60f));
             WorldButton("Set time", "settime " + worldTime.Trim());
             WorldButton("Freeze", "freezetime");
             WorldButton("Unfreeze", "unfreezetime");
@@ -364,7 +364,7 @@ namespace CityGame.UI
         {
             GUILayout.BeginVertical(GUILayout.Width(width));
             GUILayout.Label(label);
-            string result = GUILayout.TextField(value, maxLength);
+            string result = GUILayout.TextField(TextPaste.Field(label, value, maxLength), maxLength);
             GUILayout.EndVertical();
             return result;
         }

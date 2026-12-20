@@ -1,3 +1,4 @@
+using CityGame.Core;
 using CityGame.Net;
 using CityGame.Network;
 using Unity.Netcode;
@@ -235,8 +236,11 @@ namespace CityGame.UI
         private string Field(string label, string control, string value, int maxLength, bool secret)
         {
             GUILayout.Label(label);
-            GUI.SetNextControlName(control);
-            return secret ? GUILayout.PasswordField(value, '*', maxLength) : GUILayout.TextField(value, maxLength);
+            if (secret)
+            {
+                return GUILayout.PasswordField(TextPaste.Field(control, value, maxLength, secret: true), '*', maxLength);
+            }
+            return GUILayout.TextField(TextPaste.Field(control, value, maxLength), maxLength);
         }
 
         private void Open(Page next)

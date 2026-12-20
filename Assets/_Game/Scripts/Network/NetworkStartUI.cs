@@ -111,7 +111,7 @@ namespace CityGame.Network
         {
             GUILayout.BeginArea(new Rect(20f, 20f, 260f, 270f), GUI.skin.box);
             GUILayout.Label("Server address");
-            addressField = GUILayout.TextField(addressField, 64);
+            addressField = GUILayout.TextField(CityGame.Core.TextPaste.Field("start_address", addressField, 64), 64);
             GUILayout.Label("Port " + transport.ConnectionData.Port);
             GUILayout.Space(6f);
             // Off: host-mode players get a ready-made test character at once (quick tests); on: the full creator.

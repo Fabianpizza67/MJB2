@@ -1,3 +1,4 @@
+using CityGame.Core;
 using UnityEngine;
 
 namespace CityGame.Phones.UI
@@ -8,6 +9,8 @@ namespace CityGame.Phones.UI
         private string editKey;
         private string editText;
         private int editMax;
+        private bool editLines;
+        private bool editClosing;
 
         /// <summary>A field is being filled in with the on-screen keyboard (controller).</summary>
         public bool Editing => editKey != null;
@@ -163,6 +166,10 @@ namespace CityGame.Phones.UI
             if (editKey == key)
             {
                 value = editText;
+                if (editClosing)
+                {
+                    EditDone();
+                }
             }
             GUIStyle style = lines ? Theme.area : Theme.field;
             if (value.Length == 0 && !Typing)
@@ -171,9 +178,9 @@ namespace CityGame.Phones.UI
             }
             if (Interactive && !controller && !pointing && !modalOpen)
             {
-                GUI.SetNextControlName(key);
-                string typed = lines ? GUI.TextArea(rect, value, max, style) : GUI.TextField(rect, value, max, style);
-                if (GUI.GetNameOfFocusedControl() == key)
+                string typed = lines ? GUI.TextArea(rect, TextPaste.Field(key, value, max, true), max, style)
+                    : GUI.TextField(rect, TextPaste.Field(key, value, max), max, style);
+                if (GUIUtility.keyboardControl != 0 && GUI.GetNameOfFocusedControl() == key)
                 {
                     fieldFocused = true;
                     FocusedText = typed;
@@ -186,6 +193,8 @@ namespace CityGame.Phones.UI
                 editKey = key;
                 editText = value;
                 editMax = max;
+                editLines = lines;
+                editClosing = false;
             }
             return value;
         }
@@ -217,7 +226,8 @@ namespace CityGame.Phones.UI
         {
             if (editText.Length > 0)
             {
-                editText = editText.Substring(0, editText.Length - 1);
+                int last = editText.Length > 1 && char.IsLowSurrogate(editText[editText.Length - 1]) ? 2 : 1;
+                editText = editText.Substring(0, editText.Length - last);
             }
         }
 
@@ -225,6 +235,59 @@ namespace CityGame.Phones.UI
         public void EditDone()
         {
             editKey = null;
+            editClosing = false;
+        }
+
+        public void EditPaste()
+        {
+            editText += TextPaste.Clean(GUIUtility.systemCopyBuffer, editMax - editText.Length, editLines);
+        }
+
+        /// <summary>
+        /// A key of the real keyboard while the on-screen keyboard is open: types, erases, pastes and copies (the whole text). True when it
+        /// was Enter: the field then takes the text and closes with the next picture.
+        /// </summary>
+        public bool EditKey(Event e)
+        {
+            if (editKey == null || editClosing || e.type != EventType.KeyDown)
+            {
+                return false;
+            }
+            bool chord = (e.control || e.command) && !e.alt;
+            bool enter = e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter;
+            if (TextPaste.IsPaste(e))
+            {
+                EditPaste();
+            }
+            else if (chord)
+            {
+                if (TextPaste.IsCopy(e) && editText.Length > 0)
+                {
+                    GUIUtility.systemCopyBuffer = editText;
+                }
+            }
+            else if (e.keyCode == KeyCode.Backspace)
+            {
+                EditErase();
+            }
+            else if (enter && editLines)
+            {
+                EditType("\n");
+            }
+            else if (enter)
+            {
+                editClosing = true;
+            }
+            else if (e.character >= ' ' && e.character != (char)127)
+            {
+                EditType(e.character.ToString());
+            }
+            else
+            {
+                return false;
+            }
+            e.Use();
+            return enter && editClosing;
         }
     }
 }

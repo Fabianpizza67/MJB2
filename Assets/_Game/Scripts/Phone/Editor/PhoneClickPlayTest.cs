@@ -126,6 +126,7 @@ namespace CityGame.Phones.EditorTools
                 await Until(() => Player.Mount == null, "out of the car");
                 where = "controller, on foot";
                 await UseController(pad);
+                await ControllerTexts(pad, keyboard);
             }
             catch (Exception e)
             {

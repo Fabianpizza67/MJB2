@@ -19,6 +19,7 @@ namespace CityGame.Vehicles.Screens
         private const float RadioSeconds = 0.5f;
 
         private readonly CarDisplays displays = new CarDisplays();
+        private readonly CarScreenTyping typing = new CarScreenTyping();
         private InputAction clickAction;
         private InputAction scrollAction;
         private VehicleNet car;
@@ -39,6 +40,9 @@ namespace CityGame.Vehicles.Screens
         public CarScreen Screen { get; private set; }
 
         public CarDisplays Displays => displays;
+
+        /// <summary>The real keyboard types on the screen now.</summary>
+        public bool Typing => typing.Active;
 
         /// <summary>The look hits the centre screen of this car.</summary>
         public bool OnScreen { get; private set; }
@@ -71,6 +75,11 @@ namespace CityGame.Vehicles.Screens
             scrollAction = controls.FindAction("Vehicle/CabinScroll", true);
         }
 
+        private void OnDisable()
+        {
+            typing.GiveBack();
+        }
+
         private void OnDestroy()
         {
             displays.Release();
@@ -87,6 +96,7 @@ namespace CityGame.Vehicles.Screens
             {
                 Use(now);
             }
+            typing.Update(car != null && displays.ScreenUi.Editing && CanUse && HasControl);
             if (car == null)
             {
                 return;
@@ -120,6 +130,7 @@ namespace CityGame.Vehicles.Screens
             if (!sameCar)
             {
                 car = now;
+                displays.ScreenUi.EditDone();
                 Screen.Use(now);
                 Screen.Map.Forget();
                 if (now != null)
@@ -242,8 +253,13 @@ namespace CityGame.Vehicles.Screens
 
         private void OnGUI()
         {
-            if (car == null || !car.IsSpawned || Event.current.type != EventType.Repaint)
+            if (car == null || !car.IsSpawned)
             {
+                return;
+            }
+            if (Event.current.type != EventType.Repaint)
+            {
+                typing.OnKey(Event.current, displays.ScreenUi);
                 return;
             }
             displays.Paint(Screen);

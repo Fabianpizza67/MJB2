@@ -99,6 +99,10 @@ namespace CityGame.Phones.UI
             {
                 return;
             }
+            if (editKey != null && e.type == EventType.KeyDown)
+            {
+                EditKey(e);
+            }
             switch (e.type)
             {
                 case EventType.MouseDown:
@@ -173,6 +177,11 @@ namespace CityGame.Phones.UI
                 pointerClick = false;
                 scrollBy = 0f;
                 shownCount = targetCount;
+                if (editClosing)
+                {
+                    // The page with the field is gone.
+                    EditDone();
+                }
                 if (controller && Interactive)
                 {
                     KeepSelection();

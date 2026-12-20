@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using CityGame.Core;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -203,7 +204,7 @@ namespace CityGame.Vehicles
                     settingsChanged = true;
                 }
             }
-            rangeText = GUILayout.TextField(rangeText ?? Mathf.RoundToInt(s.range).ToString(), 4, GUILayout.Width(60f));
+            rangeText = GUILayout.TextField(TextPaste.Field("wheel_range", rangeText ?? Mathf.RoundToInt(s.range).ToString(), 4), 4, GUILayout.Width(60f));
             if (GUILayout.Button("Set", GUILayout.Width(50f)) && int.TryParse(rangeText, out int typed))
             {
                 s.range = Mathf.Clamp(typed, WheelSettings.MinRange, WheelSettings.MaxRange);

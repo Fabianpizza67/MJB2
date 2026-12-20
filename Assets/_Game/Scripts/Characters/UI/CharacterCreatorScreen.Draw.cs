@@ -1,3 +1,4 @@
+using CityGame.Core;
 using CityGame.Economy;
 using UnityEngine;
 
@@ -256,9 +257,8 @@ namespace CityGame.Characters.UI
         {
             GUI.Label(label, target == Row.FirstName ? "First name" : "Last name", labelStyle);
             Rect field = new Rect(rect.x + 210f, rect.y + 11f, rect.width - 210f - 118f, rect.height - 22f);
-            GUI.SetNextControlName(target == Row.FirstName ? FirstField : LastField);
             string before = target == Row.FirstName ? firstName : lastName;
-            string after = GUI.TextField(field, before, 20, fieldStyle);
+            string after = GUI.TextField(field, TextPaste.Field(target == Row.FirstName ? FirstField : LastField, before, 20), 20, fieldStyle);
             if (after != before)
             {
                 if (target == Row.FirstName)
