@@ -9,6 +9,17 @@ namespace CityGame.Net
         /// </summary>
         public const int Protocol = 12;
 
+        /// <summary>Raise this by one for every update that is published (see docs/UPDATES.md). Game and server may have different ones.</summary>
+        public const int PublishedBuild = 1;
+
+#if CITY_UPDATE_TEST
+        /// <summary>A client that says it is older than everything, for trying out the update.</summary>
+        public const int Build = 0;
+#else
+        /// <summary>What this game says it is.</summary>
+        public const int Build = PublishedBuild;
+#endif
+
         /// <summary>
         /// Version of Resources/Rules.txt. Raise it when the rules text changes: every player must accept again.
         /// </summary>

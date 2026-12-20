@@ -1871,3 +1871,20 @@ Corvane EQ, speed readout on, in the editor on the development computer (bytes p
 - **SomaFM** blocks Unity's standard name on purpose or by accident; that is not known. If they object to games, take the line out of the list.
 - **Tests:** group Radio in the self-tests (decoder with test tones made for it, a web server on this computer that redirects, sends titles, drops, stays silent and so on, stopping at any moment, and real stations when there is internet), and `City/Run Car Radio Play Test` with Unity's real sound.
 - **Not checked again: `Run Phone Click Play Test`.** It needs the Unity editor in front. Another program was in front, and then no click arrives anywhere, also in parts of the phone that were not changed (342 of 610 checks failed, the first ones on foot in the phone app).
+
+### Looking for an update (part 2)
+- **Numbers:** `GameVersion.PublishedBuild` is the number to raise for each update, starting at 1. `GameVersion.Build` is what a client says it is; that is the same number, except in the test client made by `City/Build/Update Test Client`, which says 0.
+- **Only a higher build number is an update.** Another protocol alone is not: without a newer build there is nothing to install.
+- **When the game looks:** once, 1.5 seconds after the start, on its own thread. After "Update the game" the Update button looks again. No internet, no release or a file that makes no sense: nothing is shown, unless the player pressed the button.
+- **Where downloads may come from:** only https, only the releases of this one GitHub project, and redirects only to GitHub's own file servers. The sha256 comes from the same place as the download, so it protects against damage, not against somebody who can publish releases in the project. Updates are not signed; that would need a secret key on the publishing computer.
+- **For tests:** `-updatemanifest` takes another address, but only one on this computer itself. With that, `-updatetest <log>` presses the button by itself and quits after the restart. Nobody can send a player to another server with these.
+- **The panel** stands to the right of the login window and is kept on the screen at every width. While downloading, logging in is off, so an update can never come in the middle of a game.
+
+### Installing (part 3)
+- **Everything happens inside the game folder,** in `update-work`. New files are then moved, not copied: on one disk that is quick, needs no extra space and cannot stop halfway through a file. A game folder that cannot be written in gives a message before anything is downloaded.
+- **Whole parts are swapped:** every file or folder at the top of the package replaces the one with that name. Other files in the folder stay. Settings and the login name are in the registry or the user's own folder, not in the game folder.
+- **Checks before the game closes:** size, sha256, no names that lead outside the folder, no links, and the program, the player library and the data must be there.
+- **Windows:** a `.cmd` with only `tasklist`, `ping` and commands of cmd itself. It waits at most 90 seconds for the game to close and tries a locked file ten times. It is started by a fixed relative name, because a folder name with `&` or brackets broke the first version.
+- **Linux and Mac:** one shell script. It makes the program executable again and takes the quarantine mark off on a Mac. A Mac app that was never moved out of Downloads runs from a hidden read-only copy; that gives a message to move it first.
+- **When replacing fails,** the old files go back, the old game starts and says so. If even going back fails, the backup is not deleted.
+- **Tests:** group Update in the self-tests does the whole way with a web server on this computer: redirect, wrong hash, too long, cut off, standing still, cancel, half archives, and the real helper scripts with a locked file. The shell script ran in Git's shell on Windows; not on a real Linux or Mac.

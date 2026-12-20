@@ -1,6 +1,7 @@
 using CityGame.Core;
 using CityGame.Net;
 using CityGame.Network;
+using CityGame.Updates;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -41,6 +42,7 @@ namespace CityGame.UI
         private GUIStyle messageStyle;
         private GUIStyle rulesStyle;
         private GUIStyle windowStyle;
+        private readonly UpdatePanel updatePanel = new UpdatePanel();
 
         private void Awake()
         {
@@ -50,7 +52,9 @@ namespace CityGame.UI
             focusNext = username.Length == 0 ? "username" : "password";
         }
 
-        private static bool Busy => OnlineClient.Instance != null && OnlineClient.Instance.State != OnlineClient.Phase.Idle;
+        private static bool Busy => UpdateService.Busy || LoggingIn;
+
+        private static bool LoggingIn => OnlineClient.Instance != null && OnlineClient.Instance.State != OnlineClient.Phase.Idle;
 
         private static bool InGame
         {
@@ -100,6 +104,9 @@ namespace CityGame.UI
             }
             GUI.enabled = true;
             GUILayout.EndArea();
+            GUI.enabled = !LoggingIn;
+            updatePanel.Draw(screenWidth, screenHeight, Width);
+            GUI.enabled = true;
             GUI.matrix = previous;
 
             if (focusNext != null && Event.current.type == EventType.Repaint)
@@ -230,7 +237,12 @@ namespace CityGame.UI
                         break;
                 }
             }
-            GUILayout.Label(text, messageStyle, GUILayout.MinHeight(48f));
+            bool update = text == AuthTexts.UpdateGame && UpdateService.Instance != null && !UpdateService.Instance.PanelOpen;
+            GUILayout.Label(text, messageStyle, GUILayout.MinHeight(update ? 20f : 48f));
+            if (update && GUILayout.Button("Update"))
+            {
+                UpdateService.Instance.Open();
+            }
         }
 
         private string Field(string label, string control, string value, int maxLength, bool secret)

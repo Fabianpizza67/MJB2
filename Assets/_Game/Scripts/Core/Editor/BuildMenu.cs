@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using Mono.Cecil;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
@@ -16,6 +17,8 @@ namespace CityGame.Core.EditorTools
     {
         public const string ServerDefine = "CITY_SERVER";
         public const string ServerFolder = "Builds/Server";
+        /// <summary>Makes a client that says it is build 0, to try the update with.</summary>
+        private const string UpdateTestDefine = "CITY_UPDATE_TEST";
         private const string ServerFile = "cityserver.x86_64";
         private static readonly string[] Scenes = { "Assets/_Game/Scenes/Neighbourhood.unity" };
 
@@ -51,9 +54,32 @@ namespace CityGame.Core.EditorTools
         public static void BuildAll()
         {
             Report(Server(BuildOptions.None)
-                + "\n" + Client(BuildTarget.StandaloneLinux64, "Builds/Client-Linux", "Game.x86_64", BuildOptions.None)
+                + "\n" + BuildClients());
+        }
+
+        /// <summary>The three clients for players. tools\publish-update.cmd uses this and reads the text.</summary>
+        public static string BuildClients()
+        {
+            return Client(BuildTarget.StandaloneLinux64, "Builds/Client-Linux", "Game.x86_64", BuildOptions.None)
                 + "\n" + Client(BuildTarget.StandaloneOSX, "Builds/Client-Mac", "Game.app", BuildOptions.None)
-                + "\n" + Client(BuildTarget.StandaloneWindows64, "Builds/Client-Windows", "Game.exe", BuildOptions.None));
+                + "\n" + Client(BuildTarget.StandaloneWindows64, "Builds/Client-Windows", "Game.exe", BuildOptions.None);
+        }
+
+        /// <summary>The same when the project is not open in Unity (command line, -batchmode).</summary>
+        public static void BuildClientsBatch()
+        {
+            string result = BuildClients();
+            Report(result);
+            if (result.Contains("FAILED"))
+            {
+                EditorApplication.Exit(1);
+            }
+        }
+
+        [MenuItem("City/Build/Update Test Client (Windows, says build 0)", priority = 82)]
+        public static void BuildUpdateTest()
+        {
+            Report(Client(BuildTarget.StandaloneWindows64, "Builds/Update-Test", "Game.exe", BuildOptions.None, UpdateTestDefine));
         }
 
         /// <summary>A Windows development client and server for end-to-end tests on this computer.</summary>
@@ -90,18 +116,19 @@ namespace CityGame.Core.EditorTools
             return result;
         }
 
-        private static string Client(BuildTarget target, string folder, string file, BuildOptions options)
+        private static string Client(BuildTarget target, string folder, string file, BuildOptions options, params string[] defines)
         {
             if (!BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.Standalone, target))
             {
                 return "FAILED  " + folder + ": the build module for " + target + " is not installed. Add it in Unity Hub (Installs, Add modules).";
             }
-            string result = Build(folder, target, folder + "/" + file, options, false, false);
+            string result = Build(folder, target, folder + "/" + file, options, false, false, defines);
+            WriteVersion(folder);
             List<string> found = FindServerCode(folder);
             return found.Count == 0 ? result : "FAILED  " + folder + " contains server code: " + string.Join(", ", found);
         }
 
-        private static string Build(string name, BuildTarget target, string path, BuildOptions options, bool server, bool dedicated)
+        private static string Build(string name, BuildTarget target, string path, BuildOptions options, bool server, bool dedicated, params string[] defines)
         {
             string folder = Path.GetDirectoryName(path);
             if (Directory.Exists(folder))
@@ -119,7 +146,7 @@ namespace CityGame.Core.EditorTools
                 targetGroup = BuildTargetGroup.Standalone,
                 subtarget = (int)(dedicated ? StandaloneBuildSubtarget.Server : StandaloneBuildSubtarget.Player),
                 options = options,
-                extraScriptingDefines = server ? new[] { ServerDefine } : new string[0]
+                extraScriptingDefines = server ? new[] { ServerDefine } : defines
             };
             BuildReport report = BuildPipeline.BuildPlayer(settings);
             EditorUserBuildSettings.standaloneBuildSubtarget = previousSubtarget;
@@ -132,6 +159,35 @@ namespace CityGame.Core.EditorTools
                 return "FAILED  " + name + ": " + report.summary.totalErrors + " errors, see the console.";
             }
             return "OK      " + name + " -> " + path + " (" + (report.summary.totalSize / (1024 * 1024)) + " MB)";
+        }
+
+        /// <summary>Writes next to the client which version its own code says it is, so an old build is never published under a new number.</summary>
+        private static void WriteVersion(string folder)
+        {
+            string target = folder + ".version.json";
+            File.Delete(target);
+            string[] code = Directory.GetFiles(folder, "CityGame.Shared.dll", SearchOption.AllDirectories);
+            if (code.Length != 1)
+            {
+                return;
+            }
+            using (AssemblyDefinition assembly = AssemblyDefinition.ReadAssembly(code[0]))
+            {
+                TypeDefinition version = assembly.MainModule.GetType(typeof(CityGame.Net.GameVersion).FullName);
+                File.WriteAllText(target, "{\"build\":" + Number(version, "Build") + ",\"protocol\":" + Number(version, "Protocol") + "}\n");
+            }
+        }
+
+        private static int Number(TypeDefinition type, string name)
+        {
+            foreach (FieldDefinition field in type.Fields)
+            {
+                if (field.Name == name)
+                {
+                    return (int)field.Constant;
+                }
+            }
+            return -1;
         }
 
         private static void CopyServerFiles(string folder)
