@@ -1940,3 +1940,11 @@ Corvane EQ, speed readout on, in the editor on the development computer (bytes p
 ### Found on the way: an update could fail for no good reason
 - The self-tests of the updater failed now and then, also before this work. Measured: in 6 of 200 rounds Windows refused to move the folder that was just unpacked (access denied), for at most 27 ms, probably because a virus scanner looks at new files. The player then read "could not be unpacked. Is there enough space on the disk?".
 - The move is now tried again for up to five seconds. Build 1 does not have this yet: who gets that message there has to press the button again.
+
+### Tests and builds (Parts 4 and 5)
+- **Self-tests** 2125 checks, **online** 214 checks with real client programs (also: use a code, a used code refused, a name that is taken leaves the code alone, log in again, every admin request refused for an inviter, panel money online and offline), **phone clicks** 679, **phone and health** 41, **cabin** 108, **car radio** 17, **driving memory** 7 with the same limits, **movement** 32, **driving** 122, **roads** 59, **vehicles** 52, **car look** 71, **shop** 29, **animation** 17. All pass.
+- The editor had no Game tab at first. Phone clicks, cabin and one movement check fail without it, as written down earlier; with the tab they pass.
+- The invite field was tested with key events: typing, deleting over a dash, and pasting with Ctrl+V and Cmd+V, with spaces, dashes and lower case.
+- The built Windows server and test client were also run outside the editor, with typed console commands.
+- **Not run: everything on MariaDB.** Docker was off and had to stay off, and there is no other test database here. So migration 009, the protocol 12 check on it, and two people racing for a last use are tested against the `-nodb` store and by reading only. `SelfTestsMigration009` and the invite tests run on MariaDB by themselves as soon as the test database answers: **do that once before deploying.**
+- The builds have build number 2 and protocol 13. The release is ready in `Builds\release-ready` and is not published.
