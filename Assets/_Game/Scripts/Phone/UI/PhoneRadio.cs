@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using CityGame.Radio;
 using UnityEngine;
 using UnityEngine.Networking;
 
@@ -15,15 +16,16 @@ namespace CityGame.Phones.UI
     }
 
     /// <summary>
-    /// Plays an mp3 or ogg link the player typed in. The station list is the player's own and stays on this computer. Only http(s) links
-    /// are opened. A live stream never ends and is kept in memory by Unity, so it stops by itself at <see cref="MaxBytes"/>.
-    /// The object only exists while something is loading or playing; music goes on when the phone is put away.
+    /// The player's radio, the same one on the phone and in the car: live mp3 stations, mp3 files and playlists through <see cref="RadioStream"/>,
+    /// ogg files through Unity. The saved list is the player's own and stays on this computer; the built-in stations are in
+    /// <see cref="RadioStations"/>. Only http(s) links are opened. The object only exists while something is loading or playing; music goes
+    /// on when the phone is put away.
     /// </summary>
     public sealed class PhoneRadio : MonoBehaviour
     {
         public const int MaxStations = 20;
         public const int MaxLink = 400;
-        public const ulong MaxBytes = 150UL * 1024UL * 1024UL;
+        private const ulong MaxBytes = 150UL * 1024UL * 1024UL;
         private const ulong StartBytes = 192UL * 1024UL;
         private const int ConnectSeconds = 15;
         private const string KeyStations = "phone.radio.stations";
@@ -47,6 +49,8 @@ namespace CityGame.Phones.UI
         private static float volume = -1f;
 
         private AudioSource source;
+        private RadioSpeaker speaker;
+        private RadioStream stream;
         private UnityWebRequest request;
 
         public static RadioState State { get; private set; }
@@ -92,7 +96,7 @@ namespace CityGame.Phones.UI
                 PlayerPrefs.SetFloat(KeyVolume, volume);
                 if (instance != null)
                 {
-                    instance.source.volume = volume;
+                    instance.UseVolume();
                 }
             }
         }
@@ -145,14 +149,64 @@ namespace CityGame.Phones.UI
             instance.source.spatialBlend = 0f;
             instance.source.bypassListenerEffects = true;
             instance.source.playOnAwake = false;
-            instance.source.volume = Volume;
-            instance.StartCoroutine(instance.Run(uri));
+            instance.speaker = go.AddComponent<RadioSpeaker>();
+            instance.UseVolume();
+            instance.stream = new RadioStream(uri, AudioSettings.outputSampleRate);
+            instance.stream.Start();
+            instance.speaker.Use(instance.stream);
+            instance.source.Play();
+        }
+
+        private void UseVolume()
+        {
+            // The sound of a stream gets its volume in the speaker, an ogg clip in the source.
+            speaker.SetVolume(Volume);
+            source.volume = stream != null || source.clip == null ? 1f : Volume;
+        }
+
+        private void Update()
+        {
+            if (stream == null)
+            {
+                return;
+            }
+            stream.Tick();
+            if (stream.Ogg != null)
+            {
+                Uri file = stream.Ogg;
+                CloseStream();
+                StartCoroutine(RunOgg(file));
+            }
+            else if (stream.Error != null)
+            {
+                Fail(stream.Error);
+            }
+            else if (stream.Ended)
+            {
+                Stop();
+            }
+            else
+            {
+                State = stream.Flowing ? RadioState.Playing : RadioState.Loading;
+            }
+        }
+
+        private void CloseStream()
+        {
+            speaker.Use(null);
+            stream.Stop();
+            stream = null;
         }
 
         public static void Stop()
         {
             if (instance != null)
             {
+                if (instance.stream != null)
+                {
+                    // At once, not at the end of the frame when the object goes.
+                    instance.CloseStream();
+                }
                 Destroy(instance.gameObject);
                 instance = null;
             }
@@ -167,9 +221,10 @@ namespace CityGame.Phones.UI
             Error = problem;
         }
 
-        private IEnumerator Run(Uri uri)
+        /// <summary>An ogg file, with Unity's own player.</summary>
+        private IEnumerator RunOgg(Uri uri)
         {
-            request = UnityWebRequestMultimedia.GetAudioClip(uri, TypeOf(uri));
+            request = UnityWebRequestMultimedia.GetAudioClip(uri, AudioType.OGGVORBIS);
             DownloadHandlerAudioClip download = (DownloadHandlerAudioClip)request.downloadHandler;
             download.streamAudio = true;
             UnityWebRequestAsyncOperation work;
@@ -180,7 +235,7 @@ namespace CityGame.Phones.UI
             catch (InvalidOperationException)
             {
                 // Unity refuses plain http in release builds.
-                Fail("This link is not safe (http). Use an https link.");
+                Fail(RadioTexts.NotSafe);
                 yield break;
             }
             float startedAt = Time.unscaledTime;
@@ -188,14 +243,14 @@ namespace CityGame.Phones.UI
             {
                 if (request.downloadedBytes == 0 && Time.unscaledTime - startedAt > ConnectSeconds)
                 {
-                    Fail("No answer from that link.");
+                    Fail(RadioTexts.NotReachable);
                     yield break;
                 }
                 yield return null;
             }
             if (request.result != UnityWebRequest.Result.InProgress && request.result != UnityWebRequest.Result.Success)
             {
-                Fail(request.responseCode >= 400 ? "The link does not work (error " + request.responseCode + ")." : "The link could not be opened.");
+                Fail(RadioTexts.NotReachable);
                 yield break;
             }
             AudioClip clip = null;
@@ -214,10 +269,11 @@ namespace CityGame.Phones.UI
             }
             if (clip == null || clip.loadState == AudioDataLoadState.Failed || clip.channels == 0)
             {
-                Fail("This link is not an mp3 or ogg sound.");
+                Fail(RadioTexts.NotSupported);
                 yield break;
             }
             source.clip = clip;
+            UseVolume();
             source.Play();
             State = RadioState.Playing;
             float quietSince = Time.unscaledTime;
@@ -248,6 +304,10 @@ namespace CityGame.Phones.UI
 
         private void OnDestroy()
         {
+            if (stream != null)
+            {
+                CloseStream();
+            }
             AudioClip clip = source != null ? source.clip : null;
             if (request != null)
             {

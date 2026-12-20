@@ -1,0 +1,12 @@
+# Built-in radio stations: one per line, Name | link
+# The link must be an mp3 stream (https or http), or a .pls / .m3u list with one. AAC and HLS do not work yet.
+# Lines that start with # are skipped. The order here is the order in the game.
+Sky Radio | https://playerservices.streamtheworld.com/api/livestream-redirect/SKYRADIO.mp3
+Radio 538 | https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO538.mp3
+Radio Veronica | https://playerservices.streamtheworld.com/api/livestream-redirect/VERONICA.mp3
+Radio 10 | https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO10.mp3
+Qmusic | https://stream.qmusic.nl/qmusic/mp3
+NPO Radio 1 | https://icecast.omroep.nl/radio1-bb-mp3
+NPO Radio 2 | https://icecast.omroep.nl/radio2-bb-mp3
+NPO 3FM | https://icecast.omroep.nl/3fm-bb-mp3
+Groove Salad | https://ice1.somafm.com/groovesalad-128-mp3

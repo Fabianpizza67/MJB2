@@ -1,11 +1,12 @@
 using System.Collections.Generic;
 using CityGame.Phones;
 using CityGame.Phones.UI;
+using CityGame.Radio;
 using UnityEngine;
 
 namespace CityGame.Vehicles.Screens
 {
-    /// <summary>The phone's radio on the car screen: the same stations, link, volume and stop button.</summary>
+    /// <summary>The phone's radio on the car screen: the built-in stations, the player's own, a link, volume and a stop button.</summary>
     public sealed class CarRadioPage : CarPage
     {
         private const float VolumeStep = 0.1f;
@@ -80,11 +81,17 @@ namespace CityGame.Vehicles.Screens
 
         private static string PlayingName()
         {
-            int station = Playing();
+            int station = RadioStations.IndexOf(PhoneRadio.Link);
+            if (station >= 0)
+            {
+                return RadioStations.All[station].name;
+            }
+            station = Own();
             return station >= 0 ? PhoneRadio.Stations[station].name : "Playing your link";
         }
 
-        private static int Playing()
+        /// <summary>The place of what plays in the player's own list, or -1.</summary>
+        private static int Own()
         {
             List<PhoneRadio.Station> stations = PhoneRadio.Stations;
             for (int i = 0; i < stations.Count; i++)
@@ -97,34 +104,52 @@ namespace CityGame.Vehicles.Screens
             return -1;
         }
 
-        /// <summary>The next or previous station in the list, around the end.</summary>
+        /// <summary>The next or previous built-in station, around the end. Without built-in stations the player's own list.</summary>
         public static void Step(int by)
         {
-            int count = PhoneRadio.Stations.Count;
-            if (count == 0)
+            int count = RadioStations.All.Count;
+            if (count > 0)
             {
+                PhoneRadio.Play(RadioStations.All[After(RadioStations.IndexOf(PhoneRadio.Link), by, count)].link);
                 return;
             }
-            int now = Playing();
-            PhoneRadio.Play(PhoneRadio.Stations[now < 0 ? (by > 0 ? 0 : count - 1) : (now + by + count) % count].link);
+            count = PhoneRadio.Stations.Count;
+            if (count > 0)
+            {
+                PhoneRadio.Play(PhoneRadio.Stations[After(Own(), by, count)].link);
+            }
+        }
+
+        public static int After(int now, int by, int count)
+        {
+            return now < 0 ? (by > 0 ? 0 : count - 1) : (now + by + count) % count;
         }
 
         private void DrawStations(PhoneUi ui, Rect list)
         {
-            List<PhoneRadio.Station> stations = PhoneRadio.Stations;
-            if (stations.Count == 0)
+            List<RadioStations.Entry> builtIn = RadioStations.All;
+            List<PhoneRadio.Station> own = PhoneRadio.Stations;
+            int count = builtIn.Count + own.Count;
+            if (count == 0)
             {
                 ui.Label(new Rect(list.x + Pad, list.y, list.width - Pad, 80f), "No stations yet. Save links in the Radio app on your phone, or paste one here.", ui.Theme.smallCentre);
                 return;
             }
-            scroll = ui.BeginList(list, scroll, stations.Count * (Row + Gap));
-            int playing = PhoneRadio.State == RadioState.Playing || PhoneRadio.State == RadioState.Loading ? Playing() : -1;
-            for (int i = 0; i < stations.Count; i++)
+            scroll = ui.BeginList(list, scroll, count * (Row + Gap));
+            bool on = PhoneRadio.State == RadioState.Playing || PhoneRadio.State == RadioState.Loading;
+            for (int i = 0; i < count; i++)
             {
                 float y = i * (Row + Gap);
-                if (ui.Near(y, Row) && ui.Button(new Rect(Pad, y, list.width - Pad - 4f, Row), stations[i].name, i == playing))
+                if (!ui.Near(y, Row))
                 {
-                    PhoneRadio.Play(stations[i].link);
+                    continue;
+                }
+                bool mine = i >= builtIn.Count;
+                string name = mine ? own[i - builtIn.Count].name : builtIn[i].name;
+                string address = mine ? own[i - builtIn.Count].link : builtIn[i].link;
+                if (ui.Button(new Rect(Pad, y, list.width - Pad - 4f, Row), name, on && address == PhoneRadio.Link))
+                {
+                    PhoneRadio.Play(address);
                 }
             }
             ui.EndList();

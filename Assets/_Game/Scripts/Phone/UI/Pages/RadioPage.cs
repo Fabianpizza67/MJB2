@@ -1,9 +1,10 @@
 using System.Collections.Generic;
+using CityGame.Radio;
 using UnityEngine;
 
 namespace CityGame.Phones.UI
 {
-    /// <summary>Radio: paste an mp3 or ogg link, keep it as a station, volume, stop. No music comes with the game.</summary>
+    /// <summary>Radio: the built-in stations, or paste a link to a stream or a file and keep it as a station; volume, stop.</summary>
     public sealed class RadioPage : PhonePage
     {
         private const float VolumeStep = 0.1f;
@@ -25,7 +26,7 @@ namespace CityGame.Phones.UI
             float width = area.width - 2f * Pad;
             float y = area.y;
             bool entered = Ui.Entered("radio.link");
-            link = Ui.Field("radio.link", new Rect(Pad, y, width, 40f), link, PhoneRadio.MaxLink, "Paste an mp3 or ogg link: https://...");
+            link = Ui.Field("radio.link", new Rect(Pad, y, width, 40f), link, PhoneRadio.MaxLink, "Paste a radio or mp3 link: https://...");
             y += 46f;
             bool on = PhoneRadio.State == RadioState.Playing || PhoneRadio.State == RadioState.Loading;
             if (Ui.Button(new Rect(Pad, y, width * 0.5f - 4f, 42f), "Play", true) || entered)
@@ -100,13 +101,15 @@ namespace CityGame.Phones.UI
         {
             List<PhoneRadio.Station> stations = PhoneRadio.Stations;
             float width = list.width - 2f * Pad;
-            if (stations.Count == 0)
+            List<RadioStations.Entry> builtIn = RadioStations.All;
+            if (stations.Count + builtIn.Count == 0)
             {
                 Ui.Label(new Rect(Pad, list.y, width, 60f), "Your station list is empty. Save a link to keep it here (only on this computer).", Theme.smallCentre);
                 return;
             }
+            bool on = PhoneRadio.State == RadioState.Playing || PhoneRadio.State == RadioState.Loading;
             int remove = -1;
-            scroll = Ui.BeginList(list, scroll, stations.Count * 48f);
+            scroll = Ui.BeginList(list, scroll, (stations.Count + builtIn.Count) * 48f);
             for (int i = 0; i < stations.Count; i++)
             {
                 float y = i * 48f;
@@ -114,7 +117,7 @@ namespace CityGame.Phones.UI
                 {
                     continue;
                 }
-                if (Ui.Button(new Rect(Pad, y, width - 62f, 42f), stations[i].name))
+                if (Ui.Button(new Rect(Pad, y, width - 62f, 42f), stations[i].name, on && stations[i].link == PhoneRadio.Link))
                 {
                     link = stations[i].link;
                     PhoneRadio.Play(link);
@@ -122,6 +125,14 @@ namespace CityGame.Phones.UI
                 if (Ui.IconButton(new Rect(Pad + width - 54f, y, 54f, 42f), "erase", Theme.card, Theme.text, 10f))
                 {
                     remove = i;
+                }
+            }
+            for (int i = 0; i < builtIn.Count; i++)
+            {
+                float y = (stations.Count + i) * 48f;
+                if (Ui.Near(y, 42f) && Ui.Button(new Rect(Pad, y, width, 42f), builtIn[i].name, on && builtIn[i].link == PhoneRadio.Link))
+                {
+                    PhoneRadio.Play(builtIn[i].link);
                 }
             }
             Ui.EndList();

@@ -1845,3 +1845,29 @@ Corvane EQ, speed readout on, in the editor on the development computer (bytes p
 - The first start of the deploy script stopped by itself, because the world clock had moved since the backup. That check now leaves out the clock and the save marker.
 - Afterwards the three test databases, the test user and the working folder were removed by name. Nothing else on the VM was removed.
 - Windows, Linux and Mac clients were built again with the real domain (which stays out of the repository). The protocol 11 archives are in `Builds/OLD-do-not-send`. There was no `Client-Windows (2).zip` in `Builds` any more.
+
+## Live radio and the in-game update (decisions made while unattended)
+
+### Why the radio links failed (part 0, read-only discovery)
+- **Where it was:** `PhoneRadio` (one radio for the phone and the car) gave every link to Unity's `GetAudioClip`. The car screens are `CarRadioPage` and `CarSmallPage`, the dashboard and wheel buttons go through `CabinButtons`.
+- **The links are fine.** Measured from this computer: Sky Radio answers 302 to a numbered server, then `HTTP/1.0 200 OK`, `audio/mpeg`, 128 kbit/s. NPO Radio 2 answers `200 OK`, `audio/mpeg`, 192 kbit/s at 48 kHz. Both start with real mp3 frames (`FF FB`).
+- **The real cause:** neither sends a `Content-Length`, because live radio has no end. Unity only plays a download whose size it knows. The same request inside Unity loaded 458 kB and 1.1 MB of good mp3 and then said "Playback of audio clip not yet possible; headers are done ... but size is still not known". The game turned that into "not an mp3 or ogg sound", which was not true.
+- **Titles in the stream were not the cause.** They are only sent to a player that asks for them (`Icy-MetaData: 1`: every 16000 bytes at Sky Radio, every 64000 at NPO), and Unity does not ask.
+- **SomaFM** refuses by the name of the program: Unity's own name gets no answer at all (curl error 52), which was "could not be opened". `curl` and `Mozilla/5.0` get 403. With an own, honest name (`GameRadio/1.0`) it answers 200.
+- **Builds:** `City/Build/...` (`BuildMenu`) makes the folders in `Builds`. There was no script for the archives; they were made by hand: one folder in each, no `..._DoNotShip` folder, with the Linux and Mac programs marked as executable.
+
+### Live radio (part 1)
+- **Own small web client** (`WebConnection`) instead of Unity's or .NET's: those need a length or keep connections open afterwards. It knows redirects, old `ICY 200 OK` servers, chunked answers and a length. Closing it ends everything at once, from any thread.
+- **Decoder:** NLayer (MIT), unchanged, in `Assets/_Game/ThirdPartyCode/NLayer` with its licence. One class of our own hands it the frames out of a reused buffer.
+- **One thread per station** keeps at most 6 seconds of sound ready and starts playing after 1 second. The buffers go to the next station. Playing makes no garbage on the game's thread.
+- **mp3 files** now go the same way as live streams and play to their end; a file that is cut off halfway goes on where it was. Ogg files still go through Unity.
+- **AAC and HLS** give "Format not supported: AAC" or "HLS". What a link is, is judged by its first bytes; what the server calls it only helps.
+- **Dropped:** one new try after a second, while the sound that is left plays on. After 30 good seconds there is a new try again. A server that says nothing for 12 seconds counts as dropped. "Not found" is not tried again.
+- **Plain http** works for mp3 streams (many small stations have nothing else). Ogg links over http are still refused by Unity in released builds.
+- **Getting out of the car always stops the radio,** also one that was started on the phone before getting in. On foot the phone's radio plays on as before.
+- **Track buttons** go through the built-in stations, also when a link of your own plays. Your own saved stations are in the list on the car screen, under the built-in ones.
+- **Built-in stations:** `Assets/_Game/Resources/RadioStations.txt`, one `Name | link` per line. They are also in the phone's Radio app, under the player's own.
+- **All nine candidates stayed:** Sky Radio, Radio 538, Radio Veronica, Radio 10, Qmusic, NPO Radio 1, NPO Radio 2, NPO 3FM and SomaFM Groove Salad. Each was connected and decoded for ten seconds and was not silent. `City/Check All Radio Stations` does that again.
+- **SomaFM** blocks Unity's standard name on purpose or by accident; that is not known. If they object to games, take the line out of the list.
+- **Tests:** group Radio in the self-tests (decoder with test tones made for it, a web server on this computer that redirects, sends titles, drops, stays silent and so on, stopping at any moment, and real stations when there is internet), and `City/Run Car Radio Play Test` with Unity's real sound.
+- **Not checked again: `Run Phone Click Play Test`.** It needs the Unity editor in front. Another program was in front, and then no click arrives anywhere, also in parts of the phone that were not changed (342 of 610 checks failed, the first ones on foot in the phone app).

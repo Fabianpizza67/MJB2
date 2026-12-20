@@ -142,6 +142,7 @@ namespace CityGame.Vehicles.Editor
             SessionState.SetBool(RunningKey, false);
             SessionState.SetBool(CostOnlyKey, false);
             SessionState.SetBool(GarbageOnlyKey, false);
+            SessionState.SetBool(RadioOnlyKey, false);
             EditorApplication.update -= Tick;
             begun = false;
             Debug.Log(failures.Length == 0 ? "CABIN PLAYTEST PASS (" + checks + " checks)" : "CABIN PLAYTEST FAIL (" + checks + " checks)" + failures);
@@ -168,6 +169,11 @@ namespace CityGame.Vehicles.Editor
                 yield return Garbage();
                 yield break;
             }
+            if (SessionState.GetBool(RadioOnlyKey, false))
+            {
+                yield return Radio();
+                yield break;
+            }
             if (!SessionState.GetBool(CostOnlyKey, false))
             {
                 yield return Pictures();
@@ -176,6 +182,7 @@ namespace CityGame.Vehicles.Editor
             }
             yield return Cost();
             yield return Garbage();
+            yield return Radio();
         }
 
         private static int LevelOf(GraphicsPreset preset)

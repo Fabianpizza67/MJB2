@@ -25,6 +25,7 @@ namespace CityGame.Core.EditorTools
             Run("DayNight", SelfTestsDayNight.Run);
             Run("Settings", SelfTestsSettings.Run);
             Run("Text", SelfTestsText.Run);
+            Run("Radio", CityGame.Radio.EditorTools.SelfTestsRadio.Run);
             Run("ShopInterior", CityGame.Shop.EditorTools.SelfTestsShopInterior.Run);
             Run("Goods", CityGame.Shop.EditorTools.SelfTestsGoods.Run);
             Run("Money", CityGame.Economy.EditorTools.SelfTestsMoney.Run);
@@ -68,6 +69,16 @@ namespace CityGame.Core.EditorTools
             Run("PhoneScreens", CityGame.Phones.EditorTools.SelfTestsPhoneScreens.Run);
             Run("Text", SelfTestsText.Run);
             Run("Health", CityGame.Health.EditorTools.SelfTestsHealth.Run);
+            Report("SELFTEST");
+        }
+
+        /// <summary>Only the radio: decoder, streams from a test server, and real stations when there is internet.</summary>
+        [MenuItem("City/Run Radio Self-Tests", priority = 104)]
+        public static void RunRadio()
+        {
+            Failures.Clear();
+            checks = 0;
+            Run("Radio", CityGame.Radio.EditorTools.SelfTestsRadio.Run);
             Report("SELFTEST");
         }
 

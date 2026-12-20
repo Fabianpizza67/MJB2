@@ -92,6 +92,7 @@ namespace CityGame.Vehicles.Screens
         private void Update()
         {
             VehicleNet now = VehicleNet.LocalVehicle;
+            StopRadioOutside(now != null);
             if (now != car || now != null && (shownQuality != QualityTier.Current || shownConfig != VehicleConfigStore.Generation || displays.Car == null))
             {
                 Use(now);
@@ -173,6 +174,17 @@ namespace CityGame.Vehicles.Screens
         }
 
         private bool toldRadio;
+        private bool seated;
+
+        /// <summary>The radio belongs to the car as long as its player sits in one: getting out ends the sound and the connection.</summary>
+        private void StopRadioOutside(bool inCar)
+        {
+            if (seated && !inCar)
+            {
+                Phones.UI.PhoneRadio.Stop();
+            }
+            seated = inCar;
+        }
 
         // ---------------------------------------------------------------- looking and clicking
 
