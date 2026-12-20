@@ -1796,3 +1796,33 @@ Corvane EQ, speed readout on, in the editor on the development computer (bytes p
 - **Builds:** `Builds/Client-Windows`, `Builds/Server` and the test pair are protocol 12. `Client-Windows.zip` and the Mac and Linux clients are still protocol 11, which is what the live server runs: keep using those until protocol 12 is installed there.
 - **Once red, cause not found:** in one of the last two runs of the roads play test the car stopped reacting to the throttle near the end of leg 9 (138.6, 11.5) and did not start on leg 10. Nothing was hit. The next run, with the same code, passed all 59 checks. If a car ever refuses to drive off, look here first.
 - Nothing was measured on a weak computer.
+
+## Phone clicks, text fields and admin money (decisions made while unattended)
+
+### Clicks on the phone
+- **Cause:** `PhoneWindow.OnGUI` started the phone's controls (`Ui.Begin`) twice for every event: once for the case and once for the screen. The first time used up the mouse button being let go, so for the buttons, drawn after the second time, there had never been a click. It was like this since the first version of the phone. The dashboard, the HUD, the keys panel and left Alt had nothing to do with it.
+- **Why no test saw it:** the phone test opened the apps from code. Text fields (Unity's own) and the controller did work.
+- **Left Alt** stays a switch: press once for the mouse, once more to go back. Holding it while clicking works too.
+- **New test** `City/Run Phone Click Play Test`: real key presses and mouse events through the game window. On foot and in a car, on High, Medium and Low, with the speed readout and the keys panel on and off: every icon, a control in every app, back and home; then list rows, text fields and the controller. With the old code 481 of its 636 checks failed.
+- The bank app has nothing to press of its own, so there only opening, back and home are tested.
+- A field only counts as "typing" while it is on the screen; a page that was left could keep P and left Alt blocked.
+
+### Text fields
+- **Cause:** the car screen can only be used by looking at it, so its link field opens the on-screen keyboard. That had `:` `-` and `/` only under "ABC" and no `& = % # @ _ ~ +` at all, and the real keyboard and pasting did nothing there.
+- **On-screen keyboard:** a third page (`#:/`) with every sign of a normal keyboard and a few letters with accents, and a Paste key. It is the same keyboard for a controller on the phone.
+- **The real keyboard types on the car screen** as long as a field is open there. The game does not get the keyboard then (it would steer, honk and open the phone), so a driver who types lets go of the pedals; a controller or wheel keeps working. Enter, Escape or Done closes the field. The key that closed it must be let go before the game listens again.
+- **One helper for all fields** (`Core/TextPaste.cs`): Ctrl+V, Shift+Insert and Cmd+V. A self-test reads the scripts and fails when a new text field does not use it. The server's own console window in the editor is not part of this.
+- **Cleaning:** spaces around the text, control characters and invisible characters go, and it is cut to the length of the field. A line break becomes a space, in a web link it just goes. Notes have more lines and keep their line breaks.
+- **Names** keep their rules: the field shows what was pasted, the rule says what is wrong with it and the server refuses it, the same as when typing. The on-screen keyboard of the character creator stays letters only.
+- **Passwords** can be pasted in, not copied or cut out.
+- Copying on the car screen copies the whole text, there is no selection there.
+
+### givemoney and takemoney
+- **On the server console only,** not under F10: an admin account that gets stolen must not be able to make money.
+- **Name:** the character's name, or the username. Names of characters are not unique, so with more than one hit nothing happens and the usernames are listed.
+- **The word "bank"** is accepted too, although it is the default.
+- **Too much to take:** nothing is taken (not "as much as there is").
+- **Somebody who is offline** gets their money into the server's memory first, then the same wallet does the move, so it cannot clash with them logging in at that moment.
+- **Stored together:** the move, its money log line, the bank row and the admin log line are queued in the same frame and stored as one unit.
+- **The maximum** is `admin_money_max_euros` (1 to 1,000,000,000). An older `server.config.json` without it uses 1,000,000; the file on the server does not have to change.
+- **Protocol stays 12:** no message between client and server changed. There is no migration.
