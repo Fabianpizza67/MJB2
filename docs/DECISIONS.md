@@ -1870,7 +1870,7 @@ Corvane EQ, speed readout on, in the editor on the development computer (bytes p
 - **All nine candidates stayed:** Sky Radio, Radio 538, Radio Veronica, Radio 10, Qmusic, NPO Radio 1, NPO Radio 2, NPO 3FM and SomaFM Groove Salad. Each was connected and decoded for ten seconds and was not silent. `City/Check All Radio Stations` does that again.
 - **SomaFM** blocks Unity's standard name on purpose or by accident; that is not known. If they object to games, take the line out of the list.
 - **Tests:** group Radio in the self-tests (decoder with test tones made for it, a web server on this computer that redirects, sends titles, drops, stays silent and so on, stopping at any moment, and real stations when there is internet), and `City/Run Car Radio Play Test` with Unity's real sound.
-- **Not checked again: `Run Phone Click Play Test`.** It needs the Unity editor in front. Another program was in front, and then no click arrives anywhere, also in parts of the phone that were not changed (342 of 610 checks failed, the first ones on foot in the phone app).
+- **The play tests need a Game tab in the Unity editor.** Without one (only the Scene view was open) Unity draws no menus and no dashboards and passes on no clicks: `Run Phone Click Play Test` then fails 342 checks and `Run Cabin Play Test` 11. With the tab open both pass (679 and 108), also when Unity is not the program in front.
 
 ### Looking for an update (part 2)
 - **Numbers:** `GameVersion.PublishedBuild` is the number to raise for each update, starting at 1. `GameVersion.Build` is what a client says it is; that is the same number, except in the test client made by `City/Build/Update Test Client`, which says 0.
@@ -1897,3 +1897,9 @@ Corvane EQ, speed readout on, in the editor on the development computer (bytes p
 - **After publishing** it downloads everything again without logging in and compares the hashes, and only then posts on Discord.
 - **The release's tag** is made on `main` on GitHub, because no branch may be pushed. The source code that GitHub shows with the release is therefore older than the game.
 - **Not published now:** `gh` is not installed on this computer, so nothing was uploaded and everything is ready in `Builds\release-ready`.
+
+### Fresh clients (part 5)
+- Windows, Linux and Mac clients were built on 20 December 2026 with the server's domain (which stays out of the repository): build 1, protocol 12, read back from the code in each build. The archives in `Builds` are the same files as in `Builds\release-ready`. The older protocol 12 archives are in `Builds\OLD-do-not-send` as `...-before-build1`. There was no `Client-Windows (2).zip`.
+- `Builds\Update-Test` is a Windows client that says build 0. `Start-local-update-test.cmd` in it tries the update with a server on this computer, for as long as nothing is published.
+- **The real Windows client went through a whole update** in a temporary folder with a space, `&` and brackets in its name: build 0 found build 1, downloaded and checked it, closed, was replaced and started again as build 1, in 12 seconds. All 183 files were the same as in the new client, a file of the player stayed, and of the saved settings only Unity's own session counters changed.
+- **Not tested:** the update on a real Linux computer and a real Mac, a download from GitHub itself, and the radio by ear.
