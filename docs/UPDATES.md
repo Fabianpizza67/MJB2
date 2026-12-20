@@ -1,0 +1,60 @@
+# Game updates
+
+Players press **Update now** on the login screen. The game gets the new version from the releases of this GitHub project. Nothing is downloaded before that button is pressed, and never while playing.
+
+## Publish a new update
+
+1. In `Assets\_Game\Scripts\Shared\GameVersion.cs`, raise `PublishedBuild` by one.
+2. Write in `release-notes.txt` what is new: a few short lines for players. The window in the game and the Discord message use this text.
+3. Type in CMD, in the project folder:
+
+       tools\publish-update.cmd -build
+
+This builds the three clients, makes the archives, publishes the release, checks it from the outside and posts on Discord. It stops at the first error and never replaces a release that exists.
+
+| Command | What it does |
+|---|---|
+| `tools\publish-update.cmd -build` | Everything |
+| `tools\publish-update.cmd` | The same with the clients that are already in `Builds` (they must have the right build number) |
+| `tools\publish-update.cmd -prepare` | Only makes everything ready in `Builds\release-ready`, publishes nothing |
+
+`Builds\Client-Windows.zip`, `Client-Linux.tar.gz` and `Client-Mac.zip` are the same files as in the release. Send those to somebody who does not have the game yet. Older archives move to `Builds\OLD-do-not-send`.
+
+When `Protocol` changes as well, put the new server online first. Players with the old version then cannot log in and get the update window without "Later".
+
+## Needed once
+
+- **Python 3**.
+- **GitHub's tool:** `winget install --id GitHub.cli`, open a new CMD, then `gh auth login`. Choose GitHub.com, HTTPS and "Login with a web browser".
+- **The server's domain** in `ServerEndpoint.cs`, see [SERVER.md](SERVER.md). The script refuses to publish clients without it.
+- **Discord (if you want it):** in Discord: channel settings, Integrations, Webhooks, New Webhook, Copy URL. Put that address alone in `Assets\_Game\Settings\Local\discord-webhook.txt` (git ignores this folder), or in the environment variable `CITYGAME_DISCORD_WEBHOOK`. Keep it secret: anybody who has it can post in the channel. Without it the message is put in `Builds\discord-message.txt`.
+
+## What is public
+
+Everything in a release: the three game archives (with the server's domain in them), the notes and `latest.json`. Anybody can download them without logging in. The script never uploads your settings, logins or the Discord address. The release's tag is made on the main branch on GitHub; your own branch is not pushed, so the source code next to a release can be older than the game.
+
+`latest.json` has the build number, the protocol, the notes, and for each kind of computer the file name, address, size and sha256. The game always reads it from the newest release and refuses a download that does not match.
+
+## Something is wrong with an update
+
+- **Best: publish a newer one.** Put the old code back, raise `PublishedBuild` again and publish. The game only ever goes to a higher number, so players who already have the bad build only get away from it this way.
+- **Stop more players from getting it:** delete the release with `gh release delete v5 --cleanup-tag` (with the right number). The release before it becomes the newest again. Players who already have the bad one keep it.
+- Do not use the number of a deleted release again.
+
+## How the game installs it
+
+The download goes to the folder `update-work` next to the game. Size and sha256 are checked, it is unpacked, the game closes and a small script replaces the files: a `.cmd` on Windows, a shell script on Linux and Mac. If that fails, the old files are put back and the old game starts with a message. Settings and the remembered login name are not in the game folder and stay as they are.
+
+- The game must be in a folder it may write in, so not in `C:\Program Files`.
+- On a Mac the app must be moved to Applications once; straight from Downloads, macOS does not let it replace itself.
+- Start the game with `-noupdate` to switch the check off. It is always off in the Unity editor and on servers.
+
+Tests: group "Update" in `City/Run Self-Tests`. `tools\update-test-server.cmd` is for trying an update by hand without publishing.
+
+## Add a radio station
+
+Add a line to `Assets\_Game\Resources\RadioStations.txt`:
+
+    Name | https://address-of-the-stream.mp3
+
+It must be an mp3 stream (not AAC or HLS). `City/Check All Radio Stations` in Unity listens to every station for ten seconds and tells which ones work. Players get it with the next update.

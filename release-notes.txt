@@ -1,0 +1,3 @@
+- Live radio in the car and on your phone, with Dutch stations built in
+- Paste your own radio link (mp3 stations and .pls or .m3u lists)
+- The game can now update itself: press "Update now" on the login screen

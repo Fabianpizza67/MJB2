@@ -1888,3 +1888,12 @@ Corvane EQ, speed readout on, in the editor on the development computer (bytes p
 - **Linux and Mac:** one shell script. It makes the program executable again and takes the quarantine mark off on a Mac. A Mac app that was never moved out of Downloads runs from a hidden read-only copy; that gives a message to move it first.
 - **When replacing fails,** the old files go back, the old game starts and says so. If even going back fails, the backup is not deleted.
 - **Tests:** group Update in the self-tests does the whole way with a web server on this computer: redirect, wrong hash, too long, cut off, standing still, cancel, half archives, and the real helper scripts with a locked file. The shell script ran in Git's shell on Windows; not on a real Linux or Mac.
+
+### Publishing (part 4)
+- **`tools\publish-update.cmd`** only finds Python and starts `publish_update.py`: hashes, archives with Unix permissions and JSON are not something for CMD. No extra Python packages are needed.
+- **An old build is never published under a new number.** Each client build writes its own build number and protocol, read from its own compiled code, next to its folder (`Builds\Client-Windows.version.json`). The script compares those with `GameVersion.cs`.
+- **The number must be new:** it stops when the tag exists or when the published `latest.json` has the same or a higher number. It also stops when the server's domain is not filled in.
+- **Building** goes through the open Unity editor, or with Unity in batch mode when the project is closed.
+- **After publishing** it downloads everything again without logging in and compares the hashes, and only then posts on Discord.
+- **The release's tag** is made on `main` on GitHub, because no branch may be pushed. The source code that GitHub shows with the release is therefore older than the game.
+- **Not published now:** `gh` is not installed on this computer, so nothing was uploaded and everything is ready in `Builds\release-ready`.
