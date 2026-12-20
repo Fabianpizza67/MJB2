@@ -31,10 +31,11 @@ namespace CityGame.Network.Server.EditorTools
             string second = SelfTestsAuth.NewInvite(host.Store);
             string foreign = SelfTestsAuth.NewInvite(host.Store);
 
+            // The waits are for the limit on admin requests (10 at once, then 5 per second).
             Process client = StartClient("register " + a + " password1 none;register " + a + " password1 " + first.ToLowerInvariant() + ";register " + b + " password1 " + first
                 + ";register " + a + " password1 " + second + ";register " + b + " password1 " + second + ";login " + a + " password1;role;admin InviteMake 1 1;untilinviter;role;"
-                + "admin Players;admin Kick " + b + ";admin MoneyMove " + a + " give_bank 500;admin World settime;admin InviterSet " + a + " true;admin InviteMake 2 7 mine;"
-                + "admin InviteMake 6 7;admin InviteMake 1 never;admin InviteCancel " + foreign + ";admin InviteList all;untiladmin;role;admin InviteList all;admin MoneyCheck " + a
+                + "admin Players;admin Kick " + b + ";admin MoneyMove " + a + " give_bank 500;admin World settime;admin InviterSet " + a + " true;wait 2;admin InviteMake 2 7 mine;"
+                + "admin InviteMake 6 7;admin InviteMake 1 never;admin InviteCancel " + foreign + ";admin InviteList all;wait 2;untiladmin;role;admin InviteList all;admin MoneyCheck " + a
                 + " give_bank 500;admin MoneyMove " + a + " give_bank 500;untiloffline;wait 1;login " + a + " password1;role;logout;quit", log);
             try
             {
