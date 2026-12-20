@@ -20,7 +20,7 @@ This builds the three clients, makes the archives, publishes the release, checks
 
 `Builds\Client-Windows.zip`, `Client-Linux.tar.gz` and `Client-Mac.zip` are the same files as in the release. Send those to somebody who does not have the game yet. Older archives move to `Builds\OLD-do-not-send`.
 
-When `Protocol` changes as well, put the new server online first. Players with the old version then cannot log in and get the update window without "Later".
+**When `Protocol` changes as well: publish the client update first, then deploy the server** straight after it. Players with the old version then cannot log in and get the update window without "Later", and the update is already there. Between the two steps, who has updated cannot log in yet, so keep that time short.
 
 ## Needed once
 

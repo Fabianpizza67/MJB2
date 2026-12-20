@@ -132,11 +132,36 @@ also copy them somewhere else now and then.
 Console commands: `help`, `list`, `kick <name> [reason]`, `ban <name> <30m|12h|2d|perm> <reason>`,
 `banip <ip> <time> <reason>`, `unban <name or ip>`, `setadmin <name> true|false`, `say <message>`, `save`, `stop`.
 After `stop` the server stays off until `sudo systemctl start cityserver`.
-Admins have the same in the game under F10 (without `banip`, `setadmin`, `say`, `save`, `stop` and the money commands).
+Admins have the same in the game under F10 (without `banip`, `setadmin`, `say`, `save` and `stop`).
+
+### Invites
+
+A new account needs an invite code. Accounts that exist keep working and never need one.
+
+| Command | What it does |
+|---|---|
+| `makeinvite [uses] [days or never] [note]` | makes a code; without numbers it has 1 use and 7 days (`makeinvite 5 14 football friends`) |
+| `listinvites` / `listinvites all` | the codes that still work / also the old ones. Only the last 4 characters are shown, because the console is also written to the log |
+| `cancelinvite <code or its last 4>` | nobody can use the code any more; accounts made with it stay |
+| `setinviter <name>` / `removeinviter <name>` | this player may make codes in the game (F10) / not any more. Their codes keep working until you cancel them |
+| `whoinvited <name>` | who invited this player and whom they invited |
+
+In the game, admins have the tab "Invites" under F10, with the whole codes, a Copy button and the inviters. An inviter only gets that tab, with only
+their own codes. A name can be a username or a character name.
+
+The numbers are in `server.config.json` (a file without them uses the defaults), and `reloadconfig` reads them again without a restart:
+`inviter_max_active_invites` (10), `inviter_max_uses_per_invite` (5) and `inviter_max_expiry_days` (30) for inviters, admins have no limits;
+`invite_wrong_tries` (10), `invite_wrong_window_minutes` (10) and `invite_wrong_block_minutes` (15): after so many wrong codes in that time, an address has to wait.
+
+Who made, cancelled and used a code is in the admin log, always with only the last 4 characters. Wrong codes are there too, with part of the address;
+the whole address is in the login log.
+
+This is game protocol 13 and migration `009_invites.sql` (run automatically at start): two new tables and two new columns in `accounts`. It changes no
+existing data, and a protocol 12 server still runs on the database after it.
 
 ### Money
 
-Only on the server console:
+On the server console, and for admins in the game under F10, tab "Give / take money" (it asks you to confirm first):
 
 | Command | What it does |
 |---|---|
