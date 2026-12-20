@@ -41,6 +41,26 @@ namespace CityGame.Updates
             }
         }
 
+        /// <summary>
+        /// Moves a folder that was just written. Windows can refuse that for a moment while a virus scanner looks at the new files, so it is tried
+        /// again for a few seconds. Not for the main thread.
+        /// </summary>
+        public static void MoveFolder(string from, string to)
+        {
+            for (int left = 50; ; left--)
+            {
+                try
+                {
+                    Directory.Move(from, to);
+                    return;
+                }
+                catch (Exception e) when (left > 0 && Directory.Exists(from) && !Directory.Exists(to) && (e is IOException || e is UnauthorizedAccessException))
+                {
+                    System.Threading.Thread.Sleep(100);
+                }
+            }
+        }
+
         public static void Unpack(string archive, string folder, Func<bool> cancelled)
         {
             Directory.CreateDirectory(folder);

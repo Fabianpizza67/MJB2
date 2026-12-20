@@ -78,7 +78,7 @@ namespace CityGame.Updates
                 // The packages have one folder in them with the game inside.
                 string game = inside.Length == 1 && !inside[0].EndsWith(".app", StringComparison.Ordinal) ? inside[0] : unpacked;
                 Complete(game);
-                Directory.Move(game, Path.Combine(Work, UpdateFiles.NewFolder));
+                UpdateFiles.MoveFolder(game, Path.Combine(Work, UpdateFiles.NewFolder));
                 UpdateFiles.TryDelete(unpacked);
             }
             catch (Exception e) when (e is IOException || e is InvalidDataException || e is UnauthorizedAccessException || e is FormatException || e is ArgumentException)
