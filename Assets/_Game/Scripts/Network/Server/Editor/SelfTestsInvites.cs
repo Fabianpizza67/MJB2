@@ -16,6 +16,9 @@ namespace CityGame.Network.Server.EditorTools
     {
         private const string Password = SelfTestsAuth.Password;
 
+        /// <summary>A password that the rules refuse.</summary>
+        private const string TooShort = "short";
+
         public static void Run()
         {
             Writing();
@@ -110,7 +113,7 @@ namespace CityGame.Network.Server.EditorTools
             AuthResponse taken = rig.Register("IA" + id, "198.51.100.4", code: code);
             Check(taken.code == AuthCodes.NameTaken && Uses(rig, code) == 0, mode + "name taken: the code is not used");
             Check(rig.store.RegisterAccount(Account("ia" + id), code, out _, out _) == RegisterResult.NameTaken && Uses(rig, code) == 0, mode + "name taken at the last moment: the use is given back");
-            Check(rig.Register("IE" + id, "198.51.100.4", email: "nothing", code: code).code == AuthCodes.Invalid && rig.Register("IE" + id, "198.51.100.4", password: "short", code: code).code == AuthCodes.Invalid
+            Check(rig.Register("IE" + id, "198.51.100.4", email: "nothing", code: code).code == AuthCodes.Invalid && rig.Register("IE" + id, "198.51.100.4", password: TooShort, code: code).code == AuthCodes.Invalid
                 && rig.Register("IE" + id, "198.51.100.4", rules: 0, code: code).code == AuthCodes.RulesRequired && Uses(rig, code) == 0, mode + "a bad email, a bad password or no rules: the code is not used");
             Check(rig.Register("IE" + id, "198.51.100.4", code: code).ok && Uses(rig, code) == 1, mode + "then the same code still works");
         }
