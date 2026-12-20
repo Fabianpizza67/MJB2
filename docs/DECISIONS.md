@@ -1830,3 +1830,18 @@ Corvane EQ, speed readout on, in the editor on the development computer (bytes p
 ### Click test that failed once
 - `Run Phone Click Play Test` failed once with 7 of 679 checks, all within a few seconds in the car on Low: clicks did nothing there, while the clicks before and after worked. The same code then passed 15 times in a row. The cause is not known; the real mouse or another window getting in between is only a guess.
 - A failed check now also tells the frame time, the focus, the real mouse and what the phone saw during the last click, so a next time can be explained.
+
+## Tenth deployment: protocol 12 (decisions made while unattended)
+
+- Installed on 20 December 2026: protocol 12, without a migration. Before it, protocol 11 was running; nobody was online. The firewall, nginx, router and the three config files on the server were left alone, and the sudo rule was left in place. The server build is the one of commit 758cde2; after it only an editor test and documentation changed, which are not in a server build, so it was not made again.
+- Backup: `predeploy-protocol12-20261220-152250.sql.gz` in `/var/backups/cityserver`, outside the nightly seven because of its name.
+- Rollback copies: `/opt/cityserver.previous` is protocol 11, `previous2` is 10, `previous3` is 8 and `previous4` is 7. The nightly backup that the update script pushes out was first copied to `kept-city-20261218-192741.sql.gz`, because nothing on the VM could be deleted.
+- Going back to 11 needs no database restore: the installed protocol 11 build ran on the copy after protocol 12 had used it. It does not know the ninth model and uses the numbers of the first model for it, but the car stays a `corvane_halden` in the database and is right again in protocol 12.
+- Copy test first, in three temporary databases. No migration ran, the columns stayed the same, and in every table only the admin log, the world clock, the save marker and the cars' last saved time differed.
+- The car config on the VM is still the older file and was kept. All values of the ninth model are the same as in the example file. On the copy it was spawned and driven in D and R by a real client.
+- `givemoney` and `takemoney` were tried on the copy, offline and online, with `cash`, below zero, above the maximum and with unknown names. The admin log, the "Admin" rows in the bank history and the message to the player were right. On the live server only a name that does not exist was used. The live `server.config.json` has no `admin_money_max_euros`, so the standard 1,000,000 counts; the new example file shows the setting.
+- On the copy: self-tests 2185 passed, online play test 331 passed.
+- Jack's saved place is on the vehicle test area. He starts at the normal spawn point, not there: a saved place outside the city has never been used (`SpawnRules`). Protocol 11 does the same, so it was not changed here.
+- The first start of the deploy script stopped by itself, because the world clock had moved since the backup. That check now leaves out the clock and the save marker.
+- Afterwards the three test databases, the test user and the working folder were removed by name. Nothing else on the VM was removed.
+- Windows, Linux and Mac clients were built again with the real domain (which stays out of the repository). The protocol 11 archives are in `Builds/OLD-do-not-send`. There was no `Client-Windows (2).zip` in `Builds` any more.
