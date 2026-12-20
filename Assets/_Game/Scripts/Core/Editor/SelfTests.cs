@@ -37,6 +37,7 @@ namespace CityGame.Core.EditorTools
             Run("WorldControls", CityGame.World.EditorTools.SelfTestsWorldControls.Run);
             Run("Movement", CityGame.Player.EditorTools.SelfTestsMovement.Run);
             Run("Auth", CityGame.Network.Server.EditorTools.SelfTestsAuth.Run);
+            Run("Invites", CityGame.Network.Server.EditorTools.SelfTestsInvites.Run);
             Run("Store", CityGame.Network.Server.EditorTools.SelfTestsStore.Run);
             Run("AdminMoney", CityGame.Network.Server.EditorTools.SelfTestsAdminMoney.Run);
             Run("Repository", CityGame.Network.Server.EditorTools.SelfTestsRepository.Run);
@@ -89,6 +90,18 @@ namespace CityGame.Core.EditorTools
             Failures.Clear();
             checks = 0;
             Run("Update", CityGame.Updates.EditorTools.SelfTestsUpdate.Run);
+            Report("SELFTEST");
+        }
+
+        [MenuItem("City/Run Account Self-Tests", priority = 106)]
+        public static void RunAccounts()
+        {
+            Failures.Clear();
+            checks = 0;
+            Run("Auth", CityGame.Network.Server.EditorTools.SelfTestsAuth.Run);
+            Run("Invites", CityGame.Network.Server.EditorTools.SelfTestsInvites.Run);
+            Run("Store", CityGame.Network.Server.EditorTools.SelfTestsStore.Run);
+            Run("AdminMoney", CityGame.Network.Server.EditorTools.SelfTestsAdminMoney.Run);
             Report("SELFTEST");
         }
 

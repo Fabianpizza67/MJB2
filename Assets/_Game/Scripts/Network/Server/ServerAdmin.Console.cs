@@ -26,6 +26,7 @@ namespace CityGame.Network.Server
             + "  say <message>                        message on every player's screen\n"
             + "  save                                 save everything now\n"
             + "  stop                                 save everything and shut down\n"
+            + InviteHelp
             + MoneyHelp
             + PlayerHelp
             + WorldHelp
@@ -110,6 +111,10 @@ namespace CityGame.Network.Server
                     host.Stop();
                     return string.Empty;
                 default:
+                    if (Array.IndexOf(InviteCommands, command.name) >= 0)
+                    {
+                        return await RunInviteCommand(command);
+                    }
                     if (IsPlayerCommand(command.name))
                     {
                         return RunPlayerCommand(ConsoleName, command.name, args);
@@ -120,7 +125,7 @@ namespace CityGame.Network.Server
                     }
                     if (VehicleService.IsAdminCommand(command.name))
                     {
-                        return VehicleService.Exists ? VehicleService.Current.Admin(ConsoleName, null, command.name, args, ServerHost.BaseFolder) : "Cars are not running.";
+                        return RunCarCommand(ConsoleName, null, command);
                     }
                     return "Unknown command. Type help.";
             }

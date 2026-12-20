@@ -12,7 +12,7 @@ namespace CityGame.Network
 {
     /// <summary>
     /// Development builds only: a client that plays a list of steps from the command line, for end-to-end tests
-    /// against a real server: -cityauto "register name password;login name password;walk 3;where;logout;quit".
+    /// against a real server: -cityauto "register name password code;login name password;walk 3;where;logout;quit".
     /// Every step logs one line starting with [auto].
     /// </summary>
     public partial class AutoClient : MonoBehaviour
@@ -62,7 +62,7 @@ namespace CityGame.Network
             {
                 case "register":
                 {
-                    System.Threading.Tasks.Task<bool> task = client.Register(words[1], words[2], "player@example.com", true);
+                    System.Threading.Tasks.Task<bool> task = client.Register(words.Length > 3 && words[3] != "none" ? words[3] : string.Empty, words[1], words[2], "player@example.com", true);
                     while (!task.IsCompleted)
                     {
                         yield return null;
@@ -156,8 +156,8 @@ namespace CityGame.Network
                     PlayerAdmin.Local.Answered += heard;
                     AdminRequest wanted = (AdminRequest)Enum.Parse(typeof(AdminRequest), words[1]);
                     string target = words.Length > 2 ? words[2] : string.Empty;
-                    string duration = words.Length > 3 ? words[3] : string.Empty;
-                    PlayerAdmin.Local.Ask(wanted, target, duration, "test");
+                    string duration = words.Length > 3 ? words[3].Replace('_', ' ') : string.Empty;
+                    PlayerAdmin.Local.Ask(wanted, target, duration, words.Length > 4 ? words[4] : "test");
                     float until = Time.unscaledTime + 10f;
                     while (answer == null && Time.unscaledTime < until)
                     {
@@ -170,6 +170,19 @@ namespace CityGame.Network
                     Say("admin " + words[1] + ": " + (answer == null ? "no answer" : answer.Length + " lines, first: " + (answer.Length > 0 ? answer[0] : string.Empty)));
                     break;
                 }
+                case "untilinviter":
+                case "untiladmin":
+                {
+                    float until = Time.unscaledTime + 60f;
+                    while (Time.unscaledTime < until && !(words[0] == "untiladmin" ? PlayerIdentity.Local.IsAdmin : PlayerIdentity.Local.IsInviter))
+                    {
+                        yield return null;
+                    }
+                    break;
+                }
+                case "role":
+                    Say("role admin " + PlayerIdentity.Local.IsAdmin + " inviter " + PlayerIdentity.Local.IsInviter + " panel " + UI.AdminPanel.Available);
+                    break;
                 case "flood":
                     for (int i = 0; i < 3000; i++)
                     {

@@ -7,17 +7,19 @@ using UnityEngine.InputSystem;
 namespace CityGame.UI
 {
     /// <summary>
-    /// Admins only (F10): who is online, kick, ban, unban, the last log lines, car commands and the clock and weather.
-    /// It only sends requests and shows answers; the server checks the admin flag for each one.
+    /// Admins (F10): who is online, kick, ban, unban, the last log lines, car commands, the clock and weather, invites (AdminPanel.Invites.cs) and
+    /// money (AdminPanel.Money.cs). Inviters only get the invites. It only sends requests and shows answers; the server checks the rights for each one.
     /// </summary>
-    public class AdminPanel : MonoBehaviour, IVisualOnly
+    public partial class AdminPanel : MonoBehaviour, IVisualOnly
     {
         private const float ReferenceHeight = 1080f;
         private const float MinScale = 0.75f;
         private const float Width = 860f;
         private const float Height = 800f;
-        private static readonly string[] Tabs = { "Players", "Logins", "Money", "Admin actions" };
-        private static readonly AdminRequest[] TabRequests = { AdminRequest.Players, AdminRequest.LoginLog, AdminRequest.MoneyLog, AdminRequest.AdminLog };
+        private static readonly string[] Tabs = { "Players", "Logins", "Money log", "Admin actions", "Invites", "Give / take money" };
+        private static readonly AdminRequest[] TabRequests = { AdminRequest.Players, AdminRequest.LoginLog, AdminRequest.MoneyLog, AdminRequest.AdminLog, AdminRequest.InviteList, AdminRequest.Players };
+        private const int InvitesTab = 4;
+        private const int MoneyTab = 5;
 
         [SerializeField] private InputActionAsset controls;
 
@@ -25,6 +27,7 @@ namespace CityGame.UI
         private InputAction closeAction;
         private bool open;
         private int tab;
+        private int wantedTab;
         private string[] lines = new string[0];
         private string result = string.Empty;
         private string target = string.Empty;
@@ -40,7 +43,9 @@ namespace CityGame.UI
         private PlayerAdmin relay;
 
         /// <summary>True when F10 belongs to this panel instead of the settings window.</summary>
-        public static bool Available => PlayerIdentity.Local != null && PlayerIdentity.Local.IsAdmin;
+        public static bool Available => PlayerIdentity.Local != null && (PlayerIdentity.Local.IsAdmin || PlayerIdentity.Local.IsInviter);
+
+        private static bool IsAdmin => PlayerIdentity.Local != null && PlayerIdentity.Local.IsAdmin;
 
         private void Awake()
         {
@@ -69,6 +74,19 @@ namespace CityGame.UI
                 SetOpen(false);
                 return;
             }
+            if (open && !IsAdmin)
+            {
+                // Also when somebody stops being an admin while this is open.
+                wantedTab = InvitesTab;
+            }
+            if (open && wantedTab != tab)
+            {
+                tab = wantedTab;
+                scroll = Vector2.zero;
+                result = string.Empty;
+                moneyQuestion = null;
+                Refresh();
+            }
             if (Available && toggleAction != null && toggleAction.WasPressedThisFrame() && (open || !UiFocus.IsOpen))
             {
                 SetOpen(!open);
@@ -91,6 +109,10 @@ namespace CityGame.UI
                     relay.Answered += OnAnswered;
                 }
                 result = string.Empty;
+                newCode = string.Empty;
+                moneyQuestion = null;
+                tab = IsAdmin ? tab : InvitesTab;
+                wantedTab = tab;
                 Refresh();
                 return;
             }
@@ -105,6 +127,11 @@ namespace CityGame.UI
         private void Refresh()
         {
             lines = new string[0];
+            if (tab == InvitesTab)
+            {
+                RefreshInvites();
+                return;
+            }
             Ask(TabRequests[tab]);
         }
 
@@ -119,14 +146,24 @@ namespace CityGame.UI
         /// <summary>Character tools use the duration and reason slots for their own values (new names, the confirm word).</summary>
         private void AskCharacter(AdminRequest request, string first, string second)
         {
+            Send(request, target, first, second);
+        }
+
+        /// <summary>What the three texts mean is written at each AdminRequest.</summary>
+        private void Send(AdminRequest request, string first, string second, string third)
+        {
             if (relay != null)
             {
-                relay.Ask(request, target, first, second);
+                relay.Ask(request, first, second, third);
             }
         }
 
         private void OnAnswered(AdminRequest request, string[] answer)
         {
+            if (OnInviteAnswer(request, answer) || OnMoneyAnswer(request, answer))
+            {
+                return;
+            }
             if (request == TabRequests[tab])
             {
                 lines = answer;
@@ -175,15 +212,55 @@ namespace CityGame.UI
             Matrix4x4 previous = GUI.matrix;
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
             float height = Mathf.Min(Height, Screen.height / scale - 16f);
-            GUILayout.BeginArea(new Rect((Screen.width / scale - Width) * 0.5f, (Screen.height / scale - height) * 0.5f, Width, height), "Admin", GUI.skin.window);
+            GUILayout.BeginArea(new Rect((Screen.width / scale - Width) * 0.5f, (Screen.height / scale - height) * 0.5f, Width, height), IsAdmin ? "Admin" : "Invites", GUI.skin.window);
 
-            int next = GUILayout.Toolbar(tab, Tabs);
+            int next = IsAdmin ? GUILayout.Toolbar(tab, Tabs) : tab;
             if (next != tab)
             {
-                tab = next;
-                scroll = Vector2.zero;
+                // The other tab has other controls, so it starts with the next frame and not halfway through this one.
+                wantedTab = next;
+            }
+            if (tab == InvitesTab)
+            {
+                DrawInvites();
+                DrawWindowButtons();
+            }
+            else if (tab == MoneyTab)
+            {
+                DrawMoney();
+                DrawWindowButtons();
+            }
+            else
+            {
+                DrawPlayersAndLogs();
+            }
+            GUILayout.Label(result);
+            GUILayout.EndArea();
+            GUI.matrix = previous;
+        }
+
+        /// <summary>The buttons every tab has.</summary>
+        private void DrawWindowButtons()
+        {
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("Refresh"))
+            {
                 Refresh();
             }
+            if (GUILayout.Button("Settings"))
+            {
+                SetOpen(false);
+                SettingsWindow.Show();
+            }
+            if (GUILayout.Button("Close (F10)"))
+            {
+                SetOpen(false);
+            }
+            GUILayout.EndHorizontal();
+        }
+
+        private void DrawPlayersAndLogs()
+        {
             scroll = GUILayout.BeginScrollView(scroll, GUI.skin.box, GUILayout.ExpandHeight(true));
             for (int i = 0; i < lines.Length; i++)
             {
@@ -220,24 +297,9 @@ namespace CityGame.UI
             {
                 Ask(AdminRequest.Unban);
             }
-            if (GUILayout.Button("Refresh"))
-            {
-                Refresh();
-            }
-            if (GUILayout.Button("Settings"))
-            {
-                SetOpen(false);
-                SettingsWindow.Show();
-            }
-            if (GUILayout.Button("Close (F10)"))
-            {
-                SetOpen(false);
-            }
+            DrawWindowButtons();
             GUILayout.EndHorizontal();
             DrawCharacterTools();
-            GUILayout.Label(result);
-            GUILayout.EndArea();
-            GUI.matrix = previous;
         }
 
         private void DrawCharacterTools()

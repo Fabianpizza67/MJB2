@@ -21,6 +21,8 @@ namespace CityGame.Server
             public List<NameHistoryEntry> history = new List<NameHistoryEntry>();
             public List<IdCardRecord> cards = new List<IdCardRecord>();
             public bool startingGrant;
+            public bool usedCode;
+            public long invitedBy;
         }
 
         private sealed class Row
@@ -76,7 +78,7 @@ namespace CityGame.Server
                 return new AccountRecord
                 {
                     id = r.id, username = r.username, passwordHash = r.passwordHash, passwordSalt = r.passwordSalt, iterations = r.iterations,
-                    rulesVersion = r.rulesVersion, isAdmin = r.isAdmin, banned = banned, bannedUntil = banned ? r.bannedUntil : null, banReason = r.banReason
+                    rulesVersion = r.rulesVersion, isAdmin = r.isAdmin, isInviter = r.isInviter, banned = banned, bannedUntil = banned ? r.bannedUntil : null, banReason = r.banReason
                 };
             }
         }

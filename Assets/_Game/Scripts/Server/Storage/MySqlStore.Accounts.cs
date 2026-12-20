@@ -14,7 +14,7 @@ namespace CityGame.Server
             return Run(connection =>
             {
                 using (MySqlCommand command = Command(connection, null,
-                    "SELECT id, username, password_hash, password_salt, iterations, rules_version, is_admin, ban_reason, banned_until, "
+                    "SELECT id, username, password_hash, password_salt, iterations, rules_version, is_admin, is_inviter, ban_reason, banned_until, "
                     + "(ban_reason IS NOT NULL AND (banned_until IS NULL OR banned_until > UTC_TIMESTAMP())) AS banned "
                     + "FROM accounts WHERE username_lower = @0", username.ToLowerInvariant()))
                 using (MySqlDataReader reader = command.ExecuteReader())
@@ -33,6 +33,7 @@ namespace CityGame.Server
                         iterations = reader.GetInt32("iterations"),
                         rulesVersion = reader.GetInt32("rules_version"),
                         isAdmin = reader.GetBoolean("is_admin"),
+                        isInviter = reader.GetBoolean("is_inviter"),
                         banned = banned,
                         bannedUntil = banned ? ReadTime(reader, "banned_until") : null,
                         banReason = reader["ban_reason"] as string
@@ -47,32 +48,42 @@ namespace CityGame.Server
             {
                 using (MySqlTransaction transaction = connection.BeginTransaction())
                 {
-                    long id;
-                    try
+                    long id = InsertAccount(connection, transaction, account, null);
+                    if (id != 0)
                     {
-                        using (MySqlCommand insert = Command(connection, transaction,
-                            "INSERT INTO accounts (username, username_lower, email, password_hash, password_salt, iterations, created_at, rules_version, rules_accepted_at) "
-                            + "VALUES (@0, @1, @2, @3, @4, @5, UTC_TIMESTAMP(), @6, UTC_TIMESTAMP())",
-                            account.username, account.username.ToLowerInvariant(), account.email, account.passwordHash, account.passwordSalt,
-                            account.iterations, account.rulesVersion))
-                        {
-                            insert.ExecuteNonQuery();
-                            id = insert.LastInsertedId;
-                        }
+                        transaction.Commit();
                     }
-                    catch (MySqlException e) when (e.Number == DuplicateKey)
-                    {
-                        return 0L;
-                    }
-                    Execute(connection, transaction, "INSERT INTO characters (account_id, display_name) VALUES (@0, @1)", id, account.username);
-                    // The money to start with comes with the finished character (starting_grants), not with the account.
-                    Execute(connection, transaction, "INSERT INTO wallets (account_id, cash_cents, bank_cents) VALUES (@0, @1, @2)",
-                        id, WalletAccounts.RegistrationCashCents, WalletAccounts.RegistrationBankCents);
-                    transaction.Commit();
                     return id;
                 }
             });
             return accountId != 0;
+        }
+
+        /// <summary>The account with its character and wallet. 0 when the name is taken; then the transaction must not be committed.</summary>
+        private static long InsertAccount(MySqlConnection connection, MySqlTransaction transaction, NewAccount account, long? invitedBy)
+        {
+            long id;
+            try
+            {
+                using (MySqlCommand insert = Command(connection, transaction,
+                    "INSERT INTO accounts (username, username_lower, email, password_hash, password_salt, iterations, created_at, rules_version, rules_accepted_at, "
+                    + "invited_by_account_id) VALUES (@0, @1, @2, @3, @4, @5, UTC_TIMESTAMP(), @6, UTC_TIMESTAMP(), @7)",
+                    account.username, account.username.ToLowerInvariant(), account.email, account.passwordHash, account.passwordSalt,
+                    account.iterations, account.rulesVersion, invitedBy))
+                {
+                    insert.ExecuteNonQuery();
+                    id = insert.LastInsertedId;
+                }
+            }
+            catch (MySqlException e) when (e.Number == DuplicateKey)
+            {
+                return 0L;
+            }
+            Execute(connection, transaction, "INSERT INTO characters (account_id, display_name) VALUES (@0, @1)", id, account.username);
+            // The money to start with comes with the finished character (starting_grants), not with the account.
+            Execute(connection, transaction, "INSERT INTO wallets (account_id, cash_cents, bank_cents) VALUES (@0, @1, @2)",
+                id, WalletAccounts.RegistrationCashCents, WalletAccounts.RegistrationBankCents);
+            return id;
         }
 
         public void AcceptRules(long accountId, int rulesVersion)

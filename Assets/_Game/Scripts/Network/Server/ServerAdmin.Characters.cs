@@ -32,6 +32,7 @@ namespace CityGame.Network.Server
             {
                 return new List<string> { "There is no account called " + name + "." };
             }
+            InviteHistory invited = await Task.Run(() => host.Store.LoadInviteHistory(info.accountId));
             CharacterEntry online = CharacterService.Exists ? CharacterService.Current.FindAccount(info.accountId) : null;
             CharacterRecord c = online != null ? online.record : info.character;
             List<string> lines = new List<string>
@@ -45,6 +46,7 @@ namespace CityGame.Network.Server
                     + ", issued " + c.card.issuedAtUtc.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) + " UTC"),
                 "Arrival area done: " + (c.arrivalDone ? "yes" : "no") + "   starting money given: " + (c.startingMoneyGiven ? "yes" : "no"),
                 "Money (stored): cash " + Money.Format(info.cashCents) + ", bank " + Money.Format(info.bankCents),
+                "Invited by: " + InviteService.Describe(invited),
                 "Name history (police record, oldest first):"
             };
             if (info.history.Count == 0)

@@ -9,7 +9,7 @@ using CityGame.Server;
 namespace CityGame.Network.Server
 {
     /// <summary>
-    /// givemoney and takemoney: reading the line, finding the character (also one that is not playing now) and moving the money through the normal
+    /// givemoney and takemoney, and the same from the F10 panel: reading the line, finding the character (also one that is not playing now) and moving the money through the normal
     /// wallet. The wallet decides in one step, so a balance can never go below zero, and stores the move with its bank history row.
     /// </summary>
     public static class AdminMoney
@@ -77,6 +77,42 @@ namespace CityGame.Network.Server
             return order;
         }
 
+        /// <summary>The fields of the F10 panel: a name, "give bank", "give cash", "take bank" or "take cash", and the amount.</summary>
+        public static Order ReadPanel(string name, string what, string amount, long maxEuros, out string problem)
+        {
+            string[] words = what.Split(' ');
+            if (words.Length != 2 || (words[0] != "give" && words[0] != "take") || (words[1] != "bank" && words[1] != "cash"))
+            {
+                problem = "Choose give or take, and bank or cash.";
+                return null;
+            }
+            List<string> args = new List<string>(name.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries));
+            amount = amount.Replace(" ", string.Empty);
+            if (args.Count == 0 || amount.Length == 0)
+            {
+                problem = "Fill in a player and an amount.";
+                return null;
+            }
+            args.Add(amount);
+            args.Add(words[1]);
+            return Read(words[0] == "give", args, maxEuros, out problem);
+        }
+
+        /// <summary>What the panel asks before it does anything.</summary>
+        public static string Question(Order order, CharacterInfo who)
+        {
+            return (order.give ? "Give " : "Take ") + Money.Format(order.cents) + (order.kind == MoneyKind.Cash ? " in cash " : " in the bank ")
+                + (order.give ? "to " : "from ") + who.character.FullName + " (" + who.username + ")?";
+        }
+
+        /// <summary>The one finished character that is meant. Null with the reason when there is none or more than one.</summary>
+        public static CharacterInfo Find(Order order, List<CharacterInfo> stored, IEnumerable<CharacterEntry> online, out string problem)
+        {
+            List<CharacterInfo> found = Match(order.name, stored, online);
+            problem = CheckOne(order.name, found);
+            return problem == null ? found[0] : null;
+        }
+
         /// <summary>
         /// The whole command on the game thread, so nothing can happen in between. <paramref name="stored"/> is what the store knows about the name
         /// and <paramref name="online"/> who is playing. Gives the answer for the console; <paramref name="who"/> is null when nothing changed.
@@ -84,13 +120,11 @@ namespace CityGame.Network.Server
         public static string Run(Order order, List<CharacterInfo> stored, IEnumerable<CharacterEntry> online, DbWalletService wallet, Action<string> log, out CharacterInfo who)
         {
             who = null;
-            List<CharacterInfo> found = Match(order.name, stored, online);
-            string problem = CheckOne(order.name, found);
-            if (problem != null)
+            CharacterInfo one = Find(order, stored, online, out string problem);
+            if (one == null)
             {
                 return problem;
             }
-            CharacterInfo one = found[0];
             string account = WalletAccounts.ForAccount(one.accountId);
             if (!wallet.IsLoaded(account))
             {

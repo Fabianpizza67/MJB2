@@ -99,5 +99,12 @@ namespace CityGame.Server
             Array.Clear(bytes, 8, 8);
             return new IPAddress(bytes) + "/64";
         }
+
+        /// <summary>For the admin log, which is kept longer than addresses may be: without the last part.</summary>
+        public static string Masked(string address)
+        {
+            int cut = address.LastIndexOfAny(new[] { '.', ':' });
+            return cut > 0 ? address.Substring(0, cut + 1) + "x" : "x";
+        }
     }
 }

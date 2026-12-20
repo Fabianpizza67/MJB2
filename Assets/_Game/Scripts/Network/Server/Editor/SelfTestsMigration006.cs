@@ -101,7 +101,7 @@ namespace CityGame.Network.Server.EditorTools
             for (int i = 0; i < Tables.Length; i++)
             {
                 all.Add("-- " + Tables[i]);
-                all.AddRange(DatabaseTools.Rows(config, config.db_name, "SELECT * FROM " + Tables[i]));
+                all.AddRange(DatabaseTools.Rows(config, config.db_name, SelfTestsMigration.AllOf(Tables[i])));
             }
             return all;
         }

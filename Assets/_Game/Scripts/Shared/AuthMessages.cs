@@ -11,6 +11,7 @@ namespace CityGame.Net
         public const string WrongLogin = "wrong_login";
         public const string NameTaken = "name_taken";
         public const string Banned = "banned";
+        public const string BadInvite = "bad_invite";
         public const string RulesRequired = "rules_required";
         public const string AlreadyOnline = "already_online";
         public const string ServerFull = "server_full";
@@ -27,10 +28,12 @@ namespace CityGame.Net
         public const string AlreadyOnline = "Already logged in.";
         public const string WrongLogin = "Wrong username or password.";
         public const string Unavailable = "The server is temporarily unavailable. Try again in a minute.";
+        /// <summary>The same for every reason, so nobody can find out which codes exist.</summary>
+        public const string BadInvite = "That invite code is not valid or has expired.";
         public const string LoginExpired = "Your login expired. Log in again.";
     }
 
-    /// <summary>Body of POST /register and POST /login (login ignores the email).</summary>
+    /// <summary>Body of POST /register and POST /login (login ignores the email and the invite code).</summary>
     [Serializable]
     public class AuthRequest
     {
@@ -38,6 +41,9 @@ namespace CityGame.Net
         public string username;
         public string password;
         public string email;
+
+        /// <summary>Register only: who makes a new account needs an invite.</summary>
+        public string invite_code;
 
         /// <summary>Rules version the player ticked the box for; 0 = not accepted now.</summary>
         public int accept_rules;

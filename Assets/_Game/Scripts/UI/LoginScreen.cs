@@ -26,13 +26,14 @@ namespace CityGame.UI
         private const float MinScale = 0.75f;
         private const float Width = 480f;
         private static readonly string[] LoginFields = { "username", "password" };
-        private static readonly string[] RegisterFields = { "username", "password", "repeat", "email" };
+        private static readonly string[] RegisterFields = { "invite", "username", "password", "repeat", "email" };
 
         private Page page;
         private string username = string.Empty;
         private string password = string.Empty;
         private string repeat = string.Empty;
         private string email = string.Empty;
+        private string inviteCode = string.Empty;
         private bool rulesTicked;
         private string problem = string.Empty;
         private string rulesText;
@@ -87,7 +88,7 @@ namespace CityGame.UI
             string[] fields = page == Page.Register ? RegisterFields : LoginFields;
             bool submit = ReadKeys(fields);
 
-            float height = Mathf.Min(page == Page.Login ? 360f : 640f, screenHeight - 16f);
+            float height = Mathf.Min(page == Page.Login ? 360f : page == Page.Register ? 730f : 640f, screenHeight - 16f);
             GUILayout.BeginArea(new Rect((screenWidth - Width) * 0.5f, (screenHeight - height) * 0.5f, Width, height), windowStyle);
             GUI.enabled = !Busy;
             switch (page)
@@ -174,6 +175,8 @@ namespace CityGame.UI
         private void DrawRegister(bool submit)
         {
             GUILayout.Label("Create an account", titleStyle);
+            GUILayout.Label("You need an invite from the server owner to create an account.", rulesStyle);
+            DrawInviteField();
             username = Field("Username (3 to 16 letters, digits or _)", "username", username, AccountRules.MaxUsername, false);
             password = Field("Password (at least 8 characters)", "password", password, AccountRules.MaxPassword, true);
             repeat = Field("Repeat password", "repeat", repeat, AccountRules.MaxPassword, true);
@@ -190,6 +193,26 @@ namespace CityGame.UI
                 Open(Page.Login);
             }
             DrawMessage();
+        }
+
+        /// <summary>Typed or pasted in any way, it is shown as XXXX-XXXX-XXXX. The room is larger than a code, for spaces that were copied along.</summary>
+        private void DrawInviteField()
+        {
+            const string control = "invite";
+            const int room = 40;
+            GUILayout.Label("Invite code");
+            string typed = GUILayout.TextField(TextPaste.Field(control, inviteCode, room), room);
+            string code = InviteCodes.Format(typed);
+            if (code != typed && GUIUtility.keyboardControl != 0 && GUI.GetNameOfFocusedControl() == control)
+            {
+                // A dash that was added moves the text cursor along.
+                TextEditor editor = (TextEditor)GUIUtility.GetStateObject(typeof(TextEditor), GUIUtility.keyboardControl);
+                int cursor = InviteCodes.FormattedCursor(typed, editor.cursorIndex);
+                editor.text = code;
+                editor.cursorIndex = cursor;
+                editor.selectIndex = cursor;
+            }
+            inviteCode = code;
         }
 
         private void DrawRules()
@@ -262,7 +285,7 @@ namespace CityGame.UI
             rulesTicked = false;
             rulesScroll = Vector2.zero;
             OnlineClient.Instance.ClearMessage();
-            focusNext = username.Length == 0 ? "username" : "password";
+            focusNext = next == Page.Register ? "invite" : username.Length == 0 ? "username" : "password";
         }
 
         private async void SubmitLogin(bool acceptRules)
@@ -297,7 +320,7 @@ namespace CityGame.UI
         {
             username = username.Trim();
             email = email.Trim();
-            problem = AccountRules.CheckUsername(username) ?? AccountRules.CheckPassword(password) ?? string.Empty;
+            problem = AccountRules.CheckInviteCode(inviteCode) ?? AccountRules.CheckUsername(username) ?? AccountRules.CheckPassword(password) ?? string.Empty;
             if (problem.Length == 0 && password != repeat)
             {
                 problem = "The two passwords are not the same.";
@@ -314,11 +337,18 @@ namespace CityGame.UI
             {
                 return;
             }
-            bool created = await OnlineClient.Instance.Register(username, password, email, true);
-            if (this == null || !created)
+            bool created = await OnlineClient.Instance.Register(inviteCode, username, password, email, true);
+            if (this == null)
             {
                 return;
             }
+            if (!created)
+            {
+                string code = OnlineClient.Instance.LastCode;
+                focusNext = code == AuthCodes.BadInvite ? "invite" : code == AuthCodes.NameTaken ? "username" : null;
+                return;
+            }
+            inviteCode = string.Empty;
             PlayerPrefs.SetString(LastNameKey, username);
             page = Page.Login;
             password = string.Empty;

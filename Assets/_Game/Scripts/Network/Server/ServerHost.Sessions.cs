@@ -158,12 +158,13 @@ namespace CityGame.Network.Server
                 return;
             }
             session.isAdmin = account.isAdmin;
+            session.isInviter = account.isInviter;
             session.savedPosition = player.position;
             session.savedHealth = player.health;
             wallet.Load(WalletAccounts.ForAccount(session.accountId), player.cashCents, player.bankCents);
             PlayerAccounts.Set(session.clientId, new PlayerAccounts.Entry
             {
-                accountId = session.accountId, displayName = player.displayName, isAdmin = session.isAdmin
+                accountId = session.accountId, displayName = player.displayName, isAdmin = session.isAdmin, isInviter = session.isInviter
             });
             bool hasSpot = SpawnRules.TryUse(player.position, out Vector3 spot, out float spotYaw);
             CharacterService.Current.Admit(session.clientId, session.accountId, session.username, WalletAccounts.ForAccount(session.accountId),

@@ -184,7 +184,7 @@ namespace CityGame.Network.Server
             StartNetwork();
             admin = new ServerAdmin(this);
             PlayerAdminBackend.Current = admin;
-            AuthService service = new AuthService(store, queue, tokens, sessions, ipBans, UtcNow);
+            AuthService service = new AuthService(store, queue, tokens, sessions, ipBans, config, UtcNow);
             authApi = new AuthApi(config.AuthEndPoint(), config.trusted_proxy_ips, service);
             authApi.Start();
             running = true;

@@ -69,11 +69,11 @@ namespace CityGame.Network
         }
 
         /// <summary>Creates an account. True when it was created.</summary>
-        public async Task<bool> Register(string username, string password, string email, bool acceptRules)
+        public async Task<bool> Register(string inviteCode, string username, string password, string email, bool acceptRules)
         {
             AuthResponse response = await Ask("/register", new AuthRequest
             {
-                protocol = GameVersion.Protocol, username = username, password = password, email = email, accept_rules = acceptRules ? GameVersion.Rules : 0
+                protocol = GameVersion.Protocol, username = username, password = password, email = email, invite_code = inviteCode, accept_rules = acceptRules ? GameVersion.Rules : 0
             });
             State = Phase.Idle;
             return response.ok;

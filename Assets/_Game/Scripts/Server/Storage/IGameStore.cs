@@ -23,6 +23,9 @@ namespace CityGame.Server
         public int rulesVersion;
         public bool isAdmin;
 
+        /// <summary>May make a limited number of invite codes. Says nothing about admin rights.</summary>
+        public bool isInviter;
+
         /// <summary>True while a ban is active at the time of reading.</summary>
         public bool banned;
 
@@ -63,6 +66,55 @@ namespace CityGame.Server
         public DateTime? until;
     }
 
+    public enum RegisterResult
+    {
+        Ok,
+        NameTaken,
+        BadInvite
+    }
+
+    /// <summary>An invite code as it is stored, with who made it.</summary>
+    public class InviteRecord
+    {
+        public long id;
+
+        /// <summary>Without dashes, see InviteCodes.</summary>
+        public string code;
+
+        /// <summary>0 = made on the server console.</summary>
+        public long createdById;
+        public string createdByName = string.Empty;
+        public DateTime createdAt;
+
+        /// <summary>Null = never.</summary>
+        public DateTime? expiresAt;
+        public int maxUses;
+        public int uses;
+        public bool cancelled;
+        public string note = string.Empty;
+
+        public bool IsActive(DateTime now)
+        {
+            return !cancelled && uses < maxUses && (!expiresAt.HasValue || expiresAt.Value > now);
+        }
+
+        public string Status(DateTime now)
+        {
+            return IsActive(now) ? "active" : cancelled ? "cancelled" : uses >= maxUses ? "used up" : "expired";
+        }
+    }
+
+    /// <summary>How an account came in, and who came in through it.</summary>
+    public class InviteHistory
+    {
+        /// <summary>False for accounts from before the invite codes.</summary>
+        public bool usedCode;
+
+        /// <summary>Empty = a code from the server console.</summary>
+        public string invitedBy = string.Empty;
+        public List<string> invited = new List<string>();
+    }
+
     public enum LogKind
     {
         Login = 0,
@@ -85,7 +137,33 @@ namespace CityGame.Server
 
         AccountRecord FindAccount(string username);
 
-        /// <summary>Creates account, character and wallet together. False when the name is taken.</summary>
+        /// <summary>
+        /// Checks and uses an invite code and creates the account, character and wallet, all in one transaction: when any part does not work the
+        /// code is not used, and of two people who take the last use at the same time one gets it. <paramref name="invitedBy"/> is the username of
+        /// who made the code, or empty for the console. This is the only way for a player to get an account, whatever they log in with.
+        /// </summary>
+        RegisterResult RegisterAccount(NewAccount account, string code, out long accountId, out string invitedBy);
+
+        /// <summary>Whether the code would work now. Only a quick look before the slow work; RegisterAccount decides.</summary>
+        bool IsInviteUsable(string code);
+
+        /// <summary>Stores a new code. False when its maker already has <paramref name="maxActive"/> codes that still work (below 0 = no limit).</summary>
+        bool CreateInvite(InviteRecord invite, int maxActive);
+
+        /// <summary>Newest first. <paramref name="onlyBy"/> null = of everybody.</summary>
+        List<InviteRecord> LoadInvites(long? onlyBy, bool onlyActive, int count);
+
+        /// <summary>Stops further use. False when there is no such code that is not cancelled yet (or it is not from <paramref name="onlyBy"/>).</summary>
+        bool CancelInvite(string code, long? onlyBy);
+
+        void SetInviter(long accountId, bool isInviter);
+
+        /// <summary>The usernames of everybody with the inviter role.</summary>
+        List<string> LoadInviters();
+
+        InviteHistory LoadInviteHistory(long accountId);
+
+        /// <summary>Creates account, character and wallet together, without an invite: for the tests. False when the name is taken.</summary>
         bool CreateAccount(NewAccount account, out long accountId);
 
         void AcceptRules(long accountId, int rulesVersion);

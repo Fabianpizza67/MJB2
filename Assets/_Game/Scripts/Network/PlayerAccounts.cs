@@ -13,6 +13,7 @@ namespace CityGame.Network
             public long accountId;
             public string displayName;
             public bool isAdmin;
+            public bool isInviter;
         }
 
         private static readonly Dictionary<ulong, Entry> ByClient = new Dictionary<ulong, Entry>();

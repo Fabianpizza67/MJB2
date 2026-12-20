@@ -1903,3 +1903,40 @@ Corvane EQ, speed readout on, in the editor on the development computer (bytes p
 - `Builds\Update-Test` is a Windows client that says build 0. `Start-local-update-test.cmd` in it tries the update with a server on this computer, for as long as nothing is published.
 - **The real Windows client went through a whole update** in a temporary folder with a space, `&` and brackets in its name: build 0 found build 1, downloaded and checked it, closed, was replaced and started again as build 1, in 12 seconds. All 183 files were the same as in the new client, a file of the player stayed, and of the saved settings only Unity's own session counters changed.
 - **Not tested:** the update on a real Linux computer and a real Mac, a download from GitHub itself, and the radio by ear.
+
+## Invite codes and money buttons (decisions made while unattended)
+
+### Part 0 - What there was (read-only discovery)
+- **Register and login:** `AuthApi` (HTTP) hands `/register` and `/login` to `AuthService`. Three `AttemptLimiter`s: 10 free tries per address and 5 per name for logging in, 5 free registrations per address; after that 15 s, 30 s ... up to 15 minutes. The account, character and wallet are made in one transaction by `IGameStore.CreateAccount`.
+- **Admin rights:** column `accounts.is_admin`, set with `setadmin` on the console only. In the game every F10 request goes through one message (`PlayerAdmin.AskRpc` with an `AdminRequest` and three texts) to `ServerAdmin.Handle`, which checks the session's admin flag on the server each time. `PlayerIdentity` tells only the owner whether to show the panel.
+- **Money:** `givemoney` and `takemoney` (`ServerAdmin.Money`, rules in `AdminMoney`), at most `admin_money_max_euros`, with the admin log, the money log and the "Admin" row in the bank history. Console only, by an earlier decision.
+- **Screens:** `LoginScreen` (login, register, rules), `OnlineClient` sends the requests. Text fields paste through `TextPaste.Field`.
+- **Migrations:** numbered files in `server/migrations`, applied at the start when their number is not in `schema_migrations`; the newest was 008.
+- **Test stores:** `-nodb` and the tests use `MemoryStore`. The MariaDB tests run when `server.config.json` in the project folder names a local database that ends with `_test`.
+- **Versions:** `GameVersion.Protocol` was 12 and `PublishedBuild` was 1. Another protocol is refused with "Update the game".
+- `reloadconfig` read the car and player numbers, not `server.config.json`.
+
+### Decisions: the server (Parts 1 and 2)
+- **The code is checked before the name.** Without a good code nobody can find out which names exist. A bad code always gets the same answer. A code that is missing a character gets a hint on the client only, about its shape.
+- **The code is checked twice:** once before the (slow) password hash, so wrong codes are cheap, and once in the transaction that makes the account. Only the second one counts; it takes the use with one UPDATE that fails when there are none left.
+- **Wrong codes** have their own limiter (10 in 10 minutes, then 15 minutes of waiting, per address, also for good codes). A wrong code does not count as a registration and the other way round. Logging in is not affected.
+- **Logs:** the admin log is kept for a year and addresses may be kept for 30 days, so the admin log gets the address without its last part and the count, and the login log gets the whole address. Codes are only written as their last four characters.
+- **The console is also written to the system journal.** `listinvites` therefore shows the last four characters, and `cancelinvite` accepts those. `makeinvite` has to show the whole code once. In F10 the whole code is always visible to who may see it.
+- **No limits for admins,** except technical ones: 1,000,000 uses and 36,500 days.
+- **Removing an inviter** does not cancel their codes; the answer says how many still work.
+- **An inviter who cancels somebody else's code** gets the same answer as for a code that does not exist.
+- **Money in F10** was console only by an earlier decision. It is allowed now at the owner's request, for admins only. The server looks up the player and writes the question; the second step goes by username, so the confirm is about exactly one account.
+- `reloadconfig` now also reads the invite settings from `server.config.json` again, and nothing else from that file.
+- **Discord and Google later:** somebody who comes in that way for the first time gets a new account, so that path needs a code too. It must use the same limit and go through `IGameStore.RegisterAccount`. The note is at `AuthService.Register`. `CreateAccount` (without a code) is for the tests only.
+- **Protocol 13,** because the messages and the player's network variables changed. **Build 2.**
+- **Migration 009** adds two tables and two columns, nothing else. A protocol 12 server does not know them and keeps working on the same database.
+
+### Decisions: the client (Parts 2 and 3)
+- Inviters open the same window with F10, with only the Invites tab. The panel hides things for convenience; the server refuses them.
+- The inviters list is on the Invites tab, below the codes, for admins only.
+- The invite field accepts up to 40 characters, because a pasted code can have spaces around it, and then shows it as XXXX-XXXX-XXXX. Wrong characters stay visible, so a typing mistake can be seen.
+- After a refusal all fields stay as they are, and the text cursor goes to the field it is about.
+
+### Found on the way: an update could fail for no good reason
+- The self-tests of the updater failed now and then, also before this work. Measured: in 6 of 200 rounds Windows refused to move the folder that was just unpacked (access denied), for at most 27 ms, probably because a virus scanner looks at new files. The player then read "could not be unpacked. Is there enough space on the disk?".
+- The move is now tried again for up to five seconds. Build 1 does not have this yet: who gets that message there has to press the button again.

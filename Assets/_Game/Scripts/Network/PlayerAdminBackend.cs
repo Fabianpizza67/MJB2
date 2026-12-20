@@ -24,14 +24,31 @@ namespace CityGame.Network
         /// <summary>A clock or weather command line (settime, freezetime, unfreezetime, setweather).</summary>
         World = 12,
 
+        /// <summary>A new invite code: uses, days (or "never") and note. Also for inviters, like the two after it.</summary>
+        InviteMake = 13,
+
+        /// <summary>The codes the sender may see; target "all" also shows the ones that no longer work.</summary>
+        InviteList = 14,
+        InviteCancel = 15,
+        InviterList = 16,
+
+        /// <summary>Target: username or character name; duration: "true" or "false".</summary>
+        InviterSet = 17,
+
+        /// <summary>Looks up who is meant and asks. Target: name; duration: "give bank", "take cash" and so on; reason: the amount.</summary>
+        MoneyCheck = 18,
+
+        /// <summary>The same fields, and does it.</summary>
+        MoneyMove = 19,
+
         /// <summary>The highest request; the server refuses anything above it.</summary>
-        Last = World
+        Last = MoneyMove
     }
 
     /// <summary>The server side of the admin panel; the implementation only exists in server builds.</summary>
     public interface IPlayerAdminBackend
     {
-        /// <summary>Checks that the sender is an admin, does it and replies with lines of text (later, on the game thread).</summary>
+        /// <summary>Checks that the sender may ask this, does it and replies with lines of text (later, on the game thread).</summary>
         void Handle(ulong clientId, AdminRequest request, string target, string duration, string reason, Action<List<string>> reply);
     }
 

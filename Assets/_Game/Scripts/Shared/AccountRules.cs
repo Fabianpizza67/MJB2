@@ -30,6 +30,16 @@ namespace CityGame.Net
             return null;
         }
 
+        /// <summary>Only the shape, for a quick answer about a typing mistake. Whether a code is good is only known on the server.</summary>
+        public static string CheckInviteCode(string value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                return "Enter your invite code.";
+            }
+            return InviteCodes.Normalize(value) == null ? "An invite code has 12 letters and digits. It never has 0, O, 1, I or L." : null;
+        }
+
         public static string CheckPassword(string value)
         {
             if (value == null || value.Length < MinPassword)

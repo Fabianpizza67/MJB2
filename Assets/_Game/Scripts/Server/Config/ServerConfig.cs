@@ -54,6 +54,16 @@ namespace CityGame.Server
         /// <summary>The most one givemoney or takemoney command can move, in whole euros.</summary>
         public int admin_money_max_euros = 1000000;
 
+        /// <summary>What an inviter (not an admin) may do: codes that still work at the same time, uses per code, days until a code ends.</summary>
+        public int inviter_max_active_invites = 10;
+        public int inviter_max_uses_per_invite = 5;
+        public int inviter_max_expiry_days = 30;
+
+        /// <summary>Wrong invite codes from one address: so many within these minutes, then no registering from there for so long.</summary>
+        public int invite_wrong_tries = 10;
+        public int invite_wrong_window_minutes = 10;
+        public int invite_wrong_block_minutes = 15;
+
         /// <summary>Reads the file (missing = defaults) and the environment. Throws FormatException with a clear text.</summary>
         public static ServerConfig Load(string path, Func<string, string> environment)
         {
@@ -116,6 +126,12 @@ namespace CityGame.Server
             RequireRange(min_handling_level, 1, 5, nameof(min_handling_level));
             RequireRange(vehicle_warning_count, 1, 100000, nameof(vehicle_warning_count));
             RequireRange(admin_money_max_euros, 1, 1000000000, nameof(admin_money_max_euros));
+            RequireRange(inviter_max_active_invites, 0, 1000, nameof(inviter_max_active_invites));
+            RequireRange(inviter_max_uses_per_invite, 1, 1000, nameof(inviter_max_uses_per_invite));
+            RequireRange(inviter_max_expiry_days, 1, 3650, nameof(inviter_max_expiry_days));
+            RequireRange(invite_wrong_tries, 1, 1000, nameof(invite_wrong_tries));
+            RequireRange(invite_wrong_window_minutes, 1, 1440, nameof(invite_wrong_window_minutes));
+            RequireRange(invite_wrong_block_minutes, 1, 1440, nameof(invite_wrong_block_minutes));
             AuthEndPoint();
             List<string> proxies = new List<string>();
             for (int i = 0; trusted_proxy_ips != null && i < trusted_proxy_ips.Length; i++)
@@ -128,6 +144,17 @@ namespace CityGame.Server
                 proxies.Add(normal);
             }
             trusted_proxy_ips = proxies.ToArray();
+        }
+
+        /// <summary>The command reloadconfig: takes over the invite settings. Everything else in the file needs a restart.</summary>
+        public void TakeInviteSettings(ServerConfig other)
+        {
+            inviter_max_active_invites = other.inviter_max_active_invites;
+            inviter_max_uses_per_invite = other.inviter_max_uses_per_invite;
+            inviter_max_expiry_days = other.inviter_max_expiry_days;
+            invite_wrong_tries = other.invite_wrong_tries;
+            invite_wrong_window_minutes = other.invite_wrong_window_minutes;
+            invite_wrong_block_minutes = other.invite_wrong_block_minutes;
         }
 
         public IPEndPoint AuthEndPoint()

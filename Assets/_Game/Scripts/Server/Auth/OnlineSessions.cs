@@ -13,6 +13,9 @@ namespace CityGame.Server
         public string ip;
 
         public volatile bool isAdmin;
+
+        /// <summary>May make a few invite codes. No admin rights.</summary>
+        public volatile bool isInviter;
         public ulong clientId;
         public DateTime connectedAt;
 

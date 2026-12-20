@@ -21,10 +21,12 @@ namespace CityGame.Network.Server
         private const int MaxReason = 200;
 
         private readonly ServerHost host;
+        private readonly InviteService invites;
 
         public ServerAdmin(ServerHost host)
         {
             this.host = host;
+            invites = new InviteService(host.Store, host.Config, () => DateTime.UtcNow, Log);
         }
 
         // ---------------------------------------------------------------- actions
@@ -97,7 +99,7 @@ namespace CityGame.Network.Server
             await Task.Run(() => host.Store.BanIp(address, until, reason, by));
             host.IpBans.Set(new IpBan { ip = address, reason = reason, until = until });
             host.Tokens.Revoke(0, address);
-            Log(by, "banip " + Masked(address) + " " + duration + ": " + reason);
+            Log(by, "banip " + ClientAddress.Masked(address) + " " + duration + ": " + reason);
             List<OnlineSession> online = host.Sessions.Snapshot();
             int kicked = 0;
             for (int i = 0; i < online.Count; i++)
@@ -122,7 +124,7 @@ namespace CityGame.Network.Server
                 {
                     return "That address is not banned.";
                 }
-                Log(by, "unban " + Masked(address));
+                Log(by, "unban " + ClientAddress.Masked(address));
                 return "The address is no longer banned.";
             }
             if (AccountRules.CheckUsername(nameOrIp) != null)
@@ -189,20 +191,13 @@ namespace CityGame.Network.Server
             return reason.Length > MaxReason ? reason.Substring(0, MaxReason) : reason;
         }
 
-        /// <summary>The admin log is kept longer than addresses may be, so it only gets the first part.</summary>
-        private static string Masked(string address)
-        {
-            int cut = address.LastIndexOfAny(new[] { '.', ':' });
-            return cut > 0 ? address.Substring(0, cut + 1) + "x" : "x";
-        }
-
         // ---------------------------------------------------------------- in-game panel
 
-        /// <summary>Handles one panel request. The admin flag is checked here, on the server, every time.</summary>
+        /// <summary>Handles one panel request. The rights are checked here, on the server, every time: an inviter may only use the three invite requests.</summary>
         public async void Handle(ulong clientId, AdminRequest request, string target, string duration, string reason, Action<List<string>> reply)
         {
             OnlineSession session = host.Sessions.FindClient(clientId);
-            if (session == null || !session.isAdmin)
+            if (session == null || (!session.isAdmin && !(session.isInviter && InviterMay(request))))
             {
                 reply(new List<string> { "Admins only." });
                 return;
@@ -210,7 +205,7 @@ namespace CityGame.Network.Server
             List<string> answer;
             try
             {
-                answer = await Answer(session.username, clientId, request, target ?? string.Empty, duration ?? string.Empty, reason ?? string.Empty);
+                answer = await Answer(session, clientId, request, target ?? string.Empty, duration ?? string.Empty, reason ?? string.Empty);
             }
             catch (StoreUnavailableException)
             {
@@ -224,8 +219,10 @@ namespace CityGame.Network.Server
             reply(answer);
         }
 
-        private async Task<List<string>> Answer(string by, ulong clientId, AdminRequest request, string target, string duration, string reason)
+        private async Task<List<string>> Answer(OnlineSession session, ulong clientId, AdminRequest request, string target, string duration, string reason)
         {
+            string by = session.username;
+            InviteService.Person person = new InviteService.Person { accountId = session.accountId, name = by, isAdmin = session.isAdmin, isInviter = session.isInviter };
             switch (request)
             {
                 case AdminRequest.Players:
@@ -255,20 +252,40 @@ namespace CityGame.Network.Server
                     return new List<string>(RunCarCommand(by, clientId, target + " " + duration + " " + reason).Split('\n'));
                 case AdminRequest.World:
                     return new List<string>(RunWorldLine(by, target + " " + duration + " " + reason).Split('\n'));
+                case AdminRequest.InviteMake:
+                    return await MakeInvite(person, target, duration, reason);
+                case AdminRequest.InviteList:
+                    return await Task.Run(() => invites.Rows(invites.List(person, target != "all")));
+                case AdminRequest.InviteCancel:
+                    return new List<string> { await Task.Run(() => invites.Cancel(person, target)) };
+                case AdminRequest.InviterList:
+                    return await Task.Run(() => host.Store.LoadInviters());
+                case AdminRequest.InviterSet:
+                    return new List<string> { await SetInviter(person, target, duration == "true") };
+                case AdminRequest.MoneyCheck:
+                    return await CheckPanelMoney(target, duration, reason);
+                case AdminRequest.MoneyMove:
+                    return new List<string> { await MovePanelMoney(by, target, duration, reason) };
                 default:
                     return new List<string> { "Unknown request." };
             }
         }
 
         /// <summary>A car command from the F10 panel (the whole line, split over the three text fields).</summary>
-        private static string RunCarCommand(string by, ulong clientId, string line)
+        private string RunCarCommand(string by, ulong clientId, string line)
         {
             ServerCommand command = ServerCommand.Parse(line);
             if (command == null || !VehicleService.IsAdminCommand(command.name))
             {
                 return VehicleService.AdminHelp;
             }
-            return VehicleService.Exists ? VehicleService.Current.Admin(by, clientId, command.name, command.args, ServerHost.BaseFolder) : "Cars are not running.";
+            return RunCarCommand(by, clientId, command);
+        }
+
+        private string RunCarCommand(string by, ulong? clientId, ServerCommand command)
+        {
+            string answer = VehicleService.Exists ? VehicleService.Current.Admin(by, clientId, command.name, command.args, ServerHost.BaseFolder) : "Cars are not running.";
+            return command.name == "reloadconfig" ? answer + ReloadInviteSettings() : answer;
         }
 
         /// <summary>One row per player: name, address, minutes online, admin (separated by tabs).</summary>

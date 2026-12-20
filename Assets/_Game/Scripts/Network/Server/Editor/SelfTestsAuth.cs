@@ -24,6 +24,7 @@ namespace CityGame.Network.Server.EditorTools
             public readonly OnlineSessions sessions;
             public readonly IpBanList ipBans;
             public readonly AuthService service;
+            public readonly ServerConfig config = new ServerConfig();
 
             public Rig(IGameStore store)
             {
@@ -32,7 +33,7 @@ namespace CityGame.Network.Server.EditorTools
                 tokens = new SessionTokens(Now);
                 sessions = new OnlineSessions(4);
                 ipBans = new IpBanList(Now);
-                service = new AuthService(this.store, queue, tokens, sessions, ipBans, Now);
+                service = new AuthService(this.store, queue, tokens, sessions, ipBans, config, Now);
             }
 
             private DateTime Now()
@@ -40,11 +41,18 @@ namespace CityGame.Network.Server.EditorTools
                 return now;
             }
 
-            public AuthResponse Register(string name, string ip, string password = Password, string email = "a@example.com", int rules = GameVersion.Rules)
+            /// <summary>A new code, straight into the store.</summary>
+            public string Invite(int uses = 1, DateTime? expires = null)
+            {
+                return NewInvite(store, uses, expires);
+            }
+
+            /// <summary>Without a code it gets a new one that works.</summary>
+            public AuthResponse Register(string name, string ip, string password = Password, string email = "a@example.com", int rules = GameVersion.Rules, string code = null)
             {
                 return service.Register(new AuthRequest
                 {
-                    protocol = GameVersion.Protocol, username = name, password = password, email = email, accept_rules = rules
+                    protocol = GameVersion.Protocol, username = name, password = password, email = email, accept_rules = rules, invite_code = code ?? Invite()
                 }, ip);
             }
 
@@ -57,6 +65,19 @@ namespace CityGame.Network.Server.EditorTools
             {
                 queue.Dispose();
             }
+        }
+
+        /// <summary>Puts a code in the store, as from the console. Also for the tests with real clients.</summary>
+        public static string NewInvite(IGameStore store, int uses = 1, DateTime? expires = null)
+        {
+            string code = string.Empty;
+            byte[] random = Guid.NewGuid().ToByteArray();
+            for (int i = 0; i < InviteCodes.Length; i++)
+            {
+                code += InviteCodes.Alphabet[random[i] % InviteCodes.Alphabet.Length];
+            }
+            store.CreateInvite(new InviteRecord { code = code, createdAt = DateTime.UtcNow, expiresAt = expires, maxUses = uses }, -1);
+            return code;
         }
 
         public static void Run()

@@ -24,6 +24,7 @@ namespace CityGame.Network.Server.EditorTools
             MemoryStore memory = new MemoryStore(() => DateTime.UtcNow);
             RunOn(memory, () => memory, "[-nodb] ");
             Outage();
+            SelfTestsMigration009.CheckFile();
 
             ServerConfig config = FindTestDatabase(out string why);
             if (config == null)
@@ -42,6 +43,10 @@ namespace CityGame.Network.Server.EditorTools
             {
                 SelfTestsAccounts.Run(rig, "[MariaDB] ");
             }
+            using (SelfTestsAuth.Rig rig = new SelfTestsAuth.Rig(store))
+            {
+                SelfTestsInvites.RunOn(rig, "[MariaDB] ");
+            }
             CityGame.Characters.EditorTools.SelfTestsCharacterService.RunOn(store, () => new MySqlStore(config, migrations), "[MariaDB] ");
             SelfTestsAdminMoney.RunOn(store, () => new MySqlStore(config, migrations), "[MariaDB] ");
             Vehicles003(config);
@@ -54,6 +59,7 @@ namespace CityGame.Network.Server.EditorTools
             SelfTestsMigration006.Run(config);
             SelfTestsMigration007.Run(config);
             SelfTestsMigration008.Run(config);
+            SelfTestsMigration009.Run(config);
             Debug.Log("Server self-tests: storage and account checks ran with -nodb and on a real MariaDB.");
         }
 

@@ -6,7 +6,8 @@ namespace CityGame.Server
     /// <summary>
     /// Counts failed attempts per key (an address or a username). The first few are free; after that every
     /// failure blocks the key for longer: 15 s, 30 s, 1 min ... up to 15 minutes. A key is forgotten after
-    /// half an hour without failures. Thread safe.
+    /// half an hour without failures. With a <see cref="Window"/> it is stricter: so many failures within a time, then one long block.
+    /// Thread safe.
     /// </summary>
     public class AttemptLimiter
     {
@@ -15,8 +16,17 @@ namespace CityGame.Server
         private const int ForgetSeconds = 30 * 60;
         private const int PruneAbove = 5000;
 
+        /// <summary>"At most this many failures in this time, then blocked for so long."</summary>
+        public struct Window
+        {
+            public int tries;
+            public int windowSeconds;
+            public int blockSeconds;
+        }
+
         private class Entry
         {
+            public DateTime firstFailure;
             public int failures;
             public DateTime blockedUntil;
             public DateTime lastFailure;
@@ -26,10 +36,18 @@ namespace CityGame.Server
         private readonly Dictionary<string, Entry> entries = new Dictionary<string, Entry>();
         private readonly int freeAttempts;
         private readonly Func<DateTime> clock;
+        private readonly Func<Window> window;
 
         public AttemptLimiter(int freeAttempts, Func<DateTime> clock)
         {
             this.freeAttempts = freeAttempts;
+            this.clock = clock;
+        }
+
+        /// <summary>The numbers are asked for at every attempt, so they can change while the server runs.</summary>
+        public AttemptLimiter(Func<Window> window, Func<DateTime> clock)
+        {
+            this.window = window;
             this.clock = clock;
         }
 
@@ -52,6 +70,11 @@ namespace CityGame.Server
                 {
                     return (int)Math.Ceiling((entry.blockedUntil - now).TotalSeconds);
                 }
+                if (window != null)
+                {
+                    CountInWindow(entry, now);
+                    return 0;
+                }
                 if ((now - entry.lastFailure).TotalSeconds > ForgetSeconds)
                 {
                     entry.failures = 0;
@@ -67,6 +90,33 @@ namespace CityGame.Server
             }
         }
 
+        private void CountInWindow(Entry entry, DateTime now)
+        {
+            Window rule = window();
+            bool blockIsOver = entry.blockedUntil != DateTime.MinValue;
+            if (entry.failures == 0 || blockIsOver || (now - entry.firstFailure).TotalSeconds >= rule.windowSeconds)
+            {
+                entry.failures = 0;
+                entry.firstFailure = now;
+                entry.blockedUntil = DateTime.MinValue;
+            }
+            entry.failures++;
+            entry.lastFailure = now;
+            if (entry.failures >= rule.tries)
+            {
+                entry.blockedUntil = now.AddSeconds(rule.blockSeconds);
+            }
+        }
+
+        /// <summary>How many failures count for this key now.</summary>
+        public int Failures(string key)
+        {
+            lock (gate)
+            {
+                return entries.TryGetValue(key, out Entry entry) ? entry.failures : 0;
+            }
+        }
+
         /// <summary>The attempt was fine after all: takes back this one, earlier failures stay.</summary>
         public void Undo(string key)
         {
@@ -75,7 +125,11 @@ namespace CityGame.Server
                 if (entries.TryGetValue(key, out Entry entry))
                 {
                     entry.failures = Math.Max(0, entry.failures - 1);
-                    entry.blockedUntil = DateTime.MinValue;
+                    // With a window, a good attempt may not lift a block that the bad ones next to it have earned.
+                    if (window == null || entry.failures < window().tries)
+                    {
+                        entry.blockedUntil = DateTime.MinValue;
+                    }
                 }
             }
         }

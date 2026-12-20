@@ -101,6 +101,7 @@ namespace CityGame.Server
                     return 401;
                 case AuthCodes.Banned:
                 case AuthCodes.RulesRequired:
+                case AuthCodes.BadInvite:
                     return 403;
                 case AuthCodes.NameTaken:
                 case AuthCodes.AlreadyOnline:

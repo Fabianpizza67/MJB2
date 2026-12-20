@@ -111,6 +111,13 @@ namespace CityGame.Network.Server.EditorTools
             }
         }
 
+        /// <summary>Every row of a table. Of the accounts only the columns of before migration 009, which adds two.</summary>
+        internal static string AllOf(string table)
+        {
+            return "SELECT " + (table == "accounts" ? "id, username, username_lower, email, password_hash, password_salt, iterations, created_at, last_login_at, rules_version, "
+                + "rules_accepted_at, is_admin, banned_until, ban_reason" : "*") + " FROM " + table;
+        }
+
         private static List<string> Snapshot(ServerConfig config)
         {
             List<string> all = new List<string>();

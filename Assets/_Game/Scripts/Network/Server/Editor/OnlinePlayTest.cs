@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using CityGame.Economy;
 using CityGame.Net;
@@ -91,6 +92,7 @@ namespace CityGame.Network.Server.EditorTools
                     return;
                 }
                 await PlayThrough(new ServerConfig(), memory);
+                await InvitePlayThrough(new ServerConfig(), memory);
                 await CharacterPlayThrough(new ServerConfig(), memory);
                 await AnimationPlayThrough(new ServerConfig(), memory);
                 await VehiclePlayThrough(new ServerConfig(), memory);
@@ -106,6 +108,7 @@ namespace CityGame.Network.Server.EditorTools
                 {
                     mode = "[MariaDB] ";
                     await PlayThrough(real, null);
+                    await InvitePlayThrough(real, null);
                     await CharacterPlayThrough(real, null);
                     await AnimationPlayThrough(real, null);
                     await VehiclePlayThrough(real, null);
@@ -191,8 +194,10 @@ namespace CityGame.Network.Server.EditorTools
             await Task.Delay(500);
         }
 
+        /// <summary>A step "register name password" without a code gets a new one from the running server. "none" as the code sends no code.</summary>
         internal static Process StartClient(string script, string log)
         {
+            script = Regex.Replace(script, @"(^|;)(register \S+ [^\s;]+)(?=;|$)", step => step.Value + " " + SelfTestsAuth.NewInvite(ServerHost.Instance.Store));
             ProcessStartInfo info = new ProcessStartInfo(Path.GetFullPath(ClientExe),
                 "-batchmode -nographics -logFile \"" + log + "\" -cityauth http://127.0.0.1:" + AuthPort + " -citygame 127.0.0.1:" + GamePort
                 + " " + AutoClient.Flag + " \"" + script + "\"") { UseShellExecute = true };

@@ -15,5 +15,11 @@
     "log_dir": "ServerLogs",
     "min_handling_level": 1,
     "vehicle_warning_count": 150,
-    "admin_money_max_euros": 1000000
+    "admin_money_max_euros": 1000000,
+    "inviter_max_active_invites": 10,
+    "inviter_max_uses_per_invite": 5,
+    "inviter_max_expiry_days": 30,
+    "invite_wrong_tries": 10,
+    "invite_wrong_window_minutes": 10,
+    "invite_wrong_block_minutes": 15
 }
