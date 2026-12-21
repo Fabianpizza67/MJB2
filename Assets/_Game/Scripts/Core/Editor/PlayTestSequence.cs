@@ -50,9 +50,37 @@ namespace CityGame.Core.EditorTools
             EditorApplication.update += Tick;
         }
 
+        private const string OrderKey = "CityGame.PlayTestSequence.Order";
+
         [MenuItem("City/Run All Play Tests One By One", priority = 120)]
         public static void Run()
         {
+            // Only some tests: -playtests Movement,Cabin (names as in the list above).
+            string[] args = Environment.GetCommandLineArgs();
+            List<int> order = new List<int>();
+            for (int a = 0; a < args.Length - 1; a++)
+            {
+                if (args[a] != "-playtests")
+                {
+                    continue;
+                }
+                foreach (string name in args[a + 1].Split(','))
+                {
+                    int found = Array.IndexOf(Names, name);
+                    if (found >= 0)
+                    {
+                        order.Add(found);
+                    }
+                }
+            }
+            if (order.Count == 0)
+            {
+                for (int i = 0; i < Names.Length; i++)
+                {
+                    order.Add(i);
+                }
+            }
+            SessionState.SetString(OrderKey, string.Join(",", order));
             SessionState.SetBool(ActiveKey, true);
             SessionState.SetInt(IndexKey, -1);
             SessionState.SetString(ResultsKey, string.Empty);
@@ -76,9 +104,8 @@ namespace CityGame.Core.EditorTools
             if (SessionState.GetBool(WaitingKey, false))
             {
                 SessionState.SetBool(WaitingKey, false);
-                int index = SessionState.GetInt(IndexKey, 0);
                 string first = text.Split('\n')[0];
-                Append(Names[index] + ": " + first);
+                Append(Names[Current()] + ": " + first);
             }
         }
 
@@ -101,7 +128,7 @@ namespace CityGame.Core.EditorTools
                 if (elapsed > TimeoutSeconds)
                 {
                     SessionState.SetBool(WaitingKey, false);
-                    Append(Names[SessionState.GetInt(IndexKey, 0)] + ": TIMEOUT after " + (int)elapsed + " s");
+                    Append(Names[Current()] + ": TIMEOUT after " + (int)elapsed + " s");
                     EditorApplication.isPlaying = false;
                 }
                 return;
@@ -110,13 +137,16 @@ namespace CityGame.Core.EditorTools
             {
                 return;
             }
-            int next = SessionState.GetInt(IndexKey, -1) + 1;
-            if (next >= Starts.Length)
+            int position = SessionState.GetInt(IndexKey, -1) + 1;
+            string[] order = SessionState.GetString(OrderKey, string.Empty).Split(',');
+            if (position >= order.Length)
             {
                 Finish();
                 return;
             }
-            SessionState.SetInt(IndexKey, next);
+            SessionState.SetInt(IndexKey, position);
+            int next = int.Parse(order[position]);
+            ShowGameView();
             SessionState.SetBool(WaitingKey, true);
             SessionState.SetString(StartedKey, EditorApplication.timeSinceStartup.ToString(System.Globalization.CultureInfo.InvariantCulture));
             Debug.Log("PLAYTESTSEQ starting " + Names[next]);
@@ -129,6 +159,25 @@ namespace CityGame.Core.EditorTools
                 SessionState.SetBool(WaitingKey, false);
                 Append(Names[next] + ": threw " + e.Message);
             }
+        }
+
+        private static int Current()
+        {
+            string[] order = SessionState.GetString(OrderKey, string.Empty).Split(',');
+            return int.Parse(order[SessionState.GetInt(IndexKey, 0)]);
+        }
+
+        /// <summary>The play tests need a Game tab that is visible (menus and clicks are drawn and passed on only then).</summary>
+        private static void ShowGameView()
+        {
+            Type type = typeof(Editor).Assembly.GetType("UnityEditor.GameView");
+            if (type == null)
+            {
+                return;
+            }
+            EditorWindow window = EditorWindow.GetWindow(type, false, "Game", true);
+            window.Show();
+            window.Focus();
         }
 
         private static void Finish()

@@ -53,21 +53,7 @@ namespace CityGame.Core
         }
 
         /// <summary>A test client started with -voiceaudio keeps its audio running, so the voice can be measured at the real audio output.</summary>
-        public static bool RealAudio
-        {
-            get
-            {
-                string[] args = System.Environment.GetCommandLineArgs();
-                for (int i = 0; i < args.Length; i++)
-                {
-                    if (args[i] == "-voiceaudio")
-                    {
-                        return true;
-                    }
-                }
-                return false;
-            }
-        }
+        public static readonly bool RealAudio = Find("-voiceaudio");
 
         private static void Disable<T>(T[] components) where T : Behaviour
         {
@@ -75,6 +61,19 @@ namespace CityGame.Core
             {
                 components[i].enabled = false;
             }
+        }
+
+        private static bool Find(string flag)
+        {
+            string[] args = System.Environment.GetCommandLineArgs();
+            for (int i = 0; i < args.Length; i++)
+            {
+                if (args[i] == flag)
+                {
+                    return true;
+                }
+            }
+            return false;
         }
     }
 }

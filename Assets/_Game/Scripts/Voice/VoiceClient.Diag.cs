@@ -52,7 +52,10 @@ namespace CityGame.Voice
                 if (VoiceDiag.Overlay)
                 {
                     VoiceDiag.Begin();
-                    VoiceDiag.Line("voice: no microphone, nobody heard. " + (Problem.Length > 0 ? Problem : string.Empty));
+                    VoiceDiag.Start();
+                    VoiceDiag.Add("stat  voice: no microphone, nobody heard. ");
+                    VoiceDiag.Add(Problem);
+                    VoiceDiag.Finish();
                     VoiceDiag.End();
                 }
                 return;
@@ -61,11 +64,40 @@ namespace CityGame.Voice
             if (source != null)
             {
                 long samples = mic != null ? mic.SamplesRead : 0;
-                VoiceDiag.Line("mic '" + (mic != null ? mic.DeviceName : "test source") + "' device " + (mic != null ? mic.DeviceRate : VoiceFormat.SampleRate) + " Hz, used "
-                    + VoiceFormat.SampleRate + " Hz | read " + (samples - lastSamplesRead) + "/s | frames " + (framesTaken - lastTaken) + "/s, sent " + (framesSent - lastSent)
-                    + "/s | stalled " + (mic != null ? mic.SecondsStalled.ToString("0.0") : "-") + " s, wraps " + (mic != null ? mic.Wraps : 0) + ", skips " + (mic != null ? mic.Skips : 0)
-                    + " | level " + Level.ToString("0.00") + ", gate " + (noiseGate.Open ? "open" : "closed") + " noise " + noiseGate.NoiseFloor.ToString("0.0000")
-                    + " | " + (talking ? "TALKING" : "quiet"));
+                VoiceDiag.Start();
+                VoiceDiag.Add("stat  mic '");
+                VoiceDiag.Add(mic != null ? mic.DeviceName : "test source");
+                VoiceDiag.Add("' device ");
+                VoiceDiag.Add(mic != null ? mic.DeviceRate : VoiceFormat.SampleRate);
+                VoiceDiag.Add(" Hz, used ");
+                VoiceDiag.Add(VoiceFormat.SampleRate);
+                VoiceDiag.Add(" Hz | read ");
+                VoiceDiag.Add(samples - lastSamplesRead);
+                VoiceDiag.Add("/s | frames ");
+                VoiceDiag.Add(framesTaken - lastTaken);
+                VoiceDiag.Add("/s, sent ");
+                VoiceDiag.Add(framesSent - lastSent);
+                VoiceDiag.Add("/s | stalled ");
+                if (mic != null)
+                {
+                    VoiceDiag.Add(mic.SecondsStalled, 1);
+                }
+                else
+                {
+                    VoiceDiag.Add('-');
+                }
+                VoiceDiag.Add(" s, wraps ");
+                VoiceDiag.Add(mic != null ? mic.Wraps : 0);
+                VoiceDiag.Add(", skips ");
+                VoiceDiag.Add(mic != null ? mic.Skips : 0);
+                VoiceDiag.Add(" | level ");
+                VoiceDiag.Add(Level, 2);
+                VoiceDiag.Add(", gate ");
+                VoiceDiag.Add(noiseGate.Open ? "open" : "closed");
+                VoiceDiag.Add(" noise ");
+                VoiceDiag.Add(noiseGate.NoiseFloor, 4);
+                VoiceDiag.Add(talking ? " | TALKING" : " | quiet");
+                VoiceDiag.Finish();
                 lastSamplesRead = samples;
                 lastTaken = framesTaken;
                 lastSent = framesSent;
@@ -80,10 +112,36 @@ namespace CityGame.Voice
                 VoiceJitterBuffer j = t.Jitter;
                 int decoded = t.Decoded - lastDecoded[i];
                 double decodeMs = decoded > 0 ? (t.DecodeTicks - lastDecodeTicks[i]) * 1000d / Stopwatch.Frequency / decoded : 0d;
-                VoiceDiag.Line("talker " + t.Sender + " " + t.Kind + " " + t.Distance.ToString("0") + " m | received " + (j.Received - lastReceived[i]) + "/s, lost "
-                    + (j.Lost - lastLost[i]) + ", late " + (j.Late - lastLate[i]) + ", concealed " + (t.Concealed - lastConcealed[i]) + " | buffer " + j.FilledMs.ToString("0")
-                    + "/" + j.DepthMs.ToString("0") + " ms, jitter " + j.JitterMs.ToString("0.0") + " ms | underruns " + (t.Underruns - lastUnderruns[i]) + " (dry " + (j.Starved - lastStarved[i])
-                    + ") | decode " + decodeMs.ToString("0.000") + " ms | gain " + t.Gain.ToString("0.00"));
+                VoiceDiag.Start();
+                VoiceDiag.Add("stat  talker ");
+                VoiceDiag.Add(t.Sender);
+                VoiceDiag.Add(' ');
+                VoiceDiag.Add(KindNames[(int)t.Kind % KindNames.Length]);
+                VoiceDiag.Add(' ');
+                VoiceDiag.Add(t.Distance, 0);
+                VoiceDiag.Add(" m | received ");
+                VoiceDiag.Add(j.Received - lastReceived[i]);
+                VoiceDiag.Add("/s, lost ");
+                VoiceDiag.Add(j.Lost - lastLost[i]);
+                VoiceDiag.Add(", late ");
+                VoiceDiag.Add(j.Late - lastLate[i]);
+                VoiceDiag.Add(", concealed ");
+                VoiceDiag.Add(t.Concealed - lastConcealed[i]);
+                VoiceDiag.Add(" | buffer ");
+                VoiceDiag.Add(j.FilledMs, 0);
+                VoiceDiag.Add('/');
+                VoiceDiag.Add(j.DepthMs, 0);
+                VoiceDiag.Add(" ms, jitter ");
+                VoiceDiag.Add(j.JitterMs, 1);
+                VoiceDiag.Add(" ms | underruns ");
+                VoiceDiag.Add(t.Underruns - lastUnderruns[i]);
+                VoiceDiag.Add(" (dry ");
+                VoiceDiag.Add(j.Starved - lastStarved[i]);
+                VoiceDiag.Add(") | decode ");
+                VoiceDiag.Add(decodeMs, 3);
+                VoiceDiag.Add(" ms | gain ");
+                VoiceDiag.Add(t.Gain, 2);
+                VoiceDiag.Finish();
                 lastReceived[i] = j.Received;
                 lastLost[i] = j.Lost;
                 lastLate[i] = j.Late;
@@ -93,9 +151,20 @@ namespace CityGame.Voice
                 lastDecoded[i] = t.Decoded;
                 lastStarved[i] = j.Starved;
             }
-            VoiceDiag.Line("network: voice packets in " + (PacketsReceived - lastPackets) + "/s, out total " + PacketsSent + " | quality " + CityGame.Settings.QualityTier.Current);
+            VoiceDiag.Start();
+            VoiceDiag.Add("stat  network: voice packets in ");
+            VoiceDiag.Add(PacketsReceived - lastPackets);
+            VoiceDiag.Add("/s, out total ");
+            VoiceDiag.Add(PacketsSent);
+            VoiceDiag.Add(" | quality ");
+            int tier = (int)CityGame.Settings.QualityTier.Current;
+            VoiceDiag.Add(tier >= 0 && tier < TierNames.Length ? TierNames[tier] : "?");
+            VoiceDiag.Finish();
             lastPackets = PacketsReceived;
             VoiceDiag.End();
         }
+
+        private static readonly string[] KindNames = { "Near", "Call", "Speaker", "?" };
+        private static readonly string[] TierNames = System.Enum.GetNames(typeof(CityGame.Settings.GraphicsPreset));
     }
 }

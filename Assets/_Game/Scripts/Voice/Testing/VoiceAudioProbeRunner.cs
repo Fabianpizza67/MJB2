@@ -30,7 +30,7 @@ namespace CityGame.Voice.EditorTools
             new Scenario { name = "output 48000, DSP 1024, 48k capture, 60 fps", outputRate = 48000, dspSize = 1024, captureRate = 48000, fps = 60, seconds = 30 },
             new Scenario { name = "output 48000, DSP 256, 16k capture, 30 fps", outputRate = 48000, dspSize = 256, captureRate = 16000, fps = 30, seconds = 30 },
             new Scenario { name = "output 16000 (Bluetooth headset), DSP 512, 48k capture, 60 fps", outputRate = 16000, dspSize = 512, captureRate = 48000, fps = 60, seconds = 30 },
-            new Scenario { name = "REAL microphone of this PC into the real speakers path, device default output, 60 fps", outputRate = 0, dspSize = 1024, realMic = true, fps = 60, seconds = 30 },
+            new Scenario { name = "REAL microphone of this PC, output 48000, DSP 1024, 60 fps", outputRate = 48000, dspSize = 1024, realMic = true, fps = 60, seconds = 30 },
             new Scenario { name = "output 44100, DSP 2048, speech-like, 45 fps", outputRate = 44100, dspSize = 2048, captureRate = 48000, speech = true, fps = 45, seconds = 30 },
         };
 

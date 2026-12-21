@@ -130,7 +130,8 @@ namespace CityGame.Vehicles.Editor
             yield return 0.2f;
             PlayerSlide(out sliding);
             Check(exit == null && sliding && visual.OpenDoors != 0, "exit: the door opens and the view slides out (" + exit + ")");
-            Check(!car.net.Cabin.EngineOn && !car.net.Cabin.Belted(0), "exit: the engine stops and the belt is off");
+            // Since build 3 leaving a car does not switch the engine off any more (see the car decisions); the belt is undone.
+            Check(car.net.Cabin.EngineOn && !car.net.Cabin.Belted(0), "exit: the engine keeps running and the belt is off");
             yield return 1.3f;
             Check(Mathf.Abs(cam.fieldOfView - VehicleClientSettings.CabinFov) > 1f, "exit: the normal field of view is back");
             Service.Remove(car);

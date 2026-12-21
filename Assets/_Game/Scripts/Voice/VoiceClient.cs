@@ -260,7 +260,8 @@ namespace CityGame.Voice
 
         // ---------------------------------------------------------------- microphone
 
-        private static bool TestMic => HasArgument("-voicetone");
+        /// <summary>Asked once: looking at the command line makes garbage.</summary>
+        private static readonly bool TestMic = HasArgument("-voicetone");
 
         private static bool HasArgument(string name)
         {
