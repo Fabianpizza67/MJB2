@@ -275,6 +275,37 @@ only adds tables and columns. `characters.health` is saved together with the pos
 
 Cash that lies on the ground is only in memory: when the server stops, it is gone.
 
+### Voice chat
+
+Voice goes over the normal game connection (its own small unreliable message). The server only passes packets on: it does not decode, store or
+record anything. It works out for every listener which talkers they get: inside the range, the nearest ones first, not muted by that listener, not
+muted by a moderator, and within the bandwidth limits. Phone calls are passed on only between the people in the call; a phone on speaker is also
+heard by people within 4 metres of whoever holds it (counted in their nearest talkers).
+
+The settings are in `server.config.json` (see `server.config.example.json`) and are read again by `reloadconfig`:
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `voice_enabled` | `true` | `false` switches all voice off, also in phone calls |
+| `voice_range_m` | `25` | how far somebody can be heard (3 to 100 metres) |
+| `voice_max_talkers_per_listener` | `8` | the most voices one player gets at once (1 to 16) |
+| `voice_bitrate_cap` | `32000` | the most bits per second one talker may send; a listener gets this times the number of talkers |
+| `group_call_max` | `8` | the most people in one phone call (2 to 32) |
+
+Commands (console, or the F10 panel for admins; both are written to the admin log):
+
+| Command | What it does |
+|---|---|
+| `voicemute <name> [minutes or perm]` | the player cannot be heard any more (default 60 minutes); stored in the database, so it holds after a restart and a new login |
+| `voiceunmute <name>` | takes that away |
+| `voicemarks <name>` | when an online player started and stopped talking (the last 12 marks) |
+
+The log only has "started talking" and "stopped talking" lines. There is no recording and no sound clip anywhere. A report of a player's voice from
+the player menu (key Y) goes into the same list as phone reports (`reports`, `report <id>`) with who, where, when and the last marks.
+
+Migration `010_voice.sql` adds the table `voice_mutes`, the column `accounts.voice_muted_until` and the column `vehicles.handbrake`. It only adds, so an
+older server keeps working on the same database. Players who muted somebody keep that after a restart.
+
 ## 7. Something is wrong
 
 - **"Cannot reach the server" at login**: `https://GAME-DOMAIN/health` does not work either? Check the A record, port 443
