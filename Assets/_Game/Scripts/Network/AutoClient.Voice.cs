@@ -61,6 +61,37 @@ namespace CityGame.Network
                     Say("wall at " + wall.transform.position);
                     break;
                 }
+                case "voiceask":
+                {
+                    // voiceask mute|unmute|list: the nearest other player is the one looked at.
+                    ulong other = ulong.MaxValue;
+                    float best = float.MaxValue;
+                    Vector3 mine = NetworkManager.Singleton.LocalClient.PlayerObject.transform.position;
+                    foreach (NetworkObject player in FindObjectsByType<NetworkObject>(FindObjectsSortMode.None))
+                    {
+                        if (player.GetComponent<PlayerController>() != null && player != NetworkManager.Singleton.LocalClient.PlayerObject
+                            && (player.transform.position - mine).sqrMagnitude < best)
+                        {
+                            best = (player.transform.position - mine).sqrMagnitude;
+                            other = player.OwnerClientId;
+                        }
+                    }
+                    VoiceInfoView before = VoiceClient.Instance.Info;
+                    VoiceClient.Instance.Ask(words[1] == "mute" ? VoiceAsk.Mute : words[1] == "list" ? VoiceAsk.List : VoiceAsk.Unmute, (long)other);
+                    float until = Time.unscaledTime + 10f;
+                    while (VoiceClient.Instance.Info == before && Time.unscaledTime < until)
+                    {
+                        yield return null;
+                    }
+                    VoiceInfoView info = VoiceClient.Instance.Info;
+                    string names = string.Empty;
+                    for (int i = 0; i < info.mutes.Length; i++)
+                    {
+                        names += info.mutes[i].name + ",";
+                    }
+                    Say("voiceask " + words[1] + " muted=" + info.mutes.Length + " names=" + names + " serverMuted=" + info.serverMuted + " text=" + info.text);
+                    break;
+                }
                 case "hear":
                 {
                     VoiceClient voice = VoiceClient.Instance;

@@ -92,6 +92,12 @@ namespace CityGame.Core.EditorTools
             Report(result);
         }
 
+        /// <summary>A Linux development client for end-to-end tests on a Linux machine (a test client that runs without a screen).</summary>
+        public static void BuildTestLinux()
+        {
+            Report(Client(BuildTarget.StandaloneLinux64, "Builds/Test-Client-Linux", "Game.x86_64", BuildOptions.Development));
+        }
+
         /// <summary>True when Unity's smaller "Linux Dedicated Server" module is installed.</summary>
         public static bool HasDedicatedServerModule()
         {
