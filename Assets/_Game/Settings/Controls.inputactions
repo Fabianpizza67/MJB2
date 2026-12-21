@@ -106,6 +106,15 @@
                     "initialStateCheck": false
                 },
                 {
+                    "name": "VoiceDiagnostics",
+                    "type": "Button",
+                    "id": "ccc6e93e-8119-4016-be71-c4a593f9acb7",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
                     "name": "PlayerMenu",
                     "type": "Button",
                     "id": "0727b828-715a-47b4-a602-9fb61fdedf8d",
@@ -399,6 +408,17 @@
                     "processors": "",
                     "groups": "Keyboard&Mouse",
                     "action": "PushToTalk",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "b2b02ae2-3f0f-4b46-8137-16fd7b5e4748",
+                    "path": "<Keyboard>/backquote",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "VoiceDiagnostics",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

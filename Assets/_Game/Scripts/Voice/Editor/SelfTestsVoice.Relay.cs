@@ -117,7 +117,7 @@ namespace CityGame.Voice.EditorTools
                 spam.now += 0.001f;
                 through += spam.router.Route(spammer, VoiceUp.NearFlag, 150, spam.now, spam.targets) > 0 ? 1 : 0;
             }
-            Check(through < 40, "relay: 100 big packets in a tenth of a second are mostly refused (" + through + " went through)");
+            Check(through < 60, "relay: 100 big packets in a tenth of a second are about half refused (the budget is one second of the cap) (" + through + " went through)");
             Crowd normal = new Crowd();
             VoicePeer speaker = normal.Add(1, 0f);
             normal.Add(2, 3f);
@@ -312,9 +312,9 @@ namespace CityGame.Voice.EditorTools
                         VoiceUp.TryRead(wire, size, read, out _);
                         size = VoiceDown.Write(wire, VoiceKind.Near, 0, 5u, seq, 0u, packet, length);
                         VoiceDown.TryRead(wire, size, read, out _);
-                        talker.Receive(seq, packet, length, 1f);
+                        talker.Receive(seq, packet, length, seq * 0.02f);
                         seq++;
-                        talker.Pump();
+                        talker.Pump(seq * 0.02f);
                         talker.Read(audio);
                     }
                 }

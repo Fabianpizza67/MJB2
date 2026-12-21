@@ -10,7 +10,7 @@ namespace CityGame.Voice
         public bool enabled = true;
         public float rangeMetres = 25f;
         public int maxTalkers = 8;
-        public int bitrateCap = 32000;
+        public int bitrateCap = 64000;
         public int groupCallMax = 8;
         public float speakerMetres = 4f;
     }
@@ -260,7 +260,7 @@ namespace CityGame.Voice
         private bool Afford(ref float budget, ref float time, int bytes, float now, float scale)
         {
             float perSecond = Settings.bitrateCap / 8f * scale;
-            float burst = perSecond * 0.5f;
+            float burst = perSecond * 1f;
             if (float.IsNaN(time))
             {
                 budget = burst;

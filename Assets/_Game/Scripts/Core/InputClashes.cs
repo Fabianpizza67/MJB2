@@ -12,7 +12,7 @@ namespace CityGame.Core
         public static readonly string[] Contexts = { "On foot", "In a car", "Phone", "Character creator" };
 
         private static readonly string[] WalkingCarActions = { "Lock", "RepairKit", "WheelDebug", "Telemetry", "CopyWheelReport" };
-        private static readonly string[] SeatedPlayerActions = { "Look", "EnterExit", "PushToTalk", "PlayerMenu" };
+        private static readonly string[] SeatedPlayerActions = { "Look", "EnterExit", "PushToTalk", "PlayerMenu", "VoiceDiagnostics" };
         private static readonly string[] PhoneInHand = { "OpenPhone", "UseMouse" };
 
         /// <summary>Whether an action listens in a context.</summary>

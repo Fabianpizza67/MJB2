@@ -289,7 +289,7 @@ The settings are in `server.config.json` (see `server.config.example.json`) and 
 | `voice_enabled` | `true` | `false` switches all voice off, also in phone calls |
 | `voice_range_m` | `25` | how far somebody can be heard (3 to 100 metres) |
 | `voice_max_talkers_per_listener` | `8` | the most voices one player gets at once (1 to 16) |
-| `voice_bitrate_cap` | `32000` | the most bits per second one talker may send; a listener gets this times the number of talkers |
+| `voice_bitrate_cap` | `64000` | the most bits per second one talker may send; a listener gets this times the number of talkers |
 | `group_call_max` | `8` | the most people in one phone call (2 to 32) |
 
 Commands (console, or the F10 panel for admins; both are written to the admin log):

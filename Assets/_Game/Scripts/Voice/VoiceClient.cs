@@ -47,8 +47,8 @@ namespace CityGame.Voice
         private InputAction menuAction;
         private ushort sequence;
         private bool talking;
-        private float micStarted;
-        private float lastMicPosition;
+        private int micRestarts;
+        private float micRetryAt;
         private bool micChecked;
         private string device;
         private float range = 25f;
@@ -189,6 +189,8 @@ namespace CityGame.Voice
                     Hook(manager);
                 }
             }
+            UpdateDiag();
+            RetryMic();
             if (!Connected || !LocalPlayerThere())
             {
                 if (source != null)
@@ -322,8 +324,7 @@ namespace CityGame.Voice
                 return;
             }
             source = mic;
-            micStarted = Time.unscaledTime;
-            lastMicPosition = -1f;
+            VoiceDiag.Info("microphone started: " + mic.DeviceName + ", device " + mic.DeviceRate + " Hz, used " + VoiceFormat.SampleRate + " Hz");
         }
 
         public void RestartMic()
@@ -376,8 +377,14 @@ namespace CityGame.Voice
             }
             source.Pump(resampler);
             WatchMic();
+            MicSource watched = source as MicSource;
+            if (watched != null && watched.SecondsStalled < 0.5d && watched.Running)
+            {
+                micRestarts = 0;
+            }
             while (resampler.TakeFrame(frame))
             {
+                framesTaken++;
                 ProcessFrame();
             }
             if (!HearMyself && loopTalker != null && loopTalker.Active)
@@ -387,27 +394,51 @@ namespace CityGame.Voice
             }
         }
 
-        /// <summary>A microphone that never moves is blocked (the system's privacy setting) or broken.</summary>
+        /// <summary>
+        /// Watches the microphone. It is dead only when the write position has really stopped moving AND there is no signal, for two seconds in
+        /// real time; a loop that wraps (the position goes back to 0) is not a stop. A dead microphone is started again by itself; when that does
+        /// not help, the message stays and a new try is made every few seconds, so the test screen recovers when the device comes back.
+        /// </summary>
         private void WatchMic()
         {
-            if (!(source is MicSource) || Time.unscaledTime - micStarted < MicWatchSeconds || Problem.Length > 0)
+            MicSource mic = source as MicSource;
+            if (mic == null || !mic.Dead(MicWatchSeconds))
             {
                 return;
             }
-            float now = Microphone.GetPosition(VoiceSettings.Device.Length > 0 ? VoiceSettings.Device : null);
-            if (lastMicPosition < 0f)
-            {
-                lastMicPosition = now;
-                micStarted = Time.unscaledTime;
-                return;
-            }
-            if (now == lastMicPosition && now <= 0f)
+            micRestarts++;
+            VoiceDiag.Error("microphone '" + mic.DeviceName + "' gave nothing for " + MicWatchSeconds + " s (position stalled, no signal), start " + micRestarts);
+            StopMic();
+            if (micRestarts >= 3)
             {
                 Problem = "The microphone gives no sound. Is it allowed in the system's privacy settings? Voice is off, you can still hear others.";
-                StopMic();
-                micChecked = true;
             }
-            lastMicPosition = now;
+            micRetryAt = Time.unscaledTime + (micRestarts >= 3 ? 3f : 0.5f);
+            micChecked = true;
+        }
+
+        /// <summary>After a failed start or a dead microphone: tries again from time to time, so it recovers by itself.</summary>
+        private void RetryMic()
+        {
+            if (micChecked && source == null && micRetryAt > 0f && Time.unscaledTime >= micRetryAt)
+            {
+                micRetryAt = 0f;
+                micChecked = false;
+                if (Problem.StartsWith("The microphone gives no sound", System.StringComparison.Ordinal))
+                {
+                    Problem = string.Empty;
+                }
+            }
+        }
+
+        /// <summary>What the test screen shows: the device and the rates it really uses.</summary>
+        public string MicInfo
+        {
+            get
+            {
+                MicSource mic = source as MicSource;
+                return mic != null ? mic.DeviceName + ", " + mic.DeviceRate + " Hz in, " + VoiceFormat.SampleRate + " Hz sent" : source != null ? "test source" : "no microphone in use";
+            }
         }
 
         private bool HasControl
@@ -457,6 +488,11 @@ namespace CityGame.Voice
                     if (wantSend)
                     {
                         Send((byte)((near ? VoiceUp.NearFlag : 0) | (call ? VoiceUp.CallFlag : 0)), length);
+                        framesSent++;
+                        if (!talking)
+                        {
+                            VoiceDiag.Info("talking started (" + (near ? "near" : "") + (call ? " call" : "") + ")");
+                        }
                         talking = true;
                     }
                 }
@@ -479,6 +515,10 @@ namespace CityGame.Voice
 
         private void SendEnd()
         {
+            if (talking)
+            {
+                VoiceDiag.Info("talking stopped");
+            }
             talking = false;
             int size = VoiceUp.Write(upBuffer, VoiceUp.EndFlag, sequence++, packet, 0);
             if (Connected)

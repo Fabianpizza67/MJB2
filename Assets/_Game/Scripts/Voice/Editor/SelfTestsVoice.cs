@@ -22,6 +22,8 @@ namespace CityGame.Voice.EditorTools
             Garbage();
             Microphone();
             Measure();
+            Link();
+            Capture();
         }
 
         private static float[] Tone(float hz, float amplitude, int samples, int rate = VoiceFormat.SampleRate)
@@ -186,14 +188,17 @@ namespace CityGame.Voice.EditorTools
             {
                 jitter.Next(got, out _);
             }
-            for (ushort s = 500; s < 504; s++)
+            double clock = 10d;
+            for (ushort s = 500; s < 508; s++)
             {
-                jitter.Push(s, data, 4);
+                jitter.Push(s, data, 4, clock);
+                clock += 0.02d;
             }
             int fresh = 0;
             for (int i = 0; i < 6; i++)
             {
-                fresh += jitter.Next(got, out _) == JitterResult.Packet ? 1 : 0;
+                fresh += jitter.Next(clock, got, out _) == JitterResult.Packet ? 1 : 0;
+                clock += 0.02d;
             }
             Check(fresh >= 3, "jitter: the next talk (far away in numbers) starts again after a silence (" + fresh + " packets)");
         }
@@ -218,13 +223,18 @@ namespace CityGame.Voice.EditorTools
             Check(Math.Abs(RmsOf(whisper, 0, whisper.Length) - whisperBefore) < 0.001f, "noise gate: a whisper above the gate stays as quiet as it was");
 
             NoiseGate closed = new NoiseGate();
-            float[] between = Tone(300f, 0.0125f, VoiceFormat.FrameSamples);
-            float level = RmsOf(between, 0, between.Length);
-            Check(level > NoiseGate.CloseRms && level < NoiseGate.OpenRms, "noise gate: the test level lies between the two thresholds");
+            for (int i = 0; i < 20; i++)
+            {
+                closed.Process(Tone(200f, 0.0005f, VoiceFormat.FrameSamples), 0, VoiceFormat.FrameSamples);
+            }
+            // The level exactly between the two thresholds of a gate that has learned a quiet room.
+            float level = (closed.OpenThreshold + closed.CloseThreshold) * 0.5f;
+            float[] between = Tone(300f, level * 1.4142f, VoiceFormat.FrameSamples);
+            Check(level > closed.CloseThreshold && level < closed.OpenThreshold, "noise gate: the test level lies between the two thresholds");
             closed.Process(between, 0, between.Length);
             Check(RmsOf(between, 0, between.Length) == 0f, "noise gate: a level between the thresholds does not open a closed gate");
             closed.Process(Tone(300f, 0.2f, VoiceFormat.FrameSamples), 0, VoiceFormat.FrameSamples);
-            float[] again = Tone(300f, 0.0125f, VoiceFormat.FrameSamples);
+            float[] again = Tone(300f, level * 1.4142f, VoiceFormat.FrameSamples);
             closed.Process(again, 0, again.Length);
             Check(RmsOf(again, 0, again.Length) > level * 0.9f, "noise gate: once open it stays open at that level (hysteresis)");
             float[] hush = null;

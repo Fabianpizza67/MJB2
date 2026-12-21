@@ -42,38 +42,60 @@ namespace CityGame.Voice
     }
 
     /// <summary>
-    /// A basic noise gate with hysteresis: it opens above one level and only closes below a lower one, after a short hold, so the ends of words
-    /// are not cut. It only switches the sound off or on, it never makes anything louder.
+    /// A noise gate that learns the noise of the room. It opens when a frame is a few times louder than that noise (and never below a small
+    /// fixed level), closes again only below a lower level after a hold of half a second, so quiet microphones and the soft ends of words are
+    /// not cut into short bursts. It only switches the sound off or on, it never makes anything louder.
+    /// The old gate opened at a fixed 0.012: a microphone whose speech stays near that level was heard only in short bursts.
     /// </summary>
     public sealed class NoiseGate
     {
-        public const float OpenRms = 0.012f;
-        public const float CloseRms = 0.007f;
-        public const int HoldFrames = 10;
+        public const float MinOpenRms = 0.004f;
+        public const float MaxFloor = 0.003f;
+        public const float MinFloor = 0.0002f;
+        public const float OpenFactor = 3.5f;
+        public const float CloseFactor = 0.6f;
+        public const int HoldFrames = 15;
 
         private int hold;
         private bool open;
         private float gain;
+        private float floor = 0.002f;
 
         public bool Open => open;
+
+        /// <summary>The level of the room noise the gate has learned (rms).</summary>
+        public float NoiseFloor => floor;
+
+        public float OpenThreshold => Math.Max(MinOpenRms, floor * OpenFactor);
+        public float CloseThreshold => OpenThreshold * CloseFactor;
 
         public void Reset()
         {
             open = false;
             hold = 0;
             gain = 0f;
+            floor = 0.002f;
         }
 
         /// <summary>Applies the gate to one frame in place. Returns true when it is open at the end of it.</summary>
         public bool Process(float[] frame, int offset, int count)
         {
             float rms = VoiceLevel.Rms(frame, offset, count);
-            if (rms >= OpenRms)
+            if (rms < floor)
+            {
+                floor += (rms - floor) * 0.2f;
+            }
+            else if (!open)
+            {
+                floor += (rms - floor) * 0.002f;
+            }
+            floor = Math.Max(MinFloor, Math.Min(MaxFloor, floor));
+            if (rms >= OpenThreshold)
             {
                 open = true;
                 hold = HoldFrames;
             }
-            else if (open && rms < CloseRms)
+            else if (open && rms < CloseThreshold)
             {
                 if (--hold <= 0)
                 {

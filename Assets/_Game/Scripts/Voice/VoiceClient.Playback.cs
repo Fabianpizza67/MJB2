@@ -99,6 +99,7 @@ namespace CityGame.Voice
             // Slots above the limit (after a switch to Low) are cleaned up by UpdateTalkers.
             VoiceTalker talker = pool[slot] ?? (pool[slot] = NewTalker());
             talker.Begin(down.talker, down.kind, down.holder, now);
+            VoiceDiag.Info("voice of " + down.talker + " (" + down.kind + ") started");
             talker.Distance = distance;
             talker.source.spatialBlend = down.kind == VoiceKind.Call ? 0f : 1f;
             talker.source.maxDistance = range;
@@ -147,6 +148,8 @@ namespace CityGame.Voice
 
         private static void Release(VoiceTalker talker)
         {
+            VoiceDiag.Info("voice of " + talker.Sender + " (" + talker.Kind + ") stopped: received " + talker.Jitter.Received + ", lost " + talker.Jitter.Lost + ", late " + talker.Jitter.Late
+                + ", dry " + talker.Jitter.Starved + ", underruns " + talker.Underruns);
             talker.End();
             talker.source.Stop();
         }
@@ -181,7 +184,7 @@ namespace CityGame.Voice
             }
             if (loopTalker != null && loopTalker.Active)
             {
-                loopTalker.Pump();
+                loopTalker.Pump(Time.unscaledTime);
                 loopTalker.source.volume = Mathf.Min(1f, volume);
             }
         }
@@ -214,7 +217,7 @@ namespace CityGame.Voice
             {
                 talker.lowPass.cutoffFrequency = talker.Cutoff;
             }
-            talker.Pump();
+            talker.Pump(now);
         }
 
         private bool Position(VoiceTalker talker, out Vector3 at)

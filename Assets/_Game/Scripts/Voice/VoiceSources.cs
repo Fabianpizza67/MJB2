@@ -17,20 +17,30 @@ namespace CityGame.Voice
         void Pump(VoiceResampler into);
     }
 
-    /// <summary>The system's microphone through Unity. Reads in chunks of 20 ms of the device's own rate, no memory is made per frame.</summary>
-    public sealed class MicSource : IVoiceSource
+    /// <summary>What the microphone code needs from the sound system: the real one (Unity) or a fake one that behaves the same way in tests.</summary>
+    public interface IMicDevice
+    {
+        string[] Devices();
+        void GetCaps(string device, out int min, out int max);
+
+        /// <summary>Starts a looping clip. Returns false when there is none. <paramref name="rate"/> is the rate the device really gives.</summary>
+        bool Start(string device, int wantedRate, int seconds, out int rate, out int samples);
+
+        void End(string device);
+
+        /// <summary>The write position in the loop (samples), or -1 when the device does not report one.</summary>
+        int GetPosition(string device);
+
+        /// <summary>Copies <paramref name="data"/>.Length samples from the loop, starting at <paramref name="offset"/>, wrapping around its end.</summary>
+        void GetData(float[] data, int offset);
+    }
+
+    /// <summary>Unity's Microphone class.</summary>
+    public sealed class UnityMicDevice : IMicDevice
     {
         private AudioClip clip;
-        private string device;
-        private int readPos;
-        private int rate;
-        private float[] chunk = new float[1];
-        private int chunkSize;
 
-        public bool Running => clip != null;
-        public int DeviceRate => rate;
-
-        public static string[] Devices()
+        public string[] Devices()
         {
             try
             {
@@ -42,36 +52,155 @@ namespace CityGame.Voice
             }
         }
 
+        public void GetCaps(string device, out int min, out int max)
+        {
+            Microphone.GetDeviceCaps(device, out min, out max);
+        }
+
+        public bool Start(string device, int wantedRate, int seconds, out int rate, out int samples)
+        {
+            rate = wantedRate;
+            samples = 0;
+            clip = Microphone.Start(device, true, seconds, wantedRate);
+            if (clip == null)
+            {
+                return false;
+            }
+            rate = clip.frequency;
+            samples = clip.samples;
+            return true;
+        }
+
+        public void End(string device)
+        {
+            try
+            {
+                Microphone.End(device);
+            }
+            catch (Exception)
+            {
+            }
+            if (clip != null)
+            {
+                UnityEngine.Object.Destroy(clip);
+                clip = null;
+            }
+        }
+
+        public int GetPosition(string device)
+        {
+            return Microphone.GetPosition(device);
+        }
+
+        public void GetData(float[] data, int offset)
+        {
+            clip.GetData(data, offset);
+        }
+    }
+
+    /// <summary>
+    /// The system's microphone. It reads the looping clip in order, in chunks of 20 ms of the device's own rate, wrap included, and it knows its own
+    /// health: whether the write position still moves and whether there is any signal. No memory is made per frame.
+    /// </summary>
+    public sealed class MicSource : IVoiceSource
+    {
+        /// <summary>The clip is this long. Two seconds give the game thread room to be late.</summary>
+        public const int LoopSeconds = 2;
+
+        private readonly IMicDevice device;
+        private string deviceName;
+        private bool open;
+        private int readPos;
+        private int length;
+        private int rate;
+        private float[] chunk = new float[1];
+        private int chunkSize;
+        private int lastPosition = -1;
+        private double lastMove;
+        private double lastSignal;
+        private double started;
+
+        public MicSource() : this(new UnityMicDevice())
+        {
+        }
+
+        public MicSource(IMicDevice device)
+        {
+            this.device = device;
+            Clock = () => Time.unscaledTimeAsDouble;
+        }
+
+        public Func<double> Clock;
+
+        public bool Running => open;
+
+        /// <summary>The rate the microphone really gives (it may differ from what was asked for).</summary>
+        public int DeviceRate => rate;
+
+        public string DeviceName => string.IsNullOrEmpty(deviceName) ? "system default" : deviceName;
+
+        /// <summary>Samples read since the start, in the device's rate (for the diagnostics).</summary>
+        public long SamplesRead { get; private set; }
+
+        /// <summary>Times the reader fell far behind and skipped ahead.</summary>
+        public int Skips { get; private set; }
+
+        public int Wraps { get; private set; }
+
+        /// <summary>Seconds since the write position of the microphone last moved.</summary>
+        public double SecondsStalled => open ? Clock() - lastMove : 0d;
+
+        /// <summary>Seconds since the last sample that was not (almost) zero.</summary>
+        public double SecondsSilent => open ? Clock() - lastSignal : 0d;
+
+        /// <summary>
+        /// The microphone gives nothing: the position does not move AND there is no signal. A loop that wraps does not count (the position goes back
+        /// to 0 for a moment), and a silent room with a moving position is a working microphone.
+        /// </summary>
+        public bool Dead(double seconds)
+        {
+            return open && Clock() - started >= seconds && SecondsStalled >= seconds && SecondsSilent >= seconds;
+        }
+
+        public static string[] Devices()
+        {
+            return new UnityMicDevice().Devices();
+        }
+
         public bool Start(string name)
         {
             Stop();
             try
             {
-                string[] all = Microphone.devices;
+                string[] all = device.Devices();
                 if (all == null || all.Length == 0)
                 {
                     return false;
                 }
-                device = string.IsNullOrEmpty(name) || Array.IndexOf(all, name) < 0 ? null : name;
-                Microphone.GetDeviceCaps(device, out int min, out int max);
-                rate = ChooseRate(min, max);
-                clip = Microphone.Start(device, true, 1, rate);
-                if (clip == null)
+                deviceName = string.IsNullOrEmpty(name) || Array.IndexOf(all, name) < 0 ? null : name;
+                device.GetCaps(deviceName, out int min, out int max);
+                if (!device.Start(deviceName, ChooseRate(min, max), LoopSeconds, out rate, out length) || length <= 0 || rate <= 0)
                 {
+                    device.End(deviceName);
                     return false;
                 }
-                rate = clip.frequency;
+                open = true;
                 chunkSize = Mathf.Max(64, rate / 50);
                 if (chunk.Length != chunkSize)
                 {
                     chunk = new float[chunkSize];
                 }
                 readPos = 0;
+                SamplesRead = 0;
+                Skips = 0;
+                Wraps = 0;
+                lastPosition = -1;
+                started = lastMove = lastSignal = Clock();
                 return true;
             }
             catch (Exception)
             {
-                clip = null;
+                open = false;
                 return false;
             }
         }
@@ -92,45 +221,69 @@ namespace CityGame.Voice
 
         public void Stop()
         {
-            if (clip != null)
+            if (open)
             {
-                try
-                {
-                    Microphone.End(device);
-                }
-                catch (Exception)
-                {
-                }
-                UnityEngine.Object.Destroy(clip);
-                clip = null;
+                device.End(deviceName);
+                open = false;
             }
         }
 
         public void Pump(VoiceResampler into)
         {
-            if (clip == null)
+            if (!open)
             {
                 return;
             }
-            int position = Microphone.GetPosition(device);
+            double now = Clock();
+            int position = device.GetPosition(deviceName);
             if (position < 0)
             {
                 return;
             }
-            int length = clip.samples;
-            int available = (position - readPos + length) % length;
-            if (available > length / 2 + chunkSize)
+            if (position != lastPosition)
             {
-                // Far behind (the game hung for a moment): skip to just before now.
+                if (lastPosition >= 0 && position < lastPosition)
+                {
+                    Wraps++;
+                }
+                lastPosition = position;
+                lastMove = now;
+            }
+            int available = position - readPos;
+            if (available < 0)
+            {
+                available += length;
+            }
+            if (available > length - chunkSize * 6)
+            {
+                // Far behind (the game hung for a long moment): skip to just before now.
+                Skips++;
+                // Aligned to a whole chunk, so a read never crosses the end of the loop (the loop is a whole number of chunks long).
                 readPos = (position - chunkSize * 4 + length) % length;
+                readPos -= readPos % chunkSize;
                 available = chunkSize * 4;
             }
             into.SetRateOnce(rate);
             while (available >= chunkSize)
             {
-                clip.GetData(chunk, readPos);
+                device.GetData(chunk, readPos);
+                float peak = 0f;
+                for (int i = 0; i < chunkSize; i++)
+                {
+                    float a = chunk[i] < 0f ? -chunk[i] : chunk[i];
+                    peak = a > peak ? a : peak;
+                }
+                if (peak > 0.00002f)
+                {
+                    lastSignal = now;
+                }
                 into.Push(chunk, chunkSize);
-                readPos = (readPos + chunkSize) % length;
+                readPos += chunkSize;
+                if (readPos >= length)
+                {
+                    readPos -= length;
+                }
+                SamplesRead += chunkSize;
                 available -= chunkSize;
             }
         }

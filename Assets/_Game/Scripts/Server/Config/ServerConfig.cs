@@ -69,7 +69,7 @@ namespace CityGame.Server
         public bool voice_enabled = true;
         public float voice_range_m = 25f;
         public int voice_max_talkers_per_listener = 8;
-        public int voice_bitrate_cap = 32000;
+        public int voice_bitrate_cap = 64000;
         public int group_call_max = 8;
 
         /// <summary>Reads the file (missing = defaults) and the environment. Throws FormatException with a clear text.</summary>

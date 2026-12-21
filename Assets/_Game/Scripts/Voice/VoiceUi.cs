@@ -227,6 +227,10 @@ namespace CityGame.Voice
             }
             float width = Screen.width / scale;
             float height = Screen.height / scale;
+            if (VoiceDiag.Overlay && VoiceDiag.OverlayText.Length > 0)
+            {
+                GUI.Label(new Rect(10f, 10f, Mathf.Min(width - 20f, 1400f), 400f), VoiceDiag.OverlayText);
+            }
             if (client.Transmitting && !IsOpen && Event.current.type == EventType.Repaint)
             {
                 DrawMark(width, height);
@@ -406,6 +410,7 @@ namespace CityGame.Voice
         private void DrawTest(VoiceClient client)
         {
             GUILayout.Label("Microphone level");
+            GUILayout.Label(client.MicInfo + (client.Problem.Length > 0 ? " - " + client.Problem : string.Empty));
             Rect bar = GUILayoutUtility.GetRect(10f, 16f, GUILayout.ExpandWidth(true));
             GUI.DrawTexture(bar, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f, new Color(0f, 0f, 0f, 0.5f), 0f, 0f);
             GUI.DrawTexture(new Rect(bar.x, bar.y, bar.width * client.Level, bar.height), Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f,

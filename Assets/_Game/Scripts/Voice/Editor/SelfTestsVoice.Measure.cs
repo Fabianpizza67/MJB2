@@ -66,7 +66,7 @@ namespace CityGame.Voice.EditorTools
                         }
                         int length = encoders[i].Encode(frame, 0, packet);
                         watch.Restart();
-                        voices[i].Receive(sequence, packet, length, 1f);
+                        voices[i].Receive(sequence, packet, length, sequence * 0.02f);
                         watch.Stop();
                         total += watch.Elapsed.TotalMilliseconds;
                     }
@@ -75,7 +75,7 @@ namespace CityGame.Voice.EditorTools
                 watch.Restart();
                 for (int i = 0; i < talkers; i++)
                 {
-                    voices[i].Pump();
+                    voices[i].Pump(g / 60f + 0.02f);
                     voices[i].Read(audio);
                 }
                 watch.Stop();

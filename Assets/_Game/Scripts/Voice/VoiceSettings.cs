@@ -35,7 +35,7 @@ namespace CityGame.Voice
             cached = 1;
             mode = (MicMode)Mathf.Clamp(PlayerPrefs.GetInt(KeyMode, 0), 0, 2);
             device = PlayerPrefs.GetString(KeyDevice, string.Empty);
-            threshold = Mathf.Clamp01(PlayerPrefs.GetFloat(KeyThreshold, 0.45f));
+            threshold = Mathf.Clamp01(PlayerPrefs.GetFloat(KeyThreshold, 0.3f));
             input = Mathf.Clamp(PlayerPrefs.GetFloat(KeyInput, 1f), 0f, 3f);
             output = Mathf.Clamp(PlayerPrefs.GetFloat(KeyOutput, 1f), 0f, 2f);
             gate = PlayerPrefs.GetInt(KeyGate, 1) != 0;
