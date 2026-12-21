@@ -30,6 +30,13 @@ namespace CityGame.Core.EditorTools
             CityGame.Network.Server.EditorTools.OnlinePlayTest.RunVoice();
         }
 
+        /// <summary>The whole online play test (without a database unless a test database is set up).</summary>
+        public static void RunOnlineAll()
+        {
+            EditorSceneManager.OpenScene(MainScene, OpenSceneMode.Single);
+            CityGame.Network.Server.EditorTools.OnlinePlayTest.Run();
+        }
+
         public static void RunVehicles()
         {
             EditorSceneManager.OpenScene(MainScene, OpenSceneMode.Single);

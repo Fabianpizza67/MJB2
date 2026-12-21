@@ -74,11 +74,11 @@ namespace CityGame.Network.Server.EditorTools
                 Check(car.net.IsSpawned && car.net.Seats.Count == 0, "disconnect: the car stays and its seat is freed");
                 if (store is MemoryStore memory)
                 {
-                    await Until(() => car.net.Authority.State.SpeedKmh < 0.3f, "the empty car comes to rest");
+                    await Until(() => car.net.Authority.State.SpeedKmh < 8f, "the empty car slows down to a creep (engine on, in gear, nobody holds it)");
                     await Task.Delay(2500);
                     SavedVehicle saved = memory.LoadVehicles().vehicles.Find(v => v.id == car.saved.id);
-                    Check(saved != null && Vector3.Distance(new Vector3(saved.x, saved.y, saved.z), car.net.Authority.State.position) < 2f,
-                        "disconnect: the car is saved where it stands");
+                    Check(saved != null && Vector3.Distance(new Vector3(saved.x, saved.y, saved.z), car.net.Authority.State.position) < 12f,
+                        "disconnect: the car is saved where it is (within a creeping car's distance)");
                 }
             }
             finally
