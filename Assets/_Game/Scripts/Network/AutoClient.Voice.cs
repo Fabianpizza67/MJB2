@@ -92,6 +92,26 @@ namespace CityGame.Network
                     Say("voiceask " + words[1] + " muted=" + info.mutes.Length + " names=" + names + " serverMuted=" + info.serverMuted + " text=" + info.text);
                     break;
                 }
+                case "voicestats":
+                {
+                    // Cumulative numbers of the first voice that is playing; two of these lines give a measurement.
+                    VoiceClient voice = VoiceClient.Instance;
+                    VoiceTalker talker = voice != null ? voice.ActiveTalker(0) : null;
+                    if (talker == null)
+                    {
+                        Say("voicestats " + words[1] + " none");
+                        break;
+                    }
+                    if (words[1].StartsWith("s"))
+                    {
+                        talker.LongestGapSamples = 0;
+                    }
+                    VoiceJitterBuffer j = talker.Jitter;
+                    Say("voicestats " + words[1] + " played=" + talker.Played + " dry=" + talker.UnderrunSamples + " gap=" + talker.LongestGapSamples + " rx=" + j.Received + " lost=" + j.Lost
+                        + " late=" + j.Late + " concealed=" + talker.Concealed + " trimmed=" + j.Trimmed + " starved=" + j.Starved + " depthMs=" + j.DepthMs.ToString("0") + " jitterMs=" + j.JitterMs.ToString("0.0")
+                        + " decoded=" + talker.Decoded);
+                    break;
+                }
                 case "hear":
                 {
                     VoiceClient voice = VoiceClient.Instance;

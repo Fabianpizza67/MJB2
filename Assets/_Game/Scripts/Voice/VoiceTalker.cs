@@ -55,6 +55,25 @@ namespace CityGame.Voice
         /// <summary>Time spent decoding (Stopwatch ticks) and the samples the audio thread wanted but did not get while a talk was going on.</summary>
         public long DecodeTicks;
         public long UnderrunSamples;
+        public long LongestGapSamples;
+        private long gapRun;
+        private float[] simulated;
+        private double simulatedDebt;
+
+        /// <summary>
+        /// For test clients without sound hardware: reads from the ring at the real pace of the clock, like the audio thread would.
+        /// </summary>
+        public void SimulateAudio(double seconds)
+        {
+            const int Chunk = 341;
+            simulated = simulated ?? new float[Chunk];
+            simulatedDebt += seconds * VoiceFormat.SampleRate;
+            while (simulatedDebt >= Chunk)
+            {
+                Read(simulated);
+                simulatedDebt -= Chunk;
+            }
+        }
         private volatile bool talkLive;
         public int Concealed { get; private set; }
         public float NextMuffleCheck;
@@ -118,6 +137,15 @@ namespace CityGame.Voice
             {
                 Underruns++;
                 UnderrunSamples += count - take;
+                gapRun += count - take;
+                if (gapRun > LongestGapSamples)
+                {
+                    LongestGapSamples = gapRun;
+                }
+            }
+            else if (take == count)
+            {
+                gapRun = 0;
             }
             Volatile.Write(ref readPos, read + take);
             Played += take;

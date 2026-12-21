@@ -97,6 +97,7 @@ namespace CityGame.Network.Server.EditorTools
                 {
                     SessionState.SetBool(VoiceOnlyKey, false);
                     await VoicePlayThrough(new ServerConfig(), memory);
+                    await VoiceImpairedPlayThrough(new ServerConfig(), memory);
                     Report("not used");
                     return;
                 }
@@ -119,6 +120,7 @@ namespace CityGame.Network.Server.EditorTools
                 await RoadsPlayThrough(new ServerConfig(), memory);
                 await CabinPlayThrough(new ServerConfig(), memory);
                 await VoicePlayThrough(new ServerConfig(), memory);
+                await VoiceImpairedPlayThrough(new ServerConfig(), memory);
                 ServerConfig real = SelfTestsStore.FindTestDatabase(out string why);
                 database = real != null ? "also ran" : "skipped: " + why;
                 if (real != null)
@@ -220,7 +222,7 @@ namespace CityGame.Network.Server.EditorTools
         {
             script = Regex.Replace(script, @"(^|;)(register \S+ [^\s;]+)(?=;|$)", step => step.Value + " " + SelfTestsAuth.NewInvite(ServerHost.Instance.Store));
             ProcessStartInfo info = new ProcessStartInfo(Path.GetFullPath(ClientExe),
-                "-batchmode -nographics -logFile \"" + log + "\" -cityauth http://127.0.0.1:" + AuthPort + " -citygame 127.0.0.1:" + GamePort
+                "-batchmode -nographics -logFile \"" + log + "\" -cityauth http://127.0.0.1:" + AuthPort + " -citygame 127.0.0.1:" + clientGamePort
                 + " " + extra + " " + AutoClient.Flag + " \"" + script + "\"") { UseShellExecute = true };
             // Through the shell: a direct child would inherit the server's sockets and keep the port busy at the restart.
             return Process.Start(info);

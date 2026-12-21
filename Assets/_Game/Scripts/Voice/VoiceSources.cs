@@ -302,6 +302,11 @@ namespace CityGame.Voice
         public float Frequency = 220f;
         public float Amplitude = 0.3f;
 
+        /// <summary>Makes a sound that changes like speech (a wandering pitch with harmonics, loudness about 4 times a second, noise) instead of a pure tone.</summary>
+        public bool SpeechLike;
+        private long produced;
+        private readonly System.Random random = new System.Random(5);
+
         /// <summary>Plays silence instead (the tone is switched off).</summary>
         public bool Quiet;
         public Func<double> Clock = () => Time.unscaledTimeAsDouble;
@@ -337,6 +342,15 @@ namespace CityGame.Voice
                 double step = 2d * Math.PI * Frequency / VoiceFormat.SampleRate;
                 for (int i = 0; i < chunk.Length; i++)
                 {
+                    if (SpeechLike && !Quiet)
+                    {
+                        double t = produced++ / (double)VoiceFormat.SampleRate;
+                        double pitch = 160d + 60d * Math.Sin(2d * Math.PI * 0.7d * t);
+                        double p = 2d * Math.PI * pitch * t;
+                        double v = Math.Sin(p) + 0.5d * Math.Sin(2d * p) + 0.33d * Math.Sin(3d * p) + 0.2d * Math.Sin(5d * p);
+                        chunk[i] = (float)(v * (0.7d + 0.3d * Math.Sin(2d * Math.PI * 4d * t)) * 0.2d + (random.NextDouble() - 0.5d) * 0.004d);
+                        continue;
+                    }
                     chunk[i] = Quiet ? 0f : (float)Math.Sin(phase) * Amplitude;
                     phase += step;
                 }

@@ -306,7 +306,7 @@ namespace CityGame.Voice
             encoder = encoder ?? new VoiceEncoder();
             if (TestMic)
             {
-                ToneSource tone = new ToneSource { Frequency = ArgumentNumber("-voicetone", 220f), Quiet = HasArgument("-voicequiet") };
+                ToneSource tone = new ToneSource { Frequency = ArgumentNumber("-voicetone", 220f), Quiet = HasArgument("-voicequiet"), SpeechLike = HasArgument("-voicespeech") };
                 tone.Start(null);
                 source = tone;
                 return;

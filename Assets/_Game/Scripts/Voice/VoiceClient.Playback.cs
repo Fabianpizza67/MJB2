@@ -218,6 +218,10 @@ namespace CityGame.Voice
                 talker.lowPass.cutoffFrequency = talker.Cutoff;
             }
             talker.Pump(now);
+            if (TestMic && CityGame.Core.HeadlessMode.Active)
+            {
+                talker.SimulateAudio(Time.unscaledDeltaTime);
+            }
         }
 
         private bool Position(VoiceTalker talker, out Vector3 at)
