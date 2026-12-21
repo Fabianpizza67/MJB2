@@ -1,12 +1,3 @@
-- Voice chat stuttering is fixed: voices now come through smoothly, also with a quiet microphone or a bad connection
-- The microphone test in the voice settings no longer says there is no input after a few seconds, and it shows which microphone and sample rate it uses
-- New voice diagnostics: press the Voice diagnostics key (set it in the controls, off by default) to see voice numbers on screen; they are also written to voice.log
-- Voice chat: talk to the people around you. Hold V to talk (or pick open mic or voice activation in the settings)
-- You hear people up to about 25 metres away, quieter with distance, and dull through walls and closed car windows
-- The first time you start, a short screen helps you pick a microphone and test it. You can always play without voice
-- Phone calls now have real voice, with a speaker button, a mic button and group calls
-- Look at a player and press Y to mute, block or report them. Muted people are listed in the voice settings
-- Cars: leaving a car no longer switches the engine off or puts it in park. The handbrake is now a switch that stays set
-- You can jump out of a moving car, but it hurts. At high speed it can be deadly. Take your seatbelt off first (B)
-- Everybody in a car sees the same centre screen (radio station, navigation)
-- Update the game from the menu; this version is incompatible with older ones
+- Voice chat stuttering is fixed: voices now come through smoothly, also with a quiet microphone or a slow connection
+- The microphone test in the voice settings no longer claims there is no input after a few seconds, and it shows the microphone and sample rate it uses
+- New voice diagnostics: bind the "Voice diagnostics" key in the controls to see voice numbers on screen (off by default); they are also written to voice.log
