@@ -41,14 +41,70 @@ namespace CityGame.Phones
             if (block ? mine.Add(number) : mine.Remove(number))
             {
                 Store(new BlockSaved { accountId = entry.key, number = number, delete = !block });
-                if (block && entry.call != null && (entry.call.caller.record.number == number || entry.call.callee.record.number == number))
+                if (block && entry.call != null && InCall(entry.call, number))
                 {
-                    EndCall(entry.call, entry, null);
+                    Leave(entry.call, entry, null);
                 }
                 SendBlocks(entry);
                 SendChats(entry);
             }
             return Yes(block ? number + " is blocked." : number + " is no longer blocked.");
+        }
+
+        private static bool InCall(CallSession call, string number)
+        {
+            for (int i = 0; i < call.members.Count; i++)
+            {
+                if (call.members[i].entry.record.number == number)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>The player menu: blocks the number of another player (voice is muted by the voice service). Returns text, or empty.</summary>
+        public string BlockPlayer(ulong clientId, long targetAccount)
+        {
+            PhoneEntry entry = Find(clientId);
+            PhoneRecord record = RecordOf(targetAccount);
+            if (entry == null || record == null || record.number == entry.record.number)
+            {
+                return string.Empty;
+            }
+            HashSet<string> mine = BlocksOf(entry.key);
+            if (mine.Count >= MaxBlocks)
+            {
+                return "Your block list is full.";
+            }
+            if (mine.Add(record.number))
+            {
+                Store(new BlockSaved { accountId = entry.key, number = record.number, delete = false });
+                if (entry.call != null && InCall(entry.call, record.number))
+                {
+                    Leave(entry.call, entry, null);
+                }
+                SendBlocks(entry);
+                SendChats(entry);
+            }
+            return "blocked";
+        }
+
+        /// <summary>A report from the voice menu: the moderators see it with the other reports. It never switches texting off by itself.</summary>
+        public void ReportVoice(long reporterAccount, long reportedAccount, string context)
+        {
+            DateTime now = UtcNow();
+            for (int i = 0; i < reports.Count; i++)
+            {
+                if (reports[i].reporterId == reporterAccount && reports[i].reportedId == reportedAccount && reports[i].conversationId == 0 && (now - reports[i].atUtc).TotalMinutes < 10d)
+                {
+                    return;
+                }
+            }
+            PhoneReport report = new PhoneReport { id = NextId(), reporterId = reporterAccount, reportedId = reportedAccount, conversationId = 0, atUtc = now, context = context };
+            reports.Add(report);
+            Store(new ReportSaved { report = report.Copy() });
+            Log("Voice report " + report.id + ": " + Who(reporterAccount) + " reported " + Who(reportedAccount) + ".");
         }
 
         /// <summary>Reports the other person of a chat, or in a group the sender of the chosen message.</summary>

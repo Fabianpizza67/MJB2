@@ -75,7 +75,7 @@ namespace CityGame.Phones
             }
             if (locked && entry.call != null)
             {
-                EndCall(entry.call, entry, null);
+                Leave(entry.call, entry, null);
             }
             if (!locked)
             {

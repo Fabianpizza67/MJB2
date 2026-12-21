@@ -1,4 +1,5 @@
 using System;
+using CityGame.Voice;
 using System.Collections.Generic;
 using System.Data;
 using CityGame.Economy;
@@ -128,6 +129,20 @@ namespace CityGame.Server
                     player.character.startingMoneyGiven = Convert.ToInt32(reader["start_given"]) != 0;
                 }
                 player.character.card = ReadNewestCard(connection, accountId);
+                using (MySqlCommand mutes = Command(connection, null,
+                    "SELECT muted_account_id, muted_name FROM voice_mutes WHERE account_id = @0 ORDER BY created_at", accountId))
+                using (MySqlDataReader reader = mutes.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        player.voiceMutes.Add(new VoiceMuteRow { mutedAccountId = reader.GetInt64(0), name = reader.GetString(1) });
+                    }
+                }
+                using (MySqlCommand until = Command(connection, null, "SELECT voice_muted_until FROM accounts WHERE id = @0", accountId))
+                {
+                    object value = until.ExecuteScalar();
+                    player.voiceMutedUntil = value == null || value is DBNull ? (DateTime?)null : DateTime.SpecifyKind(Convert.ToDateTime(value), DateTimeKind.Utc);
+                }
                 return player;
             });
         }

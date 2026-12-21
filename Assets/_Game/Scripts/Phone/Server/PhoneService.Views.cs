@@ -124,7 +124,53 @@ namespace CityGame.Phones
 
         private void SendCall(PhoneEntry entry, CallPhase phase, string number, string text)
         {
-            Send(entry.clientId, PhoneSection.Call, new PhoneCallStateView { phase = (int)phase, number = number, text = text });
+            Send(entry.clientId, PhoneSection.Call, new PhoneCallStateView
+            {
+                phase = (int)phase, number = number, text = text, speaker = entry.callSpeaker, micOff = entry.callMicOff, max = Voice.VoiceService.GroupCallMax
+            });
+        }
+
+        /// <summary>Everybody who is connected gets the state of the call again (who is in it, ringing).</summary>
+        private void SendCallStates(CallSession call)
+        {
+            for (int i = 0; i < call.members.Count; i++)
+            {
+                if (call.members[i].connected)
+                {
+                    SendCallState(call, call.members[i]);
+                }
+            }
+        }
+
+        private void SendCallState(CallSession call, CallMember me)
+        {
+            List<string> others = new List<string>();
+            int ringing = 0;
+            for (int i = 0; i < call.members.Count; i++)
+            {
+                if (call.members[i] == me)
+                {
+                    continue;
+                }
+                if (call.members[i].connected)
+                {
+                    others.Add(call.members[i].entry.record.number);
+                }
+                else
+                {
+                    ringing++;
+                }
+            }
+            string first = others.Count > 0 ? others[0] : call.members.Count > 1 ? call.members[1].entry.record.number : string.Empty;
+            if (others.Count > 0)
+            {
+                others.RemoveAt(0);
+            }
+            Send(me.entry.clientId, PhoneSection.Call, new PhoneCallStateView
+            {
+                phase = (int)CallPhase.Connected, number = first, text = string.Empty, others = others.ToArray(), ringing = ringing, speaker = me.entry.callSpeaker,
+                micOff = me.entry.callMicOff, max = Voice.VoiceService.GroupCallMax
+            });
         }
 
         private void SendBank(PhoneEntry entry)

@@ -92,6 +92,22 @@ namespace CityGame.Server
                 case PhoneJob phone:
                     ApplyPhone(connection, transaction, phone);
                     break;
+                case VoiceMuteJob mute:
+                    if (mute.delete)
+                    {
+                        Execute(connection, transaction, "DELETE FROM voice_mutes WHERE account_id = @0 AND muted_account_id = @1", mute.accountId, mute.mutedAccountId);
+                    }
+                    else
+                    {
+                        Execute(connection, transaction,
+                            "INSERT INTO voice_mutes (account_id, muted_account_id, muted_name, created_at) VALUES (@0, @1, @2, @3) "
+                            + "ON DUPLICATE KEY UPDATE muted_name = @2",
+                            mute.accountId, mute.mutedAccountId, Cut(mute.name, 64), mute.at);
+                    }
+                    break;
+                case VoiceServerMuteJob serverMute:
+                    Execute(connection, transaction, "UPDATE accounts SET voice_muted_until = @1 WHERE id = @0", serverMute.accountId, serverMute.until);
+                    break;
                 default:
                     if (!ApplyVehicleJob(connection, transaction, job))
                     {

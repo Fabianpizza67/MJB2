@@ -160,6 +160,11 @@ namespace CityGame.UI
             {
                 Vehicles.VehicleControlsWindow.Open();
             }
+            if (GUILayout.Button("Voice chat: microphone, volume and muted people..."))
+            {
+                SetOpen(false);
+                CityGame.Voice.VoiceUi.ShowSettings();
+            }
             if (GUILayout.Button("Force feedback: strength, tests and log..."))
             {
                 Vehicles.VehicleControlsWindow.OpenForce();

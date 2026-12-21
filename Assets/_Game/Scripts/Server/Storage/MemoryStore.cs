@@ -1,4 +1,5 @@
 using System;
+using CityGame.Voice;
 using System.Collections.Generic;
 using CityGame.Characters;
 using CityGame.Economy;
@@ -23,6 +24,8 @@ namespace CityGame.Server
             public bool startingGrant;
             public bool usedCode;
             public long invitedBy;
+            public List<VoiceMuteRow> voiceMutes = new List<VoiceMuteRow>();
+            public DateTime? voiceMutedUntil;
         }
 
         private sealed class Row
@@ -134,11 +137,16 @@ namespace CityGame.Server
             {
                 Account account = byId[accountId];
                 StoredPlayer player = account.player;
-                return new StoredPlayer
+                StoredPlayer result = new StoredPlayer
                 {
                     displayName = player.displayName, position = player.position, cashCents = player.cashCents, bankCents = player.bankCents, health = player.health,
-                    character = StoredCharacter(account)
+                    character = StoredCharacter(account), voiceMutedUntil = account.voiceMutedUntil
                 };
+                for (int i = 0; i < account.voiceMutes.Count; i++)
+                {
+                    result.voiceMutes.Add(new VoiceMuteRow { mutedAccountId = account.voiceMutes[i].mutedAccountId, name = account.voiceMutes[i].name });
+                }
+                return result;
             }
         }
 

@@ -47,7 +47,18 @@ namespace CityGame.Core.EditorTools
             Run("Phone", CityGame.Phones.EditorTools.SelfTestsPhone.Run);
             Run("PhoneScreens", CityGame.Phones.EditorTools.SelfTestsPhoneScreens.Run);
             Run("Health", CityGame.Health.EditorTools.SelfTestsHealth.Run);
+            Run("Voice", CityGame.Voice.EditorTools.SelfTestsVoice.Run);
             RunVehicleGroups();
+            Report("SELFTEST");
+        }
+
+        /// <summary>Only the voice chat group.</summary>
+        [MenuItem("City/Run Voice Self-Tests", priority = 103)]
+        public static void RunVoice()
+        {
+            Failures.Clear();
+            checks = 0;
+            Run("Voice", CityGame.Voice.EditorTools.SelfTestsVoice.Run);
             Report("SELFTEST");
         }
 

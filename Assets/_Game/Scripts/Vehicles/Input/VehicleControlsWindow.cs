@@ -27,6 +27,9 @@ namespace CityGame.Vehicles
 
         public static bool IsOpen => instance != null && instance.enabled;
 
+        /// <summary>The game's Input Actions once the settings window has started (null before).</summary>
+        public static InputActionAsset Controls => controls;
+
         /// <summary>Called once with the game's Input Actions: applies the saved key changes.</summary>
         public static void Init(InputActionAsset asset)
         {

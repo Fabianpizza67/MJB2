@@ -139,6 +139,22 @@ namespace CityGame.Server
         public CityGame.Phones.PhoneChange change;
     }
 
+    /// <summary>A player muted another player's voice (or took the mute away with <see cref="delete"/>).</summary>
+    public sealed class VoiceMuteJob : WriteJob
+    {
+        public long accountId;
+        public long mutedAccountId;
+        public string name;
+        public bool delete;
+    }
+
+    /// <summary>A moderator muted an account's voice until a time, or lifted it (null).</summary>
+    public sealed class VoiceServerMuteJob : WriteJob
+    {
+        public long accountId;
+        public DateTime? until;
+    }
+
     /// <summary>An item stack of an account (count 0 removes it), stored as one unit with an optional purchase.</summary>
     public sealed class ItemJob : WriteJob
     {

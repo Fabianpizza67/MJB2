@@ -17,6 +17,12 @@ namespace CityGame.Core.EditorTools
             SelfTests.RunAll();
         }
 
+        public static void RunVoice()
+        {
+            EditorSceneManager.OpenScene(MainScene, OpenSceneMode.Single);
+            SelfTests.RunVoice();
+        }
+
         public static void RunVehicles()
         {
             EditorSceneManager.OpenScene(MainScene, OpenSceneMode.Single);

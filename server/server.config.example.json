@@ -21,5 +21,10 @@
     "inviter_max_expiry_days": 30,
     "invite_wrong_tries": 10,
     "invite_wrong_window_minutes": 10,
-    "invite_wrong_block_minutes": 15
+    "invite_wrong_block_minutes": 15,
+    "voice_enabled": true,
+    "voice_range_m": 25,
+    "voice_max_talkers_per_listener": 8,
+    "voice_bitrate_cap": 32000,
+    "group_call_max": 8
 }

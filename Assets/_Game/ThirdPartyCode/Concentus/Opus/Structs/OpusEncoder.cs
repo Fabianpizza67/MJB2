@@ -216,7 +216,6 @@ namespace Concentus.Structs
         /// because it changes the codec delay.
         /// </para></param>
         /// <returns>The created encoder</returns>
-        [Obsolete("Use OpusCodecFactory methods which can give you native code if supported by your platform")]
         public OpusEncoder(int Fs, int channels, OpusApplication application)
         {
             int ret;

@@ -33,6 +33,8 @@ namespace CityGame.Phones
         public DateTime nextBrandCars;
         public readonly Queue<DateTime> texts = new Queue<DateTime>();
         public CallSession call;
+        public bool callSpeaker;
+        public bool callMicOff;
     }
 
     /// <summary>
@@ -246,7 +248,7 @@ namespace CityGame.Phones
             }
             if (entry.call != null)
             {
-                EndCall(entry.call, entry, "The other phone is gone.");
+                Leave(entry.call, entry, "The other phone is gone.");
             }
             entries.Remove(clientId);
             if (Online(entry.key) == entry)

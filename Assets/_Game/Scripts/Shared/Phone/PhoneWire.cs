@@ -34,7 +34,16 @@ namespace CityGame.Phones
         /// <summary>text = the brand app.</summary>
         BrandCars = 27,
         /// <summary>text = the brand app, id = the car, text2 = lock, find, heat or auto, on = the new state.</summary>
-        CarCommand = 28
+        CarCommand = 28,
+
+        /// <summary>number = the person to add to the call you are in.</summary>
+        AddToCall = 29,
+
+        /// <summary>on = the speaker of the call is on.</summary>
+        CallSpeaker = 30,
+
+        /// <summary>on = the microphone is off for the call.</summary>
+        CallMic = 31
     }
 
     /// <summary>What the server tells a phone.</summary>
@@ -263,6 +272,15 @@ namespace CityGame.Phones
     {
         public int phase;
         public string number;
+
+        /// <summary>The numbers of the other people who are connected (a call of three or more).</summary>
+        public string[] others = new string[0];
+        public int ringing;
+        public bool speaker;
+        public bool micOff;
+
+        /// <summary>How many people may be in one call.</summary>
+        public int max;
 
         /// <summary>Why it ended, ready to show.</summary>
         public string text;

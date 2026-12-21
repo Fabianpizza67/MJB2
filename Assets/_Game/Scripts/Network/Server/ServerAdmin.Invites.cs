@@ -93,7 +93,8 @@ namespace CityGame.Network.Server
             try
             {
                 host.Config.TakeInviteSettings(ServerConfig.Load(Path.Combine(ServerHost.BaseFolder, ServerConfig.FileName), Environment.GetEnvironmentVariable));
-                return "\nThe invite settings of " + ServerConfig.FileName + " were read again.";
+                CityGame.Voice.VoiceServerLink.Apply(host.Config);
+                return "\nThe invite settings of " + ServerConfig.FileName + " were read again (and the voice settings).";
             }
             catch (Exception e) when (e is FormatException || e is IOException || e is UnauthorizedAccessException)
             {

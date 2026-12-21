@@ -1,4 +1,5 @@
 using System;
+using CityGame.Voice;
 using System.Collections.Generic;
 using CityGame.Economy;
 using CityGame.Net;
@@ -110,6 +111,17 @@ namespace CityGame.Server
                     break;
                 case PhoneJob phone:
                     ApplyPhone(phone.change);
+                    break;
+                case VoiceMuteJob mute:
+                    List<VoiceMuteRow> rows = byId[mute.accountId].voiceMutes;
+                    rows.RemoveAll(r => r.mutedAccountId == mute.mutedAccountId);
+                    if (!mute.delete)
+                    {
+                        rows.Add(new VoiceMuteRow { mutedAccountId = mute.mutedAccountId, name = mute.name ?? string.Empty });
+                    }
+                    break;
+                case VoiceServerMuteJob serverMute:
+                    byId[serverMute.accountId].voiceMutedUntil = serverMute.until;
                     break;
             }
         }

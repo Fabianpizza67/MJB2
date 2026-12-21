@@ -8,6 +8,9 @@ namespace CityGame.Player
     {
         private static readonly Dictionary<ulong, NetworkObject> Players = new Dictionary<ulong, NetworkObject>();
 
+        /// <summary>Every player object known here, by connection (for looking at who stands where).</summary>
+        public static IReadOnlyDictionary<ulong, NetworkObject> All => Players;
+
         public static void Add(ulong clientId, NetworkObject player)
         {
             Players[clientId] = player;

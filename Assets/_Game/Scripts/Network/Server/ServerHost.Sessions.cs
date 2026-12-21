@@ -170,6 +170,8 @@ namespace CityGame.Network.Server
             CharacterService.Current.Admit(session.clientId, session.accountId, session.username, WalletAccounts.ForAccount(session.accountId),
                 player.character, hasSpot, spot, spotYaw);
             PhoneService.Current.Admit(session.clientId, session.accountId, session.username, WalletAccounts.ForAccount(session.accountId), phone);
+            CityGame.Voice.VoiceService.Current.CharacterName = CharacterNameOf;
+            CityGame.Voice.VoiceService.Current.Admit(session.clientId, session.accountId, session.username, player.voiceMutes, player.voiceMutedUntil);
             response.Approved = true;
             response.Pending = false;
         }
@@ -189,6 +191,7 @@ namespace CityGame.Network.Server
                 return;
             }
             session.entered = true;
+            CityGame.Voice.VoiceServerRunner.Refresh(clientId);
             queue.Add(new LoginLogJob { name = session.username, ip = session.ip, result = "login" });
             ServerLog.Info(session.username + " joined (" + sessions.Count + "/" + config.max_players + ").");
         }
@@ -215,6 +218,10 @@ namespace CityGame.Network.Server
             if (CharacterService.Exists)
             {
                 CharacterService.Current.Forget(session.clientId);
+            }
+            if (CityGame.Voice.VoiceService.Exists)
+            {
+                CityGame.Voice.VoiceService.Current.Forget(session.clientId);
             }
             if (session.entered)
             {
@@ -244,6 +251,12 @@ namespace CityGame.Network.Server
                     Release(all[i]);
                 }
             }
+        }
+
+        private static string CharacterNameOf(ulong clientId)
+        {
+            CharacterEntry character = CharacterService.Exists ? CharacterService.Current.Find(clientId) : null;
+            return character != null && character.record.finished ? character.record.FullName : null;
         }
 
         public void Disconnect(OnlineSession session, string reason)

@@ -226,6 +226,10 @@ namespace CityGame.Network.Server
             }
             PhoneService.Logged += ServerLog.Info;
             PhoneService.Begin(new PhoneSaver(queue), phones);
+            CityGame.Voice.VoiceService voice = CityGame.Voice.VoiceService.Reset();
+            CityGame.Voice.VoiceServerLink.Apply(config);
+            voice.Persist = change => queue.Add(CityGame.Voice.VoiceServerLink.JobOf(change));
+            CityGame.Voice.VoiceService.Logged += ServerLog.Info;
             ServerLog.Info("Phones: " + phones.phones.Count + " number(s), " + phones.reports.Count + " open report(s).");
         }
 
@@ -360,6 +364,8 @@ namespace CityGame.Network.Server
             VehicleService.End();
             PhoneService.Logged -= ServerLog.Info;
             PhoneService.End();
+            CityGame.Voice.VoiceService.Logged -= ServerLog.Info;
+            CityGame.Voice.VoiceService.Reset();
             PlayerAdminBackend.Current = null;
             PlayerAccounts.Clear();
             ServerLog.Close();

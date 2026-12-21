@@ -64,6 +64,14 @@ namespace CityGame.Server
         public int invite_wrong_window_minutes = 10;
         public int invite_wrong_block_minutes = 15;
 
+        /// <summary>Voice chat: on or off, how far a voice carries (metres), how many people one listener hears at once, the most one talker may send
+        /// (bits per second) and the most people in one phone call. Read again by reloadconfig.</summary>
+        public bool voice_enabled = true;
+        public float voice_range_m = 25f;
+        public int voice_max_talkers_per_listener = 8;
+        public int voice_bitrate_cap = 32000;
+        public int group_call_max = 8;
+
         /// <summary>Reads the file (missing = defaults) and the environment. Throws FormatException with a clear text.</summary>
         public static ServerConfig Load(string path, Func<string, string> environment)
         {
@@ -132,6 +140,13 @@ namespace CityGame.Server
             RequireRange(invite_wrong_tries, 1, 1000, nameof(invite_wrong_tries));
             RequireRange(invite_wrong_window_minutes, 1, 1440, nameof(invite_wrong_window_minutes));
             RequireRange(invite_wrong_block_minutes, 1, 1440, nameof(invite_wrong_block_minutes));
+            RequireRange(voice_max_talkers_per_listener, 1, 16, nameof(voice_max_talkers_per_listener));
+            RequireRange(voice_bitrate_cap, 8000, 128000, nameof(voice_bitrate_cap));
+            RequireRange(group_call_max, 2, 32, nameof(group_call_max));
+            if (!(voice_range_m >= 3f && voice_range_m <= 100f))
+            {
+                throw new FormatException("voice_range_m must be between 3 and 100.");
+            }
             AuthEndPoint();
             List<string> proxies = new List<string>();
             for (int i = 0; trusted_proxy_ips != null && i < trusted_proxy_ips.Length; i++)
@@ -155,6 +170,11 @@ namespace CityGame.Server
             invite_wrong_tries = other.invite_wrong_tries;
             invite_wrong_window_minutes = other.invite_wrong_window_minutes;
             invite_wrong_block_minutes = other.invite_wrong_block_minutes;
+            voice_enabled = other.voice_enabled;
+            voice_range_m = other.voice_range_m;
+            voice_max_talkers_per_listener = other.voice_max_talkers_per_listener;
+            voice_bitrate_cap = other.voice_bitrate_cap;
+            group_call_max = other.group_call_max;
         }
 
         public IPEndPoint AuthEndPoint()

@@ -1,24 +1,71 @@
 using System;
 using System.Collections.Generic;
+using CityGame.Voice;
 
 namespace CityGame.Phones
 {
-    /// <summary>A call that rings or is connected right now.</summary>
-    public sealed class CallSession
+    /// <summary>One person in a call: ringing or connected.</summary>
+    public sealed class CallMember
     {
-        public PhoneEntry caller;
-        public PhoneEntry callee;
-        public DateTime startedAt;
-        public DateTime answeredAt;
+        public PhoneEntry entry;
         public bool connected;
+        public DateTime ringingSince;
+        public DateTime joinedAt;
+        public PhoneEntry invitedBy;
     }
 
-    /// <summary>Calls between online players: ringing, connected (no voice yet), declined, missed, busy and offline.</summary>
+    /// <summary>A call that rings or is connected right now. Two people, or more when somebody was added.</summary>
+    public sealed class CallSession
+    {
+        public int id;
+        public PhoneEntry caller;
+        public readonly List<CallMember> members = new List<CallMember>();
+        public DateTime startedAt;
+        public DateTime answeredAt;
+
+        /// <summary>Somebody answered (the call was ever connected).</summary>
+        public bool connected;
+
+        /// <summary>The first person that was called (kept for the logs and tests).</summary>
+        public PhoneEntry callee => members.Count > 1 ? members[1].entry : null;
+
+        public CallMember MemberOf(PhoneEntry entry)
+        {
+            for (int i = 0; i < members.Count; i++)
+            {
+                if (members[i].entry == entry)
+                {
+                    return members[i];
+                }
+            }
+            return null;
+        }
+
+        public int ConnectedCount
+        {
+            get
+            {
+                int count = 0;
+                for (int i = 0; i < members.Count; i++)
+                {
+                    count += members[i].connected ? 1 : 0;
+                }
+                return count;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Calls between online players with real voice (the voice itself goes through <see cref="VoiceService"/>, which only passes packets on to the
+    /// people in the same call): ringing, connected, declined, missed, busy and offline. A connected person can add others, up to
+    /// <see cref="VoiceService.GroupCallMax"/> people. The speaker button lets people near the phone hear the other side.
+    /// </summary>
     public sealed partial class PhoneService
     {
         private const double CallPauseSeconds = 1.5d;
 
         private readonly List<CallSession> calls = new List<CallSession>();
+        private int lastCallId;
 
         private PhoneResultView StartCall(PhoneEntry entry, PhoneRequest request)
         {
@@ -57,26 +104,44 @@ namespace CityGame.Phones
                 LogCall(entry, record, now, CallOutcome.Busy, 0);
                 return No("The line is busy.");
             }
-            CallSession call = new CallSession { caller = entry, callee = callee, startedAt = now };
+            CallSession call = new CallSession { id = ++lastCallId, caller = entry, startedAt = now };
+            call.members.Add(new CallMember { entry = entry, connected = true, joinedAt = now });
+            call.members.Add(new CallMember { entry = callee, ringingSince = now, invitedBy = entry });
             calls.Add(call);
             entry.call = call;
             callee.call = call;
+            ResetCallOptions(entry);
+            ResetCallOptions(callee);
             SendCall(entry, CallPhase.Outgoing, record.number, string.Empty);
             SendCall(callee, CallPhase.Incoming, entry.record.number, string.Empty);
             return null;
         }
 
+        private static void ResetCallOptions(PhoneEntry entry)
+        {
+            entry.callSpeaker = false;
+            entry.callMicOff = false;
+        }
+
         private PhoneResultView AnswerCall(PhoneEntry entry)
         {
             CallSession call = entry.call;
-            if (call == null || call.callee != entry || call.connected)
+            CallMember me = call?.MemberOf(entry);
+            if (me == null || me.connected)
             {
                 return No("Nobody is calling.");
             }
-            call.connected = true;
-            call.answeredAt = UtcNow();
-            SendCall(call.caller, CallPhase.Connected, entry.record.number, string.Empty);
-            SendCall(entry, CallPhase.Connected, call.caller.record.number, string.Empty);
+            DateTime now = UtcNow();
+            me.connected = true;
+            me.joinedAt = now;
+            if (!call.connected)
+            {
+                call.connected = true;
+                call.answeredAt = now;
+            }
+            SetVoice(entry);
+            SetVoice(call.caller);
+            SendCallStates(call);
             return null;
         }
 
@@ -84,8 +149,97 @@ namespace CityGame.Phones
         {
             if (entry.call != null)
             {
-                EndCall(entry.call, entry, null);
+                Leave(entry.call, entry, null);
             }
+            return null;
+        }
+
+        /// <summary>The mic or the speaker of a call: id 0 is the mic (on = off), 1 is the speaker.</summary>
+        private PhoneResultView CallOption(PhoneEntry entry, PhoneRequest request, bool speaker)
+        {
+            CallMember me = entry.call?.MemberOf(entry);
+            if (me == null || !me.connected)
+            {
+                return No("You are not in a call.");
+            }
+            if (speaker)
+            {
+                entry.callSpeaker = request.on;
+            }
+            else
+            {
+                entry.callMicOff = request.on;
+            }
+            SetVoice(entry);
+            SendCallState(entry.call, me);
+            return null;
+        }
+
+        /// <summary>Tells the voice relay who is in which call, so it passes voice on to them and only them.</summary>
+        private void SetVoice(PhoneEntry entry)
+        {
+            CallMember me = entry.call?.MemberOf(entry);
+            bool inCall = me != null && me.connected;
+            VoiceService.Current.SetCall(entry.clientId, inCall ? entry.call.id : 0, inCall && entry.callSpeaker, inCall && entry.callMicOff);
+        }
+
+        private PhoneResultView AddToCall(PhoneEntry entry, PhoneRequest request)
+        {
+            CallSession call = entry.call;
+            CallMember me = call?.MemberOf(entry);
+            if (me == null || !me.connected)
+            {
+                return No("You can only add people while you are in a call.");
+            }
+            if (call.members.Count >= VoiceService.GroupCallMax)
+            {
+                return No("This call is full (" + VoiceService.GroupCallMax + " people).");
+            }
+            string problem = FindOther(entry, request.number, out PhoneRecord record);
+            if (problem != null)
+            {
+                return No(problem);
+            }
+            DateTime now = UtcNow();
+            if (now < entry.nextCall)
+            {
+                return No("Wait a moment.");
+            }
+            entry.nextCall = now.AddSeconds(CallPauseSeconds);
+            PhoneEntry other = Online(record.accountId);
+            if (other != null && call.MemberOf(other) != null)
+            {
+                return No("This person is already in the call.");
+            }
+            if (IsBlocked(entry.key, record.number))
+            {
+                return No("You blocked this number. Unblock it first.");
+            }
+            for (int i = 0; i < call.members.Count; i++)
+            {
+                PhoneEntry member = call.members[i].entry;
+                if (IsBlocked(record.accountId, member.record.number) || IsBlocked(member.key, record.number))
+                {
+                    return No(Unreachable);
+                }
+            }
+            if (IsBlocked(record.accountId, entry.record.number) || record.locked)
+            {
+                return No(Unreachable);
+            }
+            if (other == null)
+            {
+                return No("This phone is not online right now.");
+            }
+            if (other.call != null)
+            {
+                return No("The line is busy.");
+            }
+            call.members.Add(new CallMember { entry = other, ringingSince = now, invitedBy = entry });
+            other.call = call;
+            ResetCallOptions(other);
+            SendCall(other, CallPhase.Incoming, entry.record.number, string.Empty);
+            SendCallStates(call);
             return null;
         }
 
@@ -93,27 +247,97 @@ namespace CityGame.Phones
         {
             for (int i = calls.Count - 1; i >= 0; i--)
             {
-                if (!calls[i].connected && (now - calls[i].startedAt).TotalSeconds >= Config.call_ring_seconds)
+                CallSession call = calls[i];
+                for (int m = call.members.Count - 1; m >= 0; m--)
                 {
-                    EndCall(calls[i], null, "No answer.");
+                    CallMember member = call.members[m];
+                    if (member.connected || (now - member.ringingSince).TotalSeconds < Config.call_ring_seconds)
+                    {
+                        continue;
+                    }
+                    if (call.ConnectedCount < 2 && !call.connected)
+                    {
+                        EndCall(call, null, "No answer.");
+                        break;
+                    }
+                    RemoveMember(call, member, CallOutcome.Missed, "Missed call.", "No answer.");
+                }
+                if (calls.Contains(call) && call.connected && call.ConnectedCount < 2)
+                {
+                    EndCall(call, null, null);
                 }
             }
         }
 
-        /// <summary>Ends a call. <paramref name="by"/> is who ended it (null = nobody answered in time).</summary>
+        /// <summary>One person leaves (hangs up, declines, is blocked). The call goes on while two or more are connected.</summary>
+        private void Leave(CallSession call, PhoneEntry who, string text)
+        {
+            CallMember me = call.MemberOf(who);
+            if (me == null)
+            {
+                return;
+            }
+            int connectedAfter = call.ConnectedCount - (me.connected ? 1 : 0);
+            if (connectedAfter < 2 && (me.connected || !call.connected))
+            {
+                EndCall(call, who, text);
+                return;
+            }
+            RemoveMember(call, me, me.connected ? CallOutcome.Answered : CallOutcome.Declined,
+                text ?? (me.connected ? "The call has ended." : "The call was declined."), me.connected ? null : "declined.");
+        }
+
+        /// <summary>Takes one person out of a call that goes on without them.</summary>
+        private void RemoveMember(CallSession call, CallMember member, CallOutcome outcome, string forThem, string forInviter)
+        {
+            call.members.Remove(member);
+            PhoneEntry entry = member.entry;
+            entry.call = null;
+            VoiceService.Current.SetCall(entry.clientId, 0, false, false);
+            DateTime now = UtcNow();
+            if (member.invitedBy != null)
+            {
+                int seconds = member.connected ? (int)(now - member.joinedAt).TotalSeconds : 0;
+                LogCall(member.invitedBy, entry.record, member.connected ? member.joinedAt : member.ringingSince, member.connected ? CallOutcome.Answered : outcome, seconds);
+            }
+            SendCall(entry, CallPhase.Ended, member.invitedBy != null ? member.invitedBy.record.number : string.Empty, forThem);
+            if (forInviter != null && member.invitedBy != null && member.invitedBy.call == call)
+            {
+                Tell(member.invitedBy, PhoneOp.AddToCall, false, entry.record.number + ": " + forInviter);
+            }
+            SendCallStates(call);
+        }
+
+        /// <summary>Ends a call for everybody. <paramref name="by"/> is who ended it (null = nobody answered in time).</summary>
         private void EndCall(CallSession call, PhoneEntry by, string text)
         {
             calls.Remove(call);
-            call.caller.call = null;
-            call.callee.call = null;
             DateTime now = UtcNow();
-            CallOutcome outcome = call.connected ? CallOutcome.Answered : by == call.callee && text == null ? CallOutcome.Declined : CallOutcome.Missed;
-            int seconds = call.connected ? (int)(now - call.answeredAt).TotalSeconds : 0;
-            string forCaller = text ?? (outcome == CallOutcome.Declined ? "The call was declined." : "The call has ended.");
-            string forCallee = outcome == CallOutcome.Missed ? "Missed call." : text ?? "The call has ended.";
-            LogCall(call.caller, call.callee.record, call.startedAt, outcome, seconds);
-            SendCall(call.caller, CallPhase.Ended, call.callee.record.number, forCaller);
-            SendCall(call.callee, CallPhase.Ended, call.caller.record.number, forCallee);
+            CallMember first = call.members.Count > 1 ? call.members[1] : null;
+            bool declinedByCallee = by != null && first != null && by == first.entry && !first.connected && text == null;
+            CallOutcome outcome = call.connected ? CallOutcome.Answered : declinedByCallee ? CallOutcome.Declined : CallOutcome.Missed;
+            string callerNumber = call.caller.record.number;
+            string firstNumber = first != null ? first.entry.record.number : callerNumber;
+            for (int i = 0; i < call.members.Count; i++)
+            {
+                CallMember member = call.members[i];
+                PhoneEntry entry = member.entry;
+                entry.call = null;
+                VoiceService.Current.SetCall(entry.clientId, 0, false, false);
+                string forThem = entry == call.caller
+                    ? text ?? (outcome == CallOutcome.Declined ? "The call was declined." : "The call has ended.")
+                    : !member.connected && outcome == CallOutcome.Missed ? "Missed call." : text ?? "The call has ended.";
+                SendCall(entry, CallPhase.Ended, entry == call.caller ? firstNumber : callerNumber, forThem);
+            }
+            for (int i = 1; i < call.members.Count; i++)
+            {
+                CallMember member = call.members[i];
+                bool isFirst = member == first;
+                CallOutcome row = member.connected ? CallOutcome.Answered : isFirst ? outcome : CallOutcome.Missed;
+                int seconds = member.connected ? (int)(now - (isFirst ? call.answeredAt : member.joinedAt)).TotalSeconds : 0;
+                DateTime at = isFirst ? call.startedAt : member.connected ? member.joinedAt : member.ringingSince;
+                LogCall(isFirst || member.invitedBy == null ? call.caller : member.invitedBy, member.entry.record, at, row, seconds);
+            }
         }
 
         private void LogCall(PhoneEntry caller, PhoneRecord callee, DateTime at, CallOutcome outcome, int seconds)

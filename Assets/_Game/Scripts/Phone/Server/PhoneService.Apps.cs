@@ -92,6 +92,9 @@ namespace CityGame.Phones
                 case PhoneOp.Unblock: return Block(entry, request, false);
                 case PhoneOp.Report: return Report(entry, request);
                 case PhoneOp.Call: return StartCall(entry, request);
+                case PhoneOp.AddToCall: return AddToCall(entry, request);
+                case PhoneOp.CallSpeaker: return CallOption(entry, request, true);
+                case PhoneOp.CallMic: return CallOption(entry, request, false);
                 case PhoneOp.SaveNote: return SaveNote(entry, request);
                 case PhoneOp.DeleteNote: return DeleteNote(entry, request.id);
                 case PhoneOp.InstallApp: return Install(entry, request.text, true);

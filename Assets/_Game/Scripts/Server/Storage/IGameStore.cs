@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using CityGame.Characters;
 using CityGame.Net;
+using CityGame.Voice;
 
 namespace CityGame.Server
 {
@@ -47,6 +48,12 @@ namespace CityGame.Server
     /// <summary>Everything needed to put a player in the world.</summary>
     public class StoredPlayer
     {
+        /// <summary>The players this account does not want to hear (saved on the account, so every computer has them).</summary>
+        public List<VoiceMuteRow> voiceMutes = new List<VoiceMuteRow>();
+
+        /// <summary>A moderator switched this account's voice off until then (null = not muted).</summary>
+        public DateTime? voiceMutedUntil;
+
         public string displayName;
         public SavedPosition position;
         public long cashCents;

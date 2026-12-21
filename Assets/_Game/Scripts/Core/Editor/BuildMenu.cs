@@ -118,6 +118,9 @@ namespace CityGame.Core.EditorTools
 
         private static string Client(BuildTarget target, string folder, string file, BuildOptions options, params string[] defines)
         {
+            // The text the system shows when it asks for the microphone (Mac); voice chat is the only use.
+            PlayerSettings.macOS.microphoneUsageDescription = "The game uses the microphone for voice chat with other players. It is only sent while you talk.";
+
             if (!BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.Standalone, target))
             {
                 return "FAILED  " + folder + ": the build module for " + target + " is not installed. Add it in Unity Hub (Installs, Add modules).";
