@@ -29,6 +29,7 @@ namespace CityGame.Network.Server.EditorTools
     {
         private const string RunningKey = "CityGame.OnlinePlayTest.Running";
         private const string RolloverOnlyKey = "CityGame.OnlinePlayTest.RolloverOnly";
+        private const string VoiceOnlyKey = "CityGame.OnlinePlayTest.VoiceOnly";
         internal const string ClientExe = "Builds/Test-Client/Game.exe";
         private const int GamePort = 17787;
         private const int AuthPort = 18090;
@@ -49,6 +50,14 @@ namespace CityGame.Network.Server.EditorTools
         public static void RunRollover()
         {
             SessionState.SetBool(RolloverOnlyKey, true);
+            Run();
+        }
+
+        /// <summary>Only the voice test with two client programs (also from the command line without -quit; the editor exits when it is done).</summary>
+        [MenuItem("City/Run Online Voice Test", priority = 103)]
+        public static void RunVoice()
+        {
+            SessionState.SetBool(VoiceOnlyKey, true);
             Run();
         }
 
@@ -84,6 +93,13 @@ namespace CityGame.Network.Server.EditorTools
             {
                 mode = "[-nodb] ";
                 MemoryStore memory = new MemoryStore(() => DateTime.UtcNow);
+                if (SessionState.GetBool(VoiceOnlyKey, false))
+                {
+                    SessionState.SetBool(VoiceOnlyKey, false);
+                    await VoicePlayThrough(new ServerConfig(), memory);
+                    Report("not used");
+                    return;
+                }
                 if (SessionState.GetBool(RolloverOnlyKey, false))
                 {
                     SessionState.SetBool(RolloverOnlyKey, false);
@@ -102,6 +118,7 @@ namespace CityGame.Network.Server.EditorTools
                 await PhonePlayThrough(new ServerConfig(), memory);
                 await RoadsPlayThrough(new ServerConfig(), memory);
                 await CabinPlayThrough(new ServerConfig(), memory);
+                await VoicePlayThrough(new ServerConfig(), memory);
                 ServerConfig real = SelfTestsStore.FindTestDatabase(out string why);
                 database = real != null ? "also ran" : "skipped: " + why;
                 if (real != null)
@@ -138,6 +155,10 @@ namespace CityGame.Network.Server.EditorTools
                 Debug.LogError(text + "\n - " + string.Join("\n - ", Failures));
             }
             EditorApplication.isPlaying = false;
+            if (Application.isBatchMode)
+            {
+                EditorApplication.Exit(Failures.Count == 0 ? 0 : 1);
+            }
         }
 
         private static void Check(bool condition, string description)
@@ -195,12 +216,12 @@ namespace CityGame.Network.Server.EditorTools
         }
 
         /// <summary>A step "register name password" without a code gets a new one from the running server. "none" as the code sends no code.</summary>
-        internal static Process StartClient(string script, string log)
+        internal static Process StartClient(string script, string log, string extra = "")
         {
             script = Regex.Replace(script, @"(^|;)(register \S+ [^\s;]+)(?=;|$)", step => step.Value + " " + SelfTestsAuth.NewInvite(ServerHost.Instance.Store));
             ProcessStartInfo info = new ProcessStartInfo(Path.GetFullPath(ClientExe),
                 "-batchmode -nographics -logFile \"" + log + "\" -cityauth http://127.0.0.1:" + AuthPort + " -citygame 127.0.0.1:" + GamePort
-                + " " + AutoClient.Flag + " \"" + script + "\"") { UseShellExecute = true };
+                + " " + extra + " " + AutoClient.Flag + " \"" + script + "\"") { UseShellExecute = true };
             // Through the shell: a direct child would inherit the server's sockets and keep the port busy at the restart.
             return Process.Start(info);
         }

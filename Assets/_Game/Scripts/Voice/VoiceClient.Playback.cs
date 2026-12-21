@@ -159,6 +159,12 @@ namespace CityGame.Voice
             {
                 listenerPosition = cam.transform.position;
             }
+            else if (TestMic && PlayerRegistry.Get(NetworkManager.Singleton != null ? NetworkManager.Singleton.LocalClientId : 0UL) is NetworkObject self)
+            {
+                // No screen, no camera: the ears are where the head of the player is.
+                hasListener = true;
+                listenerPosition = self.transform.position + Vector3.up * HeadHeight;
+            }
             float now = Time.unscaledTime;
             GraphicsPreset preset = QualityTier.Current;
             int limit = VoiceAcoustics.MaxTalkers(preset);

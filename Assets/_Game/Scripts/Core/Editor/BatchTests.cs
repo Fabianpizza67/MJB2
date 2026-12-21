@@ -23,6 +23,13 @@ namespace CityGame.Core.EditorTools
             SelfTests.RunVoice();
         }
 
+        /// <summary>Two real client programs against the server in Play mode. Start without -quit: the editor exits itself when it is done.</summary>
+        public static void RunOnlineVoice()
+        {
+            EditorSceneManager.OpenScene(MainScene, OpenSceneMode.Single);
+            CityGame.Network.Server.EditorTools.OnlinePlayTest.RunVoice();
+        }
+
         public static void RunVehicles()
         {
             EditorSceneManager.OpenScene(MainScene, OpenSceneMode.Single);

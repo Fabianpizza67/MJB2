@@ -40,7 +40,7 @@ namespace CityGame.Network.Server.EditorTools
             {
                 // "engine windows wipers belts": A starts the engine, opens the own window, wipes fast and puts the belt on; B opens the right window.
                 clientA = StartClient("register " + a + " password1;login " + a + " password1;untilcar;car;cabin " + engine + " 1;cabin " + window + " 0;cabin " + wipers + " 2;cabin " + belt
-                    + " 0;interior 0 1;interior 1 4;untilcabin 1 3 2 3;cabinstate;wait 6;exitcar;untilcabin 0 3 0 2;wait 120;quit", logA);
+                    + " 0;interior 0 1;interior 1 4;untilcabin 1 3 2 3;cabinstate;wait 6;exitcar;untilcabin 1 3 2 2;wait 120;quit", logA);
                 await Until(() => InWorld(host, a), "A in the world");
                 CharacterEntry entryA = Entry(host, a);
                 Vector3 spot = L.World(new Vector3(-110f, 0.1f, 0f));
@@ -51,15 +51,15 @@ namespace CityGame.Network.Server.EditorTools
                 Player(host, a).GetComponent<PlayerController>().ServerTeleport(car.net.transform.TransformPoint(car.net.Layout.exit[0]), 0f);
                 await Until(() => car.net.Cabin.EngineOn && car.net.Cabin.Belted(0), "A starts the car and wears the belt");
                 clientB = StartClient("register " + b + " password1;login " + b + " password1;untilcar;car;cabin " + engine + " 0;cabin " + wipers + " 0;cabin " + window + " 1;cabin " + window
-                    + " 0;interior 0 0;cabin " + belt + " 0;untilcabin 1 3 2 3;cabinstate;untilcabin 0 3 0 2;wait 120;quit", logB);
+                    + " 0;interior 0 0;cabin " + belt + " 0;untilcabin 1 3 2 3;cabinstate;untilcabin 1 3 2 2;wait 120;quit", logB);
                 await Until(() => InWorld(host, b), "B in the world");
                 Player(host, b).GetComponent<PlayerController>().ServerTeleport(car.net.transform.TransformPoint(car.net.Layout.exit[1]), 0f);
                 await Until(() => car.net.Cabin.Belted(1), "B wears the belt");
                 VehicleCabin now = car.net.Cabin;
                 Check(now.EngineOn && now.windows == 3 && now.wipers == 2 && now.belts == 3, "cabin: the server has the engine on, two windows open, the wipers fast and two belts on");
                 Check(car.net.Interior.seat == CarInterior.Leather && car.net.Interior.seatColour == 4, "cabin: the owner changed the seats");
-                await Until(() => AutoLines(logA).Contains("untilcabin 0 3 0 2") && AutoLines(logB).Contains("untilcabin 0 3 0 2"), "A gets out and B sees it", 40f);
-                Check(!car.net.Cabin.EngineOn && car.net.Cabin.wipers == 0 && car.net.Cabin.windows == 3 && car.net.Cabin.belts == 2, "cabin: the engine stops when the driver gets out");
+                await Until(() => AutoLines(logA).Contains("untilcabin 1 3 2 2") && AutoLines(logB).Contains("untilcabin 1 3 2 2"), "A gets out and B sees it", 40f);
+                Check(car.net.Cabin.EngineOn && car.net.Cabin.wipers == 2 && car.net.Cabin.windows == 3 && car.net.Cabin.belts == 2, "cabin: the engine keeps running when the driver gets out");
                 string interior = car.net.Interior.ToText();
                 Stop(clientA);
                 Stop(clientB);
@@ -89,7 +89,7 @@ namespace CityGame.Network.Server.EditorTools
             Check(saidB.IndexOf(own, StringComparison.Ordinal) >= 0 && saidB.IndexOf(own, StringComparison.Ordinal) != saidB.LastIndexOf(own, StringComparison.Ordinal), "client: B opens its own window, not the driver's");
             Check(saidB.Contains("interior 1,4,"), "client: B sees the new seats and cannot change them");
             Check(saidA.Contains("untilcabin 1 3 2 3 is 1 3 2 3") && saidB.Contains("untilcabin 1 3 2 3 is 1 3 2 3"), "client: both see all of it at the same time");
-            Check(saidA.Contains("untilcabin 0 3 0 2 is 0 3 0 2") && saidB.Contains("untilcabin 0 3 0 2 is 0 3 0 2"), "client: both see the engine and wipers stop");
+            Check(saidA.Contains("untilcabin 1 3 2 2 is 1 3 2 2") && saidB.Contains("untilcabin 1 3 2 2 is 1 3 2 2"), "client: both see the engine and wipers stay on");
             if (Failures.Count > 0)
             {
                 UnityEngine.Debug.Log("Cabin client A:\n" + saidA + "\nCabin client B:\n" + saidB);

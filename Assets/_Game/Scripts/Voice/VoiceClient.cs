@@ -94,6 +94,20 @@ namespace CityGame.Voice
             }
         }
 
+        /// <summary>For the tests: the voice number <paramref name="index"/> of the pool when it is playing, else null.</summary>
+        public VoiceTalker ActiveTalker(int index)
+        {
+            int seen = 0;
+            for (int i = 0; i < pool.Length; i++)
+            {
+                if (pool[i] != null && pool[i].Active && seen++ == index)
+                {
+                    return pool[i];
+                }
+            }
+            return null;
+        }
+
         public VoiceTalker TalkerOf(uint sender)
         {
             for (int i = 0; i < pool.Length; i++)
@@ -112,7 +126,8 @@ namespace CityGame.Voice
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Create()
         {
-            if (instance != null || HeadlessMode.Active)
+            // A screenless test client (started with -voicetone) takes part, so tests with two real client programs can measure what is heard.
+            if (instance != null || HeadlessMode.Active && !TestMic)
             {
                 return;
             }

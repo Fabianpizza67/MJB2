@@ -44,8 +44,18 @@ namespace CityGame.Network
                     Say("interior " + (car != null ? car.Interior.ToText() : "none"));
                     break;
                 default:
-                    Say("unknown step " + words[0]);
+                    yield return VoiceStep(words);
                     break;
+            }
+        }
+
+        private static IEnumerator CabinUnknown(string[] words)
+        {
+            switch (words[0])
+            {
+                default:
+                    Say("unknown step " + words[0]);
+                    yield break;
             }
         }
 

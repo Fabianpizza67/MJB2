@@ -1,3 +1,4 @@
+#if UNITY_EDITOR || UNITY_SERVER || CITY_SERVER
 using System;
 using System.Threading.Tasks;
 using CityGame.Net;
@@ -65,3 +66,5 @@ namespace CityGame.Network.Server
         }
     }
 }
+
+#endif

@@ -1,0 +1,83 @@
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+using System.Collections;
+using System.Globalization;
+using CityGame.Player;
+using CityGame.Voice;
+using Unity.Netcode;
+using UnityEngine;
+
+namespace CityGame.Network
+{
+    /// <summary>
+    /// Voice steps of the test client (start it with -voicetone hertz): voicemode open|ptt (open mic sends the tone, push to talk sends nothing),
+    /// quality low|medium|high, wall (a solid wall halfway to the nearest other player), hear (one line about what is heard right now).
+    /// </summary>
+    public partial class AutoClient
+    {
+        private static IEnumerator VoiceStep(string[] words)
+        {
+            switch (words[0])
+            {
+                case "voicemode":
+                    VoiceSettings.Mode = words[1] == "open" ? MicMode.OpenMic : MicMode.PushToTalk;
+                    VoiceSettings.NoiseGate = false;
+                    Say("voicemode " + VoiceSettings.Mode);
+                    break;
+                case "quality":
+                {
+                    string[] names = QualitySettings.names;
+                    for (int i = 0; i < names.Length; i++)
+                    {
+                        if (names[i].ToLowerInvariant().Contains(words[1]))
+                        {
+                            QualitySettings.SetQualityLevel(i, true);
+                        }
+                    }
+                    Say("quality " + CityGame.Settings.QualityTier.Current);
+                    break;
+                }
+                case "wall":
+                {
+                    Vector3 mine = NetworkManager.Singleton.LocalClient.PlayerObject.transform.position;
+                    float best = float.MaxValue;
+                    Vector3 other = mine;
+                    foreach (NetworkObject player in FindObjectsByType<NetworkObject>(FindObjectsSortMode.None))
+                    {
+                        if (player.GetComponent<PlayerController>() != null && player != NetworkManager.Singleton.LocalClient.PlayerObject)
+                        {
+                            float d = (player.transform.position - mine).sqrMagnitude;
+                            if (d < best)
+                            {
+                                best = d;
+                                other = player.transform.position;
+                            }
+                        }
+                    }
+                    GameObject wall = new GameObject("TestWall");
+                    wall.transform.position = (mine + other) * 0.5f + Vector3.up * 2f;
+                    wall.transform.rotation = Quaternion.LookRotation(new Vector3(other.x - mine.x, 0f, other.z - mine.z));
+                    wall.AddComponent<BoxCollider>().size = new Vector3(30f, 8f, 0.6f);
+                    Physics.SyncTransforms();
+                    Say("wall at " + wall.transform.position);
+                    break;
+                }
+                case "hear":
+                {
+                    VoiceClient voice = VoiceClient.Instance;
+                    VoiceTalker talker = voice != null ? voice.ActiveTalker(0) : null;
+                    int count = voice != null ? voice.ActiveTalkers : -1;
+                    Say(string.Format(CultureInfo.InvariantCulture, "hear {0} n={1} dist={2:F1} gain={3:F2} cutoff={4:F0} blocked={5} level={6:F3} quality={7} age={8:F1}",
+                        words.Length > 1 ? words[1] : "-", count, talker != null ? talker.Distance : 0f, talker != null ? talker.TargetGain : 0f,
+                        talker != null ? talker.TargetCutoff : 0f, talker != null && talker.Blocked, talker != null ? talker.Level : 0f, CityGame.Settings.QualityTier.Current,
+                        talker != null ? Time.unscaledTime - talker.LastPacket : 99f));
+                    yield return null;
+                    break;
+                }
+                default:
+                    yield return CabinUnknown(words);
+                    break;
+            }
+        }
+    }
+}
+#endif
