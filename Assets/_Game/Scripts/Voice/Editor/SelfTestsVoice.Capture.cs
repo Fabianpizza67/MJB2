@@ -66,6 +66,67 @@ namespace CityGame.Voice.EditorTools
             UnityEngine.Debug.Log("VOICE-CAPTURE " + report.Replace("\n", " | "));
             DeadMicrophone();
             RealMicrophone();
+            OpenMicSends();
+        }
+
+        /// <summary>
+        /// Open microphone and voice activation from a cold start (the fake microphone has a start-up delay), with the noise gate on like a real
+        /// player's settings: open mic sends every single frame, voice activation sends from the first voiced frame on.
+        /// </summary>
+        private static void OpenMicSends()
+        {
+            for (int mode = 0; mode < 2; mode++)
+            {
+                FakeMicDevice device = new FakeMicDevice { deviceRate = 48000, jitterSeconds = 0.004d, amplitude = 0.05f, startDelay = 0.4d };
+                double now = 0d;
+                device.Clock = () => now;
+                MicSource mic = new MicSource(device) { Clock = () => now };
+                VoiceResampler resampler = new VoiceResampler();
+                VoiceGate gate = new VoiceGate();
+                NoiseGate noise = new NoiseGate();
+                mic.Start(null);
+                float[] frame = new float[VoiceFormat.FrameSamples];
+                int taken = 0;
+                int sent = 0;
+                int voiced = 0;
+                int voicedSent = 0;
+                int firstVoiced = -1;
+                int firstSent = -1;
+                MicMode wanted = mode == 0 ? MicMode.OpenMic : MicMode.VoiceActivation;
+                for (; now < 30d; now += 1d / 60d)
+                {
+                    mic.Pump(resampler);
+                    while (resampler.TakeFrame(frame))
+                    {
+                        float rms = VoiceLevel.Rms(frame, 0, frame.Length);
+                        bool send = gate.Decide(wanted, false, rms, 0.3f);
+                        noise.Process(frame, 0, frame.Length);
+                        bool isVoice = rms > 0.01f;
+                        if (isVoice && firstVoiced < 0)
+                        {
+                            firstVoiced = taken;
+                        }
+                        if (send && firstSent < 0)
+                        {
+                            firstSent = taken;
+                        }
+                        voiced += isVoice ? 1 : 0;
+                        voicedSent += isVoice && send ? 1 : 0;
+                        sent += send ? 1 : 0;
+                        taken++;
+                    }
+                }
+                if (mode == 0)
+                {
+                    Check(taken > 1400 && sent == taken, "open mic (noise gate on, cold start): every frame is sent (" + sent + " of " + taken + ")");
+                }
+                else
+                {
+                    Check(voiced > 1300 && voicedSent == voiced && firstSent <= firstVoiced, "voice activation (noise gate on, cold start): every voiced frame is sent from the first one (" + voicedSent + " of " + voiced
+                        + ", first voiced frame " + firstVoiced + ", first sent " + firstSent + ")");
+                }
+                mic.Stop();
+            }
         }
 
         private static void DeadMicrophone()

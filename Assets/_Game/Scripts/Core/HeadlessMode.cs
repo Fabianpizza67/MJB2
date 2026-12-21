@@ -44,9 +44,29 @@ namespace CityGame.Core
             }
             Disable(Object.FindObjectsByType<Camera>(FindObjectsInactive.Include, FindObjectsSortMode.None));
             Disable(Object.FindObjectsByType<Light>(FindObjectsInactive.Include, FindObjectsSortMode.None));
-            Disable(Object.FindObjectsByType<AudioListener>(FindObjectsInactive.Include, FindObjectsSortMode.None));
             Disable(Object.FindObjectsByType<ReflectionProbe>(FindObjectsInactive.Include, FindObjectsSortMode.None));
-            AudioListener.pause = true;
+            if (!RealAudio)
+            {
+                Disable(Object.FindObjectsByType<AudioListener>(FindObjectsInactive.Include, FindObjectsSortMode.None));
+                AudioListener.pause = true;
+            }
+        }
+
+        /// <summary>A test client started with -voiceaudio keeps its audio running, so the voice can be measured at the real audio output.</summary>
+        public static bool RealAudio
+        {
+            get
+            {
+                string[] args = System.Environment.GetCommandLineArgs();
+                for (int i = 0; i < args.Length; i++)
+                {
+                    if (args[i] == "-voiceaudio")
+                    {
+                        return true;
+                    }
+                }
+                return false;
+            }
         }
 
         private static void Disable<T>(T[] components) where T : Behaviour

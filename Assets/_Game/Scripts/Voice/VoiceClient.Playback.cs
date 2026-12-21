@@ -1,3 +1,4 @@
+using CityGame.Core;
 using CityGame.Player;
 using CityGame.Settings;
 using CityGame.Vehicles;
@@ -14,6 +15,7 @@ namespace CityGame.Voice
 
         private Vector3 listenerPosition;
         private bool hasListener;
+        private AudioListener testEars;
 
         // ---------------------------------------------------------------- receiving
 
@@ -110,26 +112,13 @@ namespace CityGame.Voice
 
         private VoiceTalker NewTalker()
         {
-            VoiceTalker talker = new VoiceTalker();
-            GameObject go = new GameObject("Voice");
-            go.hideFlags = HideFlags.HideAndDontSave;
-            DontDestroyOnLoad(go);
-            AudioSource audio = go.AddComponent<AudioSource>();
-            audio.playOnAwake = false;
-            audio.loop = true;
-            audio.spatialBlend = 1f;
-            audio.dopplerLevel = 0f;
-            audio.rolloffMode = AudioRolloffMode.Custom;
-            audio.minDistance = 1f;
-            audio.maxDistance = range;
-            audio.SetCustomCurve(AudioSourceCurveType.CustomRolloff, rolloff);
-            audio.priority = 40;
-            audio.clip = AudioClip.Create("voice", VoiceFormat.SampleRate, 1, VoiceFormat.SampleRate, true, talker.Read);
-            AudioLowPassFilter filter = go.AddComponent<AudioLowPassFilter>();
-            filter.cutoffFrequency = VoiceAcoustics.Clear;
-            talker.root = go;
-            talker.source = audio;
-            talker.lowPass = filter;
+            VoiceTalker talker = VoiceTalker.Create(range, rolloff);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (HeadlessMode.RealAudio)
+            {
+                talker.Tap = talker.root.AddComponent<VoiceAudioTap>();
+            }
+#endif
             return talker;
         }
 
@@ -167,6 +156,15 @@ namespace CityGame.Voice
                 // No screen, no camera: the ears are where the head of the player is.
                 hasListener = true;
                 listenerPosition = self.transform.position + Vector3.up * HeadHeight;
+                if (HeadlessMode.RealAudio)
+                {
+                    // A test client with real audio: the ears are at the head of the player.
+                    testEars = testEars != null ? testEars : FindFirstObjectByType<AudioListener>();
+                    if (testEars != null)
+                    {
+                        testEars.transform.position = listenerPosition;
+                    }
+                }
             }
             float now = Time.unscaledTime;
             GraphicsPreset preset = QualityTier.Current;
@@ -218,7 +216,7 @@ namespace CityGame.Voice
                 talker.lowPass.cutoffFrequency = talker.Cutoff;
             }
             talker.Pump(now);
-            if (TestMic && CityGame.Core.HeadlessMode.Active)
+            if (TestMic && CityGame.Core.HeadlessMode.Active && !HeadlessMode.RealAudio)
             {
                 talker.SimulateAudio(Time.unscaledDeltaTime);
             }

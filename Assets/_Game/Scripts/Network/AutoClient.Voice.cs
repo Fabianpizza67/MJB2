@@ -19,8 +19,9 @@ namespace CityGame.Network
             switch (words[0])
             {
                 case "voicemode":
-                    VoiceSettings.Mode = words[1] == "open" ? MicMode.OpenMic : MicMode.PushToTalk;
-                    VoiceSettings.NoiseGate = false;
+                    // voicemode open|act|ptt [gate]: the noise gate is switched off unless "gate" is given (the settings of a real player have it on).
+                    VoiceSettings.Mode = words[1] == "open" ? MicMode.OpenMic : words[1] == "act" ? MicMode.VoiceActivation : MicMode.PushToTalk;
+                    VoiceSettings.NoiseGate = words.Length > 2 && words[2] == "gate";
                     Say("voicemode " + VoiceSettings.Mode);
                     break;
                 case "quality":
@@ -110,6 +111,29 @@ namespace CityGame.Network
                     Say("voicestats " + words[1] + " played=" + talker.Played + " dry=" + talker.UnderrunSamples + " gap=" + talker.LongestGapSamples + " rx=" + j.Received + " lost=" + j.Lost
                         + " late=" + j.Late + " concealed=" + talker.Concealed + " trimmed=" + j.Trimmed + " starved=" + j.Starved + " depthMs=" + j.DepthMs.ToString("0") + " jitterMs=" + j.JitterMs.ToString("0.0")
                         + " decoded=" + talker.Decoded);
+                    break;
+                }
+                case "voiceaudio":
+                {
+                    // voiceaudio sN / eN: measures what really comes out of the audio thread of the first voice (the client needs -voiceaudio and real audio).
+                    VoiceClient voice = VoiceClient.Instance;
+                    VoiceTalker talker = voice != null ? voice.ActiveTalker(0) : null;
+                    VoiceAudioTap tap = talker != null ? talker.Tap : null;
+                    if (tap == null)
+                    {
+                        Say("voiceaudio " + words[1] + " none");
+                        break;
+                    }
+                    tap.Measuring = false;
+                    if (words[1].StartsWith("s"))
+                    {
+                        tap.Clear();
+                        tap.Measuring = true;
+                        Say("voiceaudio " + words[1] + " started rate=" + tap.OutputRate);
+                        break;
+                    }
+                    Say("voiceaudio " + words[1] + " frames=" + tap.Frames + " dropoutframes=" + tap.DropoutFrames + " longest=" + tap.LongestRun + " dropouts=" + tap.Dropouts + " rate=" + tap.OutputRate
+                        + " calls=" + tap.Calls + " underruns=" + talker.Underruns + " missing=" + talker.UnderrunSamples + " rx=" + talker.Jitter.Received);
                     break;
                 }
                 case "hear":

@@ -98,6 +98,8 @@ namespace CityGame.Network.Server.EditorTools
                     SessionState.SetBool(VoiceOnlyKey, false);
                     await VoicePlayThrough(new ServerConfig(), memory);
                     await VoiceImpairedPlayThrough(new ServerConfig(), memory);
+                    await VoiceModesPlayThrough(new ServerConfig(), memory);
+                    await VoiceRealAudioPlayThrough(new ServerConfig(), memory);
                     Report("not used");
                     return;
                 }
@@ -121,6 +123,8 @@ namespace CityGame.Network.Server.EditorTools
                 await CabinPlayThrough(new ServerConfig(), memory);
                 await VoicePlayThrough(new ServerConfig(), memory);
                 await VoiceImpairedPlayThrough(new ServerConfig(), memory);
+                await VoiceModesPlayThrough(new ServerConfig(), memory);
+                await VoiceRealAudioPlayThrough(new ServerConfig(), memory);
                 ServerConfig real = SelfTestsStore.FindTestDatabase(out string why);
                 database = real != null ? "also ran" : "skipped: " + why;
                 if (real != null)

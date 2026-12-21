@@ -1,3 +1,4 @@
+#if UNITY_EDITOR
 using System;
 
 namespace CityGame.Voice.EditorTools
@@ -95,3 +96,4 @@ namespace CityGame.Voice.EditorTools
         }
     }
 }
+#endif

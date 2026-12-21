@@ -37,6 +37,12 @@ namespace CityGame.Core.EditorTools
             CityGame.Network.Server.EditorTools.OnlinePlayTest.Run();
         }
 
+        /// <summary>The voice chain through the real audio device (Play mode, measured at the output). Start without -quit.</summary>
+        public static void RunVoiceAudio()
+        {
+            CityGame.Voice.EditorTools.VoiceAudioProbe.RunBatch();
+        }
+
         public static void RunVehicles()
         {
             EditorSceneManager.OpenScene(MainScene, OpenSceneMode.Single);
