@@ -262,7 +262,7 @@ namespace CityGame.Vehicles.EditorTools
                         Vector3 local = car.net.transform.InverseTransformPoint(Player.transform.position);
                         Check(Mathf.Abs(local.x) > car.net.Model.width * 0.5f, "exit: standing beside the car, not in it (" + local.ToString("F1") + ")");
                         Check(car.net.Seats.Count == 0, "exit: the seat is free");
-                        Check(car.net.Authority.State.selector == GearSelector.Park && car.net.Shown.Parked, "exit: the car is in P");
+                        Check(car.net.EngineOn && car.net.Authority.State.selector != GearSelector.Park, "exit: nothing was parked or switched off for the player");
                         Fuel();
                         Next();
                     }

@@ -41,8 +41,17 @@ namespace CityGame.Network
         /// <summary>The same fields, and does it.</summary>
         MoneyMove = 19,
 
+        /// <summary>Switches a player's voice off for the minutes in the duration field (empty = 60; "perm" = for good).</summary>
+        VoiceMute = 20,
+
+        /// <summary>Switches the player's voice on again.</summary>
+        VoiceUnmute = 21,
+
+        /// <summary>The last "spoke" marks of an online player (when they started and stopped talking). No sound is stored.</summary>
+        VoiceMarks = 22,
+
         /// <summary>The highest request; the server refuses anything above it.</summary>
-        Last = MoneyMove
+        Last = VoiceMarks
     }
 
     /// <summary>The server side of the admin panel; the implementation only exists in server builds.</summary>

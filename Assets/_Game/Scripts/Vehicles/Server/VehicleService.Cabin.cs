@@ -41,6 +41,9 @@ namespace CityGame.Vehicles
                     break;
                 case CabinAction.Find:
                     return TryFind(entry) ? null : "Wait a moment before you try again.";
+                case CabinAction.Handbrake:
+                    // The handbrake travels with the driver's commands, so the car and the switch can never disagree.
+                    return "Use the handbrake key.";
                 case CabinAction.AutoUnlock:
                     SetAutoUnlock(entry, value != 0);
                     break;
@@ -96,6 +99,20 @@ namespace CityGame.Vehicles
             {
                 // Out of energy, broken, stalled with the clutch, or rolled over.
                 CabinRules.EngineOff(ref cabin);
+            }
+            if (net.Driver != VehicleSeats.Empty)
+            {
+                // The driver's switch decides (the first command of a new driver carries the state they found).
+                cabin.Handbrake = net.Authority.HasDriverCommand ? net.Authority.DriverHandbrake : cabin.Handbrake;
+            }
+            else
+            {
+                cabin.Handbrake = entry.saved.handbrake;
+            }
+            if (entry.saved.handbrake != cabin.Handbrake)
+            {
+                entry.saved.handbrake = cabin.Handbrake;
+                entry.dirty = true;
             }
             cabin.Heating = IsHeating(entry);
             cabin.AutoUnlock = entry.saved.autoUnlock;

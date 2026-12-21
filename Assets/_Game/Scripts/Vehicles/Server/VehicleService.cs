@@ -44,7 +44,6 @@ namespace CityGame.Vehicles
         public const string PrefabResource = "Vehicles/Vehicle";
         public const float EnterReach = 4.5f;
         public const float LockReach = 25f;
-        public const float MaxExitSpeedKmh = 15f;
 
         private static VehicleService current;
 
@@ -403,10 +402,14 @@ namespace CityGame.Vehicles
             {
                 return force ? null : "You are not in this car.";
             }
-            if (!force && net.Authority.State.SpeedKmh > MaxExitSpeedKmh)
+            float kmh = net.Authority.State.SpeedKmh;
+            ExitKind kind = force ? ExitKind.Normal : CabinRules.Exit(kmh, net.Cabin.Belted(seat));
+            bool jumping = kind == ExitKind.Jump;
+            if (kind == ExitKind.Unbuckle)
             {
-                return "Slow down to get out.";
+                return "Unbuckle first (B).";
             }
+            Vector2 carVelocity = net.Authority.State.velocity;
             bool found = FindExitSpot(net, seat, out Vector3 spot);
             if (!found && !force)
             {
@@ -428,10 +431,10 @@ namespace CityGame.Vehicles
             LeftSeat(net, seat);
             if (seats.Count == 0)
             {
-                // Parked with the engine off: save now.
+                // Left as it is (engine, handbrake and all): save now.
                 Save(entry);
             }
-            return null;
+            return jumping ? JumpOut(clientId, kmh, carVelocity) : null;
         }
 
         /// <summary>A free spot beside the seat's door, else the other side, behind, in front; above the car as the last resort.</summary>

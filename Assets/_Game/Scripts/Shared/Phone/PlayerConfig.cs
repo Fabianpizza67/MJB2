@@ -47,6 +47,16 @@ namespace CityGame.Phones
         public float fall_min_m = 3f;
         public float fall_per_m = 8f;
 
+        /// <summary>Jumping out of a moving car: nothing below jump_out_min_kmh, then damage for every km/h above it.</summary>
+        public float jump_out_min_kmh = 15f;
+        public double jump_out_per_kmh = 1.9;
+
+        /// <summary>Below this speed jumping out never kills somebody (it leaves at least 1 health).</summary>
+        public float jump_out_safe_kmh = 60f;
+
+        /// <summary>The part of the car's speed the player takes along when they fall out.</summary>
+        public float jump_out_speed_share = 0.5f;
+
         public float regen_wait_seconds = 15f;
         public float regen_per_second = 0.25f;
         public float regen_fed_factor = 2f;
@@ -101,6 +111,10 @@ namespace CityGame.Phones
             Need(h.crash_per_kmh, 0, 100, "health.crash_per_kmh");
             Need(h.fall_min_m, 1.5f, 1000, "health.fall_min_m");
             Need(h.fall_per_m, 0, 1000, "health.fall_per_m");
+            Need(h.jump_out_min_kmh, 5, 500, "health.jump_out_min_kmh");
+            Need(h.jump_out_per_kmh, 0, 100, "health.jump_out_per_kmh");
+            Need(h.jump_out_safe_kmh, h.jump_out_min_kmh, 500, "health.jump_out_safe_kmh");
+            Need(h.jump_out_speed_share, 0, 1, "health.jump_out_speed_share");
             Need(h.regen_wait_seconds, 0, 3600, "health.regen_wait_seconds");
             Need(h.regen_per_second, 0, 100, "health.regen_per_second");
             Need(h.regen_fed_factor, 1, 100, "health.regen_fed_factor");

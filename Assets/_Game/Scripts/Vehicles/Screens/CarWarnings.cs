@@ -21,7 +21,9 @@ namespace CityGame.Vehicles.Screens
         Locked = 512,
         Right = 1024,
         /// <summary>No lamp of its own: the engine lamp turns red.</summary>
-        EngineBroken = 2048
+        EngineBroken = 2048,
+        /// <summary>The parking brake lamp (red, like the brake warning on a real dashboard).</summary>
+        Handbrake = 4096
     }
 
     /// <summary>Which warning lights are on, the same in every tier, and how they are drawn.</summary>
@@ -29,14 +31,16 @@ namespace CityGame.Vehicles.Screens
     {
         public const int LowPercent = 12;
         public const int DamagePercent = 60;
-        private const int Lamps = 11;
+        private const int Lamps = 12;
+        /// <summary>The bit that has no lamp of its own (<see cref="CarWarning.EngineBroken"/>): lamp numbers after it are one bit higher.</summary>
+        private const int SkippedBit = 11;
 
-        private static readonly string[] Icons = { "left", "fuel", "damage", "belt", "lamp", "lamp", "hazard", "engine", "cruise", "lock", "right" };
+        private static readonly string[] Icons = { "left", "fuel", "damage", "belt", "lamp", "lamp", "hazard", "engine", "cruise", "lock", "right", "parking" };
         private static readonly Color Green = new Color(0.25f, 0.9f, 0.4f);
         private static readonly Color Amber = new Color(1f, 0.65f, 0.15f);
         private static readonly Color Red = new Color(1f, 0.25f, 0.2f);
         private static readonly Color Blue = new Color(0.35f, 0.6f, 1f);
-        private static readonly Color[] Colours = { Green, Amber, Amber, Red, Green, Blue, Red, Amber, Green, Red, Green };
+        private static readonly Color[] Colours = { Green, Amber, Amber, Red, Green, Blue, Red, Amber, Green, Red, Green, Red };
         private static readonly Color Dark = new Color(1f, 1f, 1f, 0.07f);
 
         /// <summary>The lights that should be on. Blinking ones are left out here: <paramref name="blink"/> says whether they are in their lit half.</summary>
@@ -94,6 +98,10 @@ namespace CityGame.Vehicles.Screens
             {
                 on |= CarWarning.Locked;
             }
+            if (cabin.Handbrake)
+            {
+                on |= CarWarning.Handbrake;
+            }
             return on;
         }
 
@@ -104,7 +112,8 @@ namespace CityGame.Vehicles.Screens
             float size = Mathf.Min(row.height, step - 1f);
             for (int i = 0; i < Lamps; i++)
             {
-                bool lit = ((int)on & (1 << i)) != 0;
+                int bit = i < SkippedBit ? i : i + 1;
+                bool lit = ((int)on & (1 << bit)) != 0;
                 Color colour = 1 << i == (int)CarWarning.Engine && (on & CarWarning.EngineBroken) != 0 ? Red : Colours[i];
                 ui.Picture(new Rect(row.x + step * (i + 0.5f) - size * 0.5f, row.center.y - size * 0.5f, size, size), PhoneIcons.Get(Icons[i]), lit ? colour : Dark);
             }

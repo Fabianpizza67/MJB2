@@ -27,7 +27,20 @@ namespace CityGame.Vehicles
         Hazards = 12,
         /// <summary>Flash the lights and honk once, like the brand's phone app.</summary>
         Find = 13,
-        Count = 14
+        /// <summary>Value 2 switches it the other way round. Stays as it is when the driver gets out.</summary>
+        Handbrake = 14,
+        Count = 15
+    }
+
+    /// <summary>How somebody gets out of a car at the speed it has.</summary>
+    public enum ExitKind
+    {
+        /// <summary>Walking pace or slower: a normal exit.</summary>
+        Normal,
+        /// <summary>Faster: the player falls out and gets hurt by the speed.</summary>
+        Jump,
+        /// <summary>Faster than walking pace with the belt on: nothing happens, the belt must come off first.</summary>
+        Unbuckle
     }
 
     /// <summary>What the rules need to know about the car besides its buttons.</summary>
@@ -57,6 +70,7 @@ namespace CityGame.Vehicles
         private const byte CruiseFlag = 2;
         private const byte HeatingFlag = 4;
         private const byte AutoUnlockFlag = 8;
+        private const byte HandbrakeFlag = 16;
 
         public byte flags;
         /// <summary>One bit per open window.</summary>
@@ -74,6 +88,9 @@ namespace CityGame.Vehicles
         public bool CruiseOn { get => Has(CruiseFlag); set => Set(CruiseFlag, value); }
         public bool Heating { get => Has(HeatingFlag); set => Set(HeatingFlag, value); }
         public bool AutoUnlock { get => Has(AutoUnlockFlag); set => Set(AutoUnlockFlag, value); }
+
+        /// <summary>The parking brake is pulled. A real switch: press once to set it, once to release it; it stays when the driver leaves.</summary>
+        public bool Handbrake { get => Has(HandbrakeFlag); set => Set(HandbrakeFlag, value); }
 
         public bool WindowOpen(int window)
         {
@@ -164,6 +181,15 @@ namespace CityGame.Vehicles
             return window >= 0 && window < windows && (seat == 0 || seat == window);
         }
 
+        /// <summary>Walking pace: up to this speed (km/h) getting out is normal.</summary>
+        public const float NormalExitKmh = 5f;
+
+        /// <summary>What getting out does at this speed. The belt must come off first when the car is faster than walking pace.</summary>
+        public static ExitKind Exit(float kmh, bool belted)
+        {
+            return kmh <= NormalExitKmh ? ExitKind.Normal : belted ? ExitKind.Unbuckle : ExitKind.Jump;
+        }
+
         /// <summary>The cabin after a request. Returns null when it is allowed, otherwise the reason to show.</summary>
         public static string Apply(ref VehicleCabin cabin, CabinAction action, int value, int seat, in CabinFacts car)
         {
@@ -217,6 +243,9 @@ namespace CityGame.Vehicles
                     }
                     return null;
                 case CabinAction.Hazards:
+                    return null;
+                case CabinAction.Handbrake:
+                    cabin.Handbrake = value == 2 ? !cabin.Handbrake : value != 0;
                     return null;
                 default:
                     return Cruise(ref cabin, action, car);
@@ -292,13 +321,16 @@ namespace CityGame.Vehicles
             cabin.wipers = 0;
         }
 
-        /// <summary>Somebody got out: their belt is off; without a driver the engine stops, without anybody in front the radio too.</summary>
+        /// <summary>
+        /// Somebody got out: their belt is off. The engine keeps running (until somebody switches it off) and so does the handbrake as it was;
+        /// only the cruise control lets go, because nobody holds the wheel. Without anybody in front the radio stops.
+        /// </summary>
         public static void LeftSeat(ref VehicleCabin cabin, int seat, bool frontEmpty)
         {
             cabin.belts &= (byte)~(1 << seat);
             if (seat == 0)
             {
-                EngineOff(ref cabin);
+                cabin.CruiseOn = false;
             }
             if (frontEmpty)
             {

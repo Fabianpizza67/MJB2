@@ -18,6 +18,20 @@ namespace CityGame.Health
             return Mathf.Max(0f, (float)((kmh - config.crash_min_kmh) * config.crash_per_kmh));
         }
 
+        /// <summary>
+        /// Jumping out of a car that moves at this speed: nothing at a walking pace or slowly, more and more above that. Below the safe speed a
+        /// player never dies from it (at least 1 health is left); above it a fall at full speed can be deadly.
+        /// </summary>
+        public static float JumpOut(HealthConfig config, float kmh)
+        {
+            float damage = Mathf.Max(0f, (float)((kmh - config.jump_out_min_kmh) * config.jump_out_per_kmh));
+            if (kmh < config.jump_out_safe_kmh)
+            {
+                damage = Mathf.Min(damage, config.max_health - 1f);
+            }
+            return damage;
+        }
+
         public static float Fall(HealthConfig config, float metres)
         {
             return Mathf.Max(0f, (metres - config.fall_min_m) * config.fall_per_m);

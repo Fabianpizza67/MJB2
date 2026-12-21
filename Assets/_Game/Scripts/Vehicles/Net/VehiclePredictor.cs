@@ -147,9 +147,16 @@ namespace CityGame.Vehicles
         private const float ClockSlack = 1.02f;
         private const float MaxSilence = 0.3f;
 
+        /// <summary>An automatic car in D or R with the engine running and nobody inside rolls on by itself up to this speed.</summary>
+        public const float CreepKmh = 7f;
+        public const float CreepThrottle = 0.12f;
+        /// <summary>A car that is not held (no handbrake, not in P) is looked at this often, to see whether a slope sets it rolling.</summary>
+        private const float RestProbeSeconds = 0.3f;
+
         private readonly VehicleSimulator simulator;
         private float budget = Burst;
         private float silent;
+        private float restProbe;
 
         public VehicleAuthority(VehicleSimulator simulator, VehicleState start)
         {
@@ -164,6 +171,12 @@ namespace CityGame.Vehicles
         public int Violations { get; private set; }
         public VehicleCommand Last { get; private set; }
         public VehicleSimulator Simulator => simulator;
+
+        /// <summary>The handbrake as the driver's newest command had it. Only means something while <see cref="HasDriverCommand"/>.</summary>
+        public bool DriverHandbrake { get; private set; }
+
+        /// <summary>The current driver has sent at least one command.</summary>
+        public bool HasDriverCommand { get; private set; }
 
         /// <summary>After every step that ran (simulator with its results, how far the car moved).</summary>
         public event System.Action<VehicleSimulator, Vector3> Stepped;
@@ -205,16 +218,36 @@ namespace CityGame.Vehicles
             Last = default;
         }
 
+        /// <summary>
+        /// Nobody is behind the wheel any more. The gear, the engine and the handbrake stay as they were: only the pedals and the wheel go
+        /// back to rest, so the lamps do not show a brake that nobody presses.
+        /// </summary>
+        public void Unattend(bool handbrake)
+        {
+            Last = new VehicleCommand(0, 0.02f, 0f, 0f, 0f, handbrake, false, GearShift.None, Last.Mode, 0f);
+        }
+
         /// <summary>A new driver: their command numbers start again from this one.</summary>
         public void StartDriver(uint sequence)
         {
             Handled = sequence;
             budget = Burst;
             silent = 0f;
+            HasDriverCommand = false;
         }
 
-        /// <summary>Once per server frame. Returns true when it rolled the car on by itself.</summary>
+        /// <summary>Once per server frame, with the old rule for a car nobody sits in: the parking brake holds it. Returns true when it rolled the car on.</summary>
         public bool Elapse(float seconds, bool hasDriver)
+        {
+            return Elapse(seconds, hasDriver, true, false);
+        }
+
+        /// <summary>
+        /// Once per server frame. Returns true when it rolled the car on by itself. A car without a driver is a real car: with the handbrake set
+        /// (or in P) it stays, without it it rolls on a slope, and an automatic with the engine running in D or R creeps along. Nothing is parked
+        /// or switched off for the player.
+        /// </summary>
+        public bool Elapse(float seconds, bool hasDriver, bool handbrake, bool engineOn)
         {
             budget = Mathf.Min(budget + seconds * ClockSlack, Burst + seconds);
             silent += seconds;
@@ -222,23 +255,45 @@ namespace CityGame.Vehicles
             {
                 return false;
             }
-            bool moving = State.velocity.sqrMagnitude > 0.0004f || !State.grounded;
-            if (!moving)
-            {
-                silent = Mathf.Min(silent, MaxSilence + 1f);
-                return false;
-            }
-            float part = Mathf.Min(seconds, VehicleCommand.MaxSeconds);
+            VehicleState s = State;
+            bool moving = s.velocity.sqrMagnitude > 0.0004f || !s.grounded;
             if (hasDriver)
             {
-                budget = Mathf.Max(0f, budget - part);
-                Run(new VehicleCommand(0, part, 0f, 0f, Last.Steer, false, Last.Direct, GearShift.None, Last.Mode, 1f));
+                if (!moving)
+                {
+                    silent = Mathf.Min(silent, MaxSilence + 1f);
+                    return false;
+                }
+                float silentPart = Mathf.Min(seconds, VehicleCommand.MaxSeconds);
+                budget = Mathf.Max(0f, budget - silentPart);
+                Run(new VehicleCommand(0, silentPart, 0f, 0f, Last.Steer, false, Last.Direct, GearShift.None, Last.Mode, 1f));
+                return true;
             }
-            else
+            bool held = handbrake || s.selector == GearSelector.Park;
+            bool automatic = !s.byHand && (s.selector == GearSelector.Drive || s.selector == GearSelector.Reverse);
+            bool creeping = engineOn && automatic && !held && !s.tumbling && s.SpeedKmh < CreepKmh;
+            if (!moving && !creeping)
             {
-                // Nobody inside: the parking brake holds the car.
-                Run(new VehicleCommand(0, part, 0f, 1f, 0f, true));
+                if (Last.Handbrake != handbrake)
+                {
+                    Unattend(handbrake);
+                }
+                silent = Mathf.Min(silent, MaxSilence + 1f);
+                if (held)
+                {
+                    restProbe = 0f;
+                    return false;
+                }
+                restProbe += seconds;
+                if (restProbe < RestProbeSeconds)
+                {
+                    return false;
+                }
+                restProbe = 0f;
             }
+            float part = Mathf.Min(seconds, VehicleCommand.MaxSeconds);
+            // A manual car with nobody inside has its clutch in: it rolls freely and cannot stall.
+            Run(new VehicleCommand(0, part, creeping ? CreepThrottle : 0f, 0f, 0f, handbrake, false, GearShift.None, Last.Mode, s.byHand ? 1f : 0f));
             return true;
         }
 
@@ -258,6 +313,8 @@ namespace CityGame.Vehicles
             }
             budget -= seconds;
             silent = 0f;
+            DriverHandbrake = command.Handbrake;
+            HasDriverCommand = true;
             Run(command);
             return true;
         }
@@ -266,6 +323,8 @@ namespace CityGame.Vehicles
         public void RunOwn(in VehicleCommand command)
         {
             silent = 0f;
+            DriverHandbrake = command.Handbrake;
+            HasDriverCommand = true;
             Run(command);
         }
 

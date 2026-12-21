@@ -266,6 +266,12 @@ namespace CityGame.Network.Server
                     return await CheckPanelMoney(target, duration, reason);
                 case AdminRequest.MoneyMove:
                     return new List<string> { await MovePanelMoney(by, target, duration, reason) };
+                case AdminRequest.VoiceMute:
+                    return new List<string> { await VoiceMute(by, target, duration) };
+                case AdminRequest.VoiceUnmute:
+                    return new List<string> { await VoiceUnmute(by, target) };
+                case AdminRequest.VoiceMarks:
+                    return new List<string>(VoiceMarks(target).Split('\n'));
                 default:
                     return new List<string> { "Unknown request." };
             }

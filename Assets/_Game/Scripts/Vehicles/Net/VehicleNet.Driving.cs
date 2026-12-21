@@ -45,6 +45,8 @@ namespace CityGame.Vehicles
         private InputAction brakeAction;
         private InputAction steerAction;
         private InputAction handbrakeAction;
+        /// <summary>The handbrake switch of the driver on this computer: one press sets it, the next releases it.</summary>
+        private bool handbrakeOn;
         private InputAction hornAction;
         private InputAction lightsAction;
         private InputAction indicatorLeftAction;
@@ -89,7 +91,8 @@ namespace CityGame.Vehicles
                 sentMoveTime = -1d;
                 if (Driver == VehicleSeats.Empty)
                 {
-                    authority.Park();
+                    // Nothing is parked or switched off for the player: only the pedals go back to rest.
+                    authority.Unattend(cabin.Value.Handbrake);
                 }
                 if (VehicleService.Exists)
                 {
@@ -112,6 +115,11 @@ namespace CityGame.Vehicles
                 predictor = null;
                 playback?.Clear();
                 playback?.Add(0d, Shown, true, Time.unscaledTimeAsDouble);
+            }
+            if (IsLocalDriver)
+            {
+                // The handbrake is a switch: the driver finds it as the last driver left it.
+                handbrakeOn = cabin.Value.Handbrake;
             }
             EnableActions(IsLocalDriver);
             RememberAutoLights();
@@ -174,12 +182,16 @@ namespace CityGame.Vehicles
                 float brake = Mathf.Clamp01(VehicleInputProcessing.Read(brakeAction, out bool brakeIsKey));
                 float steer = Mathf.Clamp(VehicleInputProcessing.Read(steerAction, out _), -1f, 1f);
                 input = VehicleInputProcessing.Merge(throttle, throttleIsKey, brake, brakeIsKey, steer, Shown.speed, Time.deltaTime);
-                input.handbrake = handbrakeAction.IsPressed();
+                if (handbrakeAction.WasPressedThisFrame())
+                {
+                    handbrakeOn = !handbrakeOn;
+                }
             }
             else
             {
                 VehicleInputProcessing.Forget();
             }
+            input.handbrake = handbrakeOn;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             if (!float.IsNaN(TestThrottle))
             {
@@ -379,7 +391,7 @@ namespace CityGame.Vehicles
 #endif
             if (!(hasDriver && Driver == NetworkManager.LocalClientId))
             {
-                authority.Elapse(Time.unscaledDeltaTime, hasDriver);
+                authority.Elapse(Time.unscaledDeltaTime, hasDriver, cabin.Value.Handbrake, cabin.Value.EngineOn);
             }
             if (VehicleService.Exists)
             {

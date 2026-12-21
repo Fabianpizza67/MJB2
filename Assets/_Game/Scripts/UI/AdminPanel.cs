@@ -175,10 +175,10 @@ namespace CityGame.UI
                 result = "Car command answered (shown in the list above).";
                 return;
             }
-            if (request == AdminRequest.CharacterInfo)
+            if (request == AdminRequest.CharacterInfo || request == AdminRequest.VoiceMarks)
             {
                 lines = answer;
-                result = "Character info of " + target + " (shown in the list above).";
+                result = "Answer for " + target + " (shown in the list above).";
                 return;
             }
             if (request >= AdminRequest.ForceRename)
@@ -321,6 +321,18 @@ namespace CityGame.UI
             if (GUILayout.Button("Set name"))
             {
                 AskCharacter(AdminRequest.SetName, newFirst, newLast);
+            }
+            if (GUILayout.Button("Voice off 60 min"))
+            {
+                AskCharacter(AdminRequest.VoiceMute, "60", string.Empty);
+            }
+            if (GUILayout.Button("Voice on"))
+            {
+                AskCharacter(AdminRequest.VoiceUnmute, string.Empty, string.Empty);
+            }
+            if (GUILayout.Button("Voice marks"))
+            {
+                AskCharacter(AdminRequest.VoiceMarks, string.Empty, string.Empty);
             }
             bool armed = deleteArmedFor == target && Time.unscaledTime < deleteArmedUntil;
             if (GUILayout.Button(armed ? "CONFIRM delete" : "Delete character"))

@@ -37,6 +37,8 @@ namespace CityGame.Vehicles
         public string interior = string.Empty;
         /// <summary>The engine broke in a rollover: it does not start until a garage (or an admin) repaired it.</summary>
         public bool engineBroken;
+        /// <summary>The handbrake is set: it stays set when the driver gets out, and after a restart.</summary>
+        public bool handbrake;
         public DateTime createdAt = DateTime.UtcNow;
 
         public SavedVehicle Copy()

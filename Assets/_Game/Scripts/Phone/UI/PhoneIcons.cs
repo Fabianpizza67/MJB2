@@ -193,6 +193,13 @@ namespace CityGame.Phones.UI
                     Box(16, 11, 48, 35, 4);
                     Ring(32, 38, 10, 3);
                     break;
+                case "parking":
+                    Ring(32, 32, 24, 4);
+                    Box(24, 20, 29, 44, 1);
+                    Box(29, 38, 41, 44, 1);
+                    Box(36, 26, 42, 44, 3);
+                    Box(29, 26, 38, 32, 1);
+                    break;
                 case "belt":
                     Disc(32, 50, 7);
                     Box(19, 10, 45, 40, 8);

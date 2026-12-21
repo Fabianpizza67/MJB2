@@ -23,6 +23,9 @@ namespace CityGame.Network.Server
             + "  forcerename <name>                   player must pick a new name (free)\n"
             + "  setname <name> <first> <last>        give the character a name\n"
             + "  deletechar <name> [confirm]          delete the character (asks to confirm)\n"
+            + "  voicemute <name> [minutes|perm]      switch a player's voice off (default 60 minutes)\n"
+            + "  voiceunmute <name>                   switch it on again\n"
+            + "  voicemarks <name>                    when an online player started and stopped talking\n"
             + "  say <message>                        message on every player's screen\n"
             + "  save                                 save everything now\n"
             + "  stop                                 save everything and shut down\n"
@@ -102,6 +105,12 @@ namespace CityGame.Network.Server
                 case "givemoney":
                 case "takemoney":
                     return await AdjustMoney(ConsoleName, command.name == "givemoney", args);
+                case "voicemute":
+                    return args.Count < 1 || args.Count > 2 ? "Use: voicemute <name> [minutes|perm]" : await VoiceMute(ConsoleName, args[0], args.Count == 2 ? args[1] : string.Empty);
+                case "voiceunmute":
+                    return args.Count != 1 ? "Use: voiceunmute <name>" : await VoiceUnmute(ConsoleName, args[0]);
+                case "voicemarks":
+                    return args.Count != 1 ? "Use: voicemarks <name>" : VoiceMarks(args[0]);
                 case "say":
                     return Say(command.Rest(0));
                 case "save":

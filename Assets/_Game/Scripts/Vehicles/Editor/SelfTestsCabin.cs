@@ -136,7 +136,7 @@ namespace CityGame.Vehicles.EditorTools
             CabinRules.Apply(ref cabin, CabinAction.Wipers, 2, 0, Facts());
             cabin.radio = 50;
             CabinRules.LeftSeat(ref cabin, 0, false);
-            Check(!cabin.EngineOn && cabin.wipers == 0 && !cabin.Belted(0) && cabin.Belted(1) && cabin.radio == 50, "the driver leaving stops the engine and the wipers; the passenger keeps belt and radio");
+            Check(cabin.EngineOn && cabin.wipers == 2 && !cabin.Belted(0) && cabin.Belted(1) && cabin.radio == 50, "the driver leaving does not stop the engine or the wipers; the passenger keeps belt and radio");
             CabinRules.LeftSeat(ref cabin, 1, true);
             Check(cabin.belts == 0 && cabin.radio == 0, "with nobody in front the radio stops");
         }

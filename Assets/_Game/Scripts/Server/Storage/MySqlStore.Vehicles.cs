@@ -13,7 +13,7 @@ namespace CityGame.Server
             {
                 SavedVehicles all = new SavedVehicles();
                 using (MySqlCommand command = Command(connection, null,
-                    "SELECT id, owner_account_id, owner_citizen, model, plate, paint, pos_x, pos_y, pos_z, yaw, fuel_litres, charge_kwh, locked, damage, missing_parts, auto_unlock, interior, engine_broken, created_at "
+                    "SELECT id, owner_account_id, owner_citizen, model, plate, paint, pos_x, pos_y, pos_z, yaw, fuel_litres, charge_kwh, locked, damage, missing_parts, auto_unlock, interior, engine_broken, handbrake, created_at "
                     + "FROM vehicles ORDER BY id"))
                 using (MySqlDataReader reader = command.ExecuteReader())
                 {
@@ -39,6 +39,7 @@ namespace CityGame.Server
                             autoUnlock = reader.GetBoolean("auto_unlock"),
                             interior = reader.GetString("interior"),
                             engineBroken = reader.GetBoolean("engine_broken"),
+                            handbrake = reader.GetBoolean("handbrake"),
                             createdAt = reader.GetDateTime("created_at")
                         });
                     }
@@ -82,13 +83,13 @@ namespace CityGame.Server
                     }
                     Execute(connection, transaction, exists
                         ? "UPDATE vehicles SET owner_account_id = @1, owner_citizen = @2, model = @3, plate = @4, paint = @5, pos_x = @6, pos_y = @7, "
-                            + "pos_z = @8, yaw = @9, fuel_litres = @10, charge_kwh = @11, locked = @12, damage = @13, last_saved_at = @15, missing_parts = @16, auto_unlock = @17, interior = @18, engine_broken = @19 WHERE id = @0"
+                            + "pos_z = @8, yaw = @9, fuel_litres = @10, charge_kwh = @11, locked = @12, damage = @13, last_saved_at = @15, missing_parts = @16, auto_unlock = @17, interior = @18, engine_broken = @19, handbrake = @20 WHERE id = @0"
                         : "INSERT INTO vehicles (id, owner_account_id, owner_citizen, model, plate, paint, pos_x, pos_y, pos_z, yaw, fuel_litres, charge_kwh, locked, "
-                            + "damage, created_at, last_saved_at, missing_parts, auto_unlock, interior, engine_broken) VALUES (@0, @1, @2, @3, @4, @5, @6, @7, @8, @9, @10, @11, @12, @13, @14, @15, "
-                            + "@16, @17, @18, @19)",
+                            + "damage, created_at, last_saved_at, missing_parts, auto_unlock, interior, engine_broken, handbrake) VALUES (@0, @1, @2, @3, @4, @5, @6, @7, @8, @9, @10, @11, @12, @13, @14, @15, "
+                            + "@16, @17, @18, @19, @20)",
                         v.id, v.ownerAccountId > 0 ? (object)v.ownerAccountId : null, string.IsNullOrEmpty(v.ownerCitizen) ? null : v.ownerCitizen,
                         Cut(v.model, 40), v.plate, v.paint, v.x, v.y, v.z, v.yaw, v.fuel, v.charge, v.locked, VehicleParts.ToText(v.damage), v.createdAt, car.at,
-                        (int)v.missingParts, v.autoUnlock, Cut(v.interior ?? string.Empty, 64), v.engineBroken);
+                        (int)v.missingParts, v.autoUnlock, Cut(v.interior ?? string.Empty, 64), v.engineBroken, v.handbrake);
                     if (car.money != null)
                     {
                         ApplyJob(connection, transaction, car.money);

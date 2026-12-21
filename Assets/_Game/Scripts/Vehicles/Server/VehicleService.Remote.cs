@@ -72,6 +72,7 @@ namespace CityGame.Vehicles
         /// <summary>Every frame on the server; looks a few times per second at the cars that have it on.</summary>
         public void Tick()
         {
+            TickSlides(Time.unscaledDeltaTime);
             WatchTraffic();
             if (Time.unscaledTime < nextAutoUnlock)
             {
