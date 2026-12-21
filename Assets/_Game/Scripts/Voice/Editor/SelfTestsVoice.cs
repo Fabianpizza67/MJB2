@@ -21,6 +21,7 @@ namespace CityGame.Voice.EditorTools
             Persistence();
             Garbage();
             Microphone();
+            Measure();
         }
 
         private static float[] Tone(float hz, float amplitude, int samples, int rate = VoiceFormat.SampleRate)

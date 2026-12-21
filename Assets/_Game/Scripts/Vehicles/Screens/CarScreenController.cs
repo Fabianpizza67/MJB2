@@ -20,6 +20,7 @@ namespace CityGame.Vehicles.Screens
 
         private readonly CarDisplays displays = new CarDisplays();
         private readonly CarScreenTyping typing = new CarScreenTyping();
+        private readonly CarScreenSync sync = new CarScreenSync();
         private InputAction clickAction;
         private InputAction scrollAction;
         private VehicleNet car;
@@ -116,6 +117,7 @@ namespace CityGame.Vehicles.Screens
                     Screen.Navigator.Update(new Vector2(at.x, at.z), Time.unscaledTimeAsDouble);
                 }
             }
+            sync.Tick(Screen, CanUse);
             TellRadio();
             Look();
         }
@@ -154,6 +156,10 @@ namespace CityGame.Vehicles.Screens
             Target = CabinControl.None;
             held = false;
             displays.Show(now);
+            if (!sameCar)
+            {
+                sync.Begin(now, Screen);
+            }
         }
 
         /// <summary>Others near the car hear that a radio plays. Only how loud goes over the network, never the link.</summary>

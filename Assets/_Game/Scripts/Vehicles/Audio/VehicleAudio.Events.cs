@@ -5,7 +5,11 @@ namespace CityGame.Vehicles
     /// <summary>What is heard once: crashes, glass, lost parts, the handbrake, the lock, doors, buttons and indicator ticks. Also the radio others hear.</summary>
     public sealed partial class VehicleAudio
     {
-        private const float RadioDistance = 28f;
+        private const float RadioDistance = 15f;
+        /// <summary>At most this many car radios are heard at the same time on one computer.</summary>
+        public const int MaxOutsideRadios = 2;
+        private static int outsideRadios;
+        private bool radioCounted;
         private const int ShotPriority = 80;
         /// <summary>From this window health down the glass is drawn broken.</summary>
         private const byte GlassGone = 40;
@@ -158,16 +162,37 @@ namespace CityGame.Vehicles
             played[(int)sound]++;
         }
 
-        /// <summary>A radio in somebody else's car, heard from outside: soft and dull with the windows shut.</summary>
+        /// <summary>
+        /// Whether a radio in another car is heard from outside: only with a window open (a shut car keeps it in), within 15 metres, never on
+        /// Low and never more than two at once. The same simple tune for every car: the real station of a car is not streamed a second time here.
+        /// </summary>
+        public static bool RadioHeard(int percent, bool windowOpen, float metres, CityGame.Settings.GraphicsPreset quality, int othersPlaying)
+        {
+            return percent > 0 && windowOpen && metres <= RadioDistance && quality != CityGame.Settings.GraphicsPreset.Low && othersPlaying < MaxOutsideRadios;
+        }
+
+        /// <summary>A radio in somebody else's car, heard from outside, only through an open window.</summary>
         private void Radio(in VehicleCabin cabin)
         {
-            if (cabin.radio == 0 || Own)
+            bool heard = !Own && RadioHeard(cabin.radio, cabin.windows != 0, (transform.position - CarSoundMixer.Ear).magnitude, CityGame.Settings.QualityTier.Current,
+                outsideRadios - (radioCounted ? 1 : 0));
+            if (!heard)
             {
+                if (radioCounted)
+                {
+                    radioCounted = false;
+                    outsideRadios--;
+                }
                 if (radio != null && radio.isPlaying)
                 {
                     radio.Stop();
                 }
                 return;
+            }
+            if (!radioCounted)
+            {
+                radioCounted = true;
+                outsideRadios++;
             }
             if (radio == null)
             {
@@ -184,7 +209,7 @@ namespace CityGame.Vehicles
             }
             bool open = cabin.windows != 0;
             radio.volume = RadioVolume(cabin.radio, open);
-            radioMuffle.cutoffFrequency = open ? 5000f : 500f;
+            radioMuffle.cutoffFrequency = 5000f;
         }
 
         public static float RadioVolume(int percent, bool windowOpen)

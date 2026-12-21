@@ -1,5 +1,7 @@
 using CityGame.Health;
 using CityGame.Phones;
+using CityGame.Settings;
+using CityGame.Vehicles.Screens;
 using UnityEngine;
 
 namespace CityGame.Vehicles.EditorTools
@@ -19,6 +21,37 @@ namespace CityGame.Vehicles.EditorTools
             Slope();
             Manual();
             Exit();
+            Screen();
+            Radio();
+        }
+
+        private static void Screen()
+        {
+            CarScreenShare start = default;
+            Check(start.Page == -1 && start.Station == -1 && !start.hasGoal && start.volume == 0, "a new car screen shows the home screen with nothing playing");
+            CarScreenShare a = CarScreenShare.From(start, 1, 3, 55, true, 120f, -40f, "Town hall", 8);
+            Check(a.Page == 1 && a.Station == 3 && a.volume == 55 && a.hasGoal && a.goalX == 120f && a.goalZ == -40f && a.GoalName == "Town hall", "a request becomes the shared state");
+            CarScreenShare copy = a;
+            Check(copy.Equals(a) && !a.Equals(start), "two computers that read the same state see the same");
+            Check(CarScreenShare.From(a, 1, -2, 55, true, 120f, -40f, "Town hall", 8).Station == 3, "a personal link in the car does not change the shared station");
+            Check(CarScreenShare.From(a, 1, -1, 55, true, 120f, -40f, "Town hall", 8).Station == -1, "stopping the radio is shared");
+            Check(CarScreenShare.From(a, 99, 500, 250, true, float.NaN, 0f, "x", 8).Page == CarScreenShare.Apps - 1, "a page that does not exist is cut to the last one");
+            CarScreenShare bad = CarScreenShare.From(a, 1, 500, 250, true, float.NaN, 0f, "x", 8);
+            Check(bad.Station == -1 && bad.volume == 100 && !bad.hasGoal && bad.goalX == 0f, "a station that is not in the list, a volume above 100 and a goal that is not a place are cleaned up");
+            Check(!CarScreenShare.From(a, 1, 1, 50, true, 1e9f, 0f, "x", 8).hasGoal, "a goal far outside the world is refused");
+            CarScreenShare named = CarScreenShare.From(a, 1, 1, 50, true, 1f, 1f, "A\nB" + new string('z', 100), 8);
+            Check(named.GoalName.Length <= CarScreenShare.MaxNameLength && !named.GoalName.Contains("\n"), "the name of the goal is cut and has no line breaks");
+            Check(CarScreenController.CanUseScreen(0) && CarScreenController.CanUseScreen(1) && !CarScreenController.CanUseScreen(2) && !CarScreenController.CanUseScreen(-1), "the driver and the front passenger both work the screen, the back seats only look");
+        }
+
+        private static void Radio()
+        {
+            Check(VehicleAudio.RadioHeard(50, true, 10f, GraphicsPreset.Medium, 0), "a radio is heard from outside through an open window nearby");
+            Check(!VehicleAudio.RadioHeard(50, false, 3f, GraphicsPreset.High, 0), "not with the windows shut");
+            Check(!VehicleAudio.RadioHeard(50, true, 16f, GraphicsPreset.High, 0), "not from farther than 15 metres");
+            Check(!VehicleAudio.RadioHeard(50, true, 5f, GraphicsPreset.Low, 0), "never on Low");
+            Check(!VehicleAudio.RadioHeard(50, true, 5f, GraphicsPreset.High, 2) && VehicleAudio.RadioHeard(50, true, 5f, GraphicsPreset.High, 1), "at most two radios at once");
+            Check(!VehicleAudio.RadioHeard(0, true, 5f, GraphicsPreset.High, 0), "a radio that is off is not heard");
         }
 
         private static void Check(bool ok, string what)

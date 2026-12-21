@@ -188,6 +188,7 @@ namespace CityGame.Vehicles
             seats.OnValueChanged += OnSeatsChanged;
             status.OnValueChanged += OnStatusChanged;
             cabin.OnValueChanged += OnCabinChanged;
+            screenShare.OnValueChanged += OnScreenChanged;
             if (IsServer)
             {
                 authority = new VehicleAuthority(simulator, start);
@@ -213,6 +214,7 @@ namespace CityGame.Vehicles
             seats.OnValueChanged -= OnSeatsChanged;
             status.OnValueChanged -= OnStatusChanged;
             cabin.OnValueChanged -= OnCabinChanged;
+            screenShare.OnValueChanged -= OnScreenChanged;
             if (NetworkManager != null && NetworkManager.NetworkTickSystem != null)
             {
                 NetworkManager.NetworkTickSystem.Tick -= ServerTick;

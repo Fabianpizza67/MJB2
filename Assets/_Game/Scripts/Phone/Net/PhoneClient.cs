@@ -237,6 +237,12 @@ namespace CityGame.Phones
             return PhoneRunner.Ask(op, new PhoneRequest { id = id, id2 = id2 });
         }
 
+        /// <summary>Speaker on or off, microphone off or on (the "on" field says which way).</summary>
+        public static bool AskOption(PhoneOp op, bool on)
+        {
+            return PhoneRunner.Ask(op, new PhoneRequest { on = on });
+        }
+
         public static bool AskNumber(PhoneOp op, string number, string text = "", long id = 0)
         {
             return PhoneRunner.Ask(op, new PhoneRequest { number = number, text = text, id = id });

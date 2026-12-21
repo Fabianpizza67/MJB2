@@ -195,6 +195,11 @@ namespace CityGame.Vehicles
             {
                 radio.Stop();
             }
+            if (radioCounted)
+            {
+                radioCounted = false;
+                outsideRadios--;
+            }
             if (level == CarSoundLevel.Silent)
             {
                 engineA.Stop();

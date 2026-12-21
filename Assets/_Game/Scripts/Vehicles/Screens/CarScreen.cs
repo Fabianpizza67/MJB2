@@ -53,7 +53,8 @@ namespace CityGame.Vehicles.Screens
         public string Clock => clock;
 
         /// <summary>The phone of the player in this seat is connected to the car.</summary>
-        public static bool PhoneLinked => PhoneClient.Me != null && !PhoneClient.Me.locked;
+        /// <summary>The phone is linked to the driver's seat: the driver's own phone, and nobody else's, ever shows on the screen.</summary>
+        public static bool PhoneLinked => PhoneClient.Me != null && !PhoneClient.Me.locked && CarScreenController.Instance != null && CarScreenController.Instance.Seat == 0;
 
         public static Vector2 SizeOf(VehicleScreen kind)
         {

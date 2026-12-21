@@ -82,6 +82,11 @@ namespace CityGame.Vehicles
             VehicleSeats seats = net.Seats;
             CabinRules.LeftSeat(ref cabin, seat, seats[0] == VehicleSeats.Empty && seats[1] == VehicleSeats.Empty);
             net.ServerSetCabin(cabin);
+            if (seats.Count == 0)
+            {
+                // The next person starts with a screen of their own.
+                net.ServerResetScreen();
+            }
         }
 
         /// <summary>Every frame per car: the cruise control lets go when it must, a dead engine stops, and the flags the app can change follow.</summary>
