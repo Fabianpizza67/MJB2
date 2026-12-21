@@ -1,3 +1,1 @@
-- Voice chat stuttering is fixed: voices now come through smoothly, also with a quiet microphone or a slow connection
-- The microphone test in the voice settings no longer claims there is no input after a few seconds, and it shows the microphone and sample rate it uses
-- New voice diagnostics: bind the "Voice diagnostics" key in the controls to see voice numbers on screen (off by default); they are also written to voice.log
+- Voice stutter fixed: voices now play smoothly, also on the Mac and through the microphone test

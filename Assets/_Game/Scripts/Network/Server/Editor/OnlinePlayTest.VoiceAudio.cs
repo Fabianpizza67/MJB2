@@ -102,16 +102,17 @@ namespace CityGame.Network.Server.EditorTools
 
         private static async Task VoiceModesPlayThrough(ServerConfig settings, IGameStore store)
         {
-            ServerHost host = await StartServer(settings, store);
             string[] modes = { "open", "act" };
             string[] names = { "open microphone (noise gate on)", "voice activation (noise gate on)" };
             for (int m = 0; m < modes.Length; m++)
             {
+                // A new server for each mode: the server limits how many accounts one address may register in a short time.
+                ServerHost host = await StartServer(settings, store);
                 string tag = Guid.NewGuid().ToString("N").Substring(0, 6);
                 string a = "Ma" + m + "_" + tag;
                 string b = "Mb" + m + "_" + tag;
-                string logA = Path.GetFullPath("Temp/online-modes-a.log");
-                string logB = Path.GetFullPath("Temp/online-modes-b.log");
+                string logA = Path.GetFullPath("Temp/online-modes-a" + m + ".log");
+                string logB = Path.GetFullPath("Temp/online-modes-b" + m + ".log");
                 File.Delete(logA);
                 File.Delete(logB);
                 Process clientA = null;
@@ -134,8 +135,8 @@ namespace CityGame.Network.Server.EditorTools
                     Stop(clientB);
                 }
                 CheckPackets(AutoLines(logB), "s" + m, "e" + m, names[m]);
+                await StopServer(host);
             }
-            await StopServer(host);
         }
 
         private static void CheckPackets(string said, string start, string end, string what)

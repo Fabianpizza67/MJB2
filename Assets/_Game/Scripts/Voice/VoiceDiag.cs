@@ -19,6 +19,9 @@ namespace CityGame.Voice
         private static readonly StringBuilder Text = new StringBuilder(1024);
         private static readonly StringBuilder Screen = new StringBuilder(1024);
 
+        /// <summary>The editor and test clients write voice-test.log, so a player's own voice.log is never mixed up with (or pushed out by) test runs.</summary>
+        private static string Prefix => Application.isEditor || CityGame.Core.HeadlessMode.Active ? "voice-test" : "voice";
+
         /// <summary>The overlay is on (off by default; the key is "Voice diagnostics" in the controls).</summary>
         public static bool Overlay;
 
@@ -32,7 +35,7 @@ namespace CityGame.Voice
             {
                 if (path == null)
                 {
-                    path = System.IO.Path.Combine(Application.persistentDataPath, "voice.log");
+                    path = System.IO.Path.Combine(Application.persistentDataPath, Prefix + ".log");
                 }
                 return path;
             }
@@ -55,7 +58,7 @@ namespace CityGame.Voice
                 string text = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fff") + " " + line + "\n";
                 if (size > MaxBytes)
                 {
-                    string old = System.IO.Path.Combine(Application.persistentDataPath, "voice.old.log");
+                    string old = System.IO.Path.Combine(Application.persistentDataPath, Prefix + ".old.log");
                     File.Delete(old);
                     File.Move(Path, old);
                     size = 0;

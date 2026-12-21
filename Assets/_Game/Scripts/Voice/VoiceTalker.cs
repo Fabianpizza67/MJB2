@@ -14,8 +14,11 @@ namespace CityGame.Voice
     public sealed class VoiceTalker
     {
         public const int RingSize = 8192;
-        /// <summary>The ring is kept at least this full by the game thread (4 frames, 80 ms) and at least two audio buffers plus a frame.</summary>
-        private const int MinTargetSamples = VoiceFormat.FrameSamples * 4;
+        /// <summary>
+        /// The ring is kept at least this full by the game thread (3 frames, 60 ms) and, when there is a real audio thread, at least two of its
+        /// buffers plus a frame. It must stay smaller than the reserve of the jitter buffer (4 frames at the start), or the ring eats that reserve.
+        /// </summary>
+        private const int MinTargetSamples = VoiceFormat.FrameSamples * 3;
 
         /// <summary>A new voice starts playing when the ring holds this much (3 frames, 60 ms).</summary>
         private const int PrimeSamples = VoiceFormat.FrameSamples * 3;
@@ -77,6 +80,7 @@ namespace CityGame.Voice
         public long UnderrunSamples;
         public long LongestGapSamples;
         private long gapRun;
+        private volatile bool simulating;
         private float[] simulated;
         private double simulatedDebt;
 
@@ -86,6 +90,7 @@ namespace CityGame.Voice
         public void SimulateAudio(double seconds)
         {
             const int Chunk = 341;
+            simulating = true;
             simulated = simulated ?? new float[Chunk];
             simulatedDebt += seconds * VoiceFormat.SampleRate;
             while (simulatedDebt >= Chunk)
@@ -230,6 +235,12 @@ namespace CityGame.Voice
         /// </summary>
         public void Render(float[] data, int channels, int outputRate)
         {
+            if (simulating)
+            {
+                // A test client without sound hardware drains the ring itself; the audio thread must not take samples as well.
+                System.Array.Clear(data, 0, data.Length);
+                return;
+            }
             int frames = data.Length / channels;
             ReadCalls++;
             ReadMin = frames < ReadMin ? frames : ReadMin;
@@ -302,7 +313,7 @@ namespace CityGame.Voice
         }
 
         /// <summary>
-        /// Game thread, every frame: decode as much as the audio clock has used up, so the ring always holds about 80 ms. How often this is called
+        /// Game thread, every frame: decode as much as the audio clock has used up, so the ring always holds about 60 ms. How often this is called
         /// does not matter: what is decoded follows what was played.
         /// </summary>
         public void Pump(float now)
