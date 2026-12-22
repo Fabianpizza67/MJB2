@@ -12,6 +12,7 @@ namespace CityGame.Life
         /// <summary>One bit per job in <see cref="Jobs.All"/> that a player is doing now.</summary>
         private readonly NetworkVariable<byte> staffed = new NetworkVariable<byte>();
         private readonly HashSet<ulong> toldCustomers = new HashSet<ulong>();
+        private LawLinks links;
         private byte shownStaff;
         private float nextLook;
 
@@ -19,17 +20,21 @@ namespace CityGame.Life
         {
             life.CustomerChanged += OnCustomer;
             life.Served += OnServed;
+            links = new LawLinks(life);
+            links.Begin();
         }
 
         partial void EndParts()
         {
             life.CustomerChanged -= OnCustomer;
             life.Served -= OnServed;
+            links.End();
             toldCustomers.Clear();
         }
 
         partial void TickParts()
         {
+            links.Tick();
             byte now = 0;
             for (int i = 0; i < life.Players.Count; i++)
             {

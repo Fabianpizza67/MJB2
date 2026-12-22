@@ -86,5 +86,11 @@ namespace CityGame.Life
         /// <summary>What E does there; the number goes back with LifeAsk.Spot. Empty for a place that is only pointed at.</summary>
         public string prompt = string.Empty;
         public int spot;
+
+        /// <summary>Fines that are not paid yet.</summary>
+        public int fines;
+
+        /// <summary>The police radio works for this player.</summary>
+        public bool radio;
     }
 }

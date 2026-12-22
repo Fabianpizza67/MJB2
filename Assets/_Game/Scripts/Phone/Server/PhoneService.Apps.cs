@@ -43,6 +43,9 @@ namespace CityGame.Phones
             return true;
         }
 
+        /// <summary>Why somebody cannot use the phone for this now (handcuffs, a cell), or null. Set by the daily life service.</summary>
+        public static Func<ulong, PhoneOp, string> HandsRule { get; set; }
+
         private PhoneResultView Handle(PhoneEntry entry, PhoneOp op, PhoneRequest request)
         {
             if (op == PhoneOp.Open)
@@ -52,6 +55,11 @@ namespace CityGame.Phones
             if (entry.record.locked)
             {
                 return No("This phone is locked.");
+            }
+            string hands = HandsRule?.Invoke(entry.clientId, op);
+            if (hands != null)
+            {
+                return No(hands);
             }
             // A ringing phone can be answered before the PIN, like a real one.
             if (op == PhoneOp.Answer)

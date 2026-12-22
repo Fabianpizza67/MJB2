@@ -46,6 +46,7 @@ namespace CityGame.Life
             Pack = new ItemsView();
             Needs = new NeedsView();
             Task = new TaskView();
+            Voice.VoiceClient.RadioAllowed = false;
             waitUntil = 0f;
             Version++;
             Updated?.Invoke();
@@ -62,7 +63,10 @@ namespace CityGame.Life
             {
                 case LifeView.Items: Pack = JsonUtility.FromJson<ItemsView>(json); break;
                 case LifeView.Needs: Needs = JsonUtility.FromJson<NeedsView>(json); break;
-                case LifeView.Task: Task = JsonUtility.FromJson<TaskView>(json); break;
+                case LifeView.Task:
+                    Task = JsonUtility.FromJson<TaskView>(json);
+                    Voice.VoiceClient.RadioAllowed = Task.radio;
+                    break;
                 case LifeView.Phone: PhoneChanged?.Invoke(); break;
             }
             Version++;

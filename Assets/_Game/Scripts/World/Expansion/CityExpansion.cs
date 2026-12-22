@@ -89,6 +89,7 @@ namespace CityGame.World.Expansion
             MainlandPart.Build(root, palette);
             Island.IslandWorld.Prepare(root, gameObject.scene, Application.isPlaying);
             Roads.TrafficLightsPart.Build(root, palette);
+            Roads.RoadCamerasPart.Build(root, palette);
             Roads.RoadSignsPart.Build(root, palette);
             Roads.RoadRampsPart.Build(root, palette);
             if (CityGame.Core.HeadlessMode.Active)

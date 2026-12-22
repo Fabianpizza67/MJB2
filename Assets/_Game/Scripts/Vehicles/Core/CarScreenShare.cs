@@ -12,7 +12,7 @@ namespace CityGame.Vehicles
     /// </summary>
     public struct CarScreenShare : INetworkSerializable, IEquatable<CarScreenShare>
     {
-        public const int Apps = 5;
+        public const int Apps = 6;
         public const float MaxCoordinate = 20000f;
         public const int MaxNameLength = 40;
 

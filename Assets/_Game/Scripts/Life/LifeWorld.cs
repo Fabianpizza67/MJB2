@@ -81,7 +81,10 @@ namespace CityGame.Life
             {
                 people[data.people[i].id] = data.people[i];
             }
-            Items = new ItemService(this, data) { Blocked = Blocked, Clock = () => Clock() };
+            Items = new ItemService(this, data)
+            {
+                Blocked = Blocked, Clock = () => Clock(), Keep = (id, def) => def != null && def.police && Player(id)?.duty == Jobs.Police ? "That belongs to the police. Hand it in at the lockers." : null
+            };
             Items.PackChanged += OnPackChanged;
             foreach (LifeRow row in data.Rows(LifeTables.Citizens))
             {
@@ -143,6 +146,8 @@ namespace CityGame.Life
             {
                 return;
             }
+            World.Interiors.InteriorStreamer.Instance?.EnsureSolid(position);
+            player.GetComponent<PlayerLife>()?.ServerFree();
             if (VehicleService.Exists && VehicleService.Current.SeatOf(clientId, out VehicleEntry car) >= 0)
             {
                 VehicleService.Current.TryExit(car.net, clientId, true);

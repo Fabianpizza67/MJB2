@@ -204,6 +204,14 @@ namespace CityGame.Voice.EditorTools
             HashSet<ulong> toGroup = g.Send(g2, VoiceUp.CallFlag);
             Check(toGroup.Count == 2 && toGroup.Contains(1) && toGroup.Contains(3), "group call: everybody in it hears every other");
             Check(!toGroup.Contains(4) && g.router.CountInCall(4) == 3, "group call: and nobody else (3 people in the call)");
+
+            Crowd r = new Crowd();
+            VoicePeer r1 = r.Add(1, 0f), r2 = r.Add(2, 6000f);
+            r.Add(3, 6001f);
+            Check(r.Send(r1, VoiceUp.RadioFlag).Count == 0, "radio: without a radio the key does nothing");
+            r1.radio = r2.radio = true;
+            HashSet<ulong> officers = r.Send(r1, VoiceUp.RadioFlag);
+            Check(officers.Count == 1 && officers.Contains(2), "radio: officers at work hear each other everywhere, and nobody else does");
         }
 
         private static void Acoustics()

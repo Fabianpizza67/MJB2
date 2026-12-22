@@ -36,6 +36,9 @@ namespace CityGame.Life
         /// <summary>Why somebody cannot touch their things now (handcuffs, on the ground), or null.</summary>
         public Func<ulong, string> Blocked = id => null;
 
+        /// <summary>Why something may not be given away or put down, or null.</summary>
+        public Func<ulong, ItemDef, string> Keep = (id, def) => null;
+
         /// <summary>Seconds that only go up. Replaceable for the self-tests.</summary>
         public Func<double> Clock = () => Time.unscaledTimeAsDouble;
 
@@ -151,6 +154,11 @@ namespace CityGame.Life
             long owner = life.OwnerOf(clientId);
             Pack pack = PackOf(owner);
             string item = pack.ItemAt(slot);
+            no = Keep(clientId, Items.Find(item));
+            if (no != null)
+            {
+                return no;
+            }
             LifeChange change = new LifeChange();
             if (!pack.TakeFrom(slot, number, change))
             {
@@ -231,6 +239,13 @@ namespace CityGame.Life
             return "You picked up " + Amount(drop.item, part) + ".";
         }
 
+        /// <summary>Somebody's pockets changed as part of a change of somebody else that is already stored.</summary>
+        public void Changed(long owner)
+        {
+            PackChanged?.Invoke(owner);
+            life.Notify(owner, LifeView.Items);
+        }
+
         /// <summary>Hands something to the person in front.</summary>
         public string Give(ulong clientId, int slot, int number)
         {
@@ -253,6 +268,11 @@ namespace CityGame.Life
             {
                 life.Notify(owner, LifeView.Items);
                 return "You do not have that.";
+            }
+            no = Keep(clientId, def);
+            if (no != null)
+            {
+                return no;
             }
             if (PackOf(to).Room(def) < number)
             {

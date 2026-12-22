@@ -11,7 +11,10 @@ namespace CityGame.Vehicles.Screens
         Radio = 1,
         Phone = 2,
         Settings = 3,
-        Car = 4
+        Car = 4,
+
+        /// <summary>Only in police cars; not one of the tiles a player can move or hide.</summary>
+        Police = 5
     }
 
     /// <summary>The player's own choices for car screens, the same in every car and kept on this computer.</summary>

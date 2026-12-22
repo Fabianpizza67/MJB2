@@ -29,7 +29,10 @@ namespace CityGame.Voice
         Call = 1,
 
         /// <summary>The other side of a call heard through the speaker of a phone near the listener.</summary>
-        Speaker = 2
+        Speaker = 2,
+
+        /// <summary>The police radio: every officer at work hears it.</summary>
+        Radio = 3
     }
 
     /// <summary>Client to server: one frame of voice. Where it goes is decided by the server alone.</summary>
@@ -40,6 +43,9 @@ namespace CityGame.Voice
 
         /// <summary>Set on the last packet of a talk, so listeners can stop at once.</summary>
         public const byte EndFlag = 4;
+
+        /// <summary>The key of the police radio is down.</summary>
+        public const byte RadioFlag = 8;
 
         public byte flags;
         public ushort sequence;
@@ -77,7 +83,7 @@ namespace CityGame.Voice
             up.length = length;
             up.data = data;
             Buffer.BlockCopy(message, 4, data, 0, length);
-            return (up.flags & ~(NearFlag | CallFlag | EndFlag)) == 0;
+            return (up.flags & ~(NearFlag | CallFlag | EndFlag | RadioFlag)) == 0;
         }
     }
 
@@ -127,7 +133,7 @@ namespace CityGame.Voice
                 return false;
             }
             int kind = message[0] & 3;
-            if (kind > (int)VoiceKind.Speaker)
+            if (kind > (int)VoiceKind.Radio)
             {
                 return false;
             }

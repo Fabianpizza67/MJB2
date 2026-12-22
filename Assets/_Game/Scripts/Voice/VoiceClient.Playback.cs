@@ -92,7 +92,7 @@ namespace CityGame.Voice
                     farthest = i;
                 }
             }
-            float distance = down.kind == VoiceKind.Call ? 0f : DistanceTo(down.kind == VoiceKind.Speaker ? down.holder : down.talker);
+            float distance = VoiceTalker.Everywhere(down.kind) ? 0f : DistanceTo(down.kind == VoiceKind.Speaker ? down.holder : down.talker);
             int slot = free;
             if (slot < 0)
             {
@@ -107,9 +107,9 @@ namespace CityGame.Voice
             talker.Begin(down.talker, down.kind, down.holder, now);
             VoiceDiag.Info("voice of " + down.talker + " (" + down.kind + ") started");
             talker.Distance = distance;
-            talker.source.spatialBlend = down.kind == VoiceKind.Call ? 0f : 1f;
+            talker.source.spatialBlend = VoiceTalker.Everywhere(down.kind) ? 0f : 1f;
             talker.source.maxDistance = range;
-            talker.lowPass.enabled = QualityTier.Current != GraphicsPreset.Low && down.kind != VoiceKind.Call;
+            talker.lowPass.enabled = QualityTier.Current != GraphicsPreset.Low && !VoiceTalker.Everywhere(down.kind);
             talker.source.Play();
             return talker;
         }
@@ -202,7 +202,7 @@ namespace CityGame.Voice
                 Release(talker);
                 return;
             }
-            if (talker.Kind != VoiceKind.Call)
+            if (!VoiceTalker.Everywhere(talker.Kind))
             {
                 Vector3 at;
                 if (Position(talker, out at))
@@ -220,7 +220,7 @@ namespace CityGame.Voice
             talker.Cutoff = Mathf.MoveTowards(talker.Cutoff, talker.TargetCutoff, 40000f * Time.unscaledDeltaTime);
             talker.source.volume = Mathf.Min(1f, volume) * talker.Gain;
             talker.filter.Boost = volume;
-            heard |= !talker.Blocked && volume > 0.001f && now - talker.LastPacket < HeardSeconds && talker.Level > HeardLevel && (talker.Kind == VoiceKind.Call || talker.Distance < range);
+            heard |= !talker.Blocked && volume > 0.001f && now - talker.LastPacket < HeardSeconds && talker.Level > HeardLevel && (VoiceTalker.Everywhere(talker.Kind) || talker.Distance < range);
             if (talker.lowPass.enabled)
             {
                 talker.lowPass.cutoffFrequency = talker.Cutoff;

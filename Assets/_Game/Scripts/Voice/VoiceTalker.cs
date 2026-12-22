@@ -153,6 +153,12 @@ namespace CityGame.Voice
             return talker;
         }
 
+        /// <summary>Not from a place in the world: a phone call and the police radio.</summary>
+        public static bool Everywhere(VoiceKind kind)
+        {
+            return kind == VoiceKind.Call || kind == VoiceKind.Radio;
+        }
+
         public static ulong KeyOf(uint sender, VoiceKind kind)
         {
             return (ulong)sender << 2 | (ulong)kind;

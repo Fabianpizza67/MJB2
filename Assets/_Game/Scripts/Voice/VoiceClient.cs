@@ -45,6 +45,7 @@ namespace CityGame.Voice
         private NetworkManager hooked;
         private InputAction talkAction;
         private InputAction menuAction;
+        private InputAction radioAction;
         private ushort sequence;
         private bool talking;
         private int micRestarts;
@@ -252,6 +253,8 @@ namespace CityGame.Voice
             }
             talkAction = VehicleControlsWindow.Controls.FindAction("Player/PushToTalk", false);
             menuAction = VehicleControlsWindow.Controls.FindAction("Player/PlayerMenu", false);
+            radioAction = VehicleControlsWindow.Controls.FindAction("Player/Radio", false);
+            radioAction?.Enable();
             talkAction?.Enable();
             menuAction?.Enable();
         }
@@ -452,6 +455,12 @@ namespace CityGame.Voice
             }
         }
 
+        /// <summary>This player is a police officer at work, so the radio key does something.</summary>
+        public static bool RadioAllowed { get; set; }
+
+        /// <summary>The radio key is down now.</summary>
+        public static bool RadioOn { get; private set; }
+
         private void ProcessFrame()
         {
             float gain = VoiceSettings.InputVolume;
@@ -472,7 +481,9 @@ namespace CityGame.Voice
             {
                 near = call = false;
             }
-            bool wantSend = near || call;
+            bool radio = RadioAllowed && radioAction != null && radioAction.IsPressed() && HasControl && !HearMyself;
+            RadioOn = radio;
+            bool wantSend = near || call || radio;
             if (VoiceSettings.NoiseGate)
             {
                 noiseGate.Process(frame, 0, frame.Length);
@@ -488,11 +499,11 @@ namespace CityGame.Voice
                     }
                     if (wantSend)
                     {
-                        Send((byte)((near ? VoiceUp.NearFlag : 0) | (call ? VoiceUp.CallFlag : 0)), length);
+                        Send((byte)((near ? VoiceUp.NearFlag : 0) | (call ? VoiceUp.CallFlag : 0) | (radio ? VoiceUp.RadioFlag : 0)), length);
                         framesSent++;
                         if (!talking)
                         {
-                            VoiceDiag.Info("talking started (" + (near ? "near" : "") + (call ? " call" : "") + ")");
+                            VoiceDiag.Info("talking started (" + (near ? "near" : "") + (call ? " call" : "") + (radio ? " radio" : "") + ")");
                         }
                         talking = true;
                     }

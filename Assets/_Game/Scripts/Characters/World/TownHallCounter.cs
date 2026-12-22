@@ -7,7 +7,7 @@ namespace CityGame.Characters.World
     {
         protected override CivicStation Station => CivicStation.TownHallCounter;
 
-        public override string Prompt => "E: ID desk (ID card, name, look, gender, lost key)";
+        public override string Prompt => "E: ID desk (ID card, name, look, gender, lost key, fines)";
 
         public override void Interact(bool repeat)
         {

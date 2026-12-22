@@ -8,17 +8,26 @@ namespace CityGame.Life
         partial void LoadParts(LifeData data)
         {
             LoadJobs(data);
+            LoadLaw(data);
+            LoadGear(data);
             AddShops();
             AddJobMenus();
+            AddLocker();
+            AddFineMenus();
+            AddBooking();
+            AddPoliceMenus();
+            AddLockMenu();
         }
 
         partial void OnJoin(LifePlayer player)
         {
             JobsJoin(player);
+            LawJoin(player);
         }
 
         partial void OnLeave(LifePlayer player)
         {
+            LawLeave(player);
             JobsLeave(player);
         }
 
@@ -26,6 +35,10 @@ namespace CityGame.Life
         {
             JobsSecond();
             WorkSecond();
+            FinesSecond();
+            ArrestSecond();
+            CrimeSecond();
+            CheckPoliceCars();
         }
 
         partial void AtSpot(LifePlayer player, int spot, ref string answer)
@@ -36,16 +49,28 @@ namespace CityGame.Life
         partial void FillTask(LifePlayer player, TaskView view)
         {
             WorkTask(player, view);
+            LawTask(player, view);
         }
 
         partial void MoreAdmin(string by, string name, List<string> args, ref string answer)
         {
-            answer = JobAdmin(by, name, args);
+            answer = JobAdmin(by, name, args) ?? LawAdmin(by, name, args);
         }
 
         partial void MoreSummary(ref string text)
         {
             text += ", " + members.Count + " with a job";
+        }
+
+        /// <summary>Lines in the corner: a cell, handcuffs, something that takes a while, and fines.</summary>
+        private void LawTask(LifePlayer player, TaskView view)
+        {
+            view.radio = player.duty == Jobs.Police && !player.cuffed;
+            view.fines = OpenFines(player.owner).Count;
+            Detention d = DetentionOf(player.owner);
+            string more = d != null ? "Detained: " + UnityEngine.Mathf.CeilToInt((float)(d.until - Now()).TotalMinutes) + " minutes left"
+                : player.doing == null ? string.Empty : player.doing.kind == "steal" ? "Picking a pocket. Stay behind them." : "Robbery: stay at the counter with the gun in your hand.";
+            view.text += (view.text.Length > 0 && more.Length > 0 ? "\n" : string.Empty) + more;
         }
     }
 }

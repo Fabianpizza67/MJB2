@@ -162,6 +162,12 @@ namespace CityGame.World.Roads
             return new string(text);
         }
 
+        /// <summary>One in three junctions has a camera for the red light, always the same ones.</summary>
+        public static bool HasCamera(int junction)
+        {
+            return junction % 3 == 0;
+        }
+
         /// <summary>The arm whose stop line a car crossed while driving into the junction, or -1.</summary>
         public static int Crossed(Vector2 before, Vector2 after)
         {
@@ -196,7 +202,7 @@ namespace CityGame.World.Roads
     }
 
     /// <summary>
-    /// What the server noticed on the road. Nothing happens with it yet: the law step can subscribe to fine people.
+    /// What the server noticed on the road. The law service listens and writes the fines.
     /// </summary>
     public static class TrafficEvents
     {

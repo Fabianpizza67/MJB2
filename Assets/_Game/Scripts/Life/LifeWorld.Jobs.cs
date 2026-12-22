@@ -187,7 +187,7 @@ namespace CityGame.Life
         }
 
         /// <summary>Stops the work without questions: leaving, a cell, no longer in the job.</summary>
-        private void EndDuty(LifePlayer player)
+        public void EndDuty(LifePlayer player)
         {
             if (string.IsNullOrEmpty(player.duty))
             {
@@ -315,18 +315,7 @@ namespace CityGame.Life
             {
                 return 0;
             }
-            ulong client = ClientOf(day.owner);
-            string account;
-            if (client != ulong.MaxValue)
-            {
-                account = WalletOf(client);
-            }
-            else
-            {
-                LifePerson person = Person(day.owner);
-                account = AccountOf(day.owner);
-                OpenWallet(account, person.cashCents, person.bankCents);
-            }
+            string account = OpenAccount(day.owner);
             LifeChange change = new LifeChange();
             if (!Wallets.Service.TryTransferBundled(WalletAccounts.External, MoneyKind.Bank, account, MoneyKind.Bank, cents, "Daily pay", change.money.Add))
             {
@@ -341,6 +330,20 @@ namespace CityGame.Life
             TellOwner(day.owner, "Daily pay: " + Money.Format(cents) + " for your work as " + Jobs.Find(day.job).name.ToLowerInvariant() + ".");
             Notify(day.owner, LifeView.Phone);
             return cents;
+        }
+
+        /// <summary>The wallet of somebody, also when they are not here.</summary>
+        private string OpenAccount(long owner)
+        {
+            ulong client = ClientOf(owner);
+            if (client != ulong.MaxValue)
+            {
+                return WalletOf(client);
+            }
+            LifePerson person = Person(owner);
+            string account = AccountOf(owner);
+            OpenWallet(account, person.cashCents, person.bankCents);
+            return account;
         }
 
         /// <summary>The wallet of an account that is not connected.</summary>

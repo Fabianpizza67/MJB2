@@ -287,8 +287,19 @@ namespace CityGame.Vehicles
 
         // ---------------------------------------------------------------- keys
 
+        /// <summary>Rules of others about who has the key of a car or may start it (person, car). Null = the normal rule. Set by the daily life service.</summary>
+        public static Func<long, VehicleEntry, bool?> KeyRule { get; set; }
+        public static Func<long, VehicleEntry, bool?> StartRule { get; set; }
+
+        /// <summary>Why somebody cannot get in or out by themselves (handcuffs), or null.</summary>
+        public static Func<ulong, string> HandsRule { get; set; }
+
         public bool HasKey(long holderId, long vehicleId)
         {
+            if (KeyRule != null && byId.TryGetValue(vehicleId, out VehicleEntry car) && KeyRule(holderId, car) is bool has)
+            {
+                return has;
+            }
             for (int i = 0; i < keys.Count; i++)
             {
                 if (keys[i].vehicleId == vehicleId && keys[i].holderAccountId == holderId)
@@ -347,6 +358,11 @@ namespace CityGame.Vehicles
             if (PlayerHealth.IsCollapsed(clientId))
             {
                 return "Not now.";
+            }
+            string hands = HandsRule?.Invoke(clientId);
+            if (hands != null)
+            {
+                return hands;
             }
             if (SeatOf(clientId, out _) >= 0)
             {
@@ -408,6 +424,11 @@ namespace CityGame.Vehicles
             if (seat < 0)
             {
                 return force ? null : "You are not in this car.";
+            }
+            string hands = force ? null : HandsRule?.Invoke(clientId);
+            if (hands != null)
+            {
+                return hands;
             }
             float kmh = net.Authority.State.SpeedKmh;
             ExitKind kind = force ? ExitKind.Normal : CabinRules.Exit(kmh, net.Cabin.Belted(seat));

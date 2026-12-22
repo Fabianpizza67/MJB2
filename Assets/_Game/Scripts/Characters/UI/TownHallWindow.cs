@@ -124,7 +124,7 @@ namespace CityGame.Characters.UI
             {
                 switch (page)
                 {
-                    case Page.Menu: return 7;
+                    case Page.Menu: return 8;
                     case Page.Pose: return 5;
                     case Page.Name: return 4;
                     default: return 3;
@@ -263,7 +263,12 @@ namespace CityGame.Characters.UI
                         Homes.CityServicesNet.Instance?.Ask(Homes.HomeRequest.ReplaceLost, 0);
                         Close();
                     }
-                    else if (item == 6)
+                    else if (item == 6 && Life.LifeClient.Task.fines > 0)
+                    {
+                        Close();
+                        Life.LifeNet.Instance?.OpenPage("payfines");
+                    }
+                    else if (item == 7)
                     {
                         Close();
                     }

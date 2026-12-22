@@ -15,8 +15,8 @@ namespace CityGame.Vehicles.Screens
         public const float BarHeight = 24f;
         private const float HeadHeight = 30f;
         private const float EndedSeconds = 4f;
-        private static readonly string[] TileIcons = { "maps", "radio", "phone", "settings", "car" };
-        private static readonly int[] TileColours = { 0x3B8F6B, 0xB5472F, 0x2E9E4F, 0x5A626B, 0x2F6FB0 };
+        private static readonly string[] TileIcons = { "maps", "radio", "phone", "settings", "car", "badge" };
+        private static readonly int[] TileColours = { 0x3B8F6B, 0xB5472F, 0x2E9E4F, 0x5A626B, 0x2F6FB0, 0x1D3F8F };
 
         private readonly CarPage[] pages;
         private readonly CarSmallPage small = new CarSmallPage();
@@ -32,7 +32,7 @@ namespace CityGame.Vehicles.Screens
         {
             Navigator = new RouteNavigator(RoadGraph.City);
             Map = new CarMap();
-            pages = new CarPage[] { new CarNavigationPage(), new CarRadioPage(), new CarPhonePage(), new CarSettingsPage(), new CarCarPage() };
+            pages = new CarPage[] { new CarNavigationPage(), new CarRadioPage(), new CarPhonePage(), new CarSettingsPage(), new CarCarPage(), new CarPolicePage() };
             for (int i = 0; i < pages.Length; i++)
             {
                 pages[i].Attach(this);
@@ -187,7 +187,8 @@ namespace CityGame.Vehicles.Screens
         private void DrawHome(PhoneUi ui, Rect body)
         {
             bool big = Kind >= VehicleScreen.Big;
-            int shown = 0;
+            bool police = Car != null && Car.Model.id == Life.LifeWorld.PoliceModel;
+            int shown = police ? 1 : 0;
             for (int i = 0; i < CarScreenPrefs.Order.Count; i++)
             {
                 shown += CarScreenPrefs.IsHidden(CarScreenPrefs.Order[i]) ? 0 : 1;
@@ -200,10 +201,10 @@ namespace CityGame.Vehicles.Screens
             float h = (tiles.height - (rows - 1) * 8f) / rows;
             int at = 0;
             int wanted = -1;
-            for (int i = 0; i < CarScreenPrefs.Order.Count; i++)
+            for (int i = police ? -1 : 0; i < CarScreenPrefs.Order.Count; i++)
             {
-                CarTile tile = CarScreenPrefs.Order[i];
-                if (CarScreenPrefs.IsHidden(tile))
+                CarTile tile = i < 0 ? CarTile.Police : CarScreenPrefs.Order[i];
+                if (i >= 0 && CarScreenPrefs.IsHidden(tile))
                 {
                     continue;
                 }
@@ -211,7 +212,7 @@ namespace CityGame.Vehicles.Screens
                 at++;
                 ui.Card(r, ui.Theme.contrast ? Color.black : PhoneTheme.Rgb(TileColours[(int)tile]), 12f);
                 ui.Picture(new Rect(r.center.x - 23f, r.center.y - 32f, 46f, 46f), PhoneIcons.Get(TileIcons[(int)tile]), Color.white);
-                ui.Label(new Rect(r.x, r.center.y + 16f, r.width, 22f), CarScreenPrefs.Names[(int)tile], ui.Theme.centre, Color.white);
+                ui.Label(new Rect(r.x, r.center.y + 16f, r.width, 22f), tile == CarTile.Police ? "Police" : CarScreenPrefs.Names[(int)tile], ui.Theme.centre, Color.white);
                 if (tile == CarTile.Phone && PhoneLinked && PhoneClient.Unread > 0)
                 {
                     ui.Fill(new Rect(r.center.x + 18f, r.center.y - 38f, 16f, 16f), ui.Theme.bad, 8f);

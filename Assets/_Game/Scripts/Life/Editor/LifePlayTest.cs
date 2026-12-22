@@ -70,7 +70,7 @@ namespace CityGame.Life.EditorTools
                 await Step("pockets", Pockets);
                 await Step("shops", Shops);
                 await Step("work", Work);
-                await Law();
+                await Step("law", Law);
                 await Phone();
             }
             catch (Exception e)
@@ -290,11 +290,6 @@ namespace CityGame.Life.EditorTools
                 await Picture("phone-" + app);
             }
             phone.SetOpen(false);
-        }
-
-        private static Task Law()
-        {
-            return Task.CompletedTask;
         }
     }
 }

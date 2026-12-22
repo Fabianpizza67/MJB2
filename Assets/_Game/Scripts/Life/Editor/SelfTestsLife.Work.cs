@@ -20,6 +20,7 @@ namespace CityGame.Life.EditorTools
             Midnight();
             MissedMidnight();
             Working();
+            Law();
         }
 
         private static void Buying()

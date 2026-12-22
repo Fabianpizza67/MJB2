@@ -40,6 +40,9 @@ namespace CityGame.Voice
         /// <summary>Mic muted in a call: nothing goes to the call.</summary>
         public bool callMicOff;
 
+        /// <summary>At work as a police officer: talks and listens on the radio.</summary>
+        public bool radio;
+
         // The sources this peer hears right now (at most MaxSources, the nearest ones win).
         internal readonly ulong[] sourceTalker = new ulong[MaxSources];
         internal readonly VoiceKind[] sourceKind = new VoiceKind[MaxSources];
@@ -135,6 +138,7 @@ namespace CityGame.Voice
             }
             bool near = (flags & VoiceUp.NearFlag) != 0;
             bool call = (flags & VoiceUp.CallFlag) != 0 && talker.callId != 0 && !talker.callMicOff;
+            bool radio = (flags & VoiceUp.RadioFlag) != 0 && talker.radio;
             if (near)
             {
                 talker.lastTalk = now;
@@ -160,6 +164,11 @@ namespace CityGame.Voice
                 else if (call && listener.callId == talker.callId)
                 {
                     kind = VoiceKind.Call;
+                    key = -1f;
+                }
+                else if (radio && listener.radio)
+                {
+                    kind = VoiceKind.Radio;
                     key = -1f;
                 }
                 else if (call && FindSpeaker(talker, listener, s.speakerMetres, out VoicePeer phone, out float phoneDistance))

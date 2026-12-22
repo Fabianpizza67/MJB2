@@ -79,6 +79,10 @@ namespace CityGame.Vehicles
         /// <summary>The key item starts a car. Cars that never had a key (placed by an admin, test cars) start for anybody.</summary>
         public bool CanStart(long person, VehicleEntry entry)
         {
+            if (StartRule != null && StartRule(person, entry) is bool may)
+            {
+                return may;
+            }
             return HasKey(person, entry.saved.id) || KeyCount(entry.saved.id) == 0;
         }
 

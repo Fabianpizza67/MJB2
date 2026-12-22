@@ -85,7 +85,9 @@ namespace CityGame.Characters.UI
             Item(3, "Change the gender on your ID card (" + Money.Format(settings.fee_gender_change_cents) + ")");
             Item(4, "Change your look (" + Money.Format(settings.fee_look_change_cents) + ")");
             Item(5, "Lost key: new lock and key for your apartment (" + Money.Format(settings.fee_lost_key_cents) + ")", Homes.HomeClient.OwnFlat != 0);
-            Item(6, "Close");
+            int fines = Life.LifeClient.Task.fines;
+            Item(6, fines == 0 ? "Pay a fine (you have none)" : fines == 1 ? "Pay your fine" : "Pay your " + fines + " fines", fines > 0);
+            Item(7, "Close");
         }
 
         private static string CardLine(OwnCharacterState state)

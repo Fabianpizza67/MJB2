@@ -15,7 +15,7 @@ namespace CityGame.Life.UI
 
         private LifeControls controls;
 
-        public string HudText => string.IsNullOrEmpty(LifeClient.Task.text) ? null : LifeClient.Task.text;
+        public string HudText => Voice.VoiceClient.RadioOn ? "Police radio: talking" : string.IsNullOrEmpty(LifeClient.Task.text) ? null : LifeClient.Task.text;
 
         private void Awake()
         {

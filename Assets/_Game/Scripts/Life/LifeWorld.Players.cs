@@ -36,6 +36,13 @@ namespace CityGame.Life
         public int bay;
         public int jobsDone;
         public double workReadyAt;
+        public Doing doing;
+        public RadarNote radar;
+        public double gearReadyAt;
+        public double shotNoteAt;
+        public int strokes;
+        public double strokesUntil;
+        public float forgotten;
         public int buyCount = 1;
         public bool payCash;
 

@@ -2218,3 +2218,18 @@ Reported on the live server (build 4, protocol 14): voice between the Windows PC
 - Customers in the cafe and the supermarket only come when a player works there; the queue is on the server, the figures are drawn by each computer. The order can take one or two things. While a player has the counter, the clerk there is away.
 - Parcels go to three addresses close together, in the whole map including the outside-only houses: delivering is done at the door from the pavement.
 - An admin's `setjob` replaces another government job instead of refusing.
+
+### Part 7: police and law
+- **Gear** needs 5 free pockets; without them the shift does not start, so nobody has half a set. While at work police things cannot be put down or given away. Clocking out checks the gear (used rounds are fine). Lost gear can be reported at the locker: it is written in the crime log and the officer can stop. Leaving the game, a cell or a crash puts the gear back in the locker.
+- **A stolen gun** exists only when somebody picks an officer's pocket or an admin gives one. Officers get all police things back by searching somebody in handcuffs; a cell takes them too.
+- **Aiming is worked out on the server** from its own position and look of the player; a client only says "use". A taser knocks down at once, a baton after two strokes within six seconds.
+- **Handcuffs** need hands up, or somebody on the ground. If no officer is within 60 m for three minutes the cuffs come off, so nobody gets stuck. Leaving the game in handcuffs gives a fine that is already too late, and a record.
+- **Cells:** up to 10 minutes in one of the two cells at the station, longer in the prison. The time is a clock time in UTC, so it runs on while somebody is away and while the server is off. Hunger does not fall below 30 % inside. A detention closes fines that were too late.
+- **Doors:** staff doors open for officers at work and always from the inside. In the prison, prisoners may walk between the cells, the day room and the yard.
+- **Fines** count minutes of playing, saved once a minute. An officer can give one person at most 5 fines in 10 minutes and not the same one twice in a minute. A paid fine that is taken back goes to the bank account, also when the player is away.
+- **Cameras:** six speed cameras and the red lights at one in three junctions (always the same ones), all visible. Not for officers at work and not for stolen cars. Speeding costs the basic amount plus an amount per km/h.
+- **Police cars:** four at the station, owned by nobody, only for officers at work. The desk brings an empty one back when none is there.
+- **Breaking open a car** is a game of three pins with hints that runs on the server; four mistakes set off the alarm. The report closes when the owner drives the car, reports it found, or an officer does.
+- **Pickpocket and robbery** are checked every second until they are done. New players (first hour) can neither be a victim of a pickpocket or car thief, nor do these things.
+- **Radio:** the police radio is one more kind of voice in the existing relay (default key Caps Lock); no new port. No item is needed for it.
+- **Tablet:** the Police app on the phone, and the same pages on the screen of a police car.

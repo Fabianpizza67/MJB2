@@ -35,6 +35,10 @@ namespace CityGame.Life
             {
                 return page;
             }
+            if (till)
+            {
+                RobRow(player, page);
+            }
             page.text = cafe ? "What can I get you?" : "Take what you need and pay here.";
             PriceEntry[] prices = PricesOf(shop);
             for (int i = 0; i < prices.Length; i++)
@@ -69,6 +73,10 @@ namespace CityGame.Life
                 return Buy(player, shop, act.Substring(4), player.buyCount);
             }
             bool till = shop == Jobs.Cafe || CanReach(player.client, DeskKind.MarketTill);
+            if (till && act == "rob")
+            {
+                return StartRobbery(player, shop);
+            }
             return till ? WorkAct(player, shop, act) : "That is done at the till.";
         }
 

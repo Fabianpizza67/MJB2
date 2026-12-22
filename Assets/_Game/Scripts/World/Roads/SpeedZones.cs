@@ -19,11 +19,12 @@ namespace CityGame.World.Roads
         }
     }
 
-    /// <summary>A line across a road where a speed camera measures. There are none yet; the law step fills them in.</summary>
+    /// <summary>A line across a road where a speed camera measures.</summary>
     [Serializable]
     public struct SpeedCameraLine
     {
         public int id;
+        public string name;
         public float x;
         public float z;
         /// <summary>Half the length of the line, across the street.</summary>
@@ -45,7 +46,7 @@ namespace CityGame.World.Roads
         }
     }
 
-    /// <summary>Speed limits per area, from Resources/World/SpeedZones.json. Only shown to drivers; nobody is fined for them yet.</summary>
+    /// <summary>Speed limits per area, from Resources/World/SpeedZones.json. Shown to drivers; the cameras and the radar gun of the police use them too.</summary>
     public sealed class SpeedZones
     {
         public const string Resource = "World/SpeedZones";
