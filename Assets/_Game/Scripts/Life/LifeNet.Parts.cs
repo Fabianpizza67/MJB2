@@ -20,6 +20,7 @@ namespace CityGame.Life
         {
             life.CustomerChanged += OnCustomer;
             life.Served += OnServed;
+            life.RideWanted += OnRide;
             links = new LawLinks(life);
             links.Begin();
         }
@@ -28,6 +29,7 @@ namespace CityGame.Life
         {
             life.CustomerChanged -= OnCustomer;
             life.Served -= OnServed;
+            life.RideWanted -= OnRide;
             links.End();
             toldCustomers.Clear();
         }
@@ -74,6 +76,17 @@ namespace CityGame.Life
             {
                 Scene.Clerks.Staffed(Jobs.All[j].id, (shownStaff & 1 << j) != 0);
             }
+        }
+
+        private void OnRide(ulong client)
+        {
+            RideRpc(RpcTarget.Single(client, RpcTargetUse.Temp));
+        }
+
+        [Rpc(SendTo.SpecifiedInParams)]
+        private void RideRpc(RpcParams rpcParams)
+        {
+            UI.ArrivalRide.Play(true);
         }
 
         private void OnCustomer(ShopCustomer customer, bool comes)

@@ -2233,3 +2233,12 @@ Reported on the live server (build 4, protocol 14): voice between the Windows PC
 - **Pickpocket and robbery** are checked every second until they are done. New players (first hour) can neither be a victim of a pickpocket or car thief, nor do these things.
 - **Radio:** the police radio is one more kind of voice in the existing relay (default key Caps Lock); no new port. No item is needed for it.
 - **Tablet:** the Police app on the phone, and the same pages on the screen of a police car.
+
+### Part 8: harbour, ferry and the first hour
+- **Ships** follow a timetable that every computer works out from its own clock, so they cost no network. Small cargo ships at 7, 11, 15 and 19 hours Dutch time for almost two hours; on Saturday a big one comes at 15 hours. The ferry comes every 20 minutes and stays for 5. They are only to look at; the wall along the quay keeps people off them.
+- **The ride** (about a minute, E or Esc skips it) only moves the own camera; the player already stands at the terminal, so nothing can go wrong when the connection breaks. A ride that was not finished is shown again at the next login. "Replay welcome" is in the Esc menu.
+- **New players** walk off at the ferry terminal instead of at the town hall. The free redo of name and looks at the welcome desk now waits until the first visit to the town hall and ends when they leave it.
+- **First hour:** the list ticks itself on the server, points the way to the next thing with the same light column as the jobs, and can be hidden. Players who had a character before this build do not get it.
+
+### Part 9: the prison island
+- The bridge, reception, four cells around a day room, and the fenced yard were built with parts 1 to 3; the server side came with part 7. Prisoners may use the day room and the yard, not only their own cell. Texts and calls work inside; the car app does not. Visitors can walk over the bridge into the reception and see who is inside.

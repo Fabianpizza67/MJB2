@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 namespace CityGame.UI
 {
     /// <summary>
-    /// Online only: Esc opens Resume, Settings, Log out and Quit. In development host mode Esc keeps doing what it
+    /// Online only: Esc opens Resume, Settings, Replay welcome, Log out and Quit. In development host mode Esc keeps doing what it
     /// always did (free the cursor).
     /// </summary>
     public class PauseMenu : MonoBehaviour, IVisualOnly
@@ -14,7 +14,7 @@ namespace CityGame.UI
         private const float ReferenceHeight = 1080f;
         private const float MinScale = 0.75f;
         private const float Width = 300f;
-        private const float Height = 230f;
+        private const float Height = 274f;
 
         [SerializeField] private InputActionAsset controls;
 
@@ -102,6 +102,11 @@ namespace CityGame.UI
             if (GUILayout.Button("Settings", GUILayout.Height(40f)))
             {
                 SettingsWindow.Show();
+            }
+            if (GUILayout.Button("Replay welcome", GUILayout.Height(40f)))
+            {
+                SetOpen(false);
+                CityGame.Life.UI.ArrivalRide.Play(false);
             }
             if (GUILayout.Button("Log out", GUILayout.Height(40f)))
             {

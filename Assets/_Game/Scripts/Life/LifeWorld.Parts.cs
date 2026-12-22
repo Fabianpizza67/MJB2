@@ -17,12 +17,14 @@ namespace CityGame.Life
             AddBooking();
             AddPoliceMenus();
             AddLockMenu();
+            LoadWelcome(data);
         }
 
         partial void OnJoin(LifePlayer player)
         {
             JobsJoin(player);
             LawJoin(player);
+            WelcomeJoin(player);
         }
 
         partial void OnLeave(LifePlayer player)
@@ -39,6 +41,7 @@ namespace CityGame.Life
             ArrestSecond();
             CrimeSecond();
             CheckPoliceCars();
+            WelcomeSecond();
         }
 
         partial void AtSpot(LifePlayer player, int spot, ref string answer)
@@ -50,6 +53,7 @@ namespace CityGame.Life
         {
             WorkTask(player, view);
             LawTask(player, view);
+            WelcomeTask(player, view);
         }
 
         partial void MoreAdmin(string by, string name, List<string> args, ref string answer)

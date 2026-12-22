@@ -141,7 +141,11 @@ namespace CityGame.Characters.EditorTools
                 mode + "new account: invalid looks are refused, nothing changes");
             SelfTests.Check(rig.service.Finish(1, "Jan", "Jansen", Looks(3)) == null && entry.Mode == CharacterMode.Playing && entry.inWorld,
                 mode + "new account: finishing works");
-            SelfTests.Check(rig.where.TryGetValue(1, out Vector3 placed) && rig.service.Settings.InArrivalArea(placed), mode + "new account: placed in the arrival area");
+            SelfTests.Check(rig.where.TryGetValue(1, out Vector3 placed) && (placed - CityGame.World.Harbour.Landing).magnitude < 3f, mode + "new account: walks off the ferry");
+            rig.service.RefreshArea(rig.service.Find(1));
+            SelfTests.Check(!rig.service.Find(1).record.arrivalDone, mode + "new account: the free redo waits until the town hall");
+            rig.where[1] = rig.service.Settings.ArrivalPosition;
+            rig.service.RefreshArea(rig.service.Find(1));
             SelfTests.Check(rig.wallet.GetBank(key) == 50000 && rig.wallet.GetCash(key) == 0, mode + "new account: 500,00 starting money in the bank");
             SelfTests.Check(rig.service.Finish(1, "Jan", "Jansen", Looks(3)) != null, mode + "new account: finishing twice is refused");
             rig.Store();

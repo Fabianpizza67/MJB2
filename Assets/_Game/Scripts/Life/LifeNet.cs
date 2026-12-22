@@ -25,7 +25,10 @@ namespace CityGame.Life
         HandsUp = 9,
 
         /// <summary>A spot in the world: a crate, a door to deliver at (see LifeSpots).</summary>
-        Spot = 10
+        Spot = 10,
+
+        /// <summary>The ferry ride of a new player is over.</summary>
+        Arrived = 11
     }
 
     /// <summary>
@@ -311,6 +314,7 @@ namespace CityGame.Life
                 case LifeAsk.UseHeld: return life.UseHeld(sender);
                 case LifeAsk.HandsUp: return life.HandsUp(sender);
                 case LifeAsk.Spot: return life.UseSpot(sender, (int)a);
+                case LifeAsk.Arrived: return life.Arrived(sender);
                 default:
                     RpcGuard.Invalid(sender, "daily life request");
                     return null;

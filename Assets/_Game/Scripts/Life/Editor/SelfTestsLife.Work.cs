@@ -21,6 +21,7 @@ namespace CityGame.Life.EditorTools
             MissedMidnight();
             Working();
             Law();
+            Welcome();
         }
 
         private static void Buying()

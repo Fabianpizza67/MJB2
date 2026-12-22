@@ -67,11 +67,15 @@ namespace CityGame.Life.EditorTools
                 Net.StartHost();
                 await Until(() => PlayerRegistry.Get(Me) != null && LifeNet.Instance != null && LifeWorld.Exists && PhoneController.Local != null && PhoneClient.Me != null, "host with daily life");
                 await Until(() => CharacterService.Current.Find(Me) != null && CharacterService.Current.Find(Me).inWorld && Mine != null, "own character in the world");
-                await Step("pockets", Pockets);
-                await Step("shops", Shops);
-                await Step("work", Work);
-                await Step("law", Law);
-                await Phone();
+                // LIFE_PARTS=harbour,law runs only those parts.
+                string parts = Environment.GetEnvironmentVariable("LIFE_PARTS");
+                foreach ((string name, Func<Task> part) in new (string, Func<Task>)[] { ("pockets", Pockets), ("shops", Shops), ("work", Work), ("law", Law), ("harbour", Harbours), ("phone", Phone) })
+                {
+                    if (string.IsNullOrEmpty(parts) || parts.Contains(name))
+                    {
+                        await Step(name, part);
+                    }
+                }
             }
             catch (Exception e)
             {
@@ -133,7 +137,7 @@ namespace CityGame.Life.EditorTools
 
         private static async Task Picture(string name)
         {
-            string path = "Temp/life-" + name + ".png";
+            string path = "Logs/life-" + name + ".png";
             File.Delete(path);
             await Frames(4);
             ScreenCapture.CaptureScreenshot(path);

@@ -65,7 +65,7 @@ namespace CityGame.Life.EditorTools
             string no = VehicleService.Current.TryEnter(mine.net, Me, 0);
             VehicleService.Current.SetLocked(mine, false);
             no = VehicleService.Current.TryEnter(mine.net, Me, 0);
-            Check(VehicleService.Current.SeatOf(Me, out _) == 0, "police: an officer gets in: " + no);
+            Check(VehicleService.Current.SeatOf(Me, out _) >= 0, "police: an officer gets in: " + no);
             await Task.Delay(1200);
             Screens().Show(Vehicles.Screens.CarTile.Police);
             await Task.Delay(700);

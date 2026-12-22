@@ -7,7 +7,7 @@ namespace CityGame.Characters
     /// <summary>Entering the world from the waiting room, the arrival area, and the default world hooks.</summary>
     public sealed partial class CharacterService
     {
-        /// <summary>Puts a player who waited in the creator into the world: back to the saved place, or at the arrival spot.</summary>
+        /// <summary>Puts a player who waited in the creator into the world: back to the saved place, or off the ferry.</summary>
         private void EnterWorld(CharacterEntry entry)
         {
             if (entry.inWorld)
@@ -21,14 +21,15 @@ namespace CityGame.Characters
             }
             else
             {
-                ArrivalSpot(entry.clientId, out Vector3 spot, out float yaw);
-                Place(entry.clientId, spot, yaw);
+                // Off the ferry. The free redo of the welcome desk at the town hall waits until the first visit there.
+                Vector3 side = new Vector3((entry.clientId % 5) * 0.9f - 1.8f, 0f, 0f);
+                Place(entry.clientId, CityGame.World.Harbour.Landing + side, CityGame.World.Harbour.LandingYaw);
             }
             RefreshArea(entry);
             Changed?.Invoke(entry.clientId);
         }
 
-        /// <summary>Where this player arrives for the first time and gets up after collapsing (players stand side by side).</summary>
+        /// <summary>Where this player gets up after collapsing (players stand side by side).</summary>
         public void ArrivalSpot(ulong clientId, out Vector3 position, out float yaw)
         {
             position = settings.ArrivalPosition + new Vector3((clientId % 5) * 0.9f - 1.8f, 0f, 0f);
@@ -50,7 +51,7 @@ namespace CityGame.Characters
             bool inside = settings.InArrivalArea(where.Value);
             bool changed = inside != entry.inArrivalArea;
             entry.inArrivalArea = inside;
-            if (!inside && entry.record.finished && !entry.record.arrivalDone)
+            if (!inside && changed && entry.record.finished && !entry.record.arrivalDone)
             {
                 CharacterRecord next = entry.record.Copy();
                 next.arrivalDone = true;
