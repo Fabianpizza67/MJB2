@@ -325,10 +325,7 @@ This is game protocol 15 and migration `011_apartments.sql` (run automatically a
 new tables. Nothing has to be removed. If you do want them gone: `DROP TABLE apartment_keys; DROP TABLE apartments;` and
 `DELETE FROM schema_migrations WHERE number = 11;` (then everybody gets a new apartment when you go forward again, and copies are lost).
 
-Live since 22 December 2026. Rollback copies on the VM: `/opt/cityserver.previous` is protocol 14, `previous2` 13, `previous3` 12, `previous4` 11,
-`previous5` 10, and `/opt/cityserver.kept-protocol8` and `kept-protocol7` are the older ones. The backup from just before is
-`predeploy-protocol15-20261222-130405.sql.gz` in `/var/backups/cityserver`. To go back: stop the service, move `/opt/cityserver/game` aside, copy
-`/opt/cityserver.previous` to `/opt/cityserver/game` with `cp -a`, and start the service.
+Live from 22 December 2026 until protocol 16 replaced it the same day. Rollback copies: see "Going back" under "Police and law".
 
 #### More apartments
 
@@ -376,7 +373,14 @@ The same is in the game under F10, tabs "Items", "Jobs" and "Police and law". Al
 This is game protocol 16 with migrations `012_items.sql`, `013_jobs.sql`, `014_law.sql` and `015_first_hour.sql` (run automatically at start). They only add
 tables. **Going back:** put the old server program and the old clients back; a protocol 15 server keeps working on the same database. Repair kits that
 were already moved to the pockets are not seen by the old server; the top of `012_items.sql` has the line that gives them back, and every file has the
-`DROP TABLE` line for when you want the tables gone. Not tried on a real MariaDB yet.
+`DROP TABLE` line for when you want the tables gone. Tried on a copy of the real database: the protocol 15 server runs on it.
+
+Live since 22 December 2026. Rollback copies on the VM: `/opt/cityserver.previous` is protocol 15, `previous2` 14, `previous3` 13, `previous4` 12,
+`previous5` 11. Older ones: `/opt/cityserver.kept-protocol10`, `kept-protocol8` and `kept-protocol7`; `kept-protocol14-gameold` is the same as `previous2`.
+The backup from just before is `predeploy-protocol16-20261222-185202.sql.gz` in `/var/backups/cityserver`. To go back: stop the service, move
+`/opt/cityserver/game` aside, copy `/opt/cityserver.previous` to `/opt/cityserver/game` with `cp -a`, and start the service. Players then also need the old client.
+
+`update-server.sh` throws its own `/opt/cityserver/game.old` away at every update. Move it to another name first when it has to stay.
 
 ### Players who drop out
 
