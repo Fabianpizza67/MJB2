@@ -2350,3 +2350,10 @@ Two causes, both older than build 7:
   A client without a screen makes no figures and no pumps to aim at, so those are only checked in the play test on a host.
 - MariaDB was not tried: there is no Docker running and it was not to be started. Migrations 016 and 017 have never run on a real database yet, so try them on a copy first, as was done for 012 to 015.
 - The test client can be built alone now (`BuildMenu.BuildTestClient`).
+
+### Part 5: the builds
+- Made on 22 December 2026 in two copies of the project, because the project itself was open in Unity: three clients, the Linux server and `Builds\release-ready` with `latest.json` for build 8, protocol 17. **Not published and not deployed.**
+- The clients, server, archives, manifest and notes of build 7 moved to `Builds\OLD-do-not-send` with `-build7` in the name. Nothing there was changed or deleted.
+- Checked: size and sha256 in the manifest, no server code or settings in the clients, both new migrations in the server, no damaged file in the zips. The Windows game was started once without a screen and gave no errors. The Linux and Mac games and the Linux
+  server were not started. The zips are 1 MB smaller than those of build 7 with the same files in them: they are only packed a little tighter.
+- `Test-Client`, `Test-Client-Linux`, `Test-Server` and `Update-Test` in `Builds` are still the old ones; the online tests here used a new test client in the working copy.
