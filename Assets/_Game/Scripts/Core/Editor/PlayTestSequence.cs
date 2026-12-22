@@ -27,7 +27,7 @@ namespace CityGame.Core.EditorTools
 
         private static readonly string[] Names =
         {
-            "Animation", "PhoneHealth", "Movement", "PhoneClick", "Shop", "Cabin", "CarRadio", "CarLook", "Driving", "Roads", "Vehicle", "Island", "IslandPerf"
+            "Animation", "PhoneHealth", "Movement", "PhoneClick", "Shop", "Cabin", "CarRadio", "CarLook", "Driving", "Roads", "Vehicle", "Island", "IslandPerf", "Life"
         };
 
         private static readonly Action[] Starts =
@@ -44,7 +44,8 @@ namespace CityGame.Core.EditorTools
             CityGame.Vehicles.EditorTools.RoadsPlayTest.Run,
             CityGame.Vehicles.EditorTools.VehiclePlayTest.Run,
             CityGame.World.EditorTools.IslandPlayTest.Run,
-            CityGame.World.EditorTools.IslandPlayTest.RunPerf
+            CityGame.World.EditorTools.IslandPlayTest.RunPerf,
+            CityGame.Life.EditorTools.LifePlayTest.Run
         };
 
         static PlayTestSequence()

@@ -1,0 +1,102 @@
+using System.Collections.Generic;
+using CityGame.Characters;
+using CityGame.Core;
+using Unity.Netcode;
+using UnityEngine;
+
+namespace CityGame.Life
+{
+    /// <summary>What everybody hears about shops and workplaces: customers, a nod, who has the counter.</summary>
+    public sealed partial class LifeNet
+    {
+        /// <summary>One bit per job in <see cref="Jobs.All"/> that a player is doing now.</summary>
+        private readonly NetworkVariable<byte> staffed = new NetworkVariable<byte>();
+        private readonly HashSet<ulong> toldCustomers = new HashSet<ulong>();
+        private byte shownStaff;
+        private float nextLook;
+
+        partial void BeginParts()
+        {
+            life.CustomerChanged += OnCustomer;
+            life.Served += OnServed;
+        }
+
+        partial void EndParts()
+        {
+            life.CustomerChanged -= OnCustomer;
+            life.Served -= OnServed;
+            toldCustomers.Clear();
+        }
+
+        partial void TickParts()
+        {
+            byte now = 0;
+            for (int i = 0; i < life.Players.Count; i++)
+            {
+                for (int j = 0; j < Jobs.All.Length; j++)
+                {
+                    now |= life.Players[i].duty == Jobs.All[j].id ? (byte)(1 << j) : (byte)0;
+                }
+            }
+            if (staffed.Value != now)
+            {
+                staffed.Value = now;
+            }
+            foreach (ulong id in here)
+            {
+                if (toldCustomers.Add(id))
+                {
+                    for (int i = 0; i < life.Customers.Count; i++)
+                    {
+                        ShopCustomer c = life.Customers[i];
+                        CustomerRpc(c.id, c.shop == Jobs.Cafe, (short)c.seed, true, RpcTarget.Single(id, RpcTargetUse.Temp));
+                    }
+                }
+            }
+            toldCustomers.IntersectWith(here);
+        }
+
+        private void LateUpdate()
+        {
+            if (!IsClient || HeadlessMode.Active || Time.unscaledTime < nextLook && staffed.Value == shownStaff)
+            {
+                return;
+            }
+            // Also now and then: the rooms come and go.
+            nextLook = Time.unscaledTime + 1f;
+            shownStaff = staffed.Value;
+            for (int j = 0; j < Jobs.All.Length; j++)
+            {
+                Scene.Clerks.Staffed(Jobs.All[j].id, (shownStaff & 1 << j) != 0);
+            }
+        }
+
+        private void OnCustomer(ShopCustomer customer, bool comes)
+        {
+            CustomerRpc(customer.id, customer.shop == Jobs.Cafe, (short)customer.seed, comes, RpcTarget.ClientsAndHost);
+        }
+
+        private void OnServed(string shop)
+        {
+            NodRpc((byte)(shop == Jobs.Cafe ? 0 : shop == Jobs.Market ? 1 : 2));
+        }
+
+        [Rpc(SendTo.SpecifiedInParams)]
+        private void CustomerRpc(int id, bool cafe, short seed, bool comes, RpcParams rpcParams)
+        {
+            if (!HeadlessMode.Active)
+            {
+                Scene.Clerks.Customer(id, cafe ? Jobs.Cafe : Jobs.Market, seed, comes);
+            }
+        }
+
+        [Rpc(SendTo.ClientsAndHost)]
+        private void NodRpc(byte shop)
+        {
+            if (!HeadlessMode.Active)
+            {
+                Scene.Clerks.Nod(shop == 0 ? Jobs.Cafe : shop == 1 ? Jobs.Market : "foodbank");
+            }
+        }
+    }
+}

@@ -33,6 +33,7 @@ namespace CityGame.Network.Server
             + MoneyHelp
             + HomeHelp
             + CityGame.Life.LifeWorld.ItemHelp
+            + CityGame.Life.LifeWorld.JobHelp
             + PlayerHelp
             + WorldHelp
             + VehicleService.AdminHelp;

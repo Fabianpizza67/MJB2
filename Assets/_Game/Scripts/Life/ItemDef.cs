@@ -38,7 +38,6 @@ namespace CityGame.Life
         public const string Baton = "baton";
         public const string Pistol = "pistol";
         public const string Ammo = "ammo";
-        public const string Radio = "radio";
         public const string Radar = "radar";
 
         [Serializable]

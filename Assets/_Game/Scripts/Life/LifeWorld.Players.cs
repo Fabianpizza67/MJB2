@@ -29,6 +29,16 @@ namespace CityGame.Life
         public string page = string.Empty;
         public int pageSerial;
 
+        /// <summary>The job somebody is doing now, or empty.</summary>
+        public string duty = string.Empty;
+        public bool idleTold;
+        public readonly List<World.Island.IslandBuilding> parcels = new List<World.Island.IslandBuilding>();
+        public int bay;
+        public int jobsDone;
+        public double workReadyAt;
+        public int buyCount = 1;
+        public bool payCash;
+
         public bool Led => escortedBy != ulong.MaxValue;
     }
 

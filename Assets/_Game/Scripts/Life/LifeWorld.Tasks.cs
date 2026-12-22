@@ -84,8 +84,10 @@ namespace CityGame.Life
             return view;
         }
 
-        private static void Mark(TaskView view, Vector3 place)
+        private static void Mark(TaskView view, Vector3 place, int spot = 0, string prompt = "")
         {
+            view.spot = spot;
+            view.prompt = prompt;
             view.marker = true;
             view.x = place.x;
             view.y = place.y;

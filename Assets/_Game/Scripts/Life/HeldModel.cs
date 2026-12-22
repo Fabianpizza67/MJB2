@@ -58,8 +58,9 @@ namespace CityGame.Life
                 hand = Make("HeldItem", eye != null ? eye.transform : character.Model.Rig[Bone.ForearmRight], out shape);
                 if (eye != null)
                 {
-                    hand.transform.localPosition = new Vector3(0.24f, -0.2f, 0.46f);
+                    hand.transform.localPosition = new Vector3(0.27f, -0.22f, 0.58f);
                     hand.transform.localRotation = Quaternion.Euler(0f, -4f, 0f);
+                    hand.transform.localScale = Vector3.one * 0.85f;
                 }
                 else
                 {
@@ -78,7 +79,8 @@ namespace CityGame.Life
             bool carries = status.Has(LifeStatus.CrateFlag) || status.Has(LifeStatus.ParcelFlag);
             if (carries && load == null)
             {
-                load = Make("Load", character.Model.transform, out MeshFilter filter);
+                Camera eye = owner.IsOwner ? owner.GetComponentInChildren<Camera>(true) : null;
+                load = Make("Load", eye != null ? eye.transform : character.Model.transform, out MeshFilter filter);
                 filter.sharedMesh = Crate();
             }
             if (load != null)
@@ -86,7 +88,7 @@ namespace CityGame.Life
                 load.enabled = carries;
                 bool parcel = status.Has(LifeStatus.ParcelFlag);
                 load.transform.localScale = parcel ? new Vector3(0.62f, 0.55f, 0.62f) : Vector3.one;
-                load.transform.localPosition = new Vector3(0f, owner.IsOwner ? 0.92f : 1.05f, 0.44f);
+                load.transform.localPosition = owner.IsOwner ? new Vector3(0f, -0.46f, 0.72f) : new Vector3(0f, 1.05f, 0.44f);
             }
         }
 
@@ -119,7 +121,7 @@ namespace CityGame.Life
             kick = Mathf.Max(0f, kick - Time.deltaTime * 4f);
             ItemDef def = Items.Find(item);
             bool food = def != null && def.Eatable;
-            Vector3 rest = new Vector3(0.24f, -0.2f, 0.46f);
+            Vector3 rest = new Vector3(0.27f, -0.22f, 0.58f);
             hand.transform.localPosition = rest + (food ? new Vector3(-0.2f, 0.1f, -0.12f) : new Vector3(0f, 0.03f, -0.09f)) * Mathf.Sin(kick * Mathf.PI);
         }
 

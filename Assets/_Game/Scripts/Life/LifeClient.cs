@@ -15,6 +15,9 @@ namespace CityGame.Life
         /// <summary>Goes up when any of this changes.</summary>
         public static int Version { get; private set; }
 
+        /// <summary>Something in here changed.</summary>
+        public static event Action Updated;
+
         /// <summary>A page for the window (false) or the phone (true).</summary>
         public static event Action<bool, MenuPage> PageCame;
 
@@ -31,6 +34,7 @@ namespace CityGame.Life
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetOnPlay()
         {
+            Updated = null;
             PageCame = null;
             PhoneChanged = null;
             Answered = null;
@@ -44,6 +48,7 @@ namespace CityGame.Life
             Task = new TaskView();
             waitUntil = 0f;
             Version++;
+            Updated?.Invoke();
         }
 
         public static void Wait()
@@ -61,6 +66,7 @@ namespace CityGame.Life
                 case LifeView.Phone: PhoneChanged?.Invoke(); break;
             }
             Version++;
+            Updated?.Invoke();
         }
 
         public static void Answer(string text)

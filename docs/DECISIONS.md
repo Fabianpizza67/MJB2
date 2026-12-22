@@ -2200,3 +2200,21 @@ Reported on the live server (build 4, protocol 14): voice between the Windows PC
 - Only one piece at a time is handed over with X; whole stacks are dropped or moved.
 - Numbers live in `life.config.json` next to the server (`server/life.config.example.json` has the defaults). Without the file the built-in numbers count.
 
+
+### Part 5: food and shops
+
+- Every counter, the job board and the police pages are **pages made by the server** (`MenuPage`): the client only shows rows and sends back which one was chosen. Each page has a number, so a double click is done once. One window on the screen and one page on the phone show them all.
+- The supermarket has no basket: the shelves and the tills open the same page, and buying pays at once. One purchase is one stored change with the money and the goods together.
+- The people behind the counters are figures on each computer, not network objects: they are the same for everybody (same seed), stand at fixed places, look around and nod after a purchase. They cost nothing on the server.
+- Prices: a day of plain food from the supermarket is about 6 euro and from the cafe about 12, against 100 euro for a day of work.
+- The food bank counts cash and bank money together, below 600 euro, and counts meals per account and Dutch day, so logging in again gives nothing extra.
+
+### Part 6: jobs and pay
+
+- Work time is counted per person, job and Dutch day, saved every minute. After 5 minutes without walking, driving or using something it stands still.
+- **Midnight:** every day before today that is not settled yet is paid, at midnight and at the first second after a start. The ledger has one row per person, job and day, stored in the same change as the money, so a day can never be paid twice, also not after a crash or by `forcepay`.
+- Somebody who works in two jobs for 15 minutes each gets both, up to the daily cap (200 euro).
+- Work itself pays nothing extra: crates, customers and parcels only keep the time going, as asked.
+- Customers in the cafe and the supermarket only come when a player works there; the queue is on the server, the figures are drawn by each computer. The order can take one or two things. While a player has the counter, the clerk there is away.
+- Parcels go to three addresses close together, in the whole map including the outside-only houses: delivering is done at the door from the pavement.
+- An admin's `setjob` replaces another government job instead of refusing.

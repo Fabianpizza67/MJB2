@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace CityGame.Life.EditorTools
 {
-    /// <summary>Puts the daily life parts on the player and the world services object. Can be run again; it changes nothing the second time.</summary>
+    /// <summary>Puts the daily life parts on the player and the world services object, and writes the example config from the built-in numbers. Can be run again; it changes nothing the second time.</summary>
     public static class LifeAssetsSetup
     {
         [MenuItem("City/Build Life Assets")]
@@ -13,6 +13,7 @@ namespace CityGame.Life.EditorTools
             Add<PlayerLife>("Assets/_Game/Prefabs/Player.prefab");
             Add<LifeNet>("Assets/_Game/Resources/Vehicles/VehicleWorld.prefab");
             AssetDatabase.SaveAssets();
+            System.IO.File.WriteAllText("server/life.config.example.json", JsonUtility.ToJson(new LifeConfig(), true).Replace("\r\n", "\n") + "\n");
             Debug.Log("[Life] The prefabs are ready.");
         }
 

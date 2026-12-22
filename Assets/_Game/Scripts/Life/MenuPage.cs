@@ -82,5 +82,9 @@ namespace CityGame.Life
         public float x;
         public float y;
         public float z;
+
+        /// <summary>What E does there; the number goes back with LifeAsk.Spot. Empty for a place that is only pointed at.</summary>
+        public string prompt = string.Empty;
+        public int spot;
     }
 }

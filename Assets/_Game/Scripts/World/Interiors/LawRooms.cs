@@ -15,7 +15,7 @@ namespace CityGame.World.Interiors
 
         // The police station.
         private const float WingX = 5f;
-        private const float DeskZ = -6.25f;
+        public const float DeskZ = -6.25f;
         private const float CellX = 8.4f;
         private static readonly float[] CellZ = { -11.0f, -15.4f };
 

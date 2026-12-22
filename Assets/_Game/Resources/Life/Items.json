@@ -17,7 +17,6 @@
     { "id": "baton", "name": "Baton", "icon": "baton", "colour": "#50565E", "stack": 1, "use": "hold", "hunger": 0, "thirst": 0, "police": true, "weapon": true },
     { "id": "pistol", "name": "Service pistol", "icon": "pistol", "colour": "#3E444B", "stack": 1, "use": "hold", "hunger": 0, "thirst": 0, "police": true, "weapon": true },
     { "id": "ammo", "name": "Pistol rounds", "icon": "ammo", "colour": "#C9A24A", "stack": 48, "use": "", "hunger": 0, "thirst": 0, "police": true },
-    { "id": "radio", "name": "Police radio", "icon": "radio", "colour": "#39424E", "stack": 1, "use": "", "hunger": 0, "thirst": 0, "police": true },
     { "id": "radar", "name": "Radar gun", "icon": "radar", "colour": "#5B6F86", "stack": 1, "use": "hold", "hunger": 0, "thirst": 0, "police": true }
   ]
 }

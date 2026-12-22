@@ -4,7 +4,7 @@ using CityGame.Core;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-namespace CityGame.Life.World
+namespace CityGame.Life.Scene
 {
     /// <summary>Things on the ground as this player sees them: a small shape and a box to aim at. Only drawn when near.</summary>
     public static class DroppedItems

@@ -40,6 +40,10 @@ namespace CityGame.Phones
         public const string Notes = "notes";
         public const string Store = "store";
         public const string Settings = "settings";
+        public const string Work = "work";
+        public const string Fines = "fines";
+        public const string Police = "police";
+        public const string Welcome = "welcome";
         public const string NeedsCarText = "Needs a compatible car";
 
         public static readonly PhoneAppInfo[] All =
@@ -51,6 +55,10 @@ namespace CityGame.Phones
             App(Maps, "Maps", 0x3B8F6B, "The city, where you are, your cars."),
             App(Radio, "Radio", 0xB5472F, "Listen to a stream link."),
             App(Notes, "Notes", 0xC79A1E, "Short notes, kept on the server."),
+            Life(Work, "My work", "work", 0x3F6FA8, "Your jobs, your hours and your parcels."),
+            Life(Fines, "Fines", "fine", 0xA8483F, "Fines you still have to pay."),
+            Life(Police, "Police", "badge", 0x27476E, "Report a car. The tablet of an officer at work."),
+            Life(Welcome, "Welcome", "welcome", 0xD07A2E, "Your first hour in the city."),
             Fixed(Store, "App store", 0x5B55B8, "Add and remove apps."),
             Fixed(Settings, "Settings", 0x5A626B, "PIN, silent mode and display."),
             CarBrand("lindro", "Lindro", 0x7A4C86),
@@ -88,6 +96,13 @@ namespace CityGame.Phones
         private static PhoneAppInfo App(string id, string name, int colour, string about)
         {
             return new PhoneAppInfo { id = id, name = name, icon = id, colour = colour, about = about, installedByDefault = true };
+        }
+
+        private static PhoneAppInfo Life(string id, string name, string icon, int colour, string about)
+        {
+            PhoneAppInfo app = App(id, name, colour, about);
+            app.icon = icon;
+            return app;
         }
 
         private static PhoneAppInfo Fixed(string id, string name, int colour, string about)

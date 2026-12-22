@@ -16,6 +16,7 @@ namespace CityGame.Network.Server
             }
             LifeWorld.Logged += ServerLog.Info;
             LifeWorld life = LifeWorld.Begin(new LifeSaver(queue), data, rules);
+            life.OpenWallet = (account, cash, bank) => wallet.Load(account, cash, bank);
             ServerLog.Info("Daily life: " + life.Summary());
         }
 

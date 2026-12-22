@@ -17,10 +17,38 @@ namespace CityGame.Homes.UI
                     case DeskKind.Atm: return "E: Cash machine";
                     case DeskKind.BankCounter: return "E: Bank counter";
                     case DeskKind.KeyCounter: return "E: Locksmith (key copies)";
-                    case DeskKind.CafeCounter: return "The kitchen is not open yet";
+                    case DeskKind.CafeCounter: return "E: Order something";
+                    case DeskKind.JobBoard: return "E: Job board";
+                    case DeskKind.MarketTill: return "E: Till";
+                    case DeskKind.MarketShelf: return "E: Buy groceries";
+                    case DeskKind.FoodBank: return "E: Food bank";
+                    case DeskKind.HarbourDesk: return "E: Harbour office";
+                    case DeskKind.PostDesk: return "E: Post office";
+                    case DeskKind.PoliceDesk: return "E: Front desk";
+                    case DeskKind.PoliceLocker: return "E: Police lockers";
+                    case DeskKind.PrisonDesk: return "E: Prison reception";
                     case DeskKind.FlatInside: return Desk.flat == HomeClient.OwnFlat ? "Your bed: you wake up here when you were away for a while" : null;
                     default: return null;
                 }
+            }
+        }
+
+        /// <summary>The page of the server that belongs to a desk, or null.</summary>
+        public static string PageOf(DeskKind kind)
+        {
+            switch (kind)
+            {
+                case DeskKind.CafeCounter: return "cafe";
+                case DeskKind.JobBoard: return "jobs";
+                case DeskKind.MarketTill:
+                case DeskKind.MarketShelf: return "market";
+                case DeskKind.FoodBank: return "foodbank";
+                case DeskKind.HarbourDesk: return "port";
+                case DeskKind.PostDesk: return "post";
+                case DeskKind.PoliceDesk: return "policedesk";
+                case DeskKind.PoliceLocker: return "locker";
+                case DeskKind.PrisonDesk: return "prison";
+                default: return null;
             }
         }
 
@@ -34,6 +62,13 @@ namespace CityGame.Homes.UI
                     break;
                 case DeskKind.KeyCounter:
                     CityWindow.Open(CityPage.Locksmith, 0);
+                    break;
+                default:
+                    string page = PageOf(Desk.kind);
+                    if (page != null)
+                    {
+                        CityGame.Life.LifeNet.Instance?.OpenPage(page);
+                    }
                     break;
             }
         }

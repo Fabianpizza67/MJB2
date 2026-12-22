@@ -46,6 +46,7 @@ namespace CityGame.Life.UI
             drop = Find(asset, "Player/DropItem");
             show = Find(asset, "Player/ShowItem");
             LifeWindow.Ensure();
+            Scene.TaskMarker.Ensure();
         }
 
         private static InputAction Find(InputActionAsset asset, string name)

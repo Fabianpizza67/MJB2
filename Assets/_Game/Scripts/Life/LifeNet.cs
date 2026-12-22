@@ -84,7 +84,7 @@ namespace CityGame.Life
             {
                 Instance = null;
                 LifeClient.Clear();
-                World.DroppedItems.Clear();
+                Scene.DroppedItems.Clear();
             }
         }
 
@@ -384,11 +384,11 @@ namespace CityGame.Life
             ItemDef def = Items.At(item);
             if (def != null)
             {
-                World.DroppedItems.Show(id, def, count, position);
+                Scene.DroppedItems.Show(id, def, count, position);
             }
             else
             {
-                World.DroppedItems.Hide(id);
+                Scene.DroppedItems.Hide(id);
             }
         }
     }

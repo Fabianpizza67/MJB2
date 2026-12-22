@@ -1,0 +1,194 @@
+{
+    "items": {
+        "drop_minutes": 30.0,
+        "max_drops": 300
+    },
+    "needs": {
+        "hunger_minutes": 240.0,
+        "thirst_minutes": 180.0,
+        "warn_below": 25.0,
+        "hurt_per_minute": 1.0
+    },
+    "shops": {
+        "cafe": [
+            {
+                "item": "coffee",
+                "cents": 220
+            },
+            {
+                "item": "soda",
+                "cents": 200
+            },
+            {
+                "item": "water",
+                "cents": 120
+            },
+            {
+                "item": "sandwich",
+                "cents": 380
+            },
+            {
+                "item": "bread_roll",
+                "cents": 140
+            },
+            {
+                "item": "apple_pie",
+                "cents": 320
+            }
+        ],
+        "supermarket": [
+            {
+                "item": "bread_roll",
+                "cents": 60
+            },
+            {
+                "item": "sandwich",
+                "cents": 260
+            },
+            {
+                "item": "apple",
+                "cents": 45
+            },
+            {
+                "item": "cheese",
+                "cents": 240
+            },
+            {
+                "item": "water",
+                "cents": 65
+            },
+            {
+                "item": "soda",
+                "cents": 110
+            },
+            {
+                "item": "milk",
+                "cents": 125
+            },
+            {
+                "item": "backpack",
+                "cents": 1500
+            }
+        ],
+        "max_per_purchase": 10,
+        "food_bank_below_cents": 60000,
+        "food_bank_meals_per_day": 3,
+        "food_bank_food": "meal_box",
+        "food_bank_drink": "water"
+    },
+    "jobs": {
+        "pay_cents": 10000,
+        "daily_cap_cents": 20000,
+        "minutes_needed": 15,
+        "idle_minutes": 5.0,
+        "parcels_per_round": 3
+    },
+    "law": {
+        "offences": [
+            {
+                "id": "speeding",
+                "name": "Speeding",
+                "cents": 6000,
+                "serious": false
+            },
+            {
+                "id": "red_light",
+                "name": "Driving through a red light",
+                "cents": 8000,
+                "serious": false
+            },
+            {
+                "id": "reckless",
+                "name": "Dangerous driving",
+                "cents": 12000,
+                "serious": false
+            },
+            {
+                "id": "wrong_side",
+                "name": "Driving on the wrong side",
+                "cents": 6000,
+                "serious": false
+            },
+            {
+                "id": "no_lights",
+                "name": "Driving without lights",
+                "cents": 3000,
+                "serious": false
+            },
+            {
+                "id": "nuisance",
+                "name": "Causing a nuisance",
+                "cents": 4000,
+                "serious": false
+            },
+            {
+                "id": "disobeying",
+                "name": "Not following orders",
+                "cents": 7500,
+                "serious": false
+            },
+            {
+                "id": "pickpocketing",
+                "name": "Pickpocketing",
+                "cents": 10000,
+                "serious": true
+            },
+            {
+                "id": "car_theft",
+                "name": "Car theft",
+                "cents": 20000,
+                "serious": true
+            },
+            {
+                "id": "robbery",
+                "name": "Robbery",
+                "cents": 25000,
+                "serious": true
+            },
+            {
+                "id": "weapon",
+                "name": "Carrying a weapon",
+                "cents": 20000,
+                "serious": true
+            },
+            {
+                "id": "assault",
+                "name": "Assault",
+                "cents": 15000,
+                "serious": true
+            },
+            {
+                "id": "unpaid_fine",
+                "name": "Not paying a fine",
+                "cents": 0,
+                "serious": true
+            }
+        ],
+        "fine_pay_minutes": 60.0,
+        "fine_remind_minutes": 7.0,
+        "detention_max_minutes": 30.0,
+        "sentence_max_minutes": 1440.0,
+        "knockout_seconds": 20.0,
+        "taser_range": 8.0,
+        "taser_wait_seconds": 6.0,
+        "gun_damage": 34.0,
+        "gun_range": 60.0,
+        "gun_ammo": 24,
+        "new_player_minutes": 60.0,
+        "pickpocket_seconds": 4.0,
+        "pickpocket_wait_minutes": 5.0,
+        "pickpocket_most_cents": 5000,
+        "pickpocket_poor_below_cents": 2000,
+        "pickpocket_notice_seconds": 6.0,
+        "car_break_wait_minutes": 2.0,
+        "robbery_seconds": 20.0,
+        "robbery_least_cents": 8000,
+        "robbery_most_cents": 20000,
+        "robbery_shop_wait_minutes": 60.0,
+        "robbery_player_wait_minutes": 120.0,
+        "camera_margin_kmh": 5,
+        "camera_cents_per_kmh": 400,
+        "camera_most_cents": 40000,
+        "camera_wait_seconds": 30.0
+    }
+}
