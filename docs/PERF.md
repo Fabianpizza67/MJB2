@@ -248,3 +248,40 @@ include them.
 
 These are editor numbers from a fast PC. The frame times include the editor itself and say nothing certain about a weak laptop. **Not
 measured on the target laptop.**
+
+## The big island (build 7, 22 December 2026)
+
+### Measured (`City/Run Island Performance Test`, editor host, development PC with a Ryzen 7 7700X)
+
+Taken when the ground, roads and buildings of the big part were there, **before** the new rooms, the people behind the counters and the ships.
+
+| Place | Low: draw calls | High: draw calls / frame |
+|---|---|---|
+| Old city, spawn | 126 (384 000 triangles) | 2006 / 16.1 ms |
+| Canal in the new town | 54 | 187 to 1022 / 6.4 to 10.9 ms (all new places) |
+| Shopping street | 54 | |
+| Large junction | 60 | |
+| Ferry quay | 50 | |
+| Police station and offices | 59 | |
+| Farmland | 41 | |
+| In the cafe, an apartment, the town hall | - | 17.1, 17.8, 19.3 ms |
+
+On Low every place took 5 to 6 ms a frame. Driving over the island at 100 km/h on Low: middle frame 4.9 ms, 99 % under 11.9 ms, longest 24.1 ms over 7234 frames.
+
+New rooms are made on a worker thread in 2 to 90 ms. Triangles: row house from 8 600, police station and prison 33 000, supermarket 116 000 (87 000 on Low).
+The frame time inside the new rooms was not measured again.
+
+### The server
+
+`-onlineparts Load`: a server in the editor and 10 real client programs, each at another house over the whole island. No limit on the frame rate.
+
+| | One server frame | Memory (editor included) |
+|---|---|---|
+| Nobody online | 0.46 ms | 466 MB + 825 MB managed |
+| 10 players standing, all over the island | 0.62 ms | 547 MB + 810 MB managed |
+| 10 players moving at 6 m/s | 0.66 ms | 549 MB + 843 MB managed |
+
+So about 0.02 ms and 8 MB for every player who is somewhere else. **32 players were not measured**: this PC has not enough free memory for 32 client programs. In a
+straight line it would be about 1.1 ms a frame.
+
+These are editor numbers from a fast PC. **Not measured on a laptop with an i3 or on the VM.**

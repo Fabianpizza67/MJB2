@@ -2242,3 +2242,11 @@ Reported on the live server (build 4, protocol 14): voice between the Windows PC
 
 ### Part 9: the prison island
 - The bridge, reception, four cells around a day room, and the fenced yard were built with parts 1 to 3; the server side came with part 7. Prisoners may use the day room and the yard, not only their own cell. Texts and calls work inside; the car app does not. Visitors can walk over the bridge into the reception and see who is inside.
+
+### Part 10: versions, server and tests
+- Protocol 16, build 7. `life.config.json` is kept by `update-server.sh` like the other two settings files, and the server build has its example.
+- **Police cars** are stored without a citizen number instead of a made-up one, so the column in the database cannot refuse them.
+- **Load on the server** was measured with 10 real clients, not 32: this PC has not enough free memory for 32 (see PERF.md).
+- **Open: getting back in after a crash.** With the server in the Unity editor on Windows, a client program that is killed cannot connect again: its new game connection gets no answer for 10 seconds.
+  The others stay connected, the server cleans up after 15 seconds, and logging out and in again works. The connection code did not change in this build, so it is probably older. The cause was not found,
+  and it was not tried on Linux. Try it on the live server: end the game with the task manager and log in again. The online test does not check it.

@@ -63,3 +63,10 @@ It must be an mp3 stream (not AAC or HLS). `City/Check All Radio Stations` in Un
 
 Protocol 15 needs a new client **and** a new server: publish the clients first, then deploy the server straight after it (see above). Migration 011
 runs by itself at the start of the server. New in the messages: doors of buildings, bank machines, apartments and keys, accessory mode.
+
+## Build 7 (protocol 16)
+
+Protocol 16 needs a new client **and** a new server: publish the clients first, then deploy the server straight after it (see above). Players with build 6
+get the Update button. Migrations 012 to 015 run by themselves at the start of the server; they only add tables, and each file says at the top how to go
+back. New next to the server: `life.config.json` (food, prices, pay, fines, times). `update-server.sh` makes it from the example the first time and keeps
+yours after that. New in the messages: things people carry, menus of counters and desks, jobs, police, radio and the ferry ride.

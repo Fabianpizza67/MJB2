@@ -337,6 +337,47 @@ of the building with kind `flats` in `tools/make_island.py`, run it (it writes `
 doors in all; every floor adds 24 apartments and its stairs doors), raise the protocol, and send out a new client and server together. Existing numbers stay the same, because
 a new floor only adds numbers. `apartment take` on an account that never comes back also frees one.
 
+### Things, food and the numbers of daily life
+
+All numbers are in `life.config.json` next to the server (`/opt/cityserver/game/life.config.json`; `life.config.example.json` has the defaults): prices of the
+cafe and the supermarket, hunger and thirst, the food bank, pay, fines and times. Change it, then restart the service. Amounts are in cents.
+
+| Command | What it does |
+|---|---|
+| `items` | every kind of item, with the names for the commands below |
+| `inventory <name>` | what somebody carries |
+| `giveitem <name> <item> [number]`, `takeitem <name> <item> [number]` | give or take |
+| `feed <name>` | not hungry and not thirsty any more |
+
+### Jobs and daily pay
+
+| Command | What it does |
+|---|---|
+| `jobs [name]` | who works where, or the jobs and hours of one player |
+| `setjob <name> <job>` | `police`, `port`, `cafe`, `market` or `courier` |
+| `clearjob <name> [job]` | takes one job away, or all |
+| `forcepay <name>` | pays the work of today now; that day is then not paid again at midnight |
+
+The pay goes to the bank at midnight Dutch time. A server that was off then pays the missed days at its next start, once.
+
+### Police and law
+
+| Command | What it does |
+|---|---|
+| `fines [name]` | unpaid fines, or all fines of one player |
+| `refundfine <number>` | takes a fine back; a paid one is paid back |
+| `records <name>`, `clearrecord <name>` | read or wipe a criminal record |
+| `detentions` | who is in a cell |
+| `sentence <name> <minutes> <reason>`, `release <name>` | prison, and out again |
+| `crimes [name]` | the last crimes |
+
+The same is in the game under F10, tabs "Items", "Jobs" and "Police and law". All of it is in the admin log.
+
+This is game protocol 16 with migrations `012_items.sql`, `013_jobs.sql`, `014_law.sql` and `015_first_hour.sql` (run automatically at start). They only add
+tables. **Going back:** put the old server program and the old clients back; a protocol 15 server keeps working on the same database. Repair kits that
+were already moved to the pockets are not seen by the old server; the top of `012_items.sql` has the line that gives them back, and every file has the
+`DROP TABLE` line for when you want the tables gone. Not tried on a real MariaDB yet.
+
 ## 7. Something is wrong
 
 - **"Cannot reach the server" at login**: `https://GAME-DOMAIN/health` does not work either? Check the A record, port 443

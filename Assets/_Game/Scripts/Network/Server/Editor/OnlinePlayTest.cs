@@ -38,7 +38,7 @@ namespace CityGame.Network.Server.EditorTools
             PlayThrough, InvitePlayThrough, CharacterPlayThrough, HomePlayThrough,
             AnimationPlayThrough, VehiclePlayThrough, RolloverPlayThrough, WorldPlayThrough,
             PhonePlayThrough, RoadsPlayThrough, CabinPlayThrough, CarSyncPlayThrough,
-            VoicePlayThrough, VoiceImpairedPlayThrough, VoiceModesPlayThrough, VoiceRealAudioPlayThrough
+            LifePlayThrough, LoadPlayThrough, VoicePlayThrough, VoiceImpairedPlayThrough, VoiceModesPlayThrough, VoiceRealAudioPlayThrough
         };
 
         private const int MemoryOnlyFrom = 11;
@@ -71,6 +71,7 @@ namespace CityGame.Network.Server.EditorTools
         private static readonly List<string> Failures = new List<string>();
         private static int checks;
         private static string mode;
+        private static int mostPlayers = 4;
 
         static OnlinePlayTest()
         {
@@ -105,6 +106,10 @@ namespace CityGame.Network.Server.EditorTools
             {
                 Debug.LogError("ONLINE PLAYTEST: first run City/Build/Test Client and Server.");
                 return;
+            }
+            if (Application.isBatchMode)
+            {
+                UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/_Game/Scenes/Neighbourhood.unity");
             }
             SessionState.SetBool(RunningKey, true);
             EditorApplication.isPlaying = true;
@@ -214,7 +219,7 @@ namespace CityGame.Network.Server.EditorTools
         {
             settings.game_port = GamePort;
             settings.auth_bind = "127.0.0.1:" + AuthPort;
-            settings.max_players = 4;
+            settings.max_players = mostPlayers;
             // Not this computer: the test client counts as a normal player with its own address.
             settings.trusted_proxy_ips = new[] { "10.0.0.5" };
             ServerHost host = ServerHost.Launch(settings, store != null, store);

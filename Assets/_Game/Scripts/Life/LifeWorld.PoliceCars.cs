@@ -73,7 +73,7 @@ namespace CityGame.Life
             {
                 if (!Taken(PoliceBays[i]))
                 {
-                    VehicleService.Current.Create(0, "Police", VehicleConfigStore.Current.ModelIndex(PoliceModel), 0, PoliceBays[i], 90f, true);
+                    VehicleService.Current.Create(0, string.Empty, VehicleConfigStore.Current.ModelIndex(PoliceModel), 0, PoliceBays[i], 90f, true);
                     return true;
                 }
             }
