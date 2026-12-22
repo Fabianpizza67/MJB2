@@ -92,6 +92,12 @@ namespace CityGame.Core.EditorTools
             Report(result);
         }
 
+        /// <summary>Only the Windows test client: enough for the online test in the editor.</summary>
+        public static void BuildTestClient()
+        {
+            Report(Client(BuildTarget.StandaloneWindows64, "Builds/Test-Client", "Game.exe", BuildOptions.Development));
+        }
+
         /// <summary>A Linux development client for end-to-end tests on a Linux machine (a test client that runs without a screen).</summary>
         public static void BuildTestLinux()
         {

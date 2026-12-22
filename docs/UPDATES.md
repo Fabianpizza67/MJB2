@@ -70,3 +70,10 @@ Protocol 16 needs a new client **and** a new server: publish the clients first, 
 get the Update button. Migrations 012 to 015 run by themselves at the start of the server; they only add tables, and each file says at the top how to go
 back. New next to the server: `life.config.json` (food, prices, pay, fines, times). `update-server.sh` makes it from the example the first time and keeps
 yours after that. New in the messages: things people carry, menus of counters and desks, jobs, police, radio and the ferry ride.
+
+## Build 8 (protocol 17)
+
+Protocol 17 needs a new client **and** a new server: publish the clients first, then deploy the server straight after it (see above). Players with build 7
+get the Update button. Migrations 016 and 017 run by themselves at the start of the server; they only add tables, and each file says at the top how to go
+back. New in `life.config.json`: the blocks `company` and `cars` (see SERVER.md); a file without them works with the defaults. New in the messages: shops of
+companies, a page of a company, stations, the examiner in the school car and the driving licence on the ID card.

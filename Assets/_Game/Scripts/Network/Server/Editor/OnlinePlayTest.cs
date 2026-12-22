@@ -38,7 +38,7 @@ namespace CityGame.Network.Server.EditorTools
             PlayThrough, InvitePlayThrough, CharacterPlayThrough, HomePlayThrough,
             AnimationPlayThrough, VehiclePlayThrough, RolloverPlayThrough, WorldPlayThrough,
             PhonePlayThrough, RoadsPlayThrough, CabinPlayThrough, CarSyncPlayThrough,
-            LifePlayThrough, ReconnectPlayThrough, LoadPlayThrough, VoicePlayThrough, VoiceImpairedPlayThrough, VoiceModesPlayThrough, VoiceRealAudioPlayThrough
+            LifePlayThrough, TradePlayThrough, ReconnectPlayThrough, LoadPlayThrough, VoicePlayThrough, VoiceImpairedPlayThrough, VoiceModesPlayThrough, VoiceRealAudioPlayThrough
         };
 
         private const int MemoryOnlyFrom = 11;

@@ -2343,3 +2343,10 @@ Two causes, both older than build 7:
 - **Police:** `police_requires_licence` is on, also for clocking in. So officers who have the job now need a licence before their next shift: `givelicence <username>` helps.
 - **Checks:** about 230 for cars: a double click at the dealer, two buyers for one car, a trade-in while somebody looks at the advert, money that runs out while pumping, leaving the game at the pump, a restart during a test, every reason to fail, and 400
   random steps of three people in which every cent and every car is counted, in memory and in what was stored.
+
+### Part 4: version, documents and measurements
+- Protocol 17, build 8. A new licence is now sent to the ID card at once; before, the card only showed it after something else about the character changed.
+- A new online test (`-onlineparts Trade`): a real client program gets the front and the fittings of a shop, the used car page, the examiner in the school car and the licence, and all of it is there again after a restart of the server.
+  A client without a screen makes no figures and no pumps to aim at, so those are only checked in the play test on a host.
+- MariaDB was not tried: there is no Docker running and it was not to be started. Migrations 016 and 017 have never run on a real database yet, so try them on a copy first, as was done for 012 to 015.
+- The test client can be built alone now (`BuildMenu.BuildTestClient`).

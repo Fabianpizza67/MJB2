@@ -313,3 +313,22 @@ one minute before. Same PC (Ryzen 7 7700X, RTX 4070), editor host, middle frame:
 Rooms come and go as they should: none are drawn at the old city spawn and at the ferry, three in a street of homes, eight between the shops. The harbour and the new rooms cost less than the places next to them, so nothing was made simpler.
 
 `-profilespot` with this test shows what the main thread does at the old city spawn, and what the picture costs without shadows, water and every material. About 4 ms of every frame here is the editor. **Not measured on a laptop.**
+
+## Shops of players, stations and the car dealer (build 8, 22 December 2026)
+
+`City/Run Island Performance Test` with `ISLAND_SPOTS=new` in the environment measures only these places. Same PC as above (Ryzen 7 7700X, RTX 4070), editor host, warm graphics card, one o'clock, dry. The middle frame:
+
+| Place | Low | High | Draw calls, Low / High |
+|---|---|---|---|
+| Old city spawn (start and end of the test) | 5.4 and 5.3 ms | 7.6 and 7.6 ms | 137 / 1861 |
+| In a rented shop with four full shelves and a till | 5.0 ms | 7.0 ms | 89 / 915 |
+| On the pavement in front of it | 5.0 ms | 7.0 ms | 108 / 944 |
+| Petrol station Havenweg | 4.9 ms | 6.0 ms | 68 / 609 |
+| In the car dealer, with the cars | 5.1 ms | 6.0 ms | 95 / 635 |
+
+So the new places cost less than the old city. The main thread itself has 1.1 to 1.3 ms of work on Low there, the graphics card 0.2 to 0.3 ms.
+
+The whole test was also run once more. Driving over the island at 100 km/h on Low: middle 5.2 ms, 99 % under 11.3 ms, longest 23.6 ms (build 7: 4.9, 11.9 and 24.1). All places were about 1 ms slower than in the table of build 7, also
+places where nothing changed. Build 7 was not measured again next to it, so it is not known whether that is the PC at that moment or the game. The number of draw calls is the same.
+
+There were no customers in the shop and one player. **Not measured on a laptop, on a Mac or in a build.**

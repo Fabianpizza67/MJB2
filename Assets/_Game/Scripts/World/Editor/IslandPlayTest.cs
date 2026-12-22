@@ -89,7 +89,7 @@ namespace CityGame.World.EditorTools
                 if (SessionState.GetBool(PerfKey, false))
                 {
                     await Measure();
-                    if (Array.IndexOf(Environment.GetCommandLineArgs(), "-notravel") < 0)
+                    if (!OnlyNewPlaces && Array.IndexOf(Environment.GetCommandLineArgs(), "-notravel") < 0)
                     {
                         await Travel();
                     }

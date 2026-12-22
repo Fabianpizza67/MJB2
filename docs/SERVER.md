@@ -382,6 +382,58 @@ The backup from just before is `predeploy-protocol16-20261222-185202.sql.gz` in 
 
 `update-server.sh` throws its own `/opt/cityserver/game.old` away at every update. Move it to another name first when it has to stay.
 
+### Companies and shops
+
+| Command | What it does |
+|---|---|
+| `companies` | every company: owner, building, open or closed, money |
+| `company <number or name>` | everything of one company, with its last bookings |
+| `freezecompany`, `unfreezecompany <number or name>` | stops all trade and money of a company, or starts it again |
+| `deletecompany <number or name>` | takes it away for good; the money goes to the owner, the building is free |
+| `givecompany`, `takecompany <number or name> <euros>` | money in or out of its account |
+| `townmoney [YYYY-MM-DD]` | one day in numbers: money from town people, wages, wholesale, rent and tax |
+
+Rent and wages are paid at midnight Dutch time, also for the days a server was off (at most 31). Numbers in the block `company` of `life.config.json`:
+
+| Setting | Default | What it is |
+|---|---|---|
+| `founding_cents`, `max_per_player` | 10000, 3 | price and number of companies |
+| `sales_tax_percent` | 9 | tax in every sale; it goes to the account of the town |
+| `rent_per_day_cents`, `rent_unpaid_days`, `storage_fee_cents` | 2000, 3, 2500 | rent, days until a shop is closed, price of getting the goods back |
+| `shelf_cents`, `register_cents`, `crate_cents`, `sign_cents`, `key_copy_cents` | 4000, 6000, 2500, 3000, 1000 | prices at the locksmith and hardware shop |
+| `shelf_place_amount`, `crate_place_amount`, `max_price_cents` | 20, 60, 100000 | things in one place, highest price |
+| `wholesale_percent` | 60 | part of the supermarket price |
+| `wholesale_crate_items`, `wholesale_crates_per_day` | 10, 6 | size of a crate, crates per kind per company per day |
+| `delivery_percent`, `delivery_minutes` | 5, 10 | delivery to the back of the shop |
+| `npc_city_cents_per_day`, `npc_shop_cents_per_day` | 150000, 30000 | the most that town people spend in a day: in all shops, in one shop |
+| `wage_cents`, `max_wage_cents` | 6000, 50000 | daily pay for staff: the first proposal and the highest |
+
+### Buying cars, stations and driving licences
+
+| Command | What it does |
+|---|---|
+| `licences` | who has a driving licence |
+| `givelicence <name>`, `takelicence <name>` | give or take one |
+| `boughtcars` | every bought car: plate, owner, value |
+| `carvalue <plate> <euros>` | makes a car a bought car with this new price, so that it can be sold; 0 = lent by the test lot again |
+| `caradverts`, `endadvert <plate>` | used cars for sale; take one off |
+| `carsales` | the last sales |
+| `stations` | what every petrol station and charger sold |
+
+Numbers in the block `cars` of `life.config.json`: `models` (new price of every model; a model that is not in the list is not for sale), `registration_cents` (5000),
+`transfer_cents` (2500), `max_bought` (5), `value_loss_percent_per_day` (1), `least_value_percent` (30), `trade_in_percent` (60), `max_advert_cents` (10000000),
+`garage_callout_cents` (2500), `pump_litres_per_second` (2.5), `charger_kwh_per_second` (1.5), `course_cents` (10000), `test_cents` (5000), `theory_questions` (15),
+`theory_pass_percent` (80), `test_minor_faults` (4) and `police_requires_licence` (true). The price of a litre and a kWh stays where it was, with the other settings of cars.
+
+**Police officers need a driving licence from this version on,** also who has the job already. Give them one with `givelicence`, or set `police_requires_licence` to false.
+
+Companies and cars are also in the game under F10, tabs "Companies" and "Cars", with the same rights and the same admin log.
+
+This is game protocol 17 (build 8) with migrations `016_companies.sql` and `017_cars_and_licences.sql` (run automatically at start). They only add tables. A
+`life.config.json` from before keeps working: without the new blocks the defaults above count, and the offence `no_licence` is added by the server itself.
+**Going back:** put the old server program and the old clients back; companies, shops and licences then wait in the database. On the old server "Return my cars" at the
+test lot also takes cars that were bought. Every file has the `DROP TABLE` line for when you want the tables gone, after a backup. Not deployed yet, and not tried on a real MariaDB.
+
 ### Players who drop out
 
 In `server.config.json` (restart needed): `dead_connection_seconds` (10): a player whose computer says nothing for so long is out of the game.

@@ -1,11 +1,10 @@
-- The island is about five times bigger: a new town with canals, a shopping street, a harbour, farmland and a beach
-- New players arrive by ferry and get a short list for their first hour.
-- Every room is redone: real walls and floors, curtains, lamps, and furniture that looks like furniture. Your free flat got worse
-- Walk into most of the new houses and shops, and also offices, warehouses and barns
-- Carry things in your pockets (Tab or I, keys 1 to 6). Drop them, pick them up, or hand them to somebody. The supermarket sells a backpack
-- You get hungry and thirsty, slowly. Eat at the cafe, shop at the supermarket, or get a free meal at the food bank when you have little money
-- Jobs at the town hall: police, harbour, cafe and shop, and parcels. Work 15 minutes in a day and you are paid at midnight, on your bank account
-- Police with handcuffs, fines, a radio and a station with cells. There are speed cameras and red-light cameras
-- Pickpockets, car thieves and a shop to rob, and a small prison island for whoever gets caught
-- Parking places everywhere: along the streets, car parks and driveways
-- Game crashed? Start it again and you are back at once, in the same place
+- Start your own company at the town hall, with a name and a logo. Rent a shop, an office or a warehouse
+- Fit out your shop with shelves, tills and a sign from the locksmith and hardware shop, choose your prices and open the door
+- Buy stock by the crate at the wholesale desk in the harbour office. Collect it, or have it delivered
+- Town people come in and buy what you sell. Friends can pay at your till too, with cash or card
+- Hire other players. They are paid at midnight from your company. Everything is in the new Company app on your phone
+- A car dealer in Havenweg sells new cars that are really yours. Sell them again in the Used cars app, or trade them in
+- Petrol stations and chargers all over the island: pay at the pump
+- A garage that repairs dents, windows and broken parts
+- A driving school: a theory test and a real driving test with an examiner next to you. Your licence is on your ID card. The police need one, and can fine you without it
+- Fixed: the clock for work, fines and hunger ran a little slow, things on the ground could stay for ever, and a few smaller things

@@ -96,7 +96,7 @@ Park Road. The data is in `Assets/_Game/Resources/World` (`RoadGraph.json`, `Spe
 | Town hall | Stadhuisplein 1 | (-35, 83), reception, ID desk, council room |
 | Bank | Zuidergracht 33 | (13, -21), counter room and cash machines |
 | Cafe De Linde | Lindenkade 13 | (231.5, 21) |
-| Locksmith (Slotenmaker) | Lindenkade 15 | (255.5, 21) |
+| Locksmith and hardware | Lindenkade 15 | (255.5, 21) |
 | Apartment block (Wilgenhof) | Wilgenkade 17 | (276, -21), 72 apartments on 3 storeys, 24 on each |
 | Church (Lindenkerk) | Kerkstraat 100 | (336, 66), a landmark, cannot be entered |
 
@@ -137,10 +137,24 @@ to 1020 and from z -365 to 105; the sea is all around it.
 | Warehouse | Containerkade 1 | (981, 38) |
 | Beach | - | (700, 80) |
 | Prison island | - | (1092, -124) |
+| Driving school | Havenweg 6 | (710, 5) |
+| Petrol station Havenweg (with chargers) | Havenweg 6a | (739, 5) |
+| Car dealer | Havenweg 8 | (772, 5), new cars come to car park P8 across the street |
+| Garage | Havenweg 10 | (802, 5) |
+| Petrol station Dijkstraat (with chargers) | Dijkstraat 2 | (706, -168) |
+| Petrol station Molenweg (with chargers) | Molenweg 6 | (141, -163) |
+| Chargers supermarket | Marktstraat | (512, -134) |
+| Chargers beach | Strandlaan | (672, 46) |
+| Chargers Lindenkade | Lindenkade | (344, 44), on Lindeneiland |
+| Chargers Parkweg | Parkweg | (29, -73), in the old city |
 | Farmland | - | (60, -170) |
 | South sea dyke | - | (300, -330) |
 | Land kept for an airport (west) | - | (285, -245) |
 | Land kept for an airport (east) | - | (815, -245) |
+
+Petrol stations and chargers belong to the town; they are made by `tools/island_stations.py` and stand in the list `stations` of `Island.json`. All of these places are in the Maps app.
+
+Shops of players: the property desk in the town hall rents out the small shops, and the offices and warehouses without a use of their own. The name of the company is on the front.
 
 Traffic lights: the six of the old city and 12 junctions of the big part. Speed cameras: Havenweg, Oosterkade, Marktstraat, Molenweg, Oosterdijk and Duinweg.
 

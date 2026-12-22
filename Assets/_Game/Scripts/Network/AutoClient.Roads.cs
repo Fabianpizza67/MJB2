@@ -73,7 +73,7 @@ namespace CityGame.Network
                     break;
                 }
                 default:
-                    yield return CabinStep(words);
+                    yield return TradeStep(words);
                     break;
             }
         }

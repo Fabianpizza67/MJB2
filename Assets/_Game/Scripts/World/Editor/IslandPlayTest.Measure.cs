@@ -78,6 +78,11 @@ namespace CityGame.World.EditorTools
             DayNightCycle.Instance.ServerSetHours(13f);
             DayNightCycle.Instance.ServerFreeze(true);
             WeatherState.Instance.SetRaining(false);
+            if (OnlyNewPlaces)
+            {
+                await MeasureNewPlaces();
+                return;
+            }
             // A Saturday at four in the afternoon: the big cargo ship lies at the quay.
             HarbourShips.TestTime = new DateTime(2026, 12, 26, 15, 0, 0, DateTimeKind.Utc); // ship
             List<Spot> spots = SpotList();
