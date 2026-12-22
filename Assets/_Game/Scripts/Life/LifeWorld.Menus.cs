@@ -22,6 +22,11 @@ namespace CityGame.Life
         /// <summary>Set by an act: go on with this page instead of the same one. "" closes the window.</summary>
         private string goTo;
 
+        public void GoTo(string key)
+        {
+            goTo = key;
+        }
+
         public void AddMenu(string kind, Func<LifePlayer, string, string> check, Func<LifePlayer, string, MenuPage> make, Func<LifePlayer, string, string, string, string> act)
         {
             menus[kind] = new Menu { check = check, make = make, act = act };

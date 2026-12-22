@@ -23,6 +23,7 @@ namespace CityGame.Life
             life.RideWanted += OnRide;
             links = new LawLinks(life);
             links.Begin();
+            BeginShops();
         }
 
         partial void EndParts()
@@ -31,12 +32,14 @@ namespace CityGame.Life
             life.Served -= OnServed;
             life.RideWanted -= OnRide;
             links.End();
+            EndShops();
             toldCustomers.Clear();
         }
 
         partial void TickParts()
         {
             links.Tick();
+            TickShops();
             byte now = 0;
             for (int i = 0; i < life.Players.Count; i++)
             {
@@ -65,6 +68,8 @@ namespace CityGame.Life
 
         private void LateUpdate()
         {
+            Companies.Scene.ShopScene.Tick();
+            Companies.Scene.ShopVisitors.Tick();
             if (!IsClient || HeadlessMode.Active || Time.unscaledTime < nextLook && staffed.Value == shownStaff)
             {
                 return;

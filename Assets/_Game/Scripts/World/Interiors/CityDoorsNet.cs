@@ -36,11 +36,15 @@ namespace CityGame.World.Interiors
         /// <summary>The same question for the cells and staff doors of the police and the prison. Without it they stay shut.</summary>
         public static IDoorLocks LawLocks { get; set; }
 
+        /// <summary>The same question for the front door of a building that a company rents. Other front doors have no lock.</summary>
+        public static IDoorLocks ShopLocks { get; set; }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetOnPlay()
         {
             Locks = null;
             LawLocks = null;
+            ShopLocks = null;
         }
 
         public override void OnNetworkSpawn()
@@ -111,6 +115,14 @@ namespace CityGame.World.Interiors
             if (door.kind == DoorKind.Cell || door.kind == DoorKind.Staff)
             {
                 string shut = LawLocks != null ? LawLocks.WhyShut(clientId, door) : "This door is locked.";
+                if (shut != null)
+                {
+                    return shut;
+                }
+            }
+            if (door.kind == DoorKind.Entrance && ShopLocks != null)
+            {
+                string shut = ShopLocks.WhyShut(clientId, door);
                 if (shut != null)
                 {
                     return shut;

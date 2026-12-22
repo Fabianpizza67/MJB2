@@ -44,6 +44,7 @@ namespace CityGame.Phones
         public const string Fines = "fines";
         public const string Police = "police";
         public const string Welcome = "welcome";
+        public const string Company = "company";
         public const string NeedsCarText = "Needs a compatible car";
 
         public static readonly PhoneAppInfo[] All =
@@ -58,6 +59,7 @@ namespace CityGame.Phones
             Life(Work, "My work", "work", 0x3F6FA8, "Your jobs, your hours and your parcels."),
             Life(Fines, "Fines", "fine", 0xA8483F, "Fines you still have to pay."),
             Life(Police, "Police", "badge", 0x27476E, "Report a car. The tablet of an officer at work."),
+            Life(Company, "Company", "shop", 0x2F8F86, "Run your company: sales, stock, prices, staff and money."),
             Life(Welcome, "Welcome", "welcome", 0xD07A2E, "Your first hour in the city."),
             Fixed(Store, "App store", 0x5B55B8, "Add and remove apps."),
             Fixed(Settings, "Settings", 0x5A626B, "PIN, silent mode and display."),

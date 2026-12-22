@@ -45,9 +45,11 @@ namespace CityGame.Homes.UI
                         long all = System.Math.Min(cash, CashMachines.MostCents);
                         Button("Put in all your cash (" + Money.Format(all) + ")", () => Move(true, all));
                     }
+                    Button("Company accounts", () => ServerPage("cobank"));
                     break;
                 case CityPage.Locksmith:
-                    title = "Locksmith";
+                    title = "Locksmith and hardware";
+                    Button("For your shop: shelves, registers, crates, a sign, keys", () => ServerPage("hardware"));
                     long fee = CharacterSettings.Current.fee_key_copy_cents;
                     Text("A copy of a key opens the same door. It costs " + Money.Format(fee) + ". Bring the key you want copied.");
                     AddKeys("Copy the key of apartment ", HomeRequest.BuyCopy, true);
@@ -68,6 +70,13 @@ namespace CityGame.Homes.UI
                         : "Stand in front of somebody to give them a key. Do this at an apartment door for the lock and the bell.");
                     break;
             }
+        }
+
+        /// <summary>Goes on in the window for pages of the server.</summary>
+        private void ServerPage(string key)
+        {
+            Close();
+            CityGame.Life.LifeNet.Instance?.OpenPage(key);
         }
 
         /// <summary>One button per door, also when there are more keys of it.</summary>

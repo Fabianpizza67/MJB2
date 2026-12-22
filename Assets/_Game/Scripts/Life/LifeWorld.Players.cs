@@ -112,6 +112,7 @@ namespace CityGame.Life
         /// <summary>The server stops: everybody's hunger and gear is put away before the last save.</summary>
         public void LeaveAll()
         {
+            Companies.Stop();
             for (int i = list.Count - 1; i >= 0; i--)
             {
                 Leave(list[i].client);

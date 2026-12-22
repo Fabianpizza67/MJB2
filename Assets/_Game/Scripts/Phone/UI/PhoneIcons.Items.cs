@@ -140,6 +140,15 @@ namespace CityGame.Phones.UI
                     CutLine(22, 30, 34, 30, 1.8f);
                     Cut(40, 17, 5);
                     break;
+                case "shop":
+                    Box(12, 8, 52, 36, 2);
+                    Box(8, 38, 56, 52, 4);
+                    CutLine(20, 38, 20, 52, 1.6f);
+                    CutLine(32, 38, 32, 52, 1.6f);
+                    CutLine(44, 38, 44, 52, 1.6f);
+                    CutBox(17, 14, 31, 29);
+                    CutBox(37, 8, 47, 29);
+                    break;
                 case "welcome":
                     Box(12, 8, 52, 56, 4);
                     CutLine(20, 44, 25, 38, 2);

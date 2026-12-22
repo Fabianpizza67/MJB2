@@ -1,10 +1,14 @@
 using System.Collections.Generic;
+using CityGame.Companies;
 
 namespace CityGame.Life
 {
     /// <summary>Puts the parts together: which of them hear that somebody comes, leaves, waits a second or uses something.</summary>
     public sealed partial class LifeWorld
     {
+        /// <summary>The companies of players and their shops.</summary>
+        public CompanyWorld Companies { get; private set; }
+
         partial void LoadParts(LifeData data)
         {
             LoadJobs(data);
@@ -18,6 +22,7 @@ namespace CityGame.Life
             AddPoliceMenus();
             AddLockMenu();
             LoadWelcome(data);
+            Companies = new CompanyWorld(this, data);
         }
 
         partial void OnJoin(LifePlayer player)
@@ -29,6 +34,7 @@ namespace CityGame.Life
 
         partial void OnLeave(LifePlayer player)
         {
+            Companies.Leave(player);
             LawLeave(player);
             JobsLeave(player);
         }
@@ -42,6 +48,7 @@ namespace CityGame.Life
             CrimeSecond();
             CheckPoliceCars();
             WelcomeSecond();
+            Companies.Second();
         }
 
         partial void AtSpot(LifePlayer player, int spot, ref string answer)
@@ -53,17 +60,18 @@ namespace CityGame.Life
         {
             WorkTask(player, view);
             LawTask(player, view);
+            Companies.FillTask(player, view);
             WelcomeTask(player, view);
         }
 
         partial void MoreAdmin(string by, string name, List<string> args, ref string answer)
         {
-            answer = JobAdmin(by, name, args) ?? LawAdmin(by, name, args);
+            answer = JobAdmin(by, name, args) ?? LawAdmin(by, name, args) ?? Companies.Admin(by, name, args);
         }
 
         partial void MoreSummary(ref string text)
         {
-            text += ", " + members.Count + " with a job";
+            text += ", " + members.Count + " with a job, " + Companies.Count + " companies";
         }
 
         /// <summary>Lines in the corner: a cell, handcuffs, something that takes a while, and fines.</summary>

@@ -22,6 +22,11 @@ namespace CityGame.World.Interiors
             float top = TownBuilder.RoomHeight(b);
             System.Random random = new System.Random(b.seed * 3 + 5);
             RoomKit k = new RoomKit(m, b, b.kind == "warehouse" || b.kind == "barn" ? 0.42f : 0.48f);
+            if (RentedRooms.Has(b))
+            {
+                Rented(k, b, random, half, back, top);
+                return;
+            }
             switch (b.kind)
             {
                 case "market": Market(k, b, desks, half, back, top); break;

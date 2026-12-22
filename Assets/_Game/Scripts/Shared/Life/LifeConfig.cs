@@ -148,6 +148,7 @@ namespace CityGame.Life
         public ShopRulesConfig shops = new ShopRulesConfig();
         public JobRules jobs = new JobRules();
         public LawRules law = new LawRules();
+        public CompanyRules company = new CompanyRules();
 
         public static LifeConfig Parse(string json)
         {
@@ -215,6 +216,7 @@ namespace CityGame.Life
             law.robbery_seconds = Mathf.Clamp(law.robbery_seconds, 3f, 300f);
             law.robbery_least_cents = Math.Max(0, Math.Min(1000000, law.robbery_least_cents));
             law.robbery_most_cents = Math.Max(law.robbery_least_cents, Math.Min(1000000, law.robbery_most_cents));
+            company.Limit();
             for (int i = 0; law.offences != null && i < law.offences.Length; i++)
             {
                 law.offences[i].cents = Mathf.Clamp(law.offences[i].cents, 0, 10000000);

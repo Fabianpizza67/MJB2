@@ -22,7 +22,13 @@ namespace CityGame.World.Interiors
         PostDesk = 11,
         PoliceDesk = 12,
         PoliceLocker = 13,
-        PrisonDesk = 14
+        PrisonDesk = 14,
+
+        /// <summary>The town hall: companies and buildings to rent.</summary>
+        CompanyDesk = 15,
+
+        /// <summary>The harbour office: goods by the crate for companies.</summary>
+        Wholesale = 16
     }
 
     public struct DeskSpec

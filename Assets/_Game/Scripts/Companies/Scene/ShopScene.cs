@@ -1,0 +1,221 @@
+using System.Collections.Generic;
+using CityGame.Core;
+using CityGame.Life;
+using CityGame.World.Interiors;
+using CityGame.World.Island;
+using UnityEngine;
+
+namespace CityGame.Companies.Scene
+{
+    /// <summary>
+    /// The fittings in rented rooms: boxes to bump into and to aim at (server and clients), and one mesh per shop with everything that is seen. They
+    /// come and go with the room.
+    /// </summary>
+    public static class ShopScene
+    {
+        /// <summary>A busy shop is drawn anew at most this often.</summary>
+        private const float RedrawSeconds = 0.5f;
+
+        private sealed class Floor
+        {
+            public long company;
+            public List<Fitting> fittings;
+            public Transform room;
+            public GameObject solid;
+            public GameObject seen;
+            public bool moved;
+            public bool changed;
+            public float drawnAt = -1f;
+        }
+
+        private static readonly Dictionary<int, Floor> Floors = new Dictionary<int, Floor>();
+        private static readonly Dictionary<int, Transform> Rooms = new Dictionary<int, Transform>();
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        private static void Listen()
+        {
+            Floors.Clear();
+            Rooms.Clear();
+            InteriorStreamer.Changed += OnRoom;
+        }
+
+        private static void OnRoom(InteriorPart part, GameObject room, bool there)
+        {
+            int building = part.number == 0 ? CityPlaces.NumberOf(part.building) : -1;
+            if (building < 0 || !ShopFloor.CanRent(building))
+            {
+                return;
+            }
+            Floors.TryGetValue(building, out Floor f);
+            if (!there)
+            {
+                Rooms.Remove(building);
+                if (f != null)
+                {
+                    DropSeen(f);
+                    f.room = null;
+                    f.solid = null;
+                }
+                return;
+            }
+            Rooms[building] = room.transform;
+            if (f != null)
+            {
+                f.room = room.transform;
+                f.moved = f.changed = true;
+                Build(building, f);
+            }
+        }
+
+        /// <summary>The fittings of a shop as they are now.</summary>
+        public static void Set(int building, long company, List<Fitting> fittings)
+        {
+            if (!Floors.TryGetValue(building, out Floor f))
+            {
+                Floors.Add(building, f = new Floor { moved = true });
+            }
+            f.moved |= f.company != company || !SamePlaces(f.fittings, fittings);
+            f.changed = true;
+            f.company = company;
+            f.fittings = fittings;
+            f.room = Rooms.TryGetValue(building, out Transform room) ? room : null;
+        }
+
+        private static bool SamePlaces(List<Fitting> a, List<Fitting> b)
+        {
+            if (a == null || a.Count != b.Count)
+            {
+                return false;
+            }
+            for (int i = 0; i < a.Count; i++)
+            {
+                if (a[i].id != b[i].id || a[i].x != b[i].x || a[i].z != b[i].z || a[i].turn != b[i].turn)
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        public static IReadOnlyList<Fitting> FittingsOf(int building)
+        {
+            return Floors.TryGetValue(building, out Floor f) ? f.fittings : null;
+        }
+
+        public static bool HasRoom(int building)
+        {
+            return Rooms.ContainsKey(building);
+        }
+
+        public static void Forget(int building)
+        {
+            if (Floors.TryGetValue(building, out Floor f))
+            {
+                Floors.Remove(building);
+                DropSeen(f);
+                if (f.solid != null)
+                {
+                    Object.Destroy(f.solid);
+                }
+            }
+        }
+
+        /// <summary>Every frame: makes what changed, one shop at a time.</summary>
+        public static void Tick()
+        {
+            foreach (KeyValuePair<int, Floor> pair in Floors)
+            {
+                Floor f = pair.Value;
+                if (f.room != null && (f.moved || f.changed && Time.unscaledTime - f.drawnAt >= RedrawSeconds))
+                {
+                    Build(pair.Key, f);
+                    return;
+                }
+            }
+        }
+
+        private static void Build(int building, Floor f)
+        {
+            IslandBuilding b = ShopFloor.Of(building);
+            if (f.moved)
+            {
+                if (f.solid != null)
+                {
+                    Object.Destroy(f.solid);
+                }
+                f.solid = Solids(b, f);
+            }
+            f.moved = f.changed = false;
+            if (HeadlessMode.Active)
+            {
+                return;
+            }
+            f.drawnAt = Time.unscaledTime;
+            DropSeen(f);
+            CityMesh mesh = new CityMesh();
+            WorkRooms.Fittings(mesh, b, f.fittings);
+            if (mesh.Empty)
+            {
+                return;
+            }
+            f.seen = IslandWorld.MeshObject(f.room, "Fittings", mesh.ToMesh("Fittings"), IslandWorld.Material, false);
+            SignTexts texts = new SignTexts(mesh.texts);
+            texts.Step(mesh.texts.Count);
+            texts.ToObject(f.seen.transform);
+        }
+
+        private static void DropSeen(Floor f)
+        {
+            if (f.seen != null)
+            {
+                IslandWorld.Free(f.seen);
+                f.seen = null;
+            }
+        }
+
+        private static GameObject Solids(IslandBuilding b, Floor f)
+        {
+            GameObject root = new GameObject("FittingBoxes");
+            root.transform.SetParent(f.room, false);
+            for (int i = 0; i < f.fittings.Count; i++)
+            {
+                Fitting t = f.fittings[i];
+                Vector2 size = ShopFloor.Size(t.kind);
+                float height = WorkRooms.HeightOf(t.kind);
+                GameObject go = new GameObject("Fitting_" + t.kind);
+                go.transform.SetParent(root.transform, false);
+                go.transform.SetPositionAndRotation(b.World(new Vector3(t.x, height * 0.5f, t.z)), Quaternion.Euler(0f, b.yaw + t.turn, 0f));
+                go.AddComponent<BoxCollider>().size = new Vector3(size.x, height, size.y);
+                if (!HeadlessMode.Active)
+                {
+                    go.AddComponent<ShopFittingUse>().Set(f.company, t);
+                }
+            }
+            Physics.SyncTransforms();
+            return root;
+        }
+    }
+
+    /// <summary>A shelf, a crate or a register to aim at.</summary>
+    public sealed class ShopFittingUse : Interactable
+    {
+        private string key;
+        private string prompt;
+
+        public override string Prompt => UI.ShopPlacing.Active ? null : prompt;
+
+        public void Set(long company, Fitting f)
+        {
+            key = (f.kind == FittingKind.Register ? "till:" : "shelf:") + company + "." + f.id;
+            prompt = "E: " + ShopFloor.NameOf(f.kind);
+        }
+
+        public override void Interact(bool repeat)
+        {
+            if (!UI.ShopPlacing.Active)
+            {
+                LifeNet.Instance?.OpenPage(key);
+            }
+        }
+    }
+}

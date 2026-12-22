@@ -77,7 +77,7 @@ namespace CityGame.Player
             }
 
             // Inside a vehicle the dashboard has its own way of clicking; nothing outside can be used through the windows.
-            Target = view.HasControl && !InVehicle && !Health.PlayerHealth.LocalCollapsed ? FindTarget() : null;
+            Target = view.HasControl && !InVehicle && !Companies.UI.ShopPlacing.Active && !Health.PlayerHealth.LocalCollapsed ? FindTarget() : null;
             if (Target == null)
             {
                 heldTime = 0f;

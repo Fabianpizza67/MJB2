@@ -1,0 +1,83 @@
+using System;
+using UnityEngine;
+
+namespace CityGame.Life
+{
+    /// <summary>Player companies: the "company" block of life.config.json. Money in cents.</summary>
+    [Serializable]
+    public sealed class CompanyRules
+    {
+        public int founding_cents = 10000;
+        public int max_per_player = 3;
+
+        /// <summary>The one place for the sales tax. It is part of the price that a customer pays.</summary>
+        public float sales_tax_percent = 9f;
+
+        public int rent_per_day_cents = 2000;
+        public int rent_unpaid_days = 3;
+
+        /// <summary>For emptying the box at the town hall with what was left in a shop.</summary>
+        public int storage_fee_cents = 2500;
+
+        public int shelf_cents = 4000;
+        public int register_cents = 6000;
+        public int crate_cents = 2500;
+        public int sign_cents = 3000;
+        public int key_copy_cents = 1000;
+
+        /// <summary>How many of one thing fit on one place of a shelf, and of a storage crate.</summary>
+        public int shelf_place_amount = 20;
+        public int crate_place_amount = 60;
+
+        /// <summary>The most a price can be.</summary>
+        public int max_price_cents = 100000;
+
+        public float wholesale_percent = 60f;
+        public int wholesale_crate_items = 10;
+
+        /// <summary>Crates of one thing per company and day.</summary>
+        public int wholesale_crates_per_day = 6;
+        public float delivery_percent = 5f;
+        public float delivery_minutes = 10f;
+
+        /// <summary>What all town people together spend in player shops on a day, and the most in one shop.</summary>
+        public int npc_city_cents_per_day = 150000;
+        public int npc_shop_cents_per_day = 30000;
+
+        public int wage_cents = 6000;
+        public int max_wage_cents = 50000;
+
+        public void Limit()
+        {
+            founding_cents = Mathf.Clamp(founding_cents, 0, 10000000);
+            max_per_player = Mathf.Clamp(max_per_player, 0, 20);
+            sales_tax_percent = Mathf.Clamp(sales_tax_percent, 0f, 60f);
+            rent_per_day_cents = Mathf.Clamp(rent_per_day_cents, 0, 10000000);
+            rent_unpaid_days = Mathf.Clamp(rent_unpaid_days, 1, 60);
+            storage_fee_cents = Mathf.Clamp(storage_fee_cents, 0, 1000000);
+            shelf_cents = Mathf.Clamp(shelf_cents, 0, 1000000);
+            register_cents = Mathf.Clamp(register_cents, 0, 1000000);
+            crate_cents = Mathf.Clamp(crate_cents, 0, 1000000);
+            sign_cents = Mathf.Clamp(sign_cents, 0, 1000000);
+            key_copy_cents = Mathf.Clamp(key_copy_cents, 0, 1000000);
+            shelf_place_amount = Mathf.Clamp(shelf_place_amount, 1, 200);
+            crate_place_amount = Mathf.Clamp(crate_place_amount, 1, 1000);
+            max_price_cents = Mathf.Clamp(max_price_cents, 1, 10000000);
+            wholesale_percent = Mathf.Clamp(wholesale_percent, 1f, 500f);
+            wholesale_crate_items = Mathf.Clamp(wholesale_crate_items, 1, 60);
+            wholesale_crates_per_day = Mathf.Clamp(wholesale_crates_per_day, 0, 1000);
+            delivery_percent = Mathf.Clamp(delivery_percent, 0f, 100f);
+            delivery_minutes = Mathf.Clamp(delivery_minutes, 0f, 1440f);
+            npc_city_cents_per_day = Mathf.Clamp(npc_city_cents_per_day, 0, 100000000);
+            npc_shop_cents_per_day = Mathf.Clamp(npc_shop_cents_per_day, 0, 100000000);
+            wage_cents = Mathf.Clamp(wage_cents, 0, 10000000);
+            max_wage_cents = Mathf.Clamp(max_wage_cents, wage_cents, 10000000);
+        }
+
+        /// <summary>A part of an amount, rounded half up to a whole cent.</summary>
+        public static long Part(long cents, float percent)
+        {
+            return (long)Math.Floor(cents * (double)percent / 100d + 0.5d);
+        }
+    }
+}

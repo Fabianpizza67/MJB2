@@ -2304,3 +2304,22 @@ Two causes, both older than build 7:
 - Read and found right: two people taking one thing, double clicks (serial numbers of pages and pockets), the food bank limit, pay once per day and after missed days, the cap, the idle rule, fines and cells that go on while
   somebody is away, police gear after a broken connection, the waiting times of theft and robbery, taking over a dead connection, the write queue after a refused change.
 - The waiting times of pickpockets and robbers are only in memory: a restart of the server clears them. Left like that.
+
+### Part 2: player companies and shops
+- **Money of the town:** founding fee, rent, storage fee and sales tax go to the account `shop:government`, with a line in `town_ledger`. The locksmith, the wholesale desk and town people are outside the player economy (`External`), like the
+  supermarket was. The sales tax (`company.sales_tax_percent`, 9) is part of the price on the shelf; the card fee is paid by the shop.
+- **What can be rented:** the 35 small shops, the offices and the warehouses without a use of their own (see `CityPlaces`). One building per company. The first day is paid when renting, each next day at midnight, also for days the server was off
+  (at most 31). At three unpaid days everything goes to the box at the town hall; bought fittings are kept and are placed again in the next shop. The storage fee is paid once per box.
+- **A rented room is made empty** (`RentedRooms`), because the furniture of the template would stand in the way of the owner's fittings. After the rent the old room comes back.
+- **Basket:** goods that a customer takes stay on the shelf as "set apart" with the price of that moment, and move to the pockets when they are paid. So a crash, a lost connection or walking out can never double or lose anything. A basket is put
+  back after leaving the shop, when handcuffed or knocked out, and after 15 minutes. This differs a little from "the goods go to the inventory first", on purpose.
+- **Town people** spend at most 1,500 euros a day in all shops together and 300 euros in one shop. They only buy what the supermarket sells too, and only at its price or below. The hour, the hours of the shop, the choice and the prices decide the
+  share. With a player within 45 metres they walk in and pay at the till; else the same sale happens at once. Both use the same code, so both only sell what is in stock.
+- **Staff:** work for a company is a duty of its own ("co" and the number), next to the one government job, and does not count for what the town pays at most. Wages go before the rent. What cannot be paid is written down (`company_owed`) and paid
+  as soon as money comes in; until then the owner cannot take money out. Somebody who quits still gets the day that was worked. The owner gets no wage.
+- **Managers** (a right that only the owner gives) can do everything except taking money out, ending the rent and changing other managers.
+- **Hours** are in the time of the game world, not of the real clock: that is the clock players see.
+- **Old names on the map:** the locksmith is now "Locksmith and hardware". Three buildings in Havenweg got a use and a new name: number 6 the driving school, 8 the car dealer, 10 the garage. The number of a building in `Island.json` is stored for
+  a rented shop, so buildings must never change their order there; new ones only at the end.
+- **Deleting a company** sends its money to the owner and frees the building. Its books stay in the database.
+- **Checks:** 187 for companies, among them a whole day with two shops, a customer who also leaves in the middle, wages and rent: every cent and every thing is counted before and after, in memory and in what was stored.

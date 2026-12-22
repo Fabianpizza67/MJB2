@@ -16,7 +16,7 @@ namespace CityGame.Homes.UI
                 {
                     case DeskKind.Atm: return "E: Cash machine";
                     case DeskKind.BankCounter: return "E: Bank counter";
-                    case DeskKind.KeyCounter: return "E: Locksmith (key copies)";
+                    case DeskKind.KeyCounter: return "E: Locksmith and hardware";
                     case DeskKind.CafeCounter: return "E: Order something";
                     case DeskKind.JobBoard: return "E: Job board";
                     case DeskKind.MarketTill: return "E: Till";
@@ -27,6 +27,8 @@ namespace CityGame.Homes.UI
                     case DeskKind.PoliceDesk: return "E: Front desk";
                     case DeskKind.PoliceLocker: return "E: Police lockers";
                     case DeskKind.PrisonDesk: return "E: Prison reception";
+                    case DeskKind.CompanyDesk: return "E: Companies and buildings";
+                    case DeskKind.Wholesale: return "E: Wholesale desk";
                     case DeskKind.FlatInside: return Desk.flat == HomeClient.OwnFlat ? "Your bed: you wake up here when you were away for a while" : null;
                     default: return null;
                 }
@@ -48,6 +50,8 @@ namespace CityGame.Homes.UI
                 case DeskKind.PoliceDesk: return "policedesk";
                 case DeskKind.PoliceLocker: return "locker";
                 case DeskKind.PrisonDesk: return "prison";
+                case DeskKind.CompanyDesk: return "companydesk";
+                case DeskKind.Wholesale: return "wholesale";
                 default: return null;
             }
         }

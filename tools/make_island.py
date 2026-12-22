@@ -95,7 +95,7 @@ def canal_row(x0, x1, z, yaw, name, number):
 n = canal_row(184, 224, 21, 180, "Lindenkade", 1)
 building("cafe", "Lindenkade", n, 231.5, 21, 180, 15, 12, 2, 3.4, "Cafe De Linde", 0, 0, 2)
 n += 2
-building("keys", "Lindenkade", n, 255.5, 21, 180, 9, 10, 2, 3.2, "Slotenmaker", -2.2, 0, 5)
+building("keys", "Lindenkade", n, 255.5, 21, 180, 9, 10, 2, 3.2, "Locksmith and hardware", -2.2, 0, 5)
 n += 2
 canal_row(260, 319, 21, 180, "Lindenkade", n)
 n = canal_row(184, 239, -21, 0, "Wilgenkade", 1)

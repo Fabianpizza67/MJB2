@@ -35,6 +35,7 @@ namespace CityGame.Core.EditorTools
             Run("Island", CityGame.World.EditorTools.SelfTestsIsland.Run);
             Run("Ambience", CityGame.Ambience.EditorTools.SelfTestsAmbience.Run);
             Run("Life", CityGame.Life.EditorTools.SelfTestsLife.Run);
+            Run("Companies", CityGame.Companies.EditorTools.SelfTestsCompanies.Run);
             Run("Homes", CityGame.Homes.EditorTools.SelfTestsHomes.Run);
             Run("Quality", CityGame.World.EditorTools.SelfTestsQuality.Run);
             Run("Weather", CityGame.World.EditorTools.SelfTestsWeather.Run);

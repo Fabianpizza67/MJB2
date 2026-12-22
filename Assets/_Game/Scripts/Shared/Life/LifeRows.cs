@@ -54,7 +54,30 @@ namespace CityGame.Life
         // Migration 015.
         public static readonly LifeTable FirstHour = new LifeTable("first_hour", 1, false, 0, "account_id", "steps", "arrived", "started_at");
 
-        public static readonly LifeTable[] All = { Citizens, Slots, Drops, Jobs, Duty, Pay, Fines, Records, Detentions, Crimes, Stolen, Gear, FirstHour };
+        // Migration 016.
+        public static readonly LifeTable Companies = new LifeTable("companies", 1, false, 0,
+            "id", "owner_id", "name", "icon", "colour", "colour_b", "founded_at", "frozen", "listed", "box_paid");
+        public static readonly LifeTable CompanyStaff = new LifeTable("company_staff", 2, false, 0, "company_id", "account_id", "state", "pay_cents", "rights", "since");
+        public static readonly LifeTable CompanyKeys = new LifeTable("company_keys", 2, false, 0, "company_id", "account_id", "amount");
+        public static readonly LifeTable Premises = new LifeTable("company_premises", 1, false, 0,
+            "building", "company_id", "since", "rent_day", "unpaid_days", "is_open", "open_from", "open_until");
+        public static readonly LifeTable Fittings = new LifeTable("company_fittings", 1, false, 0, "id", "company_id", "kind", "x", "z", "turn", "placed");
+        public static readonly LifeTable Stock = new LifeTable("company_stock", 2, false, 0, "fitting_id", "place", "item", "amount", "price_cents");
+        public static readonly LifeTable Boxes = new LifeTable("company_boxes", 3, false, 0, "company_id", "place", "item", "amount");
+        public static readonly LifeTable Orders = new LifeTable("company_orders", 1, false, 0, "id", "company_id", "item", "amount", "paid_cents", "ordered_at", "due_at");
+        public static readonly LifeTable Bought = new LifeTable("company_bought", 2, false, 0, "company_id", "item", "day", "crates");
+        public static readonly LifeTable CompanyDays = new LifeTable("company_days", 2, false, 0,
+            "company_id", "day", "npc_cents", "player_cents", "sales", "tax_cents", "wages_cents", "wholesale_cents", "rent_cents");
+        public static readonly LifeTable Owed = new LifeTable("company_owed", 3, false, 0, "company_id", "account_id", "day", "amount_cents");
+        public static readonly LifeTable CompanyLedger = new LifeTable("company_ledger", 1, true, 4000,
+            "id", "company_id", "at", "kind", "amount_cents", "tax_cents", "account_id", "detail");
+        public static readonly LifeTable TownLedger = new LifeTable("town_ledger", 1, true, 1000, "id", "at", "kind", "amount_cents", "company_id", "detail");
+
+        public static readonly LifeTable[] All =
+        {
+            Citizens, Slots, Drops, Jobs, Duty, Pay, Fines, Records, Detentions, Crimes, Stolen, Gear, FirstHour,
+            Companies, CompanyStaff, CompanyKeys, Premises, Fittings, Stock, Boxes, Orders, Bought, CompanyDays, Owed, CompanyLedger, TownLedger
+        };
     }
 
     /// <summary>One row to write or take away. The values are in the order of the columns; for a delete only the keys count.</summary>

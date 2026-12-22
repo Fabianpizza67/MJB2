@@ -16,8 +16,8 @@ namespace CityGame.UI
         private const float MinScale = 0.75f;
         private const float Width = 860f;
         private const float Height = 800f;
-        private static readonly string[] Tabs = { "Players", "Logins", "Money log", "Admin actions", "Invites", "Give / take money", "Apartments", "Items", "Jobs", "Police and law" };
-        private static readonly AdminRequest[] TabRequests = { AdminRequest.Players, AdminRequest.LoginLog, AdminRequest.MoneyLog, AdminRequest.AdminLog, AdminRequest.InviteList, AdminRequest.Players, AdminRequest.Apartment, AdminRequest.Life, AdminRequest.Life, AdminRequest.Life };
+        private static readonly string[] Tabs = { "Players", "Logins", "Money log", "Admin actions", "Invites", "Give / take money", "Apartments", "Items", "Jobs", "Police and law", "Companies" };
+        private static readonly AdminRequest[] TabRequests = { AdminRequest.Players, AdminRequest.LoginLog, AdminRequest.MoneyLog, AdminRequest.AdminLog, AdminRequest.InviteList, AdminRequest.Players, AdminRequest.Apartment, AdminRequest.Life, AdminRequest.Life, AdminRequest.Life, AdminRequest.Life };
         private const int InvitesTab = 4;
         private const int MoneyTab = 5;
         private const int HomesTab = 6;

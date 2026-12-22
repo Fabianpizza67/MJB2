@@ -124,7 +124,7 @@ namespace CityGame.Life
         private long WealthOf(LifePlayer player)
         {
             string account = WalletOf(player.client);
-            return Wallets.Service.GetCash(account) + Wallets.Service.GetBank(account);
+            return Wallets.Service.GetCash(account) + Wallets.Service.GetBank(account) + Companies.MoneyOf(player.owner);
         }
 
         private int MealsLeft(LifePlayer player)

@@ -83,7 +83,8 @@ namespace CityGame.World.Interiors
             k.Box(-1.9f, 1.9f, 0f, top - 0.3f, back, back + 0.06f, new Look(50, 92, 138, RoomSkin.Plaster));
             k.Box(-1.98f, 1.98f, top - 0.34f, top - 0.26f, back, back + 0.1f, RoomKit.Brass);
             m.Text("Gemeente  -  Town hall", new Vector3(0f, 2.5f, back + 0.08f), 0f, new Vector2(3.4f, 0.4f), new Color32(255, 255, 255, 255));
-            m.Text("Reception", new Vector3(0f, 0.6f, -5.86f), 0f, new Vector2(1.6f, 0.26f), Gold);
+            m.Text("Companies and buildings to rent", new Vector3(0f, 0.6f, -5.86f), 0f, new Vector2(3.2f, 0.24f), Gold);
+            desks.Add(new DeskSpec { kind = DeskKind.CompanyDesk, min = new Vector3(-1.9f, 0f, -6.6f), max = new Vector3(1.9f, 1.08f, -5.9f) });
             k.Computer(0.9f, 1.08f, -6.25f, 180f);
             k.OfficeChair(0.4f, 0f, -7.3f, 0f, new Look(60, 74, 96, RoomSkin.Fabric));
             k.Vase(-1.3f, 1.08f, -6.2f, new Look(70, 116, 150), new Look(236, 120, 60));

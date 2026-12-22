@@ -59,7 +59,7 @@ namespace CityGame.Life.UI
         private void Update()
         {
             LifeNet net = LifeNet.Instance;
-            if (net == null || PlayerHealth.LocalCollapsed || UiFocus.IsOpen || PhoneFocus.Active || !OnFoot)
+            if (net == null || PlayerHealth.LocalCollapsed || UiFocus.IsOpen || PhoneFocus.Active || Companies.UI.ShopPlacing.Active || !OnFoot)
             {
                 useStarted = -1f;
                 return;

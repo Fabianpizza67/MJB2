@@ -1,0 +1,238 @@
+using System;
+using System.Collections.Generic;
+using CityGame.World.Interiors;
+using CityGame.World.Island;
+using UnityEngine;
+
+namespace CityGame.Companies
+{
+    /// <summary>
+    /// Which buildings can be rented and where fittings may stand in them. The same sums on the server and on every client, so what the player sees in
+    /// placement mode is what the server says.
+    /// </summary>
+    public static class ShopFloor
+    {
+        public const float Grid = 0.25f;
+        public const float Reach = 3f;
+        public const int ShelfPlaces = 8;
+        public const int CratePlaces = 12;
+
+        private const float DoorDeep = 1.7f;
+
+        private static List<int> rentable;
+
+        /// <summary>The buildings (numbers in IslandData) that a company can rent: the shops, offices and warehouses without a use of their own.</summary>
+        public static IReadOnlyList<int> Rentable
+        {
+            get
+            {
+                if (rentable == null)
+                {
+                    List<int> list = new List<int>();
+                    IslandBuilding[] all = IslandData.Current.buildings;
+                    for (int i = 0; i < all.Length; i++)
+                    {
+                        if (all[i].kind == "shop" || (all[i].kind == "office" || all[i].kind == "warehouse") && !CityPlaces.Taken(all[i]))
+                        {
+                            list.Add(i);
+                        }
+                    }
+                    rentable = list;
+                }
+                return rentable;
+            }
+        }
+
+        public static bool CanRent(int building)
+        {
+            return ((List<int>)Rentable).Contains(building);
+        }
+
+        public static IslandBuilding Of(int building)
+        {
+            IslandBuilding[] all = IslandData.Current.buildings;
+            return building >= 0 && building < all.Length ? all[building] : null;
+        }
+
+        public static string Address(int building)
+        {
+            IslandBuilding b = Of(building);
+            return b == null ? "nowhere" : b.street + " " + b.number;
+        }
+
+        public static string TypeOf(int building)
+        {
+            string kind = Of(building).kind;
+            return kind == "shop" ? "Shop" : kind == "office" ? "Office" : "Warehouse";
+        }
+
+        public static int PlacesOf(FittingKind kind)
+        {
+            return kind == FittingKind.Shelf ? ShelfPlaces : kind == FittingKind.Crate ? CratePlaces : 0;
+        }
+
+        public static string NameOf(FittingKind kind)
+        {
+            switch (kind)
+            {
+                case FittingKind.Shelf: return "Shelf";
+                case FittingKind.Register: return "Cash register";
+                case FittingKind.Crate: return "Storage crate";
+                default: return "Shop sign";
+            }
+        }
+
+        /// <summary>Width and depth on the floor.</summary>
+        public static Vector2 Size(FittingKind kind)
+        {
+            return kind == FittingKind.Shelf ? new Vector2(1.5f, 0.5f) : kind == FittingKind.Register ? new Vector2(1.5f, 0.5f) : new Vector2(1f, 0.5f);
+        }
+
+        /// <summary>The floor inside the walls.</summary>
+        public static Rect Room(IslandBuilding b)
+        {
+            float half = b.width * 0.5f - HomeBuilder.Wall - 0.03f;
+            return Rect.MinMaxRect(-half, -b.depth + HomeBuilder.Wall + 0.02f, half, -HomeBuilder.Wall - 0.02f);
+        }
+
+        public static float Area(IslandBuilding b)
+        {
+            Rect r = Room(b);
+            return r.width * r.height;
+        }
+
+        /// <summary>The most fittings in one building.</summary>
+        public static int Most(IslandBuilding b)
+        {
+            return Mathf.Clamp(Mathf.FloorToInt(Area(b) / 5f), 4, 48);
+        }
+
+        public static Rect Foot(FittingKind kind, float x, float z, int turn)
+        {
+            Vector2 s = Size(kind);
+            if (turn % 180 != 0)
+            {
+                s = new Vector2(s.y, s.x);
+            }
+            return new Rect(x - s.x * 0.5f, z - s.y * 0.5f, s.x, s.y);
+        }
+
+        /// <summary>Null when a fitting may stand there, else why not. The one with the number <paramref name="self"/> is left out.</summary>
+        public static string WhyNot(IslandBuilding b, IReadOnlyList<Fitting> others, FittingKind kind, float x, float z, int turn, long self)
+        {
+            if (float.IsNaN(x) || float.IsNaN(z) || turn < 0 || turn >= 360 || turn % 90 != 0 || Mathf.Abs(x - Snap(x)) > 0.001f || Mathf.Abs(z - Snap(z)) > 0.001f)
+            {
+                return "That is not a place on the floor.";
+            }
+            Rect foot = Foot(kind, x, z, turn);
+            Rect room = Room(b);
+            if (foot.xMin < room.xMin - 0.001f || foot.xMax > room.xMax + 0.001f || foot.yMin < room.yMin - 0.001f || foot.yMax > room.yMax + 0.001f)
+            {
+                return "It must stand inside the building.";
+            }
+            float open = DoorPlan.EntranceWidth(b) * 0.5f + 0.2f;
+            Rect door = Rect.MinMaxRect(b.door - open, -DoorDeep, b.door + open, 0f);
+            if (Cuts(foot, door))
+            {
+                return "Keep the door free.";
+            }
+            for (int i = 0; i < others.Count; i++)
+            {
+                Fitting o = others[i];
+                if (o.placed && o.id != self && o.kind != FittingKind.Sign && Cuts(foot, Foot(o.kind, o.x, o.z, o.turn)))
+                {
+                    return "Something else is in the way.";
+                }
+            }
+            return null;
+        }
+
+        private static bool Cuts(Rect a, Rect b)
+        {
+            const float e = 0.01f;
+            return a.xMin < b.xMax - e && a.xMax > b.xMin + e && a.yMin < b.yMax - e && a.yMax > b.yMin + e;
+        }
+
+        public static float Snap(float v)
+        {
+            return Mathf.Round(v / Grid) * Grid;
+        }
+
+        /// <summary>The nearest free spot to where a new thing would like to stand. False when the room is full.</summary>
+        public static bool Find(IslandBuilding b, IReadOnlyList<Fitting> others, FittingKind kind, ref float x, ref float z, int turn)
+        {
+            Rect room = Room(b);
+            float bestX = 0f;
+            float bestZ = 0f;
+            float best = float.MaxValue;
+            for (float gx = Snap(room.xMin); gx <= room.xMax; gx += Grid)
+            {
+                for (float gz = Snap(room.yMin); gz <= room.yMax; gz += Grid)
+                {
+                    float d = (gx - x) * (gx - x) + (gz - z) * (gz - z);
+                    if (d < best && WhyNot(b, others, kind, gx, gz, turn, 0) == null)
+                    {
+                        best = d;
+                        bestX = gx;
+                        bestZ = gz;
+                    }
+                }
+            }
+            x = best < float.MaxValue ? bestX : x;
+            z = best < float.MaxValue ? bestZ : z;
+            return best < float.MaxValue;
+        }
+
+        /// <summary>Where the free shelf and register of a new shop stand.</summary>
+        public static bool Start(IslandBuilding b, IReadOnlyList<Fitting> others, FittingKind kind, out float x, out float z, out int turn)
+        {
+            Rect room = Room(b);
+            float side = b.door > 0.1f ? -1f : 1f;
+            if (kind == FittingKind.Register)
+            {
+                turn = 0;
+                x = side * (room.xMax - 1.2f);
+                z = room.yMin + 1.7f;
+            }
+            else
+            {
+                turn = side > 0f ? 90 : 270;
+                x = -side * room.xMax;
+                z = room.center.y;
+            }
+            return Find(b, others, kind, ref x, ref z, turn);
+        }
+
+        public static Vector3 World(IslandBuilding b, Fitting f, float ahead)
+        {
+            Vector3 front = Quaternion.Euler(0f, f.turn, 0f) * Vector3.forward;
+            return b.World(new Vector3(f.x, 0f, f.z) + front * ahead);
+        }
+
+        public static bool Inside(IslandBuilding b, Vector3 world, float extra)
+        {
+            Vector3 p = b.Local(world);
+            return Mathf.Abs(p.x) < b.width * 0.5f + extra && p.z < extra && p.z > -b.depth - extra && p.y > -1f && p.y < b.floorHeight;
+        }
+
+        /// <summary>The way of a customer: from the street to the shelf, to the register and out again.</summary>
+        public static Vector3[] Visit(IslandBuilding b, Fitting shelf, Fitting register, out Vector3[] leave)
+        {
+            Vector3 street = b.World(new Vector3(b.door + 1.5f, 0f, 5.5f));
+            Vector3 before = b.World(new Vector3(b.door, 0f, 1.2f));
+            Vector3 inside = b.World(new Vector3(b.door, 0f, -1.5f));
+            leave = new[] { inside, before, street };
+            return new[] { street, before, inside, World(b, shelf, 0.85f), World(b, register, 0.8f) };
+        }
+
+        public static float Length(Vector3[] way)
+        {
+            float sum = 0f;
+            for (int i = 1; i < way.Length; i++)
+            {
+                sum += Vector3.Distance(way[i - 1], way[i]);
+            }
+            return sum;
+        }
+    }
+}

@@ -179,6 +179,25 @@ namespace CityGame.World.Interiors
             }
         }
 
+        /// <summary>The rooms of a building are different from now on: made again at once where they are there, without a moment without a floor.</summary>
+        public void Rebuild(IslandBuilding building)
+        {
+            for (int i = 0; i < slots.Count; i++)
+            {
+                Slot s = slots[i];
+                if (s.part.building == building)
+                {
+                    s.work = null;
+                    if (s.solid != null)
+                    {
+                        Unload(s);
+                        MakeSolid(s);
+                        nextCheck = 0f;
+                    }
+                }
+            }
+        }
+
         private void MakeSolid(Slot s)
         {
             s.desks.Clear();

@@ -101,7 +101,7 @@ namespace CityGame.Phones.UI
             new[]
             {
                 IslandPlan.Named("Police station"), IslandPlan.Named("Post office"), IslandPlan.Named("Food bank"), IslandPlan.Named("Harbour office"), IslandPlan.Named("Ferry terminal"),
-                IslandPlan.Named("Cargo quay"), IslandPlan.Named("Warehouse"), IslandPlan.Named("Beach"), IslandPlan.Named("Prison island")
+                IslandPlan.Named("Cargo quay"), IslandPlan.Named("Car dealer"), IslandPlan.Named("Garage"), IslandPlan.Named("Driving school"), IslandPlan.Named("Warehouse"), IslandPlan.Named("Beach"), IslandPlan.Named("Prison island")
             },
             new[]
             {

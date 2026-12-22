@@ -22,6 +22,9 @@ namespace CityGame.Economy
         /// <summary>The outside world: unlimited source and sink of money.</summary>
         public const string External = "external";
 
+        /// <summary>The account of the town: sales tax, rent and fees of the town hall.</summary>
+        public const string Government = ShopPrefix + "government";
+
         private const string AccountPrefix = "account:";
         private const string SessionPrefix = "player:";
         private const string ShopPrefix = "shop:";

@@ -69,7 +69,7 @@ namespace CityGame.Life.EditorTools
                 await Until(() => CharacterService.Current.Find(Me) != null && CharacterService.Current.Find(Me).inWorld && Mine != null, "own character in the world");
                 // LIFE_PARTS=harbour,law runs only those parts.
                 string parts = Environment.GetEnvironmentVariable("LIFE_PARTS");
-                foreach ((string name, Func<Task> part) in new (string, Func<Task>)[] { ("pockets", Pockets), ("shops", Shops), ("work", Work), ("law", Law), ("harbour", Harbours), ("phone", Phone) })
+                foreach ((string name, Func<Task> part) in new (string, Func<Task>)[] { ("pockets", Pockets), ("shops", Shops), ("work", Work), ("law", Law), ("harbour", Harbours), ("company", Company), ("phone", Phone) })
                 {
                     if (string.IsNullOrEmpty(parts) || parts.Contains(name))
                     {
@@ -287,7 +287,7 @@ namespace CityGame.Life.EditorTools
             phone.SetFocus(true);
             await Frames(20);
             await Picture("phone-home");
-            foreach (string app in new[] { PhoneApps.Work, PhoneApps.Fines, PhoneApps.Police, PhoneApps.Welcome })
+            foreach (string app in new[] { PhoneApps.Work, PhoneApps.Fines, PhoneApps.Police, PhoneApps.Welcome, PhoneApps.Company })
             {
                 phone.Window.Open(app);
                 await Task.Delay(700);

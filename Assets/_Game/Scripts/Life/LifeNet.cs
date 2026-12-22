@@ -28,7 +28,10 @@ namespace CityGame.Life
         Spot = 10,
 
         /// <summary>The ferry ride of a new player is over.</summary>
-        Arrived = 11
+        Arrived = 11,
+
+        /// <summary>A shelf, crate or register on the floor of the own shop: a = its number, b = steps along the front, c = steps inwards times 4 plus the quarter turns.</summary>
+        PlaceFitting = 12
     }
 
     /// <summary>
@@ -89,6 +92,7 @@ namespace CityGame.Life
                 Instance = null;
                 LifeClient.Clear();
                 Scene.DroppedItems.Clear();
+                ForgetShops();
             }
         }
 
@@ -330,6 +334,7 @@ namespace CityGame.Life
                 case LifeAsk.HandsUp: return life.HandsUp(sender);
                 case LifeAsk.Spot: return life.UseSpot(sender, (int)a);
                 case LifeAsk.Arrived: return life.Arrived(sender);
+                case LifeAsk.PlaceFitting: return life.Companies.Place(sender, a, b * Companies.ShopFloor.Grid, (c >> 2) * Companies.ShopFloor.Grid, (c & 3) * 90);
                 default:
                     RpcGuard.Invalid(sender, "daily life request");
                     return null;

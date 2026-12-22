@@ -190,5 +190,30 @@
         "camera_cents_per_kmh": 400,
         "camera_most_cents": 40000,
         "camera_wait_seconds": 30.0
+    },
+    "company": {
+        "founding_cents": 10000,
+        "max_per_player": 3,
+        "sales_tax_percent": 9.0,
+        "rent_per_day_cents": 2000,
+        "rent_unpaid_days": 3,
+        "storage_fee_cents": 2500,
+        "shelf_cents": 4000,
+        "register_cents": 6000,
+        "crate_cents": 2500,
+        "sign_cents": 3000,
+        "key_copy_cents": 1000,
+        "shelf_place_amount": 20,
+        "crate_place_amount": 60,
+        "max_price_cents": 100000,
+        "wholesale_percent": 60.0,
+        "wholesale_crate_items": 10,
+        "wholesale_crates_per_day": 6,
+        "delivery_percent": 5.0,
+        "delivery_minutes": 10.0,
+        "npc_city_cents_per_day": 150000,
+        "npc_shop_cents_per_day": 30000,
+        "wage_cents": 6000,
+        "max_wage_cents": 50000
     }
 }

@@ -1,0 +1,100 @@
+using System.Collections.Generic;
+using CityGame.Life;
+using Unity.Netcode;
+
+namespace CityGame.Companies
+{
+    /// <summary>What stands in a shop and what lies on it, as it goes to the players nearby.</summary>
+    public struct FloorView : INetworkSerializable
+    {
+        public long company;
+        public long[] ids;
+        public byte[] kinds;
+
+        /// <summary>In steps of the floor grid.</summary>
+        public short[] x;
+        public short[] z;
+        public byte[] turns;
+
+        /// <summary>For every place on every fitting, one after the other: the item plus one (0 is empty), how many can be bought, and the price.</summary>
+        public short[] items;
+        public short[] amounts;
+        public int[] prices;
+
+        public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
+        {
+            serializer.SerializeValue(ref company);
+            serializer.SerializeValue(ref ids);
+            serializer.SerializeValue(ref kinds);
+            serializer.SerializeValue(ref x);
+            serializer.SerializeValue(ref z);
+            serializer.SerializeValue(ref turns);
+            serializer.SerializeValue(ref items);
+            serializer.SerializeValue(ref amounts);
+            serializer.SerializeValue(ref prices);
+        }
+
+        public static FloorView Of(Company c)
+        {
+            List<Fitting> placed = c.fittings.FindAll(f => f.placed && f.kind != FittingKind.Sign);
+            int places = 0;
+            for (int i = 0; i < placed.Count; i++)
+            {
+                places += placed[i].places.Length;
+            }
+            int n = placed.Count;
+            FloorView view = new FloorView
+            {
+                company = c.id, ids = new long[n], kinds = new byte[n], x = new short[n], z = new short[n], turns = new byte[n],
+                items = new short[places], amounts = new short[places], prices = new int[places]
+            };
+            int at = 0;
+            for (int i = 0; i < n; i++)
+            {
+                Fitting f = placed[i];
+                view.ids[i] = f.id;
+                view.kinds[i] = (byte)f.kind;
+                view.x[i] = Steps(f.x);
+                view.z[i] = Steps(f.z);
+                view.turns[i] = (byte)(f.turn / 90);
+                for (int p = 0; p < f.places.Length; p++, at++)
+                {
+                    StockPlace s = f.places[p];
+                    // What is in the crates is only for the people of the company: the others see that there is something.
+                    bool shelf = f.kind == FittingKind.Shelf;
+                    view.items[at] = s != null ? (short)(shelf ? Items.Find(s.item).index + 1 : 1) : (short)0;
+                    view.amounts[at] = s != null ? (short)(shelf ? s.Free : 1) : (short)0;
+                    view.prices[at] = s != null && shelf ? (int)s.price : 0;
+                }
+            }
+            return view;
+        }
+
+        public static short Steps(float metres)
+        {
+            return (short)System.Math.Round(metres / ShopFloor.Grid);
+        }
+
+        /// <summary>The same fittings again, on the computer of a player.</summary>
+        public List<Fitting> Fittings()
+        {
+            List<Fitting> list = new List<Fitting>();
+            int at = 0;
+            for (int i = 0; i < ids.Length; i++)
+            {
+                Fitting f = new Fitting
+                {
+                    id = ids[i], kind = (FittingKind)kinds[i], x = x[i] * ShopFloor.Grid, z = z[i] * ShopFloor.Grid, turn = turns[i] * 90, placed = true
+                };
+                f.places = new StockPlace[ShopFloor.PlacesOf(f.kind)];
+                for (int p = 0; p < f.places.Length; p++, at++)
+                {
+                    ItemDef def = Items.At(items[at] - 1);
+                    f.places[p] = def != null ? new StockPlace { item = def.id, amount = amounts[at], price = prices[at] } : null;
+                }
+                list.Add(f);
+            }
+            return list;
+        }
+    }
+}

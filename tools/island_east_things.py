@@ -90,8 +90,8 @@ def town():
     line_of("rowhome", "Dijkstraat", 0, 664, 686, -152, 180, row, 9.0, [2], 2.9)
     line_of("rowhome", "Dijkstraat", 0, 696, 804, -152, 180, row, 9.0, [2], 2.9)
     line_of("rowhome", "Vuurtorenweg", 0, 832, 896, -152, 180, row, 9.0, [2], 2.9)
-    line_of("office", "Havenweg", 1, 664, 720, 5, 0, [14.0, 16.0], 12.0, [2, 3], 3.3, 4.0, office[5:] + office[:5])
-    line_of("warehouse", "Havenweg", 1, 760, 856, 5, 0, [20.0, 24.0], 20.0, [1], 6.0, 6.0, ["Loods A", "Loods B", "Loods C", "Loods D"])
+    line_of("office", "Havenweg", 1, 664, 720, 5, 0, [14.0, 16.0], 12.0, [2, 3], 3.3, 4.0, office[5:7] + ["Rijschool"] + office[:5])
+    line_of("warehouse", "Havenweg", 1, 760, 856, 5, 0, [20.0, 24.0], 20.0, [1], 6.0, 6.0, ["Autohuis", "Garage", "Loods C", "Loods D"])
     line_of("warehouse", "Kraanweg", 0, 884, 940, 21, 180, [20.0, 24.0], 20.0, [1], 6.0, 6.0, ["Loods E", "Loods F"])
     house("warehouse", "Containerkade", 0, 978.5, 38, 90, 26, 20.0, 1, 6.5, "Havenloods", 0, 0, 3)
     house("warehouse", "Loodskade", 0, 786, 53.5, 0, 20, 14.0, 1, 5.5, "Loods G", 0, 0, 2)
@@ -105,7 +105,7 @@ def town():
     house("barn", "Boerenweg", 0, 66, -240, 270, 14, 18.0, 1, 5.0, "", 0, 0, 1)
     house("barn", "Zuiderdijk", 0, 100, -322, 180, 14, 18.0, 1, 5.0, "", 0, 0, 2)
     house("prison", "Slotpad", 0, 1108, -118, 270, 36, 26.0, 1, 4.2, "Penitentiaire Inrichting", 0, 0, 6)
-    places.extend([("Supermarket Marktstraat", 471, -124), ("Shopping street", 520, -118), ("Police station", 698, -67), ("Post office", 760, -67), ("Food bank", 828, -67), ("Harbour office", 906, 65),
+    places.extend([("Supermarket Marktstraat", 471, -124), ("Shopping street", 520, -118), ("Police station", 698, -67), ("Post office", 760, -67), ("Food bank", 828, -67), ("Car dealer", 772, 6.5), ("Garage", 802, 6.5), ("Driving school", 710, 6.5), ("Harbour office", 906, 65),
                    ("Ferry terminal", 826, 65), ("Cargo quay", 1004, 60), ("Warehouse", 981, 38), ("Beach", 700, 80), ("Prison island", 1092, -124), ("Farmland", 60, -170), ("South sea dyke", 300, -330),
                    ("Land kept for an airport (west)", 285, -245), ("Land kept for an airport (east)", 815, -245)])
     boards.extend([(285, -166, 0, "Reserved: airport west"), (815, -169, 0, "Reserved: airport east"), (520, -178, 0, "Farmland: free plots later"), (727, 22.6, 180, "P8 Harbour"), (779, 66.9, 180, "P7 Ferry"),

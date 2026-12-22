@@ -4,7 +4,7 @@ using UnityEngine;
 namespace CityGame.UI
 {
     /// <summary>
-    /// The tabs Items, Jobs, and Police and law. Each has a list, a few fields and buttons that send a console line; the server checks the rights and
+    /// The tabs Items, Jobs, Police and law, and Companies. Each has a list, a few fields and buttons that send a console line; the server checks the rights and
     /// logs what is done. A line that starts with "?" asks for a second click.
     /// </summary>
     public partial class AdminPanel
@@ -46,6 +46,16 @@ namespace CityGame.UI
                     new[] { "Fines", "fines {0}" }, new[] { "Take back fine (number)", "?refundfine {0}" }, new[] { "Record", "records {0}" },
                     new[] { "Clear record", "?clearrecord {0}" }, new[] { "Who is detained", "detentions" }, new[] { "Detain", "?sentence {0} {1} {2}" },
                     new[] { "Release", "release {0}" }, new[] { "Crime log", "crimes" }
+                }
+            },
+            new LifeTab
+            {
+                list = "companies", fields = new[] { "Company number or name", "Euros", "Day (YYYY-MM-DD)" },
+                buttons = new[]
+                {
+                    new[] { "Everything about it", "company {0}" }, new[] { "Freeze", "?freezecompany {0}" }, new[] { "End freeze", "unfreezecompany {0}" },
+                    new[] { "Delete", "?deletecompany {0}" }, new[] { "Give money", "?givecompany {0} {1}" }, new[] { "Take money", "?takecompany {0} {1}" },
+                    new[] { "Money today", "townmoney" }, new[] { "Money of a day", "townmoney {2}" }, new[] { "All companies", "companies" }
                 }
             }
         };

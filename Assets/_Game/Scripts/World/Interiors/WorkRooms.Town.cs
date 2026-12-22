@@ -228,11 +228,16 @@ namespace CityGame.World.Interiors
             k.Box(0.4f, 1.5f, 1.08f, 1.45f, back + 0.045f, back + 0.05f, new Look(214, 200, 150));
             k.Box(1.9f, 2.4f, 1.9f, 2.02f, back + 0.045f, back + 0.055f, new Look(204, 70, 50));
             k.Box(-0.4f, 0.0f, 1.85f, 1.94f, back + 0.045f, back + 0.055f, RoomKit.White);
-            for (int i = 0; i < 2; i++)
-            {
-                k.Desk(-6.4f + i * 12.8f, 0f, back, 0f, 1.7f, RoomKit.Oak);
-                k.OfficeChair(-6.4f + i * 12.8f, 0f, back + 1.1f, 180f, cloth);
-            }
+            k.Desk(-6.4f, 0f, back, 0f, 1.7f, RoomKit.Oak);
+            k.OfficeChair(-6.4f, 0f, back + 1.1f, 180f, cloth);
+            // The wholesale desk: crates for the shops of players.
+            k.Counter(4.9f, 8.0f, 0f, back + 1.5f, back + 2.2f, 1.06f, blue, RoomKit.Oak);
+            desks.Add(new DeskSpec { kind = DeskKind.Wholesale, min = new Vector3(4.9f, 0f, back + 1.5f), max = new Vector3(8.0f, 1.06f, back + 2.2f) });
+            k.Computer(7.3f, 1.06f, back + 1.85f, 180f);
+            k.Crate(5.3f, 0f, back + 0.35f, 0.6f, 0.5f, 0.5f);
+            k.Crate(5.95f, 0f, back + 0.35f, 0.6f, 0.5f, 0.5f);
+            k.Carton(5.4f, 0.5f, back + 0.35f, 0.44f, 0.34f, 0.4f);
+            m.Text("Groothandel  -  Wholesale", new Vector3(6.45f, 0.6f, back + 2.24f), 0f, new Vector2(2.7f, 0.22f), Light);
             k.Lockers(half, 0f, -3.2f, 270f, 6, new Look(76, 122, 142, RoomSkin.Metal));
             m.Text("Werkkleding", new Vector3(half - 0.5f, 2.1f, -3.2f), 270f, new Vector2(1.4f, 0.2f), Ink);
             for (int i = 0; i < 5; i++)

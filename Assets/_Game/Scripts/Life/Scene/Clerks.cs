@@ -30,7 +30,7 @@ namespace CityGame.Life.Scene
             At("market", string.Empty, WorkRooms.Tills[1].x - 0.85f, WorkRooms.Tills[1].z, 90f, CharacterMeshBuilder.Market),
             At("market", string.Empty, 7.6f, -6.2f, 90f, CharacterMeshBuilder.Market), At("foodbank", string.Empty, -2.2f, -7.5f, 0f, 0), At("foodbank", string.Empty, 1.2f, -7.5f, 0f, 0),
             At("post", Jobs.Courier, -3.6f, -6.7f, 0f, CharacterMeshBuilder.Post), At("post", string.Empty, 3.6f, -6.7f, 0f, CharacterMeshBuilder.Post),
-            At("harbour", string.Empty, 0f, -5.9f, 0f, CharacterMeshBuilder.Port), At("hall", string.Empty, -9.9f, -6.9f, 0f, 0), At("hall", string.Empty, -8.1f, -6.9f, 0f, 0),
+            At("harbour", string.Empty, 0f, -5.9f, 0f, CharacterMeshBuilder.Port), At("harbour", string.Empty, 6.6f, -10.9f, 0f, CharacterMeshBuilder.Port), At("hall", string.Empty, -9.9f, -6.9f, 0f, 0), At("hall", string.Empty, -8.1f, -6.9f, 0f, 0),
             At("hall", string.Empty, -0.5f, -7.1f, 0f, 0), At("bank", string.Empty, -1.6f, -7.1f, 0f, 0), At("bank", string.Empty, 1.8f, -7.1f, 0f, 0),
             At("keys", string.Empty, 0.6f, -6.1f, 0f, 0), At("police", string.Empty, 0.2f, LawRooms.DeskZ - 0.9f, 0f, CharacterMeshBuilder.Police),
             At("prison", string.Empty, 0.4f, -6.6f, 0f, CharacterMeshBuilder.Police)

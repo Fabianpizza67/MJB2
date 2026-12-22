@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using CityGame.Companies;
 using CityGame.Economy;
 using CityGame.World.Interiors;
 
@@ -59,6 +60,11 @@ namespace CityGame.Life
         private void CountPaid(long owner, string job, string day, long cents)
         {
             ledger.Add(DutyKey(owner, job, day));
+            if (CompanyWorld.IsDuty(job))
+            {
+                // Pay from a company does not count for what the town pays at most.
+                return;
+            }
             string key = owner + "|" + day;
             paidOn[key] = (paidOn.TryGetValue(key, out long before) ? before : 0) + cents;
         }
@@ -150,11 +156,26 @@ namespace CityGame.Life
             {
                 return "You do not work here. The job board is in the town hall.";
             }
+            return BeginDuty(player, id, job.uniform);
+        }
+
+        /// <summary>What somebody works as, in words.</summary>
+        private string WorkName(string duty)
+        {
+            JobDef job = Jobs.Find(duty);
+            Company company = Companies.OfDuty(duty);
+            return job != null ? job.name.ToLowerInvariant() : company != null ? "one of the people of " + company.name : "somebody else";
+        }
+
+        /// <summary>Starts the clock for a job of the town or a company. The caller has checked that they work there.</summary>
+        public string BeginDuty(LifePlayer player, string id, byte uniform)
+        {
             if (player.duty.Length > 0)
             {
-                return player.duty == id ? "You are already at work." : "You are still at work as " + Jobs.Find(player.duty).name.ToLowerInvariant() + ".";
+                return player.duty == id ? "You are already at work." : "You are still at work as " + WorkName(player.duty) + ". Stop there first.";
             }
-            string no = StartGear(player, job);
+            JobDef job = Jobs.Find(id);
+            string no = job != null ? StartGear(player, job) : null;
             if (no != null)
             {
                 return no;
@@ -162,7 +183,7 @@ namespace CityGame.Life
             player.duty = id;
             player.idle = 0f;
             player.idleTold = false;
-            player.uniform = job.uniform;
+            player.uniform = uniform;
             ShowStatus(player);
             Notify(player.owner, LifeView.Task);
             Notify(player.owner, LifeView.Phone);
@@ -306,8 +327,49 @@ namespace CityGame.Life
             return paid;
         }
 
+        /// <summary>There is a day in this job that was worked long enough and is not settled yet.</summary>
+        public bool HasOpenDuty(long owner, string job)
+        {
+            foreach (DutyDay day in duty.Values)
+            {
+                if (day.owner == owner && day.job == job && !day.paid && day.seconds >= config.jobs.minutes_needed * 60)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>A day of work for a company: paid from its account, or written down as owed. Either way the day is closed, in the same stored change.</summary>
+        private long PayCompanyDay(DutyDay day)
+        {
+            string key = DutyKey(day.owner, day.job, day.day);
+            LifeChange change = new LifeChange();
+            bool owed = false;
+            long cents = ledger.Contains(key) ? 0 : Companies.PayWage(day.job, day.owner, day.day, change, out owed);
+            if (cents == 0)
+            {
+                return 0;
+            }
+            day.paid = true;
+            ledger.Add(key);
+            change.Write(LifeTables.Duty, day.owner, day.job, day.day, (int)day.seconds, true);
+            Store(change);
+            if (owed)
+            {
+                return 0;
+            }
+            TellOwner(day.owner, "Pay from " + Companies.OfDuty(day.job).name + ": " + Money.Format(cents) + ".");
+            Notify(day.owner, LifeView.Phone);
+            return cents;
+        }
+
         private long PayDay(DutyDay day, string by)
         {
+            if (CompanyWorld.IsDuty(day.job))
+            {
+                return PayCompanyDay(day);
+            }
             string key = day.owner + "|" + day.day;
             long before = paidOn.TryGetValue(key, out long got) ? got : 0;
             long cents = Math.Min(config.jobs.pay_cents, config.jobs.daily_cap_cents - before);
@@ -333,7 +395,7 @@ namespace CityGame.Life
         }
 
         /// <summary>The wallet of somebody, also when they are not here.</summary>
-        private string OpenAccount(long owner)
+        public string OpenAccount(long owner)
         {
             ulong client = ClientOf(owner);
             if (client != ulong.MaxValue)
@@ -373,6 +435,10 @@ namespace CityGame.Life
                 title = board ? "Jobs" : "My work", text = "Work at least " + config.jobs.minutes_needed + " minutes a day in a job and you get " + Money.Format(config.jobs.pay_cents)
                     + " for it at midnight, at most " + Money.Format(config.jobs.daily_cap_cents) + " a day in all."
             };
+            if (board)
+            {
+                page.Button("Companies of players that look for people", "companies");
+            }
             for (int i = 0; i < Jobs.All.Length; i++)
             {
                 JobDef job = Jobs.All[i];
@@ -405,6 +471,11 @@ namespace CityGame.Life
 
         private string JobBoardAct(LifePlayer player, string act)
         {
+            if (act == "companies")
+            {
+                GoTo("cojobs");
+                return null;
+            }
             return act.StartsWith("take ", StringComparison.Ordinal) ? TakeJob(player.owner, act.Substring(5)) : act.StartsWith("quit ", StringComparison.Ordinal) ? QuitJob(player.owner, act.Substring(5)) : null;
         }
     }
