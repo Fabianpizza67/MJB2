@@ -2267,3 +2267,8 @@ Two causes, both older than build 7:
 - A computer that is still busy with its first look at the world gets 10 seconds more. After a hiccup of the server itself, it first reads what was waiting before it throws anybody out.
 - Dragging the window of the game on Windows stops the game while the mouse is down. Longer than 10 seconds of that now ends the connection; it was 15 seconds.
 - **Linux:** a UDP socket that is not connected does not get these errors there, and behind nginx the server only ever talks to nginx, so the first cause should not exist on the VM. The second one did, and its fix does not depend on the system. Not tried on Linux.
+
+### After the report: frame time on High in the old city
+- **No regression; the measurement was wrong** (see PERF.md, "Measured again"). Measured side by side, build 7 is as fast as build 6 or a little faster. So no lights, shadows or rooms were changed, and High looks the same.
+- The performance test was repaired instead: it warms up, fixes the time of day and the weather, and shows processor and graphics card separately. `HarbourShips.TestTime` puts the ships at the quay for it.
+- Build 7 stays build 7 with protocol 16: it was never published. The builds in `Builds` were made again.

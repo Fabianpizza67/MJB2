@@ -17,6 +17,9 @@ namespace CityGame.World
         /// <summary>The ride of a new player has the ferry for itself: metres from the quay, or a negative number for the timetable.</summary>
         public static float RideAway { get; set; } = -1f;
 
+        /// <summary>For measuring and pictures: the ships as they are at this moment (UTC) instead of now.</summary>
+        public static DateTime? TestTime { get; set; }
+
         /// <summary>The ferry as it is drawn now.</summary>
         public static Transform FerryNow { get; private set; }
 
@@ -24,6 +27,7 @@ namespace CityGame.World
         private static void ResetOnPlay()
         {
             RideAway = -1f;
+            TestTime = null;
             FerryNow = null;
         }
 
@@ -46,7 +50,7 @@ namespace CityGame.World
             {
                 return;
             }
-            Refresh(DateTime.UtcNow);
+            Refresh(TestTime ?? DateTime.UtcNow);
         }
 
         /// <summary>Puts the ships in their places for a moment in time.</summary>

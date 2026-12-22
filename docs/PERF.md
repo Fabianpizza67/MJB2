@@ -253,6 +253,8 @@ measured on the target laptop.**
 
 ### Measured (`City/Run Island Performance Test`, editor host, development PC with a Ryzen 7 7700X)
 
+**The High numbers in this table are wrong, see "Measured again" below:** the graphics card was still slow after standing idle and other programs used it.
+
 Taken when the ground, roads and buildings of the big part were there, **before** the new rooms, the people behind the counters and the ships.
 
 | Place | Low: draw calls | High: draw calls / frame |
@@ -285,3 +287,29 @@ So about 0.02 ms and 8 MB for every player who is somewhere else. **32 players w
 straight line it would be about 1.1 ms a frame.
 
 These are editor numbers from a fast PC. **Not measured on a laptop with an i3 or on the VM.**
+
+### Measured again, with a warm graphics card (build 6 and build 7, 22 December 2026)
+
+The old city on High seemed to have gone from 9 to 16 ms. It had not. With nothing changed, the same view went from 17.0 to 8.7 ms in about twenty seconds: the main thread was waiting for the graphics card, which was slow after standing
+idle and busy with other programs. The test now waits until the frames are steady, always takes one o'clock in dry weather, and gives the time of the processor and the card separately. Build 6 was measured with the same test,
+one minute before. Same PC (Ryzen 7 7700X, RTX 4070), editor host, middle frame:
+
+| Place | Build 6 | Build 7 | Draw calls in build 7 |
+|---|---|---|---|
+| Old city spawn, High (start and end of the test) | 6.5 and 6.6 ms | 6.7 and 6.2 ms | 1864 |
+| Old city spawn, Medium | 5.7 ms | 5.3 ms | 566 |
+| Old city spawn, Low | 4.8 and 4.7 ms | 4.3 and 4.3 ms | 135 |
+| Canal street, High | 6.3 ms | 6.0 ms | 721 |
+| In the cafe, High | 6.5 ms | 6.3 ms | 948 |
+| In an apartment, High | 6.3 ms | 6.0 ms | 946 |
+| In the town hall, High | 6.6 ms | 6.1 ms | 1114 |
+| In a new home, High / Medium / Low | - | 5.5 / 4.3 / 4.0 ms | 950 / 285 / 94 |
+| The street of that home, High / Medium / Low | - | 5.4 / 4.3 / 4.2 ms | 627 / 235 / 84 |
+| Shopping street, High / Low | - | 5.3 / 4.0 ms | 746 / 86 |
+| Large junction, High / Low | - | 5.1 / 4.0 ms | 903 / 84 |
+| Ferry quay, High / Low | - | 5.0 / 3.9 ms | 581 / 64 |
+| Harbour with the big cargo ship, High / Medium / Low | - | 4.8 / 4.1 / 3.8 ms | 261 / 128 / 54 |
+
+Rooms come and go as they should: none are drawn at the old city spawn and at the ferry, three in a street of homes, eight between the shops. The harbour and the new rooms cost less than the places next to them, so nothing was made simpler.
+
+`-profilespot` with this test shows what the main thread does at the old city spawn, and what the picture costs without shadows, water and every material. About 4 ms of every frame here is the editor. **Not measured on a laptop.**

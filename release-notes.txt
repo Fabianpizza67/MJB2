@@ -1,5 +1,5 @@
 - The island is about five times bigger: a new town with canals, a shopping street, a harbour, farmland and a beach
-- New players arrive by ferry and get a short list for their first hour. You can watch the ride again in the Esc menu
+- New players arrive by ferry and get a short list for their first hour.
 - Every room is redone: real walls and floors, curtains, lamps, and furniture that looks like furniture. Your free flat got worse
 - Walk into most of the new houses and shops, and also offices, warehouses and barns
 - Carry things in your pockets (Tab or I, keys 1 to 6). Drop them, pick them up, or hand them to somebody. The supermarket sells a backpack
@@ -8,4 +8,4 @@
 - Police with handcuffs, fines, a radio and a station with cells. There are speed cameras and red-light cameras
 - Pickpockets, car thieves and a shop to rob, and a small prison island for whoever gets caught
 - Parking places everywhere: along the streets, car parks and driveways
-- Ships come and go in the harbour
+- Did your game crash? Start it again and you are back at once, in the same place with your things

@@ -89,7 +89,10 @@ namespace CityGame.World.EditorTools
                 if (SessionState.GetBool(PerfKey, false))
                 {
                     await Measure();
-                    await Travel();
+                    if (Array.IndexOf(Environment.GetCommandLineArgs(), "-notravel") < 0)
+                    {
+                        await Travel();
+                    }
                 }
                 else
                 {
@@ -213,54 +216,6 @@ namespace CityGame.World.EditorTools
             await Go(new Vector3(100f, 0.3f, 7f), 0f);
             await Until(() => !CityDoors.IsOpen(front), "doors: a door that was left open closes when nobody is near", 5f);
             Check(true, "doors: left open, closed by itself");
-        }
-
-        private static readonly Vector3[] Spots =
-        {
-            new Vector3(-7f, 0.3f, 7f), new Vector3(185f, 0.3f, 9f), new Vector3(200f, 0.3f, 58f), new Vector3(236f, 0.3f, 23.2f), new Vector3(281f, 0.3f, -26f), new Vector3(-40f, 0.9f, 85.2f),
-            new Vector3(405f, 0.3f, 7f), new Vector3(410f, 0.3f, -118f), new Vector3(640f, 0.3f, 7f), new Vector3(780f, 0.3f, 90f), new Vector3(690f, 0.3f, -75f), new Vector3(120f, 0.3f, -166f)
-        };
-
-        private static readonly float[] Yaws = { 90f, 80f, 90f, 330f, 335f, 60f, 80f, 90f, 260f, 120f, 80f, 200f };
-        private static readonly string[] SpotNames = { "old city spawn", "canal street", "back street", "in the cafe", "in an apartment", "in the town hall", "new town canal", "shopping street", "new town junction", "ferry quay", "police and offices", "farmland" };
-
-        private static async Task Measure()
-        {
-            QualitySettings.vSyncCount = 0;
-            Application.targetFrameRate = -1;
-            foreach (GraphicsPreset preset in new[] { GraphicsPreset.Low, GraphicsPreset.High })
-            {
-                GraphicsSettings.Instance.SetPreset(preset);
-                QualitySettings.vSyncCount = 0;
-                for (int i = 0; i < Spots.Length; i++)
-                {
-                    await Go(Spots[i], Yaws[i]);
-                    await Task.Delay(1000);
-                    int frames = 0;
-                    long batches = 0;
-                    long draws = 0;
-                    long triangles = 0;
-                    int last = Time.frameCount;
-                    double start = EditorApplication.timeSinceStartup;
-                    int first = Time.frameCount;
-                    while (EditorApplication.timeSinceStartup - start < 1.2d)
-                    {
-                        await Task.Delay(10);
-                        if (Time.frameCount != last)
-                        {
-                            last = Time.frameCount;
-                            frames++;
-                            batches += UnityStats.batches;
-                            draws += UnityStats.drawCalls;
-                            triangles += UnityStats.triangles;
-                        }
-                    }
-                    double ms = (EditorApplication.timeSinceStartup - start) * 1000d / Math.Max(1, Time.frameCount - first);
-                    Numbers.AppendLine(string.Format(CultureInfo.InvariantCulture, "{0,-5} {1,-18} batches {2,5} draw calls {3,5} triangles {4,8} frame {5:0.00} ms", preset, SpotNames[i],
-                        batches / Math.Max(1, frames), draws / Math.Max(1, frames), triangles / Math.Max(1, frames), ms));
-                    await Picture(preset + "-" + i);
-                }
-            }
         }
 
         /// <summary>From the old city over the bridge into the neighbourhood at 80 km/h: the longest frame says whether loading hitches.</summary>
