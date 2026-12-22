@@ -285,6 +285,7 @@ namespace CityGame.Vehicles
                 Log(entry.saved.plate + " hit " + NameOf(clientId) + " at " + kmh.ToString("0") + " km/h" + (hospital ? " (hard)." : "."));
                 PlayerMessages.Send(clientId, "You were hit by a car (" + kmh.ToString("0") + " km/h).");
                 PedestrianHit?.Invoke(clientId, kmh, hospital);
+                HitSomebody?.Invoke(entry, kmh);
             }
         }
 

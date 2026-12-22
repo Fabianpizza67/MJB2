@@ -1,5 +1,6 @@
 using CityGame.Characters;
 using CityGame.Characters.Animation;
+using CityGame.Player;
 using UnityEngine;
 
 namespace CityGame.Life.Scene
@@ -24,6 +25,8 @@ namespace CityGame.Life.Scene
         private bool leaves;
         private Vector2 velocity;
         private bool registered;
+        private IPlayerMount seat;
+        private readonly SeatPose fit = new SeatPose();
 
         public Transform Anchor => transform;
         public bool IsLocal => false;
@@ -55,6 +58,13 @@ namespace CityGame.Life.Scene
             leaves = disappear;
         }
 
+        /// <summary>Sits down in a car and stays there. The figure has to be a part of that car.</summary>
+        public void Sit(IPlayerMount place)
+        {
+            seat = place;
+            place.Fit(Model.BodyType, Model.BaseScale, fit);
+        }
+
         public void Nod()
         {
             emote = Emotes.Nod;
@@ -72,6 +82,10 @@ namespace CityGame.Life.Scene
         private void Update()
         {
             velocity = Vector2.zero;
+            if (seat != null)
+            {
+                return;
+            }
             if (way != null)
             {
                 Vector3 to = way[step] - transform.position;
@@ -118,6 +132,14 @@ namespace CityGame.Life.Scene
             inputs.lookPitch = 4f;
             inputs.velocity = velocity;
             inputs.grounded = true;
+            if (seat != null)
+            {
+                inputs.seated = true;
+                inputs.seatPosition = seat.SeatPosition;
+                inputs.seatYaw = seat.SeatYaw;
+                inputs.seatTurn = seat.Vehicle.rotation;
+                inputs.fit = fit;
+            }
             inputs.emote = emote;
             inputs.emoteSerial = emoteSerial;
         }

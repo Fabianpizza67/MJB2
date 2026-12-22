@@ -22,7 +22,7 @@ namespace CityGame.Vehicles
             }
             long ownerId = OwnerIdOf(clientId);
             int limit = config.economy.max_cars_per_account;
-            if (CountOwned(ownerId) >= limit)
+            if (CountLent(ownerId) >= limit)
             {
                 return "You already have " + limit + " cars. Return one at the kiosk first.";
             }
@@ -43,7 +43,7 @@ namespace CityGame.Vehicles
             System.Collections.Generic.List<VehicleEntry> mine = new System.Collections.Generic.List<VehicleEntry>();
             foreach (VehicleEntry entry in byId.Values)
             {
-                if (entry.saved.ownerAccountId == ownerId)
+                if (entry.saved.ownerAccountId == ownerId && !IsBought(entry))
                 {
                     mine.Add(entry);
                 }
@@ -62,7 +62,7 @@ namespace CityGame.Vehicles
             }
             if (returned == 0)
             {
-                return busy > 0 ? "Your cars are in use: get everybody out first." : "You have no cars to return.";
+                return busy > 0 ? "Your cars are in use: get everybody out first." : "You have no cars of the test lot. A car you bought stays yours: sell it to the dealer or to somebody else.";
             }
             Log(NameOf(clientId) + " returned " + returned + " test car(s).");
             return "Returned " + returned + " car(s)." + (busy > 0 ? " " + busy + " in use stayed." : string.Empty);

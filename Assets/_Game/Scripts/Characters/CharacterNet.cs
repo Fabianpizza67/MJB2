@@ -60,6 +60,9 @@ namespace CityGame.Characters
         public FixedString128Bytes cardLastName;
         public long cardIssuedTicks;
 
+        /// <summary>When the driving licence was given, or 0.</summary>
+        public long licenceTicks;
+
         public bool HasValidCard => cardStatus == (byte)IdCardStatus.Valid;
 
         public static OwnCharacterState From(CharacterEntry entry)
@@ -69,7 +72,7 @@ namespace CityGame.Characters
             {
                 mode = entry.Mode, freeRedo = entry.FreeRedo, arrivalDone = record.arrivalDone, inWorld = entry.inWorld,
                 firstName = Fit(record.firstName), lastName = Fit(record.lastName), citizenNumber = record.citizenNumber ?? string.Empty,
-                cardStatus = NoCard
+                cardStatus = NoCard, licenceTicks = CharacterLicences.Of(entry.clientId)
             };
             if (record.card != null)
             {
@@ -115,6 +118,7 @@ namespace CityGame.Characters
             serializer.SerializeValue(ref cardFirstName);
             serializer.SerializeValue(ref cardLastName);
             serializer.SerializeValue(ref cardIssuedTicks);
+            serializer.SerializeValue(ref licenceTicks);
         }
 
         public bool Equals(OwnCharacterState other)
@@ -122,7 +126,8 @@ namespace CityGame.Characters
             return mode == other.mode && freeRedo == other.freeRedo && arrivalDone == other.arrivalDone && inWorld == other.inWorld
                 && firstName.Equals(other.firstName) && lastName.Equals(other.lastName) && citizenNumber.Equals(other.citizenNumber)
                 && cardStatus == other.cardStatus && cardVersion == other.cardVersion && cardPose == other.cardPose && cardGender == other.cardGender
-                && cardFirstName.Equals(other.cardFirstName) && cardLastName.Equals(other.cardLastName) && cardIssuedTicks == other.cardIssuedTicks;
+                && cardFirstName.Equals(other.cardFirstName) && cardLastName.Equals(other.cardLastName) && cardIssuedTicks == other.cardIssuedTicks
+                && licenceTicks == other.licenceTicks;
         }
     }
 
@@ -136,6 +141,7 @@ namespace CityGame.Characters
         public byte pose;
         public int version;
         public long issuedTicks;
+        public long licenceTicks;
         public ulong body;
         public ulong outfit;
         public byte width;
@@ -149,12 +155,13 @@ namespace CityGame.Characters
             serializer.SerializeValue(ref pose);
             serializer.SerializeValue(ref version);
             serializer.SerializeValue(ref issuedTicks);
+            serializer.SerializeValue(ref licenceTicks);
             serializer.SerializeValue(ref body);
             serializer.SerializeValue(ref outfit);
             serializer.SerializeValue(ref width);
         }
 
-        public static ShownCard From(CharacterRecord record)
+        public static ShownCard From(CharacterRecord record, long licence)
         {
             IdCardRecord card = record.card;
             CharacterLooks looks = record.looks;
@@ -162,7 +169,7 @@ namespace CityGame.Characters
             return new ShownCard
             {
                 firstName = OwnCharacterState.Fit(card.firstName), lastName = OwnCharacterState.Fit(card.lastName), citizenNumber = card.citizenNumber ?? string.Empty,
-                gender = card.gender, pose = card.pose, version = card.version, issuedTicks = card.issuedAtUtc.Ticks, body = looks.PackBody(), outfit = looks.PackOutfit(), width = looks.width
+                gender = card.gender, pose = card.pose, version = card.version, issuedTicks = card.issuedAtUtc.Ticks, licenceTicks = licence, body = looks.PackBody(), outfit = looks.PackOutfit(), width = looks.width
             };
         }
 

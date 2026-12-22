@@ -28,7 +28,11 @@ namespace CityGame.World.Interiors
         CompanyDesk = 15,
 
         /// <summary>The harbour office: goods by the crate for companies.</summary>
-        Wholesale = 16
+        Wholesale = 16,
+
+        CarDealer = 17,
+        Garage = 18,
+        DrivingSchool = 19
     }
 
     public struct DeskSpec

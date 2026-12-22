@@ -88,6 +88,7 @@ namespace CityGame.Life
             new OffenceEntry { id = "red_light", name = "Driving through a red light", cents = 8000 },
             new OffenceEntry { id = "reckless", name = "Dangerous driving", cents = 12000 },
             new OffenceEntry { id = "wrong_side", name = "Driving on the wrong side", cents = 6000 },
+            new OffenceEntry { id = "no_licence", name = "Driving without a licence", cents = 15000 },
             new OffenceEntry { id = "no_lights", name = "Driving without lights", cents = 3000 },
             new OffenceEntry { id = "nuisance", name = "Causing a nuisance", cents = 4000 },
             new OffenceEntry { id = "disobeying", name = "Not following orders", cents = 7500 },
@@ -149,6 +150,7 @@ namespace CityGame.Life
         public JobRules jobs = new JobRules();
         public LawRules law = new LawRules();
         public CompanyRules company = new CompanyRules();
+        public CarTradeRules cars = new CarTradeRules();
 
         public static LifeConfig Parse(string json)
         {
@@ -217,10 +219,28 @@ namespace CityGame.Life
             law.robbery_least_cents = Math.Max(0, Math.Min(1000000, law.robbery_least_cents));
             law.robbery_most_cents = Math.Max(law.robbery_least_cents, Math.Min(1000000, law.robbery_most_cents));
             company.Limit();
+            cars.Limit();
+            AddNewOffences();
             for (int i = 0; law.offences != null && i < law.offences.Length; i++)
             {
                 law.offences[i].cents = Mathf.Clamp(law.offences[i].cents, 0, 10000000);
             }
+        }
+
+        /// <summary>A list in a file from before an update misses the offences that came with it.</summary>
+        private void AddNewOffences()
+        {
+            OffenceEntry[] known = new LawRules().offences;
+            System.Collections.Generic.List<OffenceEntry> all = new System.Collections.Generic.List<OffenceEntry>(law.offences ?? new OffenceEntry[0]);
+            int had = all.Count;
+            for (int i = 0; i < known.Length; i++)
+            {
+                if (!all.Exists(o => o.id == known[i].id))
+                {
+                    all.Insert(Math.Min(i, all.Count), known[i]);
+                }
+            }
+            law.offences = all.Count == had ? law.offences : all.ToArray();
         }
 
         private static void LimitPrices(PriceEntry[] list)

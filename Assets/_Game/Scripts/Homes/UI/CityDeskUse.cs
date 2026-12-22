@@ -29,6 +29,9 @@ namespace CityGame.Homes.UI
                     case DeskKind.PrisonDesk: return "E: Prison reception";
                     case DeskKind.CompanyDesk: return "E: Companies and buildings";
                     case DeskKind.Wholesale: return "E: Wholesale desk";
+                    case DeskKind.CarDealer: return "E: Car dealer";
+                    case DeskKind.Garage: return "E: Garage";
+                    case DeskKind.DrivingSchool: return "E: Driving school";
                     case DeskKind.FlatInside: return Desk.flat == HomeClient.OwnFlat ? "Your bed: you wake up here when you were away for a while" : null;
                     default: return null;
                 }
@@ -52,6 +55,9 @@ namespace CityGame.Homes.UI
                 case DeskKind.PrisonDesk: return "prison";
                 case DeskKind.CompanyDesk: return "companydesk";
                 case DeskKind.Wholesale: return "wholesale";
+                case DeskKind.CarDealer: return "dealer";
+                case DeskKind.Garage: return "garage";
+                case DeskKind.DrivingSchool: return "school";
                 default: return null;
             }
         }

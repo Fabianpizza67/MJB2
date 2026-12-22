@@ -51,6 +51,8 @@ namespace CityGame.Life.EditorTools
                 Hurt = (id, amount, why) => hurt[id] = (hurt.TryGetValue(id, out float before) ? before : 0f) + amount,
                 Place = (id, position, yaw) => places[id] = position
             };
+            // Most tests are not about driving.
+            life.config.cars.police_requires_licence = false;
             life.Where = id => places.TryGetValue(id, out Vector3 place) ? place : Vector3.zero;
             life.ClientOf = owner =>
             {

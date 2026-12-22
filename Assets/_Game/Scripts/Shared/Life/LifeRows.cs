@@ -73,10 +73,20 @@ namespace CityGame.Life
             "id", "company_id", "at", "kind", "amount_cents", "tax_cents", "account_id", "detail");
         public static readonly LifeTable TownLedger = new LifeTable("town_ledger", 1, true, 1000, "id", "at", "kind", "amount_cents", "company_id", "detail");
 
+        // Migration 017.
+        public static readonly LifeTable CarPapers = new LifeTable("car_papers", 1, false, 0, "vehicle_id", "new_cents", "bought_at");
+        public static readonly LifeTable CarAdverts = new LifeTable("car_adverts", 1, false, 0, "vehicle_id", "seller_id", "price_cents", "since");
+        public static readonly LifeTable CarSales = new LifeTable("car_sales", 1, true, 1000,
+            "id", "at", "kind", "plate", "model", "seller_id", "buyer_id", "price_cents", "fee_cents");
+        public static readonly LifeTable Licences = new LifeTable("driving_licences", 1, false, 0, "account_id", "course_at", "theory_at", "issued_at", "revoked_at");
+        public static readonly LifeTable Stations = new LifeTable("filling_stations", 1, false, 0, "station_id", "owner_id", "litres", "kwh", "earned_cents");
+        public static readonly LifeTable DrivingTests = new LifeTable("driving_tests", 1, false, 0, "vehicle_id", "account_id", "paid_cents", "started_at");
+
         public static readonly LifeTable[] All =
         {
             Citizens, Slots, Drops, Jobs, Duty, Pay, Fines, Records, Detentions, Crimes, Stolen, Gear, FirstHour,
-            Companies, CompanyStaff, CompanyKeys, Premises, Fittings, Stock, Boxes, Orders, Bought, CompanyDays, Owed, CompanyLedger, TownLedger
+            Companies, CompanyStaff, CompanyKeys, Premises, Fittings, Stock, Boxes, Orders, Bought, CompanyDays, Owed, CompanyLedger, TownLedger,
+            CarPapers, CarAdverts, CarSales, Licences, Stations, DrivingTests
         };
     }
 

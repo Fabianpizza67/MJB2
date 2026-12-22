@@ -187,7 +187,7 @@ namespace CityGame.Vehicles
             {
                 if (entry.saved.engineBroken && (entry.saved.ownerAccountId == person || HasKey(person, entry.saved.id)))
                 {
-                    return Repair(clientId, entry, VehicleConfigStore.Current.economy.mechanic_cents);
+                    return Repair(clientId, entry, VehicleConfigStore.Current.economy.mechanic_cents, true);
                 }
             }
             return null;

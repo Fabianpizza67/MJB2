@@ -21,6 +21,9 @@ namespace CityGame.Life.EditorTools
             }
             Life.EndDuty(Mine);
             Life.QuitJob(Mine.owner, Jobs.Port);
+            LifeChange licence = new LifeChange();
+            Life.Cars.GiveLicence(Mine.owner, licence);
+            Life.Store(licence);
             Life.TakeJob(Mine.owner, Jobs.Police);
             await GoTo(LawRooms.StationFront, LawRooms.Station.yaw + 180f);
             await Picture("station-front");

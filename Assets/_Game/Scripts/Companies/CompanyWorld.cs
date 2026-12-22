@@ -301,19 +301,19 @@ namespace CityGame.Companies
             return Wallets.Service.GetBank(c.Account);
         }
 
-        private static void Ready(string account)
+        internal static void Ready(string account)
         {
             Wallets.Service.Open(account, 0, 0);
         }
 
         /// <summary>Money as part of a change. True for nothing at all.</summary>
-        private static bool Move(string from, MoneyKind fromKind, string to, MoneyKind toKind, long cents, string reason, LifeChange change)
+        internal static bool Move(string from, MoneyKind fromKind, string to, MoneyKind toKind, long cents, string reason, LifeChange change)
         {
             return cents <= 0 || Wallets.Service.TryTransferBundled(from, fromKind, to, toKind, cents, reason, change.money.Add);
         }
 
         /// <summary>A player pays in the way they like best, or else in the other. Null when paid.</summary>
-        private string PlayerPays(LifePlayer player, long cents, bool cashFirst, string to, string reason, LifeChange change, out bool card)
+        internal string PlayerPays(LifePlayer player, long cents, bool cashFirst, string to, string reason, LifeChange change, out bool card)
         {
             string account = life.WalletOf(player.client);
             card = !cashFirst;
@@ -346,7 +346,7 @@ namespace CityGame.Companies
             change.Write(LifeTables.CompanyLedger, line.id, c.id, line.at, kind, amount, tax, account, line.detail);
         }
 
-        private void BookTown(LifeChange change, string kind, long amount, long company, string detail)
+        internal void BookTown(LifeChange change, string kind, long amount, long company, string detail)
         {
             if (amount > 0)
             {

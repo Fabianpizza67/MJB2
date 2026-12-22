@@ -2323,3 +2323,23 @@ Two causes, both older than build 7:
   a rented shop, so buildings must never change their order there; new ones only at the end.
 - **Deleting a company** sends its money to the owner and frees the building. Its books stay in the database.
 - **Checks:** 187 for companies, among them a whole day with two shops, a customer who also leaves in the middle, wages and rent: every cent and every thing is counted before and after, in memory and in what was stored.
+
+### Part 3: car economy and driving licences
+- **Bought and lent cars:** a car from the dealer has "papers" (`car_papers`: new price and date). Every car from before, and every car of the test lot, has none: it is lent for free, stays with its owner and keeps working, but cannot be sold.
+  Otherwise the free test lot would be a money machine. "Return my cars" and the limit of the test lot leave bought cars alone. An admin can give an old car papers with `carvalue <plate> <euros>`.
+- **Value:** 1 % of the new price less every real day, never under 30 %, less what the repair costs, and at least a tenth of that. The dealer gives 60 % of the value. All of it is in the block `cars` of `life.config.json`.
+- **Dealer:** Havenweg 8. New cars come to car park P8 across the street. At most 5 bought cars per person. The fee for the papers goes to the town, the price to the outside world.
+- **Used cars:** from bank to bank, also when the seller is not online. The buyer pays 25 euros for the papers. The advert goes when the car is sold, stolen or gone. The price that the buyer saw is sent along, so a price that changes in between is never charged.
+- **Pumps:** pay afterwards. Nothing is stored while it flows; at the end the litres and the money change in one go. It stops when the tank is full, the amount is reached, the money is gone, the player walks away, or the car moves. When somebody
+  leaves the game they pay for what is in the tank. The pumps of the test area stay as they were. `filling_stations.owner_id` is empty, for later.
+- **Stations:** petrol (with chargers) at Havenweg, Dijkstraat and Molenweg; only chargers at four car parks. They are made by `tools/island_stations.py` after everything else, so no building, tree or parking place moved except one tree and a
+  few lamps that stood in the way. Buildings kept their order (stored shops depend on it).
+- **Garage:** Havenweg 10. The damage plus 25 euros for the work. A car counts as "in front" within 28 metres. The mechanic for a broken engine and repair kits are sold there too; the garage of the test area stays, without the 25 euros.
+- **Driving school:** Havenweg 6. The course is paid once and includes every theory test. The practical test costs 50 euros each time. Only the student gets in the school car, and only behind the wheel; the examiner is a figure that every
+  player sees. The route goes around the harbour, about two and a half kilometres. It ends at once by: hitting a person, a red light, more than 20 km/h too fast, 25 points of damage, 40 metres off the route, or half a minute out of the car.
+  Small mistakes (a little too fast, no belt, no lights in the dark, a bump, straying) are allowed four times. Speed and red-light cameras do not fine somebody in a test. After a restart in the middle the fee is paid back.
+- **Licence:** stored per account, which is one citizen number. On the ID card, on the tablet of the police (a person's file and a plate), and as offence `no_licence` (150 euros). The server adds that offence by itself to a `life.config.json` from
+  before. Nobody is stopped from driving.
+- **Police:** `police_requires_licence` is on, also for clocking in. So officers who have the job now need a licence before their next shift: `givelicence <username>` helps.
+- **Checks:** about 230 for cars: a double click at the dealer, two buyers for one car, a trade-in while somebody looks at the advert, money that runs out while pumping, leaving the game at the pump, a restart during a test, every reason to fail, and 400
+  random steps of three people in which every cent and every car is counted, in memory and in what was stored.

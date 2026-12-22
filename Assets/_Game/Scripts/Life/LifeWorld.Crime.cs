@@ -310,6 +310,7 @@ namespace CityGame.Life
         public void CarGone(long car)
         {
             SetStolen(car, false, 0);
+            Cars.CarGone(car);
         }
 
         /// <summary>For the car service: may somebody start this car without its key? Null = the normal rule.</summary>

@@ -132,6 +132,11 @@ namespace CityGame.Characters
                 {
                     service.RefreshArea(entry);
                 }
+                // The driving school does not tell this side that somebody passed or lost their licence.
+                if (own.Value.licenceTicks != CharacterLicences.Of(OwnerClientId))
+                {
+                    Publish();
+                }
             }
         }
 

@@ -29,6 +29,7 @@ namespace CityGame.World.Island
         /// <summary>Containers, crates and the crane on the cargo quay, see <see cref="HarbourKit.Things"/>.</summary>
         public readonly List<Vector4> harbour = new List<Vector4>();
         public readonly List<TextBoard> boards = new List<TextBoard>();
+        public readonly List<FillingStation> stations = new List<FillingStation>();
 
         /// <summary>White dashes in the middle of the road: x, z, 1 when the road runs along z.</summary>
         public readonly List<Vector3> dashes = new List<Vector3>();
@@ -84,6 +85,10 @@ namespace CityGame.World.Island
             for (int i = 0; i < harbour.Count; i++)
             {
                 HarbourKit.Build(m, harbour[i]);
+            }
+            for (int i = 0; i < stations.Count; i++)
+            {
+                StationKit.Build(m, stations[i]);
             }
             for (int i = 0; i < boards.Count; i++)
             {
@@ -145,6 +150,10 @@ namespace CityGame.World.Island
             Things(cells, index, data.racks, 3, IslandCell.Rack);
             Things(cells, index, data.bays, 3, IslandCell.Bay);
             Ground(cells, index, MainlandData.Current);
+            for (int i = 0; i < data.stations.Length; i++)
+            {
+                At(cells, index, data.stations[i].x, data.stations[i].z).stations.Add(data.stations[i]);
+            }
             for (int i = 0; i < HarbourKit.Things.Length; i++)
             {
                 At(cells, index, HarbourKit.Things[i].x, HarbourKit.Things[i].y).harbour.Add(HarbourKit.Things[i]);

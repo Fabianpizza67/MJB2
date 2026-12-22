@@ -126,6 +126,37 @@ namespace CityGame.World.Island
         public float z;
     }
 
+    /// <summary>A petrol station of the town, or only chargers at a car park. Its number is stored, so it never changes.</summary>
+    [Serializable]
+    public class FillingStation
+    {
+        public const int PostSize = 5;
+
+        public int id;
+        public string name;
+        public string street;
+
+        /// <summary>Empty for chargers at a car park: then there is no roof and no booth.</summary>
+        public string number;
+
+        /// <summary>The middle of the front, at the pavement.</summary>
+        public float x;
+        public float z;
+        public float yaw;
+
+        /// <summary>Kind (0 petrol, 1 charger), x, z, yaw, height of the ground.</summary>
+        public float[] posts = new float[0];
+
+        public int Posts => posts.Length / PostSize;
+        public bool HasRoof => !string.IsNullOrEmpty(number);
+
+        public bool IsCharger(int post) => posts[post * PostSize] > 0.5f;
+
+        public Vector3 PostAt(int post) => new Vector3(posts[post * PostSize + 1], posts[post * PostSize + 4], posts[post * PostSize + 2]);
+
+        public float PostYaw(int post) => posts[post * PostSize + 3];
+    }
+
     /// <summary>
     /// Every street name, house number, sign and place of the map, and all buildings and street furniture of the island in the east, from
     /// Resources/World/Island.json (made by tools/make_island.py). Read once, by the server and every client alike.
@@ -148,6 +179,7 @@ namespace CityGame.World.Island
         public float[] bins = new float[0];
         public float[] racks = new float[0];
         public float[] bays = new float[0];
+        public FillingStation[] stations = new FillingStation[0];
 
         private static IslandData current;
 

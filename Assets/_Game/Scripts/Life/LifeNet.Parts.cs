@@ -76,6 +76,8 @@ namespace CityGame.Life
             }
             // Also now and then: the rooms come and go.
             nextLook = Time.unscaledTime + 1f;
+            CarTrade.Scene.StationPosts.Make();
+            CarTrade.Scene.Examiners.Tick();
             shownStaff = staffed.Value;
             for (int j = 0; j < Jobs.All.Length; j++)
             {

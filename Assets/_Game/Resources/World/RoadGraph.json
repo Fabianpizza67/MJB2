@@ -223,6 +223,13 @@
   {"name": "Farmland", "x": 60.0, "z": -170.0, "made": true},
   {"name": "South sea dyke", "x": 300.0, "z": -330.0, "made": true},
   {"name": "Land kept for an airport (west)", "x": 285.0, "z": -160.0, "made": true},
-  {"name": "Land kept for an airport (east)", "x": 815.0, "z": -160.0, "made": true}
+  {"name": "Land kept for an airport (east)", "x": 815.0, "z": -160.0, "made": true},
+  {"name": "Petrol station Havenweg", "x": 739.0, "z": 13.0, "made": true},
+  {"name": "Petrol station Dijkstraat", "x": 706.0, "z": -160.0, "made": true},
+  {"name": "Petrol station Molenweg", "x": 141.0, "z": -160.0, "made": true},
+  {"name": "Chargers supermarket", "x": 500.0, "z": -118.0, "made": true},
+  {"name": "Chargers beach", "x": 650.0, "z": 38.0, "made": true},
+  {"name": "Chargers Lindenkade", "x": 346.0, "z": 13.0, "made": true},
+  {"name": "Chargers Parkweg", "x": 29.0, "z": -67.0, "made": true}
  ]
 }

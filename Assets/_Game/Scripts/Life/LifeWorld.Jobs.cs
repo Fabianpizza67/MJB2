@@ -156,7 +156,7 @@ namespace CityGame.Life
             {
                 return "You do not work here. The job board is in the town hall.";
             }
-            return BeginDuty(player, id, job.uniform);
+            return NeedsLicence(player.owner, job) ?? BeginDuty(player, id, job.uniform);
         }
 
         /// <summary>What somebody works as, in words.</summary>

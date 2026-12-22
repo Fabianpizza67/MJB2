@@ -27,6 +27,10 @@ namespace CityGame.World.Interiors
                 Rented(k, b, random, half, back, top);
                 return;
             }
+            if (Trade(k, b, desks, half, back, top))
+            {
+                return;
+            }
             switch (b.kind)
             {
                 case "market": Market(k, b, desks, half, back, top); break;
@@ -42,13 +46,13 @@ namespace CityGame.World.Interiors
         }
 
         /// <summary>Light from lamps in a grid; <see cref="Hang"/> makes the lamps themselves.</summary>
-        private static void Lamps(RoomKit k, float half, float back, float top, int across, int deep, float power)
+        private static void Lamps(RoomKit k, float half, float back, float top, int across, int deep, float power, bool real = true)
         {
             for (int i = 0; i < across; i++)
             {
                 for (int j = 0; j < deep; j++)
                 {
-                    k.LightFrom(LampAt(half, back, top, across, deep, i, j) + Vector3.down * 0.5f, power);
+                    k.LightFrom(LampAt(half, back, top, across, deep, i, j) + Vector3.down * 0.5f, power, real);
                 }
             }
         }
@@ -73,9 +77,9 @@ namespace CityGame.World.Interiors
         }
 
         /// <summary>The empty room: floor, walls, ceiling, the wall with the door and lamps.</summary>
-        private static void Hull(RoomKit k, IslandBuilding b, float half, float back, float top, Look floor, Look wall, int across, int deep, float power, int lampKind, Look shade)
+        private static void Hull(RoomKit k, IslandBuilding b, float half, float back, float top, Look floor, Look wall, int across, int deep, float power, int lampKind, Look shade, bool real = true)
         {
-            Lamps(k, half, back, top, across, deep, power);
+            Lamps(k, half, back, top, across, deep, power, real);
             k.Room(-half, half, back, -In, 0f, top, floor, wall, Ceiling, false, front: false);
             k.FrontInside(-half, half, 0f, top, -In, b.door, DoorPlan.EntranceWidth(b), DoorPlan.EntranceTop(b), wall);
             Hang(k, half, back, top, across, deep, lampKind, shade);

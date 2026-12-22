@@ -125,11 +125,17 @@ namespace CityGame.Vehicles
 
         public string TryGarageRepair(ulong clientId, VehicleEntry entry)
         {
-            return Repair(clientId, entry, 0);
+            return Repair(clientId, entry, 0, false);
+        }
+
+        /// <summary>The garage in town: the damage and a fixed amount for the work.</summary>
+        public string TryGarageRepair(ulong clientId, VehicleEntry entry, long callout)
+        {
+            return Repair(clientId, entry, callout, false);
         }
 
         /// <summary>Repairs everything. <paramref name="extra"/>: what it costs on top (a mechanic who has to come).</summary>
-        private string Repair(ulong clientId, VehicleEntry entry, long extra)
+        private string Repair(ulong clientId, VehicleEntry entry, long extra, bool comes)
         {
             long cost = RepairCost(entry);
             bool engine = entry.saved.engineBroken;
@@ -149,7 +155,7 @@ namespace CityGame.Vehicles
             AfterRepair(entry);
             Save(entry, move);
             Log(NameOf(clientId) + " paid " + Money(cost) + " to repair " + entry.saved.plate + ".");
-            return (extra > 0 ? "A mechanic repaired " : "Repaired ") + entry.saved.plate + " for " + Money(cost) + (parts.Length > 0 ? ", with a new " + parts : string.Empty) + ".";
+            return (comes ? "A mechanic repaired " : "Repaired ") + entry.saved.plate + " for " + Money(cost) + (parts.Length > 0 ? ", with a new " + parts : string.Empty) + ".";
         }
 
         public string TryBuyRepairKit(ulong clientId)

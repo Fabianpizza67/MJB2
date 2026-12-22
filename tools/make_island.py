@@ -222,6 +222,7 @@ if os.path.exists(source):
 # ---------------------------------------------------------------- the big part of the island (island_east.py): always behind the old things
 import island_east as east
 import island_east_things as far
+import island_stations as stops
 
 far.make()
 streets += far.streets
@@ -230,7 +231,8 @@ signs += far.signs
 for mine, more in ((trees, far.trees), (lamps, far.lamps), (bins, far.bins), (racks, far.racks)):
     mine.extend(more)
 
-places = [("Town hall", -35, 80), ("Bank", 13, -19), ("Cafe", 231.5, 19.5), ("Apartment block", 276, -19.5), ("Locksmith", 255.5, 19.5), ("Church", 336, 64)] + far.places
+filling = stops.place(east, trees, lamps, signs)
+places = [("Town hall", -35, 80), ("Bank", 13, -19), ("Cafe", 231.5, 19.5), ("Apartment block", 276, -19.5), ("Locksmith", 255.5, 19.5), ("Church", 336, 64)] + far.places + [(k["name"], k["x"], k["z"] + 3 if k["number"] else k["z"]) for k in filling]
 data = {
     "about": "Made by tools/make_island.py. Streets, districts, house numbers and places of the whole map, and the buildings of the new island.",
     "districts": [
@@ -238,7 +240,7 @@ data = {
         {"name": PARK, "minX": -151, "maxX": 151, "minZ": -94, "maxZ": -52}, {"name": NEW, "minX": 151, "maxX": 373, "minZ": -105, "maxZ": 105}]
     + [{"name": n, "minX": a, "maxX": b, "minZ": c, "maxZ": d} for n, a, b, c, d in far.DISTRICTS],
     "streets": streets, "buildings": buildings, "signs": signs, "plates": plates, "places": [{"name": a, "x": b, "z": c} for a, b, c in places],
-    "trees": [round(v, 2) for v in trees], "lamps": lamps, "bins": bins, "racks": racks, "bays": bays}
+    "trees": [round(v, 2) for v in trees], "lamps": lamps, "bins": bins, "racks": racks, "bays": bays, "stations": filling}
 
 
 def line(value):
@@ -328,7 +330,7 @@ def on_road(x, z):
     return round(best[1], 1), round(best[2], 1)
 
 
-graph["places"] += made([{"name": n, "x": on_road(x, z)[0], "z": on_road(x, z)[1]} for n, x, z in far.places])
+graph["places"] += made([{"name": n, "x": on_road(x, z)[0], "z": on_road(x, z)[1]} for n, x, z in far.places + stops.goals()])
 write("RoadGraph.json", rows(graph, {}))
 limits = load("SpeedZones.json")
 limits["areas"] += made(far.limits())

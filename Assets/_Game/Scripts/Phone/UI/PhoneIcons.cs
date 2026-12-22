@@ -112,6 +112,17 @@ namespace CityGame.Phones.UI
                     Disc(19, 19, 5);
                     Disc(45, 19, 5);
                     break;
+                case "carmarket":
+                    Box(6, 14, 46, 26, 4);
+                    Box(14, 24, 38, 37, 6);
+                    Cut(15, 13, 6);
+                    Cut(37, 13, 6);
+                    Disc(15, 13, 4);
+                    Disc(37, 13, 4);
+                    Disc(46, 46, 11);
+                    CutLine(41, 46, 51, 46, 1.8f);
+                    CutLine(46, 41, 46, 51, 1.8f);
+                    break;
                 case "lamp":
                     Disc(24, 32, 13);
                     CutBox(8, 18, 24, 46);

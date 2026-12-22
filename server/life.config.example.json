@@ -110,6 +110,12 @@
                 "serious": false
             },
             {
+                "id": "no_licence",
+                "name": "Driving without a licence",
+                "cents": 15000,
+                "serious": false
+            },
+            {
                 "id": "no_lights",
                 "name": "Driving without lights",
                 "cents": 3000,
@@ -215,5 +221,57 @@
         "npc_shop_cents_per_day": 30000,
         "wage_cents": 6000,
         "max_wage_cents": 50000
+    },
+    "cars": {
+        "models": [
+            {
+                "model": "zeppa_uno",
+                "cents": 150000
+            },
+            {
+                "model": "orvik_e",
+                "cents": 190000
+            },
+            {
+                "model": "lindro_familia",
+                "cents": 420000
+            },
+            {
+                "model": "lindro_sedan",
+                "cents": 450000
+            },
+            {
+                "model": "astrel_terra",
+                "cents": 900000
+            },
+            {
+                "model": "corvane_halden",
+                "cents": 1150000
+            },
+            {
+                "model": "corvane_eq",
+                "cents": 1400000
+            },
+            {
+                "model": "velcore_fulmine",
+                "cents": 4000000
+            }
+        ],
+        "registration_cents": 5000,
+        "transfer_cents": 2500,
+        "max_bought": 5,
+        "value_loss_percent_per_day": 1.0,
+        "least_value_percent": 30.0,
+        "trade_in_percent": 60.0,
+        "max_advert_cents": 10000000,
+        "garage_callout_cents": 2500,
+        "pump_litres_per_second": 2.5,
+        "charger_kwh_per_second": 1.5,
+        "course_cents": 10000,
+        "test_cents": 5000,
+        "theory_questions": 15,
+        "theory_pass_percent": 80.0,
+        "test_minor_faults": 4,
+        "police_requires_licence": true
     }
 }

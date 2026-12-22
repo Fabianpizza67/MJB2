@@ -4,7 +4,7 @@ using UnityEngine;
 namespace CityGame.UI
 {
     /// <summary>
-    /// The tabs Items, Jobs, Police and law, and Companies. Each has a list, a few fields and buttons that send a console line; the server checks the rights and
+    /// The tabs Items, Jobs, Police and law, Companies, and Cars. Each has a list, a few fields and buttons that send a console line; the server checks the rights and
     /// logs what is done. A line that starts with "?" asks for a second click.
     /// </summary>
     public partial class AdminPanel
@@ -56,6 +56,16 @@ namespace CityGame.UI
                     new[] { "Everything about it", "company {0}" }, new[] { "Freeze", "?freezecompany {0}" }, new[] { "End freeze", "unfreezecompany {0}" },
                     new[] { "Delete", "?deletecompany {0}" }, new[] { "Give money", "?givecompany {0} {1}" }, new[] { "Take money", "?takecompany {0} {1}" },
                     new[] { "Money today", "townmoney" }, new[] { "Money of a day", "townmoney {2}" }, new[] { "All companies", "companies" }
+                }
+            },
+            new LifeTab
+            {
+                list = "licences", fields = new[] { "Username or plate", "New price in euros", string.Empty },
+                buttons = new[]
+                {
+                    new[] { "Licences", "licences" }, new[] { "Give licence", "givelicence {0}" }, new[] { "Take licence", "?takelicence {0}" }, new[] { "Bought cars", "boughtcars" },
+                    new[] { "Set value", "?carvalue {0} {1}" }, new[] { "For sale", "caradverts" }, new[] { "End advert", "?endadvert {0}" }, new[] { "Sales", "carsales" },
+                    new[] { "Stations", "stations" }
                 }
             }
         };

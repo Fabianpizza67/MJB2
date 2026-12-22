@@ -381,6 +381,10 @@ namespace CityGame.Vehicles
                 return "Push the car back onto its wheels first.";
             }
             long ownerId = OwnerIdOf(clientId);
+            if (TestCar != null && TestCar(entry) && !HasKey(ownerId, entry.saved.id))
+            {
+                return "This car is used for a driving test.";
+            }
             if (net.Locked)
             {
                 if (!HasKey(ownerId, entry.saved.id))
@@ -391,7 +395,8 @@ namespace CityGame.Vehicles
                 SetLocked(entry, false);
             }
             Vector3 local = net.transform.InverseTransformPoint(player.transform.position);
-            int seat = net.Layout.NearestFreeSeat(local, net.Seats);
+            bool test = TestCar != null && TestCar(entry);
+            int seat = test ? (net.Seats[0] == VehicleSeats.Empty ? 0 : -1) : net.Layout.NearestFreeSeat(local, net.Seats);
             if (seat < 0)
             {
                 return "There is no free seat.";

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using CityGame.CarTrade;
 using CityGame.Companies;
 
 namespace CityGame.Life
@@ -8,6 +9,9 @@ namespace CityGame.Life
     {
         /// <summary>The companies of players and their shops.</summary>
         public CompanyWorld Companies { get; private set; }
+
+        /// <summary>The car dealer, used cars, pumps, the garage and the driving school.</summary>
+        public CarWorld Cars { get; private set; }
 
         partial void LoadParts(LifeData data)
         {
@@ -23,6 +27,7 @@ namespace CityGame.Life
             AddLockMenu();
             LoadWelcome(data);
             Companies = new CompanyWorld(this, data);
+            Cars = new CarWorld(this, data);
         }
 
         partial void OnJoin(LifePlayer player)
@@ -35,6 +40,7 @@ namespace CityGame.Life
         partial void OnLeave(LifePlayer player)
         {
             Companies.Leave(player);
+            Cars.Leave(player);
             LawLeave(player);
             JobsLeave(player);
         }
@@ -49,6 +55,7 @@ namespace CityGame.Life
             CheckPoliceCars();
             WelcomeSecond();
             Companies.Second();
+            Cars.Second();
         }
 
         partial void AtSpot(LifePlayer player, int spot, ref string answer)
@@ -62,11 +69,12 @@ namespace CityGame.Life
             LawTask(player, view);
             Companies.FillTask(player, view);
             WelcomeTask(player, view);
+            Cars.FillTask(player, view);
         }
 
         partial void MoreAdmin(string by, string name, List<string> args, ref string answer)
         {
-            answer = JobAdmin(by, name, args) ?? LawAdmin(by, name, args) ?? Companies.Admin(by, name, args);
+            answer = JobAdmin(by, name, args) ?? LawAdmin(by, name, args) ?? Companies.Admin(by, name, args) ?? Cars.Admin(by, name, args);
         }
 
         partial void MoreSummary(ref string text)

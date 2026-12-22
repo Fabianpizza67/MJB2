@@ -31,6 +31,7 @@ namespace CityGame.Vehicles
         private readonly NetworkVariable<VehicleStatus> status = new NetworkVariable<VehicleStatus>();
         private readonly NetworkVariable<ushort> missingParts = new NetworkVariable<ushort>();
         private readonly NetworkVariable<ulong> interior = new NetworkVariable<ulong>();
+        private readonly NetworkVariable<bool> examiner = new NetworkVariable<bool>();
 
         /// <summary>Every spawned car on this computer.</summary>
         public static readonly List<VehicleNet> All = new List<VehicleNet>(64);
@@ -89,6 +90,14 @@ namespace CityGame.Vehicles
         public CarInterior Interior => CarInterior.Unpack(interior.Value);
 
         public VehicleLayout Layout => layout;
+
+        /// <summary>A driving test: the examiner sits in the passenger seat.</summary>
+        public bool Examiner => examiner.Value;
+
+        public void ServerSetExaminer()
+        {
+            examiner.Value = true;
+        }
         public Transform VisualRoot => visualRoot;
         public VehicleVisual Visual => visual;
         public BoxCollider Box => box;

@@ -137,6 +137,15 @@ namespace CityGame.World.Island
             {
                 LampRegistry.Add(StreetBuilder.LampLight(lamps[i], lamps[i + 1], lamps[i + 2]));
             }
+            FillingStation[] stations = IslandData.Current.stations;
+            for (int i = 0; draws && i < stations.Length; i++)
+            {
+                if (stations[i].HasRoof)
+                {
+                    LampRegistry.Add(StationKit.LampLight(stations[i], -1f));
+                    LampRegistry.Add(StationKit.LampLight(stations[i], 1f));
+                }
+            }
             // The list of doors is made here once; the workers only read it.
             _ = DoorPlan.All;
             gameObject.AddComponent<InteriorStreamer>();

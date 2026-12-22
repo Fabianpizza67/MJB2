@@ -66,12 +66,17 @@ namespace CityGame.UI
                 }
             }
 
+            float messageY = 70f;
             for (int i = 0; i < GameMessages.Capacity; i++)
             {
                 string message = GameMessages.Get(i);
                 if (message != null)
                 {
-                    GUI.Label(new Rect(width * 0.5f - 350f, 70f + i * 34f, 700f, 32f), GuiText.Of(message), messageStyle);
+                    // Long messages take a second line.
+                    GUIContent text = GuiText.Of(message);
+                    float tall = Mathf.Max(32f, messageStyle.CalcHeight(text, 700f));
+                    GUI.Label(new Rect(width * 0.5f - 350f, messageY, 700f, tall), text, messageStyle);
+                    messageY += tall + 2f;
                 }
             }
 
@@ -127,7 +132,7 @@ namespace CityGame.UI
             }
             promptStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.UpperCenter, fontSize = 20, fontStyle = FontStyle.Bold, wordWrap = true };
             promptStyle.normal.textColor = Color.white;
-            messageStyle = new GUIStyle(GUI.skin.box) { alignment = TextAnchor.MiddleCenter, fontSize = 18 };
+            messageStyle = new GUIStyle(GUI.skin.box) { alignment = TextAnchor.MiddleCenter, fontSize = 18, wordWrap = true };
             messageStyle.normal.textColor = new Color(1f, 0.95f, 0.7f);
             panelStyle = new GUIStyle(GUI.skin.box) { alignment = TextAnchor.UpperLeft, fontSize = 16, wordWrap = true, padding = new RectOffset(10, 10, 8, 8) };
             panelStyle.normal.textColor = Color.white;

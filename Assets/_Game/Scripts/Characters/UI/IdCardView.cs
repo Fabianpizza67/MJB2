@@ -16,6 +16,7 @@ namespace CityGame.Characters.UI
         private Texture2D signature;
         private ShownCard card;
         private string[] lines;
+        private string licence;
         private GUIStyle headStyle;
         private GUIStyle labelStyle;
         private GUIStyle valueStyle;
@@ -40,6 +41,7 @@ namespace CityGame.Characters.UI
                 shown.lastName.ToString(), shown.firstName.ToString(), CharacterCatalog.Pick(CharacterCatalog.GenderLetters, shown.gender),
                 CitizenNumbers.Format(shown.citizenNumber.ToString()), "C" + shown.version.ToString("D3"), issued
             };
+            licence = shown.licenceTicks > 0 ? "Since " + new DateTime(shown.licenceTicks, DateTimeKind.Utc).ToString("dd-MM-yyyy") : "None";
         }
 
         public void Clear()
@@ -87,6 +89,9 @@ namespace CityGame.Characters.UI
                 GUI.Label(new Rect(x, y + 17f, w, 30f), lines[i], i == 3 ? numberStyle : valueStyle);
                 y += 46f;
             }
+            // Next to the signature.
+            GUI.Label(new Rect(rect.x + 336f, rect.yMax - 76f, 320f, 20f), "Driving licence", labelStyle);
+            GUI.Label(new Rect(rect.x + 336f, rect.yMax - 59f, 320f, 30f), licence, valueStyle);
             if (signature != null)
             {
                 GUI.Label(new Rect(rect.x + 24f, rect.yMax - 92f, 200f, 20f), "Signature", labelStyle);

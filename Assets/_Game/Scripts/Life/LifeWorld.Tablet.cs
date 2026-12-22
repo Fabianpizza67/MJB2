@@ -26,7 +26,7 @@ namespace CityGame.Life
             }
             List<Fine> open = OpenFines(owner);
             page.Line("Owner: " + NameOf(owner) + ", citizen " + (Person(owner).citizen.Length > 0 ? Person(owner).citizen : car.saved.ownerCitizen) + "\nUnpaid fines: " + open.Count
-                + (IsWanted(owner) ? ". WANTED." : "."));
+                + (IsWanted(owner) ? ". WANTED." : ".") + "\n" + Cars.LicenceLine(owner));
             page.Button("Write a fine for the owner", "fine");
             page.Button("Look at the file of the owner", "file");
             page.Button(stolen.ContainsKey(car.saved.id) ? "The car is found" : "Report as stolen", "stolen");
@@ -62,6 +62,7 @@ namespace CityGame.Life
             long.TryParse(arg, out long owner);
             LifePerson person = Person(owner);
             MenuPage page = new MenuPage { title = NameOf(owner), text = "Citizen " + person.citizen + (IsWanted(owner) ? ". WANTED for an unpaid fine." : ".") };
+            page.Line(Cars.LicenceLine(owner));
             Detention d = DetentionOf(owner);
             if (d != null)
             {

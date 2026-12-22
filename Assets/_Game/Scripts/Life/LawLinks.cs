@@ -1,3 +1,4 @@
+using CityGame.Characters;
 using CityGame.Phones;
 using CityGame.Vehicles;
 using CityGame.Voice;
@@ -25,6 +26,8 @@ namespace CityGame.Life
             VehicleService.HandsRule = Hands;
             PhoneService.HandsRule = PhoneHands;
             VehicleService.Removed += OnCarGone;
+            life.Cars.Begin();
+            CharacterLicences.Since = LicenceTicks;
             TrafficEvents.RedLightPassed += OnRed;
             TrafficEvents.SpeedCameraPassed += OnSpeed;
         }
@@ -37,6 +40,8 @@ namespace CityGame.Life
             VehicleService.HandsRule = null;
             PhoneService.HandsRule = null;
             VehicleService.Removed -= OnCarGone;
+            life.Cars.End();
+            CharacterLicences.Since = null;
             TrafficEvents.RedLightPassed -= OnRed;
             TrafficEvents.SpeedCameraPassed -= OnSpeed;
         }
@@ -88,6 +93,13 @@ namespace CityGame.Life
             return cars && life.IsDetained(player.owner) ? "The car app does not work in a cell." : null;
         }
 
+        /// <summary>For the ID card.</summary>
+        private long LicenceTicks(ulong client)
+        {
+            System.DateTime? since = life.Cars.LicenceSince(life.OwnerOf(client));
+            return since.HasValue ? since.Value.Ticks : 0;
+        }
+
         private void OnCarGone(VehicleEntry car)
         {
             life.CarGone(car.saved.id);
@@ -101,7 +113,8 @@ namespace CityGame.Life
         private void OnRed(long car, int arm, double time)
         {
             VehicleEntry entry = VehicleService.Current.FindId(car);
-            if (entry != null && TrafficLights.HasCamera(TrafficLights.Arms[arm].junction))
+            // In a driving test the examiner is stricter than a camera.
+            if (entry != null && !life.Cars.IsTestCar(entry) && TrafficLights.HasCamera(TrafficLights.Arms[arm].junction))
             {
                 Vector2 at = TrafficLights.Arms[arm].centre;
                 OffenceEntry offence = life.config.Offence("red_light");
@@ -113,7 +126,7 @@ namespace CityGame.Life
         private void OnSpeed(long car, int camera, float kmh, int limit, double time)
         {
             VehicleEntry entry = VehicleService.Current.FindId(car);
-            if (entry == null)
+            if (entry == null || life.Cars.IsTestCar(entry))
             {
                 return;
             }

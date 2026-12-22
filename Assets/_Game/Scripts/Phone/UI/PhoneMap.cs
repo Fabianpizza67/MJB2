@@ -74,6 +74,7 @@ namespace CityGame.Phones.UI
                 new Place("Sign to the test area", VehicleTestAreaLayout.CitySign.x, VehicleTestAreaLayout.CitySign.z),
                 new Place("Car gate to the test area", -146f, 67f),
                 IslandPlan.Named("Bank"),
+                IslandPlan.Named("Chargers Parkweg"),
                 new Place("Bridge to Lindeneiland", 149f, 13f)
             },
             new[]
@@ -81,6 +82,7 @@ namespace CityGame.Phones.UI
                 IslandPlan.Named("Cafe"),
                 IslandPlan.Named("Apartment block"),
                 IslandPlan.Named("Locksmith"),
+                IslandPlan.Named("Chargers Lindenkade"),
                 IslandPlan.Named("Church"),
                 new Place("Bridge to the city", 160f, 13f)
             },
@@ -96,16 +98,16 @@ namespace CityGame.Phones.UI
             new[]
             {
                 IslandPlan.Named("Supermarket Marktstraat"), new Place("Shops of the Marktstraat", 450f, -118f), new Place("Zonnekade", 456f, 13f), new Place("Schippersstraat", 456f, -58f),
-                new Place("Car park Schippersstraat", 427f, -88f), new Place("Car park supermarket", 500f, -137f), new Place("Bridge to Lindeneiland", 373f, 13f)
+                new Place("Car park Schippersstraat", 427f, -88f), new Place("Car park supermarket", 500f, -137f), IslandPlan.Named("Chargers supermarket"), new Place("Bridge to Lindeneiland", 373f, 13f)
             },
             new[]
             {
                 IslandPlan.Named("Police station"), IslandPlan.Named("Post office"), IslandPlan.Named("Food bank"), IslandPlan.Named("Harbour office"), IslandPlan.Named("Ferry terminal"),
-                IslandPlan.Named("Cargo quay"), IslandPlan.Named("Car dealer"), IslandPlan.Named("Garage"), IslandPlan.Named("Driving school"), IslandPlan.Named("Warehouse"), IslandPlan.Named("Beach"), IslandPlan.Named("Prison island")
+                IslandPlan.Named("Cargo quay"), IslandPlan.Named("Car dealer"), IslandPlan.Named("Garage"), IslandPlan.Named("Driving school"), IslandPlan.Named("Petrol station Havenweg"), IslandPlan.Named("Petrol station Dijkstraat"), IslandPlan.Named("Chargers beach"), IslandPlan.Named("Warehouse"), IslandPlan.Named("Beach"), IslandPlan.Named("Prison island")
             },
             new[]
             {
-                IslandPlan.Named("Farmland"), IslandPlan.Named("South sea dyke"), IslandPlan.Named("Land kept for an airport (west)"), IslandPlan.Named("Land kept for an airport (east)")
+                IslandPlan.Named("Farmland"), IslandPlan.Named("Petrol station Molenweg"), IslandPlan.Named("South sea dyke"), IslandPlan.Named("Land kept for an airport (west)"), IslandPlan.Named("Land kept for an airport (east)")
             }
         };
 
