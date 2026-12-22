@@ -103,6 +103,19 @@ namespace CityGame.World.EditorTools
                 }
             }
             SelfTests.Check(all && twice.Length == 0, "island: " + addresses.Count + " homes and buildings have a street and their own number" + twice);
+            string inTheWay = string.Empty;
+            for (int i = 0; i < d.signs.Length; i++)
+            {
+                foreach (StreetLine s in d.streets)
+                {
+                    inTheWay += s.DistanceTo(d.signs[i].x, d.signs[i].z) < s.width * 0.5f + 0.5f ? " " + d.signs[i].street + " on " + s.name : string.Empty;
+                }
+                for (int j = 0; j < i; j++)
+                {
+                    inTheWay += (new Vector2(d.signs[i].x, d.signs[i].z) - new Vector2(d.signs[j].x, d.signs[j].z)).magnitude < 1.5f ? " " + d.signs[i].street + " in " + d.signs[j].street : string.Empty;
+                }
+            }
+            SelfTests.Check(inTheWay.Length == 0, "island: no street sign stands on a street or in another sign" + inTheWay);
             SelfTests.Check(signed.Count >= 30, "island: " + signed.Count + " streets have a sign");
             foreach (string place in new[] { "Town hall", "Bank", "Cafe", "Apartment block", "Locksmith" })
             {

@@ -500,7 +500,7 @@
                 {
                     "name": "",
                     "id": "4d1b7a52-0f7e-4c0a-9a35-6a4f7d0c1102",
-                    "path": "<Gamepad>/buttonEast",
+                    "path": "<Gamepad>/leftTrigger",
                     "interactions": "",
                     "processors": "",
                     "groups": "Gamepad",

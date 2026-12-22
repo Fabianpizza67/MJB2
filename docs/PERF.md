@@ -227,19 +227,23 @@ its own thread, at most 125 updates a second, and only sends what changed. Not m
 
 The whole island is about 107 000 vertices and 52 000 triangles.
 
-### Measured (`City/Run Island Play Test`, editor host, development PC, Game tab)
+### Measured (`City/Run Island Performance Test`, editor host, development PC, Game tab, nothing else running)
 
 | Place | Low: draw calls / triangles / frame | High: draw calls / triangles / frame |
 |---|---|---|
-| Old city, spawn (to compare) | 149 / 290 930 / 7.5 ms | 1869 / 1 212 428 / 8.3 ms |
-| Canal street on the island | 93 / 215 897 / 6.3 ms | 572 / 301 567 / 7.8 ms |
-| Back street on the island | 94 / 215 796 / 5.7 ms | 500 / 272 963 / 7.4 ms |
-| In the cafe | 91 / 211 934 / 5.6 ms | 473 / 229 465 / 7.7 ms |
-| In an apartment | 109 / 92 101 / 7.2 ms | 351 / 150 090 / 7.4 ms |
-| In the town hall | 117 / 248 227 / 8.1 ms | 1495 / 936 732 / 7.3 ms |
+| Old city, spawn (to compare) | 113 / 288 723 / 6.6 ms | 1725 / 1 052 780 / 9.1 ms |
+| Canal street on the island | 54 / 198 988 / 6.7 ms | 539 / 300 063 / 7.5 ms |
+| Back street on the island | 58 / 207 139 / 5.8 ms | 460 / 257 219 / 7.4 ms |
+| In the cafe | 64 / 232 145 / 5.8 ms | 911 / 689 609 / 7.8 ms |
+| In an apartment | 69 / 201 036 / 6.2 ms | 896 / 716 814 / 7.4 ms |
+| In the town hall | 65 / 209 175 / 6.6 ms | 1046 / 714 986 / 7.7 ms |
 
-Driving at 80 km/h from the old city to the island on Low: middle frame 5.8 ms, 99 % under 13.0 ms, longest 19.5 ms over 3056 frames.
-On the island 1184 of the 1802 old city objects are off.
+Batches are the same as draw calls (within 5). Driving at 80 km/h from the old city to the island on Low: middle frame 5.4 ms, 99 % under
+13.0 ms, longest 20.0 ms over 3129 frames. Far in the west 12 of the 59 cells of the island are loaded, on the island 30; there 1183 of the 1801
+old city objects are off.
+
+The city sounds use at most nine sources, look around five times a second and make no garbage while they play. The two pieces of music and the
+other sounds are calculated on another thread when they are first needed, about 9 MB in all.
 
 These are editor numbers from a fast PC. The frame times include the editor itself and say nothing certain about a weak laptop. **Not
 measured on the target laptop.**

@@ -6,6 +6,7 @@ trees, lamps, bins, bike racks and parking bays of the new island in the east. R
 The game reads only the JSON file, so small changes can also be made there by hand. x is east, z is north, in metres. A building's yaw is
 the way its front looks (0 = north, 180 = south). World/MapLayout.cs has the same sizes for the ground."""
 import json
+import math
 import os
 import random
 
@@ -153,6 +154,18 @@ for side in (1, -1):
     for z in (28, 40, 52, 70):
         trees.extend([167.0 + R.uniform(-1.5, 1.5), side * float(z), round(R.uniform(1.0, 1.3), 2)])
 
+def street_under(x, z, room=0.7):
+    """The street a pole at this place would stand on (or right beside), or None."""
+    for s in streets:
+        p = s["points"]
+        for i in range(0, len(p) - 2, 2):
+            dx, dz = p[i + 2] - p[i], p[i + 3] - p[i + 1]
+            t = max(0.0, min(1.0, ((x - p[i]) * dx + (z - p[i + 1]) * dz) / max(0.01, dx * dx + dz * dz)))
+            if math.hypot(p[i] + dx * t - x, p[i + 1] + dz * t - z) < s["width"] / 2 + room:
+                return s
+    return None
+
+
 # Street signs: at both ends of every street, one more in the middle of long ones, on the kerb.
 for s in streets:
     p = s["points"]
@@ -166,9 +179,17 @@ for s in streets:
     if length > 140:
         spots.insert(1, 0.5)
     for t in spots:
-        x, z = x0 + (x1 - x0) * t, z0 + (z1 - z0) * t
+        # Never on a road or path that crosses here: move along the own street until the place is free.
+        side = 1 if z0 >= 0 else -1
+        for step in range(0, 81):
+            move = (step + 1) // 2 * 0.5 * (1 if step % 2 else -1)
+            x, z = x0 + (x1 - x0) * t + (move if along_x else 0), z0 + (z1 - z0) * t + (0 if along_x else move)
+            px, pz = (x, z + side * off) if along_x else (x + off, z)
+            if not street_under(px, pz) and all(math.hypot(px - o["x"], pz - o["z"]) > 1.8 for o in signs):
+                break
+        else:
+            raise SystemExit("no free place for a sign of " + s["name"])
         if along_x:
-            side = 1 if z0 >= 0 else -1
             signs.append({"street": s["name"], "x": round(x, 2), "z": round(z + side * off, 2), "yaw": 180.0 if side > 0 else 0.0})
         else:
             signs.append({"street": s["name"], "x": round(x + off, 2), "z": round(z, 2), "yaw": 270.0})
