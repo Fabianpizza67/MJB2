@@ -19,7 +19,7 @@ namespace CityGame.Network.Server.EditorTools
     /// </summary>
     public static partial class OnlinePlayTest
     {
-        private const int ProxyPort = 17797;
+        private static int ProxyPort => 17797 + PortOffset;
         private static int clientGamePort = GamePort;
         public static string ImpairedReport { get; private set; } = string.Empty;
 

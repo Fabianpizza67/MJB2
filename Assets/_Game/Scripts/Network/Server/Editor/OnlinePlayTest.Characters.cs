@@ -33,7 +33,10 @@ namespace CityGame.Network.Server.EditorTools
             File.Delete(logB);
             ServerHost host = await StartServer(settings, store);
             CharacterSettings fees = CharacterSettings.Current;
-            Vector3 counter = Floor(CivicStations.Get(CivicStation.TownHallCounter).bounds.center + new Vector3(0f, 0f, -1.4f));
+            // The ID desk is inside the town hall; its room is only there when somebody is near.
+            World.Island.IslandBuilding hall = World.Island.IslandData.Current.Find("hall");
+            Vector3 counter = hall.World(new Vector3(-8.9f, 0.05f, -4.4f));
+            World.Interiors.InteriorStreamer.Instance.EnsureSolid(counter);
             Vector3 chair = Floor(CivicStations.Get(CivicStation.BarberChair).bounds.center + new Vector3(0.9f, 0f, 0f));
             Vector3 square = Floor(new Vector3(-44f, 0f, 76f));
 

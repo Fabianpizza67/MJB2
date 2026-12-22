@@ -72,7 +72,7 @@ namespace CityGame.Network
                     break;
                 }
                 default:
-                    yield return RoadStep(words);
+                    yield return HomeStep(words);
                     break;
             }
         }

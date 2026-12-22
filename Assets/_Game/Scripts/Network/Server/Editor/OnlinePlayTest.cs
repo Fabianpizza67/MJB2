@@ -31,8 +31,40 @@ namespace CityGame.Network.Server.EditorTools
         private const string RolloverOnlyKey = "CityGame.OnlinePlayTest.RolloverOnly";
         private const string VoiceOnlyKey = "CityGame.OnlinePlayTest.VoiceOnly";
         internal const string ClientExe = "Builds/Test-Client/Game.exe";
-        private const int GamePort = 17787;
-        private const int AuthPort = 18090;
+
+        /// <summary>All parts. The first <see cref="MemoryOnlyFrom"/> also run on a test database.</summary>
+        private static readonly Func<ServerConfig, IGameStore, Task>[] Parts =
+        {
+            PlayThrough, InvitePlayThrough, CharacterPlayThrough, HomePlayThrough,
+            AnimationPlayThrough, VehiclePlayThrough, RolloverPlayThrough, WorldPlayThrough,
+            PhonePlayThrough, RoadsPlayThrough, CabinPlayThrough, CarSyncPlayThrough,
+            VoicePlayThrough, VoiceImpairedPlayThrough, VoiceModesPlayThrough, VoiceRealAudioPlayThrough
+        };
+
+        private const int MemoryOnlyFrom = 11;
+
+        /// <summary>
+        /// -onlineports 100 moves all ports, so that two editors can each run a half at the same time. -onlineparts Home,Phone runs only those parts and
+        /// -notonlineparts all others ("Play" is the first part).
+        /// </summary>
+        private static readonly int PortOffset = int.TryParse(Argument("-onlineports"), out int offset) ? offset : 0;
+        private static int GamePort => 17787 + PortOffset;
+        private static int AuthPort => 18090 + PortOffset;
+
+        private static string Argument(string name)
+        {
+            string[] args = Environment.GetCommandLineArgs();
+            int at = Array.IndexOf(args, name);
+            return at >= 0 && at + 1 < args.Length ? args[at + 1] : null;
+        }
+
+        private static bool Wanted(string part)
+        {
+            string name = part == nameof(PlayThrough) ? "Play" : part.Replace(nameof(PlayThrough), string.Empty);
+            string only = Argument("-onlineparts");
+            string not = Argument("-notonlineparts");
+            return (only == null || Array.IndexOf(only.Split(','), name) >= 0) && (not == null || Array.IndexOf(not.Split(','), name) < 0);
+        }
         private const byte Milk = 1;
         private const int Slot = 0;
 
@@ -110,36 +142,25 @@ namespace CityGame.Network.Server.EditorTools
                     Report("not used");
                     return;
                 }
-                await PlayThrough(new ServerConfig(), memory);
-                await InvitePlayThrough(new ServerConfig(), memory);
-                await CharacterPlayThrough(new ServerConfig(), memory);
-                await AnimationPlayThrough(new ServerConfig(), memory);
-                await VehiclePlayThrough(new ServerConfig(), memory);
-                await CarSyncPlayThrough(new ServerConfig(), memory);
-                await RolloverPlayThrough(new ServerConfig(), memory);
-                await WorldPlayThrough(new ServerConfig(), memory);
-                await PhonePlayThrough(new ServerConfig(), memory);
-                await RoadsPlayThrough(new ServerConfig(), memory);
-                await CabinPlayThrough(new ServerConfig(), memory);
-                await VoicePlayThrough(new ServerConfig(), memory);
-                await VoiceImpairedPlayThrough(new ServerConfig(), memory);
-                await VoiceModesPlayThrough(new ServerConfig(), memory);
-                await VoiceRealAudioPlayThrough(new ServerConfig(), memory);
+                for (int i = 0; i < Parts.Length; i++)
+                {
+                    if (Wanted(Parts[i].Method.Name))
+                    {
+                        await Parts[i](new ServerConfig(), memory);
+                    }
+                }
                 ServerConfig real = SelfTestsStore.FindTestDatabase(out string why);
                 database = real != null ? "also ran" : "skipped: " + why;
                 if (real != null)
                 {
                     mode = "[MariaDB] ";
-                    await PlayThrough(real, null);
-                    await InvitePlayThrough(real, null);
-                    await CharacterPlayThrough(real, null);
-                    await AnimationPlayThrough(real, null);
-                    await VehiclePlayThrough(real, null);
-                    await RolloverPlayThrough(real, null);
-                    await WorldPlayThrough(real, null);
-                    await PhonePlayThrough(real, null);
-                    await RoadsPlayThrough(real, null);
-                    await CabinPlayThrough(real, null);
+                    for (int i = 0; i < MemoryOnlyFrom; i++)
+                    {
+                        if (Wanted(Parts[i].Method.Name))
+                        {
+                            await Parts[i](real, null);
+                        }
+                    }
                 }
             }
             catch (Exception e)

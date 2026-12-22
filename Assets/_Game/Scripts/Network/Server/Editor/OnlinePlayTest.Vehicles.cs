@@ -75,10 +75,19 @@ namespace CityGame.Network.Server.EditorTools
                 if (store is MemoryStore memory)
                 {
                     await Until(() => car.net.Authority.State.SpeedKmh < 8f, "the empty car slows down to a creep (engine on, in gear, nobody holds it)");
-                    await Task.Delay(2500);
-                    SavedVehicle saved = memory.LoadVehicles().vehicles.Find(v => v.id == car.saved.id);
+                    // It never comes to rest, so the save of every minute has to pick it up.
+                    SavedVehicle saved = null;
+                    double end = UnityEditor.EditorApplication.timeSinceStartup + 70d;
+                    do
+                    {
+                        await Task.Delay(500);
+                        saved = memory.LoadVehicles().vehicles.Find(v => v.id == car.saved.id);
+                    }
+                    while (UnityEditor.EditorApplication.timeSinceStartup < end
+                        && (saved == null || Vector3.Distance(new Vector3(saved.x, saved.y, saved.z), car.net.Authority.State.position) >= 12f));
                     Check(saved != null && Vector3.Distance(new Vector3(saved.x, saved.y, saved.z), car.net.Authority.State.position) < 12f,
-                        "disconnect: the car is saved where it is (within a creeping car's distance)");
+                        "disconnect: the car is saved where it is, within a creeping car's distance (saved " + (saved != null ? saved.x + " " + saved.y + " " + saved.z : "nothing")
+                        + ", now " + car.net.Authority.State.position + ", " + car.net.Authority.State.SpeedKmh.ToString("0.0") + " km/h)");
                 }
             }
             finally

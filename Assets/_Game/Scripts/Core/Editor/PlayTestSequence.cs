@@ -23,6 +23,7 @@ namespace CityGame.Core.EditorTools
         private const string ResultsKey = "CityGame.PlayTestSequence.Results";
         private const string WaitingKey = "CityGame.PlayTestSequence.Waiting";
         private const double TimeoutSeconds = 1500d;
+        private const double StartSeconds = 45d;
 
         private static readonly string[] Names =
         {
@@ -50,6 +51,23 @@ namespace CityGame.Core.EditorTools
         {
             Application.logMessageReceived += OnLog;
             EditorApplication.update += Tick;
+            EditorApplication.playModeStateChanged += UsePort;
+        }
+
+        /// <summary>-testport 7877: another port for the host, so that two editors can run tests at the same time.</summary>
+        private static void UsePort(PlayModeStateChange change)
+        {
+            string[] args = Environment.GetCommandLineArgs();
+            int at = Array.IndexOf(args, "-testport");
+            if (change != PlayModeStateChange.EnteredPlayMode || at < 0 || at + 1 >= args.Length || !ushort.TryParse(args[at + 1], out ushort port))
+            {
+                return;
+            }
+            Unity.Netcode.Transports.UTP.UnityTransport transport = UnityEngine.Object.FindFirstObjectByType<Unity.Netcode.Transports.UTP.UnityTransport>();
+            if (transport != null)
+            {
+                transport.ConnectionData.Port = port;
+            }
         }
 
         private const string OrderKey = "CityGame.PlayTestSequence.Order";
@@ -127,6 +145,13 @@ namespace CityGame.Core.EditorTools
             if (waiting)
             {
                 double elapsed = EditorApplication.timeSinceStartup - Convert.ToDouble(SessionState.GetString(StartedKey, "0"), System.Globalization.CultureInfo.InvariantCulture);
+                if (elapsed > StartSeconds && !EditorApplication.isPlayingOrWillChangePlaymode)
+                {
+                    // For example Movement without Builds/Test-Client: it says so in the log and never enters Play mode.
+                    SessionState.SetBool(WaitingKey, false);
+                    Append(Names[Current()] + ": PLAYTEST FAIL, it did not start (see the log)");
+                    return;
+                }
                 if (elapsed > TimeoutSeconds)
                 {
                     SessionState.SetBool(WaitingKey, false);

@@ -47,7 +47,10 @@ namespace CityGame.Vehicles.Editor
                 QualitySettings.SetQualityLevel(LevelOf(GraphicsPreset.Low), true);
                 yield return Beside(VehicleConfigStore.Current.ModelIndex("corvane_eq"));
                 SitDown(0);
+                // The engine is off here: accessory mode keeps the screens and the radio on for as long as this takes.
+                Service.TryCabin(car.net, Me, CabinAction.Accessory, 1);
                 yield return 1f;
+                Check(car.net.Cabin.Accessory && car.net.Cabin.Powered, "radio: accessory mode gives power with the engine off");
                 yield return CountGarbage("radio off");
                 // Unity only starts to keep what goes to the speakers when somebody asks for it the first time.
                 Check(Loudness() < 0.02f, "radio: it is quiet before");
@@ -98,7 +101,7 @@ namespace CityGame.Vehicles.Editor
                 Check(PhoneRadio.State == RadioState.Playing && server.Open > 0 && RadioStream.RunningThreads == 1, "radio: plays again, with one thread (" + RadioStream.RunningThreads + ")");
                 yield return LeaveAndRemove();
                 yield return WaitFor(() => RadioStream.RunningThreads == 0 && WebConnection.OpenSockets == 0 && server.Open == 0);
-                Check(PhoneRadio.State == RadioState.Off, "radio: getting out stops it");
+                Check(PhoneRadio.State == RadioState.Off, "radio: it stops when the car it plays in is taken away");
                 Check(RadioStream.RunningThreads == 0 && WebConnection.OpenSockets == 0 && server.Open == 0,
                     "radio: no thread and no connection is left (" + RadioStream.RunningThreads + ", " + WebConnection.OpenSockets + ", " + server.Open + ")");
             }

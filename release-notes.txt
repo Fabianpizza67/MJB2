@@ -1,1 +1,8 @@
-- Voice stutter fixed: voices now play smoothly, also on the Mac and through the microphone test
+- A whole new neighbourhood on an island: canals, row houses, bridges and cycle paths. Streets have names and houses have numbers, also on the phone map
+- You can go inside: the town hall, the bank with cash machines, a cafe and the locksmith
+- Everybody gets a small apartment with a door, a lock, a key, a bell and a bed. It is free, and it looks like it. Press H for your keys
+- Lost your key? The town hall has a new one. The locksmith copies keys for your friends
+- Log out and you stay where you are for 15 minutes; after that you wake up at home
+- New Sound tab with nine sliders. Voices go up to 400 %, and engines can go down while somebody talks
+- The car radio and screens stay on for a moment when the engine stops, and there is an accessory mode
+- Church bells, gulls, water, traffic in the distance, and music from the cafe when the door is open

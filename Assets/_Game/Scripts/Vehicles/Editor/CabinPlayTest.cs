@@ -206,6 +206,8 @@ namespace CityGame.Vehicles.Editor
             VehicleSeats seats = VehicleSeats.None;
             seats[seat] = Me;
             car.net.ServerSetSeats(seats);
+            // Sitting down in front wakes the screens for a moment, like in the game.
+            car.power.Wake(VehicleConfigStore.Current.cabin.screens_stay_on_seconds);
         }
 
         /// <summary>A car with the player standing at the driver's door.</summary>

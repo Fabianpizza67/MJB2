@@ -21,6 +21,9 @@ namespace CityGame.Vehicles.Screens
         private VehicleNet left;
         private int station;
 
+        /// <summary>Kept apart from the car: a car that is taken away while its radio plays is no longer there to compare with.</summary>
+        private bool following;
+
         /// <summary>How loud a car radio is from outside at a distance.</summary>
         public static float Gain(float metres, bool windowOpen)
         {
@@ -36,7 +39,7 @@ namespace CityGame.Vehicles.Screens
                 Moved(seatedIn, now);
                 seatedIn = now;
             }
-            if (left != null || PhoneRadio.Outside != null)
+            if (following)
             {
                 Follow();
             }
@@ -55,12 +58,14 @@ namespace CityGame.Vehicles.Screens
                     PhoneRadio.Stop();
                 }
                 left = null;
+                following = false;
                 return;
             }
             bool plays = PhoneRadio.State == RadioState.Playing || PhoneRadio.State == RadioState.Loading;
             if (from != null && from.IsSpawned && from.Cabin.Powered && plays)
             {
                 left = from;
+                following = true;
                 station = from.ScreenShare.Station;
                 PhoneRadio.PlaceOutside(from.transform);
                 return;
@@ -70,17 +75,20 @@ namespace CityGame.Vehicles.Screens
 
         private void Follow()
         {
-            if (PhoneRadio.Outside == null)
+            bool gone = left == null || !left.IsSpawned;
+            if (!gone && PhoneRadio.Outside == null)
             {
                 // Stopped, or the player started something of their own on the phone.
                 left = null;
+                following = false;
                 return;
             }
             Camera cam = Camera.main;
-            if (left == null || !left.IsSpawned || !left.Cabin.Powered || cam == null)
+            if (gone || !left.Cabin.Powered || cam == null)
             {
                 PhoneRadio.Stop();
                 left = null;
+                following = false;
                 return;
             }
             Vector3 to = left.transform.position + Vector3.up - cam.transform.position;
@@ -90,6 +98,7 @@ namespace CityGame.Vehicles.Screens
             {
                 PhoneRadio.Stop();
                 left = null;
+                following = false;
                 return;
             }
             if (plays != station && plays < RadioStations.All.Count)
