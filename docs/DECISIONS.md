@@ -2188,3 +2188,15 @@ Reported on the live server (build 4, protocol 14): voice between the Windows PC
 - These doors open for everybody and have no owner and no lock. The state of all doors is now 512 bits instead of 192.
 - Far away a door is a painted flat face; the real door leaf appears within 54 m. This keeps some 270 doors cheap.
 - Cells and staff doors ask the law service who may pass. Until somebody is in the police they stay shut.
+
+### Part 4: things people carry
+
+- All daily life data (items, jobs, fines, first hour) goes through one generic store: `LifeTables` names the tables and columns, a `LifeChange` holds rows and money moves, and one `LifeJob` writes them in one transaction. Migrations 012 to 015 were written together because the server reads all of these tables at the start.
+- Pockets are 6 places, a worn backpack adds 12. A backpack is worn, not carried: buying the first one puts it straight on the back. It only comes off when it is empty.
+- The ID card, house keys and car keys keep working exactly as before and take no place; the inventory window shows them on their own line. Repair kits are normal items now. Old ones move over at the first login, once (`citizen_life.kits_moved`); what does not fit stays in `account_items` and still counts.
+- Against duping: every request carries the number of the pocket state the player saw. A second click belongs to an old state and is not done. Requests run one after the other on the server, and both sides of a move are one stored change.
+- **Keys that moved:** the number keys 1 to 6 are the pockets now, so the ID card is **C** (take out) and **X** (show). The d-pad keeps its buttons. New: Tab or I inventory (right trigger on a controller), Q people near me, Z hands up, Caps Lock police radio. All can be changed in the settings. In a car the inventory does not open: Tab, I and the numbers belong to the car there.
+- Things on the ground are no network objects: the server keeps a list and tells everybody what is added or gone. They disappear after 30 minutes (config), and the oldest one goes when there are more than 300.
+- Only one piece at a time is handed over with X; whole stacks are dropped or moved.
+- Numbers live in `life.config.json` next to the server (`server/life.config.example.json` has the defaults). Without the file the built-in numbers count.
+

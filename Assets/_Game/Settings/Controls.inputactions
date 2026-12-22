@@ -131,6 +131,96 @@
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": false
+                },
+                {
+                    "name": "Inventory",
+                    "type": "Button",
+                    "id": "4dcbca11-72d1-44fe-b000-84b851cc152b",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "Pocket1",
+                    "type": "Button",
+                    "id": "f03c270e-a365-47dc-9297-87e2a4b796cf",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "Pocket2",
+                    "type": "Button",
+                    "id": "fb85eb45-7d13-4f04-a7dd-7d4283be0572",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "Pocket3",
+                    "type": "Button",
+                    "id": "ed8bacdc-7743-41ce-9baa-33bb70f7098b",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "Pocket4",
+                    "type": "Button",
+                    "id": "7cac7ee2-acd9-421e-80c6-f4a5d280a68e",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "Pocket5",
+                    "type": "Button",
+                    "id": "bdd3af2d-7784-4a88-9b9b-9efb0ee1e6fd",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "Pocket6",
+                    "type": "Button",
+                    "id": "9ff08f6b-a410-4e05-a056-56d6badc2d52",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "PersonMenu",
+                    "type": "Button",
+                    "id": "e811903d-d9c8-41dc-ad24-a61b66f01529",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "HandsUp",
+                    "type": "Button",
+                    "id": "e558f8f4-b03d-4f5a-b58d-04c0d3e197a5",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "Radio",
+                    "type": "Button",
+                    "id": "72f539ec-5cc8-4e48-b902-ec76ff5fe333",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
                 }
             ],
             "bindings": [
@@ -302,7 +392,7 @@
                 {
                     "name": "",
                     "id": "20e689ef-0b23-41d3-8f86-527e5821242d",
-                    "path": "<Keyboard>/1",
+                    "path": "<Keyboard>/c",
                     "interactions": "",
                     "processors": "",
                     "groups": "Keyboard&Mouse",
@@ -324,7 +414,7 @@
                 {
                     "name": "",
                     "id": "4a1450eb-838e-42cb-9362-dccd14a54393",
-                    "path": "<Keyboard>/2",
+                    "path": "<Keyboard>/x",
                     "interactions": "",
                     "processors": "",
                     "groups": "Keyboard&Mouse",
@@ -516,6 +606,347 @@
                     "processors": "",
                     "groups": "Wheel",
                     "action": "HomeKeys",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "cd72d7e9-3c7f-49dd-bdb0-a9d824175b0a",
+                    "path": "<Keyboard>/tab",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "Inventory",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "4a45d979-526c-47e0-8e9d-8254677f7f18",
+                    "path": "<Keyboard>/i",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "Inventory",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "58a1b412-da03-4a8f-9def-5d5e3fa35fc0",
+                    "path": "<Gamepad>/rightTrigger",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "Inventory",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "27d7c5ef-5c27-467d-8e5c-51d5463ef9b0",
+                    "path": "",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Wheel",
+                    "action": "Inventory",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "20d51b9a-5cf8-4ab1-a22a-276ec46fcd05",
+                    "path": "<Keyboard>/1",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "Pocket1",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "5ae6f357-577d-4284-b828-eb234c805d75",
+                    "path": "",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "Pocket1",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "80a460d7-869a-4e5f-85cd-84ab92227b98",
+                    "path": "",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Wheel",
+                    "action": "Pocket1",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "3bc41719-c913-4b7b-93ef-57f9daa188b5",
+                    "path": "<Keyboard>/2",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "Pocket2",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "a85e4f62-91d7-4eda-8f04-f63762306a6d",
+                    "path": "",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "Pocket2",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "fd8a4d9e-3527-42aa-9172-265b4b083e81",
+                    "path": "",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Wheel",
+                    "action": "Pocket2",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "ba34b4f5-44e4-4c7f-a101-00a7baadce61",
+                    "path": "<Keyboard>/3",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "Pocket3",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "74274ec2-acf7-4f5d-9a6e-9d9601df8822",
+                    "path": "",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "Pocket3",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "5467a134-089d-404f-8be5-52786aa1ba20",
+                    "path": "",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Wheel",
+                    "action": "Pocket3",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "c02eea0f-349d-448b-8520-3369be083be0",
+                    "path": "<Keyboard>/4",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "Pocket4",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "15a622e4-5850-462c-b79b-1c1b02aa7ef0",
+                    "path": "",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "Pocket4",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "40272d1b-8811-4da5-81b5-70cdf4abb527",
+                    "path": "",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Wheel",
+                    "action": "Pocket4",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "0e204e49-cf94-4c8e-a024-dee7681a622a",
+                    "path": "<Keyboard>/5",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "Pocket5",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "751394e0-5917-4b9b-9089-0cffcdc6c1e2",
+                    "path": "",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "Pocket5",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "8992f5df-022f-420d-a6cf-e444d2185d3b",
+                    "path": "",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Wheel",
+                    "action": "Pocket5",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "4c611c2e-ccff-459e-90eb-16565a4e1c16",
+                    "path": "<Keyboard>/6",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "Pocket6",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "c17a23ff-063c-4c7b-b021-9aa70f76fec0",
+                    "path": "",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "Pocket6",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "f568bd04-0f64-4c34-812c-5571d96ec8c1",
+                    "path": "",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Wheel",
+                    "action": "Pocket6",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "a0a34615-f3a8-4374-817b-f84891515fee",
+                    "path": "<Keyboard>/q",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "PersonMenu",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "5d416993-494f-4bc0-a0c0-590e8974945a",
+                    "path": "",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "PersonMenu",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "e4be10af-8e46-40f5-8285-dee856576a66",
+                    "path": "",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Wheel",
+                    "action": "PersonMenu",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "ea286f6e-7ce0-4ec8-addf-b55e5e81ab87",
+                    "path": "<Keyboard>/z",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "HandsUp",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "64144332-eeb6-46e8-a6d0-6985aa3f122a",
+                    "path": "",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "HandsUp",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "6007489d-81c0-493b-9938-4e50b78d73c8",
+                    "path": "",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Wheel",
+                    "action": "HandsUp",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "aa6fef01-2fe0-4677-b444-7082d725ef09",
+                    "path": "<Keyboard>/capsLock",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "Radio",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "cd88c03a-ab14-4c2d-a104-7657d0dc39f7",
+                    "path": "",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "Radio",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "7824349a-c510-4f79-a07c-8a9095e4a307",
+                    "path": "",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Wheel",
+                    "action": "Radio",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

@@ -1,0 +1,23 @@
+{
+  "items": [
+    { "id": "bread_roll", "name": "Bread roll", "icon": "bread", "colour": "#D89A55", "stack": 10, "use": "eat", "hunger": 18, "thirst": 0 },
+    { "id": "sandwich", "name": "Sandwich", "icon": "sandwich", "colour": "#E0B36A", "stack": 5, "use": "eat", "hunger": 40, "thirst": 0 },
+    { "id": "apple", "name": "Apple", "icon": "apple", "colour": "#D2463C", "stack": 10, "use": "eat", "hunger": 12, "thirst": 6 },
+    { "id": "cheese", "name": "Piece of cheese", "icon": "cheese", "colour": "#EDBE4E", "stack": 5, "use": "eat", "hunger": 30, "thirst": 0 },
+    { "id": "apple_pie", "name": "Apple pie", "icon": "pie", "colour": "#C98B4A", "stack": 5, "use": "eat", "hunger": 30, "thirst": 0 },
+    { "id": "meal_box", "name": "Simple meal", "icon": "box", "colour": "#7FA36B", "stack": 5, "use": "eat", "hunger": 35, "thirst": 0 },
+    { "id": "water", "name": "Bottle of water", "icon": "bottle", "colour": "#6FB4DC", "stack": 5, "use": "drink", "hunger": 0, "thirst": 40 },
+    { "id": "soda", "name": "Soda", "icon": "can", "colour": "#E07B39", "stack": 5, "use": "drink", "hunger": 4, "thirst": 32 },
+    { "id": "coffee", "name": "Coffee", "icon": "cup", "colour": "#8A5A3A", "stack": 2, "use": "drink", "hunger": 0, "thirst": 25 },
+    { "id": "milk", "name": "Carton of milk", "icon": "carton", "colour": "#E8EEF2", "stack": 5, "use": "drink", "hunger": 8, "thirst": 30 },
+    { "id": "backpack", "name": "Backpack", "icon": "backpack", "colour": "#4F78A8", "stack": 1, "use": "wear", "hunger": 0, "thirst": 0 },
+    { "id": "repair_kit", "name": "Repair kit", "icon": "toolbox", "colour": "#C9483B", "stack": 5, "use": "", "hunger": 0, "thirst": 0 },
+    { "id": "handcuffs", "name": "Handcuffs", "icon": "cuffs", "colour": "#B9C1C9", "stack": 1, "use": "hold", "hunger": 0, "thirst": 0, "police": true },
+    { "id": "taser", "name": "Taser", "icon": "taser", "colour": "#E8C531", "stack": 1, "use": "hold", "hunger": 0, "thirst": 0, "police": true, "weapon": true },
+    { "id": "baton", "name": "Baton", "icon": "baton", "colour": "#50565E", "stack": 1, "use": "hold", "hunger": 0, "thirst": 0, "police": true, "weapon": true },
+    { "id": "pistol", "name": "Service pistol", "icon": "pistol", "colour": "#3E444B", "stack": 1, "use": "hold", "hunger": 0, "thirst": 0, "police": true, "weapon": true },
+    { "id": "ammo", "name": "Pistol rounds", "icon": "ammo", "colour": "#C9A24A", "stack": 48, "use": "", "hunger": 0, "thirst": 0, "police": true },
+    { "id": "radio", "name": "Police radio", "icon": "radio", "colour": "#39424E", "stack": 1, "use": "", "hunger": 0, "thirst": 0, "police": true },
+    { "id": "radar", "name": "Radar gun", "icon": "radar", "colour": "#5B6F86", "stack": 1, "use": "hold", "hunger": 0, "thirst": 0, "police": true }
+  ]
+}

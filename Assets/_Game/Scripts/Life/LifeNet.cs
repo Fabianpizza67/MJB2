@@ -1,0 +1,395 @@
+using System.Collections.Generic;
+using CityGame.Characters;
+using CityGame.Core;
+using CityGame.Network;
+using CityGame.Player;
+using Unity.Netcode;
+using UnityEngine;
+
+namespace CityGame.Life
+{
+    /// <summary>What a player can ask. The numbers that come with it are explained at <see cref="LifeNet.Do"/>.</summary>
+    public enum LifeAsk : byte
+    {
+        Move = 0,
+        Drop = 1,
+        Take = 2,
+        Give = 3,
+        Destroy = 4,
+        Use = 5,
+        TakeOff = 6,
+        Hold = 7,
+
+        /// <summary>The left mouse button with something in the hand.</summary>
+        UseHeld = 8,
+        HandsUp = 9,
+
+        /// <summary>A spot in the world: a crate, a door to deliver at (see LifeSpots).</summary>
+        Spot = 10
+    }
+
+    /// <summary>
+    /// Items, shops, jobs and the law over the network, on the same object as the other world services. Clients only ask; what they see comes from
+    /// the server. On the server it also runs the clock of <see cref="LifeWorld"/>.
+    /// </summary>
+    public sealed partial class LifeNet : NetworkBehaviour
+    {
+        private const float CheckSeconds = 0.25f;
+        private const int LongestText = 120;
+
+        private readonly HashSet<ulong> here = new HashSet<ulong>();
+        private readonly HashSet<ulong> toldDrops = new HashSet<ulong>();
+        private readonly List<ulong> gone = new List<ulong>();
+        private LifeWorld life;
+        private float nextCheck;
+        private float lastTick;
+
+        public static LifeNet Instance { get; private set; }
+
+        public override void OnNetworkSpawn()
+        {
+            Instance = this;
+            if (IsServer)
+            {
+                life = LifeWorld.Current;
+                life.Changed += OnChanged;
+                life.StatusChanged += OnStatus;
+                life.Items.DropChanged += OnDrop;
+                lastTick = Time.unscaledTime;
+                BeginParts();
+            }
+        }
+
+        public override void OnNetworkDespawn()
+        {
+            if (life != null)
+            {
+                EndParts();
+                foreach (ulong clientId in here)
+                {
+                    life.Leave(clientId);
+                }
+                here.Clear();
+                toldDrops.Clear();
+                life.Changed -= OnChanged;
+                life.StatusChanged -= OnStatus;
+                life.Items.DropChanged -= OnDrop;
+                life = null;
+                if (IsHost)
+                {
+                    LifeWorld.End();
+                }
+            }
+            if (Instance == this)
+            {
+                Instance = null;
+                LifeClient.Clear();
+                World.DroppedItems.Clear();
+            }
+        }
+
+#if UNITY_EDITOR
+        /// <summary>Self-tests: requests go to this world, without a network.</summary>
+        public void UseForTest(LifeWorld world)
+        {
+            life = world;
+        }
+#endif
+
+        partial void BeginParts();
+        partial void EndParts();
+        partial void TickParts();
+
+        // ---------------------------------------------------------------- server: the clock and who is here
+
+        private void Update()
+        {
+            if (life == null || Time.unscaledTime < nextCheck)
+            {
+                return;
+            }
+            nextCheck = Time.unscaledTime + CheckSeconds;
+            WhoIsHere();
+            TickParts();
+            float passed = Time.unscaledTime - lastTick;
+            if (passed >= 1f)
+            {
+                lastTick = Time.unscaledTime;
+                life.Tick(Mathf.Min(passed, 5f));
+            }
+        }
+
+        private void WhoIsHere()
+        {
+            IReadOnlyList<NetworkClient> clients = NetworkManager.ConnectedClientsList;
+            for (int i = 0; i < clients.Count; i++)
+            {
+                ulong id = clients[i].ClientId;
+                if (clients[i].PlayerObject == null || !CharacterService.Exists)
+                {
+                    continue;
+                }
+                if (toldDrops.Add(id))
+                {
+                    foreach (DroppedItem drop in life.Items.Drops)
+                    {
+                        DropRpc(drop.id, (short)Items.Find(drop.item).index, (short)drop.count, drop.position, RpcTarget.Single(id, RpcTargetUse.Temp));
+                    }
+                }
+                CharacterEntry entry = CharacterService.Current.Find(id);
+                bool inWorld = entry != null && entry.inWorld;
+                if (inWorld)
+                {
+                    life.Know(life.OwnerOf(id), entry.username, entry.record.FullName, entry.record.citizenNumber);
+                }
+                if (inWorld && here.Add(id))
+                {
+                    life.Join(id);
+                }
+                else if (inWorld)
+                {
+                    LookAlive(id, clients[i].PlayerObject);
+                }
+            }
+            gone.Clear();
+            foreach (ulong id in toldDrops)
+            {
+                if (!NetworkManager.ConnectedClients.ContainsKey(id))
+                {
+                    gone.Add(id);
+                }
+            }
+            for (int i = 0; i < gone.Count; i++)
+            {
+                Forget(gone[i]);
+            }
+        }
+
+        /// <summary>Somebody leaves. Also called by the online server right at the log-out, so nothing is written after the last save.</summary>
+        public void Forget(ulong clientId)
+        {
+            toldDrops.Remove(clientId);
+            seen.Remove(clientId);
+            if (here.Remove(clientId))
+            {
+                life.Leave(clientId);
+            }
+        }
+
+        private readonly Dictionary<ulong, Vector3> seen = new Dictionary<ulong, Vector3>();
+
+        /// <summary>Walking and driving count as doing something. Looking around or a stuck key against a wall do not.</summary>
+        private void LookAlive(ulong id, NetworkObject player)
+        {
+            Vector3 now = player.transform.position;
+            if (!seen.TryGetValue(id, out Vector3 before) || (now - before).sqrMagnitude > 4f)
+            {
+                seen[id] = now;
+                LifePlayer person = life.Player(id);
+                if (person != null)
+                {
+                    person.idle = 0f;
+                }
+            }
+        }
+
+        private void OnStatus(LifePlayer player)
+        {
+            NetworkObject body = PlayerRegistry.Get(player.client);
+            PlayerLife shown = body != null ? body.GetComponent<PlayerLife>() : null;
+            if (shown != null && shown.IsSpawned)
+            {
+                shown.ServerShow(life.StatusOf(player));
+            }
+        }
+
+        private void OnChanged(long owner, LifeView view)
+        {
+            ulong client = life.ClientOf(owner);
+            if (client == ulong.MaxValue || life.Player(client) == null)
+            {
+                return;
+            }
+            ViewRpc((byte)view, view == LifeView.Phone ? string.Empty : JsonUtility.ToJson(MakeView(owner, view)), RpcTarget.Single(client, RpcTargetUse.Temp));
+        }
+
+        private object MakeView(long owner, LifeView view)
+        {
+            switch (view)
+            {
+                case LifeView.Items: return ViewOf(life.Items.PackOf(owner));
+                case LifeView.Needs:
+                    Citizen c = life.Of(owner);
+                    return new NeedsView { hunger = Mathf.CeilToInt(c.hunger), thirst = Mathf.CeilToInt(c.thirst), warn = Mathf.RoundToInt(life.config.needs.warn_below) };
+                default: return life.TaskOf(owner);
+            }
+        }
+
+        public static ItemsView ViewOf(Pack pack)
+        {
+            ItemsView view = new ItemsView { serial = pack.Serial, backpack = pack.Backpack, item = new int[Pack.Most], count = new int[Pack.Most] };
+            for (int i = 0; i < Pack.Most; i++)
+            {
+                ItemDef def = Items.Find(pack.ItemAt(i));
+                view.item[i] = def != null ? def.index + 1 : 0;
+                view.count[i] = pack.CountAt(i);
+            }
+            return view;
+        }
+
+        private void OnDrop(long id, DroppedItem drop)
+        {
+            DropRpc(id, drop != null ? (short)Items.Find(drop.item).index : (short)-1, drop != null ? (short)drop.count : (short)0, drop != null ? drop.position : Vector3.zero,
+                RpcTarget.ClientsAndHost);
+        }
+
+        // ---------------------------------------------------------------- requests
+
+        /// <summary>Asks something. Nothing is sent while an earlier question has no answer yet.</summary>
+        public void Ask(LifeAsk what, long a = 0, int b = 0, int c = 0)
+        {
+            if (!LifeClient.Waiting)
+            {
+                LifeClient.Wait();
+                AskRpc((byte)what, LifeClient.Pack.serial, a, b, c);
+            }
+        }
+
+        public void OpenPage(string key, bool phone = false)
+        {
+            if (!LifeClient.Waiting)
+            {
+                LifeClient.Wait();
+                PageRpc(phone, 0, key, string.Empty, string.Empty);
+            }
+        }
+
+        public void Choose(bool phone, MenuPage page, string act, string typed)
+        {
+            if (!LifeClient.Waiting)
+            {
+                LifeClient.Wait();
+                PageRpc(phone, page.serial, page.key, act, typed ?? string.Empty);
+            }
+        }
+
+        [Rpc(SendTo.Server)]
+        private void AskRpc(byte what, int serial, long a, int b, int c, RpcParams rpcParams = default)
+        {
+            ulong sender = rpcParams.Receive.SenderClientId;
+            if (!RpcGuard.Allow(sender, RpcGuard.Kind.Action) || life == null || life.Player(sender) == null)
+            {
+                return;
+            }
+            life.Player(sender).idle = 0f;
+            AnswerRpc(Do(sender, (LifeAsk)what, serial, a, b, c) ?? string.Empty, RpcTarget.Single(sender, RpcTargetUse.Temp));
+        }
+
+        /// <summary>
+        /// One request. For things in pockets: a = place, b = other place or number, c = number; the serial says which state of the pockets the player
+        /// saw. Taking: a = the number of the thing on the ground.
+        /// </summary>
+        public string Do(ulong sender, LifeAsk what, int serial, long a, int b, int c)
+        {
+            long owner = life.OwnerOf(sender);
+            int slot = a >= 0 && a < Pack.Most ? (int)a : -1;
+            if (what <= LifeAsk.TakeOff && what != LifeAsk.Take && serial != life.Items.PackOf(owner).Serial)
+            {
+                life.Notify(owner, LifeView.Items);
+                return null;
+            }
+            switch (what)
+            {
+                case LifeAsk.Move: return life.Items.Move(sender, slot, b, c);
+                case LifeAsk.Drop: return life.Items.Drop(sender, slot, b);
+                case LifeAsk.Take: return life.Items.Take(sender, a);
+                case LifeAsk.Give: return life.Items.Give(sender, slot, b);
+                case LifeAsk.Destroy: return life.Items.Destroy(sender, slot, b);
+                case LifeAsk.Use: return life.Items.Use(sender, slot);
+                case LifeAsk.TakeOff: return life.Items.TakeOff(sender);
+                case LifeAsk.Hold: return life.Hold(sender, slot);
+                case LifeAsk.UseHeld: return life.UseHeld(sender);
+                case LifeAsk.HandsUp: return life.HandsUp(sender);
+                case LifeAsk.Spot: return life.UseSpot(sender, (int)a);
+                default:
+                    RpcGuard.Invalid(sender, "daily life request");
+                    return null;
+            }
+        }
+
+        [Rpc(SendTo.Server)]
+        private void PageRpc(bool phone, int serial, string key, string act, string typed, RpcParams rpcParams = default)
+        {
+            ulong sender = rpcParams.Receive.SenderClientId;
+            if (!RpcGuard.Allow(sender, RpcGuard.Kind.Action) || life == null || life.Player(sender) == null)
+            {
+                return;
+            }
+            if (key == null || act == null || typed == null || key.Length > LongestText || act.Length > LongestText || typed.Length > LongestText)
+            {
+                RpcGuard.Invalid(sender, "daily life page");
+                return;
+            }
+            life.Player(sender).idle = 0f;
+            RpcParams back = RpcTarget.Single(sender, RpcTargetUse.Temp);
+            string answer;
+            MenuPage page = serial == 0 ? life.Open(sender, key, out answer) : life.Choose(sender, key, serial, act, typed, out answer);
+            if (page != null)
+            {
+                ShowRpc(phone, JsonUtility.ToJson(page), back);
+            }
+            else
+            {
+                AnswerRpc(answer ?? string.Empty, back);
+            }
+        }
+
+        /// <summary>Server: shows somebody a page without being asked.</summary>
+        public void ServerShow(ulong clientId, string key)
+        {
+            MenuPage page = life.Open(clientId, key, out _);
+            if (page != null)
+            {
+                ShowRpc(false, JsonUtility.ToJson(page), RpcTarget.Single(clientId, RpcTargetUse.Temp));
+            }
+        }
+
+        // ---------------------------------------------------------------- client: hear
+
+        [Rpc(SendTo.SpecifiedInParams)]
+        private void ViewRpc(byte view, string json, RpcParams rpcParams)
+        {
+            LifeClient.Set((LifeView)view, json);
+        }
+
+        [Rpc(SendTo.SpecifiedInParams)]
+        private void AnswerRpc(string text, RpcParams rpcParams)
+        {
+            LifeClient.Answer(text);
+        }
+
+        [Rpc(SendTo.SpecifiedInParams)]
+        private void ShowRpc(bool phone, string json, RpcParams rpcParams)
+        {
+            LifeClient.ShowPage(phone, JsonUtility.FromJson<MenuPage>(json));
+        }
+
+        [Rpc(SendTo.SpecifiedInParams)]
+        private void DropRpc(long id, short item, short count, Vector3 position, RpcParams rpcParams)
+        {
+            if (HeadlessMode.Active)
+            {
+                return;
+            }
+            ItemDef def = Items.At(item);
+            if (def != null)
+            {
+                World.DroppedItems.Show(id, def, count, position);
+            }
+            else
+            {
+                World.DroppedItems.Hide(id);
+            }
+        }
+    }
+}

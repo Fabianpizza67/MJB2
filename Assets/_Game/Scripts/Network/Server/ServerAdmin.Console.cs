@@ -32,6 +32,7 @@ namespace CityGame.Network.Server
             + InviteHelp
             + MoneyHelp
             + HomeHelp
+            + CityGame.Life.LifeWorld.ItemHelp
             + PlayerHelp
             + WorldHelp
             + VehicleService.AdminHelp;
@@ -128,6 +129,10 @@ namespace CityGame.Network.Server
                     if (IsHomeCommand(command.name))
                     {
                         return await RunHomeCommand(ConsoleName, command);
+                    }
+                    if (CityGame.Life.LifeWorld.IsAdminCommand(command.name))
+                    {
+                        return RunLifeCommand(ConsoleName, command);
                     }
                     if (IsPlayerCommand(command.name))
                     {

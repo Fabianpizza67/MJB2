@@ -7,7 +7,7 @@ namespace CityGame.Phones.UI
     /// Simple flat pictures, drawn by code the first time they are needed: white shapes of 64 x 64 that get their colour while drawing.
     /// About 0.3 MB in all. Coordinates run from 0 to 64 with y up.
     /// </summary>
-    public static class PhoneIcons
+    public static partial class PhoneIcons
     {
         private const int Size = 64;
 
@@ -236,6 +236,10 @@ namespace CityGame.Phones.UI
                     CutLine(34, 26, 46, 38, 2);
                     break;
                 default:
+                    if (DrawItem(icon))
+                    {
+                        break;
+                    }
                     Disc(32, 32, 18);
                     break;
             }

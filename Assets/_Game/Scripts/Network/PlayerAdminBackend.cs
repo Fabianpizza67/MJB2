@@ -53,8 +53,11 @@ namespace CityGame.Network
         /// <summary>An apartment command line (apartments, apartment give/take/reset/open) in the target field.</summary>
         Apartment = 23,
 
+        /// <summary>A command line about items, jobs or the law in the target field.</summary>
+        Life = 24,
+
         /// <summary>The highest request; the server refuses anything above it.</summary>
-        Last = Apartment
+        Last = Life
     }
 
     /// <summary>The server side of the admin panel; the implementation only exists in server builds.</summary>

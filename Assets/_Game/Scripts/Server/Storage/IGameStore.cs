@@ -204,6 +204,9 @@ namespace CityGame.Server
         /// <summary>Every apartment that was handed out and every key.</summary>
         CityGame.Homes.SavedHomes LoadHomes();
 
+        /// <summary>Items, hunger, jobs, fines and everybody's name and money, read once when the server starts.</summary>
+        CityGame.Life.LifeData LoadLife();
+
         /// <summary>All phone numbers, blocks and open reports, read once when the server starts.</summary>
         CityGame.Phones.PhoneDirectory LoadPhoneDirectory();
 

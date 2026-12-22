@@ -74,7 +74,7 @@ namespace CityGame.Characters
         public const int BottomCount = 1;
         public const int ShoesCount = 1;
         public const int AccessoryCount = 1;
-        public const int UniformCount = 1;
+        public const int UniformCount = 6;
 
         public static float HeightMetres(byte step)
         {

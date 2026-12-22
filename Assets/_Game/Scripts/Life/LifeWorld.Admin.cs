@@ -1,0 +1,87 @@
+using System;
+using System.Collections.Generic;
+
+namespace CityGame.Life
+{
+    /// <summary>
+    /// Admin commands about daily life, the same for the console and the F10 panel. The caller has checked that it is an admin. Lists have one line per
+    /// row with tabs in between; everything that changes something is logged.
+    /// </summary>
+    public sealed partial class LifeWorld
+    {
+        public const string ItemHelp =
+              "  items                                every kind of item\n"
+            + "  inventory <name>                     what somebody carries\n"
+            + "  giveitem <name> <item> [number]      give items\n"
+            + "  takeitem <name> <item> [number]      take items away\n"
+            + "  feed <name>                          not hungry and not thirsty any more\n";
+
+        private static readonly string[] Commands =
+        {
+            "items", "inventory", "giveitem", "takeitem", "feed",
+            "jobs", "setjob", "clearjob", "forcepay",
+            "fines", "refundfine", "records", "clearrecord", "detentions", "sentence", "release", "crimes"
+        };
+
+        partial void MoreAdmin(string by, string name, List<string> args, ref string answer);
+
+        public static bool IsAdminCommand(string name)
+        {
+            return Array.IndexOf(Commands, name) >= 0;
+        }
+
+        public string Admin(string by, string name, List<string> args)
+        {
+            string answer = null;
+            MoreAdmin(by, name, args, ref answer);
+            if (answer != null)
+            {
+                return answer;
+            }
+            if (name == "items")
+            {
+                return ItemService.AllItems();
+            }
+            bool item = name == "giveitem" || name == "takeitem";
+            if (args.Count < (item ? 2 : 1) || args.Count > (item ? 3 : 1))
+            {
+                return "Use:\n" + ItemHelp;
+            }
+            LifePerson who = FindPerson(args[0]);
+            if (who == null)
+            {
+                return Nobody(args[0]);
+            }
+            int number = 1;
+            if (args.Count == 3 && (!int.TryParse(args[2], out number) || number < 1))
+            {
+                return "Give a whole number above 0.";
+            }
+            switch (name)
+            {
+                case "inventory": return string.Join("\n", Items.AdminList(who));
+                case "giveitem": return Items.AdminGive(by, who, args[1], number);
+                case "takeitem": return Items.AdminTake(by, who, args[1], number);
+                default: return Feed(by, who);
+            }
+        }
+
+        private static string Nobody(string name)
+        {
+            return "There is no account called " + name + " that has been in the world.";
+        }
+
+        private string Feed(string by, LifePerson who)
+        {
+            Citizen citizen = Of(who.id);
+            citizen.hunger = 100f;
+            citizen.thirst = 100f;
+            LifeChange change = new LifeChange();
+            WriteCitizen(who.id, change);
+            Store(change);
+            Notify(who.id, LifeView.Needs);
+            LogAdmin(by, "feed " + who.username);
+            return who.username + " has eaten and drunk enough.";
+        }
+    }
+}

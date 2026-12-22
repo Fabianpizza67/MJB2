@@ -27,6 +27,9 @@ namespace CityGame.Player.Movement
         /// <summary>Speed factor. Always 1, except in tests that play a cheater on their own computer.</summary>
         public float Cheat { get; set; } = 1f;
 
+        /// <summary>How fast this person can go: 1 normal, less with a heavy load (then without sprinting), 0 = held in place.</summary>
+        public float Pace { get; set; } = 1f;
+
         public void Restore(in MoveState state)
         {
             // A CharacterController only accepts a new place while it is switched off.
@@ -43,7 +46,7 @@ namespace CityGame.Player.Movement
             {
                 next.verticalVelocity = -GroundStickVelocity;
             }
-            if (command.Jump && state.grounded)
+            if (command.Jump && state.grounded && Pace >= 0.7f)
             {
                 next.verticalVelocity = jumpVelocity;
             }
@@ -51,7 +54,7 @@ namespace CityGame.Player.Movement
 
             Vector2 move = command.Move;
             Vector3 velocity = Quaternion.Euler(0f, command.Yaw, 0f) * new Vector3(move.x, 0f, move.y);
-            velocity *= (command.Sprint ? sprintSpeed : walkSpeed) * Cheat;
+            velocity *= (command.Sprint && Pace >= 1f ? sprintSpeed : walkSpeed) * Pace * Cheat;
             velocity.y = next.verticalVelocity;
             body.Move(velocity * seconds);
 

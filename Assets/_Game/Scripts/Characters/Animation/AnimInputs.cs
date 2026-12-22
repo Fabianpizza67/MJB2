@@ -30,6 +30,8 @@ namespace CityGame.Characters.Animation
         /// <summary>Changes every time an emote starts, so the same emote twice plays twice.</summary>
         public byte emoteSerial;
         public bool holding;
+        /// <summary>What the arms (or the whole body) do instead of swinging along, see <see cref="Stance"/>.</summary>
+        public Stance stance;
     }
 
     /// <summary>

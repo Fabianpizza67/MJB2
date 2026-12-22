@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 namespace CityGame.Characters.UI
 {
     /// <summary>
-    /// The local player's held item and ID card: 1 / d-pad up takes the card out or puts it away, F / Y shows it to the
+    /// The local player's held item and ID card: C / d-pad up takes the card out or puts it away, X / d-pad left shows it to the
     /// person in front (or lets you look at it yourself), G / d-pad down drops it (press twice, it is then lost). Also the
     /// HUD lines for the card and the free redo, and the card view when someone shows you their card.
     /// </summary>

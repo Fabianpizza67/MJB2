@@ -209,6 +209,7 @@ namespace CityGame.Network.Server
         private void Release(OnlineSession session)
         {
             sessions.Release(session);
+            CityGame.Life.LifeNet.Instance?.Forget(session.clientId);
             PlayerAccounts.Remove(session.clientId);
             RpcGuard.Forget(session.clientId);
             if (PhoneService.Exists)

@@ -208,7 +208,16 @@ namespace CityGame.Characters
             // The seat position stays after standing up, so the body can slide back from it.
             inputs.seated = false;
             IPlayerMount mount = controller != null ? controller.Mount : null;
-            if (mount != null)
+            if (mount is Life.EscortMount escort)
+            {
+                // Led by an officer: on their feet, walking along.
+                inputs.lookYaw = escort.SeatYaw;
+                inputs.velocity = escort.Velocity;
+                inputs.verticalVelocity = 0f;
+                inputs.grounded = true;
+                inputs.sprint = false;
+            }
+            else if (mount != null)
             {
                 // A vehicle seat uses the same seated pose as a bench.
                 inputs.seated = true;
@@ -232,7 +241,9 @@ namespace CityGame.Characters
             bool walking = IsOwner && inputs.velocity.sqrMagnitude > 0.25f;
             inputs.emote = walking ? Emotes.None : (byte)(packed & 7);
             inputs.emoteSerial = (byte)(packed >> 3);
-            inputs.holding = character != null && character.Holding;
+            Life.PlayerLife life = character != null ? character.Life : null;
+            inputs.holding = character != null && character.Holding || life != null && life.Status.item != 0;
+            inputs.stance = life != null ? life.Status.Stance : Stance.None;
         }
 
         private readonly SeatPose fit = new SeatPose();

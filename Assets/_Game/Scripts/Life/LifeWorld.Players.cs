@@ -1,0 +1,274 @@
+using System;
+using System.Collections.Generic;
+using CityGame.Health;
+using UnityEngine;
+
+namespace CityGame.Life
+{
+    /// <summary>Somebody who is in the world now: everything that is over when they leave.</summary>
+    public sealed class LifePlayer
+    {
+        public ulong client;
+        public long owner;
+
+        /// <summary>Seconds since the last sign of life, for the pay.</summary>
+        public float idle;
+        public int heldSlot = -1;
+        public bool handsUp;
+        public bool cuffed;
+
+        /// <summary>On the clock of <see cref="LifeWorld.Clock"/>.</summary>
+        public double downUntil;
+        public ulong escortedBy = ulong.MaxValue;
+        public bool crate;
+        public bool parcel;
+        public byte uniform;
+        public byte action;
+
+        /// <summary>The page this player looks at, and its number: a click on an older one is not done.</summary>
+        public string page = string.Empty;
+        public int pageSerial;
+
+        public bool Led => escortedBy != ulong.MaxValue;
+    }
+
+    /// <summary>This file: who is here, what others see of them, hunger and thirst.</summary>
+    public sealed partial class LifeWorld
+    {
+        /// <summary>How often hunger is felt: longer than this without damage and health would grow back.</summary>
+        private const float HurtEvery = 10f;
+        private const float SaveEvery = 120f;
+
+        private readonly Dictionary<ulong, LifePlayer> players = new Dictionary<ulong, LifePlayer>();
+        private readonly List<LifePlayer> list = new List<LifePlayer>();
+        private float hurtIn = HurtEvery;
+        private float tidyIn = 10f;
+
+        /// <summary>Seconds that only go up. Replaceable for the self-tests.</summary>
+        public Func<double> Clock = () => Time.unscaledTimeAsDouble;
+        public Action<ulong, float, string> Hurt = PlayerHealth.Hurt;
+        public Func<ulong, bool> Collapsed = PlayerHealth.IsCollapsed;
+
+        /// <summary>What others see of somebody changed.</summary>
+        public event Action<LifePlayer> StatusChanged;
+
+        public IReadOnlyList<LifePlayer> Players => list;
+
+        /// <summary>Null for somebody who is not in the world.</summary>
+        public LifePlayer Player(ulong clientId)
+        {
+            return players.TryGetValue(clientId, out LifePlayer player) ? player : null;
+        }
+
+        /// <summary>A player walks into the world (after making a character).</summary>
+        public LifePlayer Join(ulong clientId)
+        {
+            LifePlayer player = new LifePlayer { client = clientId, owner = OwnerOf(clientId) };
+            Leave(clientId);
+            players[clientId] = player;
+            list.Add(player);
+            Items.MoveOldKits(player.owner);
+            OnJoin(player);
+            for (LifeView view = LifeView.Items; view <= LifeView.Phone; view++)
+            {
+                Notify(player.owner, view);
+            }
+            ShowStatus(player);
+            return player;
+        }
+
+        public void Leave(ulong clientId)
+        {
+            if (!players.TryGetValue(clientId, out LifePlayer player))
+            {
+                return;
+            }
+            OnLeave(player);
+            players.Remove(clientId);
+            list.Remove(player);
+            Items.Forget(clientId);
+            LifeChange change = new LifeChange();
+            WriteCitizen(player.owner, change);
+            Store(change);
+        }
+
+        /// <summary>The server stops: everybody's hunger and gear is put away before the last save.</summary>
+        public void LeaveAll()
+        {
+            for (int i = list.Count - 1; i >= 0; i--)
+            {
+                Leave(list[i].client);
+            }
+        }
+
+        partial void MoreSummary(ref string text);
+
+        public string Summary()
+        {
+            int lying = 0;
+            foreach (DroppedItem drop in Items.Drops)
+            {
+                lying++;
+            }
+            string text = citizens.Count + " people known, " + lying + " thing(s) on the ground";
+            MoreSummary(ref text);
+            return text + ".";
+        }
+
+        partial void OnJoin(LifePlayer player);
+        partial void OnLeave(LifePlayer player);
+        partial void OnSecond();
+        partial void WhyBlocked(LifePlayer player, ref string why);
+
+        public void ShowStatus(LifePlayer player)
+        {
+            StatusChanged?.Invoke(player);
+        }
+
+        public LifeStatus StatusOf(LifePlayer player)
+        {
+            string held = player.heldSlot >= 0 ? Items.PackOf(player.owner).ItemAt(player.heldSlot) : null;
+            ItemDef def = Life.Items.Find(held);
+            byte flags = 0;
+            flags |= player.handsUp ? LifeStatus.HandsUpFlag : (byte)0;
+            flags |= player.cuffed ? LifeStatus.CuffedFlag : (byte)0;
+            flags |= player.downUntil > Clock() ? LifeStatus.DownFlag : (byte)0;
+            flags |= player.crate ? LifeStatus.CrateFlag : (byte)0;
+            flags |= player.parcel ? LifeStatus.ParcelFlag : (byte)0;
+            return new LifeStatus
+            {
+                item = def != null && flags == 0 ? (byte)(def.index + 1) : (byte)0, flags = flags, uniform = player.uniform, action = player.action,
+                escortPlusOne = player.Led ? player.escortedBy + 1 : 0
+            };
+        }
+
+        /// <summary>Why somebody cannot use their hands now, or null.</summary>
+        public string Blocked(ulong clientId)
+        {
+            LifePlayer player = Player(clientId);
+            if (player == null || Collapsed(clientId))
+            {
+                return "Not now.";
+            }
+            string why = player.cuffed ? "You are handcuffed." : player.downUntil > Clock() ? "You are lying on the ground." : null;
+            if (why == null)
+            {
+                WhyBlocked(player, ref why);
+            }
+            return why;
+        }
+
+        /// <summary>Takes what is in a pocket in the hand, or puts it away (-1, or the same place again).</summary>
+        public string Hold(ulong clientId, int slot)
+        {
+            string no = Blocked(clientId);
+            if (no != null)
+            {
+                return no;
+            }
+            LifePlayer player = Player(clientId);
+            ItemDef def = Life.Items.Find(Items.PackOf(player.owner).ItemAt(slot));
+            if (slot >= 0 && slot != player.heldSlot && (def == null || !def.Holdable || slot >= Items.PackOf(player.owner).Size))
+            {
+                return def == null ? "That pocket is empty." : def.name + " is not something to hold in your hand.";
+            }
+            player.heldSlot = slot == player.heldSlot || slot < 0 ? -1 : slot;
+            player.handsUp = false;
+            ShowStatus(player);
+            return null;
+        }
+
+        /// <summary>What somebody has in the hand, or null.</summary>
+        public ItemDef Held(LifePlayer player)
+        {
+            return player.heldSlot < 0 ? null : Life.Items.Find(Items.PackOf(player.owner).ItemAt(player.heldSlot));
+        }
+
+        private void OnPackChanged(long owner)
+        {
+            for (int i = 0; i < list.Count; i++)
+            {
+                if (list[i].owner == owner)
+                {
+                    ItemDef held = Held(list[i]);
+                    if (list[i].heldSlot >= 0 && (held == null || !held.Holdable))
+                    {
+                        list[i].heldSlot = -1;
+                    }
+                    ShowStatus(list[i]);
+                }
+            }
+        }
+
+        // ---------------------------------------------------------------- every second
+
+        /// <summary>Everything that goes on by itself. Called about once a second.</summary>
+        public void Tick(float seconds)
+        {
+            hurtIn -= seconds;
+            bool hurt = hurtIn <= 0f;
+            hurtIn = hurt ? HurtEvery : hurtIn;
+            for (int i = list.Count - 1; i >= 0; i--)
+            {
+                LifePlayer player = list[i];
+                player.idle += seconds;
+                TickNeeds(player, seconds, hurt);
+            }
+            OnSecond();
+            tidyIn -= seconds;
+            if (tidyIn <= 0f)
+            {
+                tidyIn = 10f;
+                Items.Tidy();
+            }
+        }
+
+        private void TickNeeds(LifePlayer player, float seconds, bool hurt)
+        {
+            Citizen c = Of(player.owner);
+            int before = Mathf.CeilToInt(c.hunger) * 1000 + Mathf.CeilToInt(c.thirst);
+            double saveBefore = Math.Floor(c.onlineSeconds / SaveEvery);
+            c.onlineSeconds += seconds;
+            if (Collapsed(player.client))
+            {
+                // Somebody comes round with something in the stomach, so nobody falls down again and again.
+                c.hunger = Mathf.Max(c.hunger, 20f);
+                c.thirst = Mathf.Max(c.thirst, 20f);
+            }
+            float warn = config.needs.warn_below;
+            bool fine = c.hunger > warn && c.thirst > warn;
+            c.hunger = Mathf.Max(0f, c.hunger - seconds * 100f / (config.needs.hunger_minutes * 60f));
+            c.thirst = Mathf.Max(0f, c.thirst - seconds * 100f / (config.needs.thirst_minutes * 60f));
+            if (fine && (c.hunger <= warn || c.thirst <= warn))
+            {
+                Tell(player.client, c.hunger <= warn ? "You are getting hungry. Eat something soon." : "You are getting thirsty. Drink something soon.");
+            }
+            int empty = (c.hunger <= 0f ? 1 : 0) + (c.thirst <= 0f ? 1 : 0);
+            if (hurt && empty > 0)
+            {
+                Hurt(player.client, config.needs.hurt_per_minute * empty * HurtEvery / 60f, c.hunger <= 0f ? "hunger" : "thirst");
+            }
+            if (Mathf.CeilToInt(c.hunger) * 1000 + Mathf.CeilToInt(c.thirst) != before)
+            {
+                Notify(player.owner, LifeView.Needs);
+            }
+            if (Math.Floor(c.onlineSeconds / SaveEvery) != saveBefore)
+            {
+                LifeChange change = new LifeChange();
+                WriteCitizen(player.owner, change);
+                Store(change);
+            }
+        }
+
+        public bool IsFed(ulong clientId)
+        {
+            LifePlayer player = Player(clientId);
+            if (player == null)
+            {
+                return true;
+            }
+            Citizen c = Of(player.owner);
+            return c.hunger > config.needs.warn_below && c.thirst > config.needs.warn_below;
+        }
+    }
+}

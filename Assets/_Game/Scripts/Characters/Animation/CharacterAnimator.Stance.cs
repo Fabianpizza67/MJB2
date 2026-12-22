@@ -1,0 +1,83 @@
+using UnityEngine;
+
+namespace CityGame.Characters.Animation
+{
+    public enum Stance : byte
+    {
+        None = 0,
+        HandsUp = 1,
+        Cuffed = 2,
+
+        /// <summary>Lying on the ground: hit by a taser or a baton.</summary>
+        Down = 3,
+
+        /// <summary>A crate or parcel in both arms.</summary>
+        Carry = 4,
+
+        /// <summary>Pointing something forward.</summary>
+        Aim = 5
+    }
+
+    /// <summary>Hands up, handcuffs, lying down, carrying and aiming.</summary>
+    public sealed partial class CharacterAnimator
+    {
+        private Stance shownStance;
+        private float stanceWeight;
+
+        private void Stances(float dt)
+        {
+            bool same = Inputs.stance == shownStance;
+            stanceWeight = Mathf.MoveTowards(stanceWeight, same && shownStance != Stance.None ? 1f : 0f, dt / 0.25f);
+            if (!same && stanceWeight <= 0f)
+            {
+                shownStance = Inputs.stance;
+            }
+            if (stanceWeight <= 0f)
+            {
+                return;
+            }
+            layer.CopyFrom(pose);
+            switch (shownStance)
+            {
+                case Stance.HandsUp:
+                    layer.Set(Bone.UpperArmLeft, -10f, 0f, -150f);
+                    layer.Set(Bone.UpperArmRight, -10f, 0f, 150f);
+                    layer.Set(Bone.ForearmLeft, 0f, 0f, 20f);
+                    layer.Set(Bone.ForearmRight, 0f, 0f, -20f);
+                    break;
+                case Stance.Cuffed:
+                    layer.Set(Bone.UpperArmLeft, 32f, 0f, 8f);
+                    layer.Set(Bone.UpperArmRight, 32f, 0f, -8f);
+                    layer.Set(Bone.ForearmLeft, -18f, 0f, 38f);
+                    layer.Set(Bone.ForearmRight, -18f, 0f, -38f);
+                    layer.Add(Bone.Head, 10f, 0f, 0f);
+                    break;
+                case Stance.Down:
+                    layer.Set(Bone.Hips, -88f, 0f, 0f);
+                    layer.Set(Bone.Spine, 4f, 0f, 0f);
+                    layer.Set(Bone.UpperArmLeft, 0f, 0f, -48f);
+                    layer.Set(Bone.UpperArmRight, 0f, 0f, 62f);
+                    layer.Set(Bone.ForearmLeft, -20f, 0f, 0f);
+                    layer.Set(Bone.ForearmRight, -40f, 0f, 0f);
+                    layer.Set(Bone.ThighLeft, 0f, 0f, -8f);
+                    layer.Set(Bone.ThighRight, -22f, 0f, 10f);
+                    layer.Set(Bone.ShinLeft, 0f, 0f, 0f);
+                    layer.Set(Bone.ShinRight, 40f, 0f, 0f);
+                    layer.hipsOffset = new Vector3(0f, -0.82f, 0f);
+                    break;
+                case Stance.Carry:
+                    layer.Set(Bone.UpperArmLeft, -42f, 0f, 4f);
+                    layer.Set(Bone.UpperArmRight, -42f, 0f, -4f);
+                    layer.Set(Bone.ForearmLeft, -52f, 0f, 0f);
+                    layer.Set(Bone.ForearmRight, -52f, 0f, 0f);
+                    layer.Add(Bone.Spine, -4f, 0f, 0f);
+                    break;
+                case Stance.Aim:
+                    layer.Set(Bone.UpperArmRight, -82f + Mathf.Clamp(lookPitch, -40f, 40f), 0f, -6f);
+                    layer.Set(Bone.ForearmRight, -6f, 0f, 0f);
+                    break;
+            }
+            pose.BlendTowards(layer, Smooth(stanceWeight));
+        }
+    }
+}

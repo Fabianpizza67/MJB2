@@ -1,0 +1,150 @@
+using CityGame.Network;
+using UnityEngine;
+
+namespace CityGame.UI
+{
+    /// <summary>
+    /// The tabs Items, Jobs, and Police and law. Each has a list, a few fields and buttons that send a console line; the server checks the rights and
+    /// logs what is done. A line that starts with "?" asks for a second click.
+    /// </summary>
+    public partial class AdminPanel
+    {
+        private sealed class LifeTab
+        {
+            public string list;
+            public string[] fields;
+
+            /// <summary>Text and command line; {0} to {2} are the fields.</summary>
+            public string[][] buttons;
+        }
+
+        private static readonly LifeTab[] LifeTabs =
+        {
+            new LifeTab
+            {
+                list = "items", fields = new[] { "Username", "Item", "Number" },
+                buttons = new[]
+                {
+                    new[] { "Show inventory", "inventory {0}" }, new[] { "Give", "giveitem {0} {1} {2}" }, new[] { "Take away", "takeitem {0} {1} {2}" },
+                    new[] { "Not hungry", "feed {0}" }, new[] { "All items", "items" }
+                }
+            },
+            new LifeTab
+            {
+                list = "jobs", fields = new[] { "Username", "Job (police, port, cafe, market, courier)", string.Empty },
+                buttons = new[]
+                {
+                    new[] { "Jobs of this player", "jobs {0}" }, new[] { "Give the job", "setjob {0} {1}" }, new[] { "Take the job", "clearjob {0} {1}" },
+                    new[] { "Pay today now", "?forcepay {0}" }, new[] { "Everybody", "jobs" }
+                }
+            },
+            new LifeTab
+            {
+                list = "fines", fields = new[] { "Username or number", "Minutes", "Reason" },
+                buttons = new[]
+                {
+                    new[] { "Fines", "fines {0}" }, new[] { "Take back fine (number)", "?refundfine {0}" }, new[] { "Record", "records {0}" },
+                    new[] { "Clear record", "?clearrecord {0}" }, new[] { "Who is detained", "detentions" }, new[] { "Detain", "?sentence {0} {1} {2}" },
+                    new[] { "Release", "release {0}" }, new[] { "Crime log", "crimes" }
+                }
+            }
+        };
+
+        private readonly string[] lifeFields = { string.Empty, string.Empty, string.Empty };
+        private int lifeArmed = -1;
+        private float lifeArmedUntil;
+
+        private bool IsLifeTab => tab >= FirstLifeTab;
+
+        private void AskLife(string line)
+        {
+            Send(AdminRequest.Life, line, string.Empty, string.Empty);
+        }
+
+        /// <summary>Long answers are lists; a single line is the result of a button.</summary>
+        private bool OnLifeAnswer(AdminRequest request, string[] answer)
+        {
+            if (request != AdminRequest.Life)
+            {
+                return false;
+            }
+            if (answer.Length == 1 && lines.Length > 0)
+            {
+                result = answer[0];
+            }
+            else if (IsLifeTab)
+            {
+                lines = answer;
+            }
+            return true;
+        }
+
+        private void DrawLife()
+        {
+            LifeTab page = LifeTabs[tab - FirstLifeTab];
+            scroll = GUILayout.BeginScrollView(scroll, GUI.skin.box, GUILayout.ExpandHeight(true));
+            for (int i = 0; i < lines.Length; i++)
+            {
+                string[] parts = lines[i].Split('\t');
+                if (parts.Length == 1)
+                {
+                    GUILayout.Label(lines[i]);
+                    continue;
+                }
+                GUILayout.BeginHorizontal();
+                if (GUILayout.Button("Select", GUILayout.Width(70f)))
+                {
+                    lifeFields[0] = parts[0];
+                }
+                for (int k = 0; k < parts.Length; k++)
+                {
+                    if (k == parts.Length - 1)
+                    {
+                        GUILayout.Label(parts[k]);
+                    }
+                    else
+                    {
+                        GUILayout.Label(parts[k], GUILayout.Width(k == 0 ? 150f : 130f));
+                    }
+                }
+                GUILayout.EndHorizontal();
+            }
+            GUILayout.EndScrollView();
+            GUILayout.BeginHorizontal();
+            for (int i = 0; i < page.fields.Length; i++)
+            {
+                if (page.fields[i].Length > 0)
+                {
+                    lifeFields[i] = Field(page.fields[i], lifeFields[i], 60, 180f);
+                }
+            }
+            GUILayout.EndHorizontal();
+            GUILayout.BeginHorizontal();
+            for (int i = 0; i < page.buttons.Length; i++)
+            {
+                string line = page.buttons[i][1];
+                bool ask = line[0] == '?';
+                bool armed = lifeArmed == tab * 100 + i && Time.unscaledTime < lifeArmedUntil;
+                GUI.enabled = !line.Contains("{0}") || lifeFields[0].Trim().Length > 0;
+                if (GUILayout.Button(armed ? "CONFIRM" : page.buttons[i][0]))
+                {
+                    if (ask && !armed)
+                    {
+                        lifeArmed = tab * 100 + i;
+                        lifeArmedUntil = Time.unscaledTime + 15f;
+                        continue;
+                    }
+                    lifeArmed = -1;
+                    AskLife(string.Format(ask ? line.Substring(1) : line, Clean(lifeFields[0]), Clean(lifeFields[1]), Clean(lifeFields[2])));
+                }
+            }
+            GUI.enabled = true;
+            GUILayout.EndHorizontal();
+        }
+
+        private static string Clean(string text)
+        {
+            return text.Trim().Replace("\"", string.Empty);
+        }
+    }
+}

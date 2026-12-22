@@ -1,0 +1,169 @@
+using System;
+using System.Collections.Generic;
+using CityGame.Economy;
+
+namespace CityGame.Life
+{
+    /// <summary>A table of the daily life part of the game. The first <see cref="keys"/> columns are its primary key. Names only come from here, never from a player.</summary>
+    public sealed class LifeTable
+    {
+        public readonly string name;
+        public readonly int keys;
+        public readonly string[] columns;
+
+        /// <summary>A row may be written only once: a second one with the same key makes the whole change fail (paying twice).</summary>
+        public readonly bool once;
+
+        /// <summary>Read at the start: only the newest rows (0 = all).</summary>
+        public readonly int newest;
+
+        public LifeTable(string name, int keys, bool once, int newest, params string[] columns)
+        {
+            this.name = name;
+            this.keys = keys;
+            this.once = once;
+            this.newest = newest;
+            this.columns = columns;
+        }
+    }
+
+    public static class LifeTables
+    {
+        // Migration 012.
+        public static readonly LifeTable Citizens = new LifeTable("citizen_life", 1, false, 0,
+            "account_id", "hunger", "thirst", "online_seconds", "backpack", "kits_moved", "food_day", "food_taken");
+        public static readonly LifeTable Slots = new LifeTable("item_slots", 2, false, 0, "account_id", "slot", "item", "amount");
+        public static readonly LifeTable Drops = new LifeTable("dropped_items", 1, false, 0, "id", "item", "amount", "x", "y", "z", "dropped_at");
+
+        // Migration 013.
+        public static readonly LifeTable Jobs = new LifeTable("job_members", 2, false, 0, "account_id", "job", "since");
+        public static readonly LifeTable Duty = new LifeTable("duty_days", 3, false, 0, "account_id", "job", "duty_day", "seconds", "paid");
+        public static readonly LifeTable Pay = new LifeTable("pay_ledger", 3, true, 2000, "account_id", "job", "duty_day", "amount_cents", "paid_at", "forced_by");
+
+        // Migration 014.
+        public static readonly LifeTable Fines = new LifeTable("fines", 1, false, 0,
+            "id", "account_id", "offence", "amount_cents", "place", "officer", "issued_at", "seconds_left", "status", "closed_at");
+        public static readonly LifeTable Records = new LifeTable("criminal_records", 1, false, 0, "id", "account_id", "offence", "note", "officer", "at");
+        public static readonly LifeTable Detentions = new LifeTable("detentions", 1, false, 0,
+            "id", "account_id", "reason", "officer", "place", "cell", "started_at", "until_at", "released_at");
+        public static readonly LifeTable Crimes = new LifeTable("crime_log", 1, false, 1000,
+            "id", "at", "kind", "x", "z", "actor_id", "victim_id", "detail");
+        public static readonly LifeTable Stolen = new LifeTable("stolen_vehicles", 1, false, 0, "vehicle_id", "since", "thief_id");
+        public static readonly LifeTable Gear = new LifeTable("gear_out", 2, false, 0, "account_id", "item", "amount");
+
+        // Migration 015.
+        public static readonly LifeTable FirstHour = new LifeTable("first_hour", 1, false, 0, "account_id", "steps", "arrived", "started_at");
+
+        public static readonly LifeTable[] All = { Citizens, Slots, Drops, Jobs, Duty, Pay, Fines, Records, Detentions, Crimes, Stolen, Gear, FirstHour };
+    }
+
+    /// <summary>One row to write or take away. The values are in the order of the columns; for a delete only the keys count.</summary>
+    public sealed class RowChange
+    {
+        public LifeTable table;
+        public object[] values;
+        public bool delete;
+    }
+
+    /// <summary>Rows and money that belong together: all of it is stored, or nothing.</summary>
+    public sealed class LifeChange
+    {
+        public readonly DateTime at = DateTime.UtcNow;
+        public readonly List<RowChange> rows = new List<RowChange>();
+        public readonly List<MoneyMove> money = new List<MoneyMove>();
+
+        public bool Empty => rows.Count == 0 && money.Count == 0;
+
+        public LifeChange Write(LifeTable table, params object[] values)
+        {
+            if (values.Length != table.columns.Length)
+            {
+                throw new ArgumentException("The table " + table.name + " has " + table.columns.Length + " columns, not " + values.Length + ".");
+            }
+            rows.Add(new RowChange { table = table, values = values });
+            return this;
+        }
+
+        public LifeChange Delete(LifeTable table, params object[] key)
+        {
+            if (key.Length != table.keys)
+            {
+                throw new ArgumentException("The key of " + table.name + " has " + table.keys + " columns, not " + key.Length + ".");
+            }
+            rows.Add(new RowChange { table = table, values = key, delete = true });
+            return this;
+        }
+    }
+
+    /// <summary>One row as it was read.</summary>
+    public readonly struct LifeRow
+    {
+        private readonly object[] values;
+
+        public LifeRow(object[] values)
+        {
+            this.values = values;
+        }
+
+        public long Long(int i) => values[i] == null || values[i] is DBNull ? 0 : Convert.ToInt64(values[i]);
+        public int Int(int i) => (int)Long(i);
+        public bool Bool(int i) => Long(i) != 0;
+        public double Double(int i) => values[i] == null || values[i] is DBNull ? 0d : Convert.ToDouble(values[i]);
+        public float Float(int i) => (float)Double(i);
+        public string Text(int i) => values[i] == null || values[i] is DBNull ? string.Empty : Convert.ToString(values[i]);
+
+        public DateTime? Time(int i)
+        {
+            return values[i] is DateTime time ? DateTime.SpecifyKind(time, DateTimeKind.Utc) : (DateTime?)null;
+        }
+    }
+
+    /// <summary>Somebody with an account: for looking people up who are not playing now.</summary>
+    public sealed class LifePerson
+    {
+        public long id;
+        public string username = string.Empty;
+
+        /// <summary>First and last name, empty before the character is made.</summary>
+        public string name = string.Empty;
+        public string citizen = string.Empty;
+        public long cashCents;
+        public long bankCents;
+    }
+
+    /// <summary>Everything read from the store when the server starts.</summary>
+    public sealed class LifeData
+    {
+        public readonly List<LifePerson> people = new List<LifePerson>();
+        private readonly Dictionary<LifeTable, List<object[]>> rows = new Dictionary<LifeTable, List<object[]>>();
+
+        public void Add(LifeTable table, object[] values)
+        {
+            if (!rows.TryGetValue(table, out List<object[]> list))
+            {
+                list = new List<object[]>();
+                rows.Add(table, list);
+            }
+            list.Add(values);
+        }
+
+        public IEnumerable<LifeRow> Rows(LifeTable table)
+        {
+            if (rows.TryGetValue(table, out List<object[]> list))
+            {
+                for (int i = 0; i < list.Count; i++)
+                {
+                    yield return new LifeRow(list[i]);
+                }
+            }
+        }
+    }
+
+    /// <summary>Where the changes go. Null in host mode: nothing is kept.</summary>
+    public interface ILifePersistence
+    {
+        void Store(LifeChange change);
+
+        void LogAdmin(string by, string action);
+    }
+}

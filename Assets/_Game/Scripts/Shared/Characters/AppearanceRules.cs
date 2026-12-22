@@ -55,7 +55,7 @@ namespace CityGame.Characters
             {
                 return "Accessories are not available yet.";
             }
-            if (looks.uniform >= CharacterCatalog.UniformCount)
+            if (looks.uniform != 0)
             {
                 return "Uniforms come with a job.";
             }

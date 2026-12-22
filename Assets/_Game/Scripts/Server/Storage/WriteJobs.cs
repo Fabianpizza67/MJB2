@@ -140,6 +140,13 @@ namespace CityGame.Server
         public MoneyJob money;
     }
 
+    /// <summary>Rows of daily life (items, jobs, fines, ...) and the money that belongs to them, stored as one unit.</summary>
+    public sealed class LifeJob : WriteJob
+    {
+        public CityGame.Life.LifeChange change;
+        public readonly System.Collections.Generic.List<MoneyJob> money = new System.Collections.Generic.List<MoneyJob>();
+    }
+
     /// <summary>One change on a phone (a text, a contact, a call, a report...).</summary>
     public sealed class PhoneJob : WriteJob
     {

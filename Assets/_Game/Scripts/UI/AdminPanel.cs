@@ -16,11 +16,12 @@ namespace CityGame.UI
         private const float MinScale = 0.75f;
         private const float Width = 860f;
         private const float Height = 800f;
-        private static readonly string[] Tabs = { "Players", "Logins", "Money log", "Admin actions", "Invites", "Give / take money", "Apartments" };
-        private static readonly AdminRequest[] TabRequests = { AdminRequest.Players, AdminRequest.LoginLog, AdminRequest.MoneyLog, AdminRequest.AdminLog, AdminRequest.InviteList, AdminRequest.Players, AdminRequest.Apartment };
+        private static readonly string[] Tabs = { "Players", "Logins", "Money log", "Admin actions", "Invites", "Give / take money", "Apartments", "Items", "Jobs", "Police and law" };
+        private static readonly AdminRequest[] TabRequests = { AdminRequest.Players, AdminRequest.LoginLog, AdminRequest.MoneyLog, AdminRequest.AdminLog, AdminRequest.InviteList, AdminRequest.Players, AdminRequest.Apartment, AdminRequest.Life, AdminRequest.Life, AdminRequest.Life };
         private const int InvitesTab = 4;
         private const int MoneyTab = 5;
         private const int HomesTab = 6;
+        private const int FirstLifeTab = 7;
 
         [SerializeField] private InputActionAsset controls;
 
@@ -138,6 +139,11 @@ namespace CityGame.UI
                 RefreshHomes();
                 return;
             }
+            if (IsLifeTab)
+            {
+                AskLife(LifeTabs[tab - FirstLifeTab].list);
+                return;
+            }
             Ask(TabRequests[tab]);
         }
 
@@ -166,7 +172,7 @@ namespace CityGame.UI
 
         private void OnAnswered(AdminRequest request, string[] answer)
         {
-            if (OnInviteAnswer(request, answer) || OnMoneyAnswer(request, answer) || OnHomeAnswer(request, answer))
+            if (OnInviteAnswer(request, answer) || OnMoneyAnswer(request, answer) || OnHomeAnswer(request, answer) || OnLifeAnswer(request, answer))
             {
                 return;
             }
@@ -220,7 +226,7 @@ namespace CityGame.UI
             float height = Mathf.Min(Height, Screen.height / scale - 16f);
             GUILayout.BeginArea(new Rect((Screen.width / scale - Width) * 0.5f, (Screen.height / scale - height) * 0.5f, Width, height), IsAdmin ? "Admin" : "Invites", GUI.skin.window);
 
-            int next = IsAdmin ? GUILayout.Toolbar(tab, Tabs) : tab;
+            int next = IsAdmin ? GUILayout.SelectionGrid(tab, Tabs, 5) : tab;
             if (next != tab)
             {
                 // The other tab has other controls, so it starts with the next frame and not halfway through this one.
@@ -239,6 +245,11 @@ namespace CityGame.UI
             else if (tab == HomesTab)
             {
                 DrawHomes();
+                DrawWindowButtons();
+            }
+            else if (IsLifeTab)
+            {
+                DrawLife();
                 DrawWindowButtons();
             }
             else

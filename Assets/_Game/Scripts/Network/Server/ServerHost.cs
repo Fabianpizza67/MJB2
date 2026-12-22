@@ -161,6 +161,7 @@ namespace CityGame.Network.Server
             SavedVehicles vehicles = await Task.Run(() => store.LoadVehicles());
             PhoneDirectory phones = await Task.Run(() => store.LoadPhoneDirectory());
             CityGame.Homes.SavedHomes homes = await Task.Run(() => store.LoadHomes());
+            CityGame.Life.LifeData life = await Task.Run(() => store.LoadLife());
             if (this == null || closed)
             {
                 return;
@@ -181,6 +182,7 @@ namespace CityGame.Network.Server
             CharacterService.Logged += ServerLog.Info;
             StartVehicles(vehicles);
             StartHomes(homes);
+            StartLife(life);
             StartPhones(phones);
             RestoreWorld(world);
             StartNetwork();
@@ -347,6 +349,10 @@ namespace CityGame.Network.Server
             authApi?.Dispose();
             if (queue != null)
             {
+                if (CityGame.Life.LifeWorld.Exists)
+                {
+                    CityGame.Life.LifeWorld.Current.LeaveAll();
+                }
                 if (VehicleService.Exists)
                 {
                     VehicleService.Current.SaveAll(true);
@@ -365,6 +371,7 @@ namespace CityGame.Network.Server
             VehicleService.Logged -= ServerLog.Info;
             VehicleService.End();
             StopHomes();
+            StopLife();
             PhoneService.Logged -= ServerLog.Info;
             PhoneService.End();
             CityGame.Voice.VoiceService.Logged -= ServerLog.Info;

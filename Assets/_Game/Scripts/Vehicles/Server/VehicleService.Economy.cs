@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using CityGame.Characters;
 using CityGame.Economy;
+using CityGame.Life;
 using UnityEngine;
 
 namespace CityGame.Vehicles
@@ -28,9 +29,22 @@ namespace CityGame.Vehicles
             }
         }
 
+        /// <summary>The kits somebody has: those in the pockets, and those from before there were pockets that did not fit yet.</summary>
         public int RepairKits(long accountId)
         {
+            return OldRepairKits(accountId) + (LifeWorld.Exists ? LifeWorld.Current.Items.PackOf(accountId).Count(Items.RepairKit) : 0);
+        }
+
+        /// <summary>The number from before the pockets existed.</summary>
+        public int OldRepairKits(long accountId)
+        {
             return repairKits.TryGetValue(accountId, out int n) ? n : 0;
+        }
+
+        public void SetOldRepairKits(long accountId, int count)
+        {
+            repairKits[accountId] = count;
+            StoreKits(accountId, count, null);
         }
 
         /// <summary>The car a player stands next to (the driver's car first when seated), for stations and the garage.</summary>
@@ -142,9 +156,21 @@ namespace CityGame.Vehicles
         {
             long ownerId = OwnerIdOf(clientId);
             long cost = VehicleConfigStore.Current.economy.repair_kit_cents;
+            if (LifeWorld.Exists && LifeWorld.Current.Items.PackOf(ownerId).Room(Items.Find(Items.RepairKit)) < 1)
+            {
+                return "Your pockets are full.";
+            }
             if (!Pay(clientId, cost, "repair kit", out MoneyMove move))
             {
                 return "Not enough money: a repair kit costs " + Money(cost) + ".";
+            }
+            if (LifeWorld.Exists)
+            {
+                LifeChange change = new LifeChange();
+                change.money.Add(move);
+                LifeWorld.Current.Items.Give(ownerId, Items.RepairKit, 1, change);
+                LifeWorld.Current.Items.Done(ownerId, change);
+                return "Bought a repair kit for " + Money(cost) + ". You have " + RepairKits(ownerId) + ".";
             }
             int count = RepairKits(ownerId) + 1;
             repairKits[ownerId] = count;
@@ -184,8 +210,17 @@ namespace CityGame.Vehicles
             {
                 parts[i] = (byte)Mathf.Min(100, parts[i] + restore);
             }
-            repairKits[ownerId] = kits - 1;
-            StoreKits(ownerId, kits - 1, null);
+            int old = OldRepairKits(ownerId);
+            if (old > 0)
+            {
+                SetOldRepairKits(ownerId, old - 1);
+            }
+            else
+            {
+                LifeChange change = new LifeChange();
+                LifeWorld.Current.Items.PackOf(ownerId).Take(Items.RepairKit, 1, change);
+                LifeWorld.Current.Items.Done(ownerId, change);
+            }
             AfterRepair(entry);
             Save(entry);
             return "Used a repair kit on " + entry.saved.plate + ". " + (kits - 1) + " left." + (gone.Length > 0 ? " The garage can replace the missing parts." : string.Empty)

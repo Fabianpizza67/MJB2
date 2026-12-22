@@ -9,13 +9,17 @@ namespace CityGame.Characters.Body
     /// Feet at the origin, facing +Z. About 1000 triangles. The mesh is skinned to the bones of <see cref="CharacterBones"/>:
     /// every part follows one bone, the torso bends between hips and spine.
     /// </summary>
-    public static class CharacterMeshBuilder
+    public static partial class CharacterMeshBuilder
     {
         public const float ReferenceHeight = 1.75f;
 
         // The basic outfit everybody wears for now (clothing slot 0).
-        private static readonly Color32 Shirt = new Color32(92, 116, 134, 255);
-        private static readonly Color32 Trousers = new Color32(50, 58, 78, 255);
+        private static readonly Color32 OwnShirt = new Color32(92, 116, 134, 255);
+        private static readonly Color32 OwnTrousers = new Color32(50, 58, 78, 255);
+
+        // What is worn on the mesh that is being made now: the basic outfit or work clothes.
+        private static Color32 Shirt = OwnShirt;
+        private static Color32 Trousers = OwnTrousers;
         private static readonly Color32 Shoes = new Color32(58, 44, 36, 255);
         private static readonly Color32 Belt = new Color32(36, 30, 26, 255);
         private static readonly Color32 EyeWhite = new Color32(236, 234, 228, 255);
@@ -88,6 +92,7 @@ namespace CityGame.Characters.Body
         public static Mesh Create(CharacterLooks looks)
         {
             Kit.Clear();
+            Dress(looks.uniform);
             Build b = Builds[Mathf.Min(looks.bodyType, (byte)(Builds.Length - 1))];
             Color32 skin = CharacterCatalog.SkinTones[Mathf.Min(looks.skinTone, (byte)(CharacterCatalog.SkinTones.Length - 1))];
             Color32 hair = CharacterCatalog.HairColors[Mathf.Min(looks.hairColor, (byte)(CharacterCatalog.HairColors.Length - 1))];
@@ -104,6 +109,7 @@ namespace CityGame.Characters.Body
             Face(head, skin, eyes, hair);
             CharacterHairBuilder.Hair(Kit, head, looks.hairStyle, hair);
             CharacterHairBuilder.FacialHair(Kit, head, looks.facialHair, hair, skin);
+            WorkClothes(looks.uniform, b);
             BonePivots(looks.bodyType, Pivots);
             Matrix4x4[] bindposes = new Matrix4x4[CharacterBones.Count];
             for (int i = 0; i < bindposes.Length; i++)

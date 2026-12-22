@@ -19,6 +19,7 @@ namespace CityGame.Characters
         private readonly NetworkVariable<OwnCharacterState> own = new NetworkVariable<OwnCharacterState>(default, NetworkVariableReadPermission.Owner);
 
         private CharacterModel model;
+        private Life.PlayerLife life;
         private CharacterService service;
         private float nextAreaCheck;
 
@@ -35,6 +36,9 @@ namespace CityGame.Characters
 
         /// <summary>The drawn body (null on a headless server).</summary>
         public CharacterModel Model => model;
+
+        /// <summary>Held item, handcuffs and so on of this player.</summary>
+        public Life.PlayerLife Life => life != null ? life : life = GetComponent<Life.PlayerLife>();
 
         public override void OnNetworkSpawn()
         {
@@ -181,9 +185,20 @@ namespace CityGame.Characters
             OwnChanged?.Invoke();
         }
 
+        private byte uniform;
+
+        /// <summary>Work clothes over the own outfit, on this computer (the server sends it with <see cref="Life"/>).</summary>
+        public void ShowUniform(byte worn)
+        {
+            uniform = worn;
+            ShowLooks();
+        }
+
         private void ShowLooks()
         {
-            model?.Show(looks.Value.Looks, looks.Value.made);
+            CharacterLooks shown = looks.Value.Looks;
+            shown.uniform = uniform;
+            model?.Show(shown, looks.Value.made);
         }
     }
 }

@@ -370,7 +370,7 @@ namespace CityGame.Characters.UI
                 message = text;
                 return;
             }
-            GameMessages.Show(page == Page.Pose ? "Here is your new ID card. Press 1 to take it out." : page == Page.Name ? "Your name was changed. Your new ID card is in your pocket." : "The gender on your ID card was changed.");
+            GameMessages.Show(page == Page.Pose ? "Here is your new ID card. Press C to take it out." : page == Page.Name ? "Your name was changed. Your new ID card is in your pocket." : "The gender on your ID card was changed.");
             Close();
         }
 

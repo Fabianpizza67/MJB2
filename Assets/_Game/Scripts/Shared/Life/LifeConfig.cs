@@ -1,0 +1,267 @@
+using System;
+using UnityEngine;
+
+namespace CityGame.Life
+{
+    [Serializable]
+    public sealed class ItemRules
+    {
+        /// <summary>Something on the ground is gone after this long.</summary>
+        public float drop_minutes = 30f;
+        public int max_drops = 300;
+    }
+
+    [Serializable]
+    public sealed class NeedRules
+    {
+        /// <summary>Minutes of playing in which somebody goes from full to empty.</summary>
+        public float hunger_minutes = 240f;
+        public float thirst_minutes = 180f;
+
+        /// <summary>From here on (0 to 100) the player is warned.</summary>
+        public float warn_below = 25f;
+
+        /// <summary>Health lost per minute with nothing left of one of the two; double with both.</summary>
+        public float hurt_per_minute = 1f;
+    }
+
+    /// <summary>What something costs, in cents.</summary>
+    [Serializable]
+    public sealed class PriceEntry
+    {
+        public string item;
+        public int cents;
+    }
+
+    [Serializable]
+    public sealed class ShopRulesConfig
+    {
+        public PriceEntry[] cafe =
+        {
+            new PriceEntry { item = "coffee", cents = 220 }, new PriceEntry { item = "soda", cents = 200 }, new PriceEntry { item = "water", cents = 120 },
+            new PriceEntry { item = "sandwich", cents = 380 }, new PriceEntry { item = "bread_roll", cents = 140 }, new PriceEntry { item = "apple_pie", cents = 320 }
+        };
+
+        public PriceEntry[] supermarket =
+        {
+            new PriceEntry { item = "bread_roll", cents = 60 }, new PriceEntry { item = "sandwich", cents = 260 }, new PriceEntry { item = "apple", cents = 45 },
+            new PriceEntry { item = "cheese", cents = 240 }, new PriceEntry { item = "water", cents = 65 }, new PriceEntry { item = "soda", cents = 110 },
+            new PriceEntry { item = "milk", cents = 125 }, new PriceEntry { item = "backpack", cents = 1500 }
+        };
+
+        public int max_per_purchase = 10;
+
+        /// <summary>Somebody with less cash and bank money together than this may take free meals.</summary>
+        public long food_bank_below_cents = 60000;
+        public int food_bank_meals_per_day = 3;
+        public string food_bank_food = "meal_box";
+        public string food_bank_drink = "water";
+    }
+
+    [Serializable]
+    public sealed class JobRules
+    {
+        public int pay_cents = 10000;
+        public int daily_cap_cents = 20000;
+        public int minutes_needed = 15;
+        public float idle_minutes = 5f;
+        public int parcels_per_round = 3;
+    }
+
+    [Serializable]
+    public sealed class OffenceEntry
+    {
+        public string id;
+        public string name;
+        public int cents;
+
+        /// <summary>May lead to a detention.</summary>
+        public bool serious;
+    }
+
+    [Serializable]
+    public sealed class LawRules
+    {
+        public OffenceEntry[] offences =
+        {
+            new OffenceEntry { id = "speeding", name = "Speeding", cents = 6000 },
+            new OffenceEntry { id = "red_light", name = "Driving through a red light", cents = 8000 },
+            new OffenceEntry { id = "reckless", name = "Dangerous driving", cents = 12000 },
+            new OffenceEntry { id = "wrong_side", name = "Driving on the wrong side", cents = 6000 },
+            new OffenceEntry { id = "no_lights", name = "Driving without lights", cents = 3000 },
+            new OffenceEntry { id = "nuisance", name = "Causing a nuisance", cents = 4000 },
+            new OffenceEntry { id = "disobeying", name = "Not following orders", cents = 7500 },
+            new OffenceEntry { id = "pickpocketing", name = "Pickpocketing", cents = 10000, serious = true },
+            new OffenceEntry { id = "car_theft", name = "Car theft", cents = 20000, serious = true },
+            new OffenceEntry { id = "robbery", name = "Robbery", cents = 25000, serious = true },
+            new OffenceEntry { id = "weapon", name = "Carrying a weapon", cents = 20000, serious = true },
+            new OffenceEntry { id = "assault", name = "Assault", cents = 15000, serious = true },
+            new OffenceEntry { id = "unpaid_fine", name = "Not paying a fine", cents = 0, serious = true }
+        };
+
+        /// <summary>Minutes of playing before an unpaid fine makes somebody wanted, and how often the phone reminds them.</summary>
+        public float fine_pay_minutes = 60f;
+        public float fine_remind_minutes = 7f;
+
+        /// <summary>The longest detention an officer can give, and an admin with the sentence command.</summary>
+        public float detention_max_minutes = 30f;
+        public float sentence_max_minutes = 1440f;
+        public float knockout_seconds = 20f;
+        public float taser_range = 8f;
+        public float taser_wait_seconds = 6f;
+        public float gun_damage = 34f;
+        public float gun_range = 60f;
+        public int gun_ammo = 24;
+
+        /// <summary>Somebody who played shorter than this is not robbed by other players.</summary>
+        public float new_player_minutes = 60f;
+        public float pickpocket_seconds = 4f;
+        public float pickpocket_wait_minutes = 5f;
+        public long pickpocket_most_cents = 5000;
+        public long pickpocket_poor_below_cents = 2000;
+        public float pickpocket_notice_seconds = 6f;
+        public float car_break_wait_minutes = 2f;
+        public float robbery_seconds = 20f;
+        public long robbery_least_cents = 8000;
+        public long robbery_most_cents = 20000;
+        public float robbery_shop_wait_minutes = 60f;
+        public float robbery_player_wait_minutes = 120f;
+
+        /// <summary>The cameras: how much too fast is let go, and the extra cents for every km/h above that.</summary>
+        public int camera_margin_kmh = 5;
+        public int camera_cents_per_kmh = 400;
+        public int camera_most_cents = 40000;
+        public float camera_wait_seconds = 30f;
+    }
+
+    /// <summary>
+    /// The contents of life.config.json next to the server: items, hunger, shops, jobs, police. A number that is missing keeps the value from here, and
+    /// one that cannot be right is put back within its limits.
+    /// </summary>
+    [Serializable]
+    public sealed class LifeConfig
+    {
+        public const string FileName = "life.config.json";
+
+        public ItemRules items = new ItemRules();
+        public NeedRules needs = new NeedRules();
+        public ShopRulesConfig shops = new ShopRulesConfig();
+        public JobRules jobs = new JobRules();
+        public LawRules law = new LawRules();
+
+        public static LifeConfig Parse(string json)
+        {
+            LifeConfig config = new LifeConfig();
+            try
+            {
+                JsonUtility.FromJsonOverwrite(json, config);
+            }
+            catch (ArgumentException e)
+            {
+                throw new FormatException("not valid JSON (" + e.Message + ")");
+            }
+            config.Limit();
+            return config;
+        }
+
+        /// <summary>Reads the file next to the server. Null when all is well (also without a file), else what is wrong; then the built-in numbers count.</summary>
+        public static LifeConfig Load(string folder, out string problem)
+        {
+            problem = null;
+            string path = System.IO.Path.Combine(folder, FileName);
+            try
+            {
+                if (System.IO.File.Exists(path))
+                {
+                    return Parse(System.IO.File.ReadAllText(path));
+                }
+            }
+            catch (Exception e)
+            {
+                problem = e.Message;
+            }
+            return new LifeConfig();
+        }
+
+        public void Limit()
+        {
+            items.drop_minutes = Mathf.Clamp(items.drop_minutes, 1f, 1440f);
+            items.max_drops = Mathf.Clamp(items.max_drops, 10, 2000);
+            needs.hunger_minutes = Mathf.Clamp(needs.hunger_minutes, 5f, 100000f);
+            needs.thirst_minutes = Mathf.Clamp(needs.thirst_minutes, 5f, 100000f);
+            needs.warn_below = Mathf.Clamp(needs.warn_below, 0f, 90f);
+            needs.hurt_per_minute = Mathf.Clamp(needs.hurt_per_minute, 0f, 10f);
+            LimitPrices(shops.cafe);
+            LimitPrices(shops.supermarket);
+            shops.max_per_purchase = Mathf.Clamp(shops.max_per_purchase, 1, 50);
+            shops.food_bank_below_cents = Math.Max(0, shops.food_bank_below_cents);
+            shops.food_bank_meals_per_day = Mathf.Clamp(shops.food_bank_meals_per_day, 0, 20);
+            jobs.pay_cents = Mathf.Clamp(jobs.pay_cents, 0, 10000000);
+            jobs.daily_cap_cents = Mathf.Clamp(jobs.daily_cap_cents, 0, 10000000);
+            jobs.minutes_needed = Mathf.Clamp(jobs.minutes_needed, 1, 1440);
+            jobs.idle_minutes = Mathf.Clamp(jobs.idle_minutes, 0.5f, 60f);
+            jobs.parcels_per_round = Mathf.Clamp(jobs.parcels_per_round, 1, 6);
+            law.fine_pay_minutes = Mathf.Clamp(law.fine_pay_minutes, 1f, 100000f);
+            law.fine_remind_minutes = Mathf.Clamp(law.fine_remind_minutes, 1f, 1440f);
+            law.detention_max_minutes = Mathf.Clamp(law.detention_max_minutes, 1f, 1440f);
+            law.sentence_max_minutes = Mathf.Clamp(law.sentence_max_minutes, law.detention_max_minutes, 43200f);
+            law.knockout_seconds = Mathf.Clamp(law.knockout_seconds, 3f, 120f);
+            law.taser_range = Mathf.Clamp(law.taser_range, 2f, 20f);
+            law.gun_ammo = Mathf.Clamp(law.gun_ammo, 0, 200);
+            law.gun_damage = Mathf.Clamp(law.gun_damage, 0f, 255f);
+            law.gun_range = Mathf.Clamp(law.gun_range, 5f, 150f);
+            law.pickpocket_seconds = Mathf.Clamp(law.pickpocket_seconds, 1f, 30f);
+            law.pickpocket_most_cents = Math.Max(0, Math.Min(1000000, law.pickpocket_most_cents));
+            law.robbery_seconds = Mathf.Clamp(law.robbery_seconds, 3f, 300f);
+            law.robbery_least_cents = Math.Max(0, Math.Min(1000000, law.robbery_least_cents));
+            law.robbery_most_cents = Math.Max(law.robbery_least_cents, Math.Min(1000000, law.robbery_most_cents));
+            for (int i = 0; law.offences != null && i < law.offences.Length; i++)
+            {
+                law.offences[i].cents = Mathf.Clamp(law.offences[i].cents, 0, 10000000);
+            }
+        }
+
+        private static void LimitPrices(PriceEntry[] list)
+        {
+            for (int i = 0; list != null && i < list.Length; i++)
+            {
+                list[i].cents = Mathf.Clamp(list[i].cents, 1, 10000000);
+            }
+        }
+
+        public OffenceEntry Offence(string id)
+        {
+            for (int i = 0; i < law.offences.Length; i++)
+            {
+                if (law.offences[i].id == id)
+                {
+                    return law.offences[i];
+                }
+            }
+            return null;
+        }
+    }
+
+    /// <summary>The day in the Netherlands. Worked out here, because the names of time zones differ between Windows and Linux.</summary>
+    public static class DutchTime
+    {
+        /// <summary>Summer time runs from the last Sunday of March to the last Sunday of October, both at 01:00 UTC.</summary>
+        public static DateTime FromUtc(DateTime utc)
+        {
+            bool summer = utc >= LastSunday(utc.Year, 3).AddHours(1) && utc < LastSunday(utc.Year, 10).AddHours(1);
+            return DateTime.SpecifyKind(utc.AddHours(summer ? 2 : 1), DateTimeKind.Unspecified);
+        }
+
+        /// <summary>"2026-12-22". Days written like this can be compared as text.</summary>
+        public static string Day(DateTime utc)
+        {
+            return FromUtc(utc).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+        }
+
+        private static DateTime LastSunday(int year, int month)
+        {
+            DateTime last = new DateTime(year, month, 31, 0, 0, 0, DateTimeKind.Utc);
+            return last.AddDays(-(int)last.DayOfWeek);
+        }
+    }
+}

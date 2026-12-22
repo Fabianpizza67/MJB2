@@ -164,6 +164,7 @@ namespace CityGame.Characters.Animation
             Sitting();
             Holding();
             Emote(dt);
+            Stances(dt);
             for (int i = 0; i < extraLayers.Count; i++)
             {
                 IPoseLayer extra = extraLayers[i];

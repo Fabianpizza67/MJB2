@@ -92,6 +92,9 @@ namespace CityGame.Server
                 case HomeJob home:
                     ApplyHome(connection, transaction, home);
                     break;
+                case LifeJob life:
+                    ApplyLife(connection, transaction, life);
+                    break;
                 case PhoneJob phone:
                     ApplyPhone(connection, transaction, phone);
                     break;

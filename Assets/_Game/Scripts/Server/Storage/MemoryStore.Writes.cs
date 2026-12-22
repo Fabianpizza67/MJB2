@@ -34,6 +34,11 @@ namespace CityGame.Server
                             undo.Add(ApplyHome(home));
                             continue;
                         }
+                        if (jobs[i] is LifeJob daily)
+                        {
+                            undo.Add(ApplyLife(daily));
+                            continue;
+                        }
                         Action vehicleUndo = ApplyVehicleJob(jobs[i]);
                         if (vehicleUndo != null)
                         {

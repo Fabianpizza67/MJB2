@@ -1,0 +1,94 @@
+using System;
+using System.Collections.Generic;
+using CityGame.Core;
+using UnityEngine;
+
+namespace CityGame.Life
+{
+    /// <summary>What this player's computer knows about their own daily life. Only to show; the server decides.</summary>
+    public static class LifeClient
+    {
+        public static ItemsView Pack { get; private set; } = new ItemsView();
+        public static NeedsView Needs { get; private set; } = new NeedsView();
+        public static TaskView Task { get; private set; } = new TaskView();
+
+        /// <summary>Goes up when any of this changes.</summary>
+        public static int Version { get; private set; }
+
+        /// <summary>A page for the window (false) or the phone (true).</summary>
+        public static event Action<bool, MenuPage> PageCame;
+
+        /// <summary>One of the phone's pages is not up to date any more.</summary>
+        public static event Action PhoneChanged;
+
+        public static event Action<string> Answered;
+
+        /// <summary>A request is under way: nothing new is asked before the answer.</summary>
+        public static bool Waiting => Time.unscaledTime < waitUntil;
+
+        private static float waitUntil;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetOnPlay()
+        {
+            PageCame = null;
+            PhoneChanged = null;
+            Answered = null;
+            Clear();
+        }
+
+        public static void Clear()
+        {
+            Pack = new ItemsView();
+            Needs = new NeedsView();
+            Task = new TaskView();
+            waitUntil = 0f;
+            Version++;
+        }
+
+        public static void Wait()
+        {
+            waitUntil = Time.unscaledTime + 3f;
+        }
+
+        public static void Set(LifeView view, string json)
+        {
+            switch (view)
+            {
+                case LifeView.Items: Pack = JsonUtility.FromJson<ItemsView>(json); break;
+                case LifeView.Needs: Needs = JsonUtility.FromJson<NeedsView>(json); break;
+                case LifeView.Task: Task = JsonUtility.FromJson<TaskView>(json); break;
+                case LifeView.Phone: PhoneChanged?.Invoke(); break;
+            }
+            Version++;
+        }
+
+        public static void Answer(string text)
+        {
+            waitUntil = 0f;
+            Answered?.Invoke(text);
+            if (!string.IsNullOrEmpty(text))
+            {
+                GameMessages.Show(text);
+            }
+        }
+
+        public static void ShowPage(bool phone, MenuPage page)
+        {
+            waitUntil = 0f;
+            PageCame?.Invoke(phone, page);
+        }
+
+        public static int Size => Pack.backpack ? Life.Pack.Most : Life.Pack.Pockets;
+
+        public static ItemDef ItemAt(int slot)
+        {
+            return slot >= 0 && slot < Pack.item.Length ? Items.At(Pack.item[slot] - 1) : null;
+        }
+
+        public static int CountAt(int slot)
+        {
+            return slot >= 0 && slot < Pack.count.Length ? Pack.count[slot] : 0;
+        }
+    }
+}

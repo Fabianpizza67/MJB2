@@ -1,0 +1,158 @@
+namespace CityGame.Phones.UI
+{
+    /// <summary>The pictures of the things people carry, in the same simple style.</summary>
+    public static partial class PhoneIcons
+    {
+        private static bool DrawItem(string icon)
+        {
+            switch (icon)
+            {
+                case "bread":
+                    Line(20, 32, 44, 32, 13);
+                    CutLine(24, 36, 28, 28, 1.6f);
+                    CutLine(32, 37, 36, 27, 1.6f);
+                    CutLine(40, 36, 44, 28, 1.6f);
+                    break;
+                case "sandwich":
+                    Triangle(8, 18, 56, 18, 32, 50);
+                    CutLine(16, 26, 48, 26, 1.8f);
+                    CutLine(20, 32, 44, 32, 1.4f);
+                    break;
+                case "apple":
+                    Disc(25, 29, 14);
+                    Disc(39, 29, 14);
+                    Line(32, 42, 35, 54, 2);
+                    Line(37, 49, 46, 52, 3);
+                    break;
+                case "cheese":
+                    Triangle(8, 22, 56, 22, 56, 46);
+                    Box(8, 14, 56, 23, 1);
+                    Cut(44, 31, 4);
+                    Cut(28, 22, 3);
+                    break;
+                case "pie":
+                    Triangle(10, 20, 54, 20, 50, 40);
+                    Line(12, 24, 50, 42, 3.5f);
+                    CutLine(20, 25, 46, 25, 1.3f);
+                    break;
+                case "box":
+                    Box(10, 14, 54, 44, 3);
+                    CutLine(10, 36, 54, 36, 1.4f);
+                    Box(22, 44, 42, 50, 2);
+                    break;
+                case "bottle":
+                    Box(22, 8, 42, 40, 5);
+                    Box(27, 40, 37, 50, 2);
+                    Box(26, 52, 38, 57, 1);
+                    CutBox(22, 20, 42, 23);
+                    break;
+                case "can":
+                    Box(20, 9, 44, 53, 5);
+                    CutBox(20, 44, 44, 46);
+                    CutLine(26, 18, 38, 36, 2);
+                    break;
+                case "cup":
+                    Box(14, 12, 42, 42, 6);
+                    Ring(44, 28, 8, 2.4f);
+                    Line(22, 48, 25, 56, 1.6f);
+                    Line(32, 48, 35, 56, 1.6f);
+                    break;
+                case "carton":
+                    Box(18, 8, 46, 42, 1);
+                    Triangle(18, 42, 46, 42, 32, 57);
+                    CutBox(23, 18, 41, 30);
+                    break;
+                case "backpack":
+                    Box(15, 9, 49, 48, 10);
+                    Ring(32, 49, 7, 2.2f);
+                    CutLine(20, 32, 44, 32, 1.5f);
+                    CutLine(24, 14, 40, 14, 1.5f);
+                    break;
+                case "toolbox":
+                    Box(8, 13, 56, 38, 3);
+                    Ring(32, 40, 9, 2.6f);
+                    CutBox(8, 26, 56, 28);
+                    CutBox(28, 23, 36, 31);
+                    break;
+                case "cuffs":
+                    Ring(19, 28, 11, 3);
+                    Ring(45, 36, 11, 3);
+                    Line(28, 31, 36, 33, 2);
+                    break;
+                case "taser":
+                case "pistol":
+                    Box(8, 34, 50, 46, 2);
+                    Line(43, 34, 48, 14, 5);
+                    Ring(35, 30, 6, 1.8f);
+                    if (icon == "taser")
+                    {
+                        CutBox(8, 38, 16, 42);
+                    }
+                    break;
+                case "baton":
+                    Line(14, 12, 50, 52, 3.6f);
+                    CutLine(20, 26, 28, 19, 1.4f);
+                    break;
+                case "ammo":
+                    for (int i = 0; i < 3; i++)
+                    {
+                        Box(12 + i * 15, 10, 22 + i * 15, 36, 1);
+                        Triangle(12 + i * 15, 37, 22 + i * 15, 37, 17 + i * 15, 52);
+                    }
+                    break;
+                case "radio":
+                    Box(20, 8, 44, 42, 4);
+                    Line(26, 42, 26, 58, 2);
+                    CutBox(25, 28, 39, 37);
+                    Cut(32, 18, 3.5f);
+                    break;
+                case "radar":
+                    Triangle(8, 24, 8, 52, 30, 38);
+                    Box(26, 32, 52, 44, 3);
+                    Line(43, 32, 46, 14, 4.5f);
+                    break;
+                case "food":
+                    Line(20, 10, 20, 54, 2.4f);
+                    Line(13, 40, 13, 54, 1.8f);
+                    Line(27, 40, 27, 54, 1.8f);
+                    Line(13, 38, 27, 38, 2.4f);
+                    Line(44, 10, 44, 52, 3);
+                    Triangle(44, 28, 44, 56, 53, 34);
+                    break;
+                case "drop":
+                    Disc(32, 25, 15);
+                    Triangle(18.5f, 31, 45.5f, 31, 32, 58);
+                    break;
+                case "badge":
+                    Triangle(12, 40, 52, 40, 32, 6);
+                    Box(12, 34, 52, 54, 4);
+                    Cut(32, 38, 6);
+                    break;
+                case "work":
+                    Box(9, 13, 55, 42, 4);
+                    Ring(32, 43, 8, 2.4f);
+                    CutBox(9, 27, 55, 29);
+                    break;
+                case "fine":
+                    Box(15, 7, 49, 57, 2);
+                    CutLine(22, 46, 42, 46, 1.8f);
+                    CutLine(22, 38, 42, 38, 1.8f);
+                    CutLine(22, 30, 34, 30, 1.8f);
+                    Cut(40, 17, 5);
+                    break;
+                case "welcome":
+                    Box(12, 8, 52, 56, 4);
+                    CutLine(20, 44, 25, 38, 2);
+                    CutLine(25, 38, 34, 48, 2);
+                    CutLine(20, 24, 25, 18, 2);
+                    CutLine(25, 18, 34, 28, 2);
+                    CutLine(39, 42, 46, 42, 1.8f);
+                    CutLine(39, 22, 46, 22, 1.8f);
+                    break;
+                default:
+                    return false;
+            }
+            return true;
+        }
+    }
+}

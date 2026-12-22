@@ -102,6 +102,13 @@ namespace CityGame.Player
             BeginMoving();
         }
 
+        /// <summary>Slows this player down, see <see cref="WalkSimulator.Pace"/>. Set the same on the server and on the own computer.</summary>
+        public float Pace
+        {
+            get => simulator.Pace;
+            set => simulator.Pace = value;
+        }
+
         /// <summary>The vehicle seat this player rides in, or null while walking (set on every computer from the vehicle's seats).</summary>
         public IPlayerMount Mount => mount;
 
