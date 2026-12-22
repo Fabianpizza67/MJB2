@@ -12,7 +12,8 @@ namespace CityGame.World.Interiors
         KeyCounter = 2,
         BankCounter = 3,
         CafeCounter = 4,
-        FlatInside = 5
+        FlatInside = 5,
+        JobBoard = 6
     }
 
     public struct DeskSpec

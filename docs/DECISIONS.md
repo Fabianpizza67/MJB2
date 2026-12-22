@@ -2171,3 +2171,11 @@ Reported on the live server (build 4, protocol 14): voice between the Windows PC
 - **Traffic lights** at 12 new junctions, read from the data. Three-way junctions have lights on the arms that exist.
 - **Phone map:** six pictures now; the new ones are drawn from the data, so they cost no camera.
 - **Walking routes for shop customers** still only exist in the old city; the new parts have none, so the map for them was not baked again.
+
+### Part 2: the rooms
+- **Sixteen textures** (`City/Make Room Textures`) are worked out in code and saved as one compressed texture array of 256 x 256 (1.4 MB in memory). They are laid over a wall or floor from its place in the world, so meshes need no texture coordinates and every room stays one draw call. They only change the brightness around the colour of the surface, so one plaster serves all colours.
+- **Normal maps were not made.** The height is in the alpha channel instead. Medium and High read it a second time to light the grooves, and add a glint of the lamps; Low takes one sample.
+- **Light probes were not used:** the rooms are made while the game runs, so nothing can be baked. The light of the lamps and the soft dark in the corners, under furniture and along the ceiling are worked out per corner on another thread. The three small real lights without shadows are for Medium and High only, as before.
+- **Furniture** is a kit (`RoomKit.*.cs`, about 60 pieces) with round edges, legs, cushions, drawers and handles. Counters, beds, walls and doors of the old rooms kept their exact places, because the server measures its reach to them and players wake up there.
+- **The starter apartment** keeps its size and its bed; the walls peel, the ceiling leaks and nothing matches.
+- `City/Take Room Pictures` makes a picture of every room without starting the game.

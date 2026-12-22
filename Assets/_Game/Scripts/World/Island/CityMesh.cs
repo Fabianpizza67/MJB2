@@ -81,6 +81,9 @@ namespace CityGame.World.Island
 
         public float Value { get; set; }
 
+        /// <summary>The texture of what is added from now on (a RoomSkin, 0 is none). Only surfaces in rooms have one.</summary>
+        public int Skin { get; set; }
+
         /// <summary>Works out the light of a point in a room (place space); null outside.</summary>
         public System.Func<Vector3, Vector3, float> Light { get; set; }
 
@@ -89,6 +92,12 @@ namespace CityGame.World.Island
 
         /// <summary>Faces of a room are cut into pieces of at most this size, so the lamp light shows a gradient.</summary>
         public float Cut { get; set; } = 1000f;
+
+        /// <summary>Large faces of a room also get a cut this close to their edges, for the soft dark in the corners. 0 is off.</summary>
+        public float EdgeCut { get; set; }
+
+        private readonly float[] acrossAt = new float[32];
+        private readonly float[] upAt = new float[32];
 
         public void Place(Vector3 at, float yawDegrees)
         {
@@ -156,13 +165,8 @@ namespace CityGame.World.Island
             {
                 return;
             }
-            int across = 1;
-            int up = 1;
-            if (Light != null)
-            {
-                across = Mathf.Clamp(Mathf.CeilToInt((b - a).magnitude / Cut), 1, 24);
-                up = Mathf.Clamp(Mathf.CeilToInt((d - a).magnitude / Cut), 1, 24);
-            }
+            int across = Steps((b - a).magnitude, acrossAt);
+            int up = Steps((d - a).magnitude, upAt);
             Vector3 normal = Vector3.Cross(b - a, d - a).normalized;
             bool turned = Vector3.Dot(normal, outward) < 0f;
             // Unity draws the side from which the corners run clockwise; the cross product of a clockwise face points at the viewer.
@@ -170,13 +174,13 @@ namespace CityGame.World.Island
             int first = vertices.Count;
             for (int v = 0; v <= up; v++)
             {
-                Vector3 left = Vector3.Lerp(a, d, (float)v / up);
-                Vector3 right = Vector3.Lerp(b, c, (float)v / up);
+                Vector3 left = Vector3.Lerp(a, d, upAt[v]);
+                Vector3 right = Vector3.Lerp(b, c, upAt[v]);
                 for (int u = 0; u <= across; u++)
                 {
-                    Vector3 p = Vector3.Lerp(left, right, (float)u / across);
+                    Vector3 p = Vector3.Lerp(left, right, acrossAt[u]);
                     float second = Light != null && Kind != SurfaceKind.InsideWindow && Kind != SurfaceKind.Lit ? Light(p, turned ? -normal : normal) : Value;
-                    vertices.Add(new Vertex { position = World(p), normal = worldNormal, colour = colour, uv = new Vector2((float)Kind, second) });
+                    vertices.Add(new Vertex { position = World(p), normal = worldNormal, colour = colour, uv = new Vector2(Code, second) });
                 }
             }
             for (int v = 0; v < up; v++)
@@ -200,6 +204,60 @@ namespace CityGame.World.Island
             }
         }
 
+        /// <summary>The first number of a corner for the shader: the kind, and 32 times the texture.</summary>
+        private float Code => (float)Kind + 32f * (Kind == SurfaceKind.Room || Kind == SurfaceKind.TiredRoom ? Skin : 0);
+
+        /// <summary>Where a side is cut (0 to 1, in <paramref name="at"/>). Returns the number of pieces.</summary>
+        private int Steps(float length, float[] at)
+        {
+            at[0] = 0f;
+            if (Light == null)
+            {
+                at[1] = 1f;
+                return 1;
+            }
+            if (EdgeCut <= 0f || length < EdgeCut * 4f)
+            {
+                int plain = Mathf.Clamp(Mathf.CeilToInt(length / Cut), 1, 24);
+                for (int i = 1; i <= plain; i++)
+                {
+                    at[i] = (float)i / plain;
+                }
+                return plain;
+            }
+            float edge = EdgeCut / length;
+            int middle = Mathf.Clamp(Mathf.CeilToInt((length - EdgeCut * 2f) / Cut), 1, 24);
+            for (int i = 0; i <= middle; i++)
+            {
+                at[i + 1] = Mathf.Lerp(edge, 1f - edge, (float)i / middle);
+            }
+            at[middle + 2] = 1f;
+            return middle + 2;
+        }
+
+        /// <summary>One loose corner with its own normal and light, for round shapes. Join them with <see cref="Join"/>.</summary>
+        public int Corner(Vector3 p, Vector3 normal, Color32 colour, float light = -1f)
+        {
+            float second = light >= 0f ? light : Light != null && Kind != SurfaceKind.Lit ? Light(p, normal) : Value;
+            vertices.Add(new Vertex { position = World(p), normal = Turn(normal), colour = colour, uv = new Vector2(Code, second) });
+            return vertices.Count - 1;
+        }
+
+        /// <summary>Joins three loose corners; the side that is seen is the one of <paramref name="outward"/>.</summary>
+        public void Join(int a, int b, int c, Vector3 outward)
+        {
+            Vector3 pa = vertices[a].position;
+            Vector3 cross = Vector3.Cross(vertices[b].position - pa, vertices[c].position - pa);
+            if (Vector3.Dot(cross, Turn(outward)) < 0f)
+            {
+                Add(a, c, b);
+            }
+            else
+            {
+                Add(a, b, c);
+            }
+        }
+
         public void Triangle(Vector3 a, Vector3 b, Vector3 c, Vector3 outward, Color32 colour)
         {
             if (OnlySolids)
@@ -210,7 +268,7 @@ namespace CityGame.World.Island
             bool turned = Vector3.Dot(normal, outward) < 0f;
             Vector3 worldNormal = Turn(turned ? -normal : normal);
             int first = vertices.Count;
-            Vector2 uv = new Vector2((float)Kind, Light != null ? Light((a + b + c) / 3f, outward) : Value);
+            Vector2 uv = new Vector2(Code, Light != null ? Light((a + b + c) / 3f, outward) : Value);
             vertices.Add(new Vertex { position = World(a), normal = worldNormal, colour = colour, uv = uv });
             vertices.Add(new Vertex { position = World(b), normal = worldNormal, colour = colour, uv = uv });
             vertices.Add(new Vertex { position = World(c), normal = worldNormal, colour = colour, uv = uv });

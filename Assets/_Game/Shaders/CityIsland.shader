@@ -6,6 +6,8 @@ Shader "CityGame/Island"
     Properties
     {
         [HideInInspector] _Tint ("Tint", Color) = (1, 1, 1, 1)
+        // The textures of the rooms: colour around the middle grey in rgb, height in a. Made by City/Make Room Textures.
+        [NoScaleOffset] _Skins ("Room textures", 2DArray) = "" {}
     }
 
     SubShader
@@ -39,6 +41,13 @@ Shader "CityGame/Island"
             #pragma multi_compile_fog
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+
+            TEXTURE2D_ARRAY(_Skins);
+            SAMPLER(sampler_Skins);
+
+            // How many times a texture repeats per metre, in the order of RoomSkin.
+            static const float SkinScale[16] = { 0.5, 0.78, 1.78, 1.66, 1.11, 2.0, 1.11, 1.25, 1.66, 0.45, 1.1, 1.4, 4.0, 0.42, 0.78, 1.0 };
+            static const half SkinGloss[16] = { 0.0h, 0.25h, 0.4h, 0.8h, 0.5h, 0.0h, 0.0h, 0.0h, 0.05h, 0.05h, 0.15h, 0.7h, 0.0h, 0.0h, 0.05h, 0.5h };
 
             struct Attributes
             {
@@ -89,7 +98,9 @@ Shader "CityGame/Island"
             {
                 half3 n = normalize(input.normalWS);
                 half3 base = input.color.rgb;
-                int kind = (int)(input.uv.x + 0.5h);
+                int code = (int)(input.uv.x + 0.5h);
+                int kind = code & 31;
+                int skin = code >> 5;
                 half3 viewDir = normalize(GetWorldSpaceViewDir(input.positionWS));
                 half facing = saturate(dot(n, viewDir));
                 half fog = ComputeFogFactor(TransformWorldToHClip(input.positionWS).z);
@@ -103,18 +114,41 @@ Shader "CityGame/Island"
                         return half4(MixFog(base * outside, fog), 1.0h);
                     }
                     half level = input.uv.y * (kind == 11 ? _CityFlicker : 1.0h);
+                    half shine = 0;
+                    if (skin > 0)
+                    {
+                        // Laid over the surface from the place in the world, so no mesh needs texture coordinates.
+                        float3 way = abs(n.y) > 0.9h ? float3(1, 0, 0) : normalize(cross(float3(0, 1, 0), n));
+                        float2 place = float2(dot(input.positionWS, way), abs(n.y) > 0.9h ? input.positionWS.z : input.positionWS.y) * SkinScale[skin - 1];
+                        float2 dx = ddx(place);
+                        float2 dy = ddy(place);
+                        half4 detail = SAMPLE_TEXTURE2D_ARRAY_GRAD(_Skins, sampler_Skins, place, skin - 1, dx, dy);
+                        base *= detail.rgb * 2.0h;
+                        shine = SkinGloss[skin - 1] * detail.a;
+                        if (_CityLines > 0.5h)
+                        {
+                            // Medium and High: a second look a little higher up tells which side of a groove the lamp light catches.
+                            half above = SAMPLE_TEXTURE2D_ARRAY_GRAD(_Skins, sampler_Skins, place + float2(0.004, 0.006), skin - 1, dx, dy).a;
+                            level *= 1.0h + clamp((detail.a - above) * 0.9h, -0.25h, 0.25h);
+                        }
+                    }
                     half3 room = base * level * half3(1.0h, 0.93h, 0.82h);
+                    // A soft sheen at a flat angle: lamps in a polished floor.
+                    room += shine * level * 0.10h * pow(1.0h - facing, 3.0h) * half3(1.0h, 0.9h, 0.75h);
                     #if defined(_ADDITIONAL_LIGHTS)
                     InputData inputData = (InputData)0;
                     inputData.positionWS = input.positionWS;
                     inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(input.positionCS);
                     uint roomLights = GetAdditionalLightsCount();
                     half3 extraRoom = 0;
+                    half3 glint = 0;
                     LIGHT_LOOP_BEGIN(roomLights)
                         Light lamp = GetAdditionalLight(lightIndex, input.positionWS);
                         extraRoom += lamp.color * (saturate(dot(n, lamp.direction)) * lamp.distanceAttenuation);
+                        half3 between = normalize(lamp.direction + viewDir);
+                        glint += lamp.color * (pow(saturate(dot(n, between)), 40.0h) * lamp.distanceAttenuation);
                     LIGHT_LOOP_END
-                    room += base * min(extraRoom, 0.5h) * 0.35h;
+                    room += base * min(extraRoom, 0.5h) * 0.35h + min(glint, 1.0h) * shine * 0.22h;
                     #endif
                     return half4(MixFog(room, fog), 1.0h);
                 }
