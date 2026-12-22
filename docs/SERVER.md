@@ -325,6 +325,11 @@ This is game protocol 15 and migration `011_apartments.sql` (run automatically a
 new tables. Nothing has to be removed. If you do want them gone: `DROP TABLE apartment_keys; DROP TABLE apartments;` and
 `DELETE FROM schema_migrations WHERE number = 11;` (then everybody gets a new apartment when you go forward again, and copies are lost).
 
+Live since 22 December 2026. Rollback copies on the VM: `/opt/cityserver.previous` is protocol 14, `previous2` 13, `previous3` 12, `previous4` 11,
+`previous5` 10, and `/opt/cityserver.kept-protocol8` and `kept-protocol7` are the older ones. The backup from just before is
+`predeploy-protocol15-20261222-130405.sql.gz` in `/var/backups/cityserver`. To go back: stop the service, move `/opt/cityserver/game` aside, copy
+`/opt/cityserver.previous` to `/opt/cityserver/game` with `cp -a`, and start the service.
+
 #### More apartments
 
 There are 72. When they are all taken, the log says `WARNING: all 72 apartments are taken`; the player can play, but has no home. To make more: raise `floors`

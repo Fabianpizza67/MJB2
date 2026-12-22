@@ -281,7 +281,7 @@ namespace CityGame.Homes.EditorTools
 
         private static long Account(IGameStore store, string name)
         {
-            store.CreateAccount(new NewAccount { username = name, passwordHash = new byte[32], passwordSalt = new byte[16], iterations = 1, rulesVersion = 1 }, out long id);
+            store.CreateAccount(new NewAccount { username = name, email = "a@example.com", passwordHash = new byte[32], passwordSalt = new byte[16], iterations = 1, rulesVersion = 1 }, out long id);
             return id;
         }
 
