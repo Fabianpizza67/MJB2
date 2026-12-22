@@ -1,8 +1,11 @@
-- A whole new neighbourhood on an island: canals, row houses, bridges and cycle paths. Streets have names and houses have numbers, also on the phone map
-- You can go inside: the town hall, the bank with cash machines, a cafe and the locksmith
-- Everybody gets a small apartment with a door, a lock, a key, a bell and a bed. It is free, and it looks like it. Press H for your keys
-- Lost your key? The town hall has a new one. The locksmith copies keys for your friends
-- Log out and you stay where you are for 15 minutes; after that you wake up at home
-- New Sound tab with nine sliders. Voices go up to 400 %, and engines can go down while somebody talks
-- The car radio and screens stay on for a moment when the engine stops, and there is an accessory mode
-- Church bells, gulls, water, traffic in the distance, and music from the cafe when the door is open
+- The island is about five times bigger: a new town with canals, a shopping street, a harbour, farmland and a beach
+- New players arrive by ferry and get a short list for their first hour. You can watch the ride again in the Esc menu
+- Every room is redone: real walls and floors, curtains, lamps, and furniture that looks like furniture. Your free flat got worse
+- Walk into most of the new houses and shops, and also offices, warehouses and barns
+- Carry things in your pockets (Tab or I, keys 1 to 6). Drop them, pick them up, or hand them to somebody. The supermarket sells a backpack
+- You get hungry and thirsty, slowly. Eat at the cafe, shop at the supermarket, or get a free meal at the food bank when you have little money
+- Jobs at the town hall: police, harbour, cafe and shop, and parcels. Work 15 minutes in a day and you are paid at midnight, on your bank account
+- Police with handcuffs, fines, a radio and a station with cells. There are speed cameras and red-light cameras
+- Pickpockets, car thieves and a shop to rob, and a small prison island for whoever gets caught
+- Parking places everywhere: along the streets, car parks and driveways
+- Ships come and go in the harbour

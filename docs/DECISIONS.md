@@ -2250,3 +2250,9 @@ Reported on the live server (build 4, protocol 14): voice between the Windows PC
 - **Open: getting back in after a crash.** With the server in the Unity editor on Windows, a client program that is killed cannot connect again: its new game connection gets no answer for 10 seconds.
   The others stay connected, the server cleans up after 15 seconds, and logging out and in again works. The connection code did not change in this build, so it is probably older. The cause was not found,
   and it was not tried on Linux. Try it on the live server: end the game with the task manager and log in again. The online test does not check it.
+
+### Part 11: the builds
+- Build 7, protocol 16 is ready in `Builds\release-ready` (Windows, Linux, Mac, `latest.json`, notes) and `Builds\Server`. Nothing is published, deployed or pushed.
+- Everything of build 6 went to `Builds\OLD-do-not-send`, this time also the unpacked client folders, `latest.json` and the notes, so nothing is lost.
+- The Windows client was started for 15 seconds without a screen and had no errors. The Mac and Linux clients and the Linux server were built but not started: there is no such machine here.
+- **Not measured again:** frame times inside the new rooms and at the harbour with ships. The test time for this run was used up.
