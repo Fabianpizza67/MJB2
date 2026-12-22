@@ -124,7 +124,7 @@ namespace CityGame.Characters.UI
             {
                 switch (page)
                 {
-                    case Page.Menu: return 5;
+                    case Page.Menu: return 7;
                     case Page.Pose: return 5;
                     case Page.Name: return 4;
                     default: return 3;
@@ -253,6 +253,17 @@ namespace CityGame.Characters.UI
                         gender = (byte)((PlayerCharacter.Local.Looks.gender + 1) % CharacterCatalog.Genders.Length);
                     }
                     else if (item == 4)
+                    {
+                        Close();
+                        CharacterCreatorScreen.Local?.Open(CreatorMode.Barber);
+                    }
+                    else if (item == 5 && Homes.HomeClient.OwnFlat != 0)
+                    {
+                        // The server answers with a message; the old keys are gone at that moment.
+                        Homes.CityServicesNet.Instance?.Ask(Homes.HomeRequest.ReplaceLost, 0);
+                        Close();
+                    }
+                    else if (item == 6)
                     {
                         Close();
                     }

@@ -29,6 +29,11 @@ namespace CityGame.Server
                             undo.Add(ApplyCharacter(character));
                             continue;
                         }
+                        if (jobs[i] is HomeJob home)
+                        {
+                            undo.Add(ApplyHome(home));
+                            continue;
+                        }
                         Action vehicleUndo = ApplyVehicleJob(jobs[i]);
                         if (vehicleUndo != null)
                         {
@@ -71,6 +76,7 @@ namespace CityGame.Server
                     break;
                 case PositionJob position:
                     byId[position.accountId].player.position = position.position;
+                    byId[position.accountId].player.lastSavedAt = position.at;
                     if (position.health >= 0f)
                     {
                         byId[position.accountId].player.health = position.health;

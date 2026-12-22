@@ -153,10 +153,51 @@ namespace CityGame.World.Interiors
     {
         public DoorView View { get; set; }
 
-        public override string Prompt => CityDoors.IsOpen(View.Door) ? "E: Close the door" : "E: Open the door";
+        private static string withKeys;
+        private static string ringOrKnock;
+        private static int textsFor = -1;
+
+        public override string Prompt
+        {
+            get
+            {
+                DoorSpec door = View.Door;
+                if (CityDoors.IsOpen(door))
+                {
+                    return "E: Close the door";
+                }
+                if (door.kind != DoorKind.Flat)
+                {
+                    return "E: Open the door";
+                }
+                if (textsFor != InputLabels.Version)
+                {
+                    textsFor = InputLabels.Version;
+                    withKeys = "E: Open the door   " + InputLabels.Key("Player/HomeKeys") + ": Lock and bell";
+                    ringOrKnock = "E: Ring or knock (locked)";
+                }
+                return MustRing(door) ? ringOrKnock : withKeys;
+            }
+        }
+
+        /// <summary>Locked, no key, and standing outside.</summary>
+        private static bool MustRing(DoorSpec door)
+        {
+            if (!Homes.HomeClient.IsLocked(door) || Homes.HomeClient.HasKey(door.flat))
+            {
+                return false;
+            }
+            Camera eye = Camera.main;
+            return eye == null || FlatRooms.At(eye.transform.position + Vector3.down) != door.flat;
+        }
 
         public override void Interact(bool repeat)
         {
+            if (!CityDoors.IsOpen(View.Door) && MustRing(View.Door))
+            {
+                Homes.UI.CityWindow.Open(Homes.UI.CityPage.FlatDoor, View.Door.flat);
+                return;
+            }
             if (CityDoorsNet.Instance != null)
             {
                 CityDoorsNet.Instance.Request(View.Door);

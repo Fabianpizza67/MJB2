@@ -337,6 +337,15 @@ namespace CityGame.World.Island
                 }
             }
             SignBoard(m, b, half);
+            if (b.kind == "bank")
+            {
+                DeskSpec machine = PublicRooms.OutsideMachine;
+                float cut = m.Cut;
+                System.Func<Vector3, Vector3, float> light = m.Light;
+                new RoomKit(m, b, 0.75f).Atm((machine.min.x + machine.max.x) * 0.5f, 0f, 0f, 1f);
+                m.Cut = cut;
+                m.Light = light;
+            }
             if (b.kind == "flats")
             {
                 Tired(m, b, half, random);

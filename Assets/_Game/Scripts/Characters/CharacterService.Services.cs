@@ -128,9 +128,10 @@ namespace CityGame.Characters
             {
                 return "You cannot do that now.";
             }
-            if (!CanReach(clientId, CivicStation.BarberChair))
+            bool atDesk = CanReach(clientId, CivicStation.TownHallCounter);
+            if (!atDesk && !CanReach(clientId, CivicStation.BarberChair))
             {
-                return "Sit down in the barber's chair first.";
+                return "Sit down in the barber's chair first, or go to the ID desk of the town hall.";
             }
             string problem = AppearanceRules.Check(sent);
             if (problem != null)
@@ -148,13 +149,13 @@ namespace CityGame.Characters
             next.looks = chosen;
             CharacterChange change = new CharacterChange();
             long fee = settings.fee_look_change_cents;
-            if (fee > 0 && !PayFee(entry, fee, "fee: look change (barber)", change))
+            if (fee > 0 && !PayFee(entry, fee, atDesk ? "fee: look change (town hall)" : "fee: look change (barber)", change))
             {
                 return "You do not have " + Money.Format(fee) + " in your bank account or as cash.";
             }
             change.state = next;
             Commit(entry, next, change);
-            Log(entry.username + " changed their look at the barber (" + Money.Format(fee) + ").");
+            Log(entry.username + " changed their look at the " + (atDesk ? "town hall" : "barber") + " (" + Money.Format(fee) + ").");
             Tell(clientId, "Looking good! " + Money.Format(fee) + " paid.");
             return null;
         }
@@ -212,9 +213,7 @@ namespace CityGame.Characters
         /// <summary>Pays a fee to the outside world, from the bank when it has enough, otherwise in cash. The move goes into the change.</summary>
         private static bool PayFee(CharacterEntry entry, long fee, string reason, CharacterChange change)
         {
-            IWalletService wallet = Wallets.Service;
-            MoneyKind kind = wallet.GetBank(entry.wallet) >= fee ? MoneyKind.Bank : MoneyKind.Cash;
-            return wallet.TryTransferBundled(entry.wallet, kind, WalletAccounts.External, MoneyKind.Bank, fee, reason, move => change.money = move);
+            return Fees.TryPay(entry.wallet, fee, reason, move => change.money = move);
         }
     }
 }

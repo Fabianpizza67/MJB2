@@ -6,6 +6,10 @@
     "fee_look_change_cents": 2500,
     "fee_lost_id_cents": 1500,
     "fee_gender_change_cents": 5000,
+    "fee_lost_key_cents": 1000,
+    "fee_key_copy_cents": 500,
+
+    "stay_after_logout_minutes": 15.0,
 
     "arrival_x": -45.0,
     "arrival_y": 0.2,

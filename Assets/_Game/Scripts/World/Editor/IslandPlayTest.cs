@@ -21,13 +21,14 @@ namespace CityGame.World.EditorTools
     /// Logs/island-perf.txt and pictures in Logs/island-*.png.
     /// </summary>
     [InitializeOnLoad]
-    public static class IslandPlayTest
+    public static partial class IslandPlayTest
     {
         private const string RunningKey = "CityGame.IslandPlayTest.Running";
 
         private static readonly List<string> Failures = new List<string>();
         private static readonly StringBuilder Numbers = new StringBuilder();
         private static int checks;
+        private const string PerfKey = "CityGame.IslandPlayTest.Perf";
 
         static IslandPlayTest()
         {
@@ -37,6 +38,19 @@ namespace CityGame.World.EditorTools
         [MenuItem("City/Run Island Play Test", priority = 107)]
         public static void Run()
         {
+            Begin(false);
+        }
+
+        /// <summary>Only the measurements: run this one alone, nothing else may use the computer.</summary>
+        [MenuItem("City/Run Island Performance Test", priority = 108)]
+        public static void RunPerf()
+        {
+            Begin(true);
+        }
+
+        private static void Begin(bool perf)
+        {
+            SessionState.SetBool(PerfKey, perf);
             if (EditorApplication.isPlaying)
             {
                 Debug.LogError("Stop Play mode before running the island play test.");
@@ -72,10 +86,18 @@ namespace CityGame.World.EditorTools
                 Net.StartHost();
                 await Until(() => PlayerRegistry.Get(Me) != null && CityDoorsNet.Instance != null, "host with doors");
                 await Until(() => CharacterService.Current.Find(Me) != null && CharacterService.Current.Find(Me).inWorld, "own character in the world");
-                await Loading();
-                await Doors();
-                await Measure();
-                await Travel();
+                if (SessionState.GetBool(PerfKey, false))
+                {
+                    await Measure();
+                    await Travel();
+                }
+                else
+                {
+                    await Loading();
+                    await Doors();
+                    await Homes();
+                    await Sounds();
+                }
             }
             catch (Exception e)
             {

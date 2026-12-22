@@ -31,6 +31,7 @@ namespace CityGame.Network.Server
             + "  stop                                 save everything and shut down\n"
             + InviteHelp
             + MoneyHelp
+            + HomeHelp
             + PlayerHelp
             + WorldHelp
             + VehicleService.AdminHelp;
@@ -123,6 +124,10 @@ namespace CityGame.Network.Server
                     if (Array.IndexOf(InviteCommands, command.name) >= 0)
                     {
                         return await RunInviteCommand(command);
+                    }
+                    if (IsHomeCommand(command.name))
+                    {
+                        return await RunHomeCommand(ConsoleName, command);
                     }
                     if (IsPlayerCommand(command.name))
                     {

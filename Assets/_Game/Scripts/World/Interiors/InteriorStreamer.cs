@@ -61,6 +61,11 @@ namespace CityGame.World.Interiors
             {
                 slots.Add(new Slot { part = parts[i] });
             }
+            IslandBuilding bank = IslandData.Current.Find("bank");
+            if (bank != null)
+            {
+                RoomDesks.Create(transform, bank, PublicRooms.OutsideMachine);
+            }
             IReadOnlyList<DoorSpec> doors = DoorPlan.All;
             for (int i = 0; i < doors.Count; i++)
             {

@@ -83,7 +83,9 @@ namespace CityGame.Characters.UI
             Item(1, "Replace a lost ID card (" + Money.Format(settings.fee_lost_id_cents) + ")", state.cardStatus == (byte)IdCardStatus.Lost);
             Item(2, "Change your name (" + Money.Format(settings.fee_name_change_cents) + ", new ID card included)");
             Item(3, "Change the gender on your ID card (" + Money.Format(settings.fee_gender_change_cents) + ")");
-            Item(4, "Close");
+            Item(4, "Change your look (" + Money.Format(settings.fee_look_change_cents) + ")");
+            Item(5, "Lost key: new lock and key for your apartment (" + Money.Format(settings.fee_lost_key_cents) + ")", Homes.HomeClient.OwnFlat != 0);
+            Item(6, "Close");
         }
 
         private static string CardLine(OwnCharacterState state)

@@ -56,6 +56,9 @@ namespace CityGame.Server
 
         public string displayName;
         public SavedPosition position;
+
+        /// <summary>When that position was saved: how long the player has been away.</summary>
+        public DateTime? lastSavedAt;
         public long cashCents;
         public long bankCents;
 
@@ -197,6 +200,9 @@ namespace CityGame.Server
 
         /// <summary>Every car, car key and item stack (cars are spawned again where they were parked).</summary>
         CityGame.Vehicles.SavedVehicles LoadVehicles();
+
+        /// <summary>Every apartment that was handed out and every key.</summary>
+        CityGame.Homes.SavedHomes LoadHomes();
 
         /// <summary>All phone numbers, blocks and open reports, read once when the server starts.</summary>
         CityGame.Phones.PhoneDirectory LoadPhoneDirectory();

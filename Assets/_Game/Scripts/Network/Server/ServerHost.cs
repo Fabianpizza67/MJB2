@@ -160,6 +160,7 @@ namespace CityGame.Network.Server
             HashSet<string> citizenNumbers = await Task.Run(() => store.LoadCitizenNumbers());
             SavedVehicles vehicles = await Task.Run(() => store.LoadVehicles());
             PhoneDirectory phones = await Task.Run(() => store.LoadPhoneDirectory());
+            CityGame.Homes.SavedHomes homes = await Task.Run(() => store.LoadHomes());
             if (this == null || closed)
             {
                 return;
@@ -179,6 +180,7 @@ namespace CityGame.Network.Server
             CharacterService.Begin(new CharacterSaver(queue), citizenNumbers);
             CharacterService.Logged += ServerLog.Info;
             StartVehicles(vehicles);
+            StartHomes(homes);
             StartPhones(phones);
             RestoreWorld(world);
             StartNetwork();
@@ -362,6 +364,7 @@ namespace CityGame.Network.Server
             CharacterService.End();
             VehicleService.Logged -= ServerLog.Info;
             VehicleService.End();
+            StopHomes();
             PhoneService.Logged -= ServerLog.Info;
             PhoneService.End();
             CityGame.Voice.VoiceService.Logged -= ServerLog.Info;

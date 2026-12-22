@@ -11,6 +11,8 @@ namespace CityGame.World.Interiors
     public static class FlatRooms
     {
         public const int PerWing = 6;
+        private const float BedX = 0.48f;
+        private const float BedFromWall = 1.05f;
         public const int PerFloor = PerWing * 4;
         public const float StairHalf = 2.2f;
         private const float CorridorHalf = 0.9f;
@@ -120,6 +122,39 @@ namespace CityGame.World.Interiors
             Bounds room = Inside(b, number);
             Vector3 local = new Vector3(room.center.x + 0.1f, room.min.y + 0.05f, side > 0 ? room.max.z - 1.9f : room.min.z + 1.9f);
             position = b.World(local);
+            yaw = b.yaw + (side > 0 ? 180f : 0f);
+            return true;
+        }
+
+        /// <summary>The middle of the window of an apartment.</summary>
+        public static bool WindowAt(int number, out Vector3 position)
+        {
+            position = Vector3.zero;
+            IslandBuilding b = IslandData.Current.Find("flats");
+            if (b == null || DoorPlan.Flat(number) == null)
+            {
+                return false;
+            }
+            Locate(number, out _, out _, out int side, out _);
+            Bounds room = Inside(b, number);
+            position = b.World(new Vector3(room.center.x + 0.2f, room.min.y + 1.5f, side > 0 ? room.max.z : room.min.z));
+            return true;
+        }
+
+        /// <summary>The feet of somebody who lies in the bed (lying on the back), and the way their feet point.</summary>
+        public static bool InBed(int number, out Vector3 position, out float yaw)
+        {
+            position = Vector3.zero;
+            yaw = 0f;
+            IslandBuilding b = IslandData.Current.Find("flats");
+            if (b == null || DoorPlan.Flat(number) == null)
+            {
+                return false;
+            }
+            Locate(number, out _, out _, out int side, out _);
+            Bounds room = Inside(b, number);
+            float middle = (side > 0 ? room.max.z : room.min.z) - side * BedFromWall;
+            position = b.World(new Vector3(room.min.x + BedX, room.min.y + 0.68f, middle - side * 0.85f));
             yaw = b.yaw + (side > 0 ? 180f : 0f);
             return true;
         }
@@ -317,9 +352,9 @@ namespace CityGame.World.Interiors
             float lampZ = side > 0 ? -2.6f : -b.depth + 2.6f;
             k.Pendant(x, top, lampZ, 0.25f, new Color32(150, 140, 110, 0));
             // The bed under the window in the corner away from the door.
-            float bedZ = far - side * 1.05f;
+            float bedZ = far - side * BedFromWall;
             Color32 blanket = random.Next(2) == 0 ? new Color32(96, 112, 140, 0) : new Color32(140, 104, 84, 0);
-            k.Bed(x0 + 0.48f, y, bedZ, 0.86f, 1.96f, blanket, side);
+            k.Bed(x0 + BedX, y, bedZ, 0.86f, 1.96f, blanket, side);
             desks.Add(new DeskSpec { kind = DeskKind.FlatInside, flat = number, min = new Vector3(x0 + 0.05f, y, Mathf.Min(bedZ - 0.98f, bedZ + 0.98f)), max = new Vector3(x0 + 0.91f, y + 0.5f, Mathf.Max(bedZ - 0.98f, bedZ + 0.98f)) });
             k.Window(x + 0.2f, y + 0.95f, far, 1.1f, 1.1f, false, -side, false);
             // Table and chair on the other side.

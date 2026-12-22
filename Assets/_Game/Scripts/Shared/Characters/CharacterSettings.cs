@@ -23,6 +23,15 @@ namespace CityGame.Characters
         public long fee_lost_id_cents = 1500;
         public long fee_gender_change_cents = 5000;
 
+        /// <summary>A new key and lock for your own apartment, at the town hall.</summary>
+        public long fee_lost_key_cents = 1000;
+
+        /// <summary>A copy of a key, at the locksmith.</summary>
+        public long fee_key_copy_cents = 500;
+
+        /// <summary>How long somebody who logs out stays where they are. After that they are at home in bed.</summary>
+        public float stay_after_logout_minutes = 15f;
+
         /// <summary>Where a new character steps into the world (temporary: near the town hall, later the harbour).</summary>
         public float arrival_x = -45f;
         public float arrival_y = 0.2f;
@@ -90,6 +99,9 @@ namespace CityGame.Characters
             fee_look_change_cents = Math.Max(0, fee_look_change_cents);
             fee_lost_id_cents = Math.Max(0, fee_lost_id_cents);
             fee_gender_change_cents = Math.Max(0, fee_gender_change_cents);
+            stay_after_logout_minutes = Mathf.Clamp(stay_after_logout_minutes, 0f, 240f);
+            fee_lost_key_cents = Math.Max(0, fee_lost_key_cents);
+            fee_key_copy_cents = Math.Max(0, fee_key_copy_cents);
             arrival_area_half_x = Mathf.Max(1f, arrival_area_half_x);
             arrival_area_half_z = Mathf.Max(1f, arrival_area_half_z);
         }

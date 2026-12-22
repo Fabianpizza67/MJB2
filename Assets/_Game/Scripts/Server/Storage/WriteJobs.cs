@@ -133,6 +133,13 @@ namespace CityGame.Server
         public bool delete;
     }
 
+    /// <summary>A change to an apartment or its keys, stored as one unit with an optional fee.</summary>
+    public sealed class HomeJob : WriteJob
+    {
+        public CityGame.Homes.HomeChange change;
+        public MoneyJob money;
+    }
+
     /// <summary>One change on a phone (a text, a contact, a call, a report...).</summary>
     public sealed class PhoneJob : WriteJob
     {

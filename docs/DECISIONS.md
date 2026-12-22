@@ -2104,3 +2104,28 @@ Reported on the live server (build 4, protocol 14): voice between the Windows PC
 - **Unloading on a client** works in cells of 40 m (numbers in PERF.md). The old city is a set of merged objects of 160 m; those are switched off when they are far away but stay in memory, because they are made from the scene at the start and cannot be made again one by one.
 - **Unloading on the server:** rooms go when nobody is near, parked cars further than 420 m from a player are not sent to that player (they come back at 350 m; a car with somebody in it is always sent), and the shop customers already only came with a player within 40 m. Ground, house walls and bridges stay solid everywhere on the server, because a car can drive anywhere.
 - **Shop customers stay in the old city.** The walking map for them was baked for the old city and baking it again was not needed for this build.
+
+### Part 4: town hall, bank, cafe, locksmith
+- **The service counter moved inside.** The town hall counter under the portico is gone; the ID desk in the hall does the same with the existing server code, plus "change your look" (25 euro, the same screen as at the barber) and "lost key" (10 euro). New settings in `CharacterSettings.json`: `fee_lost_key_cents` 1000, `fee_key_copy_cents` 500, `stay_after_logout_minutes` 15.
+- **Fees** all go through one small class (`Economy/Fees`): the bank first, cash when the bank has too little, never both.
+- **Cash machines** (`CashMachines`): the client sends only "in or out, this many cents, request number". The server checks the distance, 0.4 seconds between two moves and a most of 100,000 euro each time, then makes one transfer inside the wallet, so an amount can never exist twice or be lost. The same request number gets the same answer without a second move (double click). Everybody uses their own account, so two players at one machine cannot touch each other. The move is one step on the server; when somebody disconnects halfway it happened completely or not at all. It is in the money log and the bank app like every other move.
+- **Bank counter:** the same menu as a machine. The machine outside is part of the street, so it is there when the rooms are not.
+- **Council room, toilets, kitchen:** furnished, nothing works there yet.
+
+### Part 5: starter apartments
+- **72 apartments** (101 to 124, 201 to 224, 301 to 324), each a real room in the block, so no shared copy of one room was needed. The server hands out the lowest free number as soon as somebody with a finished character is in the world, and at every login. Asking twice changes nothing; the database allows one apartment per account and one owner per door.
+- **Keys** (`apartment_keys`): there is no general item system, so a key is a row with the holder and the number of the lock. "Lost key" and the admin's reset raise the number of the lock, which makes all old keys useless. At most 8 keys per door.
+- **Key H** (can be changed; east button on a controller) opens the keys menu; at an apartment door it is the menu for the lock, bell and knock. H was only the horn in a car. E on a locked door without a key opens the same menu.
+- **From the inside everybody can open the door,** so nobody can be locked in. An empty apartment stays locked.
+- **Logging out:** the body stays visible for 15 minutes where the player left (in the own apartment it lies in bed). It is only a picture: nobody can hurt, rob or push it. Whoever comes back within 15 minutes stands at the same place; later they stand next to their own bed. The time comes from the last save, so it also works after a restart of the server; the visible bodies themselves are not kept over a restart. With no apartment (block full) the old rule stays: back at the last place.
+- **Admins:** `apartments`, `apartment give/take/reset/open` on the console and the F10 tab "Apartments", with the same check as the other admin tabs. Taking an apartment away gives the account a free one at the next login.
+- **MariaDB:** Docker was off and was not started. The database checks of migration 011 (empty and filled database, run twice, old server on the new tables) are written and run by themselves as soon as the test database answers.
+
+### Part 6: city sounds and music
+- Everything is made in code (`Ambience`): there was no built-in track system or music in the project, so two loops (cafe 45 s, shop 27 s) are calculated on another thread when they are first needed. Nothing to license.
+- **Church clock:** 1 to 12 strokes when an hour of the game clock begins. A clock set by an admin does not ring.
+- **Far traffic** only counts cars that really drive (over 11 km/h) between 60 and 380 m away. Nobody driving means silence. Nearer cars have their own sound.
+- **Gulls** near water, by day and when it is dry; water within 26 m of a canal. There are no birds to see.
+- **Bike bells skipped:** the bikes in the city are parts of the scenery, nobody can ride one or ring a bell.
+- **Music** is the same moment for everybody (server time). Outside it comes from the door: through an open door up to 32 m, and at a closed door only a dull murmur within 7 m.
+- **In the apartments:** the bell and a knock at the door, a loose window that rattles (more often in the rain). Neighbours hear a bell or knock softly: the walls are thin.

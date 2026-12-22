@@ -58,3 +58,8 @@ Add a line to `Assets\_Game\Resources\RadioStations.txt`:
     Name | https://address-of-the-stream.mp3
 
 It must be an mp3 stream (not AAC or HLS). `City/Check All Radio Stations` in Unity listens to every station for ten seconds and tells which ones work. Players get it with the next update.
+
+## Build 6 (protocol 15)
+
+Protocol 15 needs a new client **and** a new server: publish the clients first, then deploy the server straight after it (see above). Migration 011
+runs by itself at the start of the server. New in the messages: doors of buildings, bank machines, apartments and keys, accessory mode.

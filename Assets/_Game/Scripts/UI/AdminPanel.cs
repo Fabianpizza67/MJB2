@@ -16,10 +16,11 @@ namespace CityGame.UI
         private const float MinScale = 0.75f;
         private const float Width = 860f;
         private const float Height = 800f;
-        private static readonly string[] Tabs = { "Players", "Logins", "Money log", "Admin actions", "Invites", "Give / take money" };
-        private static readonly AdminRequest[] TabRequests = { AdminRequest.Players, AdminRequest.LoginLog, AdminRequest.MoneyLog, AdminRequest.AdminLog, AdminRequest.InviteList, AdminRequest.Players };
+        private static readonly string[] Tabs = { "Players", "Logins", "Money log", "Admin actions", "Invites", "Give / take money", "Apartments" };
+        private static readonly AdminRequest[] TabRequests = { AdminRequest.Players, AdminRequest.LoginLog, AdminRequest.MoneyLog, AdminRequest.AdminLog, AdminRequest.InviteList, AdminRequest.Players, AdminRequest.Apartment };
         private const int InvitesTab = 4;
         private const int MoneyTab = 5;
+        private const int HomesTab = 6;
 
         [SerializeField] private InputActionAsset controls;
 
@@ -132,6 +133,11 @@ namespace CityGame.UI
                 RefreshInvites();
                 return;
             }
+            if (tab == HomesTab)
+            {
+                RefreshHomes();
+                return;
+            }
             Ask(TabRequests[tab]);
         }
 
@@ -160,7 +166,7 @@ namespace CityGame.UI
 
         private void OnAnswered(AdminRequest request, string[] answer)
         {
-            if (OnInviteAnswer(request, answer) || OnMoneyAnswer(request, answer))
+            if (OnInviteAnswer(request, answer) || OnMoneyAnswer(request, answer) || OnHomeAnswer(request, answer))
             {
                 return;
             }
@@ -228,6 +234,11 @@ namespace CityGame.UI
             else if (tab == MoneyTab)
             {
                 DrawMoney();
+                DrawWindowButtons();
+            }
+            else if (tab == HomesTab)
+            {
+                DrawHomes();
                 DrawWindowButtons();
             }
             else

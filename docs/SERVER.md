@@ -306,6 +306,32 @@ the player menu (key Y) goes into the same list as phone reports (`reports`, `re
 Migration `010_voice.sql` adds the table `voice_mutes`, the column `accounts.voice_muted_until` and the column `vehicles.handbrake`. It only adds, so an
 older server keeps working on the same database. Players who muted somebody keep that after a restart.
 
+### Apartments
+
+Every account with a character gets one apartment by itself, at the first login on this version. Nothing has to be done after a deploy.
+
+| Command | What it does |
+|---|---|
+| `apartments` | who lives where, and how many keys fit |
+| `apartment give <name> [number]` | an apartment for an account: the first free one or this one |
+| `apartment take <name or number>` | takes it away; the account gets a free one at its next login |
+| `apartment reset <name or number>` | a new lock: all keys stop working and the owner gets a new one |
+| `apartment open <number>` | opens the door, also when it is locked |
+
+`<name>` is the username. The same is in the game under F10, tab "Apartments". All of it is in the admin log.
+
+This is game protocol 15 and migration `011_apartments.sql` (run automatically at start). It only adds the tables `apartments` and `apartment_keys`.
+**Going back:** put the old server program and the old clients back; a protocol 14 server keeps working on the same database and does not look at the
+new tables. Nothing has to be removed. If you do want them gone: `DROP TABLE apartment_keys; DROP TABLE apartments;` and
+`DELETE FROM schema_migrations WHERE number = 11;` (then everybody gets a new apartment when you go forward again, and copies are lost).
+
+#### More apartments
+
+There are 72. When they are all taken, the log says `WARNING: all 72 apartments are taken`; the player can play, but has no home. To make more: raise `floors`
+of the building with kind `flats` in `tools/make_island.py`, run it (it writes `Resources/World/Island.json`), check `MaxDoors` in `DoorPlan.cs` (192
+doors in all; every floor adds 24 apartments and its stairs doors), raise the protocol, and send out a new client and server together. Existing numbers stay the same, because
+a new floor only adds numbers. `apartment take` on an account that never comes back also frees one.
+
 ## 7. Something is wrong
 
 - **"Cannot reach the server" at login**: `https://GAME-DOMAIN/health` does not work either? Check the A record, port 443

@@ -140,6 +140,7 @@ namespace CityGame.Server
                 StoredPlayer result = new StoredPlayer
                 {
                     displayName = player.displayName, position = player.position, cashCents = player.cashCents, bankCents = player.bankCents, health = player.health,
+                    lastSavedAt = player.lastSavedAt,
                     character = StoredCharacter(account), voiceMutedUntil = account.voiceMutedUntil
                 };
                 for (int i = 0; i < account.voiceMutes.Count; i++)

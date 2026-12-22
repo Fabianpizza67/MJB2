@@ -12,6 +12,8 @@ GameObject:
   - component: {fileID: 2986398350242690343}
   - component: {fileID: 4953488808186056023}
   - component: {fileID: 6120398845512077311}
+  - component: {fileID: 7120398845512077312}
+  - component: {fileID: 7120398845512077313}
   m_Layer: 0
   m_Name: VehicleWorld
   m_TagString: Untagged
@@ -86,4 +88,30 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 70c2616481024b28a13da4f195ac7d74, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CityGame.World.Interiors.CityDoorsNet
+  ShowTopMostFoldoutHeaderGroup: 1
+--- !u!114 &7120398845512077312
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4748607025036205637}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 601977d4776a48d0b6239ecefb4b1604, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CityGame.Homes.CityServicesNet
+  ShowTopMostFoldoutHeaderGroup: 1
+--- !u!114 &7120398845512077313
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4748607025036205637}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a05097a6ced149878e4a1cf98d60c726, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CityGame.Homes.LeftBehindNet
   ShowTopMostFoldoutHeaderGroup: 1

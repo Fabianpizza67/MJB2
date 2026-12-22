@@ -6,21 +6,18 @@ using static CityGame.World.MapLayout;
 namespace CityGame.World.Expansion
 {
     /// <summary>
-    /// Civic services built by code: the welcome desk in the arrival area on the town hall square, the service counter
-    /// under the town hall portico, and a barber's shop in the first shop shell of the shopping street (doors taken out,
+    /// Civic services built by code: the welcome desk in the arrival area on the town hall square, and a barber's shop in the first shop shell of the shopping street (doors taken out,
     /// a chair, mirror and sign put in). Runs before the scenery is merged; the colliders (and so the services) stay.
     /// </summary>
     public static class CivicPart
     {
         public const string BarberShell = "ShopShell_1";
         public static readonly Vector3 WelcomeDeskPosition = new Vector3(TownHallX, SidewalkTop, NorthQuayStreetStart + 1.1f);
-        public static readonly Vector3 TownHallCounterPosition = new Vector3(TownHallX + 4.5f, 0.9f, TownHallFrontZ - 0.3f);
 
         public static void Build(Transform root, CityPalette p)
         {
             Transform group = PropKit.Group(root, "Civic");
             WelcomeDesk(group, p);
-            Counter(group, p);
             Transform shell = Find(root, BarberShell);
             if (shell != null)
             {
@@ -45,21 +42,6 @@ namespace CityGame.World.Expansion
             BuildingKit.Box(desk, "SignBoard", new Vector3(0f, 2.65f, -0.25f), new Vector3(2.4f, 0.55f, 0.06f), front, false);
             Label(desk, "Welkom  -  Welcome", new Vector3(0f, 2.65f, -0.215f), new Vector2(2.2f, 0.45f), Quaternion.identity);
             Label(desk, "New in town? Free changes here", new Vector3(0f, 0.6f, 0.36f), new Vector2(2.2f, 0.3f), Quaternion.identity);
-        }
-
-        private static void Counter(Transform parent, CityPalette p)
-        {
-            Transform counter = PropKit.Group(parent, "TownHallCounter");
-            counter.position = TownHallCounterPosition;
-            Material wood = p.Get("Boat_Wood");
-            Material top = p.Get("Trim_White");
-            Material glass = p.Get("Glass_Dark");
-            GameObject body = BuildingKit.Box(counter, "Counter", new Vector3(0f, 0.55f, 0f), new Vector3(2.0f, 1.1f, 0.55f), wood, true);
-            body.AddComponent<TownHallCounter>();
-            BuildingKit.Box(counter, "CounterTop", new Vector3(0f, 1.13f, -0.03f), new Vector3(2.1f, 0.06f, 0.66f), top, false);
-            BuildingKit.Box(counter, "Window", new Vector3(0f, 1.75f, 0.2f), new Vector3(1.8f, 1.1f, 0.04f), glass, false);
-            BuildingKit.Box(counter, "SignBoard", new Vector3(0f, 2.55f, 0.18f), new Vector3(2.0f, 0.4f, 0.06f), p.Get("Awning_Blue"), false);
-            Label(counter, "Balie  -  Services", new Vector3(0f, 2.55f, 0.14f), new Vector2(1.9f, 0.34f), Quaternion.Euler(0f, 180f, 0f));
         }
 
         private static void Barber(Transform shell, CityPalette p)

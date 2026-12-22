@@ -266,6 +266,8 @@ namespace CityGame.Network.Server
                     return await CheckPanelMoney(target, duration, reason);
                 case AdminRequest.MoneyMove:
                     return new List<string> { await MovePanelMoney(by, target, duration, reason) };
+                case AdminRequest.Apartment:
+                    return new List<string>((await RunHomeLine(by, target)).Split('\n'));
                 case AdminRequest.VoiceMute:
                     return new List<string> { await VoiceMute(by, target, duration) };
                 case AdminRequest.VoiceUnmute:

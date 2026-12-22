@@ -50,8 +50,11 @@ namespace CityGame.Network
         /// <summary>The last "spoke" marks of an online player (when they started and stopped talking). No sound is stored.</summary>
         VoiceMarks = 22,
 
+        /// <summary>An apartment command line (apartments, apartment give/take/reset/open) in the target field.</summary>
+        Apartment = 23,
+
         /// <summary>The highest request; the server refuses anything above it.</summary>
-        Last = VoiceMarks
+        Last = Apartment
     }
 
     /// <summary>The server side of the admin panel; the implementation only exists in server builds.</summary>

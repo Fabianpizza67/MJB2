@@ -200,6 +200,13 @@ namespace CityGame.Characters
             AnswerRpc((byte)CharacterRequest.Show, true, "You showed your ID card.");
         }
 
+        /// <summary>Server: who stands in front of this player, or ulong.MaxValue.</summary>
+        public static ulong PersonInFront(ulong clientId)
+        {
+            PlayerCharacter character = ServerChecks.TryGetPlayer(clientId, out NetworkObject player) ? player.GetComponent<PlayerCharacter>() : null;
+            return character != null && character.service != null ? character.FindPersonInFront() : ulong.MaxValue;
+        }
+
         /// <summary>The closest player within reach that this player is facing, or ulong.MaxValue.</summary>
         private ulong FindPersonInFront()
         {

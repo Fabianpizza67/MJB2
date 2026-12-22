@@ -119,6 +119,7 @@ namespace CityGame.Server
                         cashCents = reader.GetInt64("cash_cents"),
                         bankCents = reader.GetInt64("bank_cents"),
                         health = reader.GetFloat("health"),
+                        lastSavedAt = ReadTime(reader, "last_saved_at"),
                         position = new SavedPosition
                         {
                             exists = ReadTime(reader, "last_saved_at").HasValue,

@@ -150,8 +150,10 @@ namespace CityGame.World.Interiors
             }
             k.Window(-3.6f, 0.9f, -In, 1.3f, 1.35f, false, -1f, false);
             k.Window(3.6f, 0.9f, -In, 1.3f, 1.35f, false, -1f, false);
-            // The machine outside is made by CashMachines, because it must be there when the rooms are not.
         }
+
+        /// <summary>The cash machine next to the front door, on the pavement. It is part of the outside, so it is there when the rooms are not.</summary>
+        public static readonly DeskSpec OutsideMachine = new DeskSpec { kind = DeskKind.Atm, min = new Vector3(1.98f, 0f, 0f), max = new Vector3(2.82f, 1.95f, 0.5f) };
 
         private static void Machine(RoomKit k, List<DeskSpec> desks, float x, float z)
         {
