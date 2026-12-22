@@ -216,6 +216,7 @@ namespace CityGame.Vehicles
         public DamageConfig damage = new DamageConfig();
         public RolloverConfig rollover = new RolloverConfig();
         public LoosePartsConfig loose_parts = new LoosePartsConfig();
+        public CabinConfig cabin = new CabinConfig();
         public VehicleBrandConfig[] brands = new VehicleBrandConfig[0];
         public HandlingLevelConfig[] handling_levels = new HandlingLevelConfig[0];
         public SurfaceConfig[] surfaces = new SurfaceConfig[0];
@@ -251,6 +252,8 @@ namespace CityGame.Vehicles
             damage = damage ?? new DamageConfig();
             loose_parts = loose_parts ?? new LoosePartsConfig();
             loose_parts.Validate();
+            cabin = cabin ?? new CabinConfig();
+            cabin.screens_stay_on_seconds = Mathf.Clamp(cabin.screens_stay_on_seconds, 0f, 600f);
             rollover = rollover ?? new RolloverConfig();
             rollover.Validate();
             VehicleEquipment.ValidateBrands(ref brands);

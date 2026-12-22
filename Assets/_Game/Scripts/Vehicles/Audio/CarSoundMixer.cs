@@ -74,6 +74,7 @@ namespace CityGame.Vehicles
         public static void TickAll()
         {
             long start = Stopwatch.GetTimestamp();
+            CityGame.Audio.EngineDucking.Tick(Mathf.Min(Time.unscaledDeltaTime, 0.1f));
             if (!CarSoundBank.Ready)
             {
                 CarSoundBank.Tick();

@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using CityGame.Audio;
 using CityGame.Radio;
 using UnityEngine;
 using UnityEngine.Networking;
@@ -52,6 +53,12 @@ namespace CityGame.Phones.UI
         private RadioSpeaker speaker;
         private RadioStream stream;
         private UnityWebRequest request;
+        private AudioLowPassFilter muffle;
+        private float placeGain = 1f;
+        private float usedGain = -1f;
+
+        /// <summary>The car the sound comes from when the player got out of it, else null (the radio is around the player).</summary>
+        public static Transform Outside { get; private set; }
 
         public static RadioState State { get; private set; }
 
@@ -160,8 +167,59 @@ namespace CityGame.Phones.UI
         private void UseVolume()
         {
             // The sound of a stream gets its volume in the speaker, an ogg clip in the source.
-            speaker.SetVolume(Volume);
-            source.volume = stream != null || source.clip == null ? 1f : Volume;
+            float loud = Volume * GameAudio.Gain(SoundGroup.CarMusic) * placeGain;
+            usedGain = placeGain;
+            speaker.SetVolume(loud);
+            source.volume = stream != null || source.clip == null ? 1f : loud;
+        }
+
+        /// <summary>The player got out: from now on the sound comes from this car (see <see cref="PlaceSound"/>).</summary>
+        public static void PlaceOutside(Transform car)
+        {
+            Outside = instance != null ? car : null;
+        }
+
+        /// <summary>Back in the car: all around the player again.</summary>
+        public static void PlaceInside()
+        {
+            Outside = null;
+            PlaceSound(1f, 22000f, 0f);
+        }
+
+        /// <summary>How loud, how dull and from which side the sound is at the place of the player.</summary>
+        public static void PlaceSound(float gain, float cutoff, float side)
+        {
+            if (instance == null)
+            {
+                return;
+            }
+            instance.placeGain = gain;
+            if (Mathf.Abs(gain - instance.usedGain) > 0.002f || gain == 0f && instance.usedGain != 0f)
+            {
+                instance.UseVolume();
+            }
+            instance.speaker.SetSide(side);
+            bool dull = cutoff < 20000f;
+            if (instance.muffle == null)
+            {
+                if (!dull)
+                {
+                    return;
+                }
+                instance.muffle = instance.gameObject.AddComponent<AudioLowPassFilter>();
+            }
+            instance.muffle.enabled = dull;
+            instance.muffle.cutoffFrequency = cutoff;
+        }
+
+        private void OnEnable()
+        {
+            GameAudio.Changed += UseVolume;
+        }
+
+        private void OnDisable()
+        {
+            GameAudio.Changed -= UseVolume;
         }
 
         private void Update()
@@ -212,6 +270,7 @@ namespace CityGame.Phones.UI
             }
             State = RadioState.Off;
             Error = null;
+            Outside = null;
         }
 
         private static void Fail(string problem)

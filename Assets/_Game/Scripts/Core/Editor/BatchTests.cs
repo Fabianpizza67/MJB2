@@ -11,8 +11,21 @@ namespace CityGame.Core.EditorTools
     {
         private const string MainScene = "Assets/_Game/Scenes/Neighbourhood.unity";
 
+        /// <summary>
+        /// Every self-test group. With <c>-suites Radio,Voice</c> only those; with <c>-notsuites Radio,Voice</c> all the others. Two copies of the
+        /// project can so share the work; together they are the full run.
+        /// </summary>
         public static void RunAll()
         {
+            string[] args = System.Environment.GetCommandLineArgs();
+            for (int i = 0; i + 1 < args.Length; i++)
+            {
+                if (args[i] == "-suites" || args[i] == "-notsuites")
+                {
+                    SelfTests.Only = args[i + 1].Split(',');
+                    SelfTests.OnlyIsExcept = args[i] == "-notsuites";
+                }
+            }
             EditorSceneManager.OpenScene(MainScene, OpenSceneMode.Single);
             SelfTests.RunAll();
         }

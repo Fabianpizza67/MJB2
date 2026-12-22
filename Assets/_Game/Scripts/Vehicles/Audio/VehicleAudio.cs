@@ -127,7 +127,7 @@ namespace CityGame.Vehicles
                 return;
             }
             VehicleStatus status = car.Status;
-            float other = VehicleClientSettings.OtherCarSound;
+            float other = VehicleClientSettings.OtherGain;
             horn.Play(CarSoundBank.Get(hornSound), (lamps & VehicleLamps.Horn) != 0 ? other * (own ? Mathf.Lerp(0.9f, 0.6f, shut) : 1f) : 0f, doppler);
             if (Level == CarSoundLevel.Simple)
             {
@@ -156,7 +156,7 @@ namespace CityGame.Vehicles
         {
             bool wail = (lamps & VehicleLamps.SirenWail) != 0;
             bool on = SirenWanted && (wail || (lamps & VehicleLamps.Siren) != 0);
-            siren.Play(CarSoundBank.Get(wail ? CarSound.Wail : CarSound.TwoTone), on ? VehicleClientSettings.OtherCarSound * (Own ? Mathf.Lerp(0.75f, 0.4f, shut) : 1f) : 0f, doppler);
+            siren.Play(CarSoundBank.Get(wail ? CarSound.Wail : CarSound.TwoTone), on ? VehicleClientSettings.OtherGain * (Own ? Mathf.Lerp(0.75f, 0.4f, shut) : 1f) : 0f, doppler);
         }
 
         private void SetInside(bool inside)

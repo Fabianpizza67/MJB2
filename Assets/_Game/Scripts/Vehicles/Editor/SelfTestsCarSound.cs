@@ -210,13 +210,13 @@ namespace CityGame.Vehicles.EditorTools
 
         private static void Settings()
         {
-            float before = VehicleClientSettings.EngineSound;
-            VehicleClientSettings.EngineSound = 0.4f;
+            float before = VehicleClientSettings.RoadSound;
+            VehicleClientSettings.RoadSound = 0.4f;
             VehicleClientSettings.ReloadSound();
-            Check(Mathf.Abs(VehicleClientSettings.EngineSound - 0.4f) < 0.001f, "the volume is kept");
-            VehicleClientSettings.EngineSound = 7f;
-            Check(VehicleClientSettings.EngineSound == 1f, "and never over 100 %");
-            VehicleClientSettings.EngineSound = before;
+            Check(Mathf.Abs(VehicleClientSettings.RoadSound - 0.4f) < 0.001f, "the volume is kept");
+            VehicleClientSettings.RoadSound = 7f;
+            Check(VehicleClientSettings.RoadSound == 1f, "and never over 100 %");
+            VehicleClientSettings.RoadSound = before;
         }
     }
 }

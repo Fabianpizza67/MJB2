@@ -47,8 +47,15 @@ namespace CityGame.Vehicles
                 case CabinAction.AutoUnlock:
                     SetAutoUnlock(entry, value != 0);
                     break;
+                case CabinAction.Wake:
+                    entry.power.Wake(VehicleConfigStore.Current.cabin.screens_stay_on_seconds);
+                    return null;
             }
             net.ServerSetCabin(cabin);
+            if (action == CabinAction.Accessory)
+            {
+                return cabin.Accessory ? "Accessory mode on: screens and radio stay on without the engine." : "Accessory mode off.";
+            }
             return null;
         }
 
@@ -82,11 +89,7 @@ namespace CityGame.Vehicles
             VehicleSeats seats = net.Seats;
             CabinRules.LeftSeat(ref cabin, seat, seats[0] == VehicleSeats.Empty && seats[1] == VehicleSeats.Empty);
             net.ServerSetCabin(cabin);
-            if (seats.Count == 0)
-            {
-                // The next person starts with a screen of their own.
-                net.ServerResetScreen();
-            }
+            // The radio and the screen stay as they are while the car has power (see WatchPower).
         }
 
         /// <summary>Every frame per car: the cruise control lets go when it must, a dead engine stops, and the flags the app can change follow.</summary>
@@ -119,11 +122,39 @@ namespace CityGame.Vehicles
                 entry.saved.handbrake = cabin.Handbrake;
                 entry.dirty = true;
             }
+            WatchPower(entry, ref cabin, dt);
             cabin.Heating = IsHeating(entry);
             cabin.AutoUnlock = entry.saved.autoUnlock;
             cabin.ownerSeats = OwnerSeats(entry);
             net.ServerSetCabin(cabin);
             WatchBelts(entry, cabin, s.SpeedKmh, dt);
+        }
+
+        /// <summary>Screens and radio: on with the engine or accessory mode, and for the grace time after it.</summary>
+        private static void WatchPower(VehicleEntry entry, ref VehicleCabin cabin, float dt)
+        {
+            VehicleNet net = entry.net;
+            float grace = VehicleConfigStore.Current.cabin.screens_stay_on_seconds;
+            if (cabin.Accessory && net.Status.power == 0 && !HasEnergy(net.Model, entry.saved))
+            {
+                cabin.Accessory = false;
+            }
+            bool powered = entry.power.Step(cabin.EngineOn, cabin.Accessory, dt, grace);
+            if (powered == cabin.Powered)
+            {
+                return;
+            }
+            if (powered)
+            {
+                cabin.Powered = true;
+                return;
+            }
+            CabinRules.PowerOff(ref cabin);
+            if (net.Seats.Count == 0)
+            {
+                // The next person starts with a screen of their own.
+                net.ServerResetScreen();
+            }
         }
 
         private static byte OwnerSeats(VehicleEntry entry)

@@ -48,6 +48,7 @@ namespace CityGame.Core.EditorTools
             Run("PhoneScreens", CityGame.Phones.EditorTools.SelfTestsPhoneScreens.Run);
             Run("Health", CityGame.Health.EditorTools.SelfTestsHealth.Run);
             Run("Voice", CityGame.Voice.EditorTools.SelfTestsVoice.Run);
+            Run("Audio", CityGame.Audio.EditorTools.SelfTestsAudio.Run);
             RunVehicleGroups();
             Report("SELFTEST");
         }
@@ -184,8 +185,18 @@ namespace CityGame.Core.EditorTools
             }
         }
 
+        /// <summary>From the command line: run only these groups, or (with <see cref="OnlyIsExcept"/>) all groups but these. Null = everything.</summary>
+        public static string[] Only { get; set; }
+
+        public static bool OnlyIsExcept { get; set; }
+
         private static void Run(string group, System.Action test)
         {
+            if (Only != null && System.Array.IndexOf(Only, group) >= 0 == OnlyIsExcept)
+            {
+                return;
+            }
+            System.Diagnostics.Stopwatch watch = System.Diagnostics.Stopwatch.StartNew();
             try
             {
                 test();
@@ -193,6 +204,10 @@ namespace CityGame.Core.EditorTools
             catch (System.Exception e)
             {
                 Failures.Add(group + " threw " + e.GetType().Name + ": " + e.Message);
+            }
+            if (Application.isBatchMode)
+            {
+                System.Console.WriteLine("SUITE " + group + " " + watch.Elapsed.TotalSeconds.ToString("0.0") + " s");
             }
         }
     }

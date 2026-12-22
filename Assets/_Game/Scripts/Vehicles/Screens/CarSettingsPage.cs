@@ -23,7 +23,7 @@ namespace CityGame.Vehicles.Screens
             }
             float width = area.width - 2f * Pad - 6f;
             bool owner = car.Cabin.OwnerIn(car.Seats.SeatOf(car.NetworkManager.LocalClientId));
-            int rows = 4 + (owner ? 1 : 0) + CarScreenPrefs.Order.Count;
+            int rows = 5 + (owner ? 1 : 0) + CarScreenPrefs.Order.Count;
             scroll = ui.BeginList(new Rect(area.x, area.y, area.width, area.height - 4f), scroll, rows * (Row + Gap) + 44f);
             float y = 0f;
 
@@ -39,6 +39,11 @@ namespace CityGame.Vehicles.Screens
             if (ui.Toggle(new Rect(Pad, y, width, Row), "Hazard lights", (lamps & VehicleLamps.Hazards) != 0))
             {
                 car.RequestCabin(CabinAction.Hazards);
+            }
+            y += Row + Gap;
+            if (ui.Toggle(new Rect(Pad, y, width, Row), "Screens and radio without the engine", car.Cabin.Accessory))
+            {
+                car.RequestCabin(CabinAction.Accessory, 2);
             }
             y += Row + Gap;
             if (ListRow(ui, new Rect(Pad, y, width, Row), "Doors", car.Locked ? "Locked" : "Unlocked"))

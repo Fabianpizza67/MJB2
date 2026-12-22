@@ -20,6 +20,8 @@ namespace CityGame.Vehicles
         public readonly VehicleService.RollNotes roll = new VehicleService.RollNotes();
         public float idleSeconds;
         public float beltSeconds;
+        /// <summary>Power of the screens and the radio.</summary>
+        public CarPower power;
 
         /// <summary>The brand app: until when the car pre-heats, when it may honk again, and whether the owner was close (auto-unlock).</summary>
         public float heatUntil;
@@ -381,6 +383,11 @@ namespace CityGame.Vehicles
             }
             VehicleSeats seats = net.Seats;
             seats[seat] = clientId;
+            if (seat <= 1)
+            {
+                // Like opening the door: the screens come on for a moment.
+                entry.power.Wake(VehicleConfigStore.Current.cabin.screens_stay_on_seconds);
+            }
             if (seat == 0)
             {
                 SetDriverLevel(net, requestedLevel, false);

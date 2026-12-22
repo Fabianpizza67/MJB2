@@ -138,7 +138,10 @@ namespace CityGame.Vehicles.EditorTools
             CabinRules.LeftSeat(ref cabin, 0, false);
             Check(cabin.EngineOn && cabin.wipers == 2 && !cabin.Belted(0) && cabin.Belted(1) && cabin.radio == 50, "the driver leaving does not stop the engine or the wipers; the passenger keeps belt and radio");
             CabinRules.LeftSeat(ref cabin, 1, true);
-            Check(cabin.belts == 0 && cabin.radio == 0, "with nobody in front the radio stops");
+            Check(cabin.belts == 0 && cabin.radio == 50 && !cabin.Accessory, "with nobody in front the radio plays on as long as the car has power");
+            cabin.Powered = true;
+            CabinRules.PowerOff(ref cabin);
+            Check(!cabin.Powered && cabin.radio == 0 && cabin.EngineOn, "without power the radio is off");
         }
 
         private static void WindowsAndWipers()

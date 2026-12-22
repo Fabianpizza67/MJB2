@@ -11,6 +11,9 @@
         "engine_repair_cents": 35000,
         "mechanic_cents": 7500
     },
+    "cabin": {
+        "screens_stay_on_seconds": 8
+    },
     "damage": {
         "min_impact_kmh": 15,
         "points_per_kmh": 1.1,

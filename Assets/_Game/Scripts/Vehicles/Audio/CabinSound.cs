@@ -84,7 +84,7 @@ namespace CityGame.Vehicles
                 chime.bypassListenerEffects = true;
             }
             ChimesPlayed++;
-            chime.PlayOneShot(VehicleSoundBank.Chime, 0.16f);
+            chime.PlayOneShot(VehicleSoundBank.Chime, 0.16f * CityGame.Audio.GameAudio.Gain(CityGame.Audio.SoundGroup.Effects));
         }
     }
 }

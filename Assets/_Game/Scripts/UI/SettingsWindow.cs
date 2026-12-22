@@ -6,12 +6,12 @@ using UnityEngine.InputSystem;
 namespace CityGame.UI
 {
     /// <summary>
-    /// Temporary settings window (ToggleSettings action, F10): quality preset, resolution scale, view distance, sound volumes and the car settings
+    /// Temporary settings window (ToggleSettings action, F10): three tabs: graphics (quality preset, resolution scale, view distance), sound (SettingsWindow.Sound.cs) and cars
     /// (handling level, mirrors, steering sensitivity, comfort, view, engine start, seatbelt sound). Leads to the Controls page.
     /// Changes apply immediately; PlayerPrefs are written to disk when the window closes.
     /// </summary>
     [RequireComponent(typeof(GraphicsSettings))]
-    public class SettingsWindow : MonoBehaviour, CityGame.Core.IVisualOnly
+    public partial class SettingsWindow : MonoBehaviour, CityGame.Core.IVisualOnly
     {
         private const float ReferenceHeight = 1080f;
         private const float WindowWidth = 420f;
@@ -33,6 +33,9 @@ namespace CityGame.UI
         private static SettingsWindow instance;
 
         public static bool IsShown => instance != null && instance.open;
+
+        private static readonly string[] TabNames = { "Graphics", "Sound", "Cars" };
+        private int tab;
 
         /// <summary>Opens the window from another menu (login screen, pause menu).</summary>
         public static void Show()
@@ -126,7 +129,32 @@ namespace CityGame.UI
         private void DrawWindow(int id)
         {
             GUILayout.Space(4f);
+            int newTab = GUILayout.Toolbar(tab, TabNames);
+            if (newTab != tab)
+            {
+                tab = newTab;
+                scroll = Vector2.zero;
+            }
+            GUILayout.Space(6f);
             scroll = GUILayout.BeginScrollView(scroll);
+            switch (tab)
+            {
+                case 1:
+                    DrawSound();
+                    break;
+                case 2:
+                    DrawCarSettings();
+                    break;
+                default:
+                    DrawGraphics();
+                    break;
+            }
+            GUILayout.EndScrollView();
+            DrawButtons();
+        }
+
+        private void DrawGraphics()
+        {
             GUILayout.Label("Quality preset");
             int presetIndex = (int)graphics.Preset;
             int newPreset = GUILayout.Toolbar(presetIndex, GraphicsSettings.PresetNames);
@@ -151,11 +179,10 @@ namespace CityGame.UI
             {
                 graphics.SetViewDistance(newDistance);
             }
+        }
 
-            DrawSound();
-            DrawCarSettings();
-            GUILayout.EndScrollView();
-
+        private void DrawButtons()
+        {
             if (GUILayout.Button("Controls: keys, controller and steering wheel..."))
             {
                 Vehicles.VehicleControlsWindow.Open();
@@ -176,21 +203,6 @@ namespace CityGame.UI
             }
         }
 
-        private static void DrawSound()
-        {
-            GUILayout.Space(14f);
-            Vehicles.VehicleClientSettings.MasterVolume = VolumeSlider("Sound: everything", Vehicles.VehicleClientSettings.MasterVolume);
-            Vehicles.VehicleClientSettings.EngineSound = VolumeSlider("Cars: engines", Vehicles.VehicleClientSettings.EngineSound);
-            Vehicles.VehicleClientSettings.RoadSound = VolumeSlider("Cars: tyres, road and wind", Vehicles.VehicleClientSettings.RoadSound);
-            Vehicles.VehicleClientSettings.OtherCarSound = VolumeSlider("Cars: crashes, horns, doors and indicators", Vehicles.VehicleClientSettings.OtherCarSound);
-        }
-
-        private static float VolumeSlider(string label, float value)
-        {
-            GUILayout.Label(label + ": " + Mathf.RoundToInt(value * 100f) + " %");
-            return GUILayout.HorizontalSlider(value, 0f, 1f);
-        }
-
         private static readonly string[] GearLabels = { "Automatic", "Sequential", "Full manual" };
         private static readonly string[] GearNotes =
         {
@@ -200,7 +212,6 @@ namespace CityGame.UI
 
         private static void DrawCarSettings()
         {
-            GUILayout.Space(14f);
             int level = Vehicles.VehicleClientSettings.HandlingLevel;
             GUILayout.Label("Car handling: " + Vehicles.VehicleClientSettings.LevelName(level));
             int newLevel = GUILayout.Toolbar(level - 1, LevelLabels) + 1;

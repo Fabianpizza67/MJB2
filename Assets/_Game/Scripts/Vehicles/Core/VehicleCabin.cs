@@ -29,7 +29,11 @@ namespace CityGame.Vehicles
         Find = 13,
         /// <summary>Value 2 switches it the other way round. Stays as it is when the driver gets out.</summary>
         Handbrake = 14,
-        Count = 15
+        /// <summary>Screens and radio on without the engine. Value 1 on, 0 off, 2 the other way round.</summary>
+        Accessory = 15,
+        /// <summary>Somebody touched a dark screen: it comes on for the grace time.</summary>
+        Wake = 16,
+        Count = 17
     }
 
     /// <summary>How somebody gets out of a car at the speed it has.</summary>
@@ -71,6 +75,8 @@ namespace CityGame.Vehicles
         private const byte HeatingFlag = 4;
         private const byte AutoUnlockFlag = 8;
         private const byte HandbrakeFlag = 16;
+        private const byte AccessoryFlag = 32;
+        private const byte PowerFlag = 64;
 
         public byte flags;
         /// <summary>One bit per open window.</summary>
@@ -91,6 +97,12 @@ namespace CityGame.Vehicles
 
         /// <summary>The parking brake is pulled. A real switch: press once to set it, once to release it; it stays when the driver leaves.</summary>
         public bool Handbrake { get => Has(HandbrakeFlag); set => Set(HandbrakeFlag, value); }
+
+        /// <summary>The player switched screens and radio on without the engine.</summary>
+        public bool Accessory { get => Has(AccessoryFlag); set => Set(AccessoryFlag, value); }
+
+        /// <summary>Screens and radio have power: the engine runs, accessory mode is on, or one of them went off only just now (<see cref="CarPower"/>).</summary>
+        public bool Powered { get => Has(PowerFlag); set => Set(PowerFlag, value); }
 
         public bool WindowOpen(int window)
         {
@@ -170,6 +182,8 @@ namespace CityGame.Vehicles
                 case CabinAction.Radio:
                 case CabinAction.Heating:
                 case CabinAction.AutoUnlock:
+                case CabinAction.Accessory:
+                case CabinAction.Wake:
                 case CabinAction.Find: return seat == 0 || seat == 1;
                 default: return seat == 0;
             }
@@ -243,6 +257,15 @@ namespace CityGame.Vehicles
                     }
                     return null;
                 case CabinAction.Hazards:
+                case CabinAction.Wake:
+                    return null;
+                case CabinAction.Accessory:
+                    bool on = value == 2 ? !cabin.Accessory : value != 0;
+                    if (on && !car.hasEnergy)
+                    {
+                        return "There is no energy left for the screens.";
+                    }
+                    cabin.Accessory = on;
                     return null;
                 case CabinAction.Handbrake:
                     cabin.Handbrake = value == 2 ? !cabin.Handbrake : value != 0;
@@ -323,7 +346,8 @@ namespace CityGame.Vehicles
 
         /// <summary>
         /// Somebody got out: their belt is off. The engine keeps running (until somebody switches it off) and so does the handbrake as it was;
-        /// only the cruise control lets go, because nobody holds the wheel. Without anybody in front the radio stops.
+        /// only the cruise control lets go, because nobody holds the wheel. Without anybody in front accessory mode ends; the radio plays on as
+        /// long as the car has power (<see cref="PowerOff"/>).
         /// </summary>
         public static void LeftSeat(ref VehicleCabin cabin, int seat, bool frontEmpty)
         {
@@ -334,8 +358,15 @@ namespace CityGame.Vehicles
             }
             if (frontEmpty)
             {
-                cabin.radio = 0;
+                cabin.Accessory = false;
             }
+        }
+
+        /// <summary>Screens and radio lose their power: the grace time after the engine or accessory mode is over.</summary>
+        public static void PowerOff(ref VehicleCabin cabin)
+        {
+            cabin.Powered = false;
+            cabin.radio = 0;
         }
 
         /// <summary>Every frame on the server: the cruise control lets go when the driver brakes, shifts out of forward or the car got too slow.</summary>

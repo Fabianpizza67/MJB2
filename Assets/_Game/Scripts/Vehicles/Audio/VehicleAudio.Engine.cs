@@ -54,7 +54,7 @@ namespace CityGame.Vehicles
             onBattery = Mathf.MoveTowards(onBattery, battery ? 1f : 0f, dt * HybridFade);
             Muffle(dt);
 
-            float sound = VehicleClientSettings.EngineSound * runs * (Own ? Mathf.Lerp(0.8f, 0.62f, shut) : 1f);
+            float sound = VehicleClientSettings.EngineGain(Own) * runs * (Own ? Mathf.Lerp(0.8f, 0.62f, shut) : 1f);
             if (voice.HasEngine)
             {
                 Combustion(shown, sound * CarSoundRules.FadeOut(onBattery), doppler);
@@ -122,7 +122,7 @@ namespace CityGame.Vehicles
         private void SimpleEngine(in VehicleSnapshot shown, in VehicleStatus status, float doppler)
         {
             bool on = status.power > 0 && car.EngineOn && !car.EngineStalled;
-            float sound = on ? VehicleClientSettings.EngineSound : 0f;
+            float sound = on ? VehicleClientSettings.EngineGain(Own) : 0f;
             if (CarSoundRules.OnBattery(model, shown.speed, shown.rpm, status.charge > 0))
             {
                 Motor(engineA, sound, Mathf.Abs(shown.speed), shown.load, doppler);
@@ -136,7 +136,7 @@ namespace CityGame.Vehicles
         private void Switched(bool on, bool stalled)
         {
             bool electric = !voice.HasEngine || onBattery > 0.5f;
-            float sound = VehicleClientSettings.EngineSound;
+            float sound = VehicleClientSettings.EngineGain(Own);
             if (stalled && !wasStalled)
             {
                 Shot(CarSound.Stall, 0.9f * sound);

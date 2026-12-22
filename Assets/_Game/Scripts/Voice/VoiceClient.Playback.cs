@@ -10,11 +10,15 @@ namespace CityGame.Voice
     public sealed partial class VoiceClient
     {
         private const float IdleSeconds = 2.5f;
+        /// <summary>A voice counts as heard (engines may go down for it) when packets arrive and there is more than room noise in them.</summary>
+        private const float HeardSeconds = 0.35f;
+        private const float HeardLevel = 0.003f;
         private const float HeadHeight = 1.6f;
         private const float PhoneHeight = 1.3f;
 
         private Vector3 listenerPosition;
         private bool hasListener;
+        private bool heard;
         private AudioListener testEars;
 
         // ---------------------------------------------------------------- receiving
@@ -126,6 +130,7 @@ namespace CityGame.Voice
 
         private void StopAllTalkers()
         {
+            CityGame.Audio.EngineDucking.VoiceHeard = false;
             for (int i = 0; i < pool.Length; i++)
             {
                 if (pool[i] != null && pool[i].Active)
@@ -172,6 +177,7 @@ namespace CityGame.Voice
             float volume = VoiceSettings.OutputVolume;
             range = Mathf.Max(3f, Info.range);
             int index = 0;
+            heard = false;
             for (int i = 0; i < pool.Length; i++)
             {
                 VoiceTalker talker = pool[i];
@@ -184,7 +190,9 @@ namespace CityGame.Voice
             {
                 loopTalker.Pump(Time.unscaledTime);
                 loopTalker.source.volume = Mathf.Min(1f, volume);
+                loopTalker.filter.Boost = volume;
             }
+            CityGame.Audio.EngineDucking.VoiceHeard = heard;
         }
 
         private void UpdateTalker(VoiceTalker talker, int slot, bool overLimit, float now, GraphicsPreset preset, float volume, int order)
@@ -210,7 +218,9 @@ namespace CityGame.Voice
             }
             talker.Gain = Mathf.MoveTowards(talker.Gain, talker.TargetGain, 6f * Time.unscaledDeltaTime);
             talker.Cutoff = Mathf.MoveTowards(talker.Cutoff, talker.TargetCutoff, 40000f * Time.unscaledDeltaTime);
-            talker.source.volume = Mathf.Clamp01(volume * talker.Gain);
+            talker.source.volume = Mathf.Min(1f, volume) * talker.Gain;
+            talker.filter.Boost = volume;
+            heard |= !talker.Blocked && volume > 0.001f && now - talker.LastPacket < HeardSeconds && talker.Level > HeardLevel && (talker.Kind == VoiceKind.Call || talker.Distance < range);
             if (talker.lowPass.enabled)
             {
                 talker.lowPass.cutoffFrequency = talker.Cutoff;

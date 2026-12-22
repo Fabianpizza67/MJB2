@@ -1471,6 +1471,15 @@
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": false
+                },
+                {
+                    "name": "Accessory",
+                    "type": "Button",
+                    "id": "0e2afe54-2708-4545-8f12-993632e3814d",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
                 }
             ],
             "bindings": [
@@ -3143,6 +3152,39 @@
                     "processors": "",
                     "groups": "Wheel",
                     "action": "SirenWail",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "a90545b7-f9a3-4aa9-a618-17c7f854fd65",
+                    "path": "<Keyboard>/leftBracket",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "Accessory",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "79198e3a-444b-450b-9fb3-9f74e4959fbc",
+                    "path": "",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "Accessory",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "af4b8353-ff93-4ff0-8409-e41a83334de5",
+                    "path": "",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Wheel",
+                    "action": "Accessory",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

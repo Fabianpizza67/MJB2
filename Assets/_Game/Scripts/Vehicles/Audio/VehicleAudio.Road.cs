@@ -36,7 +36,7 @@ namespace CityGame.Vehicles
                 nextProbe = Time.time + ProbeInterval;
                 road = detailed ? CarSoundRules.RoadOf(car.SurfaceBelow()) : RoadKind.Smooth;
             }
-            float sound = VehicleClientSettings.RoadSound;
+            float sound = VehicleClientSettings.RoadGain;
             float rolling = shown.OffWheels ? 0f : sound;
             squeal.Play(CarSoundBank.Get(CarSound.Squeal), 0.75f * rolling * CarSoundRules.SquealVolume(shown.slip, speed, road) * (Own ? Mathf.Lerp(1f, 0.6f, shut) : 1f),
                 (0.88f + Mathf.Min(speed / 60f, 0.3f)) * doppler);
@@ -60,7 +60,7 @@ namespace CityGame.Vehicles
                 wind.Stop();
             }
             scrape = Mathf.MoveTowards(scrape, shown.Scraping && speed > 1f ? Mathf.Clamp01(0.35f + speed / 18f) : 0f, dt * (shown.Scraping ? 12f : 5f));
-            scrapeLoop.Play(CarSoundBank.Get(CarSound.Scrape), 0.8f * scrape * VehicleClientSettings.OtherCarSound, Mathf.Clamp(0.75f + speed / 30f, 0.75f, 1.5f) * doppler);
+            scrapeLoop.Play(CarSoundBank.Get(CarSound.Scrape), 0.8f * scrape * VehicleClientSettings.OtherGain, Mathf.Clamp(0.75f + speed / 30f, 0.75f, 1.5f) * doppler);
             Roll(shown, dt);
         }
 
@@ -95,7 +95,7 @@ namespace CityGame.Vehicles
             if (quarter != rollQuarter && quarter != 0 && rollTimer <= 0f)
             {
                 rollTimer = 0.35f;
-                Shot(CarSound.RollThump, (rollQuarter == 0 ? 1f : 0.75f) * VehicleClientSettings.OtherCarSound);
+                Shot(CarSound.RollThump, (rollQuarter == 0 ? 1f : 0.75f) * VehicleClientSettings.OtherGain);
             }
             rollQuarter = quarter;
         }

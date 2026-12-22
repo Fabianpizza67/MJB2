@@ -10,7 +10,6 @@ namespace CityGame.Voice
         private const string KeyDevice = "voice.device";
         private const string KeyThreshold = "voice.threshold";
         private const string KeyInput = "voice.input";
-        private const string KeyOutput = "voice.output";
         private const string KeyGate = "voice.gate";
         private const string KeyOn = "voice.on";
         private const string KeySetup = "voice.setup";
@@ -20,7 +19,6 @@ namespace CityGame.Voice
         private static string device;
         private static float threshold;
         private static float input;
-        private static float output;
         private static bool gate;
         private static bool on;
 
@@ -37,7 +35,6 @@ namespace CityGame.Voice
             device = PlayerPrefs.GetString(KeyDevice, string.Empty);
             threshold = Mathf.Clamp01(PlayerPrefs.GetFloat(KeyThreshold, 0.3f));
             input = Mathf.Clamp(PlayerPrefs.GetFloat(KeyInput, 1f), 0f, 3f);
-            output = Mathf.Clamp(PlayerPrefs.GetFloat(KeyOutput, 1f), 0f, 2f);
             gate = PlayerPrefs.GetInt(KeyGate, 1) != 0;
             on = PlayerPrefs.GetInt(KeyOn, 1) != 0;
         }
@@ -69,10 +66,11 @@ namespace CityGame.Voice
             set { Load(); input = Mathf.Clamp(value, 0f, 3f); PlayerPrefs.SetFloat(KeyInput, input); }
         }
 
+        /// <summary>How loud the voices of others are, 0 to 4 (400 %): the "Voice chat" slider of the Sound tab.</summary>
         public static float OutputVolume
         {
-            get { Load(); return output; }
-            set { Load(); output = Mathf.Clamp(value, 0f, 2f); PlayerPrefs.SetFloat(KeyOutput, output); }
+            get { return CityGame.Audio.GameAudio.Get(CityGame.Audio.SoundGroup.Voice); }
+            set { CityGame.Audio.GameAudio.Set(CityGame.Audio.SoundGroup.Voice, value); }
         }
 
         public static bool NoiseGate

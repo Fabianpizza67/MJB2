@@ -35,6 +35,7 @@ namespace CityGame.Vehicles
         private InputAction shiftUp;
         private InputAction windowAction;
         private InputAction hazardsAction;
+        private InputAction accessoryAction;
         private InputAction seatForward;
         private InputAction seatBack;
         private InputAction seatUp;
@@ -76,6 +77,7 @@ namespace CityGame.Vehicles
             repairKitAction = Enabled(controls, "Vehicle/RepairKit");
             windowAction = Enabled(controls, "Vehicle/Window");
             hazardsAction = Enabled(controls, "Vehicle/Hazards");
+            accessoryAction = Enabled(controls, "Vehicle/Accessory");
             seatForward = Enabled(controls, "Vehicle/SeatForward");
             seatBack = Enabled(controls, "Vehicle/SeatBack");
             seatUp = Enabled(controls, "Vehicle/SeatUp");
@@ -167,6 +169,10 @@ namespace CityGame.Vehicles
             {
                 // The driver's press goes with the other lamps.
                 car.RequestCabin(CabinAction.Hazards);
+            }
+            if (accessoryAction.WasPressedThisFrame() && Screens.CarScreenController.CanUseScreen(seat))
+            {
+                car.RequestCabin(CabinAction.Accessory, 2);
             }
             AdjustSeat(car);
         }

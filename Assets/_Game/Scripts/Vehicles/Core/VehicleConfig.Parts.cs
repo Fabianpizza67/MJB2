@@ -29,6 +29,14 @@ namespace CityGame.Vehicles
         public float seatbelt_injury_factor = 0.4f;
     }
 
+    /// <summary>Things inside the car. A file that does not have this block yet uses these numbers.</summary>
+    [Serializable]
+    public class CabinConfig
+    {
+        /// <summary>How long the screens and the radio stay on after the engine went off or stalled, or after accessory mode ended.</summary>
+        public float screens_stay_on_seconds = 8f;
+    }
+
     /// <summary>Prices of the government stations and the garage, all in cents.</summary>
     [Serializable]
     public class VehicleEconomyConfig

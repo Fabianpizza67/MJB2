@@ -330,7 +330,7 @@ namespace CityGame.Voice
             DrawModeAndDevice(client);
             GUILayout.Space(6f);
             VoiceSettings.InputVolume = Slider("Microphone volume", VoiceSettings.InputVolume, 0f, 3f);
-            VoiceSettings.OutputVolume = Slider("Voices of others", VoiceSettings.OutputVolume, 0f, 2f);
+            VoiceSettings.OutputVolume = Slider("Voices of others (the same slider as in the Sound tab)", VoiceSettings.OutputVolume, 0f, CityGame.Audio.GameAudio.MaxVoice);
             DrawTest(client);
             GUILayout.Space(10f);
             GUILayout.Label("People you muted");

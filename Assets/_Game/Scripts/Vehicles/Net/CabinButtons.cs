@@ -51,6 +51,13 @@ namespace CityGame.Vehicles
         /// <summary>Radio and calls: they belong to the player's own phone.</summary>
         public static void Media(CabinControl control)
         {
+            VehicleNet car = VehicleNet.LocalVehicle;
+            if (car != null && !car.Cabin.Powered && (control == CabinControl.NextTrack || control == CabinControl.PreviousTrack))
+            {
+                // The radio has no power: the button wakes the car first.
+                car.RequestCabin(CabinAction.Wake);
+                return;
+            }
             switch (control)
             {
                 case CabinControl.VolumeUp: PhoneRadio.Volume += VolumeStep; break;

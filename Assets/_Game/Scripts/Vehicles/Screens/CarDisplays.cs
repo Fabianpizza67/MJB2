@@ -27,6 +27,9 @@ namespace CityGame.Vehicles.Screens
         private float nextPaint;
         private float shownBrightness = -1f;
         private const float PointSeconds = 0.05f;
+        private const float OffScreen = 0.02f;
+        private const float OffDials = 0.22f;
+        private bool shownOn = true;
         private bool pointInside;
         private Vector2 pointAt;
         private bool pointHeld;
@@ -96,6 +99,7 @@ namespace CityGame.Vehicles.Screens
                 NewQuad("CentreScreen", screenMaterial, cabin.screen);
             }
             shownBrightness = -1f;
+            shownOn = !car.Cabin.Powered;
             nextPaint = 0f;
         }
 
@@ -146,11 +150,27 @@ namespace CityGame.Vehicles.Screens
         /// <summary>From OnGUI, in the repaint: draws both pictures when it is time.</summary>
         public void Paint(CarScreen screen)
         {
-            if (Car == null || Event.current.type != EventType.Repaint || Time.unscaledTime < nextPaint)
+            if (Car == null || Event.current.type != EventType.Repaint)
+            {
+                return;
+            }
+            bool on = Car.Cabin.Powered;
+            if (on != shownOn)
+            {
+                shownOn = on;
+                shownBrightness = -1f;
+                nextPaint = 0f;
+            }
+            if (Time.unscaledTime < nextPaint)
             {
                 return;
             }
             nextPaint = Time.unscaledTime + Interval;
+            if (!on)
+            {
+                Darken();
+                return;
+            }
             Paints++;
             if (shownBrightness != CarScreenPrefs.Brightness)
             {
@@ -185,6 +205,19 @@ namespace CityGame.Vehicles.Screens
             RenderTexture.active = active;
             GL.PopMatrix();
             GUI.matrix = matrix;
+        }
+
+        /// <summary>Without power the screens are black and dials are only just there; nothing is drawn.</summary>
+        private void Darken()
+        {
+            if (shownBrightness == 0f)
+            {
+                return;
+            }
+            shownBrightness = 0f;
+            float dials = Car.Model.driver_display ? OffScreen : OffDials;
+            clusterMaterial.SetColor(BaseColor, new Color(dials, dials, dials, 1f));
+            screenMaterial?.SetColor(BaseColor, new Color(OffScreen, OffScreen, OffScreen, 1f));
         }
 
         /// <summary>From here on everything is drawn into the texture, in the display's own units.</summary>

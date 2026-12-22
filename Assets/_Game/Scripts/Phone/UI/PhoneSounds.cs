@@ -1,4 +1,5 @@
 using System;
+using CityGame.Audio;
 using UnityEngine;
 
 namespace CityGame.Phones.UI
@@ -12,6 +13,7 @@ namespace CityGame.Phones.UI
         private const int Rate = 22050;
 
         private static AudioSource source;
+        private static float loopVolume;
         private static AudioClip ringback;
         private static AudioClip ringtone;
         private static AudioClip ping;
@@ -20,7 +22,7 @@ namespace CityGame.Phones.UI
         public static void Ping()
         {
             ping = ping != null ? ping : Make("PhonePing", 0.28f, t => (Tone(1320f, t) + 0.5f * Tone(1980f, t)) * 0.5f * Mathf.Exp(-t * 14f));
-            Source().PlayOneShot(ping, 0.6f);
+            Source().PlayOneShot(ping, 0.6f * GameAudio.Gain(SoundGroup.Phone));
         }
 
         /// <summary>The sound that belongs to a step of a call.</summary>
@@ -40,7 +42,7 @@ namespace CityGame.Phones.UI
             else if (phase == CallPhase.Ended)
             {
                 hangUp = hangUp != null ? hangUp : Make("PhoneHangUp", 0.5f, t => 0.4f * Tone(425f, t) * (t % 0.25f < 0.14f ? 1f : 0f));
-                Source().PlayOneShot(hangUp, 0.5f);
+                Source().PlayOneShot(hangUp, 0.5f * GameAudio.Gain(SoundGroup.Phone));
             }
         }
 
@@ -59,7 +61,8 @@ namespace CityGame.Phones.UI
             AudioSource s = Source();
             s.clip = clip;
             s.loop = true;
-            s.volume = volume;
+            loopVolume = volume;
+            UseVolume();
             s.Play();
         }
 
@@ -73,6 +76,15 @@ namespace CityGame.Phones.UI
             }
         }
 
+        /// <summary>A ringing phone follows its slider at once.</summary>
+        private static void UseVolume()
+        {
+            if (source != null && source.loop && source.clip != null)
+            {
+                source.volume = loopVolume * GameAudio.Gain(SoundGroup.Phone);
+            }
+        }
+
         private static AudioSource Source()
         {
             if (source == null)
@@ -83,6 +95,8 @@ namespace CityGame.Phones.UI
                 source.playOnAwake = false;
                 source.spatialBlend = 0f;
                 source.bypassListenerEffects = true;
+                GameAudio.Changed -= UseVolume;
+                GameAudio.Changed += UseVolume;
             }
             return source;
         }

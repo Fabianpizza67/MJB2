@@ -261,12 +261,15 @@ namespace CityGame.Vehicles.EditorTools
             police.ServerSetLamps(0);
             yield return 0.5f;
             Check(!police.Sound.SirenLoop.Playing, "sound: and off is silent");
-            float before = VehicleClientSettings.EngineSound;
-            VehicleClientSettings.EngineSound = 0f;
+            float before = CityGame.Audio.GameAudio.Get(CityGame.Audio.SoundGroup.OtherEngines);
+            float beforeOwn = CityGame.Audio.GameAudio.Get(CityGame.Audio.SoundGroup.OwnEngine);
+            CityGame.Audio.GameAudio.Set(CityGame.Audio.SoundGroup.OtherEngines, 0f);
+            CityGame.Audio.GameAudio.Set(CityGame.Audio.SoundGroup.OwnEngine, 0f);
             yield return 0.2f;
             VehicleAudio petrol = Of("lindro_sedan").net.Sound;
             Check(petrol.EngineVolume == 0f, "sound: the slider switches the engines off");
-            VehicleClientSettings.EngineSound = before;
+            CityGame.Audio.GameAudio.Set(CityGame.Audio.SoundGroup.OtherEngines, before);
+            CityGame.Audio.GameAudio.Set(CityGame.Audio.SoundGroup.OwnEngine, beforeOwn);
             yield return 0.2f;
             Check(before <= 0f || petrol.EngineVolume > 0f, "sound: and on again");
         }

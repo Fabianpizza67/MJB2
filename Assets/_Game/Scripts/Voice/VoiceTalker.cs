@@ -41,6 +41,7 @@ namespace CityGame.Voice
 #endif
         public GameObject root;
         public AudioSource source;
+        public VoiceFilter filter;
         public AudioLowPassFilter lowPass;
 
         public bool Active { get; private set; }
@@ -143,11 +144,12 @@ namespace CityGame.Voice
             audio.clip = Carrier();
             VoiceFilter voice = go.AddComponent<VoiceFilter>();
             voice.talker = talker;
-            AudioLowPassFilter filter = go.AddComponent<AudioLowPassFilter>();
-            filter.cutoffFrequency = VoiceAcoustics.Clear;
+            AudioLowPassFilter muffle = go.AddComponent<AudioLowPassFilter>();
+            muffle.cutoffFrequency = VoiceAcoustics.Clear;
             talker.root = go;
             talker.source = audio;
-            talker.lowPass = filter;
+            talker.lowPass = muffle;
+            talker.filter = voice;
             return talker;
         }
 

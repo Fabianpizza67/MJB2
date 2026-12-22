@@ -133,7 +133,7 @@ namespace CityGame.Vehicles
             if (Level == CarSoundLevel.Full)
             {
                 shutsAt = Time.time + DoorSeconds;
-                Shot(CarSound.DoorOpen, 0.8f * VehicleClientSettings.OtherCarSound);
+                Shot(CarSound.DoorOpen, 0.8f * VehicleClientSettings.OtherGain);
             }
         }
 
@@ -142,7 +142,7 @@ namespace CityGame.Vehicles
         {
             if (Level == CarSoundLevel.Full)
             {
-                Shot(CarSound.Click, 0.5f * VehicleClientSettings.OtherCarSound);
+                Shot(CarSound.Click, 0.5f * VehicleClientSettings.OtherGain);
             }
         }
 
@@ -174,7 +174,8 @@ namespace CityGame.Vehicles
         /// <summary>A radio in somebody else's car, heard from outside, only through an open window.</summary>
         private void Radio(in VehicleCabin cabin)
         {
-            bool heard = !Own && RadioHeard(cabin.radio, cabin.windows != 0, (transform.position - CarSoundMixer.Ear).magnitude, CityGame.Settings.QualityTier.Current,
+            // The player who just got out hears the real station of this car already (PhoneRadio).
+            bool heard = !Own && CityGame.Phones.UI.PhoneRadio.Outside != transform && RadioHeard(cabin.radio, cabin.windows != 0, (transform.position - CarSoundMixer.Ear).magnitude, CityGame.Settings.QualityTier.Current,
                 outsideRadios - (radioCounted ? 1 : 0));
             if (!heard)
             {
@@ -208,7 +209,7 @@ namespace CityGame.Vehicles
                 radio.Play();
             }
             bool open = cabin.windows != 0;
-            radio.volume = RadioVolume(cabin.radio, open);
+            radio.volume = RadioVolume(cabin.radio, open) * CityGame.Audio.GameAudio.Gain(CityGame.Audio.SoundGroup.CarMusic);
             radioMuffle.cutoffFrequency = 5000f;
         }
 

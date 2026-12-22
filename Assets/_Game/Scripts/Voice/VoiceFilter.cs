@@ -11,6 +11,15 @@ namespace CityGame.Voice
     {
         public VoiceTalker talker;
         private volatile int rate = 48000;
+        private volatile float boost = 1f;
+        private VoiceLimiter limiter;
+
+        /// <summary>Above 1 the voice is made louder here, before the distance takes its part, with the limiter behind it.</summary>
+        public float Boost
+        {
+            get => boost;
+            set => boost = value;
+        }
 
         private void Awake()
         {
@@ -46,7 +55,24 @@ namespace CityGame.Voice
                 System.Array.Clear(data, 0, data.Length);
                 return;
             }
-            talker.Render(data, channels, rate > 0 ? rate : 48000);
+            int used = rate > 0 ? rate : 48000;
+            talker.Render(data, channels, used);
+            float gain = boost;
+            if (gain <= 1.001f)
+            {
+                return;
+            }
+            float release = VoiceLimiter.ReleasePerSample(used);
+            float step = 1f / used;
+            for (int i = 0; i + channels <= data.Length; i += channels)
+            {
+                // The same sample is on every channel.
+                float v = limiter.Next(data[i], gain, release, step);
+                for (int c = 0; c < channels; c++)
+                {
+                    data[i + c] = v;
+                }
+            }
         }
     }
 }

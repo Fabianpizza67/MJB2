@@ -1,5 +1,6 @@
 using CityGame.Core;
 using CityGame.Phones;
+using CityGame.Phones.UI;
 using CityGame.Settings;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -59,13 +60,16 @@ namespace CityGame.Vehicles.Screens
         /// <summary>Only the two people in front can reach the screen; people in the back just see it.</summary>
         public bool CanUse => car != null && Screen.Kind != VehicleScreen.None && CanUseScreen(Seat);
 
+        /// <summary>The screens are lit: the engine runs, accessory mode is on, or the grace time is not over.</summary>
+        public bool HasPower => car != null && car.IsSpawned && car.Cabin.Powered;
+
         public static bool CanUseScreen(int seat)
         {
             return seat == 0 || seat == 1;
         }
 
         /// <summary>A ringing phone does not have to come out: the car screen in front of the player shows the call.</summary>
-        public static bool ShowsCalls => Instance != null && Instance.CanUse && Instance.Screen.Kind != VehicleScreen.Small && CarScreen.PhoneLinked;
+        public static bool ShowsCalls => Instance != null && Instance.CanUse && Instance.HasPower && Instance.Screen.Kind != VehicleScreen.Small && CarScreen.PhoneLinked;
 
         public void Init(InputActionAsset controls)
         {
@@ -93,12 +97,12 @@ namespace CityGame.Vehicles.Screens
         private void Update()
         {
             VehicleNet now = VehicleNet.LocalVehicle;
-            StopRadioOutside(now != null);
+            outside.Tick(now);
             if (now != car || now != null && (shownQuality != QualityTier.Current || shownConfig != VehicleConfigStore.Generation || displays.Car == null))
             {
                 Use(now);
             }
-            typing.Update(car != null && displays.ScreenUi.Editing && CanUse && HasControl);
+            typing.Update(car != null && displays.ScreenUi.Editing && CanUse && HasPower && HasControl);
             if (car == null)
             {
                 return;
@@ -117,7 +121,13 @@ namespace CityGame.Vehicles.Screens
                     Screen.Navigator.Update(new Vector2(at.x, at.z), Time.unscaledTimeAsDouble);
                 }
             }
-            sync.Tick(Screen, CanUse);
+            bool power = HasPower;
+            if (hadPower && !power)
+            {
+                PhoneRadio.Stop();
+            }
+            hadPower = power;
+            sync.Tick(Screen, CanUse && power);
             TellRadio();
             Look();
         }
@@ -170,8 +180,8 @@ namespace CityGame.Vehicles.Screens
                 return;
             }
             nextRadio = Time.unscaledTime + RadioSeconds;
-            bool mine = Seat == 0 || car.Driver == VehicleSeats.Empty || Phones.UI.PhoneRadio.State == Phones.UI.RadioState.Playing;
-            int loud = Phones.UI.PhoneRadio.State == Phones.UI.RadioState.Playing ? Mathf.RoundToInt(Phones.UI.PhoneRadio.Volume * 20f) * 5 : 0;
+            bool mine = Seat == 0 || car.Driver == VehicleSeats.Empty || PhoneRadio.State == RadioState.Playing;
+            int loud = HasPower && PhoneRadio.State == RadioState.Playing ? Mathf.RoundToInt(PhoneRadio.Volume * 20f) * 5 : 0;
             if (mine && loud != car.Cabin.radio && (loud > 0 || toldRadio))
             {
                 toldRadio = loud > 0;
@@ -180,17 +190,8 @@ namespace CityGame.Vehicles.Screens
         }
 
         private bool toldRadio;
-        private bool seated;
-
-        /// <summary>The radio belongs to the car as long as its player sits in one: getting out ends the sound and the connection.</summary>
-        private void StopRadioOutside(bool inCar)
-        {
-            if (seated && !inCar)
-            {
-                Phones.UI.PhoneRadio.Stop();
-            }
-            seated = inCar;
-        }
+        private bool hadPower;
+        private readonly CarRadioOutside outside = new CarRadioOutside();
 
         // ---------------------------------------------------------------- looking and clicking
 
@@ -239,6 +240,13 @@ namespace CityGame.Vehicles.Screens
         {
             bool click = false;
             Vector2 drag = Vector2.zero;
+            if (pressed && OnScreen && !HasPower)
+            {
+                // A dark screen: the first touch only wakes it.
+                car.RequestCabin(CabinAction.Wake);
+                held = false;
+                return;
+            }
             if (pressed)
             {
                 held = true;
@@ -290,7 +298,7 @@ namespace CityGame.Vehicles.Screens
             float size = (held ? 5f : 7f) * unit;
             Dot(middle, size + 2f * unit, new Color(0f, 0f, 0f, 0.55f));
             Dot(middle, size, held ? new Color(1f, 0.8f, 0.3f) : Color.white);
-            if (OnScreen)
+            if (OnScreen && HasPower)
             {
                 return;
             }
@@ -302,7 +310,7 @@ namespace CityGame.Vehicles.Screens
             labelStyle.fontSize = Mathf.RoundToInt(17f * unit);
             Rect box = new Rect(middle.x - 150f * unit, middle.y + 22f * unit, 300f * unit, 28f * unit);
             GUI.DrawTexture(box, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f, new Color(0f, 0f, 0f, 0.6f), 0f, 8f * unit);
-            GUI.Label(box, CabinLabels.Text(car, Target), labelStyle);
+            GUI.Label(box, OnScreen ? "Switch the screen on" : CabinLabels.Text(car, Target), labelStyle);
         }
 
         private static void Dot(Vector2 at, float radius, Color colour)
