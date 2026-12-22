@@ -242,8 +242,9 @@ Batches are the same as draw calls (within 5). Driving at 80 km/h from the old c
 13.0 ms, longest 20.0 ms over 3129 frames. Far in the west 12 of the 59 cells of the island are loaded, on the island 30; there 1183 of the 1801
 old city objects are off.
 
-The city sounds use at most nine sources, look around five times a second and make no garbage while they play. The two pieces of music and the
-other sounds are calculated on another thread when they are first needed, about 9 MB in all.
+The city sounds use at most eight sources and look around five times a second. The two pieces of music and the other sounds are calculated on
+another thread when they are first needed: about 100 seconds of sound, at most 9 MB. Their cost was not measured on its own; the frame times above
+include them.
 
 These are editor numbers from a fast PC. The frame times include the editor itself and say nothing certain about a weak laptop. **Not
 measured on the target laptop.**
