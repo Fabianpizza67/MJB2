@@ -21,6 +21,16 @@ namespace CityGame.World.Island
         public const int Rack = 3;
         public const int Bay = 4;
 
+        /// <summary>Marked parking places: six numbers each, see <see cref="MainlandData.spots"/>.</summary>
+        public readonly List<float> spots = new List<float>();
+
+        /// <summary>Fields, sand and concrete: five numbers each, see <see cref="MainlandData.covers"/>.</summary>
+        public readonly List<float> covers = new List<float>();
+        public readonly List<TextBoard> boards = new List<TextBoard>();
+
+        /// <summary>White dashes in the middle of the road: x, z, 1 when the road runs along z.</summary>
+        public readonly List<Vector3> dashes = new List<Vector3>();
+
         public IslandCell(int x, int z)
         {
             this.x = x;
@@ -56,6 +66,22 @@ namespace CityGame.World.Island
                     case Rack: StreetBuilder.Rack(m, t.x, t.y, t.z, seed); break;
                     case Bay: StreetBuilder.Bay(m, t.x, t.y, t.z); break;
                 }
+            }
+            for (int i = 0; i + 6 <= spots.Count; i += 6)
+            {
+                GroundBuilder.Spot(m, spots[i], spots[i + 1], spots[i + 2], (int)spots[i + 3], spots[i + 4], spots[i + 5]);
+            }
+            for (int i = 0; i + 5 <= covers.Count; i += 5)
+            {
+                GroundBuilder.Cover(m, (GroundKind)(int)covers[i], covers[i + 1], covers[i + 2], covers[i + 3], covers[i + 4]);
+            }
+            for (int i = 0; i < dashes.Count; i++)
+            {
+                GroundBuilder.Dash(m, dashes[i].x, dashes[i].y, dashes[i].z > 0.5f);
+            }
+            for (int i = 0; i < boards.Count; i++)
+            {
+                GroundBuilder.Board(m, boards[i]);
             }
             for (int i = 0; i < signs.Count; i++)
             {
@@ -112,7 +138,62 @@ namespace CityGame.World.Island
             Things(cells, index, data.bins, 2, IslandCell.Bin);
             Things(cells, index, data.racks, 3, IslandCell.Rack);
             Things(cells, index, data.bays, 3, IslandCell.Bay);
+            Ground(cells, index, MainlandData.Current);
             return cells;
+        }
+
+        private static void Ground(List<IslandCell> cells, Dictionary<Vector2Int, IslandCell> index, MainlandData ground)
+        {
+            for (int i = 0; i + 6 <= ground.spots.Length; i += 6)
+            {
+                List<float> spots = At(cells, index, ground.spots[i], ground.spots[i + 1]).spots;
+                for (int k = 0; k < 6; k++)
+                {
+                    spots.Add(ground.spots[i + k]);
+                }
+            }
+            for (int i = 0; i + 5 <= ground.covers.Length; i += 5)
+            {
+                List<float> covers = At(cells, index, (ground.covers[i + 1] + ground.covers[i + 2]) * 0.5f, (ground.covers[i + 3] + ground.covers[i + 4]) * 0.5f).covers;
+                for (int k = 0; k < 5; k++)
+                {
+                    covers.Add(ground.covers[i + k]);
+                }
+            }
+            for (int i = 0; i < ground.boards.Length; i++)
+            {
+                At(cells, index, ground.boards[i].x, ground.boards[i].z).boards.Add(ground.boards[i]);
+            }
+            for (int i = 0; i < ground.roads.Length; i++)
+            {
+                MainRoad r = ground.roads[i];
+                bool alongZ = r.axis == "z";
+                for (float t = r.from + 6f; r.kind != "N" && t < r.to - 6f; t += 6f)
+                {
+                    float x = alongZ ? r.at : t;
+                    float z = alongZ ? t : r.at;
+                    if (!Crosses(ground, i, x, z))
+                    {
+                        At(cells, index, x, z).dashes.Add(new Vector3(x, z, alongZ ? 1f : 0f));
+                    }
+                }
+            }
+        }
+
+        /// <summary>No lines on a junction.</summary>
+        private static bool Crosses(MainlandData ground, int own, float x, float z)
+        {
+            for (int i = 0; i < ground.roads.Length; i++)
+            {
+                MainRoad r = ground.roads[i];
+                bool alongZ = r.axis == "z";
+                float along = alongZ ? z : x;
+                if (i != own && r.axis != ground.roads[own].axis && Mathf.Abs((alongZ ? x : z) - r.at) < 9f && along > r.from - 9f && along < r.to + 9f)
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         private static void Things(List<IslandCell> cells, Dictionary<Vector2Int, IslandCell> index, float[] numbers, int each, int kind)

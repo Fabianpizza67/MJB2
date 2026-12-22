@@ -27,6 +27,31 @@ namespace CityGame.Phones.UI
             return new PhoneMap.Place(name, 0f, 0f);
         }
 
+        private static bool Special(IslandBuilding b)
+        {
+            return b.kind != "canal" && b.kind != "row" && b.kind != "canalhome" && b.kind != "rowhome" && b.kind != "units" && b.kind != "farm";
+        }
+
+        private static Color32 ColourOf(GroundKind kind)
+        {
+            switch (kind)
+            {
+                case GroundKind.Road: return PhoneMap.Road;
+                case GroundKind.Lot: return new Color32(96, 100, 110, 255);
+                case GroundKind.Bike:
+                case GroundKind.Path: return Path;
+                case GroundKind.Walk:
+                case GroundKind.LowKerb:
+                case GroundKind.Square:
+                case GroundKind.Concrete: return PhoneMap.Paving;
+                case GroundKind.Sand: return new Color32(226, 208, 160, 255);
+                case GroundKind.Wheat: return new Color32(196, 176, 100, 255);
+                case GroundKind.Soil: return new Color32(120, 96, 72, 255);
+                case GroundKind.Greens: return new Color32(76, 118, 66, 255);
+                default: return PhoneMap.Green;
+            }
+        }
+
         public static Texture2D Draw(Rect covers)
         {
             int height = Mathf.RoundToInt(Width * covers.height / covers.width);
@@ -59,13 +84,32 @@ namespace CityGame.Phones.UI
                     Fill(IslandTerrain.Lanes[i] - 6f, IslandTerrain.Lanes[i] + 6f, side * 21f, side * 52f, PhoneMap.Paving);
                 }
             }
+            MainlandData main = MainlandData.Current;
+            for (int pass = 0; pass < 2; pass++)
+            {
+                float[] pieces = pass == 0 ? main.ground : main.covers;
+                for (int i = 0; i + 5 <= pieces.Length; i += 5)
+                {
+                    Fill(pieces[i + 1], pieces[i + 2], pieces[i + 3], pieces[i + 4], ColourOf((GroundKind)(int)pieces[i]));
+                }
+            }
+            Fill(MapLayout.PrisonWestX, MapLayout.PrisonEastX, MapLayout.PrisonSouthZ, MapLayout.PrisonNorthZ, PhoneMap.Green);
+            Fill(MapLayout.MainEastX, 1104f, MapLayout.PrisonBridgeZ - 3f, MapLayout.PrisonBridgeZ + 3f, PhoneMap.Road);
+            for (int i = 0; i < MapLayout.SouthBridges.Length; i++)
+            {
+                Fill(MapLayout.SouthBridges[i] - 3f, MapLayout.SouthBridges[i] + 3f, -MapLayout.WorldHalfZ, -58f, PhoneMap.Road);
+            }
+            for (int side = -1; side <= 1; side += 2)
+            {
+                Fill(332f, MapLayout.EastWorldX, side * MapLayout.QuayEdge, side * 21f, PhoneMap.Paving);
+            }
             IslandData data = IslandData.Current;
             for (int i = 0; i < data.buildings.Length; i++)
             {
                 IslandBuilding b = data.buildings[i];
                 Vector3 a = b.World(new Vector3(-b.width * 0.5f, 0f, 0f));
                 Vector3 c = b.World(new Vector3(b.width * 0.5f, 0f, -b.depth));
-                Fill(a.x, c.x, a.z, c.z, b.CanEnter || b.kind == "church" ? PhoneMap.Building : PhoneMap.Houses);
+                Fill(a.x, c.x, a.z, c.z, Special(b) ? PhoneMap.Building : PhoneMap.Houses);
             }
             for (int i = 0; i < data.streets.Length; i++)
             {

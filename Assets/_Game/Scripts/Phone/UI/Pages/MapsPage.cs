@@ -83,12 +83,13 @@ namespace CityGame.Phones.UI
             float width = view.width - 2f * Pad;
             for (int i = 0; i < PhoneMap.Count; i++)
             {
-                if (Ui.Button(new Rect(Pad + i * width / PhoneMap.Count + 2f, view.y, width / PhoneMap.Count - 4f, 34f), PhoneMap.Names[i], i == area) && i != area)
+                // Two rows of three.
+                if (Ui.Button(new Rect(Pad + i % 3 * width / 3f + 2f, view.y + i / 3 * 36f, width / 3f - 4f, 32f), PhoneMap.Names[i], i == area) && i != area)
                 {
                     Show(i);
                 }
             }
-            Rect map = new Rect(Pad, view.y + 42f, width, MapHeight);
+            Rect map = new Rect(Pad, view.y + 76f, width, MapHeight);
             DrawMap(map);
             DrawList(new Rect(view.x, map.yMax + 8f, view.width, view.yMax - map.yMax - 8f));
         }

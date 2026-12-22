@@ -15,6 +15,13 @@ namespace CityGame.World.Island
             new Color32(196, 152, 112, 0), new Color32(138, 88, 70, 0), new Color32(168, 88, 60, 0), new Color32(206, 178, 146, 0)
         };
 
+        /// <summary>The new town is lighter: pale yellow, cream, soft red and grey-blue fronts.</summary>
+        private static readonly Color32[] Bright =
+        {
+            new Color32(226, 196, 140, 0), new Color32(214, 142, 104, 0), new Color32(232, 222, 200, 0), new Color32(176, 190, 196, 0),
+            new Color32(208, 168, 134, 0), new Color32(188, 116, 88, 0), new Color32(222, 208, 172, 0), new Color32(168, 178, 150, 0)
+        };
+
         private static readonly Color32[] Doors =
         {
             new Color32(30, 74, 58, 0), new Color32(38, 58, 96, 0), new Color32(120, 34, 34, 0), new Color32(46, 46, 50, 0),
@@ -22,14 +29,24 @@ namespace CityGame.World.Island
         };
 
         public static readonly Color32 White = new Color32(236, 234, 226, 0);
-        private static readonly Color32 Roof = new Color32(88, 60, 54, 0);
-        private static readonly Color32 DarkRoof = new Color32(62, 64, 72, 0);
-        private static readonly Color32 Glass = new Color32(44, 58, 70, 0);
-        private static readonly Color32 Stone = new Color32(178, 172, 160, 0);
+        internal static readonly Color32 Roof = new Color32(88, 60, 54, 0);
+        internal static readonly Color32 DarkRoof = new Color32(62, 64, 72, 0);
+        internal static readonly Color32 Glass = new Color32(44, 58, 70, 0);
+        internal static readonly Color32 Stone = new Color32(178, 172, 160, 0);
 
         public static Color32 Brick(IslandBuilding b)
         {
-            return b.kind == "flats" ? new Color32(158, 150, 136, 0) : Bricks[b.colour % Bricks.Length];
+            switch (b.kind)
+            {
+                case "flats":
+                    return new Color32(158, 150, 136, 0);
+                case "rowhome":
+                    return Bright[b.colour % Bright.Length];
+                case "canalhome":
+                    return b.colour % 3 == 0 ? Bright[b.colour % Bright.Length] : Bricks[b.colour % Bricks.Length];
+                default:
+                    return Bricks[b.colour % Bricks.Length];
+            }
         }
 
         public static void Build(CityMesh m, IslandBuilding b)
@@ -39,9 +56,11 @@ namespace CityGame.World.Island
             switch (b.kind)
             {
                 case "canal":
+                case "canalhome":
                     Canal(m, b, random);
                     break;
                 case "row":
+                case "rowhome":
                     Row(m, b, random);
                     break;
                 case "church":
@@ -52,8 +71,14 @@ namespace CityGame.World.Island
                     m.Place(b.Origin, b.yaw);
                     m.Solid(new Vector3(-b.width * 0.5f + Wall, -0.2f, -b.depth + Wall), new Vector3(b.width * 0.5f - Wall, 0f, 0f));
                     break;
-                default:
+                case "flats":
+                case "bank":
+                case "cafe":
+                case "keys":
                     Shell(m, b, random);
+                    break;
+                default:
+                    TownBuilder.Build(m, b, random);
                     break;
             }
             Plate(m, b);
@@ -86,7 +111,7 @@ namespace CityGame.World.Island
             float h = b.Height;
             Color32 brick = Brick(b);
             m.Kind = SurfaceKind.Brick;
-            m.Box(new Vector3(-half, 0f, -b.depth), new Vector3(half, h, 0f), brick, true, Faces.Bottom | Faces.Top);
+            TownBuilder.Body(m, b, half, h, brick);
             float peak = b.gable == 3 ? 0.9f : b.width * 0.62f;
             Gable(m, b, half, h, peak, brick);
 
@@ -117,7 +142,7 @@ namespace CityGame.World.Island
                     Window(m, x, y + 0.8f, 1.0f, 1.5f, -b.depth, random, false);
                 }
             }
-            Door(m, b.door, 1.0f, 2.3f, random);
+            FrontDoor(m, b, 1.0f, 2.3f, random);
             // Two stone steps, the hoisting beam and a stone line under the first floor.
             m.Kind = SurfaceKind.Plain;
             m.Box(new Vector3(-half, b.floorHeight - 0.14f, 0f), new Vector3(half, b.floorHeight - 0.02f, 0.07f), White, false, Faces.Back);
@@ -187,7 +212,7 @@ namespace CityGame.World.Island
             float h = b.Height;
             Color32 brick = Brick(b);
             m.Kind = SurfaceKind.Brick;
-            m.Box(new Vector3(-half, 0f, -b.depth), new Vector3(half, h, 0f), brick, true, Faces.Bottom | Faces.Top);
+            TownBuilder.Body(m, b, half, h, brick);
             const float rise = 3.1f;
             const float over = 0.35f;
             Vector3 left = new Vector3(-half, h + rise, -b.depth * 0.5f);
@@ -209,7 +234,7 @@ namespace CityGame.World.Island
             Window(m, wide * 0.6f, 0.5f, 2.6f, 1.9f, -b.depth, random, false);
             Window(m, -1.4f, b.floorHeight + 0.8f, 1.4f, 1.3f, -b.depth, random, false);
             Window(m, 1.4f, b.floorHeight + 0.8f, 1.4f, 1.3f, -b.depth, random, false);
-            Door(m, b.door, 0.98f, 2.2f, random);
+            FrontDoor(m, b, 0.98f, 2.2f, random);
             m.Kind = SurfaceKind.Plain;
             m.Box(new Vector3(b.door - 0.75f, 2.42f, 0f), new Vector3(b.door + 0.75f, 2.52f, 0.8f), White, false, Faces.Back);
             if (random.Next(3) == 0)
@@ -408,7 +433,18 @@ namespace CityGame.World.Island
             }
         }
 
-        private static void Door(CityMesh m, float x, float width, float height, System.Random random)
+        /// <summary>A painted door, or only its frame when a real door hangs in it.</summary>
+        private static void FrontDoor(CityMesh m, IslandBuilding b, float width, float height, System.Random random)
+        {
+            if (b.CanEnter)
+            {
+                TownBuilder.Frame(m, b);
+                return;
+            }
+            Door(m, b.door, width, height, random);
+        }
+
+        internal static void Door(CityMesh m, float x, float width, float height, System.Random random)
         {
             float w = width * 0.5f;
             m.Kind = SurfaceKind.Plain;
@@ -426,7 +462,7 @@ namespace CityGame.World.Island
         }
 
         /// <summary>A white frame with dark glass, on the front (z 0) or on the back wall.</summary>
-        private static void Window(CityMesh m, float x, float y, float width, float height, float wallZ, System.Random random, bool front, bool alwaysLit = false)
+        internal static void Window(CityMesh m, float x, float y, float width, float height, float wallZ, System.Random random, bool front, bool alwaysLit = false)
         {
             float w = width * 0.5f;
             float s = front ? 1f : -1f;

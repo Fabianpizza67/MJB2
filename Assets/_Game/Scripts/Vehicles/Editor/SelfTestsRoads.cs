@@ -46,7 +46,7 @@ namespace CityGame.Vehicles.EditorTools
                 lengths &= Mathf.Abs(e.length - Vector2.Distance(g.nodes[e.a].At, g.nodes[e.b].At)) < 0.01f && e.length > 1f;
                 named &= !string.IsNullOrEmpty(e.street);
             }
-            Check(g.nodes.Length == 32 && g.edges.Length == 38 && lengths && named, "roads: 32 points and 38 streets with lengths and names");
+            Check(g.nodes.Length >= 75 && g.edges.Length >= 100 && lengths && named, "roads: " + g.nodes.Length + " points and " + g.edges.Length + " streets with lengths and names");
             RoadRoute route = new RoadRoute();
             bool all = true;
             bool inside = true;
@@ -152,14 +152,14 @@ namespace CityGame.Vehicles.EditorTools
             Check(safe, "lights: the two directions never drive at the same time");
             Check(order, "lights: always green, orange, red, green");
             Check(opposite, "lights: walkers only have green while the cars of that street have red");
-            Check(greens[0] == 1200 && greens[1] == 720, "lights: 20 s green on the main streets and 12 s on the side streets");
+            Check(greens[0] == 200 * TrafficLights.Junctions.Length && greens[1] == 120 * TrafficLights.Junctions.Length, "lights: 20 s green on the main streets and 12 s on the side streets");
             Check(repeats && TrafficLights.Describe(12345.678d) == TrafficLights.Describe(12345.678d), "lights: the same time always gives the same colours, also after days");
             HashSet<int> ids = new HashSet<int>();
             for (int i = 0; i < TrafficLights.Arms.Length; i++)
             {
                 ids.Add(TrafficLights.Arms[i].id);
             }
-            Check(ids.Count == 24, "lights: 24 lights with their own number");
+            Check(ids.Count == TrafficLights.Junctions.Length * 4 && TrafficLights.Junctions.Length >= 16, "lights: " + ids.Count + " lights with their own number");
         }
 
         private static bool Follows(LightColour from, LightColour to)

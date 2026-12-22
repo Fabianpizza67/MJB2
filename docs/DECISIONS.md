@@ -2152,3 +2152,22 @@ Reported on the live server (build 4, protocol 14): voice between the Windows PC
 - New settings and their live values: `screens_stay_on_seconds` 8 (`vehicles.config.json`, group `cabin`) and `voice_bitrate_cap` 64000 (`server.config.json`) are not in the live files, so the defaults count. The fees and `stay_after_logout_minutes` (15) are in `CharacterSettings.json` inside the build: changing them needs a new build.
 - **Not tested live:** logging in with a real account, so nobody has an apartment there yet. Everybody gets one at the next login.
 - Afterwards the five scratch databases, their user and the two working folders on the VM were removed by name.
+
+## Build 7: big island, jobs, police and harbour (decisions made while unattended)
+
+### What was there, and the plan
+- **World:** everything is built from code at load, the same on the server and every client. `tools/make_island.py` writes the data, cells of 40 m come and go on a client, rooms are made in place when somebody is near, doors are one list of bits.
+- **Server:** each service keeps its state in memory and writes small jobs to a queue; MySQL and a memory store do the same jobs. Money is integer cents and only moves through the wallet service. Migrations run by themselves; the last one was 011.
+- **Hooks that were waiting:** red-light and speed-camera events without a listener, a voice router with a kind per frame, a uniform number in the looks of a character, and `Nutrition.IsFed` that always said yes.
+- **Plan:** one new data file for the ground of the big part; one shader with a small set of textures for all rooms; furniture in helpers that every building uses; and for items, needs, jobs and law plain classes without Unity objects, so they can be tested in seconds. Their rows go through one general write job with a fixed list of tables and columns.
+
+### Part 1: the bigger island and parking
+- **Shape:** the old city and Lindeneiland stay exactly where they were. The new land lies east (x 373 to 1020) and south (z -365 to -105) of them, because the car test area is in the north and the west has the car gate. About five times the land of before; the self-test measures it.
+- **Order of the data:** everything new is written behind the old things with its own random numbers, so no old house number, door or apartment changed.
+- **The ground is painted:** `tools/island_east.py` lists every road once and paints roads, cycle paths, pavements and parking on a grid of half metres, then cuts that into about 750 rectangles. Junctions come out right by themselves.
+- **The far shores** with their dark blocks are gone: around the map is sea now. Only far in the north there is still a shore, which hides the car test area.
+- **Farmland** has two big empty fields with a board for the airports, and fields that are only a picture.
+- **Parking:** 607 marked places in 49 zones (`ParkingZones.json`, type free). Nothing is fined. In the old city there was no room to cut bays into the ground, so the few places at the town hall square and near the bank are lines on the pavement; the cafe and the apartment block got a car park at the east end of their quays.
+- **Traffic lights** at 12 new junctions, read from the data. Three-way junctions have lights on the arms that exist.
+- **Phone map:** six pictures now; the new ones are drawn from the data, so they cost no camera.
+- **Walking routes for shop customers** still only exist in the old city; the new parts have none, so the map for them was not baked again.

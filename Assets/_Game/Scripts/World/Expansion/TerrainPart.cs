@@ -101,11 +101,25 @@ namespace CityGame.World.Expansion
                 Wall(parent, "InnerWallWest_" + i, -ringInner, -PlayHalfX, cuts[i], cuts[i + 1], stone);
             }
 
-            // Far bank quay walls.
-            Wall(parent, "FarWallNorth", -WorldHalfX, EastWorldX, ringOuterZ, WorldHalfZ, stone);
-            Wall(parent, "FarWallSouth", -WorldHalfX, EastWorldX, -WorldHalfZ, -ringOuterZ, stone);
-            Wall(parent, "FarWallEast", far, EastWorldX, -ringOuterZ, ringOuterZ, stone);
-            Wall(parent, "FarWallWest", -WorldHalfX, -ringOuterX, -ringOuterZ, ringOuterZ, stone);
+            // The quays of the big part in the south and the east, lower under the bridges; in the north and the west is the sea.
+            float from = -WorldHalfX;
+            for (int i = 0; i <= SouthBridges.Length; i++)
+            {
+                float to = i < SouthBridges.Length ? SouthBridges[i] - BridgeKit.RoadBridgeHalf : EastWorldX;
+                Wall(parent, "FarWallSouth_" + i, from, to, -WorldHalfZ, -ringOuterZ, stone);
+                if (i < SouthBridges.Length)
+                {
+                    from = SouthBridges[i] + BridgeKit.RoadBridgeHalf;
+                    PropKit.Block(parent, "FarWallSouth_UnderBridge_" + i, to, from, CanalBottom, -0.5f, -WorldHalfZ, -ringOuterZ, stone);
+                }
+            }
+            for (int side = -1; side <= 1; side += 2)
+            {
+                float end = side > 0 ? WorldHalfZ : ringOuterZ;
+                Wall(parent, "FarWallEast_" + side, far, EastWorldX, Mathf.Min(side * CrossingOuter, side * end), Mathf.Max(side * CrossingOuter, side * end), stone);
+                PropKit.Block(parent, "FarWallEast_UnderBridge_" + side, far, EastWorldX, CanalBottom, -0.5f, Mathf.Min(side * CanalHalf, side * CrossingOuter),
+                    Mathf.Max(side * CanalHalf, side * CrossingOuter), stone);
+            }
         }
 
         /// <summary>The quay in the east, lower where the bridges to the island start.</summary>

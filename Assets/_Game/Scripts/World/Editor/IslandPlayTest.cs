@@ -217,11 +217,12 @@ namespace CityGame.World.EditorTools
 
         private static readonly Vector3[] Spots =
         {
-            new Vector3(-7f, 0.3f, 7f), new Vector3(185f, 0.3f, 9f), new Vector3(200f, 0.3f, 58f), new Vector3(236f, 0.3f, 23.2f), new Vector3(281f, 0.3f, -26f), new Vector3(-40f, 0.9f, 85.2f)
+            new Vector3(-7f, 0.3f, 7f), new Vector3(185f, 0.3f, 9f), new Vector3(200f, 0.3f, 58f), new Vector3(236f, 0.3f, 23.2f), new Vector3(281f, 0.3f, -26f), new Vector3(-40f, 0.9f, 85.2f),
+            new Vector3(405f, 0.3f, 7f), new Vector3(410f, 0.3f, -118f), new Vector3(640f, 0.3f, 7f), new Vector3(780f, 0.3f, 90f), new Vector3(690f, 0.3f, -75f), new Vector3(120f, 0.3f, -166f)
         };
 
-        private static readonly float[] Yaws = { 90f, 80f, 90f, 330f, 335f, 60f };
-        private static readonly string[] SpotNames = { "old city spawn", "canal street", "back street", "in the cafe", "in an apartment", "in the town hall" };
+        private static readonly float[] Yaws = { 90f, 80f, 90f, 330f, 335f, 60f, 80f, 90f, 260f, 120f, 80f, 200f };
+        private static readonly string[] SpotNames = { "old city spawn", "canal street", "back street", "in the cafe", "in an apartment", "in the town hall", "new town canal", "shopping street", "new town junction", "ferry quay", "police and offices", "farmland" };
 
         private static async Task Measure()
         {
@@ -274,8 +275,8 @@ namespace CityGame.World.EditorTools
             int last = Time.frameCount;
             while (true)
             {
-                float x = -100f + 22f * (float)(EditorApplication.timeSinceStartup - start);
-                if (x > 320f)
+                float x = -100f + 28f * (float)(EditorApplication.timeSinceStartup - start);
+                if (x > 980f)
                 {
                     break;
                 }
@@ -289,7 +290,7 @@ namespace CityGame.World.EditorTools
             }
             times.Sort();
             Check(times.Count > 100, "travel: frames were measured");
-            Numbers.AppendLine(string.Format(CultureInfo.InvariantCulture, "drive at 80 km/h into the island (Low): middle {0:0.0} ms, 99 % under {1:0.0} ms, longest {2:0.0} ms over {3} frames", times[times.Count / 2],
+            Numbers.AppendLine(string.Format(CultureInfo.InvariantCulture, "drive at 100 km/h over the whole map (Low): middle {0:0.0} ms, 99 % under {1:0.0} ms, longest {2:0.0} ms over {3} frames", times[times.Count / 2],
                 times[times.Count * 99 / 100], times[times.Count - 1], times.Count));
             Check(IslandWorld.Instance.ShownCells > 20, "travel: the island came in while driving");
         }

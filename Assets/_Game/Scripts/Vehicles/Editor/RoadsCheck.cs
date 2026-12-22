@@ -120,6 +120,10 @@ namespace CityGame.Vehicles.EditorTools
             }
             foreach (LightArm arm in TrafficLights.Arms)
             {
+                if (!arm.open)
+                {
+                    continue;
+                }
                 Pole(problems, "light " + arm.id, TrafficLightsPart.Pole(arm, 1f), "TrafficPole");
                 Pole(problems, "light " + arm.id, TrafficLightsPart.Pole(arm, -1f), "TrafficPole");
             }
@@ -169,11 +173,11 @@ namespace CityGame.Vehicles.EditorTools
             bool clear = SpeedZones.City.LimitAt(0f, padZ) == SpeedZones.None;
             foreach (RoadNode node in RoadGraph.City.nodes)
             {
-                clear &= Mathf.Abs(node.z) < MapLayout.PlayHalfZ;
+                clear &= MapLayout.InPlayArea(new Vector3(node.x, 0f, node.z)) || node.x == MapLayout.MainEastX;
             }
             foreach (SignPole pole in RoadSignPlan.Load().poles)
             {
-                clear &= Mathf.Abs(pole.z) < MapLayout.PlayHalfZ;
+                clear &= MapLayout.InPlayArea(new Vector3(pole.x, 0f, pole.z));
             }
             check(clear && VehicleTestArea.Built, "test pad: built as before, no roads, signs or limits of the city on it");
         }

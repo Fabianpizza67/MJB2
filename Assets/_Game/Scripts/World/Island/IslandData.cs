@@ -48,7 +48,8 @@ namespace CityGame.World.Island
     [Serializable]
     public class IslandBuilding
     {
-        /// <summary>canal, row, flats, bank, cafe, keys, hall or church.</summary>
+        /// <summary>canal, row, flats, bank, cafe, keys, hall or church; in the big part also canalhome, rowhome, units, shop, market, office, warehouse,
+        /// barn, police, post, foodbank, harbour, ferry, prison and farm.</summary>
         public string kind;
         public string name;
         public string street;
@@ -73,6 +74,9 @@ namespace CityGame.World.Island
 
         /// <summary>The floor of the ground floor: the town hall stands on a plinth.</summary>
         public float FloorY => kind == "hall" ? 0.75f : MapLayout.SidewalkTop;
+
+        /// <summary>True for the buildings of the new town, the harbour and the farmland.</summary>
+        public bool InTown => x > MapLayout.EastWorldX || z < -MapLayout.WorldHalfZ;
 
         public float Height => floors * floorHeight;
 

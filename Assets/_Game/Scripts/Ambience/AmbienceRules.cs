@@ -60,7 +60,7 @@ namespace CityGame.Ambience
 
         public static bool IsWater(float x, float z)
         {
-            if (x < -MapLayout.WorldHalfX || x > MapLayout.EastWorldX || Mathf.Abs(z) > MapLayout.WorldHalfZ)
+            if (z > MapLayout.FarShoreZ)
             {
                 return false;
             }

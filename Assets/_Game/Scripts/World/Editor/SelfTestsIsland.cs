@@ -37,6 +37,7 @@ namespace CityGame.World.EditorTools
                 Physics.SyncTransforms();
                 Ground();
                 Edges();
+                SelfTestsMainland.Run();
                 Doorways();
                 Flats();
                 Walk();
@@ -76,7 +77,7 @@ namespace CityGame.World.EditorTools
             {
                 known &= streets.Contains(e.street);
             }
-            SelfTests.Check(streets.Count >= 30 && d.districts.Length >= 3 && d.districts.Length <= 4, "island: " + streets.Count + " street names in " + d.districts.Length + " districts");
+            SelfTests.Check(streets.Count >= 30 && streets.Count >= 110 && d.districts.Length >= 10 && d.districts.Length <= 13, "island: " + streets.Count + " street names in " + d.districts.Length + " districts");
             SelfTests.Check(known, "island: the navigation uses only street names that are on the signs");
             HashSet<string> signed = new HashSet<string>();
             foreach (StreetSign s in d.signs)
@@ -206,8 +207,14 @@ namespace CityGame.World.EditorTools
                 float x = Mathf.Lerp(MapLayout.IslandWestX, MapLayout.IslandEastX, t);
                 float z = Mathf.Lerp(-MapLayout.PlayHalfZ, MapLayout.PlayHalfZ, t);
                 Probe(new Vector3(x, 1f, MapLayout.PlayHalfZ - 3f), Vector3.forward, ref misses, ref first);
-                Probe(new Vector3(x, 1f, -MapLayout.PlayHalfZ + 3f), Vector3.back, ref misses, ref first);
-                Probe(new Vector3(MapLayout.IslandEastX - 3f, 1f, z), Vector3.right, ref misses, ref first);
+                if (!MapLayout.OnSouthCrossing(x, -MapLayout.PlayHalfZ))
+                {
+                    Probe(new Vector3(x, 1f, -MapLayout.PlayHalfZ + 3f), Vector3.back, ref misses, ref first);
+                }
+                if (!MapLayout.OnEastCrossing(MapLayout.IslandEastX, z))
+                {
+                    Probe(new Vector3(MapLayout.IslandEastX - 3f, 1f, z), Vector3.right, ref misses, ref first);
+                }
                 if (!MapLayout.OnCrossing(MapLayout.IslandWestX, z))
                 {
                     Probe(new Vector3(MapLayout.IslandWestX + 3f, -0.2f, z), Vector3.left, ref misses, ref first);
@@ -224,11 +231,12 @@ namespace CityGame.World.EditorTools
             foreach (float z in new[] { 9f, 13f, 17f })
             {
                 open &= Free(new Vector3(147f, 0.2f, z), new Vector3(166f, 0.2f, z)) && Free(new Vector3(147f, 0.2f, -z), new Vector3(166f, 0.2f, -z));
+                open &= Free(new Vector3(359f, 0.2f, z), new Vector3(376f, 0.2f, z)) && Free(new Vector3(359f, 0.2f, -z), new Vector3(376f, 0.2f, -z));
             }
-            SelfTests.Check(open, "island: both bridges are free on the road and both cycle paths");
+            SelfTests.Check(open, "island: the bridges to the old city and to the new town are free on the road and both cycle paths");
         }
 
-        private static void Probe(Vector3 origin, Vector3 direction, ref int misses, ref string first)
+        internal static void Probe(Vector3 origin, Vector3 direction, ref int misses, ref string first)
         {
             if (!Physics.Raycast(origin, direction, 14f, ~0, QueryTriggerInteraction.Ignore))
             {
@@ -238,7 +246,7 @@ namespace CityGame.World.EditorTools
         }
 
         /// <summary>A body of a person fits all the way from one point to the other.</summary>
-        private static bool Free(Vector3 from, Vector3 to)
+        internal static bool Free(Vector3 from, Vector3 to)
         {
             Vector3 way = to - from;
             Vector3 low = from + Vector3.up * 0.55f;

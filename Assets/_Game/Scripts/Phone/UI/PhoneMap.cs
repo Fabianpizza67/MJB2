@@ -7,7 +7,7 @@ using UnityEngine.Rendering.Universal;
 namespace CityGame.Phones.UI
 {
     /// <summary>
-    /// The maps (city, island and car test area) as small cached pictures. The island is always a drawn plan, from the street data. Medium and High take one photo from above with a temporary camera,
+    /// The maps (city, island, car test area, new town, harbour and farmland) as small cached pictures. All but the city and the test area are always drawn plans, from the street data. Medium and High take one photo from above with a temporary camera,
     /// at noon light, the first time the map is opened. Low draws a simple plan from the map numbers instead, which costs no rendering.
     /// </summary>
     public static class PhoneMap
@@ -15,7 +15,15 @@ namespace CityGame.Phones.UI
         public const int City = 0;
         public const int Island = 1;
         public const int TestArea = 2;
-        public const int Count = 3;
+        public const int Town = 3;
+        public const int Coast = 4;
+        public const int Farmland = 5;
+        public const int Count = 6;
+
+        /// <summary>Metres west of which the picture of the old city or Lindeneiland is used, and south of which the farmland.</summary>
+        private const float TownFrom = MapLayout.EastWorldX - 2f;
+        private const float CoastFrom = 655f;
+        private const float FarmlandFrom = -172f;
 
         private const int PhotoWidth = 768;
         private const int PlanWidth = 384;
@@ -39,7 +47,7 @@ namespace CityGame.Phones.UI
             }
         }
 
-        public static readonly string[] Names = { "City", "Lindeneiland", "Test area" };
+        public static readonly string[] Names = { "City", "Lindeneiland", "Test area", "New town", "Harbour", "Farmland" };
 
         /// <summary>What each picture covers, in metres (x, z).</summary>
         public static readonly Rect[] Areas =
@@ -47,7 +55,10 @@ namespace CityGame.Phones.UI
             Rect.MinMaxRect(-158f, -101f, 158f, 101f),
             Rect.MinMaxRect(150f, -101f, 374f, 101f),
             new Rect(VehicleTestAreaLayout.Centre.x - VehicleTestAreaLayout.GroundHalfX, VehicleTestAreaLayout.Centre.z - VehicleTestAreaLayout.GroundHalfZ,
-                2f * VehicleTestAreaLayout.GroundHalfX, 2f * VehicleTestAreaLayout.GroundHalfZ)
+                2f * VehicleTestAreaLayout.GroundHalfX, 2f * VehicleTestAreaLayout.GroundHalfZ),
+            Rect.MinMaxRect(360f, -180f, 670f, 110f),
+            Rect.MinMaxRect(640f, -180f, 1166f, 110f),
+            Rect.MinMaxRect(-168f, -370f, 1026f, -98f)
         };
 
         public static readonly Place[][] Places =
@@ -81,6 +92,20 @@ namespace CityGame.Phones.UI
                 AtTest("Garage", VehicleTestAreaLayout.GarageCounterLocal),
                 AtTest("Sign to the city", VehicleTestAreaLayout.ToCitySignLocal),
                 AtTest("Car gate to the city", VehicleTestAreaLayout.PadGateMaxLocal)
+            },
+            new[]
+            {
+                IslandPlan.Named("Supermarket Marktstraat"), new Place("Shops of the Marktstraat", 450f, -118f), new Place("Zonnekade", 456f, 13f), new Place("Schippersstraat", 456f, -58f),
+                new Place("Car park Schippersstraat", 427f, -88f), new Place("Car park supermarket", 500f, -137f), new Place("Bridge to Lindeneiland", 373f, 13f)
+            },
+            new[]
+            {
+                IslandPlan.Named("Police station"), IslandPlan.Named("Post office"), IslandPlan.Named("Food bank"), IslandPlan.Named("Harbour office"), IslandPlan.Named("Ferry terminal"),
+                IslandPlan.Named("Cargo quay"), IslandPlan.Named("Warehouse"), IslandPlan.Named("Beach"), IslandPlan.Named("Prison island")
+            },
+            new[]
+            {
+                IslandPlan.Named("Farmland"), IslandPlan.Named("South sea dyke"), IslandPlan.Named("Land kept for an airport (west)"), IslandPlan.Named("Land kept for an airport (east)")
             }
         };
 
@@ -96,7 +121,15 @@ namespace CityGame.Phones.UI
         /// <summary>The area a point is in (the closest one when it is in neither).</summary>
         public static int AreaOf(float x, float z)
         {
-            return Areas[TestArea].yMin - 60f < z ? TestArea : x > MapLayout.OuterEastX ? Island : City;
+            if (Areas[TestArea].yMin - 60f < z)
+            {
+                return TestArea;
+            }
+            if (x > TownFrom)
+            {
+                return z < FarmlandFrom ? Farmland : x < CoastFrom ? Town : Coast;
+            }
+            return z < MapLayout.SouthRingZ ? Farmland : x > MapLayout.OuterEastX ? Island : City;
         }
 
         public static bool UsesPhoto => QualityTier.Current != GraphicsPreset.Low;
@@ -104,14 +137,14 @@ namespace CityGame.Phones.UI
         /// <summary>Call it outside of OnGUI (it can render): the picture, made the first time and again after a change to or from Low.</summary>
         public static Texture Get(int area)
         {
-            bool photo = UsesPhoto && area != Island;
+            bool photo = UsesPhoto && (area == City || area == TestArea);
             RenderTexture lost = Made[area] as RenderTexture;
             if (Made[area] != null && MadeAsPhoto[area] == photo && (lost == null || lost.IsCreated()))
             {
                 return Made[area];
             }
             Release(area);
-            Made[area] = photo ? Photo(area) : area == Island ? IslandPlan.Draw(Areas[area]) : Plan(area);
+            Made[area] = photo ? Photo(area) : area == City || area == TestArea ? Plan(area) : IslandPlan.Draw(Areas[area]);
             MadeAsPhoto[area] = photo;
             return Made[area];
         }

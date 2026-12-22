@@ -147,12 +147,16 @@ for side in (1, -1):
         while x + 5.5 < x1 - 2:
             bays.extend([round(x + 2.6, 2), side * 60.1, 90.0])
             x += 5.6
-    # The green strips: behind the houses, and the field in the east that is kept free for a harbour.
+    # The green strips: behind the houses, and the trees beside the car parks in the east.
     for x in range(180, 334, 11):
         trees.extend([float(x) + R.uniform(-2, 2), side * R.uniform(79, 81), round(R.uniform(1.0, 1.4), 2)])
         trees.extend([float(x) + R.uniform(-2, 2), side * R.uniform(87, 90), round(R.uniform(1.0, 1.4), 2)])
     for z in (28, 40, 52, 70):
         trees.extend([167.0 + R.uniform(-1.5, 1.5), side * float(z), round(R.uniform(1.0, 1.3), 2)])
+
+# The two lanes in the south go on to the farmland: no trees there.
+trees = [v for i in range(0, len(trees), 3) if not (trees[i + 1] < -62 and min(abs(trees[i] - 178), abs(trees[i] - 325)) < 6) for v in trees[i:i + 3]]
+
 
 def street_under(x, z, room=0.7):
     """The street a pole at this place would stand on (or right beside), or None."""
@@ -215,12 +219,24 @@ if os.path.exists(source):
             if name == "Zuidergracht" and abs(x - 13) < 2:
                 next(b for b in buildings if b["kind"] == "bank")["number"] = str(number)
 
-places = [("Town hall", -35, 80), ("Bank", 13, -19), ("Cafe", 231.5, 19.5), ("Apartment block", 276, -19.5), ("Locksmith", 255.5, 19.5), ("Church", 336, 64)]
+# ---------------------------------------------------------------- the big part of the island (island_east.py): always behind the old things
+import island_east as east
+import island_east_things as far
+
+far.make()
+streets += far.streets
+buildings += far.buildings
+signs += far.signs
+for mine, more in ((trees, far.trees), (lamps, far.lamps), (bins, far.bins), (racks, far.racks)):
+    mine.extend(more)
+
+places = [("Town hall", -35, 80), ("Bank", 13, -19), ("Cafe", 231.5, 19.5), ("Apartment block", 276, -19.5), ("Locksmith", 255.5, 19.5), ("Church", 336, 64)] + far.places
 data = {
     "about": "Made by tools/make_island.py. Streets, districts, house numbers and places of the whole map, and the buildings of the new island.",
     "districts": [
         {"name": OLD, "minX": -151, "maxX": 151, "minZ": -52, "maxZ": 52}, {"name": HALL, "minX": -151, "maxX": 151, "minZ": 52, "maxZ": 94},
-        {"name": PARK, "minX": -151, "maxX": 151, "minZ": -94, "maxZ": -52}, {"name": NEW, "minX": 151, "maxX": 373, "minZ": -105, "maxZ": 105}],
+        {"name": PARK, "minX": -151, "maxX": 151, "minZ": -94, "maxZ": -52}, {"name": NEW, "minX": 151, "maxX": 373, "minZ": -105, "maxZ": 105}]
+    + [{"name": n, "minX": a, "maxX": b, "minZ": c, "maxZ": d} for n, a, b, c, d in far.DISTRICTS],
     "streets": streets, "buildings": buildings, "signs": signs, "plates": plates, "places": [{"name": a, "x": b, "z": c} for a, b, c in places],
     "trees": [round(v, 2) for v in trees], "lamps": lamps, "bins": bins, "racks": racks, "bays": bays}
 
@@ -242,3 +258,86 @@ for key, value in data.items():
 text = "{\n" + ",\n".join(parts) + "\n}"
 open(OUT, "w", encoding="utf-8", newline="\n").write(text + "\n")
 print(len(streets), "streets,", len(buildings), "buildings,", len(signs), "signs,", len(plates), "plates")
+
+# ---------------------------------------------------------------- the ground, the parking places and the traffic of the big part
+HERE = os.path.dirname(OUT)
+old_spots, old_zones = far.old_spots()
+spots = [(x, z, yaw, n, w, 0.03) for x, z, yaw, n, w in east.BAYS] + old_spots
+flat = []
+for s in spots:
+    flat.extend(s)
+roads = []
+for axis, at, kind, names in east.ROADS:
+    a, b = east.pieces(axis, at, kind, names)
+    roads.append({"axis": axis, "at": at, "kind": kind, "from": a, "to": b})
+ground = {"about": "Made by tools/make_island.py from tools/island_east.py. ground and covers: kind, x0, x1, z0, z1; spots: x, z, yaw, number, width, height; lights: x, z, half width along x and z, arms.",
+          "roads": roads, "boards": [{"text": t, "x": x, "z": z, "yaw": yaw} for x, z, yaw, t in far.boards], "ground": east.rectangles(), "covers": east.covers(), "spots": flat, "lights": [v for one in far.main_lights() for v in one]}
+
+
+def rows(data, wide):
+    out = []
+    for key, value in data.items():
+        if isinstance(value, list) and value and isinstance(value[0], dict):
+            out.append(' "%s": [\n  %s\n ]' % (key, ",\n  ".join(line(v) for v in value)))
+        elif isinstance(value, list):
+            n = wide.get(key, 12)
+            out.append(' "%s": [\n  %s\n ]' % (key, ",\n  ".join(", ".join("%g" % v for v in value[i:i + n]) for i in range(0, len(value), n))))
+        else:
+            out.append(' "%s": %s' % (key, line(value)))
+    return "{\n" + ",\n".join(out) + "\n}\n"
+
+
+def write(name, text):
+    open(os.path.join(HERE, name), "w", encoding="utf-8", newline="\n").write(text)
+
+
+write("Mainland.json", rows(ground, {"ground": 20, "covers": 20, "spots": 24, "lights": 5}))
+zones = [{"id": i + 1, "name": n, "type": "free", "minX": a, "maxX": b, "minZ": c, "maxZ": d} for i, (n, a, b, c, d) in enumerate(east.ZONES + old_zones)]
+write("ParkingZones.json", rows({"about": "Places where cars may stand. type: free (nothing is fined yet). Made by tools/make_island.py.", "zones": zones}, {}))
+
+
+def load(name):
+    """A file that was partly made by hand: what this tool added the last time is taken out first."""
+    data = json.load(open(os.path.join(HERE, name), encoding="utf-8"))
+    return {k: [o for o in v if not (isinstance(o, dict) and o.get("made"))] if isinstance(v, list) else v for k, v in data.items()}
+
+
+def made(items):
+    return [dict(o, made=True) for o in items]
+
+
+graph = load("RoadGraph.json")
+nodes, edges = far.graph(graph)
+graph["nodes"] += made(nodes)
+graph["edges"] += made(edges)
+graph["about"] = graph["about"].replace(" There is no harbour in the world.", "")
+known = {n["id"]: n for n in graph["nodes"]}
+
+
+def on_road(x, z):
+    """The nearest place on a road, so the navigation has a goal a car can reach."""
+    best = None
+    for o in graph["edges"]:
+        a, b = known[o["from"]], known[o["to"]]
+        dx, dz = b["x"] - a["x"], b["z"] - a["z"]
+        t = max(0, min(1, ((x - a["x"]) * dx + (z - a["z"]) * dz) / max(0.01, dx * dx + dz * dz)))
+        px, pz = a["x"] + dx * t, a["z"] + dz * t
+        d = math.hypot(px - x, pz - z)
+        if best is None or d < best[0]:
+            best = (d, px, pz)
+    return round(best[1], 1), round(best[2], 1)
+
+
+graph["places"] += made([{"name": n, "x": on_road(x, z)[0], "z": on_road(x, z)[1]} for n, x, z in far.places])
+write("RoadGraph.json", rows(graph, {}))
+limits = load("SpeedZones.json")
+limits["areas"] += made(far.limits())
+limits["about"] = limits["about"].replace(" There is no harbour in the world.", "")
+limits["cameras"] = far.cameras()
+write("SpeedZones.json", rows(limits, {}))
+poles = load("RoadSigns.json")
+poles["poles"] += made(far.road_signs())
+write("RoadSigns.json", rows(poles, {}))
+from collections import Counter
+print(len(ground["ground"]) // 5, "ground pieces,", len(ground["covers"]) // 5, "covers,", len(spots), "parking places in", len(zones), "zones,", len(nodes), "road nodes")
+print(Counter(b["kind"] for b in buildings), len(trees) // 3, "trees", len(lamps) // 3, "lamps", len(poles["poles"]), "road signs")

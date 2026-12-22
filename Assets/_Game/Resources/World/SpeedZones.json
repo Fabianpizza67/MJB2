@@ -1,13 +1,44 @@
 {
-    "about": "Speed limits in km/h, in world metres (x east, z north). The first area that contains a point counts; anywhere else in the city it is the town limit. The car test area (far north) has no limit. There is no harbour in the world.",
-    "town_kmh": 50,
-    "areas": [
-        { "name": "Stadhuisplein", "kmh": 30, "minX": -60, "maxX": -10, "minZ": 60, "maxZ": 84 },
-        { "name": "Winkelstraat", "kmh": 30, "minX": -10, "maxX": 92, "minZ": 60, "maxZ": 74 },
-        { "name": "Stadslaan", "kmh": 30, "minX": -5, "maxX": 5, "minZ": 17.5, "maxZ": 60 },
-        { "name": "Parklaan", "kmh": 30, "minX": -5, "maxX": 5, "minZ": -60, "maxZ": -17.5 },
-        { "name": "Poortweg, outside town", "kmh": 80, "minX": -151, "maxX": -84, "minZ": 60, "maxZ": 74 },
-        { "name": "Lindeneiland", "kmh": 30, "minX": 156, "maxX": 362, "minZ": -94, "maxZ": 94 }
-    ],
-    "cameras": []
+ "about": "Speed limits in km/h, in world metres (x east, z north). The first area that contains a point counts; anywhere else in the city it is the town limit. The car test area (far north) has no limit.",
+ "town_kmh": 50,
+ "areas": [
+  {"name": "Stadhuisplein", "kmh": 30, "minX": -60, "maxX": -10, "minZ": 60, "maxZ": 84},
+  {"name": "Winkelstraat", "kmh": 30, "minX": -10, "maxX": 92, "minZ": 60, "maxZ": 74},
+  {"name": "Stadslaan", "kmh": 30, "minX": -5, "maxX": 5, "minZ": 17.5, "maxZ": 60},
+  {"name": "Parklaan", "kmh": 30, "minX": -5, "maxX": 5, "minZ": -60, "maxZ": -17.5},
+  {"name": "Poortweg, outside town", "kmh": 80, "minX": -151, "maxX": -84, "minZ": 60, "maxZ": 74},
+  {"name": "Lindeneiland", "kmh": 30, "minX": 156, "maxX": 362, "minZ": -94, "maxZ": 94},
+  {"name": "Zonnebrug to Kraanweg", "kmh": 50, "minX": 362, "maxX": 985, "minZ": 7.5, "maxZ": 18.5, "made": true},
+  {"name": "Maanbrug to Sterrenkade", "kmh": 50, "minX": 362, "maxX": 650, "minZ": -18.5, "maxZ": -7.5, "made": true},
+  {"name": "Marktstraat to Kaasmarkt", "kmh": 50, "minX": 392, "maxX": 650, "minZ": -123.5, "maxZ": -112.5, "made": true},
+  {"name": "Zuidsingel to Vuurtorenweg", "kmh": 50, "minX": 392, "maxX": 985, "minZ": -165.5, "maxZ": -154.5, "made": true},
+  {"name": "Strandlaan to Stationslaan", "kmh": 50, "minX": 644.5, "maxX": 655.5, "minZ": -160, "maxZ": 90, "made": true},
+  {"name": "Tulpenstraat to Narcisstraat", "kmh": 30, "minX": 392, "maxX": 650, "minZ": 51.5, "maxZ": 64.5, "made": true},
+  {"name": "Schippersstraat to Stuurmansstraat", "kmh": 30, "minX": 392, "maxX": 650, "minZ": -64.5, "maxZ": -51.5, "made": true},
+  {"name": "Raadhuislaan to Postlaan", "kmh": 30, "minX": 650, "maxX": 985, "minZ": -81.5, "maxZ": -68.5, "made": true},
+  {"name": "Loodskade to Containerweg", "kmh": 30, "minX": 760, "maxX": 985, "minZ": 53.5, "maxZ": 66.5, "made": true},
+  {"name": "Vestingweg", "kmh": 30, "minX": 985, "maxX": 1020, "minZ": -136.5, "maxZ": -123.5, "made": true},
+  {"name": "Polderlaan", "kmh": 30, "minX": 171.5, "maxX": 184.5, "minZ": -160, "maxZ": -61, "made": true},
+  {"name": "Weidelaan", "kmh": 30, "minX": 318.5, "maxX": 331.5, "minZ": -160, "maxZ": -61, "made": true},
+  {"name": "Bollenlaan to Botermarkt", "kmh": 30, "minX": 385.5, "maxX": 398.5, "minZ": -160, "maxZ": 58, "made": true},
+  {"name": "Hyacintlaan to Vismarkt", "kmh": 30, "minX": 513.5, "maxX": 526.5, "minZ": -160, "maxZ": 58, "made": true},
+  {"name": "Veerstraat", "kmh": 30, "minX": 753.5, "maxX": 766.5, "minZ": 13, "maxZ": 60, "made": true},
+  {"name": "Pakhuisstraat", "kmh": 30, "minX": 863.5, "maxX": 876.5, "minZ": 13, "maxZ": 60, "made": true},
+  {"name": "Griffielaan", "kmh": 30, "minX": 811.5, "maxX": 824.5, "minZ": -160, "maxZ": -75, "made": true},
+  {"name": "Containerkade to Kustweg", "kmh": 30, "minX": 978.5, "maxX": 991.5, "minZ": -160, "maxZ": 60, "made": true},
+  {"name": "Polderweg to Grensweg", "kmh": 80, "minX": -140, "maxX": 392, "minZ": -165.5, "maxZ": -154.5, "made": true},
+  {"name": "Zuiderdijk to Oosterdijk", "kmh": 80, "minX": -140, "maxX": 985, "minZ": -335.5, "maxZ": -324.5, "made": true},
+  {"name": "Duinweg", "kmh": 80, "minX": 644.5, "maxX": 655.5, "minZ": -330, "maxZ": -160, "made": true},
+  {"name": "Westdijk", "kmh": 80, "minX": -145.5, "maxX": -134.5, "minZ": -330, "maxZ": -160, "made": true},
+  {"name": "Boerenweg", "kmh": 80, "minX": 54.5, "maxX": 65.5, "minZ": -330, "maxZ": -160, "made": true},
+  {"name": "Duinzoom", "kmh": 80, "minX": 979.5, "maxX": 990.5, "minZ": -330, "maxZ": -160, "made": true}
+ ],
+ "cameras": [
+  {"id": 1, "name": "Havenweg", "x": 700, "z": 13, "halfWidth": 5.0, "acrossX": false},
+  {"id": 2, "name": "Oosterkade", "x": 585, "z": 13, "halfWidth": 5.0, "acrossX": false},
+  {"id": 3, "name": "Marktstraat", "x": 450, "z": -118, "halfWidth": 5.0, "acrossX": false},
+  {"id": 4, "name": "Molenweg", "x": 120, "z": -160, "halfWidth": 5.0, "acrossX": false},
+  {"id": 5, "name": "Oosterdijk", "x": 820, "z": -330, "halfWidth": 5.0, "acrossX": false},
+  {"id": 6, "name": "Duinweg", "x": 650, "z": -250, "halfWidth": 5.0, "acrossX": true}
+ ]
 }

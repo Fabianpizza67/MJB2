@@ -36,6 +36,8 @@ namespace CityGame.World.Roads
         public float stop;
         /// <summary>Streets along z; the others run along x.</summary>
         public bool alongZ;
+        /// <summary>False when no street leaves the junction on this side.</summary>
+        public bool open;
 
         /// <summary>The right-hand side of somebody driving into the junction.</summary>
         public Vector2 Right => new Vector2(-outward.y, outward.x);
@@ -63,15 +65,30 @@ namespace CityGame.World.Roads
         /// <summary>The next junction along the street is this much later, so a car at 50 km/h often finds green again.</summary>
         private const float JunctionOffset = 8f;
 
-        public static readonly Vector2[] Junctions =
+        private static readonly Vector2[] OldJunctions =
         {
             new Vector2(-115f, 13f), new Vector2(0f, 13f), new Vector2(115f, 13f), new Vector2(-115f, -13f), new Vector2(0f, -13f), new Vector2(115f, -13f)
         };
+
+        /// <summary>The six of the old city, then those of Mainland.json.</summary>
+        public static readonly Vector2[] Junctions = MakeJunctions();
 
         private static LightArm[] arms;
 
         /// <summary>Four per junction: east, west, then the two along z.</summary>
         public static LightArm[] Arms => arms ?? (arms = MakeArms());
+
+        private static Vector2[] MakeJunctions()
+        {
+            float[] more = Island.MainlandData.Current.lights;
+            Vector2[] made = new Vector2[OldJunctions.Length + more.Length / 5];
+            OldJunctions.CopyTo(made, 0);
+            for (int i = 0; i < more.Length / 5; i++)
+            {
+                made[OldJunctions.Length + i] = new Vector2(more[i * 5], more[i * 5 + 1]);
+            }
+            return made;
+        }
 
         private static LightArm[] MakeArms()
         {
@@ -80,6 +97,8 @@ namespace CityGame.World.Roads
             {
                 Vector2 c = Junctions[j];
                 bool middle = Mathf.Approximately(c.x, 0f);
+                int far = j - OldJunctions.Length;
+                float[] more = Island.MainlandData.Current.lights;
                 for (int a = 0; a < 4; a++)
                 {
                     bool alongZ = a >= 2;
@@ -89,7 +108,7 @@ namespace CityGame.World.Roads
                     {
                         id = j * 4 + a, junction = j, centre = c, alongZ = alongZ,
                         outward = alongZ ? new Vector2(0f, sign) : new Vector2(sign, 0f),
-                        halfWidth = !alongZ ? 5f : bridge || middle ? 4f : 3f,
+                        halfWidth = far >= 0 ? more[far * 5 + (alongZ ? 3 : 2)] : !alongZ ? 5f : bridge || middle ? 4f : 3f, open = far < 0 || ((int)more[far * 5 + 4] & (1 << a)) != 0,
                         pole = alongZ ? 7f : 6.6f, crossingFrom = alongZ ? 5.3f : 4.4f, crossingTo = alongZ ? 7.2f : 6.2f, stop = alongZ ? 8f : 8.6f
                     };
                 }
@@ -153,6 +172,10 @@ namespace CityGame.World.Roads
             LightArm[] all = Arms;
             for (int i = 0; i < all.Length; i++)
             {
+                if (!all[i].open)
+                {
+                    continue;
+                }
                 Vector2 c = all[i].centre;
                 float far = Vector2.Dot(before - c, all[i].outward);
                 float near = Vector2.Dot(after - c, all[i].outward);

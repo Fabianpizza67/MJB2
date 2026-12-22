@@ -83,7 +83,7 @@ namespace CityGame.World.Roads
                     MeshParts parts = new MeshParts();
                     for (int a = j * 4; a < j * 4 + 4; a++)
                     {
-                        if (arms[a].alongZ != alongZ)
+                        if (arms[a].alongZ != alongZ || !arms[a].open)
                         {
                             continue;
                         }
@@ -239,7 +239,7 @@ namespace CityGame.World.Roads
             LightArm[] arms = TrafficLights.Arms;
             for (int i = 0; i < MostLights; i++)
             {
-                bool on = i < wanted;
+                bool on = i < wanted && arms[nearest * 4 + i].open;
                 if (on)
                 {
                     LightArm arm = arms[nearest * 4 + i];

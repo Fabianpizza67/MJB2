@@ -92,8 +92,20 @@ namespace CityGame.World.Interiors
             {
                 case "keys": return 1.1f;
                 case "hall": return 2.4f;
+                case "rowhome":
+                case "canalhome": return 1.0f;
+                case "shop": return 1.2f;
+                case "office":
+                case "units": return 1.4f;
+                case "warehouse":
+                case "barn": return 3.2f;
                 default: return 1.7f;
             }
+        }
+
+        public static float EntranceTop(IslandBuilding b)
+        {
+            return b.kind == "hall" ? 2.4f : b.kind == "warehouse" || b.kind == "barn" ? 3.1f : EntranceHeight;
         }
 
         private static void Make()
@@ -112,7 +124,7 @@ namespace CityGame.World.Interiors
                 list.Add(new DoorSpec
                 {
                     index = list.Count, kind = DoorKind.Entrance, building = b, local = new Vector3(b.door, 0f, -0.15f), width = width,
-                    height = b.kind == "hall" ? 2.4f : EntranceHeight, twoLeaves = width > 1.3f
+                    height = EntranceTop(b), twoLeaves = width > 1.3f
                 });
                 InteriorPlans.Doors(b, list);
             }

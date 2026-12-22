@@ -50,7 +50,7 @@ Legend: `~` water, `#` bridge, `=` street (road and red bike lanes), `.` pavemen
 
 ## Streets, speed limits and lights
 
-There is no harbour yet. All names are invented. They are in `Assets/_Game/Resources/World/Island.json` (made by `tools/make_island.py`) and
+All names are invented. They are in `Assets/_Game/Resources/World/Island.json` (made by `tools/make_island.py`) and
 are used by the street signs, the phone, and the car navigation.
 
 | Street | Where | Limit (km/h) |
@@ -63,11 +63,16 @@ are used by the street signs, the phone, and the car navigation.
 | Winkelstraat | z 67, x -10 .. 150 | 30 up to x 92, then 50 |
 | Parkweg | z -67, x -150 .. 150 | 50 |
 | Lindeneiland, all streets | x 156 .. 362 | 30 |
+| New town and harbour, main streets with cycle paths | see below | 50 |
+| New town and harbour, other streets | see below | 30 |
+| Farmland roads | z below -160 | 80 |
 
 Traffic lights stand at (x -115, 0, 115) on both canal streets. Zebra crossings without lights: x 20 on the Shopping Street and on the
 Park Road. The data is in `Assets/_Game/Resources/World` (`RoadGraph.json`, `SpeedZones.json`, `RoadSigns.json`).
 
 ## Districts and all streets
+
+123 streets, bridges and paths in 12 districts.
 
 | District | Streets, bridges and paths |
 |---|---|
@@ -75,6 +80,14 @@ Park Road. The data is in `Assets/_Game/Resources/World` (`RoadGraph.json`, `Spe
 | Stadhuiskwartier | Poortweg, Stadhuisplein, Winkelstraat |
 | Parkbuurt | Parkweg, Vijverpad |
 | Lindeneiland | Eilandbrug, Zuider Eilandbrug, Lindenkade, Wilgenkade, Lindenbrug, Reigersbrug, Eendenbrug, Kastanjelaan, Beukenlaan, Lindenlaan, Wilgenlaan, Torenstraat, Havenstraat, Kerkstraat, Bloemstraat, Kerkpad, Weidepad |
+| Zonnehaven | Zonnebrug, Zonnekade, Oosterkade, Tulpenstraat, Narcisstraat, Bollenlaan, Grensbrug, Hyacintlaan, Vissersbrug, Tulpenpad, Bloemenpad, Dahliapad, Kustpad |
+| Havendistrict | Havenweg, Kraanweg, Loodskade, Containerweg, Veerstraat, Pakhuisstraat, Containerkade, Veerplein, Meeuwenpad |
+| Schipperswijk | Maanbrug, Maankade, Sterrenkade, Schippersstraat, Stuurmansstraat, Loodslaan, Kompaslaan, Ankerlaan, Zeilmakerslaan, Touwpad, Netpad |
+| Marktkwartier | Marktstraat, Kaasmarkt, Zuidsingel, Oostsingel, Botermarkt, Vismarkt, Kruidenpad, Honingpad, Marktplein, Singelpad |
+| Bestuurswijk | Raadhuislaan, Postlaan, Dijkstraat, Vuurtorenweg, Zeelaan, Stationslaan, Griffielaan, Kustweg, Raadspad, Bestuurspark, Zegelpad, Dossierpad, Wachtpad, Zeepad |
+| Polderland | Polderweg, Molenweg, Veldweg, Grensweg, Zuiderdijk, Zanddijk, Hoge Dijk, Oosterdijk, Polderlaan, Weidelaan, Duinweg, Westdijk, Boerenweg, Duinzoom, Korenpad, Haverpad, Klaverpad, Ganzenpad, Kievitpad, Reigerpad, Zuidstrandpad |
+| Vestingeiland | Vestingweg, Slotpad |
+| Strandbuurt | Strandlaan, Strandpad, Schelpenpad |
 
 ## Places on the phone map
 
@@ -91,8 +104,50 @@ Park Road. The data is in `Assets/_Game/Resources/World` (`RoadGraph.json`, `Spe
 
 An island of x 162 .. 362, with one canal (z -5.5 .. 5.5) in the middle. North and south of it: a quay with a road and red cycle paths
 (z 13 and -13), canal houses (fronts at z 21 and -21), a back street with row houses (z 58 and -58) and a footpath along the hedge (z 84 and
--84). Side streets at x 178, 245 and 325. A road bridge at x 245 and foot and cycle bridges at x 210 and 292. The east end of the Havenstraat
-is empty, to leave room for a harbour. Every home has a number; only the places in the table above can be entered.
+-84). Side streets at x 178, 245 and 325. A road bridge at x 245 and foot and cycle bridges at x 210 and 292. At the east end are two car parks
+and the bridges to the new town. Every home has a number; only the places in the table above can be entered.
+
+## The big part (new town, harbour, farmland, prison island)
+
+Made from `tools/island_east.py` (ground, roads, parking) and `tools/island_east_things.py` (buildings, trees, signs). The land goes from x -162
+to 1020 and from z -365 to 105; the sea is all around it.
+
+```
+ z 105  |~~~old city~~~|~Lindeneiland~| rows of houses, paths     | beach | ferry terminal | cargo quay |~
+ z  60  |              |              | Tulpenstraat, Narcisstraat |       | Loodskade, warehouses       |~
+ z  13  |              |              = Zonnekade, Oosterkade ===== Havenweg ====== Kraanweg ===========|~
+ z -13  |              |              = Maankade, Sterrenkade =====|  offices, warehouses               |~
+ z -58  |              |              | Schippersstraat (blocks)   |  police, post office, food bank    |~
+ z -118 |~~~~~~~~~~~~~~|~~~~~~~~~~~~~~| Marktstraat: shops, supermarket | Raadhuislaan z -75            |~~ bridge to the prison island (z -130)
+ z -160 |==== Polderweg == Molenweg == Veldweg == Zuidsingel == Dijkstraat == Vuurtorenweg =============|~
+ z -250 | farms, fields   | airport west (empty) | fields           | airport east (empty)              |~
+ z -330 |==== Zuiderdijk === Zanddijk === Hoge Dijk === Oosterdijk ======================================|~
+```
+
+| Place | Address | Where |
+|---|---|---|
+| Supermarket Marktstraat | Marktstraat 14 | (471, -124) |
+| Shopping street | - | (520, -118) |
+| Police station | Raadhuislaan 1 | (698, -67) |
+| Post office | Raadhuislaan 3 | (760, -67) |
+| Food bank | Postlaan 1 | (828, -67) |
+| Harbour office | Containerweg 2 | (906, 65) |
+| Ferry terminal | Loodskade 2 | (826, 65) |
+| Cargo quay | - | (1004, 60) |
+| Warehouse | Containerkade 1 | (981, 38) |
+| Beach | - | (700, 80) |
+| Prison island | - | (1092, -124) |
+| Farmland | - | (60, -170) |
+| South sea dyke | - | (300, -330) |
+| Land kept for an airport (west) | - | (285, -245) |
+| Land kept for an airport (east) | - | (815, -245) |
+
+Traffic lights: the six of the old city and 12 junctions of the big part. Speed cameras: Havenweg, Oosterkade, Marktstraat, Molenweg, Oosterdijk and Duinweg.
+
+### Parking
+
+607 marked places. `ParkingZones.json` has the zones (number, name, bounds, type `free`): bays along the streets, car parks P1 to P10 in the big part,
+P11 at the town hall square, P12 near the bank and the park, P13 at the cafe and P14 at the apartment block.
 
 ## Roads check
 

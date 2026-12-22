@@ -6,8 +6,8 @@ namespace CityGame.World.Expansion
 {
     /// <summary>
     /// The edge of the world: a hedge along the inner quay of the outer canal, invisible safety walls on the
-    /// quay line (from below the canal bed to 12 m up), and beyond the water a far bank with rows of distant
-    /// building silhouettes, so there is never a visible edge or a way off the map.
+    /// quay line (from below the canal bed to 12 m up), and the sea around the whole map with another shore far in
+    /// the north, so there is never a visible edge or a way off the map.
     /// </summary>
     public static class BoundaryPart
     {
@@ -71,32 +71,34 @@ namespace CityGame.World.Expansion
             BuildingKit.Blocker(parent, "BoundarySouth", new Vector3(0f, centerY, -BoundaryZ), new Vector3(spanX, height, QuayWall), Quaternion.identity);
         }
 
-        /// <summary>Unreachable far bank: grass and three rows of simple dark blocks of varying height.</summary>
+        /// <summary>The sea on all sides, and far in the north another shore with rows of simple blocks of varying height.</summary>
         private static void BuildFarBank(Transform parent, CityPalette p)
         {
-            Material grass = p.Get("Ground_GreyGreen");
+            Material water = p.Get("Water_Canal");
+            Material bed = p.Get("CanalBed");
+            float west = MainWestX - SeaRoom;
+            float east = MainEastX + SeaRoom;
+            const float edge = 0.6f;
+            TerrainPart.WaterRect(parent, "SeaNorth", west, east, MainNorthZ + edge, FarShoreZ, water, bed);
+            TerrainPart.WaterRect(parent, "SeaSouth", west, east, MainSouthZ - SeaRoom, MainSouthZ - edge, water, bed);
+            TerrainPart.WaterRect(parent, "SeaWest", west, MainWestX - edge, MainSouthZ - edge, MainNorthZ + edge, water, bed);
+            // Around the island of the prison.
+            float land = MainEastX + edge;
+            TerrainPart.WaterRect(parent, "SeaEast_Near", land, PrisonWestX - edge, MainSouthZ - edge, MainNorthZ + edge, water, bed);
+            TerrainPart.WaterRect(parent, "SeaEast_North", PrisonWestX - edge, PrisonEastX + edge, PrisonNorthZ + edge, MainNorthZ + edge, water, bed);
+            TerrainPart.WaterRect(parent, "SeaEast_South", PrisonWestX - edge, PrisonEastX + edge, MainSouthZ - edge, PrisonSouthZ - edge, water, bed);
+            TerrainPart.WaterRect(parent, "SeaEast_Far", PrisonEastX + edge, east, MainSouthZ - edge, MainNorthZ + edge, water, bed);
+
             Material farA = p.Get("Backdrop_Far");
             Material farB = p.Get("Backdrop_FarDark");
-
-            PropKit.Block(parent, "FarBankNorth", -FarBankX, FarBankEastX, -0.5f, 0f, WorldHalfZ, FarBankZ, grass, false);
-            PropKit.Block(parent, "FarBankSouth", -FarBankX, FarBankEastX, -0.5f, 0f, -FarBankZ, -WorldHalfZ, grass, false);
-            PropKit.Block(parent, "FarBankEast", EastWorldX, FarBankEastX, -0.5f, 0f, -WorldHalfZ, WorldHalfZ, grass, false);
-            PropKit.Block(parent, "FarBankWest", -FarBankX, -WorldHalfX, -0.5f, 0f, -WorldHalfZ, WorldHalfZ, grass, false);
-
+            PropKit.Block(parent, "FarShore", west, east, -0.5f, 1f, FarShoreZ, FarShoreZ + 90f, p.Get("Ground_GreyGreen"), false);
             System.Random random = new System.Random(4242);
             float[] rowOffsets = { 12f, 28f, 48f };
-            float[] minHeights = { 6f, 10f, 15f };
-            float[] maxHeights = { 12f, 18f, 28f };
+            float[] minHeights = { 9f, 16f, 24f };
+            float[] maxHeights = { 16f, 28f, 44f };
             for (int row = 0; row < rowOffsets.Length; row++)
             {
-                float zRow = WorldHalfZ + rowOffsets[row];
-                float xRow = WorldHalfX + rowOffsets[row];
-                SkylineRow(parent, "SkylineNorth_" + row, -FarBankX, FarBankEastX, zRow, true, 1f, minHeights[row], maxHeights[row], random, farA, farB);
-                SkylineRow(parent, "SkylineSouth_" + row, -FarBankX, FarBankEastX, -zRow, true, -1f, minHeights[row], maxHeights[row], random, farA, farB);
-                SkylineRow(parent, "SkylineEast_" + row, -WorldHalfZ - rowOffsets[row], WorldHalfZ + rowOffsets[row], EastWorldX + rowOffsets[row], false, 1f,
-                    minHeights[row], maxHeights[row], random, farA, farB);
-                SkylineRow(parent, "SkylineWest_" + row, -WorldHalfZ - rowOffsets[row], WorldHalfZ + rowOffsets[row], -xRow, false, -1f,
-                    minHeights[row], maxHeights[row], random, farA, farB);
+                SkylineRow(parent, "SkylineNorth_" + row, west, east, FarShoreZ + rowOffsets[row], true, 1f, minHeights[row], maxHeights[row], random, farA, farB);
             }
 
             MeshRenderer[] renderers = parent.GetComponentsInChildren<MeshRenderer>(true);

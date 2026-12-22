@@ -36,7 +36,7 @@ namespace CityGame.World.Roads
             for (int i = arm.junction * 4; i < arm.junction * 4 + 4; i++)
             {
                 // Its street leaves to the right of the driver.
-                if (Vector2.Dot(all[i].outward, arm.Right) > 0.9f)
+                if (all[i].open && Vector2.Dot(all[i].outward, arm.Right) > 0.9f)
                 {
                     return all[i];
                 }
@@ -57,7 +57,10 @@ namespace CityGame.World.Roads
             LightArm[] arms = TrafficLights.Arms;
             for (int i = 0; i < arms.Length; i++)
             {
-                BuildArm(parent, arms[i], p);
+                if (arms[i].open)
+                {
+                    BuildArm(parent, arms[i], p);
+                }
             }
         }
 
@@ -134,6 +137,10 @@ namespace CityGame.World.Roads
         /// <summary>The side streets are road on the bridges and pavement everywhere else.</summary>
         private static float SurfaceAt(in LightArm arm, Vector2 at)
         {
+            if (arm.junction >= 6)
+            {
+                return MapLayout.RoadTop;
+            }
             bool bridge = arm.outward.y * arm.centre.y < 0f;
             return bridge ? MapLayout.RoadTop : MapLayout.SidewalkTop;
         }
