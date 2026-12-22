@@ -205,7 +205,7 @@ namespace CityGame.Server
                 }
                 store.AcceptRules(account.id, RulesVersion);
             }
-            if (sessions.IsOnline(account.id))
+            if (!sessions.FreeForLogin(account.id))
             {
                 LogLogin(account.username, ip, "refused: already online");
                 return Refuse(AuthCodes.AlreadyOnline, AuthTexts.AlreadyOnline);

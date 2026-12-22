@@ -25,7 +25,7 @@ namespace CityGame.Net
     {
         public const string UpdateGame = "Update the game: your version does not match the server.";
         public const string ServerFull = "Server is full. Try again later.";
-        public const string AlreadyOnline = "Already logged in.";
+        public const string AlreadyOnline = "This account is already in the game on another computer. Log out there first.";
         public const string WrongLogin = "Wrong username or password.";
         public const string Unavailable = "The server is temporarily unavailable. Try again in a minute.";
         /// <summary>The same for every reason, so nobody can find out which codes exist.</summary>

@@ -31,7 +31,8 @@ namespace CityGame.Network.Server
         private const int StoreRetryMs = 5000;
         private const int ActiveFrameRate = 30;
         private const int EmptyFrameRate = 10;
-        private const int DisconnectTimeoutMs = 15000;
+        /// <summary>The network library itself gives up a little later than dead_connection_seconds, which is the rule that counts.</summary>
+        private const int LibraryExtraMs = 5000;
         private const int PacketQueueSize = 512;
         private const float PurgeIntervalSeconds = 24f * 3600f;
 
@@ -241,7 +242,7 @@ namespace CityGame.Network.Server
         {
             UnityTransport transport = network.GetComponent<UnityTransport>();
             transport.SetConnectionData("0.0.0.0", (ushort)config.game_port, "0.0.0.0");
-            transport.DisconnectTimeoutMS = DisconnectTimeoutMs;
+            transport.DisconnectTimeoutMS = config.dead_connection_seconds * 1000 + LibraryExtraMs;
             transport.MaxPacketQueueSize = PacketQueueSize;
             network.NetworkConfig.ConnectionApproval = true;
             HookSessions();
@@ -249,6 +250,7 @@ namespace CityGame.Network.Server
             {
                 throw new InvalidOperationException("UDP port " + config.game_port + " could not be opened. Is another server running?");
             }
+            WatchConnections();
         }
 
         private void Update()

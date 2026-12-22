@@ -21,10 +21,6 @@ namespace CityGame.Network.Server
     public partial class ServerHost
     {
         private const int LoadWaitMs = 6000;
-        private const float SweepInterval = 1f;
-        private const double EnterTimeoutSeconds = 20d;
-
-        private float nextSweep;
         private bool sawConnection;
 
         private void HookSessions()
@@ -191,6 +187,7 @@ namespace CityGame.Network.Server
                 return;
             }
             session.entered = true;
+            session.HeardAt = OnlineSessions.Now;
             CityGame.Voice.VoiceServerRunner.Refresh(clientId);
             queue.Add(new LoginLogJob { name = session.username, ip = session.ip, result = "login" });
             ServerLog.Info(session.username + " joined (" + sessions.Count + "/" + config.max_players + ").");
@@ -228,29 +225,6 @@ namespace CityGame.Network.Server
             {
                 queue.Add(new LoginLogJob { name = session.username, ip = session.ip, result = "logout" });
                 ServerLog.Info(session.username + " left (" + sessions.Count + "/" + config.max_players + ").");
-            }
-        }
-
-        /// <summary>Frees accounts whose connection vanished while the character was still loading.</summary>
-        private void UpdateSessions()
-        {
-            if (Time.unscaledTime < nextSweep)
-            {
-                return;
-            }
-            nextSweep = Time.unscaledTime + SweepInterval;
-            if (sessions.Count == 0)
-            {
-                return;
-            }
-            List<OnlineSession> all = sessions.Snapshot();
-            for (int i = 0; i < all.Count; i++)
-            {
-                if (!network.ConnectedClients.ContainsKey(all[i].clientId)
-                    && (DateTime.UtcNow - all[i].connectedAt).TotalSeconds > EnterTimeoutSeconds)
-                {
-                    Release(all[i]);
-                }
             }
         }
 

@@ -2247,12 +2247,23 @@ Reported on the live server (build 4, protocol 14): voice between the Windows PC
 - Protocol 16, build 7. `life.config.json` is kept by `update-server.sh` like the other two settings files, and the server build has its example.
 - **Police cars** are stored without a citizen number instead of a made-up one, so the column in the database cannot refuse them.
 - **Load on the server** was measured with 10 real clients, not 32: this PC has not enough free memory for 32 (see PERF.md).
-- **Open: getting back in after a crash.** With the server in the Unity editor on Windows, a client program that is killed cannot connect again: its new game connection gets no answer for 10 seconds.
-  The others stay connected, the server cleans up after 15 seconds, and logging out and in again works. The connection code did not change in this build, so it is probably older. The cause was not found,
-  and it was not tried on Linux. Try it on the live server: end the game with the task manager and log in again. The online test does not check it.
+- Getting back in after a killed game did not work at this point. Solved afterwards, see "After the report: getting back in".
 
 ### Part 11: the builds
 - Build 7, protocol 16 is ready in `Builds\release-ready` (Windows, Linux, Mac, `latest.json`, notes) and `Builds\Server`. Nothing is published, deployed or pushed.
 - Everything of build 6 went to `Builds\OLD-do-not-send`, this time also the unpacked client folders, `latest.json` and the notes, so nothing is lost.
 - The Windows client was started for 15 seconds without a screen and had no errors. The Mac and Linux clients and the Linux server were built but not started: there is no such machine here.
 - **Not measured again:** frame times inside the new rooms and at the harbour with ships. The test time for this run was used up.
+
+### After the report: getting back in after a killed game
+Two causes, both older than build 7:
+- **The server went deaf (Windows only).** A packet to a computer whose game was killed comes back as an error on the socket of a Windows server. Unity Transport 2.6.0 loses one of its 512 receive buffers for every
+  such error (`UDPNetworkInterface.cs`, the failed requests in `ReceiveJob` are skipped without giving the buffer back). After some seconds no buffer is left: nobody can connect, and the *other* players drop
+  out too. A server on Windows (also the host in the editor) now uses its own small UDP socket with those errors switched off (`Network/Sockets`). Clients, and servers on Linux, keep the standard one. The package itself was not changed.
+- **The account stayed locked for 15 seconds** on every system, because only the network library noticed a dead connection.
+- **Now:** every client says "still here" twice a second (`ConnectionPulse`). 10 seconds of silence ends a connection (`dead_connection_seconds`). A login with the right password looks at the old connection first: it says something
+  within a moment = really in the game, refused with a clear text; 3 seconds of silence (`takeover_silence_seconds`) = dead, and the new login takes its place. The old session leaves by the normal way out, so everything is
+  put away and saved once, and the new session is only loaded after that was stored.
+- A computer that is still busy with its first look at the world gets 10 seconds more. After a hiccup of the server itself, it first reads what was waiting before it throws anybody out.
+- Dragging the window of the game on Windows stops the game while the mouse is down. Longer than 10 seconds of that now ends the connection; it was 15 seconds.
+- **Linux:** a UDP socket that is not connected does not get these errors there, and behind nginx the server only ever talks to nginx, so the first cause should not exist on the VM. The second one did, and its fix does not depend on the system. Not tried on Linux.

@@ -378,6 +378,12 @@ tables. **Going back:** put the old server program and the old clients back; a p
 were already moved to the pockets are not seen by the old server; the top of `012_items.sql` has the line that gives them back, and every file has the
 `DROP TABLE` line for when you want the tables gone. Not tried on a real MariaDB yet.
 
+### Players who drop out
+
+In `server.config.json` (restart needed): `dead_connection_seconds` (10): a player whose computer says nothing for so long is out of the game.
+`takeover_silence_seconds` (3): somebody who logs in again takes the place of their own dead connection after so much silence. An account that is really in
+the game is refused: "This account is already in the game on another computer". Without these lines in the file the defaults count.
+
 ## 7. Something is wrong
 
 - **"Cannot reach the server" at login**: `https://GAME-DOMAIN/health` does not work either? Check the A record, port 443

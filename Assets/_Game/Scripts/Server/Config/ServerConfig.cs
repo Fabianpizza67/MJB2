@@ -72,6 +72,12 @@ namespace CityGame.Server
         public int voice_bitrate_cap = 64000;
         public int group_call_max = 8;
 
+        /// <summary>A player whose computer says nothing for this many seconds is out of the game.</summary>
+        public int dead_connection_seconds = 10;
+
+        /// <summary>Somebody who logs in with the right password takes the place of their own old connection when that says nothing for this many seconds.</summary>
+        public int takeover_silence_seconds = 3;
+
         /// <summary>Reads the file (missing = defaults) and the environment. Throws FormatException with a clear text.</summary>
         public static ServerConfig Load(string path, Func<string, string> environment)
         {
@@ -143,6 +149,8 @@ namespace CityGame.Server
             RequireRange(voice_max_talkers_per_listener, 1, 16, nameof(voice_max_talkers_per_listener));
             RequireRange(voice_bitrate_cap, 8000, 128000, nameof(voice_bitrate_cap));
             RequireRange(group_call_max, 2, 32, nameof(group_call_max));
+            RequireRange(dead_connection_seconds, 5, 120, nameof(dead_connection_seconds));
+            RequireRange(takeover_silence_seconds, 2, 10, nameof(takeover_silence_seconds));
             if (!(voice_range_m >= 3f && voice_range_m <= 100f))
             {
                 throw new FormatException("voice_range_m must be between 3 and 100.");

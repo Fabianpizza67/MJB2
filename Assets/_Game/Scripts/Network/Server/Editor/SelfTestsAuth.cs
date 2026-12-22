@@ -182,6 +182,34 @@ namespace CityGame.Network.Server.EditorTools
             sessions.Release(first);
             Check(!sessions.IsOnline(1) && sessions.Reserve(new OnlineSession { accountId = 3, username = "c", clientId = 14 }) == OnlineSessions.ReserveResult.Ok,
                 "session: leaving makes room");
+            TakingOver();
+        }
+
+        /// <summary>The login service asks from another thread; here a second thread plays the game that ends connections.</summary>
+        private static void TakingOver()
+        {
+            OnlineSessions sessions = new OnlineSessions(4);
+            OnlineSession old = new OnlineSession { accountId = 5, username = "e", clientId = 21 };
+            sessions.Reserve(old);
+            Check(sessions.FreeForLogin(6) && !sessions.FreeForLogin(5), "take over: a free account at once, and never without a game thread");
+            sessions.TakeOverSilenceMs = 600;
+            using (System.Threading.Timer alive = new System.Threading.Timer(_ => old.HeardAt = OnlineSessions.Now, null, 0, 50))
+            {
+                Check(!sessions.FreeForLogin(5) && !old.LeaveAsked && sessions.IsOnline(5), "take over: a living connection is left alone and the login is refused");
+            }
+            System.Threading.Thread.Sleep(100);
+            using (System.Threading.Timer game = new System.Threading.Timer(_ =>
+            {
+                if (old.LeaveAsked)
+                {
+                    sessions.Release(old);
+                }
+            }, null, 0, 20))
+            {
+                long from = OnlineSessions.Now;
+                Check(sessions.FreeForLogin(5) && !sessions.IsOnline(5), "take over: a silent connection makes place");
+                Check(OnlineSessions.Now - from < 2000, "take over: soon after the silence");
+            }
         }
 
         private static void Durations()
