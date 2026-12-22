@@ -16,7 +16,8 @@ namespace CityGame.World.Interiors
             roomMin = new Vector3(x0, y0, z0);
             roomMax = new Vector3(x1, y1, z1);
             hasRoom = true;
-            floorLook = floor;
+            roomFloor = floor;
+            FloorAgain();
             float f = y0 + FloorLift;
             Use(floor);
             mesh.Face(new Vector3(x0, f, z0), new Vector3(x1, f, z0), new Vector3(x1, f, z1), new Vector3(x0, f, z1), Vector3.up, floor.colour);

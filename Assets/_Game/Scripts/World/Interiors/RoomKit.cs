@@ -49,6 +49,10 @@ namespace CityGame.World.Interiors
         private Vector3 roomMax;
         private bool hasRoom;
         private Look floorLook = White;
+        private Look roomFloor = White;
+        /// <summary>Corners of small round goods on shelves; fewer where there are hundreds.</summary>
+        public int Sides = 8;
+        private float floorHigh = FloorLift;
 
         /// <summary>The kind of plain surfaces: a normal room, or one with a tired lamp.</summary>
         public SurfaceKind Surface { get; set; } = SurfaceKind.Room;
@@ -278,12 +282,12 @@ namespace CityGame.World.Interiors
         /// <summary>The soft shadow of something that stands on the floor: the same floor again, darker in the middle and equal at the edge.</summary>
         public void Shadow(float x0, float x1, float z0, float z1, float spread = 0.16f, float dark = 0.42f)
         {
-            if (mesh.OnlySolids)
+            if (mesh.OnlySolids || !hasRoom)
             {
                 return;
             }
             Use(floorLook);
-            float y = FloorLift + 0.004f;
+            float y = floorHigh + 0.004f;
             int[] inner = new int[4];
             int[] outer = new int[4];
             for (int i = 0; i < 4; i++)
@@ -301,6 +305,21 @@ namespace CityGame.World.Interiors
                 int j = (i + 1) % 4;
                 Quad(inner[i], inner[j], outer[j], outer[i], Vector3.up);
             }
+        }
+
+        /// <summary>Another floor on a part of the room. What is put down from now on throws its shadow on this one, until <see cref="FloorAgain"/>.</summary>
+        public void FloorOn(float x0, float x1, float z0, float z1, Look look)
+        {
+            floorLook = look;
+            floorHigh = 0.021f;
+            Box(x0, x1, FloorLift, floorHigh, z0, z1, look, false, Faces.Bottom);
+        }
+
+        /// <summary>The shadows fall on the first floor of the room again.</summary>
+        public void FloorAgain()
+        {
+            floorLook = roomFloor;
+            floorHigh = FloorLift;
         }
 
         /// <summary>A solid block that is not drawn, from the floor of the current place.</summary>

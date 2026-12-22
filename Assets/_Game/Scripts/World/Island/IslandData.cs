@@ -70,7 +70,11 @@ namespace CityGame.World.Island
         public int colour;
         public int seed;
 
-        public bool CanEnter => kind == "flats" || kind == "bank" || kind == "cafe" || kind == "keys" || kind == "hall";
+        /// <summary>Everything but the old houses of the old city and Lindeneiland, the church and the farmhouses.</summary>
+        public bool CanEnter => kind != "canal" && kind != "row" && kind != "church" && kind != "farm";
+
+        /// <summary>A home from a template: its rooms only have to be there when somebody is close.</summary>
+        public bool IsHome => kind == "canalhome" || kind == "rowhome" || kind == "units";
 
         /// <summary>The floor of the ground floor: the town hall stands on a plinth.</summary>
         public float FloorY => kind == "hall" ? 0.75f : MapLayout.SidewalkTop;

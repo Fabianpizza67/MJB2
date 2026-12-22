@@ -118,6 +118,10 @@ namespace CityGame.World.Interiors
                     }
                 }
             }
+            if (eye != null)
+            {
+                DoorView.ShowNear(eye.transform.position);
+            }
             for (int i = 0; i < slots.Count; i++)
             {
                 Slot s = slots[i];
@@ -129,7 +133,7 @@ namespace CityGame.World.Interiors
                 }
                 s.distance = seen;
                 bool isSeen = s.seen != null || s.work != null;
-                bool wantSeen = seen < s.part.range + (isSeen ? InteriorPlans.Slack : 0f);
+                bool wantSeen = seen < s.part.range + (isSeen ? InteriorPlans.Slack : 0f) || (s.part.range < InteriorPlans.OpenRange && seen < InteriorPlans.OpenRange && s.part.EntranceOpen);
                 bool wantSolid = wantSeen || near < s.part.range + ServerExtra + (s.solid != null ? InteriorPlans.Slack : 0f);
                 if (wantSolid && s.solid == null)
                 {

@@ -93,8 +93,8 @@ namespace CityGame.World.Interiors
                     switch (kind)
                     {
                         case 0: // tins
-                            Round(x + 0.045f, y, z, 0.04f, 0.04f, Mathf.Min(0.11f, room), c, 8);
-                            Round(x + 0.045f, y + 0.02f, z, 0.041f, 0.041f, 0.06f, White, 8, false);
+                            Round(x + 0.045f, y, z, 0.04f, 0.04f, Mathf.Min(0.11f, room), c, Sides);
+                            Round(x + 0.045f, y + 0.02f, z, 0.041f, 0.041f, 0.06f, White, Sides, false);
                             used = 0.095f;
                             break;
                         case 1: // packets
@@ -107,13 +107,13 @@ namespace CityGame.World.Interiors
                             break;
                         }
                         case 3: // jars
-                            Round(x + 0.045f, y, z, 0.04f, 0.04f, Mathf.Min(0.1f, room - 0.02f), c, 8);
-                            Round(x + 0.045f, y + Mathf.Min(0.1f, room - 0.02f), z, 0.035f, 0.035f, 0.02f, new Look(196, 60, 50), 8);
+                            Round(x + 0.045f, y, z, 0.04f, 0.04f, Mathf.Min(0.1f, room - 0.02f), c, Sides);
+                            Round(x + 0.045f, y + Mathf.Min(0.1f, room - 0.02f), z, 0.035f, 0.035f, 0.02f, new Look(196, 60, 50), Sides);
                             used = 0.1f;
                             break;
                         case 4: // bottles
-                            Round(x + 0.04f, y, z, 0.035f, 0.035f, Mathf.Min(0.17f, room * 0.65f), c, 8, false);
-                            Round(x + 0.04f, y + Mathf.Min(0.17f, room * 0.65f), z, 0.035f, 0.013f, Mathf.Min(0.08f, room * 0.25f), c, 8);
+                            Round(x + 0.04f, y, z, 0.035f, 0.035f, Mathf.Min(0.17f, room * 0.65f), c, Sides, false);
+                            Round(x + 0.04f, y + Mathf.Min(0.17f, room * 0.65f), z, 0.035f, 0.013f, Mathf.Min(0.08f, room * 0.25f), c, Sides);
                             used = 0.085f;
                             break;
                         case 5: // boxes

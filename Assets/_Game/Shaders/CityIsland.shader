@@ -24,6 +24,14 @@ Shader "CityGame/Island"
         half _CityNight;
         half _CityLines;
         half _CityFlicker;
+
+        // A painted door (kind 7) sinks into the ground near the eye, where the real door is shown. The distance is also in DoorView.
+        float3 FarDoor(float3 positionWS, float kind)
+        {
+            float2 away = positionWS.xz - _WorldSpaceCameraPos.xz;
+            positionWS.y -= abs(kind - 7.0) < 0.5 && dot(away, away) < 54.0 * 54.0 ? 40.0 : 0.0;
+            return positionWS;
+        }
         ENDHLSL
 
         Pass
@@ -69,9 +77,8 @@ Shader "CityGame/Island"
             Varyings Vert(Attributes input)
             {
                 Varyings output;
-                VertexPositionInputs p = GetVertexPositionInputs(input.positionOS.xyz);
-                output.positionCS = p.positionCS;
-                output.positionWS = p.positionWS;
+                output.positionWS = FarDoor(TransformObjectToWorld(input.positionOS.xyz), input.uv.x);
+                output.positionCS = TransformWorldToHClip(output.positionWS);
                 output.normalWS = TransformObjectToWorldNormal(input.normalOS);
                 half4 c = input.color;
                 #if !defined(UNITY_COLORSPACE_GAMMA)
@@ -269,9 +276,9 @@ Shader "CityGame/Island"
             #pragma vertex DepthVert
             #pragma fragment DepthFrag
 
-            float4 DepthVert(float4 positionOS : POSITION) : SV_POSITION
+            float4 DepthVert(float4 positionOS : POSITION, half2 uv : TEXCOORD0) : SV_POSITION
             {
-                return TransformObjectToHClip(positionOS.xyz);
+                return TransformWorldToHClip(FarDoor(TransformObjectToWorld(positionOS.xyz), uv.x));
             }
 
             half DepthFrag() : SV_Target

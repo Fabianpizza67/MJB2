@@ -13,7 +13,16 @@ namespace CityGame.World.Interiors
         BankCounter = 3,
         CafeCounter = 4,
         FlatInside = 5,
-        JobBoard = 6
+        JobBoard = 6,
+        /// <summary>The till of the supermarket, and its shelves.</summary>
+        MarketTill = 7,
+        MarketShelf = 8,
+        FoodBank = 9,
+        HarbourDesk = 10,
+        PostDesk = 11,
+        PoliceDesk = 12,
+        PoliceLocker = 13,
+        PrisonDesk = 14
     }
 
     public struct DeskSpec
@@ -35,6 +44,23 @@ namespace CityGame.World.Interiors
         /// <summary>In the building's space.</summary>
         public Bounds bounds;
         public float range;
+        private DoorSpec entrance;
+
+        /// <summary>Its front door is open, so somebody on the street can look in.</summary>
+        public bool EntranceOpen
+        {
+            get
+            {
+                if (entrance == null)
+                {
+                    for (int i = 0; i < DoorPlan.All.Count && entrance == null; i++)
+                    {
+                        entrance = DoorPlan.All[i].building == building && DoorPlan.All[i].kind == DoorKind.Entrance ? DoorPlan.All[i] : null;
+                    }
+                }
+                return entrance != null && CityDoors.IsOpen(entrance);
+            }
+        }
 
         public float Distance(Vector3 world)
         {
@@ -47,6 +73,9 @@ namespace CityGame.World.Interiors
     {
         public const float ShopRange = 24f;
         public const float FlatRange = 9f;
+
+        /// <summary>A home whose front door is open is shown from this far.</summary>
+        public const float OpenRange = 26f;
 
         /// <summary>How much further away a part must be before it goes again.</summary>
         public const float Slack = 6f;
@@ -79,7 +108,7 @@ namespace CityGame.World.Interiors
             {
                 Bounds whole = new Bounds();
                 whole.SetMinMax(new Vector3(-b.width * 0.5f, 0f, -b.depth), new Vector3(b.width * 0.5f, b.floorHeight, 0f));
-                list.Add(new InteriorPart { building = b, number = 0, bounds = whole, range = ShopRange });
+                list.Add(new InteriorPart { building = b, number = 0, bounds = whole, range = b.IsHome ? FlatRange : ShopRange });
                 return;
             }
             for (int f = 0; f < b.floors; f++)
@@ -112,12 +141,19 @@ namespace CityGame.World.Interiors
                 case "flats":
                     FlatRooms.Doors(b, list);
                     break;
+                case "units":
+                    HomeRooms.UnitDoors(b, list);
+                    break;
+                case "police":
+                case "prison":
+                    LawRooms.Doors(b, list);
+                    break;
             }
         }
 
-        private static DoorSpec Inner(IslandBuilding b, Vector3 at, float turn, float width)
+        internal static DoorSpec Inner(IslandBuilding b, Vector3 at, float turn, float width, DoorKind kind = DoorKind.Inner, int number = 0)
         {
-            return new DoorSpec { kind = DoorKind.Inner, building = b, part = 0, local = at, turn = turn, width = width, height = 2.1f };
+            return new DoorSpec { kind = kind, cell = number, building = b, part = 0, local = at, turn = turn, width = width, height = 2.1f };
         }
 
         /// <summary>Makes the rooms of a part. Any thread.</summary>
@@ -140,6 +176,20 @@ namespace CityGame.World.Interiors
                     break;
                 case "flats":
                     FlatRooms.Build(mesh, part.building, part.number, desks);
+                    break;
+                case "rowhome":
+                case "canalhome":
+                    HomeRooms.House(mesh, part.building);
+                    break;
+                case "units":
+                    HomeRooms.Units(mesh, part.building);
+                    break;
+                case "police":
+                case "prison":
+                    LawRooms.Build(mesh, part.building, desks);
+                    break;
+                default:
+                    WorkRooms.Build(mesh, part.building, desks);
                     break;
             }
             return mesh;

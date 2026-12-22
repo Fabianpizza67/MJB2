@@ -9,6 +9,8 @@ namespace CityGame.World.Interiors
     public sealed class DoorView : MonoBehaviour
     {
         public const string LeafName = "DoorLeaf";
+        /// <summary>Front doors of the new town are drawn from this near; further away the wall has a painted one (the same number is in the shader).</summary>
+        private const float SeenFrom = 58f;
         private const float OpenAngle = 96f;
         private const float DegreesPerSecond = 260f;
 
@@ -17,6 +19,7 @@ namespace CityGame.World.Interiors
 
         private readonly Transform[] leaves = new Transform[2];
         private readonly BoxCollider[] colliders = new BoxCollider[2];
+        private readonly MeshRenderer[] renderers = new MeshRenderer[2];
         private int count;
         private float angle;
         private float target;
@@ -55,6 +58,7 @@ namespace CityGame.World.Interiors
                     MeshRenderer renderer = leaf.AddComponent<MeshRenderer>();
                     renderer.sharedMaterial = IslandWorld.Material;
                     renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    view.renderers[i] = renderer;
                 }
                 view.leaves[i] = leaf.transform;
                 view.colliders[i] = box;
@@ -74,6 +78,51 @@ namespace CityGame.World.Interiors
             for (int i = 0; i < All.Count; i++)
             {
                 All[i].Refresh(atOnce);
+            }
+        }
+
+        /// <summary>Only the doors near the eye are drawn. Called a few times per second.</summary>
+        public static void ShowNear(Vector3 eye)
+        {
+            for (int i = 0; i < All.Count; i++)
+            {
+                DoorView v = All[i];
+                if (v.Door.kind != DoorKind.Entrance || !v.Door.building.InTown || v.renderers[0] == null)
+                {
+                    continue;
+                }
+                bool show = (v.transform.position - eye).sqrMagnitude < SeenFrom * SeenFrom;
+                if (v.renderers[0].enabled != show)
+                {
+                    v.renderers[0].enabled = show;
+                    if (v.count > 1)
+                    {
+                        v.renderers[1].enabled = show;
+                    }
+                }
+            }
+        }
+
+        private static readonly Color32[] HouseDoors =
+        {
+            new Color32(34, 84, 66, 0), new Color32(42, 66, 110, 0), new Color32(134, 40, 38, 0), new Color32(52, 52, 58, 0), new Color32(206, 160, 58, 0), new Color32(88, 128, 138, 0)
+        };
+
+        /// <summary>The colour of a front door.</summary>
+        public static Color32 Colour(IslandBuilding b)
+        {
+            switch (b.kind)
+            {
+                case "bank": return new Color32(30, 60, 104, 0);
+                case "flats": return new Color32(92, 104, 98, 0);
+                case "rowhome":
+                case "canalhome":
+                case "shop": return HouseDoors[b.seed % HouseDoors.Length];
+                case "police": return new Color32(28, 58, 118, 0);
+                case "prison": return new Color32(88, 94, 100, 0);
+                case "warehouse": return new Color32(76, 96, 112, 0);
+                case "barn": return new Color32(84, 60, 44, 0);
+                default: return new Color32(74, 48, 34, 0);
             }
         }
 
@@ -111,24 +160,36 @@ namespace CityGame.World.Interiors
 
         private static Mesh LeafMesh(DoorSpec door, float width, float side)
         {
-            int key = (int)door.kind * 4096 + Mathf.RoundToInt(width * 100f) * 8 + (side > 0f ? 4 : 0) + (door.building.kind == "keys" ? 1 : door.building.kind == "bank" ? 2 : door.building.kind == "hall" ? 3 : 0);
+            bool inside = door.kind != DoorKind.Entrance;
+            bool steel = door.kind == DoorKind.Cell;
+            bool wide = door.building.kind == "warehouse" || door.building.kind == "barn";
+            Color32 colour = steel ? new Color32(104, 114, 122, 0) : door.kind == DoorKind.Staff ? new Color32(70, 96, 130, 0) : door.kind == DoorKind.Flat ? new Color32(120, 96, 70, 0)
+                : inside ? new Color32(236, 230, 214, 0) : Colour(door.building);
+            int key = (((int)door.kind * 2 + (side > 0f ? 1 : 0)) * 400 + Mathf.RoundToInt(width * 100f)) * 2003 + colour.r * 7 + colour.g * 3 + colour.b + Mathf.RoundToInt(door.height * 10f) * 5;
             if (Meshes.TryGetValue(key, out Mesh mesh) && mesh != null)
             {
                 return mesh;
             }
             CityMesh m = new CityMesh();
-            bool inside = door.kind != DoorKind.Entrance;
             float x0 = side < 0f ? 0f : -width;
             float x1 = x0 + width;
             float h = door.height - 0.04f;
-            Color32 colour = door.kind == DoorKind.Flat ? new Color32(120, 96, 70, 0) : inside ? new Color32(236, 230, 214, 0)
-                : door.building.kind == "bank" ? new Color32(30, 60, 104, 0) : door.building.kind == "flats" ? new Color32(92, 104, 98, 0) : new Color32(74, 48, 34, 0);
             m.Kind = inside ? SurfaceKind.Room : SurfaceKind.Plain;
             m.Value = 0.85f;
             m.Box(new Vector3(x0, 0f, -0.03f), new Vector3(x1, h, 0.03f), colour);
             Color32 shade = new Color32((byte)(colour.r * 0.8f), (byte)(colour.g * 0.8f), (byte)(colour.b * 0.8f), 0);
             float edge = 0.13f;
-            if (!inside)
+            if (steel)
+            {
+                // A small window with bars and a hatch.
+                m.Box(new Vector3(x0 + width * 0.35f, h * 0.68f, -0.034f), new Vector3(x0 + width * 0.65f, h * 0.8f, 0.034f), new Color32(30, 36, 42, 0));
+                m.Box(new Vector3(x0 + width * 0.49f, h * 0.68f, -0.04f), new Vector3(x0 + width * 0.51f, h * 0.8f, 0.04f), shade);
+            }
+            else if (wide)
+            {
+                m.Kind = SurfaceKind.Wood;
+            }
+            else if (!inside)
             {
                 m.Kind = SurfaceKind.Window;
                 m.Value = 0.1f;

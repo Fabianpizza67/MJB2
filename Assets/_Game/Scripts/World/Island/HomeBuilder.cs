@@ -93,7 +93,7 @@ namespace CityGame.World.Island
                 return; // these have a plate in the list of the old city
             }
             float side = b.door > 0f ? -1f : 1f;
-            float x = b.door + side * (b.CanEnter ? 1.55f : 0.85f);
+            float x = b.door + side * (b.CanEnter ? DoorPlan.EntranceWidth(b) * 0.5f + (b.InTown ? 0.35f : 0.7f) : 0.85f);
             NumberPlate(m, new Vector3(x, 1.75f, 0.0f), b.number);
         }
 

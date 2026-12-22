@@ -2179,3 +2179,12 @@ Reported on the live server (build 4, protocol 14): voice between the Windows PC
 - **Furniture** is a kit (`RoomKit.*.cs`, about 60 pieces) with round edges, legs, cushions, drawers and handles. Counters, beds, walls and doors of the old rooms kept their exact places, because the server measures its reach to them and players wake up there.
 - **The starter apartment** keeps its size and its bed; the walls peel, the ceiling leaks and nothing matches.
 - `City/Take Room Pictures` makes a picture of every room without starting the game.
+
+### Part 3: homes and shops you can enter
+
+- **Enterable:** every house, apartment block, shop, office, warehouse and barn of the new districts, plus the supermarket, police station, post office, food bank, harbour office, ferry terminal and prison. **Outside only:** farmhouses, all houses of the old city and of the first new neighbourhood, and the church. Those houses stand close together with roofs and dormers that share walls; opening them up was not worth the risk.
+- Only the ground floor is made. The floors above are drawn from the outside, and there are no stairs to them.
+- Templates are chosen from the seed of the building, so everybody sees the same room: three house plans (each also mirrored) with ten styles, two apartments per block around a lobby, and shops that follow the name on the sign (bakery, flowers, books, bicycles, clothes, shoes, music, cheese, toys and so on).
+- These doors open for everybody and have no owner and no lock. The state of all doors is now 512 bits instead of 192.
+- Far away a door is a painted flat face; the real door leaf appears within 54 m. This keeps some 270 doors cheap.
+- Cells and staff doors ask the law service who may pass. Until somebody is in the police they stay shut.

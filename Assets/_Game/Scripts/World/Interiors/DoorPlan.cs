@@ -11,7 +11,11 @@ namespace CityGame.World.Interiors
         /// <summary>A door between rooms.</summary>
         Inner = 1,
         /// <summary>The door of an apartment: has a lock and a bell.</summary>
-        Flat = 2
+        Flat = 2,
+        /// <summary>The door of a cell: only the police open it.</summary>
+        Cell = 3,
+        /// <summary>A door for staff: from the inside anybody can open it.</summary>
+        Staff = 4
     }
 
     /// <summary>One door that works. The same list is made on the server and on every client, so its number says which door is meant.</summary>
@@ -36,6 +40,9 @@ namespace CityGame.World.Interiors
         /// <summary>The door number of an apartment (101...), else 0.</summary>
         public int flat;
 
+        /// <summary>The number of a cell, else 0.</summary>
+        public int cell;
+
         public Vector3 World => building.World(local);
         public float Yaw => building.yaw + turn;
 
@@ -48,7 +55,7 @@ namespace CityGame.World.Interiors
     {
         public const float EntranceHeight = 2.3f;
         public const float FlatDoorWidth = 0.92f;
-        public const int MaxDoors = 192;
+        public const int MaxDoors = DoorBits.Count;
 
         private static List<DoorSpec> all;
         private static readonly Dictionary<int, DoorSpec> Flats = new Dictionary<int, DoorSpec>();

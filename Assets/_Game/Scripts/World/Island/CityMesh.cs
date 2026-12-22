@@ -14,6 +14,8 @@ namespace CityGame.World.Island
         Lamp = 4,
         Wood = 5,
         Lit = 6,
+        /// <summary>A painted door that is only there from far away.</summary>
+        FarDoor = 7,
         Room = 10,
         TiredRoom = 11,
         InsideWindow = 12

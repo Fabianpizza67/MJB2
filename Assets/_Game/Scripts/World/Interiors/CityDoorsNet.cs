@@ -33,10 +33,14 @@ namespace CityGame.World.Interiors
 
         public static IDoorLocks Locks { get; set; }
 
+        /// <summary>The same question for the cells and staff doors of the police and the prison. Without it they stay shut.</summary>
+        public static IDoorLocks LawLocks { get; set; }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetOnPlay()
         {
             Locks = null;
+            LawLocks = null;
         }
 
         public override void OnNetworkSpawn()
@@ -66,11 +70,11 @@ namespace CityGame.World.Interiors
 
         public void Request(DoorSpec door)
         {
-            ToggleRpc((byte)door.index);
+            ToggleRpc((ushort)door.index);
         }
 
         [Rpc(SendTo.Server)]
-        private void ToggleRpc(byte index, RpcParams rpcParams = default)
+        private void ToggleRpc(ushort index, RpcParams rpcParams = default)
         {
             ulong sender = rpcParams.Receive.SenderClientId;
             if (!RpcGuard.Allow(sender, RpcGuard.Kind.Action))
@@ -104,6 +108,14 @@ namespace CityGame.World.Interiors
                     return shut;
                 }
             }
+            if (door.kind == DoorKind.Cell || door.kind == DoorKind.Staff)
+            {
+                string shut = LawLocks != null ? LawLocks.WhyShut(clientId, door) : "This door is locked.";
+                if (shut != null)
+                {
+                    return shut;
+                }
+            }
             ServerOpen(door);
             return null;
         }
@@ -114,7 +126,8 @@ namespace CityGame.World.Interiors
             open.Value = open.Value.With(door.index, true);
         }
 
-        private bool Close(DoorSpec door)
+        /// <summary>Server: shuts a door if nobody stands in it.</summary>
+        public bool Close(DoorSpec door)
         {
             if (Blocked(door))
             {
@@ -174,7 +187,7 @@ namespace CityGame.World.Interiors
                     continue;
                 }
                 DoorSpec door = DoorPlan.All[i];
-                bool behindYou = door.kind == DoorKind.Flat && Time.unscaledTime - openedAt[i] > FlatDoorSeconds;
+                bool behindYou = (door.kind == DoorKind.Flat || door.kind == DoorKind.Cell || door.kind == DoorKind.Staff) && Time.unscaledTime - openedAt[i] > FlatDoorSeconds;
                 if (behindYou || !AnyoneNear(door.World, NobodyNear))
                 {
                     Close(door);

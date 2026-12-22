@@ -141,22 +141,33 @@ namespace CityGame.World.EditorTools
                 order &= doors[i].index == i;
             }
             List<int> flats = DoorPlan.FlatNumbers();
-            SelfTests.Check(entrances == 5 && order && doors.Count <= DoorPlan.MaxDoors, "doors: 5 front doors, " + doors.Count + " doors in all, in order");
+            SelfTests.Check(entrances > 250 && doors[0].building.kind == IslandData.Current.buildings[FirstEntered()].kind && order && doors.Count <= DoorPlan.MaxDoors, "doors: " + entrances + " front doors, " + doors.Count + " doors in all, in order");
             SelfTests.Check(flats.Count == 72 && new HashSet<int>(flats).Count == 72 && flats[0] == 101 && flats[71] == 324, "doors: 72 apartments, 101 to 324, every number once");
             SelfTests.Check(DoorPlan.Flat(205) != null && DoorPlan.Flat(205).flat == 205 && DoorPlan.Flat(125) == null && DoorPlan.Flat(0) == null, "doors: an apartment is found by its number");
+        }
+
+        private static int FirstEntered()
+        {
+            IslandBuilding[] all = IslandData.Current.buildings;
+            int i = 0;
+            while (!all[i].CanEnter)
+            {
+                i++;
+            }
+            return i;
         }
 
         private static void DoorState()
         {
             DoorBits bits = default;
             bool right = true;
-            foreach (int i in new[] { 0, 63, 64, 79, 127, 128, 191 })
+            foreach (int i in new[] { 0, 63, 64, 79, 127, 128, 191, 192, 300, 450, 511 })
             {
                 bits = bits.With(i, true);
                 right &= bits.Get(i);
             }
             right &= !bits.Get(1) && !bits.Get(65) && !bits.Get(190);
-            foreach (int i in new[] { 0, 63, 64, 79, 127, 128, 191 })
+            foreach (int i in new[] { 0, 63, 64, 79, 127, 128, 191, 192, 300, 450, 511 })
             {
                 bits = bits.With(i, false);
             }

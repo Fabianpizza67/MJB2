@@ -33,7 +33,18 @@ namespace CityGame.World.Island
             m.Box(new Vector3(-half, 0f, -Wall), new Vector3(b.door - open, h, 0f), colour, true, sides | Faces.Back);
             m.Box(new Vector3(b.door + open, 0f, -Wall), new Vector3(half, h, 0f), colour, true, sides | Faces.Back);
             m.Box(new Vector3(b.door - open, top, -Wall), new Vector3(b.door + open, h, 0f), colour, true, Faces.Top | Faces.Left | Faces.Right | Faces.Back);
-            m.Box(new Vector3(-half, 0f, -b.depth), new Vector3(half, h, -b.depth + Wall), colour, true, sides | Faces.Front);
+            if (b.kind == "prison")
+            {
+                // A second hole, for the door to the yard.
+                float yard = LawRooms.YardDoorWidth * 0.5f;
+                m.Box(new Vector3(-half, 0f, -b.depth), new Vector3(-yard, h, -b.depth + Wall), colour, true, sides);
+                m.Box(new Vector3(yard, 0f, -b.depth), new Vector3(half, h, -b.depth + Wall), colour, true, sides);
+                m.Box(new Vector3(-yard, 2.12f, -b.depth), new Vector3(yard, h, -b.depth + Wall), colour, true, Faces.Top | Faces.Left | Faces.Right);
+            }
+            else
+            {
+                m.Box(new Vector3(-half, 0f, -b.depth), new Vector3(half, h, -b.depth + Wall), colour, true, sides | Faces.Front);
+            }
             m.Box(new Vector3(-half, 0f, -b.depth + Wall), new Vector3(-half + Wall, h, -Wall), colour, true, sides | Faces.Right | Faces.Front | Faces.Back);
             m.Box(new Vector3(half - Wall, 0f, -b.depth + Wall), new Vector3(half, h, -Wall), colour, true, sides | Faces.Left | Faces.Front | Faces.Back);
             // The floor plate is always there, so nobody can fall through a room that is not made yet; above the rooms it is closed.
@@ -50,6 +61,10 @@ namespace CityGame.World.Island
             m.Box(new Vector3(b.door - open - 0.1f, 0f, -0.02f), new Vector3(b.door - open, top + 0.1f, 0.05f), HomeBuilder.White, false, Faces.Bottom);
             m.Box(new Vector3(b.door + open, 0f, -0.02f), new Vector3(b.door + open + 0.1f, top + 0.1f, 0.05f), HomeBuilder.White, false, Faces.Bottom);
             m.Box(new Vector3(b.door - open, top, -0.02f), new Vector3(b.door + open, top + 0.1f, 0.05f), HomeBuilder.White, false, Faces.Left | Faces.Right);
+            // From far away a painted door stands in the opening; near by the shader takes it away and the real door is shown (DoorView).
+            m.Kind = SurfaceKind.FarDoor;
+            m.Face(new Vector3(b.door - open, 0f, -0.16f), new Vector3(b.door + open, 0f, -0.16f), new Vector3(b.door + open, top, -0.16f), new Vector3(b.door - open, top, -0.16f), Vector3.forward, DoorView.Colour(b));
+            m.Kind = SurfaceKind.Plain;
         }
 
         public static void Build(CityMesh m, IslandBuilding b, System.Random random)
@@ -337,6 +352,7 @@ namespace CityGame.World.Island
             {
                 HomeBuilder.Door(m, b.door, 1.7f, 2.3f, random);
             }
+            Yard(m, b);
             for (int i = 0; i < 6; i++)
             {
                 float x = -half + 3f + i * (b.width - 6f) / 5f;
@@ -351,6 +367,57 @@ namespace CityGame.World.Island
                 }
             }
             SignBoard(m, b, half);
+        }
+
+        /// <summary>The yard behind the prison: a high fence with a top that leans in, benches and a basket.</summary>
+        private static void Yard(CityMesh m, IslandBuilding b)
+        {
+            const float w = LawRooms.YardHalf;
+            const float high = 4.2f;
+            float z0 = -b.depth;
+            float z1 = -b.depth - LawRooms.YardDepth;
+            Color32 metal = new Color32(112, 120, 126, 0);
+            Color32 floor = new Color32(156, 158, 152, 0);
+            m.Kind = SurfaceKind.Plain;
+            m.Box(new Vector3(-w, -0.1f, z1), new Vector3(w, 0.012f, z0), floor, false, Faces.Bottom);
+            m.Solid(new Vector3(-w, -0.5f, z1), new Vector3(w, 0f, z0));
+            Fence(m, new Vector3(-w, 0f, z0), new Vector3(-w, 0f, z1), high, metal);
+            Fence(m, new Vector3(w, 0f, z0), new Vector3(w, 0f, z1), high, metal);
+            Fence(m, new Vector3(-w, 0f, z1), new Vector3(w, 0f, z1), high, metal);
+            m.Solid(new Vector3(-w - 0.1f, 0f, z1), new Vector3(-w + 0.1f, high + 4f, z0));
+            m.Solid(new Vector3(w - 0.1f, 0f, z1), new Vector3(w + 0.1f, high + 4f, z0));
+            m.Solid(new Vector3(-w, 0f, z1 - 0.1f), new Vector3(w, high + 4f, z1 + 0.1f));
+            m.Box(new Vector3(6.5f, 0f, z1 + 0.5f), new Vector3(6.65f, 3.2f, z1 + 0.65f), metal, true, Faces.Bottom);
+            m.Box(new Vector3(5.8f, 2.7f, z1 + 0.65f), new Vector3(7.35f, 3.7f, z1 + 0.72f), HomeBuilder.White);
+            m.Box(new Vector3(6.35f, 2.95f, z1 + 0.72f), new Vector3(6.8f, 2.98f, z1 + 1.15f), new Color32(214, 90, 40, 0));
+            for (int i = 0; i < 2; i++)
+            {
+                float x = -7.5f + i * 5f;
+                m.Kind = SurfaceKind.Wood;
+                m.Box(new Vector3(x - 0.9f, 0.4f, z1 + 1.2f), new Vector3(x + 0.9f, 0.47f, z1 + 1.65f), new Color32(150, 110, 74, 0), true);
+                m.Kind = SurfaceKind.Plain;
+                m.Box(new Vector3(x - 0.75f, 0f, z1 + 1.3f), new Vector3(x - 0.65f, 0.4f, z1 + 1.55f), metal, false, Faces.Bottom | Faces.Top);
+                m.Box(new Vector3(x + 0.65f, 0f, z1 + 1.3f), new Vector3(x + 0.75f, 0.4f, z1 + 1.55f), metal, false, Faces.Bottom | Faces.Top);
+            }
+        }
+
+        private static void Fence(CityMesh m, Vector3 from, Vector3 to, float high, Color32 metal)
+        {
+            Vector3 way = (to - from).normalized;
+            float length = (to - from).magnitude;
+            Vector3 thick = new Vector3(Mathf.Abs(way.z), 0f, Mathf.Abs(way.x)) * 0.02f;
+            for (int i = 0; i <= 5; i++)
+            {
+                float y = 0.1f + i * (high - 0.15f) / 5f;
+                m.Box(Vector3.Min(from, to) - thick + Vector3.up * y, Vector3.Max(from, to) + thick + Vector3.up * (y + 0.04f), metal, false, Faces.Bottom);
+            }
+            int posts = Mathf.RoundToInt(length / 0.5f);
+            for (int i = 0; i <= posts; i++)
+            {
+                Vector3 p = from + way * (length * i / posts);
+                float r = i % 5 == 0 ? 0.045f : 0.012f;
+                m.Box(new Vector3(p.x - r, 0f, p.z - r), new Vector3(p.x + r, high + (i % 5 == 0 ? 0.3f : 0f), p.z + r), metal, false, Faces.Bottom);
+            }
         }
     }
 }
