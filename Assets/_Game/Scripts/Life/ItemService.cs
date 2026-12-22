@@ -171,7 +171,7 @@ namespace CityGame.Life
         }
 
         /// <summary>Puts something on the ground as part of a change. The oldest thing goes when there is too much.</summary>
-        public DroppedItem PutDown(string item, int number, Vector3 position, LifeChange change)
+        public DroppedItem PutDown(string item, int number, Vector3 position, LifeChange change, DateTime? since = null)
         {
             while (drops.Count >= life.config.items.max_drops)
             {
@@ -190,7 +190,7 @@ namespace CityGame.Life
             // Not all on one spot.
             double angle = life.random.NextDouble() * Math.PI * 2d;
             position += new Vector3((float)Math.Cos(angle), 0f, (float)Math.Sin(angle)) * 0.25f;
-            DroppedItem drop = new DroppedItem { id = nextDrop++, item = item, count = number, position = position, at = life.Now() };
+            DroppedItem drop = new DroppedItem { id = nextDrop++, item = item, count = number, position = position, at = since ?? life.Now() };
             drops.Add(drop.id, drop);
             change.Write(LifeTables.Drops, drop.id, item, number, Math.Round(position.x, 2), Math.Round(position.y, 2), Math.Round(position.z, 2), drop.at);
             DropChanged?.Invoke(drop.id, drop);
@@ -233,7 +233,8 @@ namespace CityGame.Life
             Vanish(drop, change);
             if (part < drop.count)
             {
-                PutDown(drop.item, drop.count - part, drop.position, change);
+                // The rest does not start again: it is gone at the same time as before.
+                PutDown(drop.item, drop.count - part, drop.position, change, drop.at);
             }
             Done(owner, change);
             return "You picked up " + Amount(drop.item, part) + ".";

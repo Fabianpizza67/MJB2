@@ -2286,3 +2286,21 @@ Two causes, both older than build 7:
 - **New settings:** `life.config.json` did not exist and was made from the example (prices, hunger, food bank, pay, fines, prison times). `dead_connection_seconds` 10 and `takeover_silence_seconds` 3 are not in the live `server.config.json`, so the defaults count. Parking has no settings.
 - **Not tested live:** a real client against the live server. That needs an account, and logging in writes to the database. So the way back in after a killed game is not tested on Linux.
 - Afterwards the six scratch databases, their user and the two working folders on the VM were removed by name.
+
+## Build 8: companies, shops, car economy and driving licences (decisions made while unattended)
+
+### Summary and plan
+- **What is there already and is used again:** daily life runs in `LifeWorld` (server memory, every change of rows and money stored as one unit), pages made by the server show in a window and on the phone, shop accounts
+  exist in the wallet (`shop:<id>`), duty time and midnight pay, room templates, doors, cars with plates and keys. So companies and the car trade are two new services next to the daily life, not a new system.
+- **Part 1, stability:** read the item, shop, pay, fine, crime, gear, session and write code again; three small bugs fixed, tests for leaving in the middle of something (see below).
+- **Part 2, companies:** `Scripts/Companies`: founding, premises, fittings, stock, baskets and tills, wholesale, NPC demand, staff, the midnight round (rent, wages), the phone app and the F10 tab. Migration 016.
+- **Part 3, cars:** `Scripts/CarTrade`: prices and value, the dealer, the used car market, stations, the garage, theory and practical test, licences. Migration 017.
+- **Parts 4 and 5:** protocol 17, build 8, documents, measurements and the build outputs.
+
+### Part 1: what was found
+- **The clock of the daily life ran up to 7 % slow** (and lost more after a hiccup): one tick per second and a bit, and the bit was thrown away. Working time, fines and hunger now follow a real clock (`LifeNet.SecondsDue`).
+- **A stack on the ground that was partly picked up started its half hour again,** so it could lie there for ever. It now keeps its time.
+- **A car that was removed stayed on the stolen list** in the database. The report now ends with the car.
+- Read and found right: two people taking one thing, double clicks (serial numbers of pages and pockets), the food bank limit, pay once per day and after missed days, the cap, the idle rule, fines and cells that go on while
+  somebody is away, police gear after a broken connection, the waiting times of theft and robbery, taking over a dead connection, the write queue after a refused change.
+- The waiting times of pickpockets and robbers are only in memory: a restart of the server clears them. Left like that.

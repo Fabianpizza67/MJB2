@@ -24,6 +24,7 @@ namespace CityGame.Life
             VehicleService.StartRule = life.MayStart;
             VehicleService.HandsRule = Hands;
             PhoneService.HandsRule = PhoneHands;
+            VehicleService.Removed += OnCarGone;
             TrafficEvents.RedLightPassed += OnRed;
             TrafficEvents.SpeedCameraPassed += OnSpeed;
         }
@@ -35,6 +36,7 @@ namespace CityGame.Life
             VehicleService.StartRule = null;
             VehicleService.HandsRule = null;
             PhoneService.HandsRule = null;
+            VehicleService.Removed -= OnCarGone;
             TrafficEvents.RedLightPassed -= OnRed;
             TrafficEvents.SpeedCameraPassed -= OnSpeed;
         }
@@ -84,6 +86,11 @@ namespace CityGame.Life
             }
             bool cars = op == PhoneOp.Cars || op == PhoneOp.BrandCars || op == PhoneOp.CarCommand;
             return cars && life.IsDetained(player.owner) ? "The car app does not work in a cell." : null;
+        }
+
+        private void OnCarGone(VehicleEntry car)
+        {
+            life.CarGone(car.saved.id);
         }
 
         private static ulong DriverOf(VehicleEntry car)

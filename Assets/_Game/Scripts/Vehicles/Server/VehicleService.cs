@@ -214,8 +214,12 @@ namespace CityGame.Vehicles
                 }
             }
             persistence?.DeleteVehicle(entry.saved.id);
+            Removed?.Invoke(entry);
             RaiseOwnedChanged(entry.saved.ownerAccountId);
         }
+
+        /// <summary>A car is gone for good: reports and adverts about it end.</summary>
+        public static event System.Action<VehicleEntry> Removed;
 
         private static bool IsServerRunning()
         {

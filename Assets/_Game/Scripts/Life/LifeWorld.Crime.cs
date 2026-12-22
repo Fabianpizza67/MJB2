@@ -306,6 +306,12 @@ namespace CityGame.Life
             }
         }
 
+        /// <summary>A car does not exist any more: a report about it ends too.</summary>
+        public void CarGone(long car)
+        {
+            SetStolen(car, false, 0);
+        }
+
         /// <summary>For the car service: may somebody start this car without its key? Null = the normal rule.</summary>
         public bool? MayStart(long person, VehicleEntry car)
         {

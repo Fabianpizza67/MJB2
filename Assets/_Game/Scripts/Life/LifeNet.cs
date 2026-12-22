@@ -39,6 +39,7 @@ namespace CityGame.Life
     {
         private const float CheckSeconds = 0.25f;
         private const int LongestText = 120;
+        private const int MostSecondsAtOnce = 5;
 
         private readonly HashSet<ulong> here = new HashSet<ulong>();
         private readonly HashSet<ulong> toldDrops = new HashSet<ulong>();
@@ -114,12 +115,26 @@ namespace CityGame.Life
             nextCheck = Time.unscaledTime + CheckSeconds;
             WhoIsHere();
             TickParts();
-            float passed = Time.unscaledTime - lastTick;
-            if (passed >= 1f)
+            for (int due = SecondsDue(Time.unscaledTime, ref lastTick); due > 0; due--)
             {
-                lastTick = Time.unscaledTime;
-                life.Tick(Mathf.Min(passed, 5f));
+                life.Tick(1f);
             }
+        }
+
+        /// <summary>
+        /// How many whole seconds of <see cref="LifeWorld.Tick"/> are due. What is left of a second stays for the next time, so working time and fines
+        /// run as fast as a real clock. After a long hiccup at most <see cref="MostSecondsAtOnce"/> are made up for.
+        /// </summary>
+        public static int SecondsDue(float now, ref float last)
+        {
+            int due = Mathf.FloorToInt(now - last);
+            if (due > MostSecondsAtOnce)
+            {
+                last = now;
+                return MostSecondsAtOnce;
+            }
+            last += Mathf.Max(0, due);
+            return Mathf.Max(0, due);
         }
 
         private void WhoIsHere()
