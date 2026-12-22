@@ -1,8 +1,8 @@
 # Text map of the city
 
 North is up. One character is 5 m east-west; rows are picked z positions (in metres, from the code in
-`World/MapLayout.cs`). The playable area is x -150.6 .. 150.6, z -93.4 .. 93.4, closed by hedges and
-invisible walls inside the outer canal; beyond it only backdrop buildings.
+`World/MapLayout.cs`). The old city is x -150.6 .. 150.6, z -93.4 .. 93.4, closed by hedges and
+invisible walls inside the outer canal. Two road bridges at x 149 .. 163 (z 13 and -13) go to the new island, Lindeneiland.
 
 ```
        -150  -120  -90   -60   -30   0     30    60    90    120   150   
@@ -50,20 +50,49 @@ Legend: `~` water, `#` bridge, `=` street (road and red bike lanes), `.` pavemen
 
 ## Streets, speed limits and lights
 
-There is no harbour. The street names are invented and only used by the car navigation.
+There is no harbour yet. All names are invented. They are in `Assets/_Game/Resources/World/Island.json` (made by `tools/make_island.py`) and
+are used by the street signs, the phone, and the car navigation.
 
 | Street | Where | Limit (km/h) |
 |---|---|---|
-| North and South Canal Street | z 13 and z -13, x -150 .. 150 | 50 |
-| West, Middle and East Bridge | x -115, 0 and 115 over the main canal | 50 |
-| Town Lane / Park Lane | x 0, from z 17.5 to 60 and from -17.5 to -60 | 30 |
-| Gate Road | z 67, x -150 .. -60 | 80 up to x -84, then 50 |
-| Town Hall Square | z 77 north of the fountain, x -58 .. -12, one car at a time | 30 |
-| Shopping Street | z 67, x -10 .. 150 | 30 up to x 92, then 50 |
-| Park Road | z -67, x -150 .. 150 | 50 |
+| Noordergracht and Zuidergracht | z 13 and z -13, x -150 .. 149 | 50 |
+| Westerbrug, Middenbrug, Oosterbrug | x -115, 0 and 115 over the main canal | 50 |
+| Stadslaan / Parklaan | x 0, from z 17.5 to 60 and from -17.5 to -60 | 30 |
+| Poortweg | z 67, x -150 .. -60 | 80 up to x -84, then 50 |
+| Stadhuisplein | z 77 north of the fountain, x -58 .. -12, one car at a time | 30 |
+| Winkelstraat | z 67, x -10 .. 150 | 30 up to x 92, then 50 |
+| Parkweg | z -67, x -150 .. 150 | 50 |
+| Lindeneiland, all streets | x 156 .. 362 | 30 |
 
 Traffic lights stand at (x -115, 0, 115) on both canal streets. Zebra crossings without lights: x 20 on the Shopping Street and on the
 Park Road. The data is in `Assets/_Game/Resources/World` (`RoadGraph.json`, `SpeedZones.json`, `RoadSigns.json`).
+
+## Districts and all streets
+
+| District | Streets, bridges and paths |
+|---|---|
+| Oude Stad | Noordergracht, Zuidergracht, Westerbrug, Middenbrug, Oosterbrug, Kattenbrug, Stadslaan, Parklaan, Molensteeg, Bakkerssteeg, Vissteeg, Touwslagerssteeg, Kuiperssteeg, Wolsteeg, Zeilmakerssteeg, Turfsteeg, Raamkade, Tuinkade |
+| Stadhuiskwartier | Poortweg, Stadhuisplein, Winkelstraat |
+| Parkbuurt | Parkweg, Vijverpad |
+| Lindeneiland | Eilandbrug, Zuider Eilandbrug, Lindenkade, Wilgenkade, Lindenbrug, Reigersbrug, Eendenbrug, Kastanjelaan, Beukenlaan, Lindenlaan, Wilgenlaan, Torenstraat, Havenstraat, Kerkstraat, Bloemstraat, Kerkpad, Weidepad |
+
+## Places on the phone map
+
+| Place | Address | Entrance |
+|---|---|---|
+| Town hall | Stadhuisplein 1 | (-35, 83), reception, ID desk, council room |
+| Bank | Zuidergracht 33 | (13, -21), counter room and cash machines |
+| Cafe De Linde | Lindenkade 13 | (231.5, 21) |
+| Locksmith (Slotenmaker) | Lindenkade 15 | (255.5, 21) |
+| Apartment block (Wilgenhof) | Wilgenkade 17 | (276, -21), 72 apartments on 3 storeys, 24 on each |
+| Church (Lindenkerk) | Kerkstraat 100 | (336, 66), a landmark, cannot be entered |
+
+## Lindeneiland
+
+An island of x 162 .. 362, with one canal (z -5.5 .. 5.5) in the middle. North and south of it: a quay with a road and red cycle paths
+(z 13 and -13), canal houses (fronts at z 21 and -21), a back street with row houses (z 58 and -58) and a footpath along the hedge (z 84 and
+-84). Side streets at x 178, 245 and 325. A road bridge at x 245 and foot and cycle bridges at x 210 and 292. The east end of the Havenstraat
+is empty, to leave room for a harbour. Every home has a number; only the places in the table above can be entered.
 
 ## Roads check
 

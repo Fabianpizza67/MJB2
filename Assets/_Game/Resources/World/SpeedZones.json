@@ -2,11 +2,12 @@
     "about": "Speed limits in km/h, in world metres (x east, z north). The first area that contains a point counts; anywhere else in the city it is the town limit. The car test area (far north) has no limit. There is no harbour in the world.",
     "town_kmh": 50,
     "areas": [
-        { "name": "Town Hall Square", "kmh": 30, "minX": -60, "maxX": -10, "minZ": 60, "maxZ": 84 },
-        { "name": "Shopping Street", "kmh": 30, "minX": -10, "maxX": 92, "minZ": 60, "maxZ": 74 },
-        { "name": "Town Lane", "kmh": 30, "minX": -5, "maxX": 5, "minZ": 17.5, "maxZ": 60 },
-        { "name": "Park Lane", "kmh": 30, "minX": -5, "maxX": 5, "minZ": -60, "maxZ": -17.5 },
-        { "name": "Gate Road, outside town", "kmh": 80, "minX": -151, "maxX": -84, "minZ": 60, "maxZ": 74 }
+        { "name": "Stadhuisplein", "kmh": 30, "minX": -60, "maxX": -10, "minZ": 60, "maxZ": 84 },
+        { "name": "Winkelstraat", "kmh": 30, "minX": -10, "maxX": 92, "minZ": 60, "maxZ": 74 },
+        { "name": "Stadslaan", "kmh": 30, "minX": -5, "maxX": 5, "minZ": 17.5, "maxZ": 60 },
+        { "name": "Parklaan", "kmh": 30, "minX": -5, "maxX": 5, "minZ": -60, "maxZ": -17.5 },
+        { "name": "Poortweg, outside town", "kmh": 80, "minX": -151, "maxX": -84, "minZ": 60, "maxZ": 74 },
+        { "name": "Lindeneiland", "kmh": 30, "minX": 156, "maxX": 362, "minZ": -94, "maxZ": 94 }
     ],
     "cameras": []
 }

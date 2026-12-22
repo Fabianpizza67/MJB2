@@ -20,6 +20,8 @@ namespace CityGame.Vehicles
 
         private readonly System.Collections.Generic.Dictionary<ulong, float> gateUsed = new System.Collections.Generic.Dictionary<ulong, float>();
 
+        private readonly VehicleVisibility visibility = new VehicleVisibility();
+
         public override void OnNetworkSpawn()
         {
             Instance = this;
@@ -210,6 +212,7 @@ namespace CityGame.Vehicles
                 return;
             }
             float now = Time.unscaledTime;
+            visibility.Step(NetworkManager);
             for (int i = 0; i < VehicleNet.All.Count; i++)
             {
                 VehicleNet car = VehicleNet.All[i];

@@ -2090,3 +2090,17 @@ Reported on the live server (build 4, protocol 14): voice between the Windows PC
 - **Accessory key:** `[` (free on every layout we use, can be changed in the controls menu); no default on a controller or wheel, because all buttons are taken there.
 - Stall, gearbox and driving were not touched.
 - **Settings menu:** three tabs (Graphics, Sound, Cars), because one long list with nine more sliders was not usable.
+
+### Part 2: interiors and street names
+- **Rooms in place, no separate spaces.** A room is made at its real place when somebody comes near (24 m for a public building, 9 m for an apartment, 14 m on the stairs) and removed 6 m further out. Reasons: you can look and talk through an open door, the existing wall check for voice works without a change, the phone, chases and cars at the door need nothing special, and there is no loading screen. The cost of a separate space (moving players, two worlds for voice) is not needed because the rooms are light.
+- **The server makes only the solid boxes** of a room (and does that 6 m earlier than a client), so nobody walks into a wall that is not there yet. A saved place inside a building is checked after its room was made.
+- **Doors** are one list of 80 on one network object (`CityDoorsNet`): a client asks, the server checks reach, storey, lock and whether somebody stands in the doorway. An open door that nobody is near closes by itself; an apartment door closes after 12 seconds. A closed door is solid, so it dulls voices like a wall.
+- **Light in rooms** is part of the material (warm lamps, no shadows) plus a pool of at most 3 small lights without shadows on Medium and High. Low has none.
+- **No free packs** were used: there is no Assets/ThirdParty folder in the project now.
+- **Names:** 40 streets and bridges in 4 districts, all in `Resources/World/Island.json`, made by `tools/make_island.py`. The old English street names of the car navigation were replaced, so the signs, the phone and the car say the same.
+
+### Part 3: the new neighbourhood and unloading
+- **Place:** a new island (Lindeneiland) east of the old city, over two road bridges. 112 numbered buildings, one small canal with three bridges, one apartment block, a church. The quay side of the Havenstraat was left empty for a harbour. Only the cafe, the locksmith, the apartment block, the bank and the town hall can be entered. All other homes are the outside only: their door stays closed.
+- **Unloading on a client** works in cells of 40 m (numbers in PERF.md). The old city is a set of merged objects of 160 m; those are switched off when they are far away but stay in memory, because they are made from the scene at the start and cannot be made again one by one.
+- **Unloading on the server:** rooms go when nobody is near, parked cars further than 420 m from a player are not sent to that player (they come back at 350 m; a car with somebody in it is always sent), and the shop customers already only came with a player within 40 m. Ground, house walls and bridges stay solid everywhere on the server, because a car can drive anywhere.
+- **Shop customers stay in the old city.** The walking map for them was baked for the old city and baking it again was not needed for this build.

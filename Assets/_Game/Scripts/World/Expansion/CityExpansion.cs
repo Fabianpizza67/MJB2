@@ -85,6 +85,8 @@ namespace CityGame.World.Expansion
             CivicPart.Build(root, palette);
             ParkPart.Build(root, palette);
             BoundaryPart.Build(root, palette);
+            IslandTerrain.Build(root, palette);
+            Island.IslandWorld.Prepare(root, gameObject.scene, Application.isPlaying);
             Roads.TrafficLightsPart.Build(root, palette);
             Roads.RoadSignsPart.Build(root, palette);
             Roads.RoadRampsPart.Build(root, palette);

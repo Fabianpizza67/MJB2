@@ -103,15 +103,35 @@ namespace CityGame.World
             new BridgeSpot("WestRoadBridge", -115f, 0f, BridgeType.Road)
         };
 
-        /// <summary>True for points inside the playable area.</summary>
+        // The residential island in the east (streets in IslandTerrain, houses in Island.json). Two wide bridges join it to the old city.
+        public const float IslandWestX = WorldHalfX;                                      // 161.8
+        public const float IslandEastX = 361.8f;
+        public const float EastWorldX = IslandEastX + 2f * QuayWall + OuterCanalWidth;    // 373
+        public const float FarBankEastX = EastWorldX + FarBankX - WorldHalfX;
+
+        /// <summary>The outer edge of the two bridges to the island: the whole street from the quay to the house fronts.</summary>
+        public const float CrossingOuter = 21f;
+
+        /// <summary>True for points on one of the two bridges between the old city and the island.</summary>
+        public static bool OnCrossing(float x, float z)
+        {
+            return x >= PlayHalfX && x <= IslandWestX && Mathf.Abs(z) > QuayEdge && Mathf.Abs(z) < CrossingOuter;
+        }
+
+        /// <summary>True for points inside the playable area: the old city, the island and the bridges between them.</summary>
         public static bool InPlayArea(Vector3 point)
         {
-            return Mathf.Abs(point.x) < PlayHalfX && Mathf.Abs(point.z) < PlayHalfZ;
+            bool onLand = Mathf.Abs(point.x) < PlayHalfX || point.x > IslandWestX && point.x < IslandEastX || OnCrossing(point.x, point.z);
+            return onLand && Mathf.Abs(point.z) < PlayHalfZ;
         }
 
         /// <summary>True for points over canal water (main, north, south canal) inside the play area.</summary>
         public static bool OverCanal(float x, float z)
         {
+            if (x > PlayHalfX)
+            {
+                return Mathf.Abs(z) < CanalHalf || x < IslandWestX && !OnCrossing(x, z);
+            }
             return Mathf.Abs(z) < CanalHalf || Mathf.Abs(z - NorthCanalZ) < CanalHalf || Mathf.Abs(z - SouthCanalZ) < CanalHalf;
         }
     }

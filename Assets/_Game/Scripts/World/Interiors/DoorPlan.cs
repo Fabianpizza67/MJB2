@@ -1,0 +1,134 @@
+using System.Collections.Generic;
+using CityGame.World.Island;
+using UnityEngine;
+
+namespace CityGame.World.Interiors
+{
+    public enum DoorKind : byte
+    {
+        /// <summary>The front door of a building.</summary>
+        Entrance = 0,
+        /// <summary>A door between rooms.</summary>
+        Inner = 1,
+        /// <summary>The door of an apartment: has a lock and a bell.</summary>
+        Flat = 2
+    }
+
+    /// <summary>One door that works. The same list is made on the server and on every client, so its number says which door is meant.</summary>
+    public sealed class DoorSpec
+    {
+        public int index;
+        public DoorKind kind;
+        public IslandBuilding building;
+
+        /// <summary>The room part it belongs to (-1 = always there).</summary>
+        public int part = -1;
+
+        /// <summary>Middle of the opening on the floor, in the building's space.</summary>
+        public Vector3 local;
+
+        /// <summary>The way out of the room, in the building's space: 0 = the wall runs along x.</summary>
+        public float turn;
+        public float width;
+        public float height;
+        public bool twoLeaves;
+
+        /// <summary>The door number of an apartment (101...), else 0.</summary>
+        public int flat;
+
+        public Vector3 World => building.World(local);
+        public float Yaw => building.yaw + turn;
+
+        /// <summary>The middle of the door, for reach and for sounds.</summary>
+        public Vector3 Middle => World + Vector3.up * (height * 0.5f);
+    }
+
+    /// <summary>All doors that work, and which apartment is where.</summary>
+    public static class DoorPlan
+    {
+        public const float EntranceHeight = 2.3f;
+        public const float FlatDoorWidth = 0.92f;
+        public const int MaxDoors = 192;
+
+        private static List<DoorSpec> all;
+        private static readonly Dictionary<int, DoorSpec> Flats = new Dictionary<int, DoorSpec>();
+
+        public static IReadOnlyList<DoorSpec> All
+        {
+            get
+            {
+                if (all == null)
+                {
+                    Make();
+                }
+                return all;
+            }
+        }
+
+        /// <summary>The door of an apartment, or null when there is no such number.</summary>
+        public static DoorSpec Flat(int number)
+        {
+            _ = All;
+            return Flats.TryGetValue(number, out DoorSpec door) ? door : null;
+        }
+
+        /// <summary>Apartment numbers in the order in which they are handed out.</summary>
+        public static List<int> FlatNumbers()
+        {
+            List<int> numbers = new List<int>();
+            for (int i = 0; i < All.Count; i++)
+            {
+                if (All[i].flat != 0)
+                {
+                    numbers.Add(All[i].flat);
+                }
+            }
+            return numbers;
+        }
+
+        public static float EntranceWidth(IslandBuilding b)
+        {
+            switch (b.kind)
+            {
+                case "keys": return 1.1f;
+                case "hall": return 2.4f;
+                default: return 1.7f;
+            }
+        }
+
+        private static void Make()
+        {
+            List<DoorSpec> list = new List<DoorSpec>();
+            Flats.Clear();
+            IslandBuilding[] buildings = IslandData.Current.buildings;
+            for (int i = 0; i < buildings.Length; i++)
+            {
+                IslandBuilding b = buildings[i];
+                if (!b.CanEnter)
+                {
+                    continue;
+                }
+                float width = EntranceWidth(b);
+                list.Add(new DoorSpec
+                {
+                    index = list.Count, kind = DoorKind.Entrance, building = b, local = new Vector3(b.door, 0f, -0.15f), width = width,
+                    height = b.kind == "hall" ? 2.4f : EntranceHeight, twoLeaves = width > 1.3f
+                });
+                InteriorPlans.Doors(b, list);
+            }
+            if (list.Count > MaxDoors)
+            {
+                Debug.LogError("[World] There are more doors (" + list.Count + ") than fit in the door state (" + MaxDoors + ").");
+            }
+            for (int i = 0; i < list.Count; i++)
+            {
+                list[i].index = i;
+                if (list[i].flat != 0)
+                {
+                    Flats[list[i].flat] = list[i];
+                }
+            }
+            all = list;
+        }
+    }
+}

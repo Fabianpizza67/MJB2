@@ -46,7 +46,7 @@ namespace CityGame.Vehicles.EditorTools
                 lengths &= Mathf.Abs(e.length - Vector2.Distance(g.nodes[e.a].At, g.nodes[e.b].At)) < 0.01f && e.length > 1f;
                 named &= !string.IsNullOrEmpty(e.street);
             }
-            Check(g.nodes.Length == 20 && g.edges.Length == 21 && lengths && named, "roads: 20 points and 21 streets with lengths and names");
+            Check(g.nodes.Length == 32 && g.edges.Length == 38 && lengths && named, "roads: 32 points and 38 streets with lengths and names");
             RoadRoute route = new RoadRoute();
             bool all = true;
             bool inside = true;
@@ -66,12 +66,12 @@ namespace CityGame.Vehicles.EditorTools
         {
             RoadGraph g = RoadGraph.City;
             RoadRoute route = new RoadRoute();
-            // Straight over the middle bridge: down Town Lane, over the bridge, through Park Lane.
+            // Straight over the middle bridge: down Stadslaan, over the bridge, through Parklaan.
             bool found = g.Find(Node("t_mid"), Node("p_mid"), route);
             Check(found && Mathf.Abs(route.length - 134f) < 0.5f, "route: the shopping street to the park goes straight over the middle bridge (" + route.length.ToString("0") + " m)");
             // Both ends in the west: the west bridge is shorter than the middle one.
             g.Find(new Vector2(-130f, 13f), new Vector2(-130f, -13f), route);
-            Check(Mathf.Abs(route.length - 56f) < 0.5f && route.streets.Contains("West Bridge"), "route: the nearest bridge is used (" + route.length.ToString("0") + " m)");
+            Check(Mathf.Abs(route.length - 56f) < 0.5f && route.streets.Contains("Westerbrug"), "route: the nearest bridge is used (" + route.length.ToString("0") + " m)");
             g.Find(new Vector2(20f, 13f), new Vector2(60f, 13f), route);
             Check(Mathf.Abs(route.length - 40f) < 0.5f, "route: two points on one street are joined directly");
             g.Find(new Vector2(30f, 20f), new Vector2(60f, 60f), route);
@@ -84,7 +84,7 @@ namespace CityGame.Vehicles.EditorTools
             List<NavAnnouncement> told = new List<NavAnnouncement>();
             nav.Announced += told.Add;
             Check(nav.Start(new Vector2(-60f, 13f), Place("Shopping street"), "Shopping street"), "navigation: starts");
-            Check(nav.Turn == NavTurn.Left && Mathf.Abs(nav.TurnMetres - 60f) < 1f && nav.TurnStreet == "Town Lane", "navigation: first turn is left into Town Lane after 60 m");
+            Check(nav.Turn == NavTurn.Left && Mathf.Abs(nav.TurnMetres - 60f) < 1f && nav.TurnStreet == "Stadslaan", "navigation: first turn is left into Stadslaan after 60 m");
             double now = 0d;
             for (float x = -60f; x <= 0f; x += 2f)
             {
@@ -94,7 +94,7 @@ namespace CityGame.Vehicles.EditorTools
             {
                 nav.Update(new Vector2(0f, z), now += 0.2d);
             }
-            Check(nav.Turn == NavTurn.Right && nav.TurnStreet == "Shopping Street" && nav.Plans == 1, "navigation: then right into the Shopping Street, still the first route");
+            Check(nav.Turn == NavTurn.Right && nav.TurnStreet == "Winkelstraat" && nav.Plans == 1, "navigation: then right into the Winkelstraat, still the first route");
             for (float x = 0f; x <= 38f; x += 2f)
             {
                 nav.Update(new Vector2(x, 67f), now += 0.2d);
@@ -198,7 +198,7 @@ namespace CityGame.Vehicles.EditorTools
             SpeedZones z = SpeedZones.City;
             Check(z.LimitAt(-30f, 13f) == 50 && z.LimitAt(60f, -13f) == 50, "speed zones: 50 on the main streets");
             Check(z.LimitAt(-35f, 77f) == 30 && z.LimitAt(40f, 67f) == 30 && z.LimitAt(0f, 40f) == 30 && z.LimitAt(0f, -40f) == 30, "speed zones: 30 on the square, the shopping street and both lanes");
-            Check(z.LimitAt(-120f, 67f) == 80 && z.LimitAt(-70f, 67f) == 50, "speed zones: 80 on the Gate Road, 50 where the houses begin");
+            Check(z.LimitAt(-120f, 67f) == 80 && z.LimitAt(-70f, 67f) == 50, "speed zones: 80 on the Poortweg, 50 where the houses begin");
             Check(z.LimitAt(0f, VehicleTestAreaLayout.World(Vector3.zero).z) == SpeedZones.None, "speed zones: none on the test area");
             SpeedCameraLine line = new SpeedCameraLine { id = 3, x = 10f, z = 13f, halfWidth = 4f, acrossX = false };
             Check(line.Passed(new Vector2(9f, 12f), new Vector2(11f, 12f)) && line.Passed(new Vector2(11f, 12f), new Vector2(9f, 12f)) && !line.Passed(new Vector2(9f, 30f), new Vector2(11f, 30f))

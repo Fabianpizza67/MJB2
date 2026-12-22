@@ -79,8 +79,9 @@ namespace CityGame.World.Expansion
             float ringInnerZ = PlayHalfZ + QuayWall;    // 94
             float ringOuterZ = WorldHalfZ - QuayWall;   // 104
 
-            WaterRect(parent, "WaterNorth", -ringOuterX, ringOuterX, ringInnerZ, ringOuterZ, water, bed);
-            WaterRect(parent, "WaterSouth", -ringOuterX, ringOuterX, -ringOuterZ, -ringInnerZ, water, bed);
+            float far = EastWorldX - QuayWall;          // 372.4: the ring goes around the island in the east
+            WaterRect(parent, "WaterNorth", -ringOuterX, far, ringInnerZ, ringOuterZ, water, bed);
+            WaterRect(parent, "WaterSouth", -ringOuterX, far, -ringOuterZ, -ringInnerZ, water, bed);
             WaterRect(parent, "WaterEast", ringInner, ringOuterX, -ringInnerZ, ringInnerZ, water, bed);
             WaterRect(parent, "WaterWest", -ringOuterX, -ringInner, -ringInnerZ, ringInnerZ, water, bed);
 
@@ -96,15 +97,35 @@ namespace CityGame.World.Expansion
             };
             for (int i = 0; i < cuts.Length; i += 2)
             {
-                Wall(parent, "InnerWallEast_" + i, PlayHalfX, ringInner, cuts[i], cuts[i + 1], stone);
+                InnerWallEast(parent, i, ringInner, cuts[i], cuts[i + 1], stone);
                 Wall(parent, "InnerWallWest_" + i, -ringInner, -PlayHalfX, cuts[i], cuts[i + 1], stone);
             }
 
             // Far bank quay walls.
-            Wall(parent, "FarWallNorth", -WorldHalfX, WorldHalfX, ringOuterZ, WorldHalfZ, stone);
-            Wall(parent, "FarWallSouth", -WorldHalfX, WorldHalfX, -WorldHalfZ, -ringOuterZ, stone);
-            Wall(parent, "FarWallEast", ringOuterX, WorldHalfX, -ringOuterZ, ringOuterZ, stone);
+            Wall(parent, "FarWallNorth", -WorldHalfX, EastWorldX, ringOuterZ, WorldHalfZ, stone);
+            Wall(parent, "FarWallSouth", -WorldHalfX, EastWorldX, -WorldHalfZ, -ringOuterZ, stone);
+            Wall(parent, "FarWallEast", far, EastWorldX, -ringOuterZ, ringOuterZ, stone);
             Wall(parent, "FarWallWest", -WorldHalfX, -ringOuterX, -ringOuterZ, ringOuterZ, stone);
+        }
+
+        /// <summary>The quay in the east, lower where the bridges to the island start.</summary>
+        private static void InnerWallEast(Transform parent, int index, float ringInner, float z0, float z1, Material stone)
+        {
+            float a = Mathf.Max(z0, -CrossingOuter);
+            float b = Mathf.Min(z1, -QuayEdge);
+            if (z0 >= 0f)
+            {
+                a = Mathf.Max(z0, QuayEdge);
+                b = Mathf.Min(z1, CrossingOuter);
+            }
+            if (b <= a)
+            {
+                Wall(parent, "InnerWallEast_" + index, PlayHalfX, ringInner, z0, z1, stone);
+                return;
+            }
+            Wall(parent, "InnerWallEast_" + index + "_A", PlayHalfX, ringInner, z0, a, stone);
+            PropKit.Block(parent, "InnerWallEast_" + index + "_UnderBridge", PlayHalfX, ringInner, CanalBottom, -0.5f, a, b, stone);
+            Wall(parent, "InnerWallEast_" + index + "_B", PlayHalfX, ringInner, b, z1, stone);
         }
 
         /// <summary>Quay walls on both sides of a canal along X, lowered under an 8 m road bridge at bridgeX (if any).</summary>
@@ -142,7 +163,7 @@ namespace CityGame.World.Expansion
             return false;
         }
 
-        private static void Wall(Transform parent, string name, float x0, float x1, float z0, float z1, Material stone)
+        public static void Wall(Transform parent, string name, float x0, float x1, float z0, float z1, Material stone)
         {
             if (x1 - x0 < 0.01f || z1 - z0 < 0.01f)
             {
@@ -152,7 +173,7 @@ namespace CityGame.World.Expansion
         }
 
         /// <summary>Canal bed plus a water plane (no collider on the water, a trigger like the original canal).</summary>
-        private static void WaterRect(Transform parent, string name, float x0, float x1, float z0, float z1, Material water, Material bed)
+        public static void WaterRect(Transform parent, string name, float x0, float x1, float z0, float z1, Material water, Material bed)
         {
             PropKit.Block(parent, name + "_Bed", x0, x1, CanalBottom - 0.3f, CanalBottom, z0, z1, bed);
             GameObject plane = new GameObject(name);
@@ -178,19 +199,23 @@ namespace CityGame.World.Expansion
                 new Vector3(-125f, SouthCanalZ, -1f), new Vector3(-20f, SouthCanalZ, 1f), new Vector3(20f, SouthCanalZ, -1f),
                 new Vector3(120f, SouthCanalZ, 1f)
             };
+            for (int s = 0; s < spots.Length; s++)
+            {
+                StepsAt(PropKit.Group(parent, "Steps_" + s), spots[s].x, spots[s].y, spots[s].z > 0f, stone);
+            }
+        }
+
+        /// <summary>One flight of steps up from the canal bed along the north or the south quay wall.</summary>
+        public static void StepsAt(Transform group, float x0, float canalZ, bool north, Material stone)
+        {
             const int steps = 8;
             const float run = 0.45f;
             float rise = (SidewalkTop - CanalBottom) / steps;
-            for (int s = 0; s < spots.Length; s++)
+            float z0 = north ? canalZ + CanalHalf - 1f : canalZ - CanalHalf;
+            for (int i = 0; i < steps; i++)
             {
-                Transform group = PropKit.Group(parent, "Steps_" + s);
-                float z0 = spots[s].z > 0 ? spots[s].y + CanalHalf - 1f : spots[s].y - CanalHalf;
-                float z1 = z0 + 1f;
-                for (int i = 0; i < steps; i++)
-                {
-                    float x = spots[s].x + i * run;
-                    PropKit.Block(group, "Step_" + i, x, x + run, CanalBottom, CanalBottom + (i + 1) * rise, z0, z1, stone);
-                }
+                float x = x0 + i * run;
+                PropKit.Block(group, "Step_" + i, x, x + run, CanalBottom, CanalBottom + (i + 1) * rise, z0, z0 + 1f, stone);
             }
         }
 
@@ -265,7 +290,7 @@ namespace CityGame.World.Expansion
         }
 
         /// <summary>A band between two distances from Z = 0 on one side (+1 north, -1 south).</summary>
-        private static void Band(Transform parent, string name, float x0, float x1, float top, float side, float near, float far, Material material)
+        public static void Band(Transform parent, string name, float x0, float x1, float top, float side, float near, float far, Material material, float bottom = 0f)
         {
             if (x1 - x0 < 0.01f)
             {
@@ -273,7 +298,7 @@ namespace CityGame.World.Expansion
             }
             float z0 = Mathf.Min(side * near, side * far);
             float z1 = Mathf.Max(side * near, side * far);
-            PropKit.Block(parent, name, x0, x1, 0f, top, z0, z1, material);
+            PropKit.Block(parent, name, x0, x1, bottom, top, z0, z1, material);
         }
 
         private static void BuildBridges(Transform parent, CityPalette p)

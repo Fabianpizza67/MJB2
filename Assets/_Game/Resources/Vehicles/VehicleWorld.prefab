@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 5287965883860433896}
   - component: {fileID: 2986398350242690343}
   - component: {fileID: 4953488808186056023}
+  - component: {fileID: 6120398845512077311}
   m_Layer: 0
   m_Name: VehicleWorld
   m_TagString: Untagged
@@ -72,4 +73,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6b096d7b6f85b0a4facd2f7472e825a1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CityGame.Vehicles.VehicleWorldNet
+  ShowTopMostFoldoutHeaderGroup: 1
+--- !u!114 &6120398845512077311
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4748607025036205637}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70c2616481024b28a13da4f195ac7d74, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CityGame.World.Interiors.CityDoorsNet
   ShowTopMostFoldoutHeaderGroup: 1

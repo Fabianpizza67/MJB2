@@ -210,3 +210,36 @@ feedback: 1.69 ms per frame, 0 bytes allocated per frame, 49 batches, about 9 30
 the batches and triangles, so only the first two numbers say something about this change. The extra sums for the telemetry overlay
 and the force feedback are only done for the own car, and only when the overlay is open or a wheel is in use. Force feedback runs on
 its own thread, at most 125 updates a second, and only sends what changed. Not measured on a weak laptop.
+
+## The new island and rooms (22 December 2026)
+
+### Cells and distances
+
+| What | Size or distance |
+|---|---|
+| Cell of the island | 40 x 40 m, 59 cells, one mesh and one mesh with all texts per cell |
+| Island cells come in | view distance + 10 m: 160 m on Low, 310 m on Medium, 420 m (the most) on High |
+| Island cells go | 30 m further than that, so nothing flickers at the edge |
+| Old city objects | switched off and on with the same distances |
+| Public rooms / apartments / apartment stairs | made at 24 / 9 / 14 m, gone 6 m further; the server makes them 6 m earlier |
+| Parked cars sent to a player | from 350 m, until 420 m |
+| Work per frame while loading | one mesh or three texts; the sums run on two worker threads |
+
+The whole island is about 107 000 vertices and 52 000 triangles.
+
+### Measured (`City/Run Island Play Test`, editor host, development PC, Game tab)
+
+| Place | Low: draw calls / triangles / frame | High: draw calls / triangles / frame |
+|---|---|---|
+| Old city, spawn (to compare) | 149 / 290 930 / 7.5 ms | 1869 / 1 212 428 / 8.3 ms |
+| Canal street on the island | 93 / 215 897 / 6.3 ms | 572 / 301 567 / 7.8 ms |
+| Back street on the island | 94 / 215 796 / 5.7 ms | 500 / 272 963 / 7.4 ms |
+| In the cafe | 91 / 211 934 / 5.6 ms | 473 / 229 465 / 7.7 ms |
+| In an apartment | 109 / 92 101 / 7.2 ms | 351 / 150 090 / 7.4 ms |
+| In the town hall | 117 / 248 227 / 8.1 ms | 1495 / 936 732 / 7.3 ms |
+
+Driving at 80 km/h from the old city to the island on Low: middle frame 5.8 ms, 99 % under 13.0 ms, longest 19.5 ms over 3056 frames.
+On the island 1184 of the 1802 old city objects are off.
+
+These are editor numbers from a fast PC. The frame times include the editor itself and say nothing certain about a weak laptop. **Not
+measured on the target laptop.**

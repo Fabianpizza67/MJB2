@@ -37,7 +37,10 @@ namespace CityGame.World.Expansion
             };
             for (int i = 0; i < cuts.Length; i += 2)
             {
-                PropKit.Block(parent, "HedgeEast_" + i, inner, outer, 0f, HedgeHeight, cuts[i], cuts[i + 1], hedge);
+                // Open where the two bridges to the island start.
+                float z0 = Mathf.Approximately(cuts[i], QuayEdge) ? CrossingOuter : cuts[i];
+                float z1 = Mathf.Approximately(cuts[i + 1], -QuayEdge) ? -CrossingOuter : cuts[i + 1];
+                PropKit.Block(parent, "HedgeEast_" + i, inner, outer, 0f, HedgeHeight, z0, z1, hedge);
                 PropKit.Block(parent, "HedgeWest_" + i, -outer, -inner, 0f, HedgeHeight, cuts[i], cuts[i + 1], hedge);
             }
 
@@ -55,7 +58,14 @@ namespace CityGame.World.Expansion
             float centerY = (WallTop + WallBottom) * 0.5f;
             float spanZ = 2f * BoundaryZ + QuayWall;
             float spanX = 2f * BoundaryX + QuayWall;
-            BuildingKit.Blocker(parent, "BoundaryEast", new Vector3(BoundaryX, centerY, 0f), new Vector3(QuayWall, height, spanZ), Quaternion.identity);
+            // In the east with openings for the two bridges to the island.
+            BuildingKit.Blocker(parent, "BoundaryEast", new Vector3(BoundaryX, centerY, 0f), new Vector3(QuayWall, height, 2f * QuayEdge), Quaternion.identity);
+            float part = spanZ * 0.5f - CrossingOuter;
+            for (int side = -1; side <= 1; side += 2)
+            {
+                BuildingKit.Blocker(parent, side > 0 ? "BoundaryEastNorth" : "BoundaryEastSouth", new Vector3(BoundaryX, centerY, side * (CrossingOuter + part * 0.5f)),
+                    new Vector3(QuayWall, height, part), Quaternion.identity);
+            }
             BuildingKit.Blocker(parent, "BoundaryWest", new Vector3(-BoundaryX, centerY, 0f), new Vector3(QuayWall, height, spanZ), Quaternion.identity);
             BuildingKit.Blocker(parent, "BoundaryNorth", new Vector3(0f, centerY, BoundaryZ), new Vector3(spanX, height, QuayWall), Quaternion.identity);
             BuildingKit.Blocker(parent, "BoundarySouth", new Vector3(0f, centerY, -BoundaryZ), new Vector3(spanX, height, QuayWall), Quaternion.identity);
@@ -68,9 +78,9 @@ namespace CityGame.World.Expansion
             Material farA = p.Get("Backdrop_Far");
             Material farB = p.Get("Backdrop_FarDark");
 
-            PropKit.Block(parent, "FarBankNorth", -FarBankX, FarBankX, -0.5f, 0f, WorldHalfZ, FarBankZ, grass, false);
-            PropKit.Block(parent, "FarBankSouth", -FarBankX, FarBankX, -0.5f, 0f, -FarBankZ, -WorldHalfZ, grass, false);
-            PropKit.Block(parent, "FarBankEast", WorldHalfX, FarBankX, -0.5f, 0f, -WorldHalfZ, WorldHalfZ, grass, false);
+            PropKit.Block(parent, "FarBankNorth", -FarBankX, FarBankEastX, -0.5f, 0f, WorldHalfZ, FarBankZ, grass, false);
+            PropKit.Block(parent, "FarBankSouth", -FarBankX, FarBankEastX, -0.5f, 0f, -FarBankZ, -WorldHalfZ, grass, false);
+            PropKit.Block(parent, "FarBankEast", EastWorldX, FarBankEastX, -0.5f, 0f, -WorldHalfZ, WorldHalfZ, grass, false);
             PropKit.Block(parent, "FarBankWest", -FarBankX, -WorldHalfX, -0.5f, 0f, -WorldHalfZ, WorldHalfZ, grass, false);
 
             System.Random random = new System.Random(4242);
@@ -81,9 +91,9 @@ namespace CityGame.World.Expansion
             {
                 float zRow = WorldHalfZ + rowOffsets[row];
                 float xRow = WorldHalfX + rowOffsets[row];
-                SkylineRow(parent, "SkylineNorth_" + row, -FarBankX, FarBankX, zRow, true, 1f, minHeights[row], maxHeights[row], random, farA, farB);
-                SkylineRow(parent, "SkylineSouth_" + row, -FarBankX, FarBankX, -zRow, true, -1f, minHeights[row], maxHeights[row], random, farA, farB);
-                SkylineRow(parent, "SkylineEast_" + row, -WorldHalfZ - rowOffsets[row], WorldHalfZ + rowOffsets[row], xRow, false, 1f,
+                SkylineRow(parent, "SkylineNorth_" + row, -FarBankX, FarBankEastX, zRow, true, 1f, minHeights[row], maxHeights[row], random, farA, farB);
+                SkylineRow(parent, "SkylineSouth_" + row, -FarBankX, FarBankEastX, -zRow, true, -1f, minHeights[row], maxHeights[row], random, farA, farB);
+                SkylineRow(parent, "SkylineEast_" + row, -WorldHalfZ - rowOffsets[row], WorldHalfZ + rowOffsets[row], EastWorldX + rowOffsets[row], false, 1f,
                     minHeights[row], maxHeights[row], random, farA, farB);
                 SkylineRow(parent, "SkylineWest_" + row, -WorldHalfZ - rowOffsets[row], WorldHalfZ + rowOffsets[row], -xRow, false, -1f,
                     minHeights[row], maxHeights[row], random, farA, farB);

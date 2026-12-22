@@ -15,6 +15,7 @@ namespace CityGame.Phones.UI
 
         private static readonly float[] Zooms = { 1f, 2f, 3.5f, 6f };
         private static readonly Color MeColour = new Color(0.2f, 0.75f, 1f);
+        private static readonly Color StreetColour = new Color(0.75f, 0.9f, 1f);
         private static readonly Color CarColour = new Color(1f, 0.75f, 0.15f);
 
         private int area;
@@ -82,7 +83,7 @@ namespace CityGame.Phones.UI
             float width = view.width - 2f * Pad;
             for (int i = 0; i < PhoneMap.Count; i++)
             {
-                if (Ui.Button(new Rect(Pad + i * width * 0.5f + 2f, view.y, width * 0.5f - 4f, 34f), PhoneMap.Names[i], i == area) && i != area)
+                if (Ui.Button(new Rect(Pad + i * width / PhoneMap.Count + 2f, view.y, width / PhoneMap.Count - 4f, 34f), PhoneMap.Names[i], i == area) && i != area)
                 {
                     Show(i);
                 }
@@ -128,6 +129,10 @@ namespace CityGame.Phones.UI
             else
             {
                 Ui.Label(new Rect(0f, 0f, map.width, map.height), "Drawing the map...", Theme.centre);
+            }
+            if (zoom > 1)
+            {
+                StreetNames(map, middle, pixelsPerMetre);
             }
             PhoneMap.Place[] places = PhoneMap.Places[area];
             for (int i = 0; i < places.Length; i++)
@@ -177,6 +182,30 @@ namespace CityGame.Phones.UI
                 Show(mine);
             }
             follow = true;
+        }
+
+        /// <summary>The names of the streets in view, at the middle of each street (and once more on the way there for long ones).</summary>
+        private void StreetNames(Rect map, Vector2 middle, float pixelsPerMetre)
+        {
+            World.Island.StreetLine[] streets = World.Island.IslandData.Current.streets;
+            for (int i = 0; i < streets.Length; i++)
+            {
+                float[] p = streets[i].points;
+                float x1 = p[p.Length - 2];
+                float z1 = p[p.Length - 1];
+                int times = Mathf.Abs(x1 - p[0]) + Mathf.Abs(z1 - p[1]) > 90f ? 3 : 1;
+                for (int n = 1; n <= times; n++)
+                {
+                    float t = n / (times + 1f);
+                    Vector2 at = middle + To(Mathf.Lerp(p[0], x1, t), Mathf.Lerp(p[1], z1, t)) * pixelsPerMetre;
+                    if (at.x < -60f || at.y < -10f || at.x > map.width + 60f || at.y > map.height + 10f)
+                    {
+                        continue;
+                    }
+                    Ui.Label(new Rect(at.x - 79f, at.y - 8f, 160f, 18f), streets[i].name, Theme.smallCentre, Color.black);
+                    Ui.Label(new Rect(at.x - 80f, at.y - 9f, 160f, 18f), streets[i].name, Theme.smallCentre, StreetColour);
+                }
+            }
         }
 
         private Vector2 To(float x, float z)

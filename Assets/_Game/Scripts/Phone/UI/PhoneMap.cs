@@ -7,14 +7,15 @@ using UnityEngine.Rendering.Universal;
 namespace CityGame.Phones.UI
 {
     /// <summary>
-    /// The two maps (city and car test area) as small cached pictures. Medium and High take one photo from above with a temporary camera,
+    /// The maps (city, island and car test area) as small cached pictures. The island is always a drawn plan, from the street data. Medium and High take one photo from above with a temporary camera,
     /// at noon light, the first time the map is opened. Low draws a simple plan from the map numbers instead, which costs no rendering.
     /// </summary>
     public static class PhoneMap
     {
         public const int City = 0;
-        public const int TestArea = 1;
-        public const int Count = 2;
+        public const int Island = 1;
+        public const int TestArea = 2;
+        public const int Count = 3;
 
         private const int PhotoWidth = 768;
         private const int PlanWidth = 384;
@@ -38,12 +39,13 @@ namespace CityGame.Phones.UI
             }
         }
 
-        public static readonly string[] Names = { "City", "Car test area" };
+        public static readonly string[] Names = { "City", "Lindeneiland", "Test area" };
 
         /// <summary>What each picture covers, in metres (x, z).</summary>
         public static readonly Rect[] Areas =
         {
             Rect.MinMaxRect(-158f, -101f, 158f, 101f),
+            Rect.MinMaxRect(150f, -101f, 374f, 101f),
             new Rect(VehicleTestAreaLayout.Centre.x - VehicleTestAreaLayout.GroundHalfX, VehicleTestAreaLayout.Centre.z - VehicleTestAreaLayout.GroundHalfZ,
                 2f * VehicleTestAreaLayout.GroundHalfX, 2f * VehicleTestAreaLayout.GroundHalfZ)
         };
@@ -59,7 +61,17 @@ namespace CityGame.Phones.UI
                 new Place("Park", 0f, -80f),
                 new Place("Bandstand", 30f, -85f),
                 new Place("Sign to the test area", VehicleTestAreaLayout.CitySign.x, VehicleTestAreaLayout.CitySign.z),
-                new Place("Car gate to the test area", -146f, 67f)
+                new Place("Car gate to the test area", -146f, 67f),
+                IslandPlan.Named("Bank"),
+                new Place("Bridge to Lindeneiland", 149f, 13f)
+            },
+            new[]
+            {
+                IslandPlan.Named("Cafe"),
+                IslandPlan.Named("Apartment block"),
+                IslandPlan.Named("Locksmith"),
+                IslandPlan.Named("Church"),
+                new Place("Bridge to the city", 160f, 13f)
             },
             new[]
             {
@@ -84,7 +96,7 @@ namespace CityGame.Phones.UI
         /// <summary>The area a point is in (the closest one when it is in neither).</summary>
         public static int AreaOf(float x, float z)
         {
-            return Areas[TestArea].yMin - 60f < z ? TestArea : City;
+            return Areas[TestArea].yMin - 60f < z ? TestArea : x > MapLayout.OuterEastX ? Island : City;
         }
 
         public static bool UsesPhoto => QualityTier.Current != GraphicsPreset.Low;
@@ -92,14 +104,14 @@ namespace CityGame.Phones.UI
         /// <summary>Call it outside of OnGUI (it can render): the picture, made the first time and again after a change to or from Low.</summary>
         public static Texture Get(int area)
         {
-            bool photo = UsesPhoto;
+            bool photo = UsesPhoto && area != Island;
             RenderTexture lost = Made[area] as RenderTexture;
             if (Made[area] != null && MadeAsPhoto[area] == photo && (lost == null || lost.IsCreated()))
             {
                 return Made[area];
             }
             Release(area);
-            Made[area] = photo ? Photo(area) : Plan(area);
+            Made[area] = photo ? Photo(area) : area == Island ? IslandPlan.Draw(Areas[area]) : Plan(area);
             MadeAsPhoto[area] = photo;
             return Made[area];
         }
@@ -142,6 +154,7 @@ namespace CityGame.Phones.UI
             extra.renderShadows = false;
 
             DayNightCycle day = DayNightCycle.Instance;
+            World.Island.IslandWorld.Instance?.ShowOldCity();
             bool fog = RenderSettings.fog;
             RenderSettings.fog = false;
             StreetLightPool lamps = Object.FindFirstObjectByType<StreetLightPool>();
@@ -163,12 +176,12 @@ namespace CityGame.Phones.UI
 
         // ---------------------------------------------------------------- the plan for Low
 
-        private static readonly Color32 Water = new Color32(70, 110, 135, 255);
-        private static readonly Color32 Houses = new Color32(150, 105, 85, 255);
-        private static readonly Color32 Paving = new Color32(150, 148, 140, 255);
-        private static readonly Color32 Road = new Color32(72, 74, 78, 255);
-        private static readonly Color32 Green = new Color32(92, 130, 80, 255);
-        private static readonly Color32 Building = new Color32(190, 165, 110, 255);
+        public static readonly Color32 Water = new Color32(70, 110, 135, 255);
+        public static readonly Color32 Houses = new Color32(150, 105, 85, 255);
+        public static readonly Color32 Paving = new Color32(150, 148, 140, 255);
+        public static readonly Color32 Road = new Color32(72, 74, 78, 255);
+        public static readonly Color32 Green = new Color32(92, 130, 80, 255);
+        public static readonly Color32 Building = new Color32(190, 165, 110, 255);
 
         private static Texture2D Plan(int area)
         {

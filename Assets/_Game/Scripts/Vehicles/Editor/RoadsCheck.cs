@@ -13,7 +13,7 @@ namespace CityGame.Vehicles.EditorTools
     public static class RoadsCheck
     {
         private const float Ahead = 0.25f;
-        private const string Square = "Town Hall Square";
+        private const string Square = "Stadhuisplein";
         private const float HighestStep = 0.07f;
         private static readonly RaycastHit[] Hits = new RaycastHit[24];
 

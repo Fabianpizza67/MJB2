@@ -56,7 +56,7 @@ namespace CityGame.Vehicles.Screens
             Rect covers = Covers;
             Vector2 corner = middle + new Vector2(covers.xMin - centre.x, centre.y - covers.yMax) * unitsPerMetre;
             ui.Picture(new Rect(corner.x, corner.y, covers.width * unitsPerMetre, covers.height * unitsPerMetre), picture, Color.white);
-            if (route.Active && area == PhoneMap.City)
+            if (route.Active && area != PhoneMap.TestArea)
             {
                 DrawRoute(ui, route, middle, centre, unitsPerMetre, LineEdge, 7f);
                 DrawRoute(ui, route, middle, centre, unitsPerMetre, Line, 4.5f);

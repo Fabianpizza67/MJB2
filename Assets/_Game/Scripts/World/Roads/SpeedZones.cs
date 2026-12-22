@@ -92,7 +92,7 @@ namespace CityGame.World.Roads
         /// <summary>The limit at a place in km/h, or <see cref="None"/> outside the city.</summary>
         public int LimitAt(float x, float z)
         {
-            if (Mathf.Abs(x) > MapLayout.PlayHalfX || Mathf.Abs(z) > MapLayout.PlayHalfZ)
+            if (!MapLayout.InPlayArea(new Vector3(x, 0f, z)))
             {
                 return None;
             }

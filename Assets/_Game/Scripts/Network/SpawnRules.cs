@@ -35,6 +35,8 @@ namespace CityGame.Network
             {
                 return false;
             }
+            // A room only exists while somebody is near it, so the one this place is in is made first.
+            World.Interiors.InteriorStreamer.Instance?.EnsureSolid(feet);
             Vector3 bottom = feet + Vector3.up * (PlayerRadius + Skin);
             Vector3 top = feet + Vector3.up * (PlayerHeight - PlayerRadius);
             int count = Physics.OverlapCapsuleNonAlloc(bottom, top, PlayerRadius - Skin, Hits, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);

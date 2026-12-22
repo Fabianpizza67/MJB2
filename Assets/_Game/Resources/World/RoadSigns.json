@@ -49,7 +49,17 @@
         {"x": 112.2, "z": -24, "y": 0.15, "facing": 0, "signs": ["DeadEnd"]},
         {"x": -117.8, "z": -24, "y": 0.15, "facing": 0, "signs": ["DeadEnd"]},
         {"x": 27, "z": 18.6, "y": 0.15, "facing": 90, "signs": ["Parking"]},
-        {"x": -30, "z": -18.6, "y": 0.15, "facing": 270, "signs": ["NoParking"]}
+        {"x": -30, "z": -18.6, "y": 0.15, "facing": 270, "signs": ["NoParking"]},
+        {"x": 148, "z": 20.4, "y": 0.15, "facing": 270, "signs": ["Limit30"]},
+        {"x": 148, "z": -7.2, "y": 0.15, "facing": 270, "signs": ["Limit30"]},
+        {"x": 163, "z": 7.2, "y": 0.15, "facing": 90, "signs": ["Limit50"]},
+        {"x": 163, "z": -20.4, "y": 0.15, "facing": 90, "signs": ["Limit50"]},
+        {"x": 173.5, "z": 20.4, "y": 0.15, "facing": 0, "signs": ["GiveWay"]},
+        {"x": 240.6, "z": 20.4, "y": 0.15, "facing": 0, "signs": ["GiveWay"]},
+        {"x": 320.6, "z": 20.4, "y": 0.15, "facing": 0, "signs": ["GiveWay"]},
+        {"x": 182.4, "z": -20.4, "y": 0.15, "facing": 180, "signs": ["GiveWay"]},
+        {"x": 249.4, "z": -20.4, "y": 0.15, "facing": 180, "signs": ["GiveWay"]},
+        {"x": 329.4, "z": -20.4, "y": 0.15, "facing": 180, "signs": ["GiveWay"]}
     ],
     "zebras": [
         {"x": 20, "z": 67, "halfWidth": 3.0},

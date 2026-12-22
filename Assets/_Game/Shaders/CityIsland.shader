@@ -1,0 +1,251 @@
+// The streamed neighbourhood and every interior: one material, colours from the vertices, one draw call per cell.
+// uv.x says what a surface is (see SurfaceKind in CityMesh.cs), uv.y is its light (interiors) or a random number (windows).
+// Interiors carry their lamp light in the vertices, so a bright room costs no real lights.
+Shader "CityGame/Island"
+{
+    Properties
+    {
+        [HideInInspector] _Tint ("Tint", Color) = (1, 1, 1, 1)
+    }
+
+    SubShader
+    {
+        Tags { "RenderPipeline" = "UniversalPipeline" "RenderType" = "Opaque" "Queue" = "Geometry" }
+
+        HLSLINCLUDE
+        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+        CBUFFER_START(UnityPerMaterial)
+            half4 _Tint;
+        CBUFFER_END
+        half _CityWetness;
+        // Globals set by IslandLighting: 0 day .. 1 night, brick and tile lines on or off, and the tired lamps of the apartments.
+        half _CityNight;
+        half _CityLines;
+        half _CityFlicker;
+        ENDHLSL
+
+        Pass
+        {
+            Name "Forward"
+            Tags { "LightMode" = "UniversalForward" }
+
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
+            #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
+            #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT
+            #pragma multi_compile_fog
+
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+
+            struct Attributes
+            {
+                float4 positionOS : POSITION;
+                float3 normalOS : NORMAL;
+                half4 color : COLOR;
+                half2 uv : TEXCOORD0;
+            };
+
+            struct Varyings
+            {
+                float4 positionCS : SV_POSITION;
+                float3 positionWS : TEXCOORD0;
+                half3 normalWS : TEXCOORD1;
+                half4 color : TEXCOORD2;
+                half2 uv : TEXCOORD3;
+            };
+
+            Varyings Vert(Attributes input)
+            {
+                Varyings output;
+                VertexPositionInputs p = GetVertexPositionInputs(input.positionOS.xyz);
+                output.positionCS = p.positionCS;
+                output.positionWS = p.positionWS;
+                output.normalWS = TransformObjectToWorldNormal(input.normalOS);
+                half4 c = input.color;
+                #if !defined(UNITY_COLORSPACE_GAMMA)
+                c.rgb = SRGBToLinear(c.rgb);
+                #endif
+                output.color = half4(c.rgb * _Tint.rgb * (1.0h - 0.14h * c.a * _CityWetness), 1.0h);
+                output.uv = input.uv;
+                return output;
+            }
+
+            // 1 on a joint between bricks, tiles or planks, 0 elsewhere, and 0 where the lines would be thinner than a pixel.
+            half Joint(float2 p, float2 size, float gap, float shift)
+            {
+                float row = floor(p.y / size.y);
+                p.x += frac(row * 0.5) * size.x * 2.0 * shift;
+                float2 cell = frac(p / size) * size;
+                float2 width = fwidth(p);
+                float2 on = step(cell, gap);
+                float fade = saturate(1.6 - max(width.x / size.x, width.y / size.y) * 5.0);
+                return (half)(max(on.x, on.y) * fade);
+            }
+
+            half4 Frag(Varyings input) : SV_Target
+            {
+                half3 n = normalize(input.normalWS);
+                half3 base = input.color.rgb;
+                int kind = (int)(input.uv.x + 0.5h);
+                half3 viewDir = normalize(GetWorldSpaceViewDir(input.positionWS));
+                half facing = saturate(dot(n, viewDir));
+                half fog = ComputeFogFactor(TransformWorldToHClip(input.positionWS).z);
+
+                // Interiors: lamp light from the vertices, no sun. 10 a room, 11 a room with a tired lamp, 12 a window seen from inside.
+                if (kind >= 10)
+                {
+                    if (kind == 12)
+                    {
+                        half3 outside = lerp(half3(0.80h, 0.92h, 1.0h), half3(0.03h, 0.05h, 0.10h), _CityNight);
+                        return half4(MixFog(base * outside, fog), 1.0h);
+                    }
+                    half level = input.uv.y * (kind == 11 ? _CityFlicker : 1.0h);
+                    half3 room = base * level * half3(1.0h, 0.93h, 0.82h);
+                    #if defined(_ADDITIONAL_LIGHTS)
+                    InputData inputData = (InputData)0;
+                    inputData.positionWS = input.positionWS;
+                    inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(input.positionCS);
+                    uint roomLights = GetAdditionalLightsCount();
+                    half3 extraRoom = 0;
+                    LIGHT_LOOP_BEGIN(roomLights)
+                        Light lamp = GetAdditionalLight(lightIndex, input.positionWS);
+                        extraRoom += lamp.color * (saturate(dot(n, lamp.direction)) * lamp.distanceAttenuation);
+                    LIGHT_LOOP_END
+                    room += base * min(extraRoom, 0.5h) * 0.35h;
+                    #endif
+                    return half4(MixFog(room, fog), 1.0h);
+                }
+
+                if (_CityLines > 0.5h && kind >= 1 && kind <= 5)
+                {
+                    float3 along = abs(n.y) > 0.9 ? float3(1, 0, 0) : normalize(cross(float3(0, 1, 0), n));
+                    float2 flat = float2(dot(input.positionWS, along), abs(n.y) > 0.9 ? input.positionWS.z : input.positionWS.y);
+                    if (kind == 1)
+                    {
+                        base *= 1.04h - 0.24h * Joint(flat, float2(0.22, 0.075), 0.012, 0.25);
+                    }
+                    else if (kind == 2)
+                    {
+                        base *= 1.05h - 0.35h * Joint(flat, float2(0.26, 0.30), 0.03, 0.0);
+                    }
+                    else if (kind == 5)
+                    {
+                        base *= 1.03h - 0.25h * Joint(flat, float2(0.16, 50.0), 0.012, 0.0);
+                    }
+                }
+
+                half3 emission = 0;
+                half gloss = 0;
+                if (kind == 3)
+                {
+                    // A window: dark glass by day, and in about half of them a warm light at night.
+                    half lit = step(input.uv.y, 0.55h) * _CityNight;
+                    emission = half3(1.0h, 0.72h, 0.38h) * lit * (0.55h + 0.5h * frac(input.uv.y * 7.0h));
+                    gloss = 0.35h;
+                }
+                else if (kind == 4)
+                {
+                    emission = half3(1.0h, 0.82h, 0.55h) * (0.15h + 2.2h * _CityNight);
+                }
+                else if (kind == 6)
+                {
+                    // Lit signs and screens: the same by day and night.
+                    emission = base * 0.55h;
+                }
+
+                float4 shadowCoord = TransformWorldToShadowCoord(input.positionWS);
+                Light sun = GetMainLight(shadowCoord);
+                half3 light = SampleSH(n) + sun.color * (saturate(dot(n, sun.direction)) * sun.shadowAttenuation);
+                #if defined(_ADDITIONAL_LIGHTS)
+                InputData inputData = (InputData)0;
+                inputData.positionWS = input.positionWS;
+                inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(input.positionCS);
+                uint lightCount = GetAdditionalLightsCount();
+                LIGHT_LOOP_BEGIN(lightCount)
+                    Light extra = GetAdditionalLight(lightIndex, input.positionWS);
+                    light += extra.color * (saturate(dot(n, extra.direction)) * extra.distanceAttenuation);
+                LIGHT_LOOP_END
+                #endif
+
+                half3 color = base * light * 0.96h;
+                half fresnel = pow(1.0h - facing, 4.0h);
+                color += GlossyEnvironmentReflection(reflect(-viewDir, n), gloss > 0 ? 0.25h : 0.9h, 1.0h) * (0.04h + gloss + (0.1h + gloss) * fresnel);
+                color = MixFog(color + emission, fog);
+                return half4(color, 1.0h);
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "ShadowCaster"
+            Tags { "LightMode" = "ShadowCaster" }
+            ZWrite On
+            ZTest LEqual
+            ColorMask 0
+
+            HLSLPROGRAM
+            #pragma vertex ShadowVert
+            #pragma fragment ShadowFrag
+            #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
+
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
+
+            float3 _LightDirection;
+            float3 _LightPosition;
+
+            struct ShadowAttributes
+            {
+                float4 positionOS : POSITION;
+                float3 normalOS : NORMAL;
+            };
+
+            float4 ShadowVert(ShadowAttributes input) : SV_POSITION
+            {
+                float3 positionWS = TransformObjectToWorld(input.positionOS.xyz);
+                float3 normalWS = TransformObjectToWorldNormal(input.normalOS);
+                #if defined(_CASTING_PUNCTUAL_LIGHT_SHADOW)
+                float3 lightDirectionWS = normalize(_LightPosition - positionWS);
+                #else
+                float3 lightDirectionWS = _LightDirection;
+                #endif
+                float4 positionCS = TransformWorldToHClip(ApplyShadowBias(positionWS, normalWS, lightDirectionWS));
+                return ApplyShadowClamping(positionCS);
+            }
+
+            half4 ShadowFrag() : SV_Target
+            {
+                return 0;
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "DepthOnly"
+            Tags { "LightMode" = "DepthOnly" }
+            ZWrite On
+            ColorMask R
+
+            HLSLPROGRAM
+            #pragma vertex DepthVert
+            #pragma fragment DepthFrag
+
+            float4 DepthVert(float4 positionOS : POSITION) : SV_POSITION
+            {
+                return TransformObjectToHClip(positionOS.xyz);
+            }
+
+            half DepthFrag() : SV_Target
+            {
+                return 0;
+            }
+            ENDHLSL
+        }
+    }
+    FallBack Off
+}

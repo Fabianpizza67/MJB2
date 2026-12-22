@@ -105,7 +105,10 @@ namespace CityGame.World.EditorTools
                 float z = t * MapLayout.PlayHalfZ;
                 misses += Probe(new Vector3(x, 1f, MapLayout.PlayHalfZ - 3f), Vector3.forward, ref first);
                 misses += Probe(new Vector3(x, 1f, -MapLayout.PlayHalfZ + 3f), Vector3.back, ref first);
-                misses += Probe(new Vector3(MapLayout.PlayHalfX - 3f, 1f, z), Vector3.right, ref first);
+                if (!MapLayout.OnCrossing(MapLayout.PlayHalfX, z))
+                {
+                    misses += Probe(new Vector3(MapLayout.PlayHalfX - 3f, 1f, z), Vector3.right, ref first);
+                }
                 misses += Probe(new Vector3(-MapLayout.PlayHalfX + 3f, 1f, z), Vector3.left, ref first);
             }
             SelfTests.Check(misses == 0, "boundary closes the play area (" + misses + " open spots" + (first != null ? ", first at " + first : "") + ")");

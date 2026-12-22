@@ -170,7 +170,7 @@ namespace CityGame.Vehicles.Screens
 
         public static bool OnCityMap(Vector3 at)
         {
-            return PhoneMap.AreaOf(at.x, at.z) == PhoneMap.City;
+            return PhoneMap.AreaOf(at.x, at.z) != PhoneMap.TestArea;
         }
 
         private void GoTo(Vector2 to, string name)
