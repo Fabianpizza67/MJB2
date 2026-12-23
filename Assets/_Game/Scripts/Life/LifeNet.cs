@@ -72,6 +72,7 @@ namespace CityGame.Life
             if (life != null)
             {
                 EndParts();
+                life.Races.Stop();
                 foreach (ulong clientId in here)
                 {
                     life.Leave(clientId);

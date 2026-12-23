@@ -317,6 +317,11 @@ namespace CityGame.Network.Server
             ServerLog.Info("Stopping.");
             authApi.Dispose();
             List<OnlineSession> online = sessions.Snapshot();
+            if (CityGame.Life.LifeWorld.Exists)
+            {
+                // Before the players are sent away one by one: that would look as if they all quit the race.
+                CityGame.Life.LifeWorld.Current.Races.Stop();
+            }
             SaveEverything();
             for (int i = 0; i < online.Count; i++)
             {

@@ -113,6 +113,9 @@ namespace CityGame.Boats.EditorTools
                 Check(boats.FreeBerth(spec, null, out BoatPose at) && CoastData.SeaDepth(at.x, at.z) > spec.draft + 0.3f, "a berth deep enough for " + spec.id);
                 BoatPrice price = rig.life.config.water.Find(spec.id);
                 Check(price != null && price.rent_cents_per_minute > 0, "a price for " + spec.id);
+                int buy = spec.id == "rowboat" ? 25000 : spec.id == "motorboat" ? 150000 : 1500000;
+                int rent = spec.id == "rowboat" ? 25 : spec.id == "motorboat" ? 75 : 300;
+                Check(price != null && price.cents == buy && price.rent_cents_per_minute == rent, "the agreed price of " + spec.id);
             }
             rig.places[Ann] = Vector3.zero;
             Check(rig.Read(Ann, "boatdealer").StartsWith("(closed)") && rig.Read(Ann, "boatrent").StartsWith("(closed)") && rig.Read(Ann, "boatpump").StartsWith("(closed)"), "the desks need you there");
@@ -161,7 +164,7 @@ namespace CityGame.Boats.EditorTools
             Buy(rig, Bob, "yacht");
             Buy(rig, Bob, "yacht");
             bank = Bank(wallet, Cor);
-            no = boats.Buy(rig.life.Player(Cor), "yacht", 0, 4500000, out b);
+            no = boats.Buy(rig.life.Player(Cor), "yacht", 0, 1500000, out b);
             Check(b == null && no.Contains("full") && Bank(wallet, Cor) == bank, "a full marina takes no money");
             HashSet<string> places = new HashSet<string>();
             foreach (BoatEntry e in boats.All)
@@ -214,7 +217,7 @@ namespace CityGame.Boats.EditorTools
             MenuRow row = page.rows.Find(r => r.act.StartsWith("rent 1"));
             rig.life.Choose(Ann, page.key, page.serial, row.act, "", out _);
             rig.life.Choose(Ann, page.key, page.serial, row.act, "", out _);
-            Check(Bank(wallet, Ann) == 100000 - 1500 && boats.RentalOf(1) != null, "a double click rents one boat: " + Bank(wallet, Ann));
+            Check(Bank(wallet, Ann) == 100000 - 750 && boats.RentalOf(1) != null, "a double click rents one boat: " + Bank(wallet, Ann));
             BoatEntry b = boats.RentalOf(1).boat;
             Check(boats.Rent(ann, "rowboat", 250).Contains("already"), "one rental at a time");
             Check(boats.Sell(ann, b.id, 0).Contains("not your boat") && boats.ToggleLock(ann, b.id).Contains("not your") && boats.GiveKey(ann, b.id, 1000).Contains("not your"), "a rented boat is not sold, locked or shared");
@@ -225,16 +228,16 @@ namespace CityGame.Boats.EditorTools
             b.pose.x = 715f;
             boats.Return(ann);
             boats.Return(ann);
-            Check(Bank(wallet, Ann) == 100000 - 1500 + 7 * 150 && boats.RentalOf(1) == null && boats.Find(b.id) == null, "7 whole minutes come back, once: " + Bank(wallet, Ann));
+            Check(Bank(wallet, Ann) == 100000 - 750 + 7 * 75 && boats.RentalOf(1) == null && boats.Find(b.id) == null, "7 whole minutes come back, once: " + Bank(wallet, Ann));
             Check(new StoreReplay(rig).Count(LifeTables.BoatRentals) == 0, "nothing is left in the store");
         }
 
         private static void RentingEnds()
         {
             // The money runs out: 10 minutes and one more.
-            LifeRig rig = Open(out TestWalletService wallet, out BoatWorld boats, 1650);
+            LifeRig rig = Open(out TestWalletService wallet, out BoatWorld boats, 825);
             wallet.TryTransfer(Wallets.PlayerAccount(Ann), MoneyKind.Cash, WalletAccounts.External, MoneyKind.Bank, wallet.GetCash(Wallets.PlayerAccount(Ann)), "test");
-            boats.Rent(rig.life.Player(Ann), "motorboat", 1500);
+            boats.Rent(rig.life.Player(Ann), "motorboat", 750);
             BoatEntry b = boats.RentalOf(1).boat;
             boats.Enter(Ann, b);
             rig.Pass(605f);
@@ -244,13 +247,13 @@ namespace CityGame.Boats.EditorTools
 
             // The server stops: the next one pays back, once.
             rig = Open(out wallet, out boats, 100000);
-            boats.Rent(rig.life.Player(Ann), "yacht", 9000);
+            boats.Rent(rig.life.Player(Ann), "yacht", 3000);
             rig.Pass(61f);
             StoreReplay replay = new StoreReplay(rig);
             BoatWorld next = new BoatWorld(rig.life, replay.data) { Spawner = x => null, Storm = () => 0f };
             next.Second();
             next.Second();
-            Check(Bank(wallet, Ann) == 100000 - 9000 + 8 * 900, "a restart pays the unused minutes back once: " + Bank(wallet, Ann));
+            Check(Bank(wallet, Ann) == 100000 - 3000 + 8 * 300, "a restart pays the unused minutes back once: " + Bank(wallet, Ann));
             Check(new StoreReplay(rig).Count(LifeTables.BoatRentals) == 0, "and the row is gone");
 
             // Gone for long.
@@ -307,7 +310,7 @@ namespace CityGame.Boats.EditorTools
             Check(boats.Enter(Ann, b) != null && boats.Sell(ann, b.id, boats.TradeIn(b)).Contains("bottom"), "a wreck is not sailed or sold");
             boats.Storm = () => 0f;
             long cents = rig.life.config.water.RecoveryOf("motorboat");
-            Check(cents == 7000, "getting it back costs " + cents);
+            Check(cents == 3000, "getting it back costs " + cents);
             Check(boats.Recover(rig.life.Player(Bob), b.id, cents).Contains("not your"), "only the owner gets it back");
             StoreReplay sunk = new StoreReplay(rig);
             Check(new BoatWorld(rig.life, sunk.data).Find(b.id).sunk, "it is still on the bottom after a restart");

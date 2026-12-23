@@ -114,7 +114,7 @@ namespace CityGame.Races
             }
             if (drives && !DriverOf(player.owner).Finished && !DriverOf(player.owner).gaveUp)
             {
-                page.Button(open ? "Withdraw, with my fee back" : "Give up", "out", true);
+                page.Button(HasStarted(race) ? "Give up (the entry fee stays in the pot)" : "Withdraw, with my fee back", "out", true);
             }
         }
 
@@ -133,7 +133,7 @@ namespace CityGame.Races
 
         private MenuPage NewPage(string arg)
         {
-            MenuPage page = new MenuPage { title = "Organise a race", text = "The entry fees are the prizes. You drive as well. At least two drivers, otherwise everybody gets the money back." };
+            MenuPage page = new MenuPage { title = "Organise a race", text = "The entry fees are the prizes. You drive as well. At least two drivers, otherwise everybody gets the money back. Who leaves after the start does not." };
             if (arg == "new")
             {
                 for (int i = 0; i < LapChoices.Length; i++)

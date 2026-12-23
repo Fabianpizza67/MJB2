@@ -12,7 +12,7 @@ using UnityEngine;
 namespace CityGame.Races.EditorTools
 {
     /// <summary>The racetrack: that laps are timed fairly, and above all that a race never makes or loses a cent, however it ends.</summary>
-    public static class SelfTestsRaces
+    public static partial class SelfTestsRaces
     {
         private const ulong Ann = LifeRig.Ann;
         private const ulong Bob = LifeRig.Bob;
@@ -390,73 +390,6 @@ namespace CityGame.Races.EditorTools
             t.Laps(TrackLine.Length * 1.1f / 25f, (Ann, 25f), (Bob, 30f));
             Check(t.Bank(Cor) == Start, "nobody had the winner: the bet goes back");
             t.Clean("a race with a bet");
-        }
-
-        private static void Refunds()
-        {
-            Track t = new Track();
-            t.races.Organise(t.P(Ann), 3, 5000);
-            t.Wait(190f);
-            t.Clean("alone at the sign up");
-            t = Begin(1, 5000, false, false);
-            t.races.Bet(t.P(Cor), t.races.Current.id, 2, 3000);
-            t.races.Withdraw(t.P(Bob));
-            Check(t.Bank(Bob) == Start && t.Bank(Cor) == Start && t.races.Current != null, "a driver who withdraws gets the fee back, and who bet on them the bet");
-            t.races.Withdraw(t.P(Ann));
-            t.Clean("everybody withdrew");
-            t = Begin(1, 5000, false, false);
-            t.races.StartNow(t.P(Ann));
-            t.Put(Ann, 852f, -446f);
-            t.Wait(70f);
-            t.Clean("not enough on the grid");
-            t = Begin(1, 5000);
-            t.rig.life.Admin("t", "cancelrace", new List<string>());
-            t.Clean("an admin cancels");
-            t = Begin(1, 5000);
-            t.races.Withdraw(t.P(Ann));
-            Check(t.races.Current != null, "giving up during the race is not for free");
-            t.races.Withdraw(t.P(Bob));
-            t.Clean("nobody finishes");
-        }
-
-        private static void Disconnects()
-        {
-            Track t = Begin(1, 5000, true);
-            t.rig.life.Leave(Cor);
-            t.cars.Remove(Cor);
-            Check(t.races.Current != null && t.Bank(Cor) == Start, "who loses the connection gets the fee back, the others race on");
-            t.Laps(TrackLine.Length * 1.1f / 25f, (Ann, 30f), (Bob, 25f));
-            Check(t.Bank(Ann) == Start - 5000 + 7000, "and share what is left: " + t.Bank(Ann));
-            t.Clean("one disconnected");
-            t = Begin(1, 5000);
-            t.rig.life.Leave(Bob);
-            t.Clean("one of two disconnected");
-
-            // Somebody who bet goes home; the bet still counts.
-            t = Begin(1, 0, false, false);
-            t.races.Bet(t.P(Cor), t.races.Current.id, 1, 4000);
-            Grid(t);
-            t.rig.life.Leave(Cor);
-            t.Laps(TrackLine.Length * 1.1f / 25f, (Ann, 30f), (Bob, 25f));
-            Check(t.Bank(Cor) == Start, "a bet is paid to somebody who is gone");
-            t.Clean("who bet went home");
-        }
-
-        private static void Restart()
-        {
-            Track t = Begin(1, 5000, false, false);
-            t.races.Bet(t.P(Cor), t.races.Current.id, 2, 3000);
-            Check(t.wallet.GetBank(RaceWorld.Pot) == 13000, "in the pot before the crash");
-            long race = t.races.Current.id;
-            StoreReplay replay = new StoreReplay(t.rig);
-            Check(replay.money.TryGetValue(RaceWorld.Pot, out long stored) && stored == 13000, "and the same is stored");
-            RaceWorld next = new RaceWorld(t.rig.life, replay.data) { Drivers = into => { } };
-            next.Second();
-            next.Second();
-            Check(t.Bank(Ann) == Start && t.Bank(Bob) == Start && t.Bank(Cor) == Start && t.wallet.GetBank(RaceWorld.Pot) == 0, "the next server gives it all back, once");
-            Check(new StoreReplay(t.rig).Count(LifeTables.RaceStakes) == 0, "and forgets the stakes");
-            next.Organise(t.P(Ann), 1, 0);
-            Check(next.Current.id > race, "numbers of races are never used twice");
         }
 
         private static void Pits()

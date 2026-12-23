@@ -124,7 +124,13 @@ namespace CityGame.Races
             return "You are in. Be on the straight behind the start line, in your car, when the sign up closes.";
         }
 
-        /// <summary>Before the lights: out, with the fee and all bets on this driver paid back.</summary>
+        /// <summary>Green light: from here on, who stops for whatever reason did not finish, and pays like everybody who lost.</summary>
+        private bool HasStarted(Race race)
+        {
+            return race.stage == RaceStage.Running || race.stage == RaceStage.Lights && life.Clock() >= race.greenAt;
+        }
+
+        /// <summary>Before the green light: out, with the fee and all bets on this driver paid back. After it: giving up.</summary>
         public string Withdraw(LifePlayer player)
         {
             RaceDriver d = DriverOf(player.owner);
@@ -132,7 +138,7 @@ namespace CityGame.Races
             {
                 return "You are not in a race.";
             }
-            if (Current.stage == RaceStage.SignUp || Current.stage == RaceStage.Grid)
+            if (!HasStarted(Current))
             {
                 TakeOut(d, "the driver withdrew.");
                 Check();
@@ -363,9 +369,23 @@ namespace CityGame.Races
             {
                 return;
             }
-            // The game was closed or the connection broke: nobody loses money over that.
-            TakeOut(d, "a driver lost the connection.");
+            if (HasStarted(Current))
+            {
+                // Closing the game must not save a losing driver the fee, nor the bets on them.
+                d.gaveUp = true;
+                TellDrivers();
+            }
+            else
+            {
+                TakeOut(d, "the driver left before the start.");
+            }
             Check();
+        }
+
+        /// <summary>The server stops: everybody gets everything back, before the players are taken out one by one as if they had quit.</summary>
+        public void Stop()
+        {
+            Cancel("the server restarts.");
         }
 
         /// <summary>After somebody left, gave up or finished: is there still a race?</summary>

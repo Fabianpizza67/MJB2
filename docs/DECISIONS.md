@@ -2506,7 +2506,7 @@ Boats:
 - Left within 6 m of a free dock a boat is tied up there; elsewhere the anchor goes down. An anchored empty boat never drifts and never sinks, so nobody loses a boat while they are away.
 - Storm: only the two small kinds, only on open sea with people aboard, after a warning and one minute: then 25 % chance a minute to go over. Everybody lands in the water; the owner gets the boat back in the marina for 2 % of the new price (at least EUR 25) with the tow service app. A rented boat that goes over costs nothing extra; the unused minutes are not paid back.
 - Without petrol a boat can still be paddled slowly, so nobody is stuck at sea.
-- Prices are first guesses (rowing boat EUR 250, motorboat EUR 3,500, yacht EUR 45,000), all in `life.config.json` under `water`.
+- Prices: rowing boat EUR 250, motorboat EUR 1,500, yacht EUR 15,000; rent per minute EUR 0.25, 0.75 and 3.00. All in `life.config.json` under `water`. (The first guesses were 3,500 and 45,000, and 1.50 and 9.00 a minute; changed before anything was published.)
 
 Racetrack:
 - A circuit of 1.1 km with a pit lane and six boxes, a drag strip of 201 m with two lanes, a race office and two stands, all on the empty land in the south-east. Always open and free. The shapes come from `Coast.json`; `RacePlaces` builds them on the server and every client.
@@ -2514,7 +2514,7 @@ Racetrack:
 - Organised races: at the desk of the race office, 1 to 10 laps, entry fee up to EUR 500, at least two drivers, 3 minutes to sign up and 1 minute to stand on the grid. A false start costs 10 seconds. After the first one finishes, the others have 2 minutes.
 - Money: fees and bets wait in the account `shop:racing`, one stored row per stake. Prizes are 60/30/10 percent of the fees; bets are shared by who had the winner right, by how much they bet. The sums always come out to the cent (rounding is for the first one) and nothing is taken out for the house. No money is ever made for a prize.
 - Bets are capped at EUR 100, one per person and race, not for drivers, and only at the track. When nobody had the winner right all bets go back.
-- Refunds: withdrawing before the start, not standing on the grid, a cancelled race, nobody finishing, or a restart of the server (the stakes are found and paid back). A driver who loses the connection also gets the fee back, and so do the people who bet on them. This is what was asked; it does mean that a driver who is losing can close the game to save the fee. Giving up without disconnecting does not pay back.
+- Refunds: withdrawing before the start, not standing on the grid, a cancelled race, nobody finishing, or a restart of the server (the stakes are found and paid back). Who disconnects after the start does not get anything back any more; see "Fair races and boat prices" below.
 - Pit stop: chosen beforehand in the app Races, because nobody can read a menu in a race. Both choices are off at first, so nothing is ever paid without asking. The repair costs the normal damage and EUR 5; petrol the normal price, paid per second.
 - Records: the best lap and the best drag time of every person, with the car. There are no classes for car tiers yet.
 - Fixed on the way: the step that merges scenery at load overwrote colours and texts of pieces that use the island material. It leaves them alone now.
@@ -2530,3 +2530,13 @@ The builds (23 December 2026):
 - The menu theme of the run before used a property that only exists in the Unity editor, so no build was possible since then. It is now only compiled for the editor (`UiTheme`).
 - The server was built in a temporary copy of the project while the clients were built in the project itself. In that copy a built Windows test client also played the online test without a database (parts Play, Phone, Life and World): 67 checks, all right.
 - The notes for players had to be shortened to the limit of 1200 characters.
+
+## Fair races and boat prices (decisions made while unattended)
+
+- **The start is the green light.** Until then leaving is free, also at the red lights: the fee and all bets on that driver go back. Before, giving up at the red lights already cost the fee; now giving up and disconnecting follow the same rule.
+- **After the start, disconnecting is the same as giving up:** the driver did not finish and the fee stays in the pot for who does. Coming back into the game does not put them back in the race. The others race on, also when only one is left; that one still has to finish.
+- **Bets** on a driver who quit are bets on a driver who lost: who had the winner right shares them. Only when nobody had the winner right do all bets go back, as after every race, because nobody else has a right to that money.
+- **When nobody at all finishes** the race counts as cancelled and everybody gets everything back. There is nobody to pay the prize to, and money may not disappear.
+- **A server that stops is not quitting.** The stop command sends the players away one by one, which would have counted as everybody giving up. The race is now cancelled and paid back before that (`RaceWorld.Stop`). After a crash the stored stakes go back at the next start, as before.
+- **Boat prices:** motorboat EUR 1,500 and yacht EUR 15,000 to buy, EUR 0.75 and EUR 3.00 a minute to rent; the rowing boat stays 250 and 0.25. Getting a lost boat back stays 2 % of the new price with a minimum of EUR 25, so that is now EUR 30 for a motorboat and EUR 300 for a yacht.
+- Still protocol 19 and build 10, because neither was ever published. The build 10 that was made first is in `Builds\OLD-do-not-send` with `build10-first` in the name.

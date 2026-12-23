@@ -113,6 +113,7 @@ namespace CityGame.Life
         public void LeaveAll()
         {
             Companies.Stop();
+            Races.Stop();
             for (int i = list.Count - 1; i >= 0; i--)
             {
                 Leave(list[i].client);

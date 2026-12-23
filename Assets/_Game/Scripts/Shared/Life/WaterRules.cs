@@ -23,8 +23,8 @@ namespace CityGame.Life
 
         public BoatPrice[] boats =
         {
-            new BoatPrice { model = "rowboat", cents = 25000, rent_cents_per_minute = 25 }, new BoatPrice { model = "motorboat", cents = 350000, rent_cents_per_minute = 150 },
-            new BoatPrice { model = "yacht", cents = 4500000, rent_cents_per_minute = 900 }
+            new BoatPrice { model = "rowboat", cents = 25000, rent_cents_per_minute = 25 }, new BoatPrice { model = "motorboat", cents = 150000, rent_cents_per_minute = 75 },
+            new BoatPrice { model = "yacht", cents = 1500000, rent_cents_per_minute = 300 }
         };
 
         public int rent_first_minutes = 10;

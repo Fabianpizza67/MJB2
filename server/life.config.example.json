@@ -284,13 +284,13 @@
             },
             {
                 "model": "motorboat",
-                "cents": 350000,
-                "rent_cents_per_minute": 150
+                "cents": 150000,
+                "rent_cents_per_minute": 75
             },
             {
                 "model": "yacht",
-                "cents": 4500000,
-                "rent_cents_per_minute": 900
+                "cents": 1500000,
+                "rent_cents_per_minute": 300
             }
         ],
         "rent_first_minutes": 10,

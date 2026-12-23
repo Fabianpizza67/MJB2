@@ -457,6 +457,14 @@ copy the block from `life.config.example.json` into it and restart the service.
 
 They are also under F10, tab "Boats, races", with the same rights and the same admin log.
 
+| Boat | `cents` (to buy) | `rent_cents_per_minute` |
+|---|---|---|
+| `rowboat` | 25000 | 25 |
+| `motorboat` | 150000 | 75 |
+| `yacht` | 1500000 | 300 |
+
+Entry fees and bets go back when a driver leaves before the green light, when a race is cancelled or nobody finishes, and when the server stops or restarts. Who quits or disconnects after the green light did not finish: the fee stays in the pot.
+
 New numbers, all with a default, so the live files do not have to change. In `life.config.json`: block `water` (tow service, prices and rent of boats, petrol, recovery, storms) and block `races` (limits for
 entry fees and bets, times, prizes, pit crew). In `player.config.json`, block `health`: `swim_seconds`, `dive_seconds`, `drown_per_second`, `swim_rest_seconds`. The example files have them all.
 
