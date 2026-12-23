@@ -2399,3 +2399,18 @@ Two causes, both older than build 7:
 - **The watcher** is a Python script (Python is already on the VM for the other scripts). It tries three times in 20 seconds before it says "down", so a normal restart gives no alarm.
 - **Checked:** 80 self-tests; the touched suites; the real server program on Windows over HTTP (pairing, all requests, revoke, exit code 75 for restart and 0 for stop); Google accepts the signed messages of both the server and the watcher (sent with "only check", to a made up device).
 - **Not checked:** migration 018 and the new SQL on a real MariaDB, the systemd parts, and memory numbers on Linux.
+
+### Part 3: the Android app
+- **`android-admin/`** is its own Gradle project in Kotlin with Jetpack Compose, for Android 11 and newer. Unity never sees it.
+- **Nothing private is copied into it.** The build reads the server address, the signing key and `google-services.json` from `Assets/_Game/Settings/Local/`. The four values Firebase needs are set by our own build script, so the Google plugin (which wants its own copy of
+  the file) is not used. Without that file the app is built without notifications from the server and says so in the build.
+- **The server address is not in the repository** either, because it is also kept out of it for the game. It is in `cityadmin.properties` in that same folder; without it the app points nowhere.
+- **The signing key** (`cityadmin.jks`) and its random password are only on this PC. A later version of the app has to be signed with the same key, or Android refuses the update. Keep a backup of that folder.
+- **The key of the phone** is encrypted with a key in the Android Keystore and left out of backups. The password is only in memory until it is sent. There is no extra lock in the app: the lock of the phone is the protection.
+- **Confirmation** is asked for restart, ban, cancelling an invite, plan decisions and every console command the server asks about. Kick asks for a reason first, which is the confirmation too.
+- **The check in the background** says "unreachable" only after three tries, once, and once when it is back. It does nothing while the phone itself is offline. Android decides the exact moment, and battery saving can make it later than 15 minutes.
+- **Versions** of the Android tools were chosen for the SDK that is on this PC (36.1), not the very newest.
+
+### Part 4: the server build
+- `Builds/Server` is the new Linux server, protocol 17 and build 8, with migration 018. The one before it is in `Builds/OLD-do-not-send/Server-build8-before-adminapp`. Nothing was deployed, published or pushed.
+- The online test Reconnect gives its police officer a licence now.

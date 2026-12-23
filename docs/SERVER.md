@@ -472,6 +472,11 @@ Once per VM, after a server with this has been installed with `update-server.sh`
   `sudo systemctl stop cityserver-watch.timer`. **It runs on the VM, so it cannot tell anything when the whole VM or its internet is down;** the app
   itself also looks about every 15 minutes, which does cover that.
 
+**Building the app.** It needs the Android SDK and JDK 17 or newer. In `Assets/_Game/Settings/Local/` (ignored by git) it reads `cityadmin.properties`
+(`server_url`, `key_alias`, `key_password`, `store_password`), the signing key `cityadmin.jks` and `google-services.json`. Then, in `android-admin`:
+`gradlew :app:assembleRelease`, and copy `app/build/outputs/apk/release/app-release.apk` to `Builds/Admin/CityAdmin.apk`. Raise `versionCode` in
+`app/build.gradle.kts` for every new version. Keep a backup of the signing key: with another key the app has to be removed from the phone and paired again.
+
 Migration `018_admin_app_and_plans.sql` runs by itself at the start and only adds two tables; an older server still runs on the database after it.
 
 ### Players who drop out
