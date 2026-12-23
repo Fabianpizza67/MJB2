@@ -2414,3 +2414,7 @@ Two causes, both older than build 7:
 ### Part 4: the server build
 - `Builds/Server` is the new Linux server, protocol 17 and build 8, with migration 018. The one before it is in `Builds/OLD-do-not-send/Server-build8-before-adminapp`. Nothing was deployed, published or pushed.
 - The online test Reconnect gives its police officer a licence now.
+- **Checked:** the app on an emulator (Android 16) against the real server program on this PC: wrong and right password, all screens in light and dark, invite, ban, approving a plan, restart, and what happens when the server no longer knows the phone. Notifications
+  really arrived through Google, also with the app in the background, and a tap opens the right screen. The pairing survives an update of the app. The shrunk release build was tried the same way. Player lists, reports and economy with data in them were looked at with a made up server.
+  The check in the background reported a stopped server by itself, about 16 minutes after pairing. The online test Reconnect passes (14 checks).
+- **Not checked:** a real phone, the live server, the Linux server build itself (it was not started), and what is listed under parts 1 and 2.
