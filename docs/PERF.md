@@ -350,3 +350,23 @@ Same measurement before and after (`IslandPerf -notravel`, editor, Ryzen 7700X w
 | High, canal street | 8.7 | 8.7 | 7.6 |
 
 The harbour has hardly any trees and became faster too, so most of the difference is how busy the computer was. What can be said: the new trees do not cost measurable time. Draw calls on Low went up by about 15 everywhere, also without trees: that is the new HUD. Triangles: Low spawn 285k before and 286k after, Low park 117k and 124k, High spawn 1.11M and 1.02M.
+
+## Coast, boats and racetrack (build 10, 23 December 2026)
+
+`City/Run Island Performance Test` with `ISLAND_SPOTS=coast`. Editor host, Ryzen 7 7700X with RTX 4070, one player, dry. The middle frame in ms, with draw calls:
+
+| Place | Low | Medium | High |
+|---|---|---|---|
+| Old city spawn (start and end of the test) | 7.6 and 7.6 (154) | 8.5 and 9.1 (586) | 10.2 and 10.0 (1625) |
+| Harbour | 6.8 (78) | 8.0 (174) | 8.9 (320) |
+| Marina | 6.8 (67) | 8.2 (154) | 9.0 (371) |
+| Beach in the west | 6.4 (53) | 7.8 (73) | 8.6 (117) |
+| Beach in the south | 6.6 (58) | 7.5 (90) | 8.5 (167), in a storm 8.9 |
+| Racetrack, start straight | 7.4 (66) | 7.5 (111) | 8.7 (201) |
+| Race stand | 7.3 (69) | 7.7 (122) | 8.5 (218) |
+| Drag strip | 7.4 (80) | 7.8 (166) | 8.7 (345) |
+
+Low, along the whole coast at 145 km/h: middle 5.9 ms, 99 % under 13.6 ms, longest 19.7 ms over 7241 frames. So loading does not make it hitch here.
+
+Every new place is lighter than the old city spawn, on every level. Of a Low frame about 2 ms is work of the main thread and 0.2 ms the graphics card; most of the rest is the editor.
+**Not measured on a laptop with a 13th generation i3 and its own graphics, on the MacBook or in a build,** and not with more than one boat on the water.

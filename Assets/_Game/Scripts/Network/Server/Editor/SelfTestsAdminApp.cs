@@ -452,6 +452,13 @@ namespace CityGame.Network.Server.EditorTools
                 && config.warn_hour_euros == new ServerConfig().warn_hour_euros, "the example settings have no owner, no key and the standard limits");
             List<Migration> migrations = Migrations.Read("server/migrations");
             Migration ours = migrations.Find(m => m.number == 18);
+            Migration boats = migrations.Find(m => m.number == 19);
+            Check(boats != null && boats.statements.Count == 6 && boats.statements.TrueForAll(s => s.StartsWith("CREATE TABLE IF NOT EXISTS")), "migration 019 only adds tables and can run again");
+            foreach (Life.LifeTable t in new[] { Life.LifeTables.Boats, Life.LifeTables.BoatKeys, Life.LifeTables.BoatRentals, Life.LifeTables.RaceStakes, Life.LifeTables.RaceRecords, Life.LifeTables.RaceLog })
+            {
+                string made = boats.statements.Find(s => s.StartsWith("CREATE TABLE IF NOT EXISTS " + t.name + " "));
+                Check(made != null && System.Array.TrueForAll(t.columns, c => made.Contains("\n    " + c + " ") || made.Contains(" " + c + " ")), "table " + t.name + " has every column that the game writes");
+            }
             Check(ours != null && ours.statements.Count == 2 && ours.statements.TrueForAll(s => s.StartsWith("CREATE TABLE IF NOT EXISTS")), "migration 018 only adds tables and can run again");
         }
 

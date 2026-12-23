@@ -442,6 +442,31 @@ and start the service. The database can stay as it is. Players then also need th
 The live `life.config.json` does not have the blocks `company` and `cars` or the offence `no_licence`: the defaults above count. The server never writes in that file. To change a number,
 copy the block from `life.config.example.json` into it and restart the service.
 
+### Boats, water and the racetrack
+
+| Command | What it does |
+|---|---|
+| `boats` | every boat: number, owner, kind, place |
+| `giveboat <username> <kind>` | a new boat in the marina, for free (`rowboat`, `motorboat`, `yacht`); the dealer gives nothing for it |
+| `returnboat <number>` | brings a boat back to the marina, also a sunk one |
+| `removeboat <number>` | takes a boat away for good |
+| `endrental <username>` | ends a boat rental and pays the unused minutes back |
+| `races` | the race of now, the money in the pot and the records |
+| `cancelrace` | stops the race; everybody gets fees and bets back |
+| `clearlap <username> [lap or drag]` | takes the records of somebody off the boards |
+
+They are also under F10, tab "Boats, races", with the same rights and the same admin log.
+
+New numbers, all with a default, so the live files do not have to change. In `life.config.json`: block `water` (tow service, prices and rent of boats, petrol, recovery, storms) and block `races` (limits for
+entry fees and bets, times, prizes, pit crew). In `player.config.json`, block `health`: `swim_seconds`, `dive_seconds`, `drown_per_second`, `swim_rest_seconds`. The example files have them all.
+
+This is game protocol 19 (build 10) with migration `019_boats_and_races.sql` (runs by itself at the start). It only adds six tables. Protocol 18 (build 9) was never published, so players go from 17 to 19:
+publish the client first, then deploy the server.
+
+**Going back:** let a running race end or type `cancelrace` first (fees and bets wait in the account `shop:racing`; an old server does not know how to give them back), stop the server, and put the old program and
+the old clients back. Boats then wait in the database. People and cars that were stored on the new coast are then outside the old map; what the old server does with them was not tried.
+The file has the `DROP TABLE` line for when you want the tables gone, after a backup. **Not tried yet on a real database**; make a backup first, as always.
+
 ### The private admin API
 
 A separate Android app (`android-admin/`) can manage the server through `/admin/...` on the same HTTPS address as the login. No port, firewall or proxy

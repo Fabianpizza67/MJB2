@@ -2518,3 +2518,9 @@ Racetrack:
 - Pit stop: chosen beforehand in the app Races, because nobody can read a menu in a race. Both choices are off at first, so nothing is ever paid without asking. The repair costs the normal damage and EUR 5; petrol the normal price, paid per second.
 - Records: the best lap and the best drag time of every person, with the car. There are no classes for car tiers yet.
 - Fixed on the way: the step that merges scenery at load overwrote colours and texts of pieces that use the island material. It leaves them alone now.
+
+Performance and versions:
+- The new land uses what was there: pieces of 20 squares that the camera leaves out, merged scenery, one mesh for all paint and buildings of the racetrack, and one mesh per kind of boat. No new cells were needed: every new place is lighter than the old city spawn (numbers in PERF.md).
+- **Protocol 19, build 10**, migration 019. Build 9 was made ready in the code but never built or published, so `release-notes.txt` tells about both.
+- Boats and races share one tab under F10. The app for admins was not changed: nothing it uses changed.
+- The migration was checked by the self-tests (it only adds tables, and has every column that the game writes), but not run on a real database, because Docker had to be left alone.

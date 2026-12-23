@@ -32,8 +32,8 @@ namespace CityGame.Network.Server.EditorTools
             File.Delete(logB);
             File.Delete(logB2);
             ServerHost host = await StartServer(settings, store);
-            Check(Refusal(ConnectPayload.Write(11, "x")) == AuthTexts.UpdateGame && Refusal(ConnectPayload.Write(17, "x")) == AuthTexts.UpdateGame && GameVersion.Protocol == 18,
-                "connect: clients of protocol 11 and 17 are refused by this server (18)");
+            Check(Refusal(ConnectPayload.Write(11, "x")) == AuthTexts.UpdateGame && Refusal(ConnectPayload.Write(18, "x")) == AuthTexts.UpdateGame && GameVersion.Protocol == 19,
+                "connect: clients of protocol 11 and 18 are refused by this server (19)");
             Process clientA = null;
             Process clientB = StartClient("register " + b + " password1;login " + b + " password1;wait 1;health;quit", logB);
             try

@@ -57,7 +57,38 @@ namespace CityGame.World.EditorTools
                     SeaWaves.Set(SeaWaves.Calm);
                 }
             }
+            GraphicsSettings.Instance.SetPreset(GraphicsPreset.Low);
+            QualitySettings.vSyncCount = 0;
+            await AlongTheCoast();
             HarbourShips.TestTime = null;
+        }
+
+        /// <summary>From the harbour past the racetrack and the beaches to the west, at 145 km/h: the longest frames say whether loading hitches.</summary>
+        private static async Task AlongTheCoast()
+        {
+            Vector2[] way = { new Vector2(965f, 60f), new Vector2(1000f, -300f), new Vector2(980f, -400f), new Vector2(700f, -404f), new Vector2(400f, -470f), new Vector2(0f, -440f), new Vector2(-240f, -100f) };
+            await Go(new Vector3(way[0].x, 0.3f, way[0].y), 180f);
+            await Task.Delay(1500);
+            System.Collections.Generic.List<float> times = new System.Collections.Generic.List<float>();
+            for (int i = 0; i + 1 < way.Length; i++)
+            {
+                float length = (way[i + 1] - way[i]).magnitude;
+                float yaw = Mathf.Atan2(way[i + 1].x - way[i].x, way[i + 1].y - way[i].y) * Mathf.Rad2Deg;
+                for (float far = 0f; far < length; far += 40f * Time.unscaledDeltaTime)
+                {
+                    Vector2 at = Vector2.Lerp(way[i], way[i + 1], far / length);
+                    Player.ServerTeleport(new Vector3(at.x, 3f, at.y), yaw);
+                    int frame = Time.frameCount;
+                    while (Time.frameCount == frame)
+                    {
+                        await Task.Yield();
+                    }
+                    times.Add(Time.unscaledDeltaTime * 1000f);
+                }
+            }
+            times.Sort();
+            Numbers.AppendLine("Low, along the coast at 145 km/h: " + times.Count + " frames, middle " + times[times.Count / 2].ToString("0.0") + " ms, 99 percent under " + times[times.Count * 99 / 100].ToString("0.0")
+                + " ms, longest " + times[times.Count - 1].ToString("0.0") + " ms");
         }
     }
 }

@@ -4,7 +4,7 @@ using UnityEngine;
 namespace CityGame.UI
 {
     /// <summary>
-    /// The tabs Items, Jobs, Police and law, Companies, and Cars. Each has a list, a few fields and buttons that send a console line; the server checks the rights and
+    /// The tabs Items, Jobs, Police and law, Companies, Cars, and Boats and races. Each has a list, a few fields and buttons that send a console line; the server checks the rights and
     /// logs what is done. A line that starts with "?" asks for a second click.
     /// </summary>
     public partial class AdminPanel
@@ -66,6 +66,15 @@ namespace CityGame.UI
                     new[] { "Licences", "licences" }, new[] { "Give licence", "givelicence {0}" }, new[] { "Take licence", "?takelicence {0}" }, new[] { "Bought cars", "boughtcars" },
                     new[] { "Set value", "?carvalue {0} {1}" }, new[] { "For sale", "caradverts" }, new[] { "End advert", "?endadvert {0}" }, new[] { "Sales", "carsales" },
                     new[] { "Stations", "stations" }
+                }
+            },
+            new LifeTab
+            {
+                list = "boats", fields = new[] { "Username or boat number", "Kind (rowboat, motorboat, yacht)", string.Empty },
+                buttons = new[]
+                {
+                    new[] { "All boats", "boats" }, new[] { "Give boat", "?giveboat {0} {1}" }, new[] { "Back to marina (number)", "returnboat {0}" }, new[] { "Remove (number)", "?removeboat {0}" },
+                    new[] { "End rental", "?endrental {0}" }, new[] { "Races", "races" }, new[] { "Cancel race", "?cancelrace" }, new[] { "Clear records", "?clearlap {0}" }
                 }
             }
         };

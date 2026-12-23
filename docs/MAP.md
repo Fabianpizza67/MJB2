@@ -168,6 +168,24 @@ and the ferry every 20 minutes for 5 minutes. New players start at the ferry ter
 607 marked places. `ParkingZones.json` has the zones (number, name, bounds, type `free`): bays along the streets, car parks P1 to P10 in the big part,
 P11 at the town hall square, P12 near the bank and the park, P13 at the cafe and P14 at the apartment block.
 
+## The coast, the marina and the racetrack
+
+Made by `tools/island_coast.py` around the old rectangles: a height map (`CoastHeights.bytes`) with 11 new streets and paths at the end of the lists of `Island.json`, and `Coast.json` with the track, docks and car parks.
+The sea reaches to x -600 .. 1290, z -800 .. 300; there is an invisible end of the world. New districts: Westduinen, Zuidduinen, Racebaan, Jachthaven, Noordduinen, Havenhoofd and Meeuwenplaat.
+
+| Place | Where |
+|---|---|
+| Marina: boat rental, boat dealer | (677, 163) and (677, 173), four piers from x 691, car park at (670, 138) |
+| Pump for boats | end of pier 2, (735, 155) |
+| Public docks | west (-248, -12), (-228, -12), (-286, 34); north (186, 160), (186, 176); harbour (1152, 60), (1152, 84), (1070, 96); south (420, -553); east (1186, -430) |
+| Meeuwenplaat | (-326, 74), a small island, only by water |
+| West, south and north beach | (-238, -74), (408, -478), (262, 182) |
+| Pier head | (1097, 172) |
+| Racetrack | circuit of 1.1 km around (900, -540), start line at x 860, z -448; pits north of it; race office (948, -418) with the board next to it |
+| Drag strip | z -380, start x 726, finish x 927 |
+| Stands | (1020, -420) at the circuit, (780, -394) at the drag strip |
+| Kept empty | both airports, and council buildings at (545, 218) |
+
 ## Roads check
 
 `City/Run Roads Play Test` looks at every street with rays (holes, steps, things in the way, poles, places, the test pad) and then drives a car
