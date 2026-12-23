@@ -49,6 +49,8 @@ namespace CityGame.Core.EditorTools
             Run("Auth", CityGame.Network.Server.EditorTools.SelfTestsAuth.Run);
             Run("Invites", CityGame.Network.Server.EditorTools.SelfTestsInvites.Run);
             Run("Store", CityGame.Network.Server.EditorTools.SelfTestsStore.Run);
+            Run("LifeStore", CityGame.Life.EditorTools.SelfTestsLifeStore.Run);
+            Run("Scripts", SelfTestsScripts.Run);
             Run("AdminMoney", CityGame.Network.Server.EditorTools.SelfTestsAdminMoney.Run);
             Run("AdminApp", CityGame.Network.Server.EditorTools.SelfTestsAdminApp.Run);
             Run("Repository", CityGame.Network.Server.EditorTools.SelfTestsRepository.Run);

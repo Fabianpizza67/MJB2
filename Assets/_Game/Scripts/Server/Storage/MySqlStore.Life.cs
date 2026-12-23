@@ -88,6 +88,11 @@ namespace CityGame.Server
             if (!table.once)
             {
                 sql.Append(" ON DUPLICATE KEY UPDATE ");
+                if (table.keys == table.columns.Length)
+                {
+                    // Only a key, like boat_keys: there is nothing to change, but the statement may not end here.
+                    sql.Append(table.columns[0]).Append(" = @0");
+                }
                 for (int i = table.keys; i < table.columns.Length; i++)
                 {
                     sql.Append(i > table.keys ? ", " : string.Empty).Append(table.columns[i]).Append(" = @").Append(i);

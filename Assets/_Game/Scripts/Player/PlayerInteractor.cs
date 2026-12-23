@@ -15,6 +15,7 @@ namespace CityGame.Player
         public const float Reach = 2.6f;
         private const float HoldDelay = 0.35f;
         private const float RepeatInterval = 0.15f;
+        private static readonly RaycastHit[] Hits = new RaycastHit[24];
 
         [SerializeField] private InputActionAsset controls;
         [SerializeField] private Camera playerCamera;
@@ -102,17 +103,37 @@ namespace CityGame.Player
             }
         }
 
+        /// <summary>
+        /// The first thing on the line of sight that is not the player's own body. The solid shape of a CharacterController is a bit smaller than the
+        /// controller and ends just under the eyes, so who looks down (at a rowing boat, from a pier) would otherwise only ever see themselves.
+        /// </summary>
+        public static Collider Seen(Transform eye, Transform self)
+        {
+            int count = Physics.RaycastNonAlloc(eye.position, eye.forward, Hits, Reach, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide);
+            Collider nearest = null;
+            float distance = float.MaxValue;
+            for (int i = 0; i < count; i++)
+            {
+                if (Hits[i].distance < distance && Hits[i].collider.transform != self)
+                {
+                    distance = Hits[i].distance;
+                    nearest = Hits[i].collider;
+                }
+            }
+            return nearest;
+        }
+
         private Interactable FindTarget()
         {
-            Transform eye = playerCamera.transform;
-            if (!Physics.Raycast(eye.position, eye.forward, out RaycastHit hit, Reach, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide))
+            Collider seen = Seen(playerCamera.transform, transform);
+            if (seen == null)
             {
                 return null;
             }
-            if (hit.collider != lastCollider)
+            if (seen != lastCollider)
             {
-                lastCollider = hit.collider;
-                lastInteractable = hit.collider.GetComponent<Interactable>();
+                lastCollider = seen;
+                lastInteractable = seen.GetComponent<Interactable>();
             }
             return lastInteractable != null && lastInteractable.isActiveAndEnabled ? lastInteractable : null;
         }

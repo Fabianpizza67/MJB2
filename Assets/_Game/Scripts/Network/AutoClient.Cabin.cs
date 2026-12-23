@@ -44,7 +44,7 @@ namespace CityGame.Network
                     Say("interior " + (car != null ? car.Interior.ToText() : "none"));
                     break;
                 default:
-                    yield return VoiceStep(words);
+                    yield return BoatStep(words);
                     break;
             }
         }

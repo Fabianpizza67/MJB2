@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 9062438300897413436}
   - component: {fileID: 6500437022656189011}
   - component: {fileID: 6403174762604428491}
-  - component: {fileID: 909093029899521601}
+  - component: {fileID: 8581230179279207927}
   m_Layer: 0
   m_Name: Boat
   m_TagString: Untagged
@@ -48,16 +48,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 0
+  GlobalObjectIdHash: 3895121492
   InScenePlacedSourceGlobalObjectIdHash: 0
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
   Ownership: 1
   AlwaysReplicateAsRoot: 0
   SynchronizeTransform: 1
-  m_InScenePlaced: 0
+  m_InScenePlaced: 1
   ActiveSceneSynchronization: 0
-  SceneMigrationSynchronization: 1
+  SceneMigrationSynchronization: 0
   SpawnWithObservers: 1
   DontDestroyWithOwner: 0
   AutoObjectParentSync: 0
@@ -125,7 +125,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CityGame.Boats.BoatNet
   ShowTopMostFoldoutHeaderGroup: 1
   controls: {fileID: -944628639613478452, guid: c24be0304254cd84a88b9a06c935fd37, type: 3}
---- !u!114 &909093029899521601
+--- !u!114 &8581230179279207927
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -134,6 +134,6 @@ MonoBehaviour:
   m_GameObject: {fileID: 970531223206831173}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
+  m_Script: {fileID: 11500000, guid: e09d8fba8f49e6a4da434feea44dc30e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CityGame.Boats.BoatInteractable

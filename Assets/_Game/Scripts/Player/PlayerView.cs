@@ -66,6 +66,16 @@ namespace CityGame.Player
 
         /// <summary>Automatic test clients look up or down with this (NaN = use the real look).</summary>
         public static float TestPitch { get; set; } = float.NaN;
+
+        /// <summary>Automatic test clients look at a place with this, as with the mouse.</summary>
+        public void TestLookAt(Vector3 point)
+        {
+            Vector3 way = point - playerCamera.transform.position;
+            yaw = Mathf.Repeat(Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg, 360f);
+            pitch = Mathf.Clamp(-Mathf.Atan2(way.y, new Vector2(way.x, way.z).magnitude) * Mathf.Rad2Deg, minPitch, maxPitch);
+        }
+
+        public Transform TestEye => playerCamera.transform;
 #else
         public float Pitch => pitch;
 #endif
