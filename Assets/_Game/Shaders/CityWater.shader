@@ -1,6 +1,8 @@
 // Canal water for Medium and High (Low uses a flat colour material).
 // Medium: one scrolling normal layer, fake sky reflection (gradient from the sky controller) and a sun glint.
-// High (_WATER_HIGH): a second normal layer, darker and slightly see-through edges from the scene depth.
+// High (_WATER_HIGH): a second normal layer, darker and slightly see-through edges and foam along them from the scene depth.
+// The open sea (_SEA, Medium and High): real waves (the same sum as World/Coast/SeaWaves.cs) and a line of foam that runs up the beach. Its meshes
+// say in uv how deep the water is and how free the waves are.
 Shader "CityGame/Water"
 {
     Properties
@@ -17,6 +19,8 @@ Shader "CityGame/Water"
         _Alpha ("Open water opacity", Range(0, 1)) = 0.88
         _EdgeDistance ("Edge distance (m)", Float) = 1.2
         _EdgeDark ("Edge darkening", Range(0, 1)) = 0.45
+        _Foam ("Foam", Range(0, 1)) = 0.0
+        [HideInInspector] _Cull ("Cull", Float) = 2
         [HideInInspector] _SrcBlend ("Src", Float) = 1
         [HideInInspector] _DstBlend ("Dst", Float) = 0
         [HideInInspector] _ZWrite ("ZWrite", Float) = 1
@@ -32,6 +36,7 @@ Shader "CityGame/Water"
             Tags { "LightMode" = "UniversalForward" }
             Blend [_SrcBlend] [_DstBlend]
             ZWrite [_ZWrite]
+            Cull [_Cull]
 
             HLSLPROGRAM
             #pragma vertex Vert
@@ -39,6 +44,7 @@ Shader "CityGame/Water"
             #pragma multi_compile_fog
             #pragma multi_compile_instancing
             #pragma shader_feature_local _WATER_HIGH
+            #pragma shader_feature_local _SEA
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
@@ -62,6 +68,8 @@ Shader "CityGame/Water"
                 half _Alpha;
                 float _EdgeDistance;
                 half _EdgeDark;
+                half _Foam;
+                float _Cull;
                 float _SrcBlend;
                 float _DstBlend;
                 float _ZWrite;
@@ -70,10 +78,14 @@ Shader "CityGame/Water"
             // Set by SkyController, so the reflection follows the sky and the fog.
             half4 _CitySkyTop;
             half4 _CitySkyHorizon;
+            // Set by SeaWaves: the clock of the server and the height of the waves in metres.
+            float _CitySeaTime;
+            float _CitySeaHeight;
 
             struct Attributes
             {
                 float4 positionOS : POSITION;
+                float2 uv : TEXCOORD0;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -82,14 +94,32 @@ Shader "CityGame/Water"
                 float4 positionCS : SV_POSITION;
                 float3 positionWS : TEXCOORD0;
                 float4 screenPos : TEXCOORD1;
+                float4 sea : TEXCOORD2; // depth, height of the wave, slope x, slope z
                 UNITY_VERTEX_OUTPUT_STEREO
             };
+
+            // The three waves: direction, length in metres, share of the height. The same numbers are in SeaWaves.cs.
+            float3 Wave(float2 xz, float4 part)
+            {
+                float k = 6.2831853 / part.z;
+                float speed = round(sqrt(9.81 * k) * 1000.0 / 6.2831853) * 6.2831853 / 1000.0;
+                float phase = k * dot(part.xy, xz) + speed * _CitySeaTime;
+                return float3(sin(phase), cos(phase) * k * part.xy) * part.w;
+            }
 
             Varyings Vert(Attributes input)
             {
                 Varyings output;
                 UNITY_SETUP_INSTANCE_ID(input);
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
+                output.sea = 0;
+                #if defined(_SEA)
+                float2 at = TransformObjectToWorld(input.positionOS.xyz).xz;
+                float3 wave = Wave(at, float4(0.80, 0.60, 38.0, 0.55)) + Wave(at, float4(-0.35, 0.94, 23.0, 0.30)) + Wave(at, float4(0.96, -0.28, 14.0, 0.15));
+                wave *= _CitySeaHeight * saturate(input.uv.x / 3.0) * input.uv.y;
+                input.positionOS.y += wave.x;
+                output.sea = float4(input.uv.x, wave);
+                #endif
                 VertexPositionInputs p = GetVertexPositionInputs(input.positionOS.xyz);
                 output.positionCS = p.positionCS;
                 output.positionWS = p.positionWS;
@@ -102,7 +132,7 @@ Shader "CityGame/Water"
                 return UnpackNormal(SAMPLE_TEXTURE2D(_NormalMap, sampler_NormalMap, uv));
             }
 
-            half4 Frag(Varyings input) : SV_Target
+            half4 Frag(Varyings input, bool front : SV_IsFrontFace) : SV_Target
             {
                 float t = _Time.y;
                 float2 xz = input.positionWS.xz;
@@ -111,7 +141,12 @@ Shader "CityGame/Water"
                 half3 n2 = SampleWave(xz * _Scale2 + _Speed2.xy * t);
                 n = half3(n.xy + n2.xy, n.z * n2.z);
                 #endif
-                half3 normalWS = normalize(half3(n.x * _Bump, 1.0h, n.y * _Bump));
+                half bump = _Bump;
+                #if defined(_SEA)
+                bump *= 1.0h + 1.5h * saturate(_CitySeaHeight);
+                #endif
+                half3 normalWS = normalize(half3(n.x * bump - input.sea.z, 1.0h, n.y * bump - input.sea.w));
+                normalWS = front ? normalWS : -normalWS;
 
                 float3 viewDir = normalize(_WorldSpaceCameraPos - input.positionWS);
                 half nv = saturate(dot(normalWS, viewDir));
@@ -137,6 +172,23 @@ Shader "CityGame/Water"
                 color *= lerp(1.0h - _EdgeDark, 1.0h, edge);
                 alpha = lerp(_Alpha * 0.8h, _Alpha, edge);
                 alpha = saturate(alpha + fresnel * 0.3h);
+                #endif
+
+                #if defined(_SEA)
+                // The sea is greener over the sand, and foam comes and goes along the water line and on the tops of high waves.
+                half shallow = saturate(1.0h - input.sea.x / 3.5h);
+                color = lerp(color, half3(0.16h, 0.36h, 0.33h) * (ambient + sun.color * saturate(sun.direction.y) * 0.5h), shallow * 0.55h);
+                half rough = SAMPLE_TEXTURE2D(_NormalMap, sampler_NormalMap, xz * 0.31 + n.xy * 0.05).x;
+                half run = 0.30h + 0.22h * sin(t * 0.9 + xz.x * 0.05 + xz.y * 0.07);
+                half shore = saturate(1.0h - abs(input.sea.x - run * 0.6h) / 0.28h) * step(-0.3, input.sea.x);
+                half crest = saturate((input.sea.y - _CitySeaHeight * 0.55h) * 2.2h) * saturate(_CitySeaHeight * 2.5h - 0.3h);
+                half foam = saturate((shore + crest) * _Foam * smoothstep(0.38h, 0.62h, rough));
+                color = lerp(color, (ambient + sun.color * saturate(sun.direction.y)) * 0.8h, foam);
+                alpha = saturate(max(alpha - shallow * 0.35h * step(0.5h, 1.0h - _ZWrite), foam));
+                #elif defined(_WATER_HIGH)
+                // A thin broken line of foam where the canal touches a wall or a boat.
+                half thin = saturate(1.0h - (sceneDepth - surfaceDepth) / 0.25h) * smoothstep(0.45h, 0.6h, SAMPLE_TEXTURE2D(_NormalMap, sampler_NormalMap, xz * 0.5).x);
+                color = lerp(color, (ambient + sun.color * saturate(sun.direction.y)) * 0.6h, thin * _Foam);
                 #endif
 
                 // Fog per pixel: canal surfaces are long quads, per-vertex fog would smear.

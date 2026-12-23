@@ -5,20 +5,19 @@ using static CityGame.World.MapLayout;
 namespace CityGame.World.Expansion
 {
     /// <summary>
-    /// The edge of the world: a hedge along the inner quay of the outer canal, invisible safety walls on the
-    /// quay line (from below the canal bed to 12 m up), and the sea around the whole map with another shore far in
-    /// the north, so there is never a visible edge or a way off the map.
+    /// The hedge along the inner quay of the outer canal and, far in the north over the sea, another shore that is only to look at. The open sea, the
+    /// beaches and the end of the world are in <see cref="Coast.CoastPart"/>; whoever falls into the water can swim and climb out.
     /// </summary>
     public static class BoundaryPart
     {
         private const float HedgeHeight = 1.4f;
-        private const float WallBottom = -3f;
-        private const float WallTop = 12f;
+
+        /// <summary>How far the other shore goes on past the end of the world, so nobody ever sees where it stops.</summary>
+        private const float Beyond = 450f;
 
         public static void Build(Transform root, CityPalette p)
         {
             BuildHedges(PropKit.Group(root, "Hedges"), p);
-            BuildWalls(PropKit.Group(root, "BoundaryWalls"));
             BuildFarBank(PropKit.Group(root, "Backdrop"), p);
         }
 
@@ -57,44 +56,11 @@ namespace CityGame.World.Expansion
             Nature.Greenery.HedgeTop(parent, x0, x1, z0, z1, HedgeHeight, p);
         }
 
-        /// <summary>Invisible walls on the outer quay line, also across the canal mouths.</summary>
-        private static void BuildWalls(Transform parent)
-        {
-            float height = WallTop - WallBottom;
-            float centerY = (WallTop + WallBottom) * 0.5f;
-            float spanZ = 2f * BoundaryZ + QuayWall;
-            float spanX = 2f * BoundaryX + QuayWall;
-            // In the east with openings for the two bridges to the island.
-            BuildingKit.Blocker(parent, "BoundaryEast", new Vector3(BoundaryX, centerY, 0f), new Vector3(QuayWall, height, 2f * QuayEdge), Quaternion.identity);
-            float part = spanZ * 0.5f - CrossingOuter;
-            for (int side = -1; side <= 1; side += 2)
-            {
-                BuildingKit.Blocker(parent, side > 0 ? "BoundaryEastNorth" : "BoundaryEastSouth", new Vector3(BoundaryX, centerY, side * (CrossingOuter + part * 0.5f)),
-                    new Vector3(QuayWall, height, part), Quaternion.identity);
-            }
-            BuildingKit.Blocker(parent, "BoundaryWest", new Vector3(-BoundaryX, centerY, 0f), new Vector3(QuayWall, height, spanZ), Quaternion.identity);
-            BuildingKit.Blocker(parent, "BoundaryNorth", new Vector3(0f, centerY, BoundaryZ), new Vector3(spanX, height, QuayWall), Quaternion.identity);
-            BuildingKit.Blocker(parent, "BoundarySouth", new Vector3(0f, centerY, -BoundaryZ), new Vector3(spanX, height, QuayWall), Quaternion.identity);
-        }
-
-        /// <summary>The sea on all sides, and far in the north another shore with rows of simple blocks of varying height.</summary>
+        /// <summary>Far in the north over the sea another shore with rows of simple blocks of varying height.</summary>
         private static void BuildFarBank(Transform parent, CityPalette p)
         {
-            Material water = p.Get("Water_Canal");
-            Material bed = p.Get("CanalBed");
-            float west = MainWestX - SeaRoom;
-            float east = MainEastX + SeaRoom;
-            const float edge = 0.6f;
-            TerrainPart.WaterRect(parent, "SeaNorth", west, east, MainNorthZ + edge, FarShoreZ, water, bed);
-            TerrainPart.WaterRect(parent, "SeaSouth", west, east, MainSouthZ - SeaRoom, MainSouthZ - edge, water, bed);
-            TerrainPart.WaterRect(parent, "SeaWest", west, MainWestX - edge, MainSouthZ - edge, MainNorthZ + edge, water, bed);
-            // Around the island of the prison.
-            float land = MainEastX + edge;
-            TerrainPart.WaterRect(parent, "SeaEast_Near", land, PrisonWestX - edge, MainSouthZ - edge, MainNorthZ + edge, water, bed);
-            TerrainPart.WaterRect(parent, "SeaEast_North", PrisonWestX - edge, PrisonEastX + edge, PrisonNorthZ + edge, MainNorthZ + edge, water, bed);
-            TerrainPart.WaterRect(parent, "SeaEast_South", PrisonWestX - edge, PrisonEastX + edge, MainSouthZ - edge, PrisonSouthZ - edge, water, bed);
-            TerrainPart.WaterRect(parent, "SeaEast_Far", PrisonEastX + edge, east, MainSouthZ - edge, MainNorthZ + edge, water, bed);
-
+            float west = Coast.CoastData.Limits.xMin - Beyond;
+            float east = Coast.CoastData.Limits.xMax + Beyond;
             Material farA = p.Get("Backdrop_Far");
             Material farB = p.Get("Backdrop_FarDark");
             PropKit.Block(parent, "FarShore", west, east, -0.5f, 1f, FarShoreZ, FarShoreZ + 90f, p.Get("Ground_GreyGreen"), false);

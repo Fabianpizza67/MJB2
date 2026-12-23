@@ -49,6 +49,11 @@
   {"id": 46, "name": "P13 Cafe and locksmith", "type": "free", "minX": 338.15, "maxX": 357.05, "minZ": 37.9, "maxZ": 43.1},
   {"id": 47, "name": "P13 Cafe and locksmith, south row", "type": "free", "minX": 338.15, "maxX": 351.65000000000003, "minZ": 25.9, "maxZ": 31.1},
   {"id": 48, "name": "P14 Wilgenhof", "type": "free", "minX": 338.15, "maxX": 357.05, "minZ": -43.1, "maxZ": -37.9},
-  {"id": 49, "name": "P14 Wilgenhof, north row", "type": "free", "minX": 338.15, "maxX": 351.65000000000003, "minZ": -31.1, "maxZ": -25.9}
+  {"id": 49, "name": "P14 Wilgenhof, north row", "type": "free", "minX": 338.15, "maxX": 351.65000000000003, "minZ": -31.1, "maxZ": -25.9},
+  {"id": 50, "name": "P13 Racetrack", "type": "free", "minX": 704.6, "maxX": 742.5, "minZ": -425.2, "maxZ": -419.8},
+  {"id": 51, "name": "P14 West beach", "type": "free", "minX": -259.4, "maxX": -226.9, "minZ": -55.7, "maxZ": -50.3},
+  {"id": 52, "name": "P15 South beach", "type": "free", "minX": 402.6, "maxX": 432.4, "minZ": -489.7, "maxZ": -484.3},
+  {"id": 53, "name": "P16 Marina", "type": "free", "minX": 659.6, "maxX": 678.6, "minZ": 128.3, "maxZ": 133.7},
+  {"id": 54, "name": "P17 North beach", "type": "free", "minX": 239.6, "maxX": 261.29999999999995, "minZ": 190.3, "maxZ": 195.7}
  ]
 }

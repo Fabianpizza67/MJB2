@@ -2475,3 +2475,14 @@ Two causes, both older than build 7:
 - **Protocol 18, build 9**, because the driving code that the game and the server share changed (bridges), so both must be the same version. No migration is needed. No builds were made and nothing was published or deployed.
 - `release-notes.txt` holds the text for build 9.
 - Test time: about 30 minutes, 7 of them lost on two test runs that were started while the code did not compile.
+
+# Coast, water, boats and racetrack (decisions made while unattended)
+
+Island shape:
+- The old rectangles stay exactly where they were. All new land is a height map around them (`tools/island_coast.py`, called last by `tools/make_island.py`), with a steady seed, so the same coast comes out every time. Heights are in `CoastHeights.bytes`, the racetrack, docks and car parks in `Coast.json`.
+- No building was added, moved or taken away: `Island.json` still has the same 437 in the same order. A self-test holds a fingerprint of that list. Streets, trees, lamps, signs and places were only added at the end.
+- New: dunes in the west, two bays in the south, land for the racetrack in the south-east, a pier head in the east, land in the north with the marina, a harbour bay between them, and the small island Meeuwenplaat that is only reached by water. The canals flow out into the sea in the west.
+- Kept empty: both airport fields and a field for council buildings in the north (520..590, 200..236).
+- The invisible walls along the old quays are gone. Instead there is one invisible end of the world out at sea. The sides of the wide bridges are still closed, above the water only.
+- Somebody stored in the water or outside the map wakes up at the nearest dry place. A car stored in the water or inside something gets the nearest free marked parking place. A dropped thing in the water comes ashore.
+- The Maps app got maps of the west coast, south coast, racetrack, marina and the whole island.

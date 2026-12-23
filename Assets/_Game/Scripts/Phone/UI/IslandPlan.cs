@@ -71,11 +71,13 @@ namespace CityGame.Phones.UI
             }
 
             Fill(covers.xMin, covers.xMax, covers.yMin, covers.yMax, c.water);
+            CoastPlan.Land(pixels, Width, height, covers, c);
+            float cityWest = Mathf.Max(covers.xMin, -MapLayout.PlayHalfX);
             for (int side = -1; side <= 1; side += 2)
             {
                 Fill(MapLayout.IslandWestX, MapLayout.IslandEastX, side * MapLayout.QuayEdge, side * MapLayout.PlayHalfZ, c.green);
-                Fill(covers.xMin, MapLayout.PlayHalfX, side * MapLayout.QuayEdge, side * MapLayout.PlayHalfZ, c.paving);
-                Fill(covers.xMin, 332f, side * MapLayout.QuayEdge, side * 21f, c.paving);
+                Fill(cityWest, MapLayout.PlayHalfX, side * MapLayout.QuayEdge, side * MapLayout.PlayHalfZ, c.paving);
+                Fill(cityWest, 332f, side * MapLayout.QuayEdge, side * 21f, c.paving);
                 Fill(172f, 331f, side * 51.5f, side * 64.5f, c.paving);
                 for (int i = 0; i < IslandTerrain.Lanes.Length; i++)
                 {
@@ -112,6 +114,11 @@ namespace CityGame.Phones.UI
             for (int i = 0; i < data.streets.Length; i++)
             {
                 StreetLine s = data.streets[i];
+                if (s.coast)
+                {
+                    CoastPlan.Line(pixels, Width, height, covers, s.points, Mathf.Max(s.width, 2.2f / scale), false, s.kind == "path" ? c.path : c.road);
+                    continue;
+                }
                 bool path = s.kind == "path";
                 float half = path ? 1.5f : s.width * 0.5f;
                 for (int p = 0; p + 3 < s.points.Length; p += 2)
@@ -120,6 +127,7 @@ namespace CityGame.Phones.UI
                         Mathf.Min(s.points[p + 1], s.points[p + 3]) - half, Mathf.Max(s.points[p + 1], s.points[p + 3]) + half, path ? c.path : c.road);
                 }
             }
+            CoastPlan.Things(pixels, Width, height, covers, c);
             Texture2D texture = new Texture2D(Width, height, TextureFormat.RGBA32, false)
             {
                 name = "PhoneMapPlan_Island", wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave

@@ -1,5 +1,6 @@
 using CityGame.Net;
 using CityGame.World;
+using CityGame.World.Coast;
 using UnityEngine;
 
 namespace CityGame.Network
@@ -22,7 +23,19 @@ namespace CityGame.Network
         {
             position = new Vector3(saved.x, saved.y, saved.z);
             yaw = IsFinite(saved.yaw) ? Mathf.Repeat(saved.yaw, 360f) : 0f;
-            return saved.exists && IsValid(position);
+            if (!saved.exists || IsValid(position))
+            {
+                return saved.exists;
+            }
+            // In the water, or inside something that was not there before: the nearest good place, not the other end of the city.
+            return (SafeSpots.InWater(position) || !MapLayout.InPlayArea(position)) && IsFinite(position.x) && IsFinite(position.z)
+                && SafeSpots.Nearest(position, 160f, Stand, out position);
+        }
+
+        private static Vector3? Stand(Vector3 p)
+        {
+            Vector3? dry = SafeSpots.Dry(p);
+            return dry.HasValue && IsValid(dry.Value + Vector3.up * 0.05f) ? dry.Value + Vector3.up * 0.05f : (Vector3?)null;
         }
 
         public static bool IsValid(Vector3 feet)

@@ -224,33 +224,20 @@ namespace CityGame.World.Expansion
                 TerrainPart.Band(parent, "HedgeWest_" + label, X0 + 0.2f, X0 + HedgeInner, high, side, CrossingOuter, zInner, hedge);
                 TerrainPart.Band(parent, "HedgeEast_" + label, xEast - HedgeInner, xEast, high, side, CrossingOuter, zInner, hedge);
             }
-            const float height = 15f;
-            const float y = 4.5f;
+            // Only the sides of the bridges are closed, above the water: boats and swimmers go under them.
+            const float height = 12f;
+            const float y = 6.2f;
             float wallWest = X0 - QuayWall * 0.5f;
             float wallEast = X1 + QuayWall * 0.5f;
-            Walls(parent, "IslandWallEast", wallEast, 0f, QuayWall, 2f * QuayEdge, y, height);
+            float townWall = EastWorldX - QuayWall * 0.5f;
             for (int side = -1; side <= 1; side += 2)
             {
                 string label = side > 0 ? "N" : "S";
-                float middle = (CrossingOuter + BoundaryZ) * 0.5f;
-                Walls(parent, "IslandWallWest_" + label, wallWest, side * middle, QuayWall, BoundaryZ - CrossingOuter, y, height);
-                Walls(parent, "IslandWallEast_" + label, wallEast, side * middle, QuayWall, BoundaryZ - CrossingOuter, y, height);
-                float from = wallWest - QuayWall * 0.5f;
-                for (int i = 0; side < 0 && i < SouthBridges.Length; i++)
-                {
-                    float to = SouthBridges[i] - BridgeKit.RoadBridgeHalf;
-                    Walls(parent, "IslandWallOuterSouth_" + i, (from + to) * 0.5f, -BoundaryZ, to - from, QuayWall, y, height);
-                    from = SouthBridges[i] + BridgeKit.RoadBridgeHalf;
-                }
-                float end = wallEast + QuayWall * 0.5f;
-                Walls(parent, "IslandWallOuter_" + label, (from + end) * 0.5f, side * BoundaryZ, end - from, QuayWall, y, height);
-                float townWall = EastWorldX - QuayWall * 0.5f;
-                Walls(parent, "TownWallCanal_" + label, (wallEast + townWall) * 0.5f, side * (QuayEdge - 0.15f), townWall - wallEast, 0.3f, y, height);
-                Walls(parent, "TownWallOuter_" + label, (wallEast + townWall) * 0.5f, side * (CrossingOuter + 0.15f), townWall - wallEast, 0.3f, y, height);
-                Walls(parent, "CrossingWallCanal_" + label, (BoundaryX + wallWest) * 0.5f, side * (QuayEdge - 0.15f), wallWest - BoundaryX, 0.3f, y, height);
-                Walls(parent, "CrossingWallOuter_" + label, (BoundaryX + wallWest) * 0.5f, side * (CrossingOuter + 0.15f), wallWest - BoundaryX, 0.3f, y, height);
+                Walls(parent, "TownWallCanal_" + label, (wallEast + townWall) * 0.5f, side * (QuayEdge - 0.15f), townWall - wallEast + 1.2f, 0.3f, y, height);
+                Walls(parent, "TownWallOuter_" + label, (wallEast + townWall) * 0.5f, side * (CrossingOuter + 0.15f), townWall - wallEast + 1.2f, 0.3f, y, height);
+                Walls(parent, "CrossingWallCanal_" + label, (BoundaryX + wallWest) * 0.5f, side * (QuayEdge - 0.15f), wallWest - BoundaryX + 1.2f, 0.3f, y, height);
+                Walls(parent, "CrossingWallOuter_" + label, (BoundaryX + wallWest) * 0.5f, side * (CrossingOuter + 0.15f), wallWest - BoundaryX + 1.2f, 0.3f, y, height);
             }
-            Walls(parent, "IslandWallCanal", wallWest, 0f, QuayWall, 2f * QuayEdge, y, height);
         }
 
         private static void Walls(Transform parent, string name, float x, float z, float width, float depth, float y, float height)

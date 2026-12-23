@@ -6,13 +6,13 @@ namespace CityGame.World.Expansion
 {
     /// <summary>
     /// The ground of the big part of the map (new town, harbour, farmland) from Mainland.json, its canal and bridges, the small island with
-    /// the prison, the quays along the sea and the invisible walls behind them. The houses, trees and lines are in IslandWorld.
+    /// the prison, and the quays along the sea. The houses, trees and lines are in IslandWorld.
     /// </summary>
     public static class MainlandPart
     {
         private const float Edge = 0.6f;
-        private const float WallHeight = 15f;
-        private const float WallMiddle = 4.5f;
+        private const float WallHeight = 12f;
+        private const float WallMiddle = 6.2f;
         private static readonly float[] TownBridges = { 392f, 520f };
 
         public static void Build(Transform root, CityPalette p)
@@ -122,46 +122,24 @@ namespace CityGame.World.Expansion
             PropKit.Block(parent, "CarPark", 1082f, 1100f, 0f, 0.03f, z - 14f, z - 4f, asphalt);
         }
 
-        /// <summary>A low sea wall on the edge of the land with an invisible wall behind it, so nobody drives or falls into the sea.</summary>
+        /// <summary>Low sea walls and quays where the old edge of the land still lies in the water. Elsewhere the coast goes on.</summary>
         private static void Shore(Transform parent, CityPalette p)
         {
             Material stone = p.Get("Stone_Quay");
-            // North: the beach has no wall that can be seen, the ferry quay and the cargo quay have a low edge.
+            // North: between the marina beach and the corner the ferry quay and the cargo quay have a low edge.
             float north = MainNorthZ;
-            Stone(parent, EastWorldX, 662f, north, north + Edge, 0.45f, stone);
-            Stone(parent, 662f, 742f, north, north + Edge, -0.3f, stone);
             Stone(parent, 742f, 772f, north, north + Edge, 0.45f, stone);
             Stone(parent, 772f, 862f, north, north + Edge, 0.02f, stone);
             Stone(parent, 862f, 878f, north, north + Edge, 0.45f, stone);
             Stone(parent, 878f, MainEastX + Edge, north, north + Edge, 0.02f, stone);
-            Hidden(parent, EastWorldX - QuayWall, MainEastX + Edge, north + 0.05f, north + Edge);
-            // East, with the way to the bridge of the prison.
+            // East: the cargo quay, and both sides of the bridge to the prison.
             float east = MainEastX;
             float bridge0 = PrisonBridgeZ - PrisonBridgeHalf;
             float bridge1 = PrisonBridgeZ + PrisonBridgeHalf;
             Stone(parent, east, east + Edge, 14f, north, 0.02f, stone);
-            Stone(parent, east, east + Edge, bridge1, 14f, 0.45f, stone);
-            Stone(parent, east, east + Edge, MainSouthZ - Edge, bridge0, 0.45f, stone);
+            Stone(parent, east, east + Edge, bridge1, -84f, 0.45f, stone);
+            Stone(parent, east, east + Edge, -200f, bridge0, 0.45f, stone);
             PropKit.Block(parent, "Foot", east, east + Edge, CanalBottom, -0.6f, bridge0, bridge1, stone);
-            Hidden(parent, east + 0.05f, east + Edge, bridge1, north + Edge);
-            Hidden(parent, east + 0.05f, east + Edge, MainSouthZ - Edge, bridge0);
-            // South and west.
-            Stone(parent, MainWestX - Edge, east, MainSouthZ - Edge, MainSouthZ, 0.45f, stone);
-            Hidden(parent, MainWestX - Edge, east + Edge, MainSouthZ - Edge, MainSouthZ - 0.05f);
-            Stone(parent, MainWestX - Edge, MainWestX, MainSouthZ, -WorldHalfZ, 0.45f, stone);
-            Hidden(parent, MainWestX - Edge, MainWestX - 0.05f, MainSouthZ, -WorldHalfZ + QuayWall);
-            // Along the water between the old islands and the big part, open at the bridges.
-            float ringZ = -WorldHalfZ;
-            float from = MainWestX;
-            for (int i = 0; i <= SouthBridges.Length; i++)
-            {
-                float to = i < SouthBridges.Length ? SouthBridges[i] - BridgeKit.RoadBridgeHalf : EastWorldX;
-                Hidden(parent, from, to, ringZ + 0.1f, ringZ + 0.5f);
-                from = i < SouthBridges.Length ? SouthBridges[i] + BridgeKit.RoadBridgeHalf : from;
-            }
-            Hidden(parent, EastWorldX - 0.5f, EastWorldX - 0.1f, -CrossingOuter - (WorldHalfZ - CrossingOuter), -CrossingOuter);
-            Hidden(parent, EastWorldX - 0.5f, EastWorldX - 0.1f, -QuayEdge, QuayEdge);
-            Hidden(parent, EastWorldX - 0.5f, EastWorldX - 0.1f, CrossingOuter, north + Edge);
             // The island of the prison.
             Stone(parent, PrisonWestX - Edge, PrisonEastX + Edge, PrisonNorthZ, PrisonNorthZ + Edge, 0.45f, stone);
             Stone(parent, PrisonWestX - Edge, PrisonEastX + Edge, PrisonSouthZ - Edge, PrisonSouthZ, 0.45f, stone);
@@ -169,11 +147,7 @@ namespace CityGame.World.Expansion
             Stone(parent, PrisonWestX - Edge, PrisonWestX, PrisonSouthZ, bridge0, 0.45f, stone);
             Stone(parent, PrisonWestX - Edge, PrisonWestX, bridge1, PrisonNorthZ, 0.45f, stone);
             PropKit.Block(parent, "Foot", PrisonWestX - Edge, PrisonWestX, CanalBottom, -0.6f, bridge0, bridge1, stone);
-            Hidden(parent, PrisonWestX - Edge, PrisonEastX + Edge, PrisonNorthZ + 0.05f, PrisonNorthZ + Edge);
-            Hidden(parent, PrisonWestX - Edge, PrisonEastX + Edge, PrisonSouthZ - Edge, PrisonSouthZ - 0.05f);
-            Hidden(parent, PrisonEastX + 0.05f, PrisonEastX + Edge, PrisonSouthZ, PrisonNorthZ);
-            Hidden(parent, PrisonWestX - Edge, PrisonWestX - 0.05f, PrisonSouthZ, bridge0);
-            Hidden(parent, PrisonWestX - Edge, PrisonWestX - 0.05f, bridge1, PrisonNorthZ);
+            // Nobody drives off the bridge.
             Hidden(parent, east, PrisonWestX, bridge0 - 0.3f, bridge0);
             Hidden(parent, east, PrisonWestX, bridge1, bridge1 + 0.3f);
         }

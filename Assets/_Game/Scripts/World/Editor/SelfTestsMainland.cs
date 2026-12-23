@@ -5,14 +5,13 @@ using UnityEngine;
 
 namespace CityGame.World.EditorTools
 {
-    /// <summary>Checks of the big part of the map, with everything built: no holes, no way into the sea, nothing in the way on streets and parking places.</summary>
+    /// <summary>Checks of the big part of the map, with everything built: no holes, nothing in the way on streets and parking places.</summary>
     public static class SelfTestsMainland
     {
         public static void Run()
         {
             Size();
             Ground();
-            Edges();
             Overlaps();
             Parking();
             Bridges();
@@ -64,50 +63,6 @@ namespace CityGame.World.EditorTools
                 }
             }
             SelfTests.Check(misses == 0 && samples > 10000, "mainland: no holes in the ground (" + misses + " of " + samples + ")" + first);
-        }
-
-        /// <summary>From everywhere just inside the edge a ray outwards must meet a wall.</summary>
-        private static void Edges()
-        {
-            int misses = 0;
-            string first = string.Empty;
-            for (float t = 0.005f; t < 1f; t += 0.01f)
-            {
-                float z = Mathf.Lerp(MapLayout.MainSouthZ, MapLayout.MainNorthZ, t);
-                bool gate = Mathf.Abs(z - MapLayout.PrisonBridgeZ) < MapLayout.PrisonBridgeHalf;
-                if (!gate)
-                {
-                    SelfTestsIsland.Probe(new Vector3(MapLayout.MainEastX - 3f, 2.5f, z), Vector3.right, ref misses, ref first);
-                }
-                SelfTestsIsland.Probe(new Vector3(Mathf.Lerp(MapLayout.MainWestX, MapLayout.MainEastX, t), 2.5f, MapLayout.MainSouthZ + 3f), Vector3.back, ref misses, ref first);
-                SelfTestsIsland.Probe(new Vector3(Mathf.Lerp(MapLayout.EastWorldX + 1f, MapLayout.MainEastX, t), 2.5f, MapLayout.MainNorthZ - 3f), Vector3.forward, ref misses, ref first);
-                if (z < -MapLayout.WorldHalfZ)
-                {
-                    SelfTestsIsland.Probe(new Vector3(MapLayout.MainWestX + 3f, 2.5f, z), Vector3.left, ref misses, ref first);
-                }
-                else if (!MapLayout.OnEastCrossing(MapLayout.EastWorldX, z))
-                {
-                    SelfTestsIsland.Probe(new Vector3(MapLayout.EastWorldX + 3f, 0.4f, z), Vector3.left, ref misses, ref first);
-                }
-                float ring = Mathf.Lerp(MapLayout.MainWestX, MapLayout.EastWorldX, t);
-                if (!MapLayout.OnSouthCrossing(ring, -MapLayout.WorldHalfZ))
-                {
-                    SelfTestsIsland.Probe(new Vector3(ring, 2.5f, -MapLayout.WorldHalfZ - 3f), Vector3.forward, ref misses, ref first);
-                }
-                float px = Mathf.Lerp(MapLayout.PrisonWestX, MapLayout.PrisonEastX, t);
-                float pz = Mathf.Lerp(MapLayout.PrisonSouthZ, MapLayout.PrisonNorthZ, t);
-                SelfTestsIsland.Probe(new Vector3(px, 2.5f, MapLayout.PrisonNorthZ - 3f), Vector3.forward, ref misses, ref first);
-                SelfTestsIsland.Probe(new Vector3(px, 2.5f, MapLayout.PrisonSouthZ + 3f), Vector3.back, ref misses, ref first);
-                SelfTestsIsland.Probe(new Vector3(MapLayout.PrisonEastX - 3f, 2.5f, pz), Vector3.right, ref misses, ref first);
-                if (Mathf.Abs(pz - MapLayout.PrisonBridgeZ) > MapLayout.PrisonBridgeHalf)
-                {
-                    SelfTestsIsland.Probe(new Vector3(MapLayout.PrisonWestX + 3f, 2.5f, pz), Vector3.left, ref misses, ref first);
-                }
-                float bx = Mathf.Lerp(MapLayout.MainEastX, MapLayout.PrisonWestX, t);
-                SelfTestsIsland.Probe(new Vector3(bx, 1.5f, MapLayout.PrisonBridgeZ), Vector3.forward, ref misses, ref first);
-                SelfTestsIsland.Probe(new Vector3(bx, 1.5f, MapLayout.PrisonBridgeZ), Vector3.back, ref misses, ref first);
-            }
-            SelfTests.Check(misses == 0, "mainland: nobody can fall or drive into the sea (" + misses + " open)" + first);
         }
 
         private static void Overlaps()

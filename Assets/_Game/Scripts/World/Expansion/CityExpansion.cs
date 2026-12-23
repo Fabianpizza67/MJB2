@@ -87,10 +87,13 @@ namespace CityGame.World.Expansion
             BoundaryPart.Build(root, palette);
             IslandTerrain.Build(root, palette);
             MainlandPart.Build(root, palette);
+            Coast.CoastPart.Build(root, palette);
             Island.IslandWorld.Prepare(root, gameObject.scene, Application.isPlaying);
             if (Application.isPlaying && !CityGame.Core.HeadlessMode.Active)
             {
                 HarbourShips.Create(root);
+                Coast.CoastWorld.Create(root, palette);
+                Coast.UnderwaterView.Create(root);
             }
             Roads.TrafficLightsPart.Build(root, palette);
             Roads.RoadCamerasPart.Build(root, palette);

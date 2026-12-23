@@ -7,7 +7,7 @@ using UnityEngine.Rendering.Universal;
 namespace CityGame.Phones.UI
 {
     /// <summary>
-    /// The maps (city, island, car test area, new town, harbour and farmland) as small cached pictures. All but the city and the test area are always drawn plans, from the street data. Medium and High take one photo from above with a temporary camera,
+    /// The maps (city, island, car test area, new town, harbour, farmland, the coasts, the racetrack and the whole island) as small cached pictures. All but the city and the test area are always drawn plans, from the street data. Medium and High take one photo from above with a temporary camera,
     /// at noon light, the first time the map is opened. Low draws a simple plan from the map numbers instead, which costs no rendering.
     /// </summary>
     public static class PhoneMap
@@ -18,7 +18,12 @@ namespace CityGame.Phones.UI
         public const int Town = 3;
         public const int Coast = 4;
         public const int Farmland = 5;
-        public const int Count = 6;
+        public const int WestCoast = 6;
+        public const int SouthCoast = 7;
+        public const int Racetrack = 8;
+        public const int NorthCoast = 9;
+        public const int Everything = 10;
+        public const int Count = 11;
 
         /// <summary>Metres west of which the picture of the old city or Lindeneiland is used, and south of which the farmland.</summary>
         private const float TownFrom = MapLayout.EastWorldX - 2f;
@@ -48,7 +53,7 @@ namespace CityGame.Phones.UI
             }
         }
 
-        public static readonly string[] Names = { "City", "Lindeneiland", "Test area", "New town", "Harbour", "Farmland" };
+        public static readonly string[] Names = { "City", "Lindeneiland", "Test area", "New town", "Harbour", "Farmland", "West coast", "South coast", "Racetrack", "Marina", "Whole island" };
 
         /// <summary>What each picture covers, in metres (x, z).</summary>
         public static readonly Rect[] Areas =
@@ -58,8 +63,13 @@ namespace CityGame.Phones.UI
             new Rect(VehicleTestAreaLayout.Centre.x - VehicleTestAreaLayout.GroundHalfX, VehicleTestAreaLayout.Centre.z - VehicleTestAreaLayout.GroundHalfZ,
                 2f * VehicleTestAreaLayout.GroundHalfX, 2f * VehicleTestAreaLayout.GroundHalfZ),
             Rect.MinMaxRect(360f, -180f, 670f, 110f),
-            Rect.MinMaxRect(640f, -180f, 1166f, 110f),
-            Rect.MinMaxRect(-168f, -370f, 1026f, -98f)
+            Rect.MinMaxRect(640f, -180f, 1166f, 210f),
+            Rect.MinMaxRect(-168f, -370f, 1026f, -98f),
+            Rect.MinMaxRect(-450f, -450f, -140f, 140f),
+            Rect.MinMaxRect(-300f, -580f, 620f, -340f),
+            Rect.MinMaxRect(590f, -710f, 1210f, -320f),
+            Rect.MinMaxRect(170f, 90f, 770f, 290f),
+            Rect.MinMaxRect(-450f, -710f, 1210f, 290f)
         };
 
         public static readonly Place[][] Places =
@@ -104,12 +114,17 @@ namespace CityGame.Phones.UI
             new[]
             {
                 IslandPlan.Named("Police station"), IslandPlan.Named("Post office"), IslandPlan.Named("Food bank"), IslandPlan.Named("Harbour office"), IslandPlan.Named("Ferry terminal"),
-                IslandPlan.Named("Cargo quay"), IslandPlan.Named("Car dealer"), IslandPlan.Named("Garage"), IslandPlan.Named("Driving school"), IslandPlan.Named("Petrol station Havenweg"), IslandPlan.Named("Petrol station Dijkstraat"), IslandPlan.Named("Chargers beach"), IslandPlan.Named("Warehouse"), IslandPlan.Named("Beach"), IslandPlan.Named("Prison island")
+                IslandPlan.Named("Cargo quay"), IslandPlan.Named("Car dealer"), IslandPlan.Named("Garage"), IslandPlan.Named("Driving school"), IslandPlan.Named("Petrol station Havenweg"), IslandPlan.Named("Petrol station Dijkstraat"), IslandPlan.Named("Chargers beach"), IslandPlan.Named("Warehouse"), IslandPlan.Named("Beach"), IslandPlan.Named("Prison island"), IslandPlan.Named("Pier head")
             },
             new[]
             {
                 IslandPlan.Named("Farmland"), IslandPlan.Named("Petrol station Molenweg"), IslandPlan.Named("South sea dyke"), IslandPlan.Named("Land kept for an airport (west)"), IslandPlan.Named("Land kept for an airport (east)")
-            }
+            },
+            new[] { IslandPlan.Named("West beach"), IslandPlan.Named("Meeuwenplaat") },
+            new[] { IslandPlan.Named("South beach") },
+            new[] { IslandPlan.Named("Racetrack") },
+            new[] { IslandPlan.Named("Marina"), IslandPlan.Named("North beach"), IslandPlan.Named("Land kept for council buildings") },
+            new Place[0]
         };
 
         /// <summary>The drawn plans in the warm colours of the phone, at every quality level.</summary>
@@ -129,6 +144,21 @@ namespace CityGame.Phones.UI
             if (Areas[TestArea].yMin - 60f < z)
             {
                 return TestArea;
+            }
+            if (!World.Coast.CoastData.IsOld(x, z) && !MapLayout.OnPrisonIsland(x, z))
+            {
+                if (z > MapLayout.MainNorthZ && x > 170f && x < 770f)
+                {
+                    return NorthCoast;
+                }
+                if (x < MapLayout.MainWestX)
+                {
+                    return WestCoast;
+                }
+                if (z < MapLayout.MainSouthZ || x > MapLayout.MainEastX && z < MapLayout.PrisonSouthZ)
+                {
+                    return x > 600f ? Racetrack : SouthCoast;
+                }
             }
             if (x > TownFrom)
             {

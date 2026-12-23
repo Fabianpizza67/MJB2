@@ -94,7 +94,7 @@ namespace CityGame.World.EditorTools
             };
         }
 
-        /// <summary>Rays from just inside every edge of the play area outwards must hit the boundary.</summary>
+        /// <summary>Rays from just inside every edge of the old city outwards must hit the hedge, except over the canals, which flow out.</summary>
         private static void Boundary()
         {
             int misses = 0;
@@ -105,13 +105,16 @@ namespace CityGame.World.EditorTools
                 float z = t * MapLayout.PlayHalfZ;
                 misses += Probe(new Vector3(x, 1f, MapLayout.PlayHalfZ - 3f), Vector3.forward, ref first);
                 misses += Probe(new Vector3(x, 1f, -MapLayout.PlayHalfZ + 3f), Vector3.back, ref first);
-                if (!MapLayout.OnCrossing(MapLayout.PlayHalfX, z))
+                if (!MapLayout.OnCrossing(MapLayout.PlayHalfX, z) && !MapLayout.OverCanal(0f, z - 0.6f) && !MapLayout.OverCanal(0f, z + 0.6f))
                 {
                     misses += Probe(new Vector3(MapLayout.PlayHalfX - 3f, 1f, z), Vector3.right, ref first);
                 }
-                misses += Probe(new Vector3(-MapLayout.PlayHalfX + 3f, 1f, z), Vector3.left, ref first);
+                if (!MapLayout.OverCanal(0f, z - 0.6f) && !MapLayout.OverCanal(0f, z + 0.6f))
+                {
+                    misses += Probe(new Vector3(-MapLayout.PlayHalfX + 3f, 1f, z), Vector3.left, ref first);
+                }
             }
-            SelfTests.Check(misses == 0, "boundary closes the play area (" + misses + " open spots" + (first != null ? ", first at " + first : "") + ")");
+            SelfTests.Check(misses == 0, "the hedge closes the edge of the old city (" + misses + " open spots" + (first != null ? ", first at " + first : "") + ")");
         }
 
         private static int Probe(Vector3 origin, Vector3 direction, ref string first)

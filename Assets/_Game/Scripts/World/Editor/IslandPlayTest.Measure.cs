@@ -84,6 +84,11 @@ namespace CityGame.World.EditorTools
                 await MeasureNewPlaces();
                 return;
             }
+            if (OnlyCoast)
+            {
+                await MeasureCoast();
+                return;
+            }
             // A Saturday at four in the afternoon: the big cargo ship lies at the quay.
             HarbourShips.TestTime = new DateTime(2026, 12, 26, 15, 0, 0, DateTimeKind.Utc); // ship
             List<Spot> spots = SpotList();

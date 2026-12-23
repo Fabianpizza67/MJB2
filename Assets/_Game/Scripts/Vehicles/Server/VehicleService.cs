@@ -130,6 +130,7 @@ namespace CityGame.Vehicles
             List<VehicleEntry> all = new List<VehicleEntry>(byId.Values);
             for (int i = 0; i < all.Count; i++)
             {
+                MoveToSafety(all[i]);
                 Spawn(all[i]);
             }
             if (byId.Count > WarningCount)
@@ -140,6 +141,38 @@ namespace CityGame.Vehicles
             {
                 Log("Restored " + all.Count + " car(s) from the database.");
             }
+        }
+
+        /// <summary>A car that was stored in the water or inside something gets the nearest free parking place. True when it moved.</summary>
+        public bool MoveToSafety(VehicleEntry entry, bool always = false)
+        {
+            SavedVehicle v = entry.saved;
+            Vector3 at = new Vector3(v.x, v.y, v.z);
+            if (!always && !World.Coast.SafeSpots.InWater(at) && !World.Coast.SafeSpots.Buried(at, v.yaw)
+                || !World.Coast.SafeSpots.ForCar(at, p => PlaceTaken(p, entry), out Vector3 spot, out float yaw))
+            {
+                return false;
+            }
+            v.x = spot.x;
+            v.y = spot.y + 0.05f;
+            v.z = spot.z;
+            v.yaw = yaw;
+            entry.dirty = true;
+            Log("Car " + v.plate + " was moved to a parking place near where it was.");
+            return true;
+        }
+
+        private bool PlaceTaken(Vector3 at, VehicleEntry except)
+        {
+            foreach (VehicleEntry e in byId.Values)
+            {
+                Vector3 p = e.net != null && e.net.IsSpawned ? e.net.transform.position : new Vector3(e.saved.x, e.saved.y, e.saved.z);
+                if (e != except && (p.x - at.x) * (p.x - at.x) + (p.z - at.z) * (p.z - at.z) < 9f)
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         private void Spawn(VehicleEntry entry)

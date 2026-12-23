@@ -107,6 +107,7 @@ namespace CityGame.World.EditorTools
             material.SetFloat("_Bump", high ? 0.22f : 0.16f);
             material.SetFloat("_Reflect", high ? 0.6f : 0.5f);
             material.SetFloat("_Glint", high ? 1.5f : 1f);
+            material.SetFloat("_Foam", high ? 0.5f : 0f);
             if (high)
             {
                 material.EnableKeyword("_WATER_HIGH");

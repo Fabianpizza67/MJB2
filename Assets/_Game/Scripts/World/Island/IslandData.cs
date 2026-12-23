@@ -27,6 +27,9 @@ namespace CityGame.World.Island
         public string kind;
         public float width;
 
+        /// <summary>A road or path over the land outside the old rectangles; it may bend and is drawn by CoastPart.</summary>
+        public bool coast;
+
         /// <summary>x, z, x, z...</summary>
         public float[] points;
 

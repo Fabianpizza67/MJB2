@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using CityGame.Vehicles;
+using CityGame.World.Coast;
 using UnityEngine;
 
 namespace CityGame.Life
@@ -64,6 +65,10 @@ namespace CityGame.Life
                 nextDrop = Math.Max(nextDrop, drop.id + 1);
                 if (Items.Find(drop.item) != null && drop.count > 0)
                 {
+                    if (SafeSpots.InWater(drop.position) && SafeSpots.ForThing(drop.position, out Vector3 dry))
+                    {
+                        drop.position = dry;
+                    }
                     drops[drop.id] = drop;
                 }
             }
@@ -186,6 +191,11 @@ namespace CityGame.Life
                 && hit.collider.GetComponentInParent<Unity.Netcode.NetworkObject>() == null)
             {
                 position = hit.point;
+            }
+            if (SafeSpots.InWater(position) && SafeSpots.ForThing(position, out Vector3 shore))
+            {
+                // It floats to the nearest shore instead of lying on the bottom, where nobody would find it.
+                position = shore;
             }
             // Not all on one spot.
             double angle = life.random.NextDouble() * Math.PI * 2d;

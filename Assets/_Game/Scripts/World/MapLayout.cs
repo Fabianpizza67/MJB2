@@ -58,13 +58,12 @@ namespace CityGame.World
         public const float WorldHalfX = PlayHalfX + 2f * QuayWall + OuterCanalWidth;     // 161.8
         public const float WorldHalfZ = PlayHalfZ + 2f * QuayWall + OuterCanalWidth;     // 104.6
 
-        // Invisible safety walls (on the outer quay line) and the hedge just inside them.
+        // The outer quay line and the hedge just inside it.
         public const float BoundaryX = PlayHalfX + QuayWall * 0.5f;
         public const float BoundaryZ = PlayHalfZ + QuayWall * 0.5f;
         public const float HedgeInner = 1.2f;
 
         // The other shore, far away in the north over the sea (scenery only, never reachable). It hides the car test area behind it.
-        public const float SeaRoom = 640f;
         public const float FarShoreZ = 335f;
 
         // North district (town hall square and shopping street), south district (park).
@@ -127,8 +126,6 @@ namespace CityGame.World
         /// <summary>The two streets that go over the south canal ring, x of their middle.</summary>
         public static readonly float[] SouthBridges = { 178f, 325f };
         public const float SouthRingZ = -(PlayHalfZ + QuayEdge);                          // -99: the middle of the water under them
-        /// <summary>The places where people stay away from the outer edge.</summary>
-        private const float EdgeRoom = 0.5f;
 
         // The small island in the east with the prison, and its bridge.
         public const float PrisonWestX = 1080f;
@@ -152,23 +149,23 @@ namespace CityGame.World
         /// <summary>The new town, the harbour and the farmland.</summary>
         public static bool OnMainland(float x, float z)
         {
-            bool north = x > EastWorldX && x < MainEastX - EdgeRoom && z < MainNorthZ - EdgeRoom;
-            bool south = x > MainWestX + EdgeRoom && x < MainEastX - EdgeRoom && z < -WorldHalfZ;
-            return z > MainSouthZ + EdgeRoom && (north || south);
+            bool north = x > EastWorldX && x < MainEastX && z < MainNorthZ;
+            bool south = x > MainWestX && x < MainEastX && z < -WorldHalfZ;
+            return z > MainSouthZ && (north || south);
         }
 
         public static bool OnPrisonIsland(float x, float z)
         {
-            bool bridge = x >= MainEastX - EdgeRoom && x <= PrisonWestX + EdgeRoom && Mathf.Abs(z - PrisonBridgeZ) < PrisonBridgeHalf;
-            return bridge || x > PrisonWestX + EdgeRoom && x < PrisonEastX - EdgeRoom && z > PrisonSouthZ + EdgeRoom && z < PrisonNorthZ - EdgeRoom;
+            bool bridge = x >= MainEastX && x <= PrisonWestX && Mathf.Abs(z - PrisonBridgeZ) < PrisonBridgeHalf;
+            return bridge || x > PrisonWestX && x < PrisonEastX && z > PrisonSouthZ && z < PrisonNorthZ;
         }
 
-        /// <summary>True for points inside the playable area: the old city, the islands, the big part and the bridges between them.</summary>
+        /// <summary>True for points inside the playable area: the old city, the islands, the big part, the coast around them and the bridges between them.</summary>
         public static bool InPlayArea(Vector3 point)
         {
             bool onLand = Mathf.Abs(point.x) < PlayHalfX || point.x > IslandWestX && point.x < IslandEastX || OnCrossing(point.x, point.z);
             return onLand && Mathf.Abs(point.z) < PlayHalfZ || OnEastCrossing(point.x, point.z) || OnMainland(point.x, point.z) || OnSouthCrossing(point.x, point.z)
-                || OnPrisonIsland(point.x, point.z);
+                || OnPrisonIsland(point.x, point.z) || Coast.CoastData.OnLand(point.x, point.z);
         }
 
         /// <summary>True for points over canal water inside the play area.</summary>

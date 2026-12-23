@@ -77,7 +77,7 @@ namespace CityGame.World.EditorTools
             {
                 known &= streets.Contains(e.street);
             }
-            SelfTests.Check(streets.Count >= 30 && streets.Count >= 110 && d.districts.Length >= 10 && d.districts.Length <= 13, "island: " + streets.Count + " street names in " + d.districts.Length + " districts");
+            SelfTests.Check(streets.Count >= 30 && streets.Count >= 110 && d.districts.Length >= 10 && d.districts.Length <= 20, "island: " + streets.Count + " street names in " + d.districts.Length + " districts");
             SelfTests.Check(known, "island: the navigation uses only street names that are on the signs");
             HashSet<string> signed = new HashSet<string>();
             foreach (StreetSign s in d.signs)
@@ -215,21 +215,6 @@ namespace CityGame.World.EditorTools
             string first = string.Empty;
             for (float t = 0.01f; t < 1f; t += 0.02f)
             {
-                float x = Mathf.Lerp(MapLayout.IslandWestX, MapLayout.IslandEastX, t);
-                float z = Mathf.Lerp(-MapLayout.PlayHalfZ, MapLayout.PlayHalfZ, t);
-                Probe(new Vector3(x, 1f, MapLayout.PlayHalfZ - 3f), Vector3.forward, ref misses, ref first);
-                if (!MapLayout.OnSouthCrossing(x, -MapLayout.PlayHalfZ))
-                {
-                    Probe(new Vector3(x, 1f, -MapLayout.PlayHalfZ + 3f), Vector3.back, ref misses, ref first);
-                }
-                if (!MapLayout.OnEastCrossing(MapLayout.IslandEastX, z))
-                {
-                    Probe(new Vector3(MapLayout.IslandEastX - 3f, 1f, z), Vector3.right, ref misses, ref first);
-                }
-                if (!MapLayout.OnCrossing(MapLayout.IslandWestX, z))
-                {
-                    Probe(new Vector3(MapLayout.IslandWestX + 3f, -0.2f, z), Vector3.left, ref misses, ref first);
-                }
                 float c = Mathf.Lerp(MapLayout.PlayHalfX, MapLayout.IslandWestX, t);
                 foreach (float side in new[] { -1f, 1f })
                 {
@@ -237,7 +222,7 @@ namespace CityGame.World.EditorTools
                     Probe(new Vector3(c, 1.5f, side * 13f), Vector3.back, ref misses, ref first);
                 }
             }
-            SelfTests.Check(misses == 0, "island: nobody can leave it into the outer water (" + misses + " open)" + first);
+            SelfTests.Check(misses == 0, "island: nobody drives off the bridges into the water (" + misses + " open)" + first);
             bool open = true;
             foreach (float z in new[] { 9f, 13f, 17f })
             {
