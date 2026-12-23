@@ -2591,3 +2591,11 @@ The builds (23 December 2026):
 - **The phone's route stays on the player's own computer.** Sending it to a car uses the existing message of the car screen, and is only possible in the front seats of a car with a navigation screen.
 - **Tested:** 393 self-tests of the touched parts (new suite "Navigation"), and a new play test with a real phone and car (`City/Run Navigation Play Test`, 21 checks, pictures in `Logs`). The lowest quality costs about 1 ms more per frame with the map open than with the home screen, measured in the editor on this computer.
 - **Not tested:** two real players in one car (the rules were tested with a simulated line with delay and lost messages), a real touch screen, a controller, the Mac and Linux clients, and an i3 laptop.
+
+## Build 12 published, no deployment (decisions made while unattended)
+
+- **Published** on 23 December 2026 as release v12 with `tools\publish-update.cmd`; no branch was pushed and nothing was deployed: the live server already has protocol 19.
+- **The first try failed:** the upload to GitHub timed out. It left no release, draft or tag behind and build 11 stayed the latest, so the same script was run again and that worked. As before it stopped at its last step because GitHub's public "latest" address was slow; a little later it was right.
+- **Checked without logging in:** build 12, protocol 19, `latest.json` is the prepared one, all three archives answer 200 with the right size and sha256.
+- The script packs the archives again each time. Windows and Mac are the same bytes as the ones prepared before; the Linux archive has another sha256 because the time of packing is in it. The files in it were compared with `Builds\Client-Linux` and are the same.
+- No Discord webhook is set, so nothing was posted; the text is in `Builds\discord-message.txt`.
