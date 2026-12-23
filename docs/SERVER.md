@@ -478,6 +478,31 @@ The file has the `DROP TABLE` line for when you want the tables gone, after a ba
 Live since 23 December 2026. Tried on a copy of the live database first: 019 can run twice, changes no old table, and the protocol 17 server runs on it. After going back to protocol 17 the players
 need build 8 again, because the server refuses clients of another protocol. **Do not use the server of build 10** (`Server-build10` in `Builds\OLD-do-not-send`): it does not store copied boat keys.
 
+### Bikes and buses
+
+| Command | What it does |
+|---|---|
+| `bikes` | every bike of a player: frame number, owner, kind, place, locked or stolen; and how many rental bikes are out |
+| `givebike <username> <kind>` | a new bike in the rack at the bike shop, for free (`granny`, `city`, `sport`, `electric`); the shop gives nothing for it |
+| `returnbike <frame>` | brings a bike back to a rack, locked, also a stolen or sunk one |
+| `removebike <frame>` | takes a bike away for good |
+| `returnrentals` | puts all rental bikes back in their racks |
+| `buses` | every bus: who drives, where, next stop, early or late, passengers |
+| `resetbus <number>` | passengers get out, the computer drives again, on its timetable |
+| `setjob <name> bus` | makes somebody a bus driver (this needs a driving licence, unless licences are switched off) |
+
+They are also under F10, tab "Bikes, buses", with the same rights and the same admin log.
+
+New numbers, all with a default, so the live file does not have to change. In `life.config.json`: block `bikes` (prices, rental fee, fetching a lost bike, how many a player may have) and block `transit`
+(`base_cents` to get on, `cents_per_km`, `most_cents`, and `buses`, how many drive: 4 is one every 3 to 4 minutes). The pay of a bus driver is with the other jobs. The example file has them all.
+
+Rental bikes and buses are not stored: after a restart the bikes stand in their racks and the buses drive by the timetable. Passengers who are on a bus when the server stops have not paid; that ride was free.
+
+This is game protocol 20 (build 13) with migration `020_bikes.sql` (runs by itself at the start). It only adds the table `bikes`. Publish the client first, then deploy the server.
+
+**Going back:** stop the server, then run the one line at the top of `020_bikes.sql` (it marks the unpaid days of bus drivers as paid; an older server does not know that job), and put the old program and the old
+clients back. Bikes then wait in the database. Make a backup first, as always.
+
 ### The private admin API
 
 A separate Android app (`android-admin/`) can manage the server through `/admin/...` on the same HTTPS address as the login. No port, firewall or proxy

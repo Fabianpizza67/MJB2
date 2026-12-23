@@ -76,7 +76,7 @@ namespace CityGame.Life
         public int most_cents = 200;
 
         /// <summary>Buses on the line. 0 = no buses.</summary>
-        public int buses = 3;
+        public int buses = 4;
 
         public long Fare(float metres)
         {

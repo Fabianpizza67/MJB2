@@ -1,8 +1,9 @@
-- One map: the phone and every car screen now show the whole island as one map. Drag it, zoom with the wheel or + and -, and press the arrow button to get back to yourself
-- Street names, places and house numbers stay readable at every size
-- The route in the car stays on: opening another app, turning off the engine, a passenger at the screen, getting out for a moment or taking a wrong turn no longer end it. It stops when the driver stops it, or a moment after you arrive
-- Your route goes along when you change cars
-- The phone can navigate now, on foot and by car: tap a place, a house or any point on the map, or search a place, street or address
-- With the phone away a small sign at the top shows the next turn
-- In the front seat you can send the destination from your phone to the car
-- Search in the car's navigation too
+- Bikes! Buy one at the new bike shop on the market square, from 30 to 200 euro, in five colours. With bell, lights and a lock
+- Rental bikes in racks all over the island, 50 cents for a ride
+- A friend can sit on the back. It wobbles a bit
+- Lock your bike: anybody can ride off with an open one. Report it in the Police app, and the police can find it by its frame number
+- Bike gone or in the water? The tow service on your phone brings it back
+- Bus line 1 drives around the whole island, with 14 stops: harbour, shops, town hall, racetrack and more. Get on and check in with your bank card
+- The bus line, the stops and the buses are on the map of your phone, with the next departures. The navigation can take you there by bus
+- New government job: bus driver. You need a driving licence. Start at the bus depot, take the wheel at a stop, open the doors, call out the stops and keep to the timetable
+- Signs no longer shine through walls

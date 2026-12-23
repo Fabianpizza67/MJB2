@@ -67,6 +67,14 @@ namespace CityGame.Rides
             Slide(ref s, next, k, world, dt);
         }
 
+        /// <summary>For something a computer driver moves: height and slope there, coming from where it stood before.</summary>
+        public static void Ground(ref RideState s, in RideState before, RideSpec k, IRideWorld world, float dt)
+        {
+            s.y = before.y;
+            s.pitch = before.pitch;
+            Settle(ref s, k, world, dt);
+        }
+
         private static void Speed(ref RideState s, RideSpec k, RideCommand c, float dt)
         {
             bool forward = c.push > 0f;
@@ -138,6 +146,19 @@ namespace CityGame.Rides
                 s = next;
                 s.speed *= Mathf.Exp(-4f * dt);
                 return;
+            }
+            if (k.footTurn <= 0f)
+            {
+                // A long one that only touches something with its side: straight on or back along it, without turning.
+                next = s;
+                next.x += s.Forward.x * s.speed * dt;
+                next.z += s.Forward.z * s.speed * dt;
+                if (Fits(ref next, k, world, dt))
+                {
+                    s = next;
+                    s.speed *= Mathf.Exp(-1.2f * dt);
+                    return;
+                }
             }
             next = s;
             next.yaw = wanted.yaw;

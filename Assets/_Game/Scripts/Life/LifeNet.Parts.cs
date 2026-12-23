@@ -110,6 +110,7 @@ namespace CityGame.Life
             CarTrade.Scene.StationPosts.Make();
             Boats.BoatPlaces.MakeUses();
             Bikes.BikePlaces.MakeUses();
+            Transit.BusPlaces.MakeUses();
             if (!raceBoard.Value.Equals(boardText))
             {
                 boardText = raceBoard.Value.ToString();

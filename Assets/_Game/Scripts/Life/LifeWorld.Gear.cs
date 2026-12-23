@@ -35,12 +35,22 @@ namespace CityGame.Life
 
         private string WhyNoJob(long owner, JobDef job)
         {
-            return job.id != Jobs.Police ? null : NeedsLicence(owner, job) ?? (IsWanted(owner) ? "Pay your fines first." : IsDetained(owner) ? "Not now." : null);
+            return job.id == Jobs.Bus ? NeedsLicence(owner, job) : job.id != Jobs.Police ? null : NeedsLicence(owner, job) ?? (IsWanted(owner) ? "Pay your fines first." : IsDetained(owner) ? "Not now." : null);
         }
 
         private string NeedsLicence(long owner, JobDef job)
         {
+            if (job.id == Jobs.Bus)
+            {
+                return Cars.HasLicence(owner) ? null : "A bus driver needs a driving licence. The driving school is on the map of your phone.";
+            }
             return job.id == Jobs.Police && config.cars.police_requires_licence && !Cars.HasLicence(owner) ? "A police officer needs a driving licence. The driving school is on the map of your phone." : null;
+        }
+
+        /// <summary>Why somebody may not drive a bus, or null.</summary>
+        public string WhyNoBus(long owner)
+        {
+            return NeedsLicence(owner, Jobs.Find(Jobs.Bus));
         }
 
         private string StartGear(LifePlayer player, JobDef job)

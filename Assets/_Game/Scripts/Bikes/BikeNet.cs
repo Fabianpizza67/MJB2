@@ -16,6 +16,7 @@ namespace CityGame.Bikes
     /// One bike in the world. Parked it is a still object that does nothing and stops nobody. How it leans, sways and pedals is worked out on every
     /// computer from its speed.
     /// </summary>
+    [DefaultExecutionOrder(-50)]
     public sealed class BikeNet : RideNet
     {
         public const string PrefabResource = "Life/Bike";
@@ -151,6 +152,12 @@ namespace CityGame.Bikes
             int count = Physics.OverlapBoxNonAlloc(Now.Position + Vector3.up * 0.8f, new Vector3(0.3f, 0.5f, 0.8f), Hits, Now.Rotation, VehiclePhysicsWorld.Mask, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < count; i++)
             {
+                RideNet bus = Hits[i].GetComponent<Transit.BusNet>();
+                if (bus != null && LifeWorld.Exists && Mathf.Abs(bus.Now.speed) > KnockSpeed)
+                {
+                    LifeWorld.Current.Bikes.Knock(entry);
+                    return;
+                }
                 VehicleNet car = VehiclePhysicsWorld.IsVehicle(Hits[i]) ? Hits[i].GetComponentInParent<VehicleNet>() : null;
                 if (car != null && car.Authority != null && car.Authority.State.velocity.magnitude > KnockSpeed && LifeWorld.Exists)
                 {

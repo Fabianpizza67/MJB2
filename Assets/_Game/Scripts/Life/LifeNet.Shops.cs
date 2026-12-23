@@ -85,6 +85,7 @@ namespace CityGame.Life
             CarTrade.Scene.StationPosts.Clear();
             Boats.BoatPlaces.ClearUses();
             Bikes.BikePlaces.ClearUses();
+            Transit.BusPlaces.ClearUses();
             Races.RaceScene.Clear();
         }
 

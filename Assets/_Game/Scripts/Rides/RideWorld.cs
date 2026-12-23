@@ -52,7 +52,7 @@ namespace CityGame.Rides
         /// <summary>The solid part of a body: raised by the kerb it can climb.</summary>
         public static void Box(in RideState at, RideSpec k, float from, float to, float wider, out Vector3 centre, out Vector3 half)
         {
-            float low = k.stepUp + 0.04f;
+            float low = Mathf.Max(k.clearance, k.stepUp + 0.04f);
             half = new Vector3(k.width * 0.5f + wider, (k.height - low) * 0.5f, (to - from) * 0.5f);
             centre = at.Position + at.Rotation * new Vector3(0f, low + half.y, (from + to) * 0.5f);
         }

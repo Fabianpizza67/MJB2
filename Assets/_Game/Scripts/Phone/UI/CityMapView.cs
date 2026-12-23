@@ -12,7 +12,7 @@ namespace CityGame.Phones.UI
     /// A window on the one map of the island: dragging, zooming towards the pointer (wheel, pinch, controller stick or buttons), following the player, the
     /// names that fit at this size, a route and marks. North is up. The phone, the car screens and the driver display each have their own.
     /// </summary>
-    public sealed class CityMapView
+    public sealed partial class CityMapView
     {
         public const float ClosestScale = 7f;
         private const float WheelZoom = 0.005f;

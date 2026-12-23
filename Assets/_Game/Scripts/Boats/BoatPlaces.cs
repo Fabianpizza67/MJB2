@@ -2,6 +2,7 @@ using CityGame.Core;
 using CityGame.Life;
 using CityGame.World;
 using CityGame.World.Expansion;
+using TMPro;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -106,22 +107,23 @@ namespace CityGame.Boats
         }
     }
 
-    /// <summary>A line of text in the world.</summary>
+    /// <summary>A line of text in the world, hidden by what stands in front of it.</summary>
     public static class WorldSign
     {
         /// <summary>The text looks towards this direction (0 = north).</summary>
-        public static TextMesh Make(Transform parent, string text, Vector3 at, float facing, float height)
+        public static TextMeshPro Make(Transform parent, string text, Vector3 at, float facing, float height)
         {
             GameObject go = new GameObject("Sign");
             go.transform.SetParent(parent, false);
             go.transform.SetPositionAndRotation(at, Quaternion.Euler(0f, facing + 180f, 0f));
             go.layer = CityLayers.Labels;
-            TextMesh mesh = go.AddComponent<TextMesh>();
+            TextMeshPro mesh = go.AddComponent<TextMeshPro>();
+            mesh.alignment = TextAlignmentOptions.Center;
+            mesh.textWrappingMode = TextWrappingModes.NoWrap;
+            mesh.overflowMode = TextOverflowModes.Overflow;
+            mesh.rectTransform.sizeDelta = new Vector2(8f, 2f);
+            mesh.fontSize = height * 9.5f;
             mesh.text = text;
-            mesh.anchor = TextAnchor.MiddleCenter;
-            mesh.alignment = TextAlignment.Center;
-            mesh.fontSize = 64;
-            mesh.characterSize = height * 0.16f;
             mesh.color = new Color(0.96f, 0.94f, 0.88f);
             return mesh;
         }

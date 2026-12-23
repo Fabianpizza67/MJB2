@@ -2624,3 +2624,30 @@ What was found: there is no moving computer traffic, so a bus never meets anothe
 - **Keys:** F on and off, K lock, H (horn) bell, L lights, space brakes; on a controller the same buttons as in a car.
 - **Admin:** `bikes`, `givebike`, `returnbike`, `removebike`, `returnrentals`, in the console, the app and a new F10 tab "Bikes, buses".
 - **Tested:** 227 checks, among them the real riding code of three bikes (with a friend on the back too) over every road and bike bridge in both directions, room at every rack and shed, and money, theft and reports.
+
+### Part 2: the bus line
+
+- **One ring in one direction** of 3.4 km with 14 stops; a lap is 13 minutes. Bus stops are only needed on one side of the street, and a bus never has to turn around, except in the small loop at the racetrack.
+- **Four buses** (`transit.buses`), one every 3 to 4 minutes. Three was the first plan; the test of the phone showed that waiting then takes so long that nobody would go by bus.
+- **The computer driver does not use the physics of cars.** It follows the line, brakes for red lights, cars, people and other buses, and looks at the real street with a box of its own size. Something in the way: it stops 2 m before it, sounds the horn, waits 9 seconds, and then goes slowly around it or through it; only then it is not solid for a moment. So a badly parked car can never stop the line for good.
+- **No glass in the windows.** Seen through a full bus, glass is an extra see-through layer over the whole screen on a slow laptop.
+- **Fares:** EUR 0.75 to get on, EUR 0.25 per kilometre, never more than EUR 2.00, from the bank card. Paid when getting off. Off at the same stop is free. The card needs EUR 2.00 to get on, so nobody ends below zero.
+- **Losing the connection on board:** the player pays for what was ridden, not more, and stands at the nearest stop when they come back, never in the sea or on the road.
+- **Not stored:** rides and buses. After a restart the buses are where the timetable says. A ride that was not finished then is free.
+- **Phone:** the line, its buses and stops are on the map; a stop shows its next departures. "By bus" in the navigation: on foot to the stop, waiting, where to get off, and on foot to the goal. A minute on foot counts double when it picks the way, because the bus is for walking less; on a small island it is seldom faster than running. It shows the honest number of minutes.
+- **Tram later:** the wide streets for it are written down as strips (`BusLineData.TramStrips`) and a test keeps our shelters and depot out of them. Nothing was built.
+
+### Part 3: bus driver
+
+- **A government job** like the others (one at a time, daily pay), taken at the board in the town hall; needs a driving licence. Clocking in is at the depot, the hut at the market square.
+- **Driving:** get into any bus that stands at a stop. The computer makes room, the passengers stay. Leaving the wheel gives the bus back; far from the line the passengers get out and the bus comes back by itself. Who disconnects or stops working gives it back too.
+- **Keys:** K doors, X announce, E sign ("Line 1" or "Not in service"), H horn, F leave. With open doors the brake is on. Doors only open when standing still.
+- **Skipping a stop** only skips it; there is no fine for being late.
+- **Standing passengers have a fixed place**, like seats, so nobody can slide or fall through the floor. Space changes between sitting and standing.
+### Part 4: tested and measured
+
+- **Real built clients on the real built server** (in memory, on this PC): rented a bike and rode 734 m over a bridge, bought one, friend on the back, an unlocked one taken by somebody else; waited at a stop, aimed, got in with the key,
+  sat, stood, got off and paid; navigation by bus; clocked in at the depot, took the wheel with a passenger on board, drove 620 m, used doors, announcement and sign, and gave the bus back; lost the connection on board. Passengers moved 0.0 cm inside the bus.
+- **Found that way and fixed:** riders were one frame behind their bike or bus now and then (up to 33 cm), signs were visible through walls (also the older ones at the marina), the task text of the driver did not change at the wheel.
+- **Found and left alone:** a player who quits within about a second after making their character starts in the old city instead of at the harbour the next time. Nothing in this job touches that; the cause was not looked for.
+- **Protocol 20, build 13, migration 020.** The migration was only run through the self-test that reads the files, not on a database, because Docker had to stay off.

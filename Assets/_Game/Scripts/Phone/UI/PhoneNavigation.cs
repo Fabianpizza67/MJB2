@@ -8,7 +8,7 @@ namespace CityGame.Phones.UI
     /// The navigation of the player's own phone, on foot and in a car. It goes on while the phone is away (<see cref="NavigationHud"/> then shows the next
     /// turn) and only ends when the player stops it or arrives. Nothing of it goes over the network.
     /// </summary>
-    public static class PhoneNavigation
+    public static partial class PhoneNavigation
     {
         private static RouteNavigator walk;
         private static RouteNavigator drive;
@@ -26,7 +26,7 @@ namespace CityGame.Phones.UI
         public static string GoalName { get; private set; } = string.Empty;
 
         /// <summary>The route that is shown, or null.</summary>
-        public static RouteNavigator Now => !Active ? null : Driving ? drive : walk;
+        public static RouteNavigator Now => !Active ? null : Bus == BusPart.Ride ? ride : Driving ? drive : walk;
 
         public static bool Start(Vector2 from, Vector2 to, string name, bool driving)
         {
@@ -46,6 +46,7 @@ namespace CityGame.Phones.UI
         public static void Stop()
         {
             Active = false;
+            EndBus();
             walk?.Stop();
             drive?.Stop();
         }
@@ -53,7 +54,7 @@ namespace CityGame.Phones.UI
         /// <summary>The same destination on foot or by car.</summary>
         public static void Switch(Vector2 from, bool driving)
         {
-            if (Active && driving != Driving)
+            if (Active && (driving != Driving || Bus != BusPart.None))
             {
                 Start(from, Goal, GoalName, driving);
             }
@@ -68,6 +69,10 @@ namespace CityGame.Phones.UI
                 Switch(at, inCar);
             }
             if (!Active)
+            {
+                return;
+            }
+            if (UpdateBus(at, now))
             {
                 return;
             }

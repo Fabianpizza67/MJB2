@@ -11,7 +11,7 @@ namespace CityGame.Phones.UI
     /// or send it to the car you sit in. Also shows your own cars that have a tracker; their places are asked from the server every few seconds, only while
     /// this page is on the screen.
     /// </summary>
-    public sealed class MapsPage : PhonePage
+    public sealed partial class MapsPage : PhonePage
     {
         private const float CarSeconds = 3f;
         private const float FieldHeight = 38f;
@@ -94,6 +94,7 @@ namespace CityGame.Phones.UI
             bool test = PhoneMap.InTestArea(at.y) != PhoneMap.InTestArea(place.at.y);
             walkText = "Walk  " + Far(PhoneNavigation.Distance(at, place.at, false), test);
             driveText = "Drive  " + Far(PhoneNavigation.Distance(at, place.at, true), test);
+            ChooseBus(at);
             if (look)
             {
                 map.LookAt(place.at, SearchScale);
@@ -156,6 +157,7 @@ namespace CityGame.Phones.UI
             Me(out Vector2 me, out float yaw);
             map.Handle(Ui, view, me);
             map.Begin(Ui, view, true, PhoneNavigation.Now, me);
+            DrawBusLine();
             for (int i = 0; i < carPlaces.Length; i++)
             {
                 map.Mark(carPlaces[i].at, carPlaces[i].name, Theme.good);
@@ -207,7 +209,7 @@ namespace CityGame.Phones.UI
         {
             Ui.Card(card, Theme.card);
             Ui.Label(new Rect(card.x + 12f, card.y + 6f, card.width - 60f, 24f), chosen.name, Theme.label);
-            Ui.Label(new Rect(card.x + 12f, card.y + 28f, card.width - 60f, 18f), chosen.under, Theme.small);
+            Ui.Label(new Rect(card.x + 12f, card.y + 28f, card.width - 60f, 18f), Under(), Theme.small);
             if (Ui.Button(new Rect(card.xMax - 46f, card.y + 8f, 38f, 34f), "X", Theme.page, Theme.text))
             {
                 chosen = null;
@@ -229,6 +231,11 @@ namespace CityGame.Phones.UI
             {
                 Send(chosen.at, chosen.name);
                 chosen = null;
+                return;
+            }
+            if (!InCar && busText.Length > 0 && Ui.Button(new Rect(card.x + 12f, y + 48f, card.width - 24f, 38f), busText, Theme.page, Theme.text))
+            {
+                GoByBus();
             }
         }
 
@@ -253,16 +260,17 @@ namespace CityGame.Phones.UI
         {
             RouteNavigator n = PhoneNavigation.Now;
             Ui.Card(card, Theme.card);
-            Ui.Picture(new Rect(card.x + 10f, card.y + 8f, 38f, 38f), PhoneIcons.Get(n.OffRoad ? "around" : CarStyles.TurnIcon(n.Turn)), Theme.accent);
-            string first = !n.OffRoad ? turnText.Of(n.TurnMetres) : PhoneNavigation.Driving ? "Drive back to a street" : "Walk to the street";
+            bool byBus = PhoneNavigation.Bus == PhoneNavigation.BusPart.Ride;
+            Ui.Picture(new Rect(card.x + 10f, card.y + 8f, 38f, 38f), PhoneIcons.Get(byBus ? "bus" : n.OffRoad ? "around" : CarStyles.TurnIcon(n.Turn)), Theme.accent);
+            string first = byBus ? PhoneNavigation.BusFirst : !n.OffRoad ? turnText.Of(n.TurnMetres) : PhoneNavigation.Driving ? "Drive back to a street" : "Walk to the street";
             Ui.Label(new Rect(card.x + 58f, card.y + 4f, card.width - 66f, 24f), first, Theme.title);
-            Ui.Label(new Rect(card.x + 58f, card.y + 28f, card.width - 66f, 20f), PhoneNavigation.Line(n), Theme.small, Theme.text);
+            Ui.Label(new Rect(card.x + 58f, card.y + 28f, card.width - 66f, 20f), byBus ? PhoneNavigation.BusSecond : PhoneNavigation.Line(n), Theme.small, Theme.text);
             Ui.Label(new Rect(card.x + 12f, card.y + 50f, card.width - 84f, 20f), PhoneNavigation.GoalName, Theme.small);
             Ui.Label(new Rect(card.xMax - 92f, card.y + 50f, 80f, 20f), leftText.Of(n.MetresLeft), Theme.smallRight, Theme.text);
             float third = (card.width - 24f - 2f * Gap) / 3f;
             float y = card.y + 74f;
             Me(out Vector2 at, out _);
-            if (Ui.Button(new Rect(card.x + 12f, y, third, 36f), "Walk", !PhoneNavigation.Driving))
+            if (Ui.Button(new Rect(card.x + 12f, y, third, 36f), "Walk", !PhoneNavigation.Driving && PhoneNavigation.Bus == PhoneNavigation.BusPart.None))
             {
                 PhoneNavigation.Switch(at, false);
             }
@@ -278,6 +286,11 @@ namespace CityGame.Phones.UI
             if (CarScreenController.CanSendRoute && Ui.Button(new Rect(card.x + 12f, y + 41f, card.width - 24f, 32f), "Send to this car", Theme.page, Theme.text))
             {
                 Send(PhoneNavigation.Goal, PhoneNavigation.GoalName);
+                return;
+            }
+            if (!InCar && Ui.Button(new Rect(card.x + 12f, y + 41f, card.width - 24f, 32f), "Go by bus", PhoneNavigation.Bus != PhoneNavigation.BusPart.None))
+            {
+                SwitchToBus();
             }
         }
 

@@ -36,6 +36,7 @@ namespace CityGame.Core.EditorTools
             Run("Swimming", CityGame.Life.EditorTools.SelfTestsSwimming.Run);
             Run("Boats", CityGame.Boats.EditorTools.SelfTestsBoats.Run);
             Run("Bikes", CityGame.Bikes.EditorTools.SelfTestsBikes.Run);
+            Run("Buses", CityGame.Transit.EditorTools.SelfTestsBuses.Run);
             Run("Races", CityGame.Races.EditorTools.SelfTestsRaces.Run);
             Run("Coast", CityGame.World.EditorTools.SelfTestsCoast.Run);
             Run("Ambience", CityGame.Ambience.EditorTools.SelfTestsAmbience.Run);

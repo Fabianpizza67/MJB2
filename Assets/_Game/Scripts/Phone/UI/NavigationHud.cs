@@ -78,6 +78,14 @@ namespace CityGame.Phones.UI
             Rect box = new Rect(Screen.width / scale * 0.5f - Wide * 0.5f, 10f, Wide, High);
             UiTheme.Panel(box, 12f);
             RouteNavigator n = PhoneNavigation.Now;
+            if (PhoneNavigation.Bus == PhoneNavigation.BusPart.Ride)
+            {
+                GUI.DrawTexture(new Rect(box.x + 9f, box.y + 8f, 34f, 34f), PhoneIcons.Get("bus"), ScaleMode.StretchToFill, true, 0f, colours.accent, 0f, 0f);
+                GUI.Label(new Rect(box.x + 52f, box.y + 3f, Wide - 60f, 24f), GuiText.Of(PhoneNavigation.BusFirst), big);
+                GUI.Label(new Rect(box.x + 52f, box.y + 25f, Wide - 60f, 20f), GuiText.Of(PhoneNavigation.BusSecond), small);
+                GUI.matrix = previous;
+                return;
+            }
             GUI.DrawTexture(new Rect(box.x + 9f, box.y + 8f, 34f, 34f), PhoneIcons.Get(n.OffRoad ? "around" : CarStyles.TurnIcon(n.Turn)), ScaleMode.StretchToFill, true, 0f, colours.accent, 0f, 0f);
             if (n.OffRoad)
             {

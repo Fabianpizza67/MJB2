@@ -89,7 +89,7 @@ namespace CityGame.World.EditorTools
                 if (SessionState.GetBool(PerfKey, false))
                 {
                     await Measure();
-                    if (!OnlyNewPlaces && !OnlyCoast && !OnlyBoats && Array.IndexOf(Environment.GetCommandLineArgs(), "-notravel") < 0)
+                    if (!OnlyNewPlaces && !OnlyCoast && !OnlyBoats && !OnlyRides && Array.IndexOf(Environment.GetCommandLineArgs(), "-notravel") < 0)
                     {
                         await Travel();
                     }
@@ -120,6 +120,11 @@ namespace CityGame.World.EditorTools
             else
             {
                 Debug.LogError(text + "\n - " + string.Join("\n - ", Failures));
+            }
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-exitafter") >= 0)
+            {
+                EditorApplication.Exit(Failures.Count == 0 ? 0 : 1);
+                return;
             }
             EditorApplication.isPlaying = false;
         }

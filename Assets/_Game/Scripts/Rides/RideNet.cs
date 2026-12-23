@@ -62,6 +62,11 @@ namespace CityGame.Rides
             StepAlone(dt);
         }
 
+        /// <summary>Server, once per frame after moving.</summary>
+        protected virtual void ServerFrame()
+        {
+        }
+
         /// <summary>Server: after every change of <see cref="Now"/>.</summary>
         protected virtual void ServerMoved()
         {
@@ -317,6 +322,7 @@ namespace CityGame.Rides
                     state.Value = now;
                     ServerMoved();
                 }
+                ServerFrame();
             }
             if (IsLocalDriver)
             {

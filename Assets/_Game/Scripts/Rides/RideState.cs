@@ -110,6 +110,9 @@ namespace CityGame.Rides
 
         /// <summary>The highest kerb it goes up, and the deepest it goes down. A drop deeper than this is a wall when it cannot fall.</summary>
         public float stepUp;
+
+        /// <summary>The solid body starts this high above the ground, or just above the kerb it can climb: a long nose passes over the foot of a ramp.</summary>
+        public float clearance;
         public float stepDown;
         public bool falls;
 

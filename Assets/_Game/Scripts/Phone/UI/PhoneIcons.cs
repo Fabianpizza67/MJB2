@@ -112,6 +112,16 @@ namespace CityGame.Phones.UI
                     Disc(19, 19, 5);
                     Disc(45, 19, 5);
                     break;
+                case "bus":
+                    Box(8, 14, 56, 52, 6);
+                    Cut(20, 14, 7);
+                    Cut(44, 14, 7);
+                    Disc(20, 14, 5);
+                    Disc(44, 14, 5);
+                    Cut(20, 38, 6);
+                    Cut(32, 38, 6);
+                    Cut(44, 38, 6);
+                    break;
                 case "races":
                     // A chequered flag on a stick.
                     Box(12, 6, 16, 58, 1);

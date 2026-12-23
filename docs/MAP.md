@@ -188,6 +188,16 @@ The sea reaches to x -600 .. 1290, z -800 .. 300; there is an invisible end of t
 | Stands | (1020, -420) at the circuit, (780, -394) at the drag strip |
 | Kept empty | both airports, and council buildings at (545, 218) |
 
+## Bus line 1 and bikes
+
+One ring of 3.4 km in one direction, a lap takes 13 minutes. The line, the timetable and the stops are numbers in `Transit/BusLineData.cs`; the shelters are built from them.
+Stops: Market square (600, -119), Racetrack (743, -402), Oosterdijk (820, -331), Vestingweg (986, -110), Harbour (880, 14), Marina (670, 14), Oosterkade (540, 14), Zonnekade (410, 14), Lindenkade (219, 14),
+Winkelstraat (60, 14), Town hall (-35, 14), Parkweg (30, -14), Polderlaan (176, -110), Supermarket (480, -119). The bus depot is a hut at (625, -131).
+Streets that are kept free for a tram later are in `TramStrips` in the same file; a self-test fails when a shelter or the depot stands in them. There is no tram.
+
+The bike shop is at (600, -139) on the market square. Rental racks: town hall square, Noordergracht, Parkweg, Lindenkade, Tulpenstraat, Marktstraat, market square, police station, harbour, marina and racetrack.
+Sheds: town hall square, Zonnekade, harbour and Parkweg (`Bikes/BikePlaces.cs`).
+
 ## Roads check
 
 `City/Run Roads Play Test` looks at every street with rays (holes, steps, things in the way, poles, places, the test pad) and then drives a car

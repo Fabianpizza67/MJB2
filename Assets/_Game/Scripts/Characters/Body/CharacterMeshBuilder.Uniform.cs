@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace CityGame.Characters.Body
 {
-    /// <summary>Work clothes, drawn over the basic outfit: 1 police, 2 port, 3 cafe, 4 supermarket, 5 post.</summary>
+    /// <summary>Work clothes, drawn over the basic outfit: 1 police, 2 port, 3 cafe, 4 supermarket, 5 post, 6 bus.</summary>
     public static partial class CharacterMeshBuilder
     {
         public const byte Police = 1;
@@ -11,6 +11,7 @@ namespace CityGame.Characters.Body
         public const byte Cafe = 3;
         public const byte Market = 4;
         public const byte Post = 5;
+        public const byte Bus = 6;
 
         private static readonly Color32 Navy = new Color32(30, 38, 62, 255);
         private static readonly Color32 Lime = new Color32(214, 226, 64, 255);
@@ -21,10 +22,12 @@ namespace CityGame.Characters.Body
         private static readonly Color32 Red = new Color32(196, 66, 48, 255);
         private static readonly Color32 White = new Color32(232, 230, 224, 255);
 
+        private static readonly Color32 Teal = new Color32(28, 122, 128, 255);
+
         private static void Dress(byte uniform)
         {
-            Shirt = uniform == Police ? Navy : uniform == Port ? new Color32(70, 82, 98, 255) : uniform == Cafe ? White : uniform == Market ? Blue : uniform == Post ? Red : OwnShirt;
-            Trousers = uniform == Police ? new Color32(24, 28, 42, 255) : uniform == Port ? new Color32(56, 64, 80, 255) : OwnTrousers;
+            Shirt = uniform == Police ? Navy : uniform == Port ? new Color32(70, 82, 98, 255) : uniform == Cafe ? White : uniform == Market ? Blue : uniform == Post ? Red : uniform == Bus ? Teal : OwnShirt;
+            Trousers = uniform == Police ? new Color32(24, 28, 42, 255) : uniform == Port ? new Color32(56, 64, 80, 255) : uniform == Bus ? Navy : OwnTrousers;
         }
 
         private static void WorkClothes(byte uniform, Build b)
@@ -64,6 +67,11 @@ namespace CityGame.Characters.Body
                 case Post:
                     Band(b, 1.27f, 0.05f, Silver);
                     Cap(Red, new Color32(120, 34, 26, 255));
+                    break;
+                case Bus:
+                    Kit.Box(new Vector3(0f, 1.3f, b.depth * 1.05f), new Vector3(0.05f, 0.2f, 0.012f), Navy);
+                    Kit.Box(new Vector3(0.09f, 1.36f, b.depth * 1.05f), new Vector3(0.08f, 0.022f, 0.012f), White);
+                    Cap(Navy, Teal);
                     break;
             }
         }

@@ -26,6 +26,7 @@ namespace CityGame.World.Coast
             Pads(roads, p);
             Boats.BoatPlaces.Build(PropKit.Group(coast, "BoatPlaces"), p);
             Bikes.BikePlaces.Build(PropKit.Group(coast, "BikePlaces"), p);
+            Transit.BusPlaces.Build(PropKit.Group(coast, "BusPlaces"), p);
             Races.RacePlaces.Build(PropKit.Group(coast, "Racetrack"), p);
             Piers(PropKit.Group(coast, "Piers"), p);
             Limits(PropKit.Group(coast, "Limits"));

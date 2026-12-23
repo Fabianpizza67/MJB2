@@ -31,6 +31,7 @@ namespace CityGame.Life
                 || Array.IndexOf(CityGame.CarTrade.CarWorld.Commands, name) >= 0
                 || Array.IndexOf(CityGame.Boats.BoatWorld.Commands, name) >= 0
                 || Array.IndexOf(CityGame.Bikes.BikeWorld.Commands, name) >= 0
+                || Array.IndexOf(CityGame.Transit.TransitWorld.Commands, name) >= 0
                 || Array.IndexOf(CityGame.Races.RaceWorld.Commands, name) >= 0;
         }
 

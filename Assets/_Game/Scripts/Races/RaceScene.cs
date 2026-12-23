@@ -18,7 +18,7 @@ namespace CityGame.Races
         private static readonly Mesh[] Shapes = new Mesh[4];
         private static readonly MeshFilter[] Start = new MeshFilter[Lamps];
         private static readonly MeshFilter[] Tree = new MeshFilter[Lamps];
-        private static TextMesh board;
+        private static TMPro.TextMeshPro board;
         private static int shown = -1;
 
         public static void Show(byte circuit, byte strip, string text)

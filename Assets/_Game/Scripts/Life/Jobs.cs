@@ -17,7 +17,7 @@ namespace CityGame.Life
         public string about;
     }
 
-    /// <summary>The five jobs. What somebody does in them is in LifeWorld.Work and LifeWorld.Police.</summary>
+    /// <summary>The jobs. What somebody does in them is in LifeWorld.Work and LifeWorld.Police.</summary>
     public static class Jobs
     {
         public const string Police = "police";
@@ -25,6 +25,7 @@ namespace CityGame.Life
         public const string Cafe = "cafe";
         public const string Market = "market";
         public const string Courier = "courier";
+        public const string Bus = "bus";
 
         public static readonly JobDef[] All =
         {
@@ -52,6 +53,11 @@ namespace CityGame.Life
             {
                 id = Courier, name = "Parcel courier", boss = "the post office", uniform = CharacterMeshBuilder.Post, desk = DeskKind.PostDesk, place = "the counter of the post office",
                 about = "Bring parcels to people's doors."
+            },
+            new JobDef
+            {
+                id = Bus, name = "Bus driver", boss = "City transport", government = true, uniform = CharacterMeshBuilder.Bus, desk = DeskKind.BusDepot, place = "the bus depot near the market square",
+                about = "Drive line 1 by the timetable. You need a driving licence."
             }
         };
 

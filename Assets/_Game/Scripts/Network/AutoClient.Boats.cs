@@ -84,7 +84,7 @@ namespace CityGame.Network
                     yield return new WaitForSecondsRealtime(1f);
                     break;
                 default:
-                    yield return RaceStep(words);
+                    yield return RideStep(words);
                     break;
             }
         }

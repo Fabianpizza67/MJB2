@@ -89,6 +89,11 @@ namespace CityGame.World.EditorTools
                 await TryBoats();
                 return;
             }
+            if (OnlyRides)
+            {
+                await MeasureRides();
+                return;
+            }
             if (OnlyCoast)
             {
                 await MeasureCoast();

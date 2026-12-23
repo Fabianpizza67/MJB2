@@ -240,14 +240,41 @@ return null;
             Empty(b, "Ouch! You fell off the bike. Nothing broken.");
         }
 
-        /// <summary>A bus cannot pass: the parked bike is put aside.</summary>
-        public void PutAside(BikeEntry b, Vector3 to)
+        /// <summary>Somebody rides in this strip of the road: so far to both sides, and in front of and behind a point.</summary>
+        public bool RiddenIn(Vector3 at, float yaw, float side, float along)
         {
-            if (!b.Ridden && StandSpots.Floor(to, 1f, 1.5f, out float ground))
+            foreach (BikeEntry b in bikes.Values)
             {
-                to.y = ground;
-                Put(b, to, b.yaw);
-                Store(b);
+                if (b.Ridden)
+                {
+                    Vector3 p = Quaternion.Euler(0f, -yaw, 0f) * (b.at - at);
+                    if (Mathf.Abs(p.x) < side && Mathf.Abs(p.z) < along)
+                    {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        /// <summary>Parked bikes in front of a bus are put at the side of the road.</summary>
+        public void ClearWay(Vector3 at, float yaw, float side, float ahead, float to)
+        {
+            Quaternion turn = Quaternion.Euler(0f, yaw, 0f);
+            foreach (BikeEntry b in bikes.Values)
+            {
+                if (b.Ridden || b.place != BikePlace.Out || (b.at - at).sqrMagnitude > ahead * ahead)
+                {
+                    continue;
+                }
+                Vector3 p = Quaternion.Inverse(turn) * (b.at - at);
+                Vector3 aside = at + turn * new Vector3(to, p.y, p.z);
+                if (Mathf.Abs(p.x) < side && p.z > 4f && StandSpots.Floor(aside, 1f, 1.5f, out float ground))
+                {
+                    aside.y = ground;
+                    Put(b, aside, b.yaw);
+                    Store(b);
+                }
             }
         }
 

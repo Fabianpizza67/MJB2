@@ -45,6 +45,17 @@ namespace CityGame.Life
 
         // ---------------------------------------------------------------- starting and stopping, at every workplace
 
+        /// <summary>For a workplace that is not in a room.</summary>
+        public MenuPage WorkPage(LifePlayer player, string job, string title)
+        {
+            return DeskPage(player, job, title);
+        }
+
+        public string DoWork(LifePlayer player, string job, string act)
+        {
+            return WorkAct(player, job, act);
+        }
+
         private void WorkRows(LifePlayer player, string job, MenuPage page)
         {
             if (!HasJob(player.owner, job))
@@ -90,6 +101,10 @@ namespace CityGame.Life
             else if (job == Jobs.Port)
             {
                 page.Line("The crates are on the quay by the crane. Bring them one by one to the marked bays in the warehouse next to it.");
+            }
+            else if (job == Jobs.Bus)
+            {
+                page.Line("Go to any stop of line 1 and get into a bus while it stands there: you take the wheel. Your phone shows the way to the stops.");
             }
             page.Button("Stop work", "stop");
         }
@@ -401,6 +416,10 @@ namespace CityGame.Life
                 IslandBuilding to = player.parcels[0];
                 view.text += "\nParcel for " + to.street + " " + to.number + " (" + player.parcels.Count + " left)";
                 Mark(view, DoorOf(to), Deliver, "E: Deliver the parcel");
+            }
+            else if (job.id == Jobs.Bus)
+            {
+                view.text += Transit.BusOf(player.client, out int place) != null && place == 0 ? "\nDrive line 1 by the timetable." : "\nTake over a bus at a stop of line 1.";
             }
             else if (job.id != Jobs.Police)
             {

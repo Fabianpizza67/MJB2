@@ -92,5 +92,8 @@ namespace CityGame.Life
 
         /// <summary>The police radio works for this player.</summary>
         public bool radio;
+
+        /// <summary>At work as a bus driver.</summary>
+        public bool drives;
     }
 }

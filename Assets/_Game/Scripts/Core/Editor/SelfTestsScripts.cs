@@ -23,6 +23,8 @@ namespace CityGame.Core.EditorTools
             SelfTests.Check(boat != null && boat.GetComponent<BoatNet>() != null && boat.GetComponent<BoatInteractable>() != null, "scripts: a boat can be aimed at");
             GameObject bike = Resources.Load<GameObject>(Bikes.BikeNet.PrefabResource);
             SelfTests.Check(bike != null && bike.GetComponent<Bikes.BikeNet>() != null && bike.GetComponent<Bikes.BikeInteractable>() != null && bike.GetComponent<BoxCollider>().isTrigger, "scripts: a bike can be aimed at and stops nobody");
+            GameObject bus = Resources.Load<GameObject>(Transit.BusNet.PrefabResource);
+            SelfTests.Check(bus != null && bus.GetComponent<Transit.BusNet>() != null && bus.GetComponent<Transit.BusInteractable>() != null && !bus.GetComponent<BoxCollider>().isTrigger, "scripts: a bus can be aimed at and is solid");
         }
 
         private static void Prefabs()

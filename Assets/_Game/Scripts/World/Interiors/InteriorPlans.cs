@@ -32,7 +32,10 @@ namespace CityGame.World.Interiors
 
         CarDealer = 17,
         Garage = 18,
-        DrivingSchool = 19
+        DrivingSchool = 19,
+
+        /// <summary>Not in a room: the hut of the bus depot.</summary>
+        BusDepot = 20
     }
 
     public struct DeskSpec

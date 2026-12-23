@@ -370,3 +370,19 @@ Low, along the whole coast at 145 km/h: middle 5.9 ms, 99 % under 13.6 ms, longe
 
 Every new place is lighter than the old city spawn, on every level. Of a Low frame about 2 ms is work of the main thread and 0.2 ms the graphics card; most of the rest is the editor.
 **Not measured on a laptop with a 13th generation i3 and its own graphics, on the MacBook or in a build,** and not with more than one boat on the water.
+
+## Bikes and buses (build 13, 23 December 2026)
+
+`City/Run Island Performance Test` with `ISLAND_SPOTS=rides`: at the market square, everything in view and counted. Editor host, Ryzen 7 7700X with RTX 4070, one player, dry. The middle frame in ms, with draw calls and triangles:
+
+| In view | Low | Medium | High |
+|---|---|---|---|
+| Nothing | 4.3 (111, 93k) | 4.7 (286, 146k) | 5.4 (731, 308k) |
+| 25 bikes | 4.4 (148, 114k) | 4.7 (363, 194k) | 5.5 (837, 355k) |
+| 25 bikes and 4 buses | 4.4 (176, 121k) | 4.8 (409, 208k) | 5.6 (896, 377k) |
+| Nothing, again | 4.5 (111, 93k) | 4.6 (302, 164k) | 5.8 (756, 330k) |
+
+So the difference is smaller than the noise. 176 draw calls on Low is a bit over the aim of 150, but only with all buses and all rental bikes of the island in one view.
+Low, along the bus line at 90 km/h (twice the speed of a bus) with everything driving: middle 4.7 ms, 99 % under 11.0 ms, longest 19.6 ms over 13521 frames.
+A parked bike does nothing per frame: its script is switched off until somebody touches it. The inside of a bus is only drawn within 45 m.
+**Not measured on a laptop with a 10th or 13th generation i3 and its own graphics, or on the MacBook,** and not with many players on buses.

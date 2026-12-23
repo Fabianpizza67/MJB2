@@ -8,7 +8,7 @@ namespace CityGame.Life
     {
         public const string JobHelp =
               "  jobs [name]                          who works where, or the jobs and hours of one player\n"
-            + "  setjob <name> <job>                  police, port, cafe, market or courier\n"
+            + "  setjob <name> <job>                  police, port, cafe, market, courier or bus\n"
             + "  clearjob <name> [job]                takes one job away, or all\n"
             + "  forcepay <name>                      pays today's work now (then not again at midnight)\n";
 
@@ -65,7 +65,7 @@ namespace CityGame.Life
             JobDef job = Jobs.Find(id);
             if (job == null)
             {
-                return "There is no job \"" + id + "\". Use police, port, cafe, market or courier.";
+                return "There is no job \"" + id + "\". Use police, port, cafe, market, courier or bus.";
             }
             if (HasJob(who.id, id))
             {
