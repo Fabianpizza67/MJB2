@@ -65,10 +65,29 @@ namespace CityGame.Health
             {
                 scale *= UiPrefs.Scale;
                 GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
-                DrawBar(new Rect(16f, Screen.height / scale - Height - 16f, Width, Height));
+                Rect bar = new Rect(16f, Screen.height / scale - Height - 16f, Width, Height);
+                DrawBar(bar);
+                if (health.ShownBreath >= 0f)
+                {
+                    DrawBreath(new Rect(bar.x, bar.y - 20f, bar.width, 14f), health.ShownBreath);
+                }
             }
             GUI.matrix = matrix;
             GUI.color = colour;
+        }
+
+        /// <summary>The strength that is left for swimming: blue, and red when it is nearly gone.</summary>
+        private static void DrawBreath(Rect bar, float part)
+        {
+            bool contrast = UiPrefs.HighContrast;
+            GUI.color = contrast ? Color.white : UiTheme.Colours.panel;
+            GUI.DrawTexture(bar, Texture2D.whiteTexture);
+            Rect inside = new Rect(bar.x + 2f, bar.y + 2f, bar.width - 4f, bar.height - 4f);
+            GUI.color = contrast ? Color.black : UiTheme.Colours.frame;
+            GUI.DrawTexture(inside, Texture2D.whiteTexture);
+            GUI.color = part > 0.25f ? new Color(0.25f, 0.55f, 0.85f) : UiPalette.Warm.bad;
+            GUI.DrawTexture(new Rect(inside.x, inside.y, inside.width * part, inside.height), Texture2D.whiteTexture);
+            GUI.color = Color.white;
         }
 
         private void DrawBar(Rect bar)

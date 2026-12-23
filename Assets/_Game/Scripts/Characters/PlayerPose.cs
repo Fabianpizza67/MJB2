@@ -244,6 +244,10 @@ namespace CityGame.Characters
             Life.PlayerLife life = character != null ? character.Life : null;
             inputs.holding = character != null && character.Holding || life != null && life.Status.item != 0;
             inputs.stance = life != null ? life.Status.Stance : Stance.None;
+            if (inputs.stance == Stance.None && !inputs.seated && Player.Movement.SwimRules.Swimming(transform.position.y, CityGame.World.MapLayout.WaterLevel))
+            {
+                inputs.stance = Stance.Swim;
+            }
         }
 
         private readonly SeatPose fit = new SeatPose();

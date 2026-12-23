@@ -258,7 +258,7 @@ namespace CityGame.Vehicles
             VehicleTuning tuning = VehicleConfigStore.Tuning(model.Value, level);
             if (simulator == null)
             {
-                simulator = new VehicleSimulator(tuning, world);
+                simulator = new VehicleSimulator(tuning, world) { Water = World.MapLayout.WaterLevel };
             }
             else
             {

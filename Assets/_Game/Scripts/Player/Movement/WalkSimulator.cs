@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace CityGame.Player.Movement
 {
-    /// <summary>Walking, sprinting, jumping and falling with a CharacterController. Runs on the client and the server.</summary>
+    /// <summary>Walking, sprinting, jumping, falling and swimming (<see cref="SwimRules"/>) with a CharacterController. Runs on the client and the server.</summary>
     public class WalkSimulator : IMoveSimulator
     {
         private const float GroundStickVelocity = 2f;
@@ -30,6 +30,9 @@ namespace CityGame.Player.Movement
         /// <summary>How fast this person can go: 1 normal, less with a heavy load (then without sprinting), 0 = held in place.</summary>
         public float Pace { get; set; } = 1f;
 
+        /// <summary>The height of the water. Without water (the default) nobody swims.</summary>
+        public float Water { get; set; } = float.NegativeInfinity;
+
         public void Restore(in MoveState state)
         {
             // A CharacterController only accepts a new place while it is switched off.
@@ -50,16 +53,17 @@ namespace CityGame.Player.Movement
             {
                 next.verticalVelocity = jumpVelocity;
             }
-            next.verticalVelocity -= gravity * seconds;
+            bool swims = SwimRules.Swimming(state.position.y, Water);
+            next.verticalVelocity = swims ? SwimRules.Vertical(state, command, Water, gravity) : next.verticalVelocity - gravity * seconds;
 
             Vector2 move = command.Move;
             Vector3 velocity = Quaternion.Euler(0f, command.Yaw, 0f) * new Vector3(move.x, 0f, move.y);
-            velocity *= (command.Sprint && Pace >= 1f ? sprintSpeed : walkSpeed) * Pace * Cheat;
+            velocity *= (command.Sprint && Pace >= 1f && !swims ? sprintSpeed : walkSpeed) * SwimRules.Pace(state.position.y, Water) * Pace * Cheat;
             velocity.y = next.verticalVelocity;
             body.Move(velocity * seconds);
 
             next.position = transform.position;
-            next.grounded = body.isGrounded;
+            next.grounded = body.isGrounded && !SwimRules.Swimming(next.position.y, Water);
             return next;
         }
     }

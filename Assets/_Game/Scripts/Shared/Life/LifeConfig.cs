@@ -151,6 +151,7 @@ namespace CityGame.Life
         public LawRules law = new LawRules();
         public CompanyRules company = new CompanyRules();
         public CarTradeRules cars = new CarTradeRules();
+        public WaterRules water = new WaterRules();
 
         public static LifeConfig Parse(string json)
         {
@@ -220,6 +221,7 @@ namespace CityGame.Life
             law.robbery_most_cents = Math.Max(law.robbery_least_cents, Math.Min(1000000, law.robbery_most_cents));
             company.Limit();
             cars.Limit();
+            water.Limit();
             AddNewOffences();
             for (int i = 0; law.offences != null && i < law.offences.Length; i++)
             {

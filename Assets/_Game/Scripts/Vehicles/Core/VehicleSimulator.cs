@@ -100,6 +100,7 @@ namespace CityGame.Vehicles
                 dt = Mathf.Max(dt, Mathf.Min(left, 0.001f));
                 VehicleState before = state;
                 SubStep(ref state, command, dt);
+                Float(ref state, dt);
                 if (!state.IsFinite() || state.velocity.sqrMagnitude > MaxSpeed * MaxSpeed)
                 {
                     // Never let one bad number spread: go back and stand still.
@@ -196,6 +197,7 @@ namespace CityGame.Vehicles
             if (!s.tumbling)
             {
                 Body(ref s, grounded, pitchGround, rollGround, dt);
+                Settle(ref s, grounded, dt);
             }
             Collide(ref s);
         }

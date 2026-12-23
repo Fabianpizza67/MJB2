@@ -25,6 +25,7 @@ namespace CityGame.Life
             AddBooking();
             AddPoliceMenus();
             AddLockMenu();
+            AddWaterMenus();
             LoadWelcome(data);
             Companies = new CompanyWorld(this, data);
             Cars = new CarWorld(this, data);

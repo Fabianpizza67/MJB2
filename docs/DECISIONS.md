@@ -2486,3 +2486,12 @@ Island shape:
 - The invisible walls along the old quays are gone. Instead there is one invisible end of the world out at sea. The sides of the wide bridges are still closed, above the water only.
 - Somebody stored in the water or outside the map wakes up at the nearest dry place. A car stored in the water or inside something gets the nearest free marked parking place. A dropped thing in the water comes ashore.
 - The Maps app got maps of the west coast, south coast, racetrack, marina and the whole island.
+
+Water, swimming and cars in the water:
+- The waves are the same sum of three on every computer and follow the weather of the server (calm 0.10 m, rain 0.22 m, storm 0.62 m high). The picture has waves, foam on the crests and along the shore, and a green dusk under water on High; Low has a flat sheet. Swimming and cars use the still water level, so nothing needs extra network traffic.
+- Swimming has no state of its own: feet deeper than 1.15 m under the water means swimming. The sprint key dives, the jump key climbs onto a quay in front.
+- Strength lasts 100 s on the water, 25 s under it, and is back after 20 s on land. After that drowning takes 2.5 health per second: 40 s from full health. All four numbers are in `player.config.json` (health).
+- A friend on dry land (or in a boat) within 6 m can pull a tired swimmer out, from the menu for people. It is only offered below 60 % strength, so nobody can be moved around for fun. It needs no permission of the swimmer.
+- Money that somebody loses by drowning washes ashore, so it is not gone for everybody.
+- A car floats about 8 s, nose down, and then sinks. The engine stops when the water is 0.75 m high; that is no damage. The doors never lock people in.
+- Tow service: an app on every phone, EUR 75 (`water.tow_cents`), nearest free marked parking place, paid and moved in one stored change. After a server restart a car that is still in the water is moved to a parking place without a fee, because the start-up rule of the map does that.

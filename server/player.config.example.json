@@ -32,6 +32,10 @@
         "regen_per_second": 0.25,
         "regen_fed_factor": 2.0,
         "collapse_seconds": 4.0,
-        "cash_pickup_seconds": 300.0
+        "cash_pickup_seconds": 300.0,
+        "swim_seconds": 100.0,
+        "dive_seconds": 25.0,
+        "drown_per_second": 2.5,
+        "swim_rest_seconds": 20.0
     }
 }

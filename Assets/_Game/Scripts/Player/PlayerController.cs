@@ -65,7 +65,7 @@ namespace CityGame.Player
         private void Awake()
         {
             characterController = GetComponent<CharacterController>();
-            simulator = new WalkSimulator(characterController, walkSpeed, sprintSpeed, jumpHeight, gravity);
+            simulator = new WalkSimulator(characterController, walkSpeed, sprintSpeed, jumpHeight, gravity) { Water = World.MapLayout.WaterLevel };
         }
 
         public override void OnNetworkSpawn()
@@ -73,7 +73,7 @@ namespace CityGame.Player
             PlayerRegistry.Add(OwnerClientId, NetworkObject);
             if (IsServer)
             {
-                authority = new MoveAuthority(simulator, new MoveState(transform.position));
+                authority = new MoveAuthority(simulator, new MoveState(transform.position)) { Water = World.MapLayout.WaterLevel };
                 if (CharacterService.Current.TryWaitingSpawn(OwnerClientId, out Vector3 waitPosition, out float waitYaw))
                 {
                     // No finished character yet: wait out of sight while the creator is open.

@@ -46,6 +46,7 @@ namespace CityGame.Phones
         public const string Welcome = "welcome";
         public const string Company = "company";
         public const string CarMarket = "carmarket";
+        public const string Tow = "tow";
         public const string NeedsCarText = "Needs a compatible car";
 
         public static readonly PhoneAppInfo[] All =
@@ -62,6 +63,7 @@ namespace CityGame.Phones
             Life(Police, "Police", "badge", 0x27476E, "Report a car. The tablet of an officer at work."),
             Life(Company, "Company", "shop", 0x2F8F86, "Run your company: sales, stock, prices, staff and money."),
             Life(CarMarket, "Used cars", "carmarket", 0x4B6F9E, "Buy a car from somebody else, or sell your own."),
+            Life(Tow, "Tow service", "tow", 0x2D6E8E, "Brings a car or boat back that lies in the water."),
             Life(Welcome, "Welcome", "welcome", 0xD07A2E, "Your first hour in the city."),
             Fixed(Store, "App store", 0x5B55B8, "Add and remove apps."),
             Fixed(Settings, "Settings", 0x5A626B, "PIN, silent mode and display."),

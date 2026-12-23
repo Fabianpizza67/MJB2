@@ -54,6 +54,7 @@ namespace CityGame.Vehicles
                 }
             }
             WatchRollover(entry, impact, dt);
+            WatchWater(entry);
             VehicleStatus wanted = StatusOf(entry, net.Status.level);
             net.ServerSetStatus(wanted);
             WatchCabin(entry, dt);
@@ -69,7 +70,7 @@ namespace CityGame.Vehicles
             bool hasEnergy = HasEnergy(model, v);
             float engine = parts[VehicleParts.Engine];
             float lossBelow = config.damage.power_loss_below;
-            float enginePower = engine <= 0f || v.engineBroken ? 0f : engine >= lossBelow ? 1f : Mathf.Max(0.25f, engine / lossBelow);
+            float enginePower = engine <= 0f || v.engineBroken || Drowned(entry) ? 0f : engine >= lossBelow ? 1f : Mathf.Max(0.25f, engine / lossBelow);
             float pull = (parts[VehicleParts.WheelFrontLeft] - parts[VehicleParts.WheelFrontRight]) / 100f * 0.9f;
             if (parts[VehicleParts.Front] < 50)
             {

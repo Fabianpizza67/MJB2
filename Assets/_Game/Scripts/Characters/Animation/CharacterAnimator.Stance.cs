@@ -15,7 +15,10 @@ namespace CityGame.Characters.Animation
         Carry = 4,
 
         /// <summary>Pointing something forward.</summary>
-        Aim = 5
+        Aim = 5,
+
+        /// <summary>In deep water. Follows from the height, it is never sent.</summary>
+        Swim = 6
     }
 
     /// <summary>Hands up, handcuffs, lying down, carrying and aiming.</summary>
@@ -71,6 +74,23 @@ namespace CityGame.Characters.Animation
                     layer.Set(Bone.ForearmLeft, -52f, 0f, 0f);
                     layer.Set(Bone.ForearmRight, -52f, 0f, 0f);
                     layer.Add(Bone.Spine, -4f, 0f, 0f);
+                    break;
+                case Stance.Swim:
+                    // Upright while treading water, flat on the water while going somewhere.
+                    float flat = Smooth(speed / 1.5f);
+                    float stroke = Mathf.Sin(time * 3.4f);
+                    float kick = Mathf.Sin(time * 7.5f) * Mathf.Lerp(16f, 12f, flat);
+                    layer.Set(Bone.Hips, Mathf.Lerp(8f, 68f, flat), 0f, 0f);
+                    layer.Set(Bone.UpperArmLeft, Mathf.Lerp(-25f, -105f, flat) + stroke * 30f, 0f, -28f - stroke * 26f);
+                    layer.Set(Bone.UpperArmRight, Mathf.Lerp(-25f, -105f, flat) + stroke * 30f, 0f, 28f + stroke * 26f);
+                    layer.Set(Bone.ForearmLeft, -28f, 0f, 0f);
+                    layer.Set(Bone.ForearmRight, -28f, 0f, 0f);
+                    layer.Set(Bone.ThighLeft, kick, 0f, -5f);
+                    layer.Set(Bone.ThighRight, -kick, 0f, 5f);
+                    layer.Set(Bone.ShinLeft, 18f, 0f, 0f);
+                    layer.Set(Bone.ShinRight, 18f, 0f, 0f);
+                    layer.Add(Bone.Head, -40f * flat, 0f, 0f);
+                    layer.hipsOffset = new Vector3(0f, 0.3f * flat, 0f);
                     break;
                 case Stance.Aim:
                     layer.Set(Bone.UpperArmRight, -82f + Mathf.Clamp(lookPitch, -40f, 40f), 0f, -6f);

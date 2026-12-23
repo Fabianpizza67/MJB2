@@ -62,6 +62,14 @@ namespace CityGame.Phones
         public float regen_fed_factor = 2f;
         public float collapse_seconds = 4f;
         public float cash_pickup_seconds = 300f;
+
+        /// <summary>So long somebody can swim, or stay under the water, before they are exhausted. Then drowning takes this much health every second.</summary>
+        public float swim_seconds = 100f;
+        public float dive_seconds = 25f;
+        public float drown_per_second = 2.5f;
+
+        /// <summary>On dry land the strength is back after this time.</summary>
+        public float swim_rest_seconds = 20f;
     }
 
     /// <summary>The contents of player.config.json.</summary>
@@ -120,6 +128,10 @@ namespace CityGame.Phones
             Need(h.regen_fed_factor, 1, 100, "health.regen_fed_factor");
             Need(h.collapse_seconds, 1, 60, "health.collapse_seconds");
             Need(h.cash_pickup_seconds, 5, 3600, "health.cash_pickup_seconds");
+            Need(h.swim_seconds, 5, 36000, "health.swim_seconds");
+            Need(h.dive_seconds, 5, 36000, "health.dive_seconds");
+            Need(h.drown_per_second, 0, 100, "health.drown_per_second");
+            Need(h.swim_rest_seconds, 1, 3600, "health.swim_rest_seconds");
             return config;
         }
 

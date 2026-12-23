@@ -6,6 +6,7 @@ using CityGame.Economy;
 using CityGame.Network;
 using CityGame.Phones;
 using CityGame.Player;
+using CityGame.Player.Movement;
 using CityGame.Vehicles;
 using Unity.Netcode;
 using UnityEngine;
@@ -26,6 +27,12 @@ namespace CityGame.Health
         /// <summary>Health rounded up in the low byte (0 = collapsed), the maximum in the high byte.</summary>
         private readonly NetworkVariable<ushort> shown = new NetworkVariable<ushort>(0, NetworkVariableReadPermission.Owner, NetworkVariableWritePermission.Server);
 
+        /// <summary>Strength left for swimming in percent, 255 when it does not matter now.</summary>
+        private readonly NetworkVariable<byte> breathShown = new NetworkVariable<byte>(NoBreath, NetworkVariableReadPermission.Owner, NetworkVariableWritePermission.Server);
+        private const byte NoBreath = 255;
+
+        private readonly Breath breath = new Breath();
+        private bool warned;
         private HealthState state;
         private PlayerController controller;
         private float nextTick;
@@ -44,6 +51,12 @@ namespace CityGame.Health
         public int Current => shown.Value & 0xFF;
 
         public int Max => shown.Value >> 8;
+
+        /// <summary>0..1, or -1 when somebody is rested and dry.</summary>
+        public float ShownBreath => breathShown.Value == NoBreath ? -1f : breathShown.Value / 100f;
+
+        /// <summary>Server only.</summary>
+        public Breath Breath => breath;
 
         /// <summary>Server only (null elsewhere).</summary>
         public HealthState State => state;
@@ -154,10 +167,37 @@ namespace CityGame.Health
             {
                 CharacterService.Current.ArrivalSpot(OwnerClientId, out Vector3 spot, out float yaw);
                 state.GetUp(Config);
+                breath.Catch(1f);
                 controller.Authority.Frozen = false;
                 controller.ServerTeleport(spot, yaw);
             }
+            Swim(seconds);
             Show();
+        }
+
+        /// <summary>In deep water, or in a car that went under.</summary>
+        private void Swim(float seconds)
+        {
+            float water = World.MapLayout.WaterLevel;
+            bool rides = controller.Mount != null;
+            float feet = rides ? controller.Mount.SeatPosition.y - 0.4f : controller.Authority.State.position.y;
+            bool under = SwimRules.HeadUnder(feet, water);
+            float hurt = state.Collapsed ? 0f : breath.Tick(Config, seconds, !rides && SwimRules.Swimming(feet, water), under);
+            if (breath.Left <= 0.25f && !warned)
+            {
+                warned = true;
+                PlayerMessages.Send(OwnerClientId, "You are getting tired. Get out of the water!");
+            }
+            warned &= breath.Left < 0.6f;
+            byte wanted = breath.InWater || breath.Left < 1f ? (byte)Mathf.CeilToInt(breath.Left * 100f) : NoBreath;
+            if (breathShown.Value != wanted)
+            {
+                breathShown.Value = wanted;
+            }
+            if (hurt > 0f)
+            {
+                Hurt(OwnerClientId, hurt, "drowning");
+            }
         }
 
         private void OnLanded(float metres)
@@ -183,8 +223,14 @@ namespace CityGame.Health
             controller.Authority.Frozen = true;
             string account = Wallets.PlayerAccount(OwnerClientId);
             long cash = Wallets.Service.GetCash(account);
-            bool dropped = cash > 0 && CashPickup.Drop(account, cash, controller.Authority.State.position);
+            bool dropped = cash > 0 && CashPickup.Drop(account, cash, DryPlace(controller.Authority.State.position));
             Logged?.Invoke(PlayerAccounts.DisplayName(OwnerClientId) + " collapsed (" + cause + ")" + (dropped ? " and dropped " + Money.Format(cash) + "." : "."));
+        }
+
+        /// <summary>Money that somebody lost in the water washes ashore.</summary>
+        private static Vector3 DryPlace(Vector3 place)
+        {
+            return World.Coast.SafeSpots.InWater(place) && World.Coast.SafeSpots.ForThing(place, out Vector3 shore) ? shore : place;
         }
 
         private void Show()

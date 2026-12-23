@@ -200,6 +200,7 @@ namespace CityGame.Life
                     page.Button("Pick their pocket (from behind)", "steal" + id);
                 }
             }
+            AddRescues(player, page);
             VehicleEntry car = CarNear(player.client);
             if (car != null)
             {
@@ -233,6 +234,8 @@ namespace CityGame.Life
             bool police = player.duty == Jobs.Police;
             switch (parts[0])
             {
+                case "rescue":
+                    return Rescue(player, rest);
                 case "break":
                     VehicleEntry car = CarNear(player.client);
                     if (car == null || car.saved.plate != rest)

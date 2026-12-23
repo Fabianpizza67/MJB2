@@ -34,6 +34,9 @@ namespace CityGame.Player.Movement
         /// <summary>The player lies on the ground: commands still count, but nobody walks or jumps.</summary>
         public bool Frozen { get; set; }
 
+        /// <summary>The height of the water, as the simulator knows it.</summary>
+        public float Water { get; set; } = float.NegativeInfinity;
+
         public MoveState State { get; private set; }
 
         public float Yaw { get; private set; }
@@ -115,7 +118,8 @@ namespace CityGame.Player.Movement
             bool wasGrounded = State.grounded;
             highest = wasGrounded ? State.position.y : highest;
             State = simulator.Step(State, command);
-            highest = Mathf.Max(highest, State.position.y);
+            // Water breaks a fall.
+            highest = SwimRules.Swimming(State.position.y, Water) ? State.position.y : Mathf.Max(highest, State.position.y);
             if (!wasGrounded && State.grounded)
             {
                 Landed?.Invoke(highest - State.position.y);

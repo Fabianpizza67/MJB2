@@ -112,6 +112,18 @@ namespace CityGame.Phones.UI
                     Disc(19, 19, 5);
                     Disc(45, 19, 5);
                     break;
+                case "tow":
+                    // A hook on a cable above waves.
+                    Box(29, 40, 35, 60, 0);
+                    Disc(32, 32, 12);
+                    Cut(32, 32, 6);
+                    CutBox(18, 32, 30, 46);
+                    Line(6, 12, 17, 17, 2.5f);
+                    Line(17, 17, 28, 12, 2.5f);
+                    Line(28, 12, 39, 17, 2.5f);
+                    Line(39, 17, 50, 12, 2.5f);
+                    Line(50, 12, 58, 16, 2.5f);
+                    break;
                 case "carmarket":
                     Box(6, 14, 46, 26, 4);
                     Box(14, 24, 38, 37, 6);

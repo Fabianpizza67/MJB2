@@ -31,6 +31,9 @@ namespace CityGame.Vehicles
         /// <summary>Where the car was when the traffic was last looked at.</summary>
         public Vector2 watchedAt;
         public bool watched;
+
+        /// <summary>In water that is too deep for the engine.</summary>
+        public bool drowned;
     }
 
     /// <summary>
@@ -520,6 +523,10 @@ namespace CityGame.Vehicles
             for (int i = 0; i < tries.Length; i++)
             {
                 Vector3 p = origin + heading * tries[i];
+                if (SwimSpot(p, out spot))
+                {
+                    return true;
+                }
                 if (Free(p, out Vector3 ground))
                 {
                     spot = ground;

@@ -70,7 +70,7 @@ namespace CityGame.Vehicles
                 speedKmh = s.SpeedKmh, forwardGear = s.gear > 0 && Vector3.Dot(s.velocity, s.Rotation * Vector3.forward) >= 0f,
                 hasKey = current.CanStart(person, entry), isOwner = person == entry.saved.ownerAccountId, hasEnergy = HasEnergy(model, entry.saved),
                 hasApp = VehicleEquipment.AppOf(VehicleConfigStore.Current, model) != null,
-                engineWorks = !entry.saved.engineBroken && (entry.saved.damage == null || entry.saved.damage[VehicleParts.Engine] > 0), onWheels = !s.tumbling,
+                engineWorks = !entry.saved.engineBroken && !Drowned(entry) && (entry.saved.damage == null || entry.saved.damage[VehicleParts.Engine] > 0), onWheels = !s.tumbling,
                  windows = VehicleStyle.For(model, net.Layout).rearDoors ? 4 : 2,
                 topSpeedKmh = model.top_speed_kmh
             };
