@@ -2651,3 +2651,9 @@ What was found: there is no moving computer traffic, so a bus never meets anothe
 - **Found that way and fixed:** riders were one frame behind their bike or bus now and then (up to 33 cm), signs were visible through walls (also the older ones at the marina), the task text of the driver did not change at the wheel.
 - **Found and left alone:** a player who quits within about a second after making their character starts in the old city instead of at the harbour the next time. Nothing in this job touches that; the cause was not looked for.
 - **Protocol 20, build 13, migration 020.** The migration was only run through the self-test that reads the files, not on a database, because Docker had to stay off.
+
+### Part 5: builds
+
+- **In `Builds`:** the three clients, their archives and the Linux server, all build 13, protocol 20. Build 12 and its server went to `OLD-do-not-send`. `Builds\release-ready` was made with `tools\publish-update.cmd -prepare`. Nothing was published, pushed or deployed.
+- **Order for going live:** publish the clients first, then deploy the server straight after it, because the protocol changed. Try migration 020 on a copy of the live database first, as with the earlier ones.
+- **Not tried by hand or live:** a real controller, the police part (report and frame number) and the F10 buttons with real clients (their server rules are in the self-tests), a race of many players for one bus, and any laptop.
