@@ -1,0 +1,13 @@
+[Unit]
+Description=Tells the admin device when the city game server is down
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/cityserver/tools/cityserver-watch.py
+StateDirectory=cityserver-watch
+StateDirectoryMode=0700
+TimeoutStartSec=120
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true

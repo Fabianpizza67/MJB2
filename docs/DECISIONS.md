@@ -2387,3 +2387,15 @@ Two causes, both older than build 7:
   these files and signing keys are ignored everywhere now.
 - **Order:** API and migration 018, notifications and watcher, app, server build. Protocol 17 and build 8 stay. MariaDB cannot be tried here (no Docker, no VM), so 018 is only tried on the memory store and has to run on a copy first at deploy time.
 - **This repository is public:** if this branch is ever pushed, everybody can read that this API exists. It is made so that knowing the code does not help anybody in.
+
+### Parts 1 and 2: the API, notifications and the watcher
+- **One device, checked everywhere.** Its key is 256 random bits. Without a valid key every path gives the same 401, also paths that do not exist.
+- **Commands from the app** run exactly like the console. Everything that is not on a short list of harmless commands first gives a question back, so a command made later is safe by itself. The server decides that, not the app.
+- **Warnings did not exist as a list.** They are rows of the admin log now, from two sources: clients that send impossible data or flood, and money moves above two new limits (100,000 euros at once, 250,000 in an hour). The limits are a guess; change them when they are too strict.
+- **"Money in" and "money out"** in the economy overview is everything from and to `external` in the last 24 hours, by reason. That is town customers and wages on one side, wholesale, fuel and fees on the other. Cash that somebody dropped and picked up is in it too.
+- **Pairing says "wrong" when a device is paired already,** also with the right password, because another answer would tell that the password was right.
+- **Every request is logged,** but requests that only look go to the server log and not to the admin log, which would be full of them.
+- **Notifications** are sent without a new library: the key is read and the request signed with our own small code. A missing key file is one warning in the log and nothing else.
+- **The watcher** is a Python script (Python is already on the VM for the other scripts). It tries three times in 20 seconds before it says "down", so a normal restart gives no alarm.
+- **Checked:** 80 self-tests; the touched suites; the real server program on Windows over HTTP (pairing, all requests, revoke, exit code 75 for restart and 0 for stop); Google accepts the signed messages of both the server and the watcher (sent with "only check", to a made up device).
+- **Not checked:** migration 018 and the new SQL on a real MariaDB, the systemd parts, and memory numbers on Linux.

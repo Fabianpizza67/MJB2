@@ -440,6 +440,40 @@ and start the service. The database can stay as it is. Players then also need th
 The live `life.config.json` does not have the blocks `company` and `cars` or the offence `no_licence`: the defaults above count. The server never writes in that file. To change a number,
 copy the block from `life.config.example.json` into it and restart the service.
 
+### The private admin API
+
+A separate Android app (`android-admin/`) can manage the server through `/admin/...` on the same HTTPS address as the login. No port, firewall or proxy
+change is needed. It is off until `admin_owner` in `server.config.json` has the username of the owner. Only that account can pair a device, with its
+email address and password, and only one device at a time. The server keeps a hash of the device's key, never the key.
+
+Once per VM, after a server with this has been installed with `update-server.sh`:
+
+1. Copy the key file of the Firebase service account to the VM, for example to your home folder. It is a secret: never put it in the repository.
+2. `sudo bash server/setup-admin-app.sh <your username> <that file>`. It puts the key in `/opt/cityserver/keys` (only the server can read it), fills in the
+   two settings, installs the watcher and restarts the server. Then remove the copy in your home folder. Without a key file everything works except notifications.
+3. Pair the app, and look with `sudo cityserver-console adminapp list`.
+
+| Command | What it does |
+|---|---|
+| `adminapp list` | the paired device and earlier ones |
+| `adminapp revoke` | removes the device: its key stops working at once and another one can be paired. Do this when a phone is lost. Also lifts the block after too many wrong tries |
+| `testplan [title]` | makes a council plan to try approving and rejecting with. Nothing is built: the council itself comes later |
+
+- Wrong pairings: 5 per address and 20 in total within 15 minutes, then an hour of waiting. Every failure has the same answer, whatever was wrong; the
+  admin log has the reason. The paired device is told.
+- **Restart** in the app tells the players, waits 30 seconds (1 when nobody is online), saves and ends with code 75, after which systemd starts the server
+  again. The command `stop`, also when sent from the app, still means that the server stays off.
+- Everything the app does is in the admin log as `(admin app)`. Private words (`say`, invite codes, addresses) are left out of it. Requests that only look are in the server log.
+- Warnings are rows of the admin log with the name `(warning)`: impossible data or a flood from a client, one money move of at least `warn_move_euros`
+  (100000) and a player who gets at least `warn_hour_euros` (250000) within an hour. Money given by an admin does not count.
+- Notifications never have names, amounts or addresses in them. The same kind comes at most once a minute.
+- `cityserver-watch.timer` checks `/health` every minute from outside the server and tells the device once that it is down and once that it is back.
+  `systemctl list-timers cityserver-watch.timer` shows it, `journalctl -u cityserver-watch` what it saw. Switch it off during long maintenance with
+  `sudo systemctl stop cityserver-watch.timer`. **It runs on the VM, so it cannot tell anything when the whole VM or its internet is down;** the app
+  itself also looks about every 15 minutes, which does cover that.
+
+Migration `018_admin_app_and_plans.sql` runs by itself at the start and only adds two tables; an older server still runs on the database after it.
+
 ### Players who drop out
 
 In `server.config.json` (restart needed): `dead_connection_seconds` (10): a player whose computer says nothing for so long is out of the game.
