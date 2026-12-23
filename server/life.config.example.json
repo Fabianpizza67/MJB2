@@ -146,6 +146,12 @@
                 "serious": true
             },
             {
+                "id": "bike_theft",
+                "name": "Bike theft",
+                "cents": 5000,
+                "serious": false
+            },
+            {
                 "id": "robbery",
                 "name": "Robbery",
                 "cents": 25000,
@@ -319,5 +325,37 @@
         "pit_cents": 500,
         "pit_repair_seconds": 6.0,
         "pit_litres_per_second": 6.0
+    },
+    "bikes": {
+        "bikes": [
+            {
+                "model": "granny",
+                "cents": 3000
+            },
+            {
+                "model": "city",
+                "cents": 7000
+            },
+            {
+                "model": "sport",
+                "cents": 12500
+            },
+            {
+                "model": "electric",
+                "cents": 20000
+            }
+        ],
+        "rent_cents": 50,
+        "rent_wait_minutes": 5.0,
+        "max_bikes": 5,
+        "trade_in_percent": 50.0,
+        "recovery_cents": 500,
+        "theft_metres": 15.0
+    },
+    "transit": {
+        "base_cents": 75,
+        "cents_per_km": 25,
+        "most_cents": 200,
+        "buses": 3
     }
 }

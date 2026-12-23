@@ -154,7 +154,7 @@ namespace CityGame.Life
             }
             if (Exists)
             {
-                Current.Boats.Exit(clientId, true);
+                Current.GetOff(clientId);
             }
             player.GetComponent<PlayerController>().ServerTeleport(position, yaw);
         }

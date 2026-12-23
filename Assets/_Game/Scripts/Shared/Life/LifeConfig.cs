@@ -94,6 +94,7 @@ namespace CityGame.Life
             new OffenceEntry { id = "disobeying", name = "Not following orders", cents = 7500 },
             new OffenceEntry { id = "pickpocketing", name = "Pickpocketing", cents = 10000, serious = true },
             new OffenceEntry { id = "car_theft", name = "Car theft", cents = 20000, serious = true },
+            new OffenceEntry { id = "bike_theft", name = "Bike theft", cents = 5000 },
             new OffenceEntry { id = "robbery", name = "Robbery", cents = 25000, serious = true },
             new OffenceEntry { id = "weapon", name = "Carrying a weapon", cents = 20000, serious = true },
             new OffenceEntry { id = "assault", name = "Assault", cents = 15000, serious = true },
@@ -153,6 +154,8 @@ namespace CityGame.Life
         public CarTradeRules cars = new CarTradeRules();
         public WaterRules water = new WaterRules();
         public RaceRules races = new RaceRules();
+        public BikeRules bikes = new BikeRules();
+        public TransitRules transit = new TransitRules();
 
         public static LifeConfig Parse(string json)
         {
@@ -224,6 +227,8 @@ namespace CityGame.Life
             cars.Limit();
             water.Limit();
             races.Limit();
+            bikes.Limit();
+            transit.Limit();
             AddNewOffences();
             for (int i = 0; law.offences != null && i < law.offences.Length; i++)
             {

@@ -222,7 +222,7 @@ namespace CityGame.Health
             }
             if (Life.LifeWorld.Exists)
             {
-                Life.LifeWorld.Current.Boats.Exit(OwnerClientId, true);
+                Life.LifeWorld.Current.GetOff(OwnerClientId);
             }
             controller.Authority.Frozen = true;
             string account = Wallets.PlayerAccount(OwnerClientId);

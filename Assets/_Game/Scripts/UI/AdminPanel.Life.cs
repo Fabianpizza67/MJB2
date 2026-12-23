@@ -76,6 +76,15 @@ namespace CityGame.UI
                     new[] { "All boats", "boats" }, new[] { "Give boat", "?giveboat {0} {1}" }, new[] { "Back to marina (number)", "returnboat {0}" }, new[] { "Remove (number)", "?removeboat {0}" },
                     new[] { "End rental", "?endrental {0}" }, new[] { "Races", "races" }, new[] { "Cancel race", "?cancelrace" }, new[] { "Clear records", "?clearlap {0}" }
                 }
+            },
+            new LifeTab
+            {
+                list = "bikes", fields = new[] { "Username, frame or bus number", "Kind (granny, city, sport, electric)", string.Empty },
+                buttons = new[]
+                {
+                    new[] { "All bikes", "bikes" }, new[] { "Give bike", "?givebike {0} {1}" }, new[] { "Back to rack (frame)", "returnbike {0}" }, new[] { "Remove (frame)", "?removebike {0}" },
+                    new[] { "Rentals to racks", "?returnrentals" }, new[] { "All buses", "buses" }, new[] { "Reset bus (number)", "?resetbus {0}" }
+                }
             }
         };
 

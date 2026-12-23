@@ -122,7 +122,7 @@ namespace CityGame.Vehicles
                 VehicleWorldNet.Instance?.RequestGarage(2);
             }
             bool shifts = car != null && car.IsLocalDriver && shiftUp.WasPressedThisFrame() && shiftUp.activeControl == lockAction.activeControl;
-            if (lockAction.WasPressedThisFrame() && !shifts)
+            if (lockAction.WasPressedThisFrame() && !shifts && Rides.RideNet.Local == null && Bikes.BikeInteractable.Aimed == null)
             {
                 VehicleNet target = car != null ? car : Nearest();
                 if (target != null)

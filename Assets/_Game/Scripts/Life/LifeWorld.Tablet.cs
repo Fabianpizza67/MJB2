@@ -57,6 +57,12 @@ namespace CityGame.Life
             }
         }
 
+        /// <summary>Somebody rode off on a bike of another. Only in the log: officers hear of it when the owner reports it.</summary>
+        public void NoteBikeTheft(UnityEngine.Vector3 where, long thief, long owner, string frame)
+        {
+            WriteCrime("bike_theft", where, thief, owner, frame);
+        }
+
         private MenuPage FilePage(LifePlayer player, string arg)
         {
             long.TryParse(arg, out long owner);
@@ -93,7 +99,7 @@ namespace CityGame.Life
 
         private MenuPage OfficerTablet()
         {
-            MenuPage page = new MenuPage { title = "Police tablet", input = "Plate, name or citizen number" };
+            MenuPage page = new MenuPage { title = "Police tablet", input = "Plate, bike frame, name or citizen number" };
             page.Button("Look up", "find");
             int officers = 0;
             for (int i = 0; i < list.Count; i++)
@@ -109,12 +115,13 @@ namespace CityGame.Life
                     page.Button("WANTED: " + NameOf(fines[i].owner), "file " + fines[i].owner);
                 }
             }
+            Bikes.StolenRows(page);
             page.Line("Last reports:");
             int shown = 0;
             for (int i = crimes.Count - 1; i >= 0 && shown < 8; i--)
             {
                 Crime c = crimes[i];
-                if (c.kind != "pickpocket")
+                if (c.kind != "pickpocket" && c.kind != "bike_theft")
                 {
                     shown++;
                     page.Line(DutchTime.FromUtc(c.at).ToString("d MMM HH:mm", System.Globalization.CultureInfo.InvariantCulture) + " " + c.kind.Replace('_', ' ') + ", " + PlaceName(new Vector3(c.x, 0f, c.z)));
@@ -125,7 +132,8 @@ namespace CityGame.Life
 
         private MenuPage CitizenPage(LifePlayer player)
         {
-            MenuPage page = new MenuPage { title = "Police", text = "Is your car stolen? Report it here, then every officer sees it." };
+            MenuPage page = new MenuPage { title = "Police", text = "Is your car or bike stolen? Report it here, then every officer sees it." };
+            Bikes.ReportRows(player, page);
             if (!VehicleService.Exists)
             {
                 return page;
@@ -138,7 +146,7 @@ namespace CityGame.Life
                     page.Button(car.saved.plate + (gone ? ": I have it back" : ": report stolen"), "own " + car.saved.id, !gone);
                 }
             }
-            return page.rows.Count == 0 ? page.Line("You have no car.") : page;
+            return page.rows.Count == 0 ? page.Line("You have no car and no bike.") : page;
         }
 
         private string TabletAct(LifePlayer player, string arg, string act, string typed)
@@ -158,8 +166,18 @@ namespace CityGame.Life
                 }
                 return was ? "Good. The report is closed." : "Reported. The police see it now.";
             }
+            string bike = Bikes.ReportAct(player, act, AlertPolice);
+            if (bike != null)
+            {
+                return bike;
+            }
             if (player.duty != Jobs.Police || player.cuffed)
             {
+                return null;
+            }
+            if (act.StartsWith("frame ", StringComparison.Ordinal))
+            {
+                goTo = "frame:" + act.Substring(6);
                 return null;
             }
             if (act.StartsWith("file ", StringComparison.Ordinal))
@@ -175,6 +193,12 @@ namespace CityGame.Life
             if (VehicleService.Exists && VehicleService.Current.FindPlate(text) != null)
             {
                 goTo = "plate:" + VehicleService.Current.FindPlate(text).saved.plate;
+                return null;
+            }
+            Bikes.BikeEntry found = Bikes.FindFrame(text);
+            if (found != null)
+            {
+                goTo = "frame:" + found.id;
                 return null;
             }
             LifePerson person = FindPerson(text);

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using CityGame.Bikes;
 using CityGame.Boats;
 using CityGame.CarTrade;
 using CityGame.Races;
@@ -17,6 +18,9 @@ namespace CityGame.Life
 
         /// <summary>Boats of players and rented ones.</summary>
         public BoatWorld Boats { get; private set; }
+
+        /// <summary>Bikes of players and rental bikes.</summary>
+        public BikeWorld Bikes { get; private set; }
 
         /// <summary>The racetrack: times, races and bets.</summary>
         public RaceWorld Races { get; private set; }
@@ -38,6 +42,7 @@ namespace CityGame.Life
             Companies = new CompanyWorld(this, data);
             Cars = new CarWorld(this, data);
             Boats = new BoatWorld(this, data);
+            Bikes = new BikeWorld(this, data);
             Races = new RaceWorld(this, data);
         }
 
@@ -53,6 +58,7 @@ namespace CityGame.Life
             Companies.Leave(player);
             Cars.Leave(player);
             Boats.Leave(player);
+            Bikes.Leave(player);
             Races.Leave(player);
             LawLeave(player);
             JobsLeave(player);
@@ -70,6 +76,7 @@ namespace CityGame.Life
             Companies.Second();
             Cars.Second();
             Boats.Second();
+            Bikes.Second();
             Races.Second();
         }
 
@@ -86,12 +93,20 @@ namespace CityGame.Life
             WelcomeTask(player, view);
             Cars.FillTask(player, view);
             Boats.FillTask(player, view);
+            Bikes.FillTask(player, view);
             Races.FillTask(player, view);
         }
 
         partial void MoreAdmin(string by, string name, List<string> args, ref string answer)
         {
-            answer = JobAdmin(by, name, args) ?? LawAdmin(by, name, args) ?? Companies.Admin(by, name, args) ?? Cars.Admin(by, name, args) ?? Boats.Admin(by, name, args) ?? Races.Admin(by, name, args);
+            answer = JobAdmin(by, name, args) ?? LawAdmin(by, name, args) ?? Companies.Admin(by, name, args) ?? Cars.Admin(by, name, args) ?? Boats.Admin(by, name, args) ?? Bikes.Admin(by, name, args) ?? Races.Admin(by, name, args);
+        }
+
+        /// <summary>Off a boat or a bike, whatever it does now: before somebody is put elsewhere.</summary>
+        public void GetOff(ulong client)
+        {
+            Boats.Exit(client, true);
+            Bikes.Exit(client, true);
         }
 
         partial void MoreSummary(ref string text)

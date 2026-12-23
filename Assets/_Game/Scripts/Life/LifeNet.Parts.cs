@@ -109,6 +109,7 @@ namespace CityGame.Life
             nextLook = Time.unscaledTime + 1f;
             CarTrade.Scene.StationPosts.Make();
             Boats.BoatPlaces.MakeUses();
+            Bikes.BikePlaces.MakeUses();
             if (!raceBoard.Value.Equals(boardText))
             {
                 boardText = raceBoard.Value.ToString();

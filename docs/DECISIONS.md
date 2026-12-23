@@ -2611,3 +2611,16 @@ What was found: there is no moving computer traffic, so a bus never meets anothe
 3. **Bus driver**: a government job with a driving licence. The driver takes over a bus of the line and gives it back.
 4. Protocol 20, build 13, migration 020, prices in `life.config.json` (only the example file is in the project).
 5. Tests: new self-tests for the new parts, built clients against the built server for riding, boarding and driving.
+
+### Part 1: bikes
+
+- **A bike never blocks anybody.** Its box can be aimed at but is not solid, so nobody can lock up a door or a road with bikes. Walls and cars do stop the rider. A fast car that hits a rider knocks them off, without injury.
+- **Kinds and prices:** granny bike EUR 30, city bike 70, sport bike 125, electric bike 200; five colours. All in `life.config.json` under `bikes`. Nobody gets one for free. The shop buys a bike back for half; a bike given by an admin is worth nothing.
+- **Bike shop** on the market square, 11 racks with 25 rental bikes in total, 4 sheds. A bike in a shed is not in the world and cannot be stolen; it can be taken out at any shed.
+- **Rental:** EUR 0.50 per ride, taken when getting on. The ride ends in any rack. Left elsewhere, the bike waits 5 minutes for its renter and then goes back by itself. One rental at a time. Rental bikes are not stored; after a restart they all stand in their racks.
+- **Lock and theft:** the owner locks with K while standing at it. An open bike can be ridden off by anybody. After 15 m it is in the log as `bike_theft` (new offence, EUR 50); the police only hear of it when the owner reports it in the Police app. Officers type the frame number (CG and five digits) in the tablet, see owner, report and place, and can lock a found bike for the owner. The report also closes when the owner rides it again.
+- **Lost bikes:** a bike in the water is lost until it is fetched for EUR 5, on the page of the tow service on the phone. It then stands in the rack nearest to the player. That also works for a bike that is just far away.
+- **At most 5 bikes** per player.
+- **Keys:** F on and off, K lock, H (horn) bell, L lights, space brakes; on a controller the same buttons as in a car.
+- **Admin:** `bikes`, `givebike`, `returnbike`, `removebike`, `returnrentals`, in the console, the app and a new F10 tab "Bikes, buses".
+- **Tested:** 227 checks, among them the real riding code of three bikes (with a friend on the back too) over every road and bike bridge in both directions, room at every rack and shed, and money, theft and reports.

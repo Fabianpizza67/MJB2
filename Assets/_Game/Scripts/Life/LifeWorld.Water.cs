@@ -74,7 +74,7 @@ namespace CityGame.Life
         private MenuPage TowPage(LifePlayer player, string arg)
         {
             long cents = config.water.tow_cents;
-            MenuPage page = new MenuPage { title = "Tow service and boats", text = "We bring your car from the water to the nearest free parking place, dry and ready to drive, for " + Money.Format(cents) + "." };
+            MenuPage page = new MenuPage { title = "Tow service, boats and bikes", text = "We bring your car from the water to the nearest free parking place, dry and ready to drive, for " + Money.Format(cents) + "." };
             VehicleService cars = TowCars();
             if (cars != null)
             {
@@ -84,6 +84,7 @@ namespace CityGame.Life
                 }
             }
             Boats.AddToPhone(player, page);
+            Bikes.AddToPhone(player, page);
             if (page.rows.Count == 0)
             {
                 page.Line("Nothing of yours is in the water.");
@@ -93,7 +94,7 @@ namespace CityGame.Life
 
         private string TowAct(LifePlayer player, string arg, string act, string typed)
         {
-            string boat = Boats.PhoneAct(player, act);
+            string boat = Boats.PhoneAct(player, act) ?? Bikes.PhoneAct(player, act);
             if (boat != null)
             {
                 return boat;

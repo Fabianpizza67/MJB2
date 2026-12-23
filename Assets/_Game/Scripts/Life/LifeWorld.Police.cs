@@ -145,6 +145,7 @@ namespace CityGame.Life
             AddMenu("fine", CheckPolice, FinePage, FineAct);
             AddMenu("plate", CheckPolice, PlatePage, PlateAct);
             AddMenu("file", CheckPolice, FilePage, FileAct);
+            AddMenu("frame", CheckPolice, (p, a) => Bikes.FramePage(p, a), (p, a, act, t) => Bikes.FrameAct(p, a, act));
             AddMenu("tablet", null, TabletPage, TabletAct);
         }
 

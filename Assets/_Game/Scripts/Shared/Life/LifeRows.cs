@@ -91,12 +91,18 @@ namespace CityGame.Life
         public static readonly LifeTable RaceRecords = new LifeTable("race_records", 2, false, 0, "board", "account_id", "time_ms", "car", "set_at");
         public static readonly LifeTable RaceLog = new LifeTable("race_log", 1, true, 500, "id", "at", "race_id", "kind", "account_id", "amount_cents", "detail");
 
+        // Migration 020.
+        public static readonly LifeTable Bikes = new LifeTable("bikes", 1, false, 0,
+            "id", "owner_id", "model", "paint", "x", "y", "z", "yaw", "locked", "place", "price_cents", "bought_at", "stolen_at");
+        public static readonly LifeTable BusRides = new LifeTable("bus_rides", 1, false, 0, "account_id", "started_at", "metres", "fare_cents");
+
         public static readonly LifeTable[] All =
         {
             Citizens, Slots, Drops, Jobs, Duty, Pay, Fines, Records, Detentions, Crimes, Stolen, Gear, FirstHour,
             Companies, CompanyStaff, CompanyKeys, Premises, Fittings, Stock, Boxes, Orders, Bought, CompanyDays, Owed, CompanyLedger, TownLedger,
             CarPapers, CarAdverts, CarSales, Licences, Stations, DrivingTests,
-            Boats, BoatKeys, BoatRentals, RaceStakes, RaceRecords, RaceLog
+            Boats, BoatKeys, BoatRentals, RaceStakes, RaceRecords, RaceLog,
+            Bikes, BusRides
         };
     }
 
