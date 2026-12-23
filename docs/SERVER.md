@@ -431,9 +431,11 @@ This is game protocol 17 (build 8) with migrations `016_companies.sql` and `017_
 **Going back:** put the old server program and the old clients back; companies, shops and licences then wait in the database. On the old server "Return my cars" at the
 test lot also takes cars that were bought. Every file has the `DROP TABLE` line for when you want the tables gone, after a backup. Tried on a copy of the real database: the protocol 16 server runs on it.
 
-Live since 23 December 2026. Rollback copies on the VM: `/opt/cityserver.previous` is protocol 16, `previous2` 15, `previous3` 14, `previous4` 13,
-`previous5` 12. Older ones: `/opt/cityserver.kept-protocol11`, `kept-protocol10`, `kept-protocol8` and `kept-protocol7`; `kept-protocol15-gameold` is the same as
-`previous2` and `kept-protocol14-gameold` the same as `previous3`. The backup from just before is `predeploy-protocol17-20261223-091606.sql.gz` in
+Live since 23 December 2026; the same day a second build of protocol 17 with the admin API took its place. Rollback copies on the VM:
+`/opt/cityserver.previous` is protocol 17 without the admin API, `previous2` 16, `previous3` 15, `previous4` 14, `previous5` 13. Older ones:
+`/opt/cityserver.kept-protocol12`, `kept-protocol11`, `kept-protocol10`, `kept-protocol8` and `kept-protocol7`; `kept-protocol16-gameold` is the same as
+`previous2`, `kept-protocol15-gameold` as `previous3` and `kept-protocol14-gameold` as `previous4`. The backup from just before protocol 17 is
+`predeploy-protocol17-20261223-091606.sql.gz`, the one from just before the admin API `predeploy-adminapp-20261223-103949.sql.gz`, both in
 `/var/backups/cityserver`. To go back: stop the service, move `/opt/cityserver/game` aside, copy `/opt/cityserver.previous` to `/opt/cityserver/game` with `cp -a`,
 and start the service. The database can stay as it is. Players then also need the old client.
 
@@ -476,6 +478,10 @@ Once per VM, after a server with this has been installed with `update-server.sh`
 (`server_url`, `key_alias`, `key_password`, `store_password`), the signing key `cityadmin.jks` and `google-services.json`. Then, in `android-admin`:
 `gradlew :app:assembleRelease`, and copy `app/build/outputs/apk/release/app-release.apk` to `Builds/Admin/CityAdmin.apk`. Raise `versionCode` in
 `app/build.gradle.kts` for every new version. Keep a backup of the signing key: with another key the app has to be removed from the phone and paired again.
+
+Live since 23 December 2026, with notifications and the watcher on; no device was paired at that moment. The owner is the only account that is an admin.
+To go back to the server without it: `sudo systemctl disable --now cityserver-watch.timer`, then put `/opt/cityserver.previous` back as described under
+"Buying cars, stations and driving licences". The database can stay as it is, and players notice nothing.
 
 Migration `018_admin_app_and_plans.sql` runs by itself at the start and only adds two tables; an older server still runs on the database after it.
 

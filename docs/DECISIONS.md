@@ -2418,3 +2418,20 @@ Two causes, both older than build 7:
   really arrived through Google, also with the app in the background, and a tap opens the right screen. The pairing survives an update of the app. The shrunk release build was tried the same way. Player lists, reports and economy with data in them were looked at with a made up server.
   The check in the background reported a stopped server by itself, about 16 minutes after pairing. The online test Reconnect passes (14 checks).
 - **Not checked:** a real phone, the live server, the Linux server build itself (it was not started), and what is listed under parts 1 and 2.
+
+## Sixteenth deployment: the admin API, still protocol 17 (decisions made while unattended)
+
+- **Deployed** on 23 December 2026 with migration 018. Still protocol 17 and build 8, so players need no update. Nobody was online, so there was no announcement; the server was away for about 7 seconds and once more for a few seconds during the setup. Firewall, nginx, router, Docker and
+  the sudo rule were left alone, and nothing was published or pushed.
+- **Who the owner is:** the server has no role called "owner", only admin and inviter. Exactly one account is an admin, so that one became `admin_owner`. If somebody else gets admin later, nothing changes: only the name in the settings counts.
+- **Backups:** `predeploy-adminapp-20261223-103949.sql.gz` (67 tables, checked) and the four live config files in the folder `config.predeploy-adminapp-20261223-103949`. The backup of the update script would have pushed out the oldest nightly, so that one was renamed first to `kept-city-20261221-040019.sql.gz`.
+- **Rollback copies:** `/opt/cityserver.previous` is the protocol 17 server without the admin API, `previous2` 16, `previous3` 15, `previous4` 14, `previous5` 13; protocol 12 is now `kept-protocol12` and the old `game.old` is `kept-protocol16-gameold`. Nothing was deleted.
+- **Copy test first,** on the real MariaDB in scratch databases with their own user: 018 by hand, twice, left all 67 tables (386 rows) identical. The new Linux server ran it by itself and made the same two tables. On that copy the whole admin API was used over HTTP with made up accounts: pairing, equal refusals,
+  every overview, two plans, ban, invites, a confirmed command, restart and revoke. The numbers for memory, not visible on Windows, work on Linux.
+- **Rollback proof:** the live server from before started on that migrated and used copy, and the money of the real accounts was the same to the cent.
+- **Storage tests on the real MariaDB:** the suites for storage, invites, admin money and the admin API, 604 checks, none failed. The admin API tests only used the memory store until now; a small change in the test copy let them run on MariaDB too. That change is not in the project.
+- **Live checks:** service active without restarts, no errors in the log, /health ok, `/admin/...` without a key or with a wrong one gives 401, also for a path that does not exist. 4 accounts, 4 characters, 8 cars, 2 apartments and all money unchanged; only log rows, the migration row and two empty tables are new.
+  Of the settings only `admin_owner` and `fcm_service_account_file` changed. The key file can be read by root and the server only, and the temporary copy was wiped.
+- **Notifications:** Google accepted the key from the VM; a message marked "only check" to a made up device was refused only because of that device. The watcher runs every minute and finds the server healthy.
+- **Not tested live:** pairing a real phone, a notification on it, and the watcher really finding the live server down.
+- Afterwards the five scratch databases, their user and the two working folders on the VM were removed by name.
