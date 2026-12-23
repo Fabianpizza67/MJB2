@@ -36,6 +36,10 @@ namespace CityGame.World
             {
                 BuildBaseDetails(roots, palette, false);
             }
+            if (palette != null)
+            {
+                Nature.Greenery.DressSceneTrees(roots, palette);
+            }
             MarkSmallProps(roots);
             for (int i = 0; i < roots.Length; i++)
             {

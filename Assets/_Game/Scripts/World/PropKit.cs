@@ -184,22 +184,26 @@ namespace CityGame.World
             }
         }
 
-        /// <summary>Tree with a trunk collider and 2-3 crowns; scale 1 is the size of the quay trees.</summary>
-        public static Transform Tree(Transform parent, Vector3 position, System.Random random, float scale, CityPalette palette)
+        /// <summary>A tree with a trunk you can bump into; scale 1 is the size of the quay trees. Without a kind it is one that fits the street.</summary>
+        public static Transform Tree(Transform parent, Vector3 position, System.Random random, float scale, CityPalette palette, Nature.TreeKind? kind = null)
         {
             Transform tree = Group(parent, "Tree");
             tree.localPosition = position;
             float trunkHeight = (3f + (float)random.NextDouble() * 0.8f) * scale;
-            BuildingKit.Column(tree, "Trunk", Vector3.zero, 0.18f * Mathf.Sqrt(scale), trunkHeight, palette.Get("Tree_Bark"));
+            GameObject trunk = BuildingKit.Column(tree, "Trunk", Vector3.zero, 0.18f * Mathf.Sqrt(scale), trunkHeight, palette.Get("Tree_Bark"));
+            // Off first: in play mode the parts only go at the end of the frame, after the city is merged.
+            trunk.GetComponent<MeshRenderer>().enabled = false;
+            BuildingKit.DestroyObject(trunk.GetComponent<MeshRenderer>());
+            BuildingKit.DestroyObject(trunk.GetComponent<MeshFilter>());
 
-            int crowns = 2 + random.Next(2);
-            for (int i = 0; i < crowns; i++)
+            // As many numbers as a tree always took, so that every other tree of the row or the park stays where it was.
+            int skip = (2 + random.Next(2)) * 3;
+            for (int i = 0; i < skip; i++)
             {
-                float size = (2.6f + (float)random.NextDouble() * 1.2f) * scale;
-                Vector3 offset = new Vector3(((float)random.NextDouble() * 1.2f - 0.6f) * scale,
-                    trunkHeight + (0.4f + i * 0.9f) * scale, ((float)random.NextDouble() * 1.2f - 0.6f) * scale);
-                Sphere(tree, "Crown", offset, Vector3.one * size, palette.Get(i % 2 == 0 ? "Tree_LeavesDark" : "Tree_LeavesLight"));
+                random.NextDouble();
             }
+            int seed = Nature.Greenery.SeedOf(position);
+            Nature.Greenery.Tree(tree, kind ?? Nature.TreeShape.StreetKind(position.x, position.z, seed), seed, scale, palette);
             SetLayer(tree, CityLayers.Props);
             return tree;
         }

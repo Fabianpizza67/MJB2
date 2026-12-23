@@ -135,7 +135,10 @@ namespace CityGame.World
                 for (int i = 0; i < created.Count; i++)
                 {
                     Mesh mesh = created[i].GetComponent<MeshFilter>().sharedMesh;
-                    mesh.colors32 = null; // only needed while building the Low combined meshes
+                    if (created[i].sharedMaterial.shader.name != LowCombined.VertexColourShader)
+                    {
+                        mesh.colors32 = null; // only needed while building the Low combined meshes
+                    }
                     mesh.UploadMeshData(true);
                 }
             }

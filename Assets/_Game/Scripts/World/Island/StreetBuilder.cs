@@ -5,39 +5,29 @@ namespace CityGame.World.Island
     /// <summary>Trees, lamps, bins, bike racks, parking bays and street signs. Runs on any thread.</summary>
     public static class StreetBuilder
     {
-        private static readonly Color32 Trunk = new Color32(92, 70, 52, 0);
         private static readonly Color32 Metal = new Color32(58, 66, 64, 0);
         private static readonly Color32 SignBlue = new Color32(24, 66, 140, 0);
 
         public static void Tree(CityMesh m, float x, float z, float size, int seed)
         {
-            m.Place(new Vector3(x, 0.1f, z), seed * 47 % 360);
-            m.Kind = SurfaceKind.Plain;
-            m.Post(Vector3.zero, 0.14f * size, 2.4f * size, Trunk, 5, false);
             m.Place(new Vector3(x, 0.1f, z), 0f);
             m.Solid(new Vector3(-0.2f, 0f, -0.2f), new Vector3(0.2f, 2.6f * size, 0.2f));
-            Color32 leaf = seed % 3 == 0 ? new Color32(98, 142, 62, 0) : seed % 3 == 1 ? new Color32(80, 126, 58, 0) : new Color32(120, 152, 70, 0);
-            Color32 dark = new Color32((byte)(leaf.r * 0.82f), (byte)(leaf.g * 0.82f), (byte)(leaf.b * 0.82f), 0);
-            Blob(m, new Vector3(0f, 3.5f * size, 0f), 1.55f * size, dark);
-            Blob(m, new Vector3(0.45f * size, 4.6f * size, 0.2f * size), 1.15f * size, leaf);
-        }
-
-        /// <summary>A ball of leaves with few corners.</summary>
-        private static void Blob(CityMesh m, Vector3 centre, float r, Color32 colour)
-        {
-            const int sides = 6;
-            for (int i = 0; i < sides; i++)
+            if (m.OnlySolids)
             {
-                float a = i * 2f * Mathf.PI / sides;
-                float b = (i + 1) * 2f * Mathf.PI / sides;
-                Vector3 da = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
-                Vector3 db = new Vector3(Mathf.Cos(b), 0f, Mathf.Sin(b));
-                Vector3 outward = da + db;
-                Vector3 low = Vector3.down * r * 0.45f;
-                Vector3 high = Vector3.up * r * 0.5f;
-                m.Face(centre + da * r + low, centre + db * r + low, centre + db * r * 0.85f + high, centre + da * r * 0.85f + high, outward, colour);
-                m.Triangle(centre + da * r * 0.85f + high, centre + db * r * 0.85f + high, centre + Vector3.up * r, outward + Vector3.up, colour);
-                m.Triangle(centre + da * r + low, centre + db * r + low, centre + Vector3.down * r * 0.85f, outward + Vector3.down, colour);
+                return;
+            }
+            m.Place(new Vector3(x, 0.1f, z), seed * 47 % 360);
+            m.Kind = SurfaceKind.Plain;
+            Nature.TreeShape shape = Nature.TreeShape.Get(Nature.TreeShape.StreetKind(x, z, seed), seed / 3, false);
+            int first = m.vertices.Count;
+            float scale = size * 0.88f;
+            for (int i = 0; i < shape.positions.Length; i++)
+            {
+                m.Corner(shape.positions[i] * scale, shape.normals[i], shape.colours[i]);
+            }
+            for (int i = 0; i < shape.triangles.Length; i++)
+            {
+                m.triangles.Add(first + shape.triangles[i]);
             }
         }
 

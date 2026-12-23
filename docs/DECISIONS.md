@@ -2450,3 +2450,9 @@ Two causes, both older than build 7:
 - **Not changed:** the ID card (it is a card, not a menu) and the black bars of the arrival film.
 - **Checked:** `City/Run Menu Look Play Test` (new) opens 16 screens at 1366 x 768 and 2560 x 1080 and keeps pictures in Logs; the pictures were looked at. Contrast of every text colour is at least 4.5 (self-test). Phone click test: 973 checks passed. The test adds two sizes called "City test" to the size list of the Game tab.
 - **Not checked:** the online-only screens in use (admin panel, update panel, Esc menu); they use the same skin but no picture was taken.
+
+### Part 2: trees and the outdoor look
+- **One tree generator** (`World/Nature`): linden, elm, plane, birch, poplar, pollard willow and copper beech, three shapes each. A trunk that gets thinner, branches, a dark inside, lumpy bunches of leaves and loose leaves at the edge; dark below, light on top. Everything has a colour per corner and one shared material, so a tree needs no textures and no extra draw on any level.
+- **Old city:** detailed trees (about 1,100 triangles; the old balls were about 1,900). The 20 trees saved in the scene get the new shape while loading; the scene file is unchanged. **Island:** a light version of the same shapes.
+- **A street has one kind of tree with an exception here and there;** the park has all kinds. Every tree stands where it stood and has the same trunk to bump into, so server and client agree and nothing networked changed.
+- **Also:** real flowers instead of coloured cubes, leaves on top of the hedges and long grass in the park (hedge leaves and grass not on Low), and grass without the mustard-yellow stains.

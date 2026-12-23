@@ -17,12 +17,12 @@ namespace CityGame.World.Expansion
 
         public static void Build(Transform root, CityPalette p)
         {
-            BuildHedges(PropKit.Group(root, "Hedges"), p.Get("Hedge_Green"));
+            BuildHedges(PropKit.Group(root, "Hedges"), p);
             BuildWalls(PropKit.Group(root, "BoundaryWalls"));
             BuildFarBank(PropKit.Group(root, "Backdrop"), p);
         }
 
-        private static void BuildHedges(Transform parent, Material hedge)
+        private static void BuildHedges(Transform parent, CityPalette p)
         {
             float outer = PlayHalfX - 0.2f;
             float inner = PlayHalfX - HedgeInner - 0.2f;
@@ -40,15 +40,21 @@ namespace CityGame.World.Expansion
                 // Open where the two bridges to the island start.
                 float z0 = Mathf.Approximately(cuts[i], QuayEdge) ? CrossingOuter : cuts[i];
                 float z1 = Mathf.Approximately(cuts[i + 1], -QuayEdge) ? -CrossingOuter : cuts[i + 1];
-                PropKit.Block(parent, "HedgeEast_" + i, inner, outer, 0f, HedgeHeight, z0, z1, hedge);
-                PropKit.Block(parent, "HedgeWest_" + i, -outer, -inner, 0f, HedgeHeight, cuts[i], cuts[i + 1], hedge);
+                Hedge(parent, "HedgeEast_" + i, inner, outer, z0, z1, p);
+                Hedge(parent, "HedgeWest_" + i, -outer, -inner, cuts[i], cuts[i + 1], p);
             }
 
             // North (skipping the back of the town hall, which stands on the line) and south, corners included.
             float hallHalf = 15.5f;
-            PropKit.Block(parent, "HedgeNorth_W", -outer, TownHallX - hallHalf, 0f, HedgeHeight, zInner, zOuter, hedge);
-            PropKit.Block(parent, "HedgeNorth_E", TownHallX + hallHalf, outer, 0f, HedgeHeight, zInner, zOuter, hedge);
-            PropKit.Block(parent, "HedgeSouth", -outer, outer, 0f, HedgeHeight, -zOuter, -zInner, hedge);
+            Hedge(parent, "HedgeNorth_W", -outer, TownHallX - hallHalf, zInner, zOuter, p);
+            Hedge(parent, "HedgeNorth_E", TownHallX + hallHalf, outer, zInner, zOuter, p);
+            Hedge(parent, "HedgeSouth", -outer, outer, -zOuter, -zInner, p);
+        }
+
+        private static void Hedge(Transform parent, string name, float x0, float x1, float z0, float z1, CityPalette p)
+        {
+            PropKit.Block(parent, name, x0, x1, 0f, HedgeHeight, z0, z1, p.Get("Hedge_Green"));
+            Nature.Greenery.HedgeTop(parent, x0, x1, z0, z1, HedgeHeight, p);
         }
 
         /// <summary>Invisible walls on the outer quay line, also across the canal mouths.</summary>

@@ -188,7 +188,7 @@ namespace CityGame.World.EditorTools
             float clumps = Fbm(u, v, 12, 3, 113);
             float dry = SmoothStep(0.62f, 0.75f, Fbm(u, v, 5, 3, 115));
             float value = 0.78f + 0.16f * (blades - 0.5f) + 0.18f * (clumps - 0.5f);
-            albedo = Tone(value, 1f + 0.25f * dry, 1f + 0.08f * dry, 1f - 0.3f * dry);
+            albedo = Tone(value, 1f + 0.08f * dry, 1f + 0.03f * dry, 1f - 0.12f * dry);
             height = blades * 0.7f + clumps * 0.3f;
         }
 

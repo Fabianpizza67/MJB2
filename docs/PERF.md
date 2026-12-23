@@ -332,3 +332,21 @@ The whole test was also run once more. Driving over the island at 100 km/h on Lo
 places where nothing changed. Build 7 was not measured again next to it, so it is not known whether that is the PC at that moment or the game. The number of draw calls is the same.
 
 There were no customers in the shop and one player. **Not measured on a laptop, on a Mac or in a build.**
+
+## New trees, flowers, hedges and menus (2026-12-23)
+
+Same measurement before and after (`IslandPerf -notravel`, editor, Ryzen 7700X with RTX 4070, middle frame in ms; two runs after). Not measured on the i3 laptop or the MacBook.
+
+| Level, place | Before | After, run 1 | After, run 2 |
+|---|---|---|---|
+| Low, spawn | 6.6 | 5.8 | 5.5 |
+| Low, park | 6.4 | 5.7 | 5.4 |
+| Low, new town street | 6.3 | 5.2 | 5.2 |
+| Low, harbour (hardly any trees) | 6.0 | 5.1 | 5.0 |
+| Medium, spawn | 7.7 | 6.9 | 6.4 |
+| Medium, park | 7.4 | 6.4 | 6.3 |
+| High, spawn | 9.0 | 9.3 | 7.8 |
+| High, park | 8.5 | 8.4 | 7.1 |
+| High, canal street | 8.7 | 8.7 | 7.6 |
+
+The harbour has hardly any trees and became faster too, so most of the difference is how busy the computer was. What can be said: the new trees do not cost measurable time. Draw calls on Low went up by about 15 everywhere, also without trees: that is the new HUD. Triangles: Low spawn 285k before and 286k after, Low park 117k and 124k, High spawn 1.11M and 1.02M.

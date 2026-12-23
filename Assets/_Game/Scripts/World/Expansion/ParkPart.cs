@@ -22,6 +22,13 @@ namespace CityGame.World.Expansion
             new Vector2(-45f, -88f), new Vector2(48f, -88f)
         };
 
+        /// <summary>In the park every kind stands next to the others.</summary>
+        private static readonly Nature.TreeKind[] ParkKinds =
+        {
+            Nature.TreeKind.Linden, Nature.TreeKind.Birch, Nature.TreeKind.Plane, Nature.TreeKind.PollardWillow, Nature.TreeKind.Elm, Nature.TreeKind.Poplar,
+            Nature.TreeKind.Linden, Nature.TreeKind.CopperBeech, Nature.TreeKind.Birch
+        };
+
         public static void Build(Transform root, CityPalette p)
         {
             Transform park = PropKit.Group(root, "Park");
@@ -29,7 +36,9 @@ namespace CityGame.World.Expansion
             BuildPond(PropKit.Group(park, "Pond"), p);
             BuildBandstand(PropKit.Group(park, "Bandstand"), p);
             BuildFlowerBeds(PropKit.Group(park, "FlowerBeds"), p);
-            BuildTrees(PropKit.Group(park, "Trees"), p);
+            Transform trees = PropKit.Group(park, "Trees");
+            BuildTrees(trees, p);
+            BuildTufts(PropKit.Group(park, "Grass"), trees, p);
             BuildBenchesAndLamps(PropKit.Group(park, "Furniture"), p);
             BuildFountain(PropKit.Group(root, "SquareFountain"), p);
         }
@@ -104,13 +113,12 @@ namespace CityGame.World.Expansion
                 BuildingKit.Box(bed, "Border", new Vector3(0f, 0.1f, 0f), new Vector3(5.3f, 0.2f, 2.3f), border, true);
                 BuildingKit.Box(bed, "Soil", new Vector3(0f, 0.11f, 0f), new Vector3(5f, 0.2f, 2f), soil, false);
                 Transform flowers = PropKit.Group(bed, "Flowers");
-                for (int i = 0; i < 18; i++)
+                for (int i = 0; i < 27; i++)
                 {
-                    float x = -2.2f + (i % 6) * 0.88f + (float)random.NextDouble() * 0.2f;
-                    float z = -0.6f + (i / 6) * 0.6f + (float)random.NextDouble() * 0.15f;
+                    float x = -2.2f + (i % 9) * 0.53f + (float)random.NextDouble() * 0.2f;
+                    float z = -0.6f + (i / 9) * 0.6f + (float)random.NextDouble() * 0.15f;
                     float h = 0.18f + (float)random.NextDouble() * 0.15f;
-                    BuildingKit.Box(flowers, "Flower", new Vector3(x, 0.21f + h * 0.5f, z), new Vector3(0.32f, h, 0.32f),
-                        p.Get(colors[(b + i / 6) % colors.Length]), false);
+                    Nature.Greenery.Flower(flowers, new Vector3(x, 0.2f, z), h, p.Get(colors[(b + i / 9) % colors.Length]), b * 18 + i, p);
                 }
                 PropKit.SetLayer(flowers, CityLayers.Props);
             }
@@ -133,7 +141,36 @@ namespace CityGame.World.Expansion
                 }
                 placed.Add(spot);
                 float scale = 0.6f + (float)random.NextDouble() * 1.0f;
-                PropKit.Tree(parent, new Vector3(x, 0f, z), random, scale, p);
+                PropKit.Tree(parent, new Vector3(x, 0f, z), random, scale, p, ParkKinds[placed.Count % ParkKinds.Length]);
+            }
+        }
+
+        /// <summary>Long grass round the trees and along the edges, where a mower does not come (Medium and High).</summary>
+        private static void BuildTufts(Transform parent, Transform trees, CityPalette p)
+        {
+            System.Random random = new System.Random(23);
+            for (int t = 0; t < trees.childCount; t++)
+            {
+                Vector3 at = trees.GetChild(t).localPosition;
+                for (int i = 0; i < 5; i++)
+                {
+                    float angle = (float)random.NextDouble() * 6.28f;
+                    float away = 0.25f + (float)random.NextDouble() * 0.45f;
+                    Nature.Greenery.Tuft(parent, at + new Vector3(Mathf.Cos(angle) * away, 0f, Mathf.Sin(angle) * away), 0.8f + (float)random.NextDouble() * 0.5f, random.Next(1000), p);
+                }
+            }
+            for (float x = ParkMinX + 1f; x < ParkMaxX - 1f; x += 0.9f)
+            {
+                Vector2 spot = new Vector2(x, ParkSouthZ + 0.3f + (float)random.NextDouble() * 0.7f);
+                bool path = false;
+                for (int i = 0; i < CrossPathsX.Length; i++)
+                {
+                    path |= Mathf.Abs(spot.x - CrossPathsX[i]) < 1.8f;
+                }
+                if (!path)
+                {
+                    Nature.Greenery.Tuft(parent, new Vector3(spot.x, 0f, spot.y), 0.9f + (float)random.NextDouble() * 0.6f, random.Next(1000), p);
+                }
             }
         }
 

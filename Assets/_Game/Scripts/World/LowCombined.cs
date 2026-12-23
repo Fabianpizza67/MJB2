@@ -16,6 +16,8 @@ namespace CityGame.World
     {
         public const string MaterialName = "Low_VertexColor";
         public const string LitShaderName = "Universal Render Pipeline/Lit";
+        /// <summary>Plants have their own colours per corner and are drawn with this shader on every level.</summary>
+        public const string VertexColourShader = "CityGame/VertexColorLit";
         private const int MinimumParts = 2;
 
         private struct Pair
@@ -74,7 +76,7 @@ namespace CityGame.World
             for (int i = 0; i < renderers.Count; i++)
             {
                 MeshRenderer r = renderers[i];
-                if (!IsPlainColor(r.sharedMaterial))
+                if (!IsPlainColor(r.sharedMaterial) && r.sharedMaterial != material)
                 {
                     continue;
                 }
@@ -108,6 +110,12 @@ namespace CityGame.World
                 {
                     MeshRenderer source = renderers[members[m]];
                     Mesh mesh = source.GetComponent<MeshFilter>().sharedMesh;
+                    sources[m] = source;
+                    parts[m] = new CombineInstance { mesh = mesh, transform = Matrix4x4.identity };
+                    if (source.sharedMaterial == material)
+                    {
+                        continue; // has its own colours
+                    }
                     Color32 color = source.sharedMaterial.GetColor(BaseColorId);
                     // Alpha flags surfaces that darken when wet (the shader reads _CityWetness).
                     color.a = WetSurfaces.IsWettable(source.sharedMaterial.name) ? (byte)255 : (byte)0;
@@ -117,8 +125,6 @@ namespace CityGame.World
                         colors[c] = color;
                     }
                     mesh.colors32 = colors;
-                    parts[m] = new CombineInstance { mesh = mesh, transform = Matrix4x4.identity };
-                    sources[m] = source;
                 }
                 Mesh combined = new Mesh
                 {
