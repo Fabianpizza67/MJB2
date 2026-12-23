@@ -9,7 +9,7 @@ namespace CityGame.Vehicles.EditorTools
     /// <summary>Every bridge, walked and driven in both directions; on the way there the first car also stops on the slope and on the top.</summary>
     public static partial class DrivingPlayTest
     {
-        private static readonly string[] Cars = { "lindro_sedan", "velcore_fulmine" };
+        private static readonly string[] Cars = { "lindro_sedan", "velcore_fulmine", "corvane_halden" };
         private const float RunUp = 4.5f;
 
         private static readonly List<BridgeSpot> spots = new List<BridgeSpot>();

@@ -21,9 +21,40 @@ namespace CityGame.Vehicles
             {
                 UpgradeBoots(defaults);
             }
+            if (version < 7)
+            {
+                UpgradeRepairs(defaults);
+            }
             version = Mathf.Max(version, CurrentVersion);
             added = AddMissingModels(defaults);
             return old || added.Length > 0;
+        }
+
+        /// <summary>
+        /// Version 7: friends drive into each other all the time. Every repair costs half of what the file asks (so prices somebody chose
+        /// keep their proportions), and small bumps do nothing; a file that was already gentler keeps its own number.
+        /// </summary>
+        private void UpgradeRepairs(VehicleConfig defaults)
+        {
+            VehicleEconomyConfig now = defaults.economy;
+            economy.repair_cents_per_point = Half(economy.repair_cents_per_point, now.repair_cents_per_point);
+            economy.repair_min_cents = Half(economy.repair_min_cents, now.repair_min_cents);
+            economy.repair_kit_cents = Half(economy.repair_kit_cents, now.repair_kit_cents);
+            economy.engine_repair_cents = Half(economy.engine_repair_cents, now.engine_repair_cents);
+            for (int i = 0; loose_parts != null && loose_parts.rules != null && i < loose_parts.rules.Length; i++)
+            {
+                LoosePartRule rule = loose_parts.rules[i];
+                LoosePartRule same = defaults.loose_parts.Rule(rule.Index);
+                rule.repair_cents = Half(rule.repair_cents, same != null ? same.repair_cents : -1);
+            }
+            damage.min_impact_kmh = Mathf.Max(damage.min_impact_kmh, defaults.damage.min_impact_kmh);
+            damage.lights_break_kmh = Mathf.Max(damage.lights_break_kmh, defaults.damage.lights_break_kmh);
+        }
+
+        /// <summary>Half a price, except when it already is the new one (the file did not have it, so it came from the defaults).</summary>
+        private static int Half(int cents, int newDefault)
+        {
+            return cents == newDefault ? cents : cents / 2;
         }
 
         /// <summary>Version 6: the boots, and a price for every model that had none.</summary>

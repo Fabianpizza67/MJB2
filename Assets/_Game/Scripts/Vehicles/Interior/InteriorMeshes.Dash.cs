@@ -102,7 +102,7 @@ namespace CityGame.Vehicles
             for (int i = 0; i < CabinControls.All.Length; i++)
             {
                 CabinControl control = CabinControls.All[i];
-                if (CabinControls.Place(cabin, control, out CabinPanel place) && !CabinControls.IsOnWheel(control))
+                if (CabinControls.Place(cabin, control, out CabinPanel place) && !CabinControls.IsOnWheel(control) && CabinControls.SeatOfBelt(control) < 0)
                 {
                     Button(control, place);
                 }
@@ -263,10 +263,6 @@ namespace CityGame.Vehicles
                     b.Tube(Arc(p.centre + r * V(0f, 0f, -0.0024f), r, 0.0085f, 50f, 310f, 12), 0.001f, 3, false, m.symbol);
                     return;
                 case CabinControl.WiperStalk:
-                    return;
-                case CabinControl.Belt:
-                    b.RoundBox(p.centre + r * V(0f, 0f, 0.03f), V(0.036f, 0.028f, 0.06f), 0.008f, r, 1, m.dark);
-                    b.RoundBox(p.centre + r * V(0f, 0f, 0.001f), V(0.028f, 0.018f, 0.008f), 0.003f, r, 1, m.red);
                     return;
             }
             int door = CabinControls.DoorOf(control);

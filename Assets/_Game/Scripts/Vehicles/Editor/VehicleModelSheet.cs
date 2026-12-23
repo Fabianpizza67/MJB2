@@ -184,6 +184,8 @@ namespace CityGame.Vehicles.EditorTools
             block.SetColor("_Ambient", InteriorMaterials.Ambient(inside.cabin.level, CarInteriorRules.Standard(inside.cabin.level)));
             cabin.SetPropertyBlock(block);
             Add(root.transform, inside.steeringWheel, materials.interior, inside.cabin.wheelCentre, inside.cabin.wheelRotation, ref drawCalls);
+            // The belts of the right front and the left back seat are on.
+            Add(root.transform, SeatBelts.Get(model, 6), materials.interior, Vector3.zero, Quaternion.identity, ref drawCalls);
             Mesh plate = VehiclePlateMesh.Build("XB-123-K", s, 0);
             Add(root.transform, plate, materials.body, Vector3.zero, Quaternion.identity, ref drawCalls);
             Material[] on = { materials.headOn, materials.tailOn, materials.brakeOn, materials.indicatorOn, materials.indicatorOn, materials.reverseOn, materials.beaconOn, materials.beaconOn };

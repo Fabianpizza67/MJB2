@@ -11,6 +11,8 @@ namespace CityGame.Vehicles
     public sealed partial class VehicleService
     {
         private const float BigHitCooldown = 0.35f;
+        /// <summary>From here a hit is felt: it pushes the other car and ends the cruise control. Damage starts later (min_impact_kmh).</summary>
+        private const float FeltFromKmh = 15f;
         private const float PedestrianCooldown = 1.5f;
         /// <summary>Engine running on the spot: litres (or kWh) per hour.</summary>
         private const float IdlePerHour = 0.6f;
@@ -129,9 +131,8 @@ namespace CityGame.Vehicles
         /// <summary>A hit into the world or another car: damage to the parts on that side, and the other car gets its share and a push.</summary>
         private void Crash(VehicleEntry entry, float impact, Vector2 local, ulong otherId)
         {
-            DamageConfig d = VehicleConfigStore.Current.damage;
             float kmh = impact * 3.6f;
-            if (kmh < d.min_impact_kmh || Time.unscaledTime - entry.lastBigHit < BigHitCooldown)
+            if (kmh < FeltFromKmh || Time.unscaledTime - entry.lastBigHit < BigHitCooldown)
             {
                 return;
             }

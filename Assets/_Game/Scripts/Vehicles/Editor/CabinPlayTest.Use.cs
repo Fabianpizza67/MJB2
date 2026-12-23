@@ -166,6 +166,9 @@ namespace CityGame.Vehicles.Editor
             Sit(model, 2);
             yield return 1.3f;
             Check(!CarScreenController.Instance.CanUse, "screen: not from the back seat");
+            Check(Click(CabinControl.RearBelt2), "belt: the buckle of a back seat is hit");
+            yield return Answer;
+            Check(car.net.Cabin.Belted(2) && !car.net.Cabin.Belted(0), "belt: clicked on in the back");
             Picture("back_seat", car.net.VisualRoot.InverseTransformPoint(cam.transform.position), new Vector3(10f, 10f, 0f), 70f);
             yield return LeaveAndRemove();
         }

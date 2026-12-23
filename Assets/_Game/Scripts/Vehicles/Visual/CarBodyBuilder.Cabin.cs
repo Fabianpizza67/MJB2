@@ -7,13 +7,16 @@ namespace CityGame.Vehicles
     {
         private const float RoofDrop = 0.05f;
         private const float OffGlass = 0.007f;
-        /// <summary>The edge of the roof: this much over the glass and past it, so the pillars inside end under it.</summary>
-        private const float RoofEdge = 0.024f;
-        private const float RoofPast = 0.04f;
+        /// <summary>The edge of the roof: this much over the glass.</summary>
+        private const float RoofEdge = 0.026f;
+        /// <summary>The rounding between the roof and the side of the car.</summary>
+        private const float RoofRound = 0.016f;
         private const float FrontCorner = 0.04f;
         /// <summary>The pillars inside stand this much outside the glass at the roof; the ones outside go round them.</summary>
         private const float PillarOut = 0.026f;
-        private const float RearCorner = 0.085f;
+        /// <summary>How far the corner behind stands out at the roof (over the pillar inside), and at its foot, where it has to end on the body.</summary>
+        private const float RearCorner = 0.045f;
+        private const float RearFoot = 0.014f;
         private static readonly float[][] RoofAlong =
         {
             new[] { 0f, 0.15f, 0.85f, 1f },
@@ -34,11 +37,16 @@ namespace CityGame.Vehicles
         private float GlassTopX => RoofX - 0.03f;
         private float GlassTopY => s.roofY - RoofDrop;
 
+        /// <summary>The outer side of the pillars at the roof. The roof ends exactly there, so both are one surface.</summary>
+        private float PillarX => GlassTopX + OffGlass + PillarOut;
+        private float RoofRear => s.roofRearZ - RearCorner;
+        private float RoofFront => s.roofFrontZ + FrontCorner;
+
         private Vector3 RoofPoint(float f, float t)
         {
             float ends = 1f - Mathf.Pow(Mathf.Abs(2f * t - 1f), 5f);
             float sides = 1f - Mathf.Pow(Mathf.Abs(f), 3.2f);
-            return new Vector3(f * RoofX, GlassTopY + RoofEdge + (RoofDrop - RoofEdge) * ends * sides, Mathf.Lerp(s.roofRearZ - RoofPast, s.roofFrontZ + RoofPast, t));
+            return new Vector3(f * (PillarX - RoofRound), GlassTopY + RoofEdge + (RoofDrop - RoofEdge) * ends * sides, Mathf.Lerp(RoofRear + RoofRound, RoofFront - RoofRound, t));
         }
 
         private void Roof()
@@ -52,6 +60,25 @@ namespace CityGame.Vehicles
                     b.Face(RoofPoint(over[k], along[i]), RoofPoint(over[k], along[i + 1]), RoofPoint(over[k + 1], along[i + 1]), RoofPoint(over[k + 1], along[i]), Vector3.up, paint);
                 }
             }
+            // Round over the edge and down to where the pillars start, in the colour of the car.
+            float top = GlassTopY + RoofEdge;
+            float low = top - RoofRound * 0.7f;
+            RoofBand(RoofRound, top, 0.004f, low, 0.5f);
+            RoofBand(0.004f, low, 0f, GlassTopY - 0.006f, 0f);
+        }
+
+        /// <summary>One band all around the roof, between two heights; the insets are measured from the outer side of the pillars.</summary>
+        private void RoofBand(float insetHigh, float high, float insetLow, float low, float up)
+        {
+            Vector3 Corner(int side, int end, float inset, float y)
+            {
+                return new Vector3(side * (PillarX - inset), y, end > 0 ? RoofFront - inset : RoofRear + inset);
+            }
+            for (int side = -1; side <= 1; side += 2)
+            {
+                b.Face(Corner(side, -1, insetHigh, high), Corner(side, 1, insetHigh, high), Corner(side, 1, insetLow, low), Corner(side, -1, insetLow, low), new Vector3(side, up, 0f), paint);
+                b.Face(Corner(-1, side, insetHigh, high), Corner(1, side, insetHigh, high), Corner(1, side, insetLow, low), Corner(-1, side, insetLow, low), new Vector3(0f, up, side), paint);
+            }
         }
 
         private void Cabin()
@@ -59,13 +86,13 @@ namespace CityGame.Vehicles
             b.Region = 0;
             for (int side = -1; side <= 1; side += 2)
             {
-                // The lip between the edge of the roof and the window.
-                float edge = GlassTopY + RoofEdge;
+                // The lip between the edge of the roof and the window. It lies under the edge: from the side only the roof itself is seen.
+                float edge = GlassTopY - 0.006f;
                 float foot = GlassTopY - 0.012f;
-                b.Face(new Vector3(side * RoofX, edge, s.roofRearZ - RoofPast), new Vector3(side * RoofX, edge, s.roofFrontZ + RoofPast), new Vector3(side * (GlassTopX + 0.006f), foot, s.roofFrontZ),
+                b.Face(new Vector3(side * PillarX, edge, RoofRear), new Vector3(side * PillarX, edge, RoofFront), new Vector3(side * (GlassTopX + 0.006f), foot, s.roofFrontZ),
                     new Vector3(side * (GlassTopX + 0.006f), foot, s.roofRearZ), new Vector3(side, -1f, 0f), Trim);
                 float end = side > 0 ? s.roofFrontZ : s.roofRearZ;
-                b.Face(new Vector3(-RoofX, edge, end + side * RoofPast), new Vector3(RoofX, edge, end + side * RoofPast), new Vector3(GlassTopX + 0.006f, foot, end + side * 0.004f),
+                b.Face(new Vector3(-PillarX, edge, side > 0 ? RoofFront : RoofRear), new Vector3(PillarX, edge, side > 0 ? RoofFront : RoofRear), new Vector3(GlassTopX + 0.006f, foot, end + side * 0.004f),
                     new Vector3(-GlassTopX - 0.006f, foot, end + side * 0.004f), new Vector3(0f, -0.5f, side), Trim);
                 Belt(side);
                 Pillars(side);
@@ -90,7 +117,7 @@ namespace CityGame.Vehicles
         /// <summary>A small lip over the rear window of a car with a tailgate.</summary>
         private void RearLip()
         {
-            float z0 = s.roofRearZ - 0.1f;
+            float z0 = RoofRear - 0.02f;
             float z1 = s.roofRearZ + 0.02f;
             float x0 = RoofX - 0.05f;
             float x1 = RoofX - 0.02f;
@@ -162,7 +189,7 @@ namespace CityGame.Vehicles
                 case VehicleShape.Hatchback: low = 0.26f; high = 0.2f; break;
                 default: low = 0.16f; high = 0.1f; break;
             }
-            Strip(side, rb - RearCorner, rb + low, rt - RearCorner, rt + high, OffGlass, paint);
+            Strip(side, rb - RearFoot, rb + low, rt - RearCorner, rt + high, OffGlass, paint);
             EndStrip(side, rb, rt, -1, 0.08f, paint);
             if (Coupe)
             {
@@ -187,7 +214,8 @@ namespace CityGame.Vehicles
             Vector3 high = new Vector3(0f, -0.004f, dir * OffGlass);
             // The corner stands out over the pillar inside; the side strip starts at the same line.
             float corner = dir * (dir > 0 ? FrontCorner : RearCorner);
-            b.Face(new Vector3(side * (GlassBottomX + OffGlass), s.beltY, bottomZ + corner), new Vector3(side * (GlassTopX + OffGlass + PillarOut), GlassTopY - OffGlass * 0.3f, topZ + corner),
+            float foot = dir * (dir > 0 ? FrontCorner : RearFoot);
+            b.Face(new Vector3(side * (GlassBottomX + OffGlass), s.beltY, bottomZ + foot), new Vector3(side * (GlassTopX + OffGlass + PillarOut), GlassTopY - OffGlass * 0.3f, topZ + corner),
                 new Vector3(side * (GlassTopX - wide), GlassTopY, topZ) + high, new Vector3(side * (GlassBottomX - wide), s.beltY, bottomZ) + off, new Vector3(0f, 0.5f, dir), colour);
         }
 

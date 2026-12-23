@@ -79,6 +79,7 @@ namespace CityGame.Vehicles
             }
             steeringRenderer.enabled = near;
             interiorRenderer.enabled = near;
+            beltRenderer.enabled = near;
             plateRenderer.enabled = near;
             bodyRenderer.shadowCastingMode = near ? ShadowCastingMode.On : ShadowCastingMode.Off;
             // The body itself is put in place by the damage, which works on this level of detail from now on.

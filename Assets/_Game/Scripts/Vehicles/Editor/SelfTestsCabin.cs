@@ -238,6 +238,31 @@ namespace CityGame.Vehicles.EditorTools
             way = (at - eye).normalized;
             Check(CabinControls.Find(cabin, eye, way, 0, turned, 0, out _) == CabinControl.VolumeUp && CabinControls.Find(cabin, eye, way, 0, Quaternion.identity, 0, out _) != CabinControl.VolumeUp,
                 "the buttons on the steering wheel turn with it");
+            Buckles();
+        }
+
+        /// <summary>Every seat of every model has its own buckle that can be looked at, and a strap that is drawn differently when it is worn.</summary>
+        private static void Buckles()
+        {
+            string wrong = string.Empty;
+            for (int m = 0; m < VehicleConfigStore.Current.models.Length; m++)
+            {
+                CabinLayout cabin = new CabinLayout(VehicleConfigStore.Current.models[m]);
+                for (int seat = 0; seat < VehicleSeats.Max; seat++)
+                {
+                    CabinControl belt = CabinControls.BeltOf(seat);
+                    bool there = CabinControls.TryGetHandTarget(cabin, belt, Quaternion.identity, out Vector3 at, out _);
+                    bool good = CabinControls.SeatOfBelt(belt) == seat && there == seat < cabin.seats.seats;
+                    if (there)
+                    {
+                        Vector3 eye = cabin.seats.eye[seat];
+                        good &= CabinControls.Find(cabin, eye, (at - eye).normalized, seat, Quaternion.identity, 0, out _) == belt && !CabinControls.CanUse(belt, (seat + 1) % cabin.seats.seats);
+                        good &= SeatBelts.Get(m, (byte)(1 << seat)) != SeatBelts.Get(m, 0) && Mathf.Abs(SeatBelts.Anchor(cabin, seat).x) < cabin.HalfWidthAt(SeatBelts.Anchor(cabin, seat).y);
+                    }
+                    wrong += good ? string.Empty : " " + VehicleConfigStore.Current.models[m].id + " seat " + seat;
+                }
+            }
+            Check(wrong.Length == 0, "every seat has its own seatbelt within reach" + wrong);
         }
 
         private static void Interiors()

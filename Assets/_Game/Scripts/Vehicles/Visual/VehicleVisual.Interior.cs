@@ -18,6 +18,9 @@ namespace CityGame.Vehicles
 
         private MeshRenderer interiorRenderer;
         private MeshFilter interiorFilter;
+        private MeshRenderer beltRenderer;
+        private MeshFilter beltFilter;
+        private int shownBelts = -1;
         private InteriorMeshes interior;
         private CabinLayout cabin;
         private Mesh openInterior;
@@ -40,6 +43,7 @@ namespace CityGame.Vehicles
         private void ForgetInterior()
         {
             interiorStale = true;
+            shownBelts = -1;
             interior = null;
             if (openInterior != null)
             {
@@ -110,6 +114,19 @@ namespace CityGame.Vehicles
             ambientBlock = ambientBlock ?? new MaterialPropertyBlock();
             ambientBlock.SetColor(AmbientId, ambient);
             interiorRenderer.SetPropertyBlock(ambientBlock);
+        }
+
+        /// <summary>The belts as they are worn now; everybody sees everybody's.</summary>
+        private void ShowBelts()
+        {
+            int worn = net.Cabin.belts;
+            if (!beltRenderer.enabled || worn == shownBelts)
+            {
+                return;
+            }
+            shownBelts = worn;
+            beltRenderer.sharedMaterial = materials != null ? materials.interior : null;
+            beltFilter.sharedMesh = SeatBelts.Get(net.ModelIndex, (byte)worn);
         }
 
         /// <summary>Leaves out the insides of doors that fell off or are swinging open.</summary>

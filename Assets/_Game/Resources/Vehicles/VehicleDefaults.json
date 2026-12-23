@@ -1,23 +1,23 @@
 {
-    "version": 6,
+    "version": 7,
     "economy": {
         "fuel_cents_per_litre": 195,
         "charge_cents_per_kwh": 45,
-        "repair_cents_per_point": 35,
-        "repair_min_cents": 2500,
-        "repair_kit_cents": 4500,
+        "repair_cents_per_point": 17,
+        "repair_min_cents": 1250,
+        "repair_kit_cents": 2200,
         "repair_kit_restore": 25,
         "max_cars_per_account": 2,
-        "engine_repair_cents": 35000,
+        "engine_repair_cents": 17500,
         "mechanic_cents": 7500
     },
     "cabin": {
         "screens_stay_on_seconds": 8
     },
     "damage": {
-        "min_impact_kmh": 15,
+        "min_impact_kmh": 25,
         "points_per_kmh": 1.1,
-        "lights_break_kmh": 30,
+        "lights_break_kmh": 38,
         "glass_breaks_kmh": 45,
         "pedestrian_hurt_kmh": 10,
         "pedestrian_hospital_kmh": 35,
@@ -45,16 +45,16 @@
         "keep_seconds": 120,
         "most_on_the_road": 24,
         "rules": [
-            { "part": "front_bumper", "health_below": 60, "min_hit_kmh": 35, "repair_cents": 18000 },
-            { "part": "rear_bumper", "health_below": 60, "min_hit_kmh": 35, "repair_cents": 16000 },
-            { "part": "hood", "health_below": 25, "min_hit_kmh": 45, "repair_cents": 24000 },
-            { "part": "boot", "health_below": 25, "min_hit_kmh": 45, "repair_cents": 22000 },
-            { "part": "door_front_left", "health_below": 30, "min_hit_kmh": 40, "repair_cents": 28000 },
-            { "part": "door_front_right", "health_below": 30, "min_hit_kmh": 40, "repair_cents": 28000 },
-            { "part": "door_rear_left", "health_below": 20, "min_hit_kmh": 45, "repair_cents": 26000 },
-            { "part": "door_rear_right", "health_below": 20, "min_hit_kmh": 45, "repair_cents": 26000 },
-            { "part": "mirror_left", "health_below": 75, "min_hit_kmh": 30, "repair_cents": 6000 },
-            { "part": "mirror_right", "health_below": 75, "min_hit_kmh": 30, "repair_cents": 6000 }
+            { "part": "front_bumper", "health_below": 60, "min_hit_kmh": 35, "repair_cents": 9000 },
+            { "part": "rear_bumper", "health_below": 60, "min_hit_kmh": 35, "repair_cents": 8000 },
+            { "part": "hood", "health_below": 25, "min_hit_kmh": 45, "repair_cents": 12000 },
+            { "part": "boot", "health_below": 25, "min_hit_kmh": 45, "repair_cents": 11000 },
+            { "part": "door_front_left", "health_below": 30, "min_hit_kmh": 40, "repair_cents": 14000 },
+            { "part": "door_front_right", "health_below": 30, "min_hit_kmh": 40, "repair_cents": 14000 },
+            { "part": "door_rear_left", "health_below": 20, "min_hit_kmh": 45, "repair_cents": 13000 },
+            { "part": "door_rear_right", "health_below": 20, "min_hit_kmh": 45, "repair_cents": 13000 },
+            { "part": "mirror_left", "health_below": 75, "min_hit_kmh": 30, "repair_cents": 3000 },
+            { "part": "mirror_right", "health_below": 75, "min_hit_kmh": 30, "repair_cents": 3000 }
         ]
     },
     "handling_levels": [

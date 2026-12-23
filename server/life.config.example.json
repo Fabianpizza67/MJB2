@@ -264,7 +264,7 @@
         "least_value_percent": 30.0,
         "trade_in_percent": 60.0,
         "max_advert_cents": 10000000,
-        "garage_callout_cents": 2500,
+        "garage_callout_cents": 1250,
         "pump_litres_per_second": 2.5,
         "charger_kwh_per_second": 1.5,
         "course_cents": 10000,

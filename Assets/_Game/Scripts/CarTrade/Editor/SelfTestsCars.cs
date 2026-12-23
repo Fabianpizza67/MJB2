@@ -388,7 +388,7 @@ namespace CityGame.CarTrade.EditorTools
             Check(rig.Read(Ann, "garage").Contains("nothing is broken") && cars.GarageCost(car) == 0, "a whole car costs nothing, also not the visit");
             car.saved.damage[1] = 50;
             car.saved.engineBroken = true;
-            long cost = cars.Cars().RepairCost(car) + 2500;
+            long cost = cars.Cars().RepairCost(car) + new CarTradeRules().garage_callout_cents;
             long bank = wallet.GetBank(Bank(Ann));
             Check(rig.Read(Bob, "garage").Contains("no car of yours"), "nobody else can have it repaired");
             string done = rig.Choose(Ann, "garage", "Repair ");

@@ -81,7 +81,7 @@ namespace CityGame.Vehicles.EditorTools
                 string id = Config.models[m].id;
                 Check(asPlanned, id + " loses what the config says at every speed");
                 Check(front[0] == 100 && engine[0] == 100 && off[0] == 0 && lights[0] == 100, id + ": 10 km/h does nothing");
-                Check(front[1] >= 90 && front[1] < 100 && off[1] == 0 && lights[1] == 100, id + ": 20 km/h leaves a small dent (" + front[1] + ")");
+                Check(front[1] == 100 && engine[1] == 100 && off[1] == 0 && lights[1] == 100, id + ": 20 km/h does nothing either");
                 Check(front[2] >= 60 && front[2] <= 85 && off[2] == 0 && lights[2] < 100 && glass[2] == 100, id + ": 40 km/h is a real crash, nothing falls off (" + front[2] + ")");
                 Check(front[3] >= 15 && front[3] <= 45 && engine[3] > 40 && off[3] != 0 && glass[3] < 100, id + ": 80 km/h ruins the front, the car still drives (" + front[3] + ", engine " + engine[3] + ")");
                 Check(front[4] == 0 && engine[4] < engine[3], id + ": 120 km/h leaves nothing of the front (engine " + engine[4] + ")");
@@ -98,13 +98,13 @@ namespace CityGame.Vehicles.EditorTools
             VehicleService service = new VehicleService(null, new SavedVehicles());
             for (int i = 0; i < 50; i++)
             {
-                service.ApplyHit(tapped, 14.5f, new Vector2(i % 2 == 0 ? 1f : -1f, 0f));
+                service.ApplyHit(tapped, 24.5f, new Vector2(i % 2 == 0 ? 1f : -1f, 0f));
             }
             Check(VehicleParts.Missing(tapped.saved.damage) == 0 && tapped.saved.missingParts == 0, "fifty light taps leave nothing, not even a loose mirror");
-            service.ApplyHit(tapped, 35f, new Vector2(1f, 0f));
-            service.ApplyHit(tapped, 35f, new Vector2(1f, 0f));
+            service.ApplyHit(tapped, 40f, new Vector2(1f, 0f));
+            service.ApplyHit(tapped, 40f, new Vector2(1f, 0f));
             Check(VehicleLooseParts.Has(tapped.saved.missingParts, VehicleLooseParts.MirrorRight) && !VehicleLooseParts.Has(tapped.saved.missingParts, VehicleLooseParts.DoorFrontRight),
-                "two clear hits of 35 km/h on the side take the mirror, not the door");
+                "two clear hits of 40 km/h on the side take the mirror, not the door");
         }
 
         private static void Upgrade()
@@ -121,6 +121,17 @@ namespace CityGame.Vehicles.EditorTools
                 && now.loose_parts.Rule(VehicleLooseParts.MirrorLeft).min_hit_kmh == defaults.loose_parts.Rule(VehicleLooseParts.MirrorLeft).min_hit_kmh,
                 "an older config file gets the new thresholds");
             Check(now.damage.pedestrian_hurt_kmh == 12f, "and keeps its own numbers for people who are hit");
+            old.version = 6;
+            old.damage.min_impact_kmh = 15f;
+            old.economy.repair_cents_per_point = 40;
+            old.economy.engine_repair_cents = 30000;
+            old.economy.fuel_cents_per_litre = 222;
+            old.loose_parts.rules[0].repair_cents = 18000;
+            now = VehicleConfig.Parse(VehicleConfigStore.Upgraded(JsonUtility.ToJson(old)));
+            Check(now.version == VehicleConfig.CurrentVersion && now.economy.repair_cents_per_point == 20 && now.economy.engine_repair_cents == 15000 && now.loose_parts.rules[0].repair_cents == 9000
+                && now.damage.min_impact_kmh == defaults.damage.min_impact_kmh && now.economy.fuel_cents_per_litre == 222, "a version 6 file: every repair at half its own price, small bumps for free, the rest kept");
+            VehicleConfig again = VehicleConfig.Parse(VehicleConfigStore.Upgraded(JsonUtility.ToJson(now)));
+            Check(again.economy.repair_cents_per_point == 20, "a second start does not halve it again");
         }
     }
 }

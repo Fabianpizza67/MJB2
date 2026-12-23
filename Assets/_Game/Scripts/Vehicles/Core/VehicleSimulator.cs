@@ -218,8 +218,10 @@ namespace CityGame.Vehicles
                 groundSurface[i] = surf;
                 if (groundHit[i])
                 {
-                    // A probe that ends far above the car hit something tall (a wall edge), not the road.
-                    if (groundY[i] > s.position.y + StepUp)
+                    // A probe that ends far above the car hit something tall (a wall edge), not the road. On a slope the front wheels of a
+                    // long car belong higher than its middle: counted from there, or its nose would sink through a steep bridge.
+                    float slope = Mathf.Max(0f, -Mathf.Tan(s.pitch * Mathf.Deg2Rad) * along);
+                    if (groundY[i] > s.position.y + slope + StepUp)
                     {
                         groundHit[i] = false;
                         continue;

@@ -38,7 +38,10 @@ namespace CityGame.Vehicles
                 case CabinControl.Engine: car.RequestCabin(CabinAction.Engine, 2); break;
                 case CabinControl.DoorLock: car.RequestToggleLock(); break;
                 case CabinControl.Belt:
-                case CabinControl.PassengerBelt: car.RequestCabin(CabinAction.Belt); break;
+                case CabinControl.PassengerBelt:
+                case CabinControl.RearBelt2:
+                case CabinControl.RearBelt3:
+                case CabinControl.RearBelt4: car.RequestCabin(CabinAction.Belt); break;
                 case CabinControl.CruiseSet: car.RequestCabin(CabinAction.CruiseSet); break;
                 case CabinControl.CruiseResume: car.RequestCabin(CabinAction.CruiseResume); break;
                 case CabinControl.CruiseCancel: car.RequestCabin(CabinAction.CruiseCancel); break;

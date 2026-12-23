@@ -32,6 +32,10 @@ namespace CityGame.Vehicles
         CruiseDown,
         Answer,
         HangUp,
+        /// <summary>The buckles of the back seats: left, right and the middle of a bench.</summary>
+        RearBelt2,
+        RearBelt3,
+        RearBelt4,
         None = 255
     }
 
@@ -51,7 +55,7 @@ namespace CityGame.Vehicles
             CabinControl.Hazards, CabinControl.LightDial, CabinControl.WiperStalk, CabinControl.Engine, CabinControl.DoorLock, CabinControl.Belt, CabinControl.PassengerBelt,
             CabinControl.DriverWindow0, CabinControl.DriverWindow1, CabinControl.DriverWindow2, CabinControl.DriverWindow3, CabinControl.OwnWindow1, CabinControl.OwnWindow2,
             CabinControl.OwnWindow3, CabinControl.VolumeUp, CabinControl.VolumeDown, CabinControl.NextTrack, CabinControl.PreviousTrack, CabinControl.CruiseSet,
-            CabinControl.CruiseResume, CabinControl.CruiseCancel, CabinControl.CruiseUp, CabinControl.CruiseDown, CabinControl.Answer, CabinControl.HangUp
+            CabinControl.CruiseResume, CabinControl.CruiseCancel, CabinControl.CruiseUp, CabinControl.CruiseDown, CabinControl.Answer, CabinControl.HangUp, CabinControl.RearBelt2, CabinControl.RearBelt3, CabinControl.RearBelt4
         };
 
         private static readonly Quaternion FacingUp = Quaternion.Euler(90f, 0f, 0f);
@@ -59,6 +63,26 @@ namespace CityGame.Vehicles
         public static bool IsOnWheel(CabinControl control)
         {
             return control >= CabinControl.VolumeUp && control <= CabinControl.HangUp;
+        }
+
+        /// <summary>The seat a buckle belongs to, or -1 for everything that is not a buckle.</summary>
+        public static int SeatOfBelt(CabinControl control)
+        {
+            switch (control)
+            {
+                case CabinControl.Belt: return 0;
+                case CabinControl.PassengerBelt: return 1;
+                case CabinControl.RearBelt2: return 2;
+                case CabinControl.RearBelt3: return 3;
+                case CabinControl.RearBelt4: return 4;
+                default: return -1;
+            }
+        }
+
+        /// <summary>The buckle of a seat.</summary>
+        public static CabinControl BeltOf(int seat)
+        {
+            return seat <= 0 ? CabinControl.Belt : seat == 1 ? CabinControl.PassengerBelt : seat == 2 ? CabinControl.RearBelt2 : seat == 3 ? CabinControl.RearBelt3 : CabinControl.RearBelt4;
         }
 
         /// <summary>The window a switch moves, or -1.</summary>
@@ -95,6 +119,9 @@ namespace CityGame.Vehicles
             {
                 case CabinControl.Hazards: return seat == 0 || seat == 1;
                 case CabinControl.PassengerBelt:
+                case CabinControl.RearBelt2:
+                case CabinControl.RearBelt3:
+                case CabinControl.RearBelt4: return seat == SeatOfBelt(control);
                 case CabinControl.OwnWindow1: return seat == 1;
                 case CabinControl.OwnWindow2: return seat == 2;
                 case CabinControl.OwnWindow3: return seat == 3;
@@ -113,7 +140,7 @@ namespace CityGame.Vehicles
             float belt = cabin.beltY;
             place = default;
             int window = WindowOf(control);
-            if (window >= cabin.Windows || (control == CabinControl.OwnWindow1 || control == CabinControl.PassengerBelt) && seats.seats < 2)
+            if (window >= cabin.Windows || control == CabinControl.OwnWindow1 && seats.seats < 2 || SeatOfBelt(control) >= seats.seats)
             {
                 return false;
             }
@@ -150,10 +177,17 @@ namespace CityGame.Vehicles
                     return true;
                 case CabinControl.Belt:
                 case CabinControl.PassengerBelt:
+                case CabinControl.RearBelt2:
+                case CabinControl.RearBelt3:
+                case CabinControl.RearBelt4:
                     {
-                        int seat = control == CabinControl.Belt ? 0 : 1;
-                        float x = seats.seatTop[Mathf.Min(seat, seats.seats - 1)].x;
-                        place = new CabinPanel(new Vector3(x - Mathf.Sign(x) * 0.262f, seats.cushionY + 0.045f, seats.frontRowZ - 0.08f), Quaternion.Euler(70f, 0f, 0f), new Vector2(0.04f, 0.035f));
+                        // Beside the hip, on the side of the middle of the car; the middle seat has its own beside the left thigh, where its passenger can see it.
+                        int seat = SeatOfBelt(control);
+                        float x = seats.seatTop[seat].x;
+                        bool middle = Mathf.Abs(x) < 0.01f;
+                        float at = middle ? -0.17f : seat < 2 ? x - Mathf.Sign(x) * 0.262f : x - Mathf.Sign(x) * 0.25f;
+                        float up = seat < 2 ? seats.cushionY + 0.045f : cabin.SeatTop(seat).y + (middle ? 0.1f : 0.05f);
+                        place = new CabinPanel(new Vector3(at, up, (seat < 2 ? seats.frontRowZ : seats.rearRowZ) + (middle ? 0.15f : -0.08f)), Quaternion.Euler(70f, 0f, 0f), new Vector2(0.04f, 0.035f));
                         return true;
                     }
             }
@@ -255,7 +289,10 @@ namespace CityGame.Vehicles
                 case CabinControl.Engine: return "Start or stop the engine";
                 case CabinControl.DoorLock: return "Lock or unlock the doors";
                 case CabinControl.Belt:
-                case CabinControl.PassengerBelt: return "Seatbelt";
+                case CabinControl.PassengerBelt:
+                case CabinControl.RearBelt2:
+                case CabinControl.RearBelt3:
+                case CabinControl.RearBelt4: return "Seatbelt";
                 case CabinControl.DriverWindow0: return "Front left window";
                 case CabinControl.DriverWindow1: return "Front right window";
                 case CabinControl.DriverWindow2: return "Rear left window";

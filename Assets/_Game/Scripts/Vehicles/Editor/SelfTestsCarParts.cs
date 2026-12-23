@@ -89,7 +89,7 @@ namespace CityGame.Vehicles.EditorTools
             VehicleEntry car = Entry("lindro_sedan");
             service.ApplyHit(car, 12f, new Vector2(0f, 1f));
             Check(car.saved.missingParts == 0, "parts: a bump takes nothing off");
-            service.ApplyHit(car, 60f, new Vector2(0f, 1f));
+            service.ApplyHit(car, 70f, new Vector2(0f, 1f));
             Check(VehicleLooseParts.Has(car.saved.missingParts, VehicleLooseParts.FrontBumper) && !VehicleLooseParts.Has(car.saved.missingParts, VehicleLooseParts.RearBumper)
                 && !VehicleLooseParts.Has(car.saved.missingParts, VehicleLooseParts.DoorFrontLeft), "parts: a hard hit in front takes the front bumper, nothing at the back or sides (" + VehicleService.PartNames(car.saved.missingParts) + ")");
             service.ApplyHit(car, 90f, new Vector2(1f, 0f));

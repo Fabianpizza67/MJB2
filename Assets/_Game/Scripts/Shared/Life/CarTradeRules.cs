@@ -39,7 +39,7 @@ namespace CityGame.Life
         public float trade_in_percent = 60f;
         public int max_advert_cents = 10000000;
 
-        public int garage_callout_cents = 2500;
+        public int garage_callout_cents = 1250;
         public float pump_litres_per_second = 2.5f;
         public float charger_kwh_per_second = 1.5f;
 

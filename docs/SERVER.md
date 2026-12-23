@@ -419,7 +419,7 @@ Rent and wages are paid at midnight Dutch time, also for the days a server was o
 
 Numbers in the block `cars` of `life.config.json`: `models` (new price of every model; a model that is not in the list is not for sale), `registration_cents` (5000),
 `transfer_cents` (2500), `max_bought` (5), `value_loss_percent_per_day` (1), `least_value_percent` (30), `trade_in_percent` (60), `max_advert_cents` (10000000),
-`garage_callout_cents` (2500), `pump_litres_per_second` (2.5), `charger_kwh_per_second` (1.5), `course_cents` (10000), `test_cents` (5000), `theory_questions` (15),
+`garage_callout_cents` (1250), `pump_litres_per_second` (2.5), `charger_kwh_per_second` (1.5), `course_cents` (10000), `test_cents` (5000), `theory_questions` (15),
 `theory_pass_percent` (80), `test_minor_faults` (4) and `police_requires_licence` (true). The price of a litre and a kWh stays where it was, with the other settings of cars.
 
 **Police officers need a driving licence from this version on,** also who has the job already. Give them one with `givelicence`, or set `police_requires_licence` to false.

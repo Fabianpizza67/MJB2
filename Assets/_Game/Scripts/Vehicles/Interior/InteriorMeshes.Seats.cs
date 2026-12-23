@@ -135,10 +135,6 @@ namespace CityGame.Vehicles
                     b.RoundBox(hinge + lean * V(x, 0.05f + back * (r + 0.5f), -0.045f), V(w, back + 0.003f, 0.1f), 0.016f, lean, 1, m.seat);
                 }
                 b.RoundBox(hinge + lean * V(x, 0.7f, -0.06f), V(x == 0f ? 0.18f : 0.24f, 0.13f, 0.085f), 0.036f, lean, round, m.seat);
-                if (detail > 0 && x != 0f)
-                {
-                    b.RoundBox(V(x - Mathf.Sign(x) * 0.22f, y + 0.012f, z - 0.17f), V(0.03f, 0.04f, 0.022f), 0.006f, Quaternion.Euler(-20f, 0f, 0f), 1, m.red);
-                }
             }
         }
 

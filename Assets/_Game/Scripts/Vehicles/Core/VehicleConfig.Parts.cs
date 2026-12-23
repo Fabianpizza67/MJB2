@@ -15,9 +15,9 @@ namespace CityGame.Vehicles
     [Serializable]
     public class DamageConfig
     {
-        public float min_impact_kmh = 15f;
+        public float min_impact_kmh = 25f;
         public float points_per_kmh = 1.1f;
-        public float lights_break_kmh = 30f;
+        public float lights_break_kmh = 38f;
         public float glass_breaks_kmh = 45f;
         public float pedestrian_hurt_kmh = 10f;
         public float pedestrian_hospital_kmh = 35f;
@@ -43,14 +43,14 @@ namespace CityGame.Vehicles
     {
         public int fuel_cents_per_litre = 195;
         public int charge_cents_per_kwh = 45;
-        public int repair_cents_per_point = 35;
-        public int repair_min_cents = 2500;
-        public int repair_kit_cents = 4500;
+        public int repair_cents_per_point = 17;
+        public int repair_min_cents = 1250;
+        public int repair_kit_cents = 2200;
         /// <summary>Health points a repair kit gives back to every damaged part, up to this many.</summary>
         public int repair_kit_restore = 25;
         public int max_cars_per_account = 2;
         /// <summary>A broken engine, on top of the damage, and a mechanic who comes to a car that cannot drive to the garage.</summary>
-        public int engine_repair_cents = 35000;
+        public int engine_repair_cents = 17500;
         public int mechanic_cents = 7500;
     }
 }

@@ -117,16 +117,18 @@ namespace CityGame.Vehicles
                 float bx = side * (s.halfWidth - 0.075f);
                 float tx = side * (roofX - 0.025f);
                 Pillar(V(bx, cabin.beltY, s.windshieldBottomZ - 0.045f), V(tx, y, s.roofFrontZ - 0.02f), 0.05f, 0.062f);
-                Pillar(V(bx, cabin.beltY, s.rearGlassBottomZ + 0.07f), V(tx, y, s.roofRearZ + 0.03f), 0.05f, 0.13f);
+                // Behind the rear window's slope over its whole length, so nothing of it shows through the glass from outside.
+                Vector3 low = V(bx, cabin.beltY, s.rearGlassBottomZ);
+                Vector3 high = V(tx, y, s.roofRearZ);
+                Vector3 inward = Vector3.Cross(high - low, Vector3.right).normalized * (0.065f + 0.012f);
+                inward = inward.z < 0f ? -inward : inward;
+                Pillar(low + inward, high + inward, 0.05f, 0.13f);
                 if (s.shape != VehicleShape.Coupe)
                 {
-                    float bz = s.shape == VehicleShape.Hatchback ? s.roofFrontZ - 0.85f : (s.roofFrontZ + s.roofRearZ) * 0.5f + 0.05f;
-                    Pillar(V(bx, cabin.beltY, bz), V(tx, y, bz), 0.045f, 0.085f);
-                    if (detail > 0)
-                    {
-                        // Where the seatbelt comes from.
-                        b.RoundBox(Vector3.Lerp(V(bx, cabin.beltY, bz), V(tx, y, bz), 0.62f) - V(side * 0.035f, 0f, 0f), V(0.02f, 0.05f, 0.03f), 0.008f, Quaternion.identity, 1, m.plastic);
-                    }
+                    // Right behind the dark strip between the doors on the outside.
+                    float line = VehicleModelMeshes.DoorLine(s);
+                    float under = Mathf.Lerp(s.roofFrontZ, s.roofRearZ, Mathf.InverseLerp(s.windshieldBottomZ, s.rearGlassBottomZ, line));
+                    Pillar(V(bx, cabin.beltY, line), V(tx, y, under), 0.045f, 0.085f);
                 }
                 // The rail over the side windows.
                 Vector3[] rail = { V(tx, y - 0.018f, s.roofRearZ), V(tx, y - 0.018f, s.roofFrontZ) };

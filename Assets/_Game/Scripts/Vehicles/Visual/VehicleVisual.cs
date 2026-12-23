@@ -57,6 +57,8 @@ namespace CityGame.Vehicles
                 MakeWheels();
                 interiorRenderer = Part("Interior", out interiorFilter, transform);
                 interiorRenderer.shadowCastingMode = ShadowCastingMode.Off;
+                beltRenderer = Part("Belts", out beltFilter, transform);
+                beltRenderer.shadowCastingMode = ShadowCastingMode.Off;
                 steeringRenderer = Part("SteeringWheel", out _, transform);
                 steeringRenderer.shadowCastingMode = ShadowCastingMode.Off;
                 steeringWheel = steeringRenderer.transform;
@@ -127,6 +129,7 @@ namespace CityGame.Vehicles
             bool localInside = net.HasLocalPlayer;
             UpdateDetail(localInside);
             ShowInterior(localInside);
+            ShowBelts();
             VehicleModelConfig model = net.Model;
 
             ShowWheels(shown, model);

@@ -342,8 +342,11 @@ namespace CityGame.Vehicles.Screens
                 case CabinControl.LightDial: return (lamps & VehicleLamps.Auto) != 0 ? "Headlights: automatic" : (lamps & VehicleLamps.HighBeam) != 0 ? "Headlights: high beam" : (lamps & VehicleLamps.Headlights) != 0 ? "Headlights: on" : "Headlights: off";
                 case CabinControl.WiperStalk: return Wipers[Mathf.Min(cabin.wipers, Wipers.Length - 1)];
                 case CabinControl.DoorLock: return car.Locked ? "Unlock the doors" : "Lock the doors";
-                case CabinControl.Belt: return cabin.Belted(0) ? "Seatbelt: take it off" : "Seatbelt: put it on";
-                case CabinControl.PassengerBelt: return cabin.Belted(1) ? "Seatbelt: take it off" : "Seatbelt: put it on";
+                case CabinControl.Belt:
+                case CabinControl.PassengerBelt:
+                case CabinControl.RearBelt2:
+                case CabinControl.RearBelt3:
+                case CabinControl.RearBelt4: return cabin.Belted(CabinControls.SeatOfBelt(control)) ? "Seatbelt: take it off" : "Seatbelt: put it on";
                 default: return CabinControls.Label(control);
             }
         }

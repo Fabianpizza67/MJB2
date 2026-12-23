@@ -208,8 +208,9 @@ namespace CityGame.Vehicles
     public partial class VehicleConfig
     {
         /// <summary>2 brought the tyre curve, the steering help and the downforce; 3 the brands, the screens and the loose
-        /// parts; 4 the seatbelt; 5 the brakes, the gears, tipping over and the gentler damage; 6 the size of the boot and catalogue prices.</summary>
-        public const int CurrentVersion = 6;
+        /// parts; 4 the seatbelt; 5 the brakes, the gears, tipping over and the gentler damage; 6 the size of the boot and catalogue prices;
+        /// 7 repairs at half the price and bumps that do nothing.</summary>
+        public const int CurrentVersion = 7;
 
         public int version = 1;
         public VehicleEconomyConfig economy = new VehicleEconomyConfig();
