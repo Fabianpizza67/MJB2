@@ -2372,3 +2372,18 @@ Two causes, both older than build 7:
 - **New settings:** `company`, `cars` and the offence `no_licence` are not in the live `life.config.json`, so the defaults count (see SERVER.md). The server only adds the offence in its memory and does not write in the file. `police_requires_licence` is on by default and was not changed; nobody had the police job at this moment.
 - **Not tested live:** a real client against the live server. That needs an account, and logging in writes to the database.
 - Afterwards the eight scratch databases, their user, the two working folders on the VM and the test copies on the PC were removed by name.
+
+## Private admin app: server API, notifications and Android app (decisions made while unattended)
+
+### Part 0: what was found, and the plan
+- **Found:** the login API is a small own HTTP server (6 threads, 4 KB per request) behind the existing proxy, which already forwards every path, so `/admin/...` needs no proxy change. Accounts have `is_admin` and `is_inviter`, but nothing says who the owner is.
+  F10 and the console both end in `ServerAdmin`, on the game thread, and write to `admin_log`. Player reports live in `PhoneService`. There is no list of cheat or money warnings: impossible data and floods only gave a log line and a disconnect.
+  `stop` ends with code 0, after which systemd leaves the server off (`Restart=on-failure`).
+- **Owner:** a new setting `admin_owner` (a username) in `server.config.json`. Empty means the whole admin API does not exist (404). The email address typed on the phone must be the one of that account.
+- **Pairing** always does the same work and always gives the same answer when it fails: wrong email, wrong password, not the owner, or a phone that is paired already. The admin log on the server says which one it was.
+- **Restart** ends with an error code on purpose, so systemd starts the server again. No change of the service file is needed.
+- **Android tools:** JDK 21, SDK 35 and 36.1 and Gradle are on this PC. No emulator was set up, only its files are there.
+- **The Firebase files were in the wrong place:** `_Game/Settings/Local/` in the project root, which git did not ignore. They were never committed. They are now copied to `Assets/_Game/Settings/Local/`; the originals were left alone, and that folder, the names of
+  these files and signing keys are ignored everywhere now.
+- **Order:** API and migration 018, notifications and watcher, app, server build. Protocol 17 and build 8 stay. MariaDB cannot be tried here (no Docker, no VM), so 018 is only tried on the memory store and has to run on a copy first at deploy time.
+- **This repository is public:** if this branch is ever pushed, everybody can read that this API exists. It is made so that knowing the code does not help anybody in.

@@ -128,3 +128,11 @@ Assets/_Game/Settings/Local.meta
 
 # Phones and health: the runtime copy of the numbers (the defaults are in PlayerConfig and server/player.config.example.json)
 /player.config.json
+
+# Keys of outside services, wherever they are put by mistake, and signing keys
+/_Game/
+google-services.json
+*service-account*.json
+*.jks
+*.keystore
+keystore.properties
