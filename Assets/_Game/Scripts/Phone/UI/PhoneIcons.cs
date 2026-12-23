@@ -112,6 +112,17 @@ namespace CityGame.Phones.UI
                     Disc(19, 19, 5);
                     Disc(45, 19, 5);
                     break;
+                case "races":
+                    // A chequered flag on a stick.
+                    Box(12, 6, 16, 58, 1);
+                    Box(16, 30, 54, 58, 0);
+                    CutBox(16, 48, 26, 58);
+                    CutBox(36, 48, 46, 58);
+                    CutBox(26, 39, 36, 48);
+                    CutBox(46, 39, 54, 48);
+                    CutBox(16, 30, 26, 39);
+                    CutBox(36, 30, 46, 39);
+                    break;
                 case "tow":
                     // A hook on a cable above waves.
                     Box(29, 40, 35, 60, 0);

@@ -21,7 +21,10 @@ namespace CityGame.World.EditorTools
                 new Spot { name = "marina", place = new Vector3(676f, 0.3f, 158f), yaw = 75f },
                 new Spot { name = "beach in the west", place = new Vector3(-322f, 0.6f, -100f), yaw = 300f },
                 new Spot { name = "beach in the south", place = new Vector3(300f, 1.2f, -505f), yaw = 120f },
-                new Spot { name = "racetrack", place = new Vector3(790f, 0.3f, -424f), yaw = 125f },
+                new Spot { name = "racetrack", place = new Vector3(834f, 0.3f, -440f), yaw = 105f },
+                new Spot { name = "race stand", place = new Vector3(1012f, 2.4f, -419.4f), yaw = 225f },
+                new Spot { name = "race office", place = new Vector3(952f, 0.3f, -409f), yaw = 180f },
+                new Spot { name = "drag strip", place = new Vector3(717f, 0.3f, -383.5f), yaw = 85f },
                 new Spot { name = "old city, again", place = new Vector3(-7f, 0.3f, 7f), yaw = 90f }
             };
             string wanted = Environment.GetEnvironmentVariable("ISLAND_PRESETS");

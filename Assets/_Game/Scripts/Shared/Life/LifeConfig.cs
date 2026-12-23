@@ -152,6 +152,7 @@ namespace CityGame.Life
         public CompanyRules company = new CompanyRules();
         public CarTradeRules cars = new CarTradeRules();
         public WaterRules water = new WaterRules();
+        public RaceRules races = new RaceRules();
 
         public static LifeConfig Parse(string json)
         {
@@ -222,6 +223,7 @@ namespace CityGame.Life
             company.Limit();
             cars.Limit();
             water.Limit();
+            races.Limit();
             AddNewOffences();
             for (int i = 0; law.offences != null && i < law.offences.Length; i++)
             {

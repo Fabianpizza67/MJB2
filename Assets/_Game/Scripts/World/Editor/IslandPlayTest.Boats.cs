@@ -20,6 +20,34 @@ namespace CityGame.World.EditorTools
             BoatControls.TestHelm = null;
         }
 
+        /// <summary>A real car on the drag strip, driven by the test: the server sees it stand still, turns the lights on, and times it.</summary>
+        private static async Task TryDragStrip(LifeWorld life)
+        {
+            CoastData d = CoastData.Current;
+            Vehicles.VehicleService service = Vehicles.VehicleService.Current;
+            Vehicles.VehicleEntry car = service.Create(life.Player(Me).owner, string.Empty, 0, 0, new Vector3(d.stripStart - 5f, 0.4f, d.stripZ - 3f), 90f, false);
+            await Go(new Vector3(d.stripStart - 5f, 0.3f, d.stripZ - 0.8f), 180f);
+            await Task.Delay(1000);
+            string no = service.TryEnter(car.net, Me, 1);
+            await Task.Delay(4000);
+            Check(life.Races.StripLights > 0, "races: the lights of the drag strip (" + no + ") car at " + car.net.transform.position + ", " + car.net.Authority.State.SpeedKmh + " km/h, driver " + car.net.Seats.Driver + ", me " + Me);
+            await Picture("drag-amber");
+            await Until(() => life.Races.StripLights == Races.DragStrip.Green, "green", 9f);
+            await Picture("drag-green");
+            service.TryExit(car.net, Me, true);
+            service.Remove(car);
+            await Go(new Vector3(872f, 0.3f, -437f), 330f);
+            await Picture("race-pits");
+            Camera above = new GameObject("Above").AddComponent<Camera>();
+            above.transform.SetPositionAndRotation(new Vector3(890f, 75f, -418f), Quaternion.Euler(90f, 0f, 0f));
+            above.depth = 50f;
+            await Task.Delay(300);
+            await Picture("race-above");
+            UnityEngine.Object.Destroy(above.gameObject);
+            await Go(new Vector3(950f, 0.3f, -411f), 180f);
+            await Picture("race-signs");
+        }
+
         private static async Task TryBoats()
         {
             GraphicsSettings.Instance.SetPreset(GraphicsPreset.High);
@@ -27,6 +55,7 @@ namespace CityGame.World.EditorTools
             await Task.Delay(1500);
             await Picture("boat-huts");
             LifeWorld life = LifeWorld.Current;
+            await TryDragStrip(life);
             LifePlayer me = life.Player(Me);
             foreach (BoatSpec spec in BoatSpec.All)
             {

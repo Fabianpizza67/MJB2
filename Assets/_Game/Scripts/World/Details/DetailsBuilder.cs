@@ -150,7 +150,8 @@ namespace CityGame.World.Details
                     continue;
                 }
                 string name = m.name;
-                if (name.StartsWith("Asphalt") || name.StartsWith("BikeLane_Red"))
+                // "Plain_...": car parks, the pits and the drag strip. No centre line, no manholes.
+                if ((name.StartsWith("Asphalt") || name.StartsWith("BikeLane_Red")) && !t.name.StartsWith("Plain_"))
                 {
                     roads.Add(new StreetDetails.Strip { bounds = b, asphalt = name.StartsWith("Asphalt") });
                 }

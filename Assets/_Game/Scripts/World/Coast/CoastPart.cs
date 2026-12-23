@@ -25,6 +25,7 @@ namespace CityGame.World.Coast
             Roads(roads, p);
             Pads(roads, p);
             Boats.BoatPlaces.Build(PropKit.Group(coast, "BoatPlaces"), p);
+            Races.RacePlaces.Build(PropKit.Group(coast, "Racetrack"), p);
             Piers(PropKit.Group(coast, "Piers"), p);
             Limits(PropKit.Group(coast, "Limits"));
         }
@@ -235,7 +236,7 @@ namespace CityGame.World.Coast
             for (int i = 0; i + 5 <= pads.Length; i += 5)
             {
                 bool asphalt = (GroundKind)(int)pads[i] == GroundKind.Road;
-                PropKit.Block(parent, asphalt ? "Road_CarPark" : "Paving_Quay", pads[i + 1], pads[i + 2], -0.3f, asphalt ? 0.03f : 0.05f, pads[i + 3], pads[i + 4], p.Get(asphalt ? "Asphalt" : "Slab_Concrete"));
+                PropKit.Block(parent, asphalt ? "Plain_CarPark" : "Paving_Quay", pads[i + 1], pads[i + 2], -0.3f, asphalt ? 0.03f : 0.05f, pads[i + 3], pads[i + 4], p.Get(asphalt ? "Asphalt" : "Slab_Concrete"));
             }
         }
 

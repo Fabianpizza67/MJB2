@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using CityGame.Characters;
 using CityGame.Core;
+using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -11,9 +12,14 @@ namespace CityGame.Life
     {
         /// <summary>One bit per job in <see cref="Jobs.All"/> that a player is doing now.</summary>
         private readonly NetworkVariable<byte> staffed = new NetworkVariable<byte>();
+        /// <summary>The start lights (high byte) and those of the drag strip.</summary>
+        private readonly NetworkVariable<ushort> raceLights = new NetworkVariable<ushort>();
+        private readonly NetworkVariable<FixedString512Bytes> raceBoard = new NetworkVariable<FixedString512Bytes>();
         private readonly HashSet<ulong> toldCustomers = new HashSet<ulong>();
         private LawLinks links;
         private byte shownStaff;
+        private string boardText = string.Empty;
+        private int boardSent = -1;
         private float nextLook;
 
         partial void BeginParts()
@@ -66,8 +72,33 @@ namespace CityGame.Life
             toldCustomers.IntersectWith(here);
         }
 
+        private void FixedUpdate()
+        {
+            if (!IsSpawned || !IsServer || life == null)
+            {
+                return;
+            }
+            life.Races.Step(life.Clock());
+            ushort lights = (ushort)(life.Races.Lights << 8 | life.Races.StripLights);
+            if (raceLights.Value != lights)
+            {
+                raceLights.Value = lights;
+            }
+            if (boardSent != life.Races.BoardVersion)
+            {
+                boardSent = life.Races.BoardVersion;
+                FixedString512Bytes text = default;
+                text.CopyFromTruncated(life.Races.Board);
+                raceBoard.Value = text;
+            }
+        }
+
         private void LateUpdate()
         {
+            if (IsClient && !HeadlessMode.Active)
+            {
+                Races.RaceScene.Show((byte)(raceLights.Value >> 8), (byte)raceLights.Value, boardText);
+            }
             Companies.Scene.ShopScene.Tick();
             Companies.Scene.ShopVisitors.Tick();
             if (!IsClient || HeadlessMode.Active || Time.unscaledTime < nextLook && staffed.Value == shownStaff)
@@ -78,6 +109,10 @@ namespace CityGame.Life
             nextLook = Time.unscaledTime + 1f;
             CarTrade.Scene.StationPosts.Make();
             Boats.BoatPlaces.MakeUses();
+            if (!raceBoard.Value.Equals(boardText))
+            {
+                boardText = raceBoard.Value.ToString();
+            }
             CarTrade.Scene.Examiners.Tick();
             shownStaff = staffed.Value;
             for (int j = 0; j < Jobs.All.Length; j++)

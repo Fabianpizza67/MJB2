@@ -225,6 +225,11 @@ namespace CityGame.World
 
         private static bool CanMerge(MeshRenderer renderer, Transform output)
         {
+            // Shapes of the island keep a colour and a kind in every corner, and texts their place in the letters: merging would overwrite that.
+            if (renderer.sharedMaterial == Island.IslandWorld.Material || renderer.name == "Texts")
+            {
+                return false;
+            }
             // Hidden objects stay out: merging them would make them visible again (e.g. the supermarket's own
             // door leaves, switched off because the sliding door replaces them).
             if (!renderer.enabled || !renderer.gameObject.activeInHierarchy || renderer.isPartOfStaticBatch || renderer.transform.IsChildOf(output))

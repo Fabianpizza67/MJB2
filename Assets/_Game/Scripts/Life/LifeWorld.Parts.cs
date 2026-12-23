@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using CityGame.Boats;
 using CityGame.CarTrade;
+using CityGame.Races;
 using CityGame.Companies;
 
 namespace CityGame.Life
@@ -16,6 +17,9 @@ namespace CityGame.Life
 
         /// <summary>Boats of players and rented ones.</summary>
         public BoatWorld Boats { get; private set; }
+
+        /// <summary>The racetrack: times, races and bets.</summary>
+        public RaceWorld Races { get; private set; }
 
         partial void LoadParts(LifeData data)
         {
@@ -34,6 +38,7 @@ namespace CityGame.Life
             Companies = new CompanyWorld(this, data);
             Cars = new CarWorld(this, data);
             Boats = new BoatWorld(this, data);
+            Races = new RaceWorld(this, data);
         }
 
         partial void OnJoin(LifePlayer player)
@@ -48,6 +53,7 @@ namespace CityGame.Life
             Companies.Leave(player);
             Cars.Leave(player);
             Boats.Leave(player);
+            Races.Leave(player);
             LawLeave(player);
             JobsLeave(player);
         }
@@ -64,6 +70,7 @@ namespace CityGame.Life
             Companies.Second();
             Cars.Second();
             Boats.Second();
+            Races.Second();
         }
 
         partial void AtSpot(LifePlayer player, int spot, ref string answer)
@@ -79,11 +86,12 @@ namespace CityGame.Life
             WelcomeTask(player, view);
             Cars.FillTask(player, view);
             Boats.FillTask(player, view);
+            Races.FillTask(player, view);
         }
 
         partial void MoreAdmin(string by, string name, List<string> args, ref string answer)
         {
-            answer = JobAdmin(by, name, args) ?? LawAdmin(by, name, args) ?? Companies.Admin(by, name, args) ?? Cars.Admin(by, name, args) ?? Boats.Admin(by, name, args);
+            answer = JobAdmin(by, name, args) ?? LawAdmin(by, name, args) ?? Companies.Admin(by, name, args) ?? Cars.Admin(by, name, args) ?? Boats.Admin(by, name, args) ?? Races.Admin(by, name, args);
         }
 
         partial void MoreSummary(ref string text)

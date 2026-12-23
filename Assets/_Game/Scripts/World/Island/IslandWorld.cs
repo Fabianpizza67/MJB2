@@ -383,6 +383,12 @@ namespace CityGame.World.Island
 
         private static void AddAll(Transform parent, CityMesh mesh)
         {
+            Part(parent, mesh);
+        }
+
+        /// <summary>A finished piece of scenery: its solid boxes, what is seen of it, and its texts.</summary>
+        public static void Part(Transform parent, CityMesh mesh)
+        {
             GameObject solid = SolidBoxes.Build(parent, "Part", mesh.solids);
             if (!mesh.Empty)
             {
