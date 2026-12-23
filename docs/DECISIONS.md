@@ -2599,3 +2599,15 @@ The builds (23 December 2026):
 - **Checked without logging in:** build 12, protocol 19, `latest.json` is the prepared one, all three archives answer 200 with the right size and sha256.
 - The script packs the archives again each time. Windows and Mac are the same bytes as the ones prepared before; the Linux archive has another sha256 because the time of packing is in it. The files in it were compared with `Builds\Client-Linux` and are the same.
 - No Discord webhook is set, so nothing was posted; the text is in `Builds\discord-message.txt`.
+
+## Build 13: bikes, a bus line and the bus driver (decisions made while unattended)
+
+### Plan (written before the work)
+
+What was found: there is no moving computer traffic, so a bus never meets another computer car. Cars, boats and shops all follow one pattern (a world on the server, a net object, pages of the server), and bikes and buses can use it. Roads are about 6 m wide, racks for bikes already stand in the city as scenery, and four kinds of bike bridges are too narrow or too steep for a car.
+
+1. **Bikes** (`Scripts/Bikes`): the server moves them with a small calculation of its own instead of wheels with physics. A parked bike is a still object that does nothing. Bought in a bike shop, rented at racks, stored in sheds, with a frame number the police can look up.
+2. **Bus line** (`Scripts/Transit`): one ring line. A bus follows a line that is worked out beforehand and checked against everything solid, so it cannot get stuck on the map; for cars, bikes and people it stops, sounds its horn and in the end passes them.
+3. **Bus driver**: a government job with a driving licence. The driver takes over a bus of the line and gives it back.
+4. Protocol 20, build 13, migration 020, prices in `life.config.json` (only the example file is in the project).
+5. Tests: new self-tests for the new parts, built clients against the built server for riding, boarding and driving.
