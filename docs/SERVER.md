@@ -431,12 +431,12 @@ This is game protocol 17 (build 8) with migrations `016_companies.sql` and `017_
 **Going back:** put the old server program and the old clients back; companies, shops and licences then wait in the database. On the old server "Return my cars" at the
 test lot also takes cars that were bought. Every file has the `DROP TABLE` line for when you want the tables gone, after a backup. Tried on a copy of the real database: the protocol 16 server runs on it.
 
-Live since 23 December 2026; the same day a second build of protocol 17 with the admin API took its place. Rollback copies on the VM:
-`/opt/cityserver.previous` is protocol 17 without the admin API, `previous2` 16, `previous3` 15, `previous4` 14, `previous5` 13. Older ones:
-`/opt/cityserver.kept-protocol12`, `kept-protocol11`, `kept-protocol10`, `kept-protocol8` and `kept-protocol7`; `kept-protocol16-gameold` is the same as
-`previous2`, `kept-protocol15-gameold` as `previous3` and `kept-protocol14-gameold` as `previous4`. The backup from just before protocol 17 is
-`predeploy-protocol17-20261223-091606.sql.gz`, the one from just before the admin API `predeploy-adminapp-20261223-103949.sql.gz`, both in
-`/var/backups/cityserver`. To go back: stop the service, move `/opt/cityserver/game` aside, copy `/opt/cityserver.previous` to `/opt/cityserver/game` with `cp -a`,
+Live from 23 December 2026 until protocol 19 replaced it the same day. Rollback copies on the VM:
+`/opt/cityserver.previous` is protocol 17 with the admin API, `previous2` protocol 17 without it, `previous3` 16, `previous4` 15, `previous5` 14. Older ones:
+`/opt/cityserver.kept-protocol13`, `kept-protocol12`, `kept-protocol11`, `kept-protocol10`, `kept-protocol8` and `kept-protocol7`; `kept-protocol17-gameold` is the same as
+`previous2`, `kept-protocol16-gameold` as `previous3`, `kept-protocol15-gameold` as `previous4` and `kept-protocol14-gameold` as `previous5`. The backup from just before protocol 19 is
+`predeploy-build11-20261223-152416.sql.gz`, the one of the moment of the update `city-20261223-155928.sql.gz`, both in `/var/backups/cityserver`.
+To go back: stop the service, move `/opt/cityserver/game` aside, copy `/opt/cityserver.previous` to `/opt/cityserver/game` with `cp -a`,
 and start the service. The database can stay as it is. Players then also need the old client.
 
 The live `life.config.json` does not have the blocks `company` and `cars` or the offence `no_licence`: the defaults above count. The server never writes in that file. To change a number,
@@ -468,15 +468,15 @@ Entry fees and bets go back when a driver leaves before the green light, when a 
 New numbers, all with a default, so the live files do not have to change. In `life.config.json`: block `water` (tow service, prices and rent of boats, petrol, recovery, storms) and block `races` (limits for
 entry fees and bets, times, prizes, pit crew). In `player.config.json`, block `health`: `swim_seconds`, `dive_seconds`, `drown_per_second`, `swim_rest_seconds`. The example files have them all.
 
-This is game protocol 19 (build 10) with migration `019_boats_and_races.sql` (runs by itself at the start). It only adds six tables. Protocol 18 (build 9) was never published, so players go from 17 to 19:
+This is game protocol 19 (build 11) with migration `019_boats_and_races.sql` (runs by itself at the start). It only adds six tables. Protocol 18 (build 9) was never published, so players go from 17 to 19:
 publish the client first, then deploy the server.
 
 **Going back:** let a running race end or type `cancelrace` first (fees and bets wait in the account `shop:racing`; an old server does not know how to give them back), stop the server, and put the old program and
 the old clients back. Boats then wait in the database. People and cars that were stored on the new coast are then outside the old map; what the old server does with them was not tried.
 The file has the `DROP TABLE` line for when you want the tables gone, after a backup. Make a backup first, as always.
 
-Tried on a copy of the live database on 23 December 2026: 019 can run twice, changes no old table, and the protocol 17 server runs on it. **Do not deploy the server of build 10:** it does not store copied boat keys, and nobody can
-get on board of a boat (see "deployment of protocol 19 stopped" in DECISIONS.md). Build 11 has to be made first. The live server is still protocol 17, and players with build 10 cannot log in to it.
+Live since 23 December 2026. Tried on a copy of the live database first: 019 can run twice, changes no old table, and the protocol 17 server runs on it. After going back to protocol 17 the players
+need build 8 again, because the server refuses clients of another protocol. **Do not use the server of build 10** (`Server-build10` in `Builds\OLD-do-not-send`): it does not store copied boat keys.
 
 ### The private admin API
 
