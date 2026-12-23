@@ -117,7 +117,7 @@ namespace CityGame.World.Interiors
             if (b.kind != "flats")
             {
                 Bounds whole = new Bounds();
-                whole.SetMinMax(new Vector3(-b.width * 0.5f, 0f, -b.depth), new Vector3(b.width * 0.5f, b.floorHeight, 0f));
+                whole.SetMinMax(new Vector3(-b.width * 0.5f, 0f, -b.depth), new Vector3(b.width * 0.5f, b.kind == "hall" ? PublicRooms.CouncilTop : b.floorHeight, 0f));
                 list.Add(new InteriorPart { building = b, number = 0, bounds = whole, range = b.IsHome ? FlatRange : ShopRange });
                 return;
             }

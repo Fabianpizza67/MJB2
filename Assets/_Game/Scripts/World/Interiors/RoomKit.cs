@@ -315,6 +315,12 @@ namespace CityGame.World.Interiors
             Box(x0, x1, FloorLift, floorHigh, z0, z1, look, false, Faces.Bottom);
         }
 
+        /// <summary>The shadows from here on fall on a floor that was made already, like a balcony, until <see cref="FloorAgain"/>.</summary>
+        public void ShadowsOn(Look look)
+        {
+            floorLook = look;
+        }
+
         /// <summary>The shadows fall on the first floor of the room again.</summary>
         public void FloorAgain()
         {

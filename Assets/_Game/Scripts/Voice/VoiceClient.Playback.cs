@@ -2,6 +2,7 @@ using CityGame.Core;
 using CityGame.Player;
 using CityGame.Settings;
 using CityGame.Vehicles;
+using CityGame.World.Interiors;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -296,7 +297,8 @@ namespace CityGame.Voice
         {
             Vector3 way = to - from;
             float distance = way.magnitude;
-            if (distance < 0.5f)
+            // The railing of the public balcony is no wall between the balcony and the council chamber.
+            if (distance < 0.5f || PublicRooms.InCouncilRoom(from) && PublicRooms.InCouncilRoom(to))
             {
                 return false;
             }

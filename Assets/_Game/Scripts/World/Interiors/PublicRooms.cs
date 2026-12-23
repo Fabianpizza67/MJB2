@@ -30,52 +30,22 @@ namespace CityGame.World.Interiors
             const float top = 3.5f;
             Look red = new Look(142, 46, 44, RoomSkin.Fabric);
             Look panel = new Look(150, 106, 70, RoomSkin.WoodGrain);
-            for (int i = 0; i < 6; i++)
+            for (int i = 0; i < 4; i++)
             {
                 k.LightFrom(new Vector3(-12f + i * 4.9f, top - 0.6f, -4.4f), 0.75f);
             }
-            k.Room(-half, half, back, -In, 0f, top, new Look(212, 204, 190, RoomSkin.FloorTiles), Cream, Ceiling, false, front: false);
-            k.FrontInside(-half, half, 0f, top, -In, b.door, DoorPlan.EntranceWidth(b), 2.4f, Cream);
-            m.Solid(new Vector3(-half, top, back), new Vector3(half, top + 0.2f, -In));
+            const float east = CouncilWallX - 0.08f;
+            k.Room(-half, east, back, -In, 0f, top, new Look(212, 204, 190, RoomSkin.FloorTiles), Cream, Ceiling, false, right: false, front: false);
+            k.FrontInside(-half, east, 0f, top, -In, b.door, DoorPlan.EntranceWidth(b), 2.4f, Cream);
+            m.Solid(new Vector3(-half, top, back), new Vector3(east, top + 0.2f, -In));
             k.LowerX(-half, -2.1f, 0f, 1.0f, back, 1f, panel);
             k.LowerZ(back, -In, 0f, 1.0f, -half, 1f, panel);
-            for (int i = 0; i < 6; i++)
+            for (int i = 0; i < 4; i++)
             {
-                float x = -12f + i * 4.9f;
-                if (x > CouncilWallX)
-                {
-                    k.Pendant(x, top, -4.4f, 0.7f, RoomKit.Brass);
-                }
-                else
-                {
-                    k.CeilingLamp(x, top, -4.4f, 0.34f);
-                }
+                k.CeilingLamp(-12f + i * 4.9f, top, -4.4f, 0.34f);
             }
-            // The council room in the east (left when you look at the front from the square).
+            // The council chamber in the east (left when you look at the front from the square) is made at the end.
             k.WallAlongZ(back, -In, 0f, top, CouncilWallX, 0.16f, Cream, 1.0f, 2.1f, -4.5f);
-            k.Box(CouncilWallX + 0.09f, half, 0.013f, 0.02f, back, -In, new Look(128, 50, 48, RoomSkin.Carpet), false, Faces.Sides | Faces.Bottom);
-            k.LowerX(CouncilWallX + 0.1f, half, 0f, 1.0f, back, 1f, panel);
-            k.LowerZ(back, -In, 0f, 1.0f, half, -1f, panel);
-            float mid = (CouncilWallX + half) * 0.5f;
-            k.Table(mid, 0f, -4.4f, 7.6f, 1.7f, 0.76f, RoomKit.Oak);
-            for (int i = 0; i < 6; i++)
-            {
-                float x = mid - 3.2f + i * 1.28f;
-                k.Chair(x, 0f, -5.65f, 0, 1, red);
-                k.Chair(x, 0f, -3.15f, 0, -1, red);
-                k.Papers(x, 0.76f, -4.85f, i * 7f - 16f);
-                k.Papers(x, 0.76f, -3.95f, 190f - i * 6f);
-                k.Mug(x + 0.24f, 0.76f, -4.7f, RoomKit.White);
-            }
-            k.Vase(mid - 1.2f, 0.76f, -4.4f, RoomKit.White, new Look(226, 90, 70));
-            k.Vase(mid + 1.4f, 0.76f, -4.4f, RoomKit.White, new Look(240, 190, 80));
-            k.Chair(mid + 4.4f, 0f, -4.4f, -1, 0, new Look(70, 54, 104, RoomSkin.Fabric));
-            k.Picture(mid, 2.1f, back, 2.6f, 1.3f, 1f, new Look(98, 140, 90), new Look(166, 206, 226));
-            k.Picture(mid - 3.6f, 2.0f, back, 0.9f, 1.2f, 1f, new Look(70, 56, 52), new Look(150, 124, 96));
-            k.Picture(mid + 3.6f, 2.0f, back, 0.9f, 1.2f, 1f, new Look(54, 72, 62), new Look(176, 154, 118));
-            Flag(k, half - 0.5f, back + 0.4f);
-            k.Bookcase(half - 0.01f, 0f, -2.2f, 270f, 1.6f, 2.1f, 5, 311, RoomKit.DarkWood);
-            k.Clock(half - 0.02f, 2.7f, -4.4f, 270f);
             m.Text("Council room", new Vector3(CouncilWallX - 0.1f, 2.35f, -4.5f), 270f, new Vector2(1.6f, 0.2f), Ink);
 
             // Reception opposite the door.
@@ -135,15 +105,16 @@ namespace CityGame.World.Interiors
                     k.Box(x, x + 1.7f, 0.84f, 0.9f, -4.51f, -4.49f, red);
                 }
             }
-            for (int i = 0; i < 9; i++)
+            for (int i = 0; i < 5; i++)
             {
                 float x = -half + 1.5f + i * 3.3f;
-                if (Mathf.Abs(x - b.door) > 2.1f && Mathf.Abs(x - CouncilWallX) > 1.1f)
+                if (Mathf.Abs(x - b.door) > 2.1f)
                 {
-                    k.Window(x, 0.95f, -In, 1.3f, 1.7f, false, -1f, true, x > CouncilWallX ? red : new Look(208, 188, 140, RoomSkin.Fabric));
+                    k.Window(x, 0.95f, -In, 1.3f, 1.7f, false, -1f, true, new Look(208, 188, 140, RoomSkin.Fabric));
                     k.Radiator(x, 0f, -In, 180f, 1.2f);
                 }
             }
+            CouncilRoom(m, b);
         }
 
         private static void Flag(RoomKit k, float x, float z)

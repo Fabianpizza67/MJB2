@@ -320,6 +320,14 @@ namespace CityGame.World.EditorTools
             SelfTests.Check(Goes(IslandData.Current.Find("keys"), new List<Vector3> { new Vector3(-2.2f, 0f, 2f), new Vector3(-2.2f, 0f, -4.2f), new Vector3(2f, 0f, -4.2f) }, out stuck), "locksmith: from the street to the counter" + stuck);
             SelfTests.Check(Goes(IslandData.Current.Find("hall"), new List<Vector3> { new Vector3(0f, -0.5f, 4.4f), new Vector3(0f, 0f, -4.5f), new Vector3(3f, 0f, -4.5f), new Vector3(4.4f, 0f, -4.5f) }, out stuck),
                 "town hall: from the square into the council room" + stuck);
+            IslandBuilding hall = IslandData.Current.Find("hall");
+            const float up = PublicRooms.BalconyY;
+            SelfTests.Check(Goes(hall, new List<Vector3> { new Vector3(3f, 0f, -4.5f), new Vector3(4.3f, 0f, -4.5f), new Vector3(4.3f, 0f, -0.9f), new Vector3(9.6f, up, -0.9f), new Vector3(9.8f, up, -2.1f), new Vector3(14f, up, -2.1f) }, out stuck),
+                "town hall: up the stairs and along the public balcony" + stuck);
+            SelfTests.Check(Goes(hall, new List<Vector3> { new Vector3(4.3f, 0f, -4.7f), new Vector3(4.6f, 0f, -5.05f), new Vector3(9.4f, 0f, -5.05f), new Vector3(9.6f, 0f, -6.0f), new Vector3(12f, 0f, -6.1f), new Vector3(13.5f, 0.28f, -6.1f) }, out stuck),
+                "town hall: down the aisle past the lectern to the speaker" + stuck);
+            SelfTests.Check(PublicRooms.CouncilSeats == 20 && PublicRooms.InCouncilRoom(hall.World(new Vector3(13f, up + 1.6f, -2f))) && PublicRooms.InCouncilRoom(hall.World(new Vector3(6f, 1.6f, -5f)))
+                && !PublicRooms.InCouncilRoom(hall.World(new Vector3(0f, 1.6f, -5f))) && !PublicRooms.InCouncilRoom(hall.World(new Vector3(8f, 1.6f, 3f))), "town hall: the chamber and its balcony are one room to hear in, the hall and the square are not");
             SelfTests.Check(Goes(IslandData.Current.Find("hall"), new List<Vector3> { new Vector3(0f, -0.5f, 4.4f), new Vector3(0f, 0f, -4.5f), new Vector3(-8f, 0f, -4.9f) }, out stuck), "town hall: from the square to the ID desk" + stuck);
         }
 

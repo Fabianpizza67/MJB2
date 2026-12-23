@@ -93,7 +93,7 @@ Park Road. The data is in `Assets/_Game/Resources/World` (`RoadGraph.json`, `Spe
 
 | Place | Address | Entrance |
 |---|---|---|
-| Town hall | Stadhuisplein 1 | (-35, 83), reception, ID desk, council room |
+| Town hall | Stadhuisplein 1 | (-35, 83), reception, ID desk, council chamber (20 seats, two storeys) with a public balcony |
 | Bank | Zuidergracht 33 | (13, -21), counter room and cash machines |
 | Cafe De Linde | Lindenkade 13 | (231.5, 21) |
 | Locksmith and hardware | Lindenkade 15 | (255.5, 21) |

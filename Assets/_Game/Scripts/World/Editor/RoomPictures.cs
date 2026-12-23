@@ -39,7 +39,10 @@ namespace CityGame.World.EditorTools
         private static readonly Shot[] Shots =
         {
             new Shot("hall", "hall", 0, 0, new Vector3(1.8f, 1.7f, -1.0f), 235f, 8f),
-            new Shot("council", "hall", 0, 0, new Vector3(4.2f, 1.8f, -1.0f), 125f, 10f),
+            new Shot("council", "hall", 0, 0, new Vector3(4.2f, 1.8f, -4.5f), 95f, 8f),
+            new Shot("councilbalcony", "hall", 0, 0, new Vector3(13.6f, 4.55f, -2.2f), 232f, 24f),
+            new Shot("councilspeaker", "hall", 0, 0, new Vector3(13.4f, 2.1f, -5.05f), 270f, 8f),
+            new Shot("councilstairs", "hall", 0, 0, new Vector3(5.6f, 1.8f, -8.2f), 30f, 0f),
             new Shot("bank", "bank", 0, 0, new Vector3(3.9f, 1.7f, -0.9f), 215f, 6f),
             new Shot("cafe", "cafe", 0, 0, new Vector3(-6.6f, 1.75f, -0.9f), 128f, 8f),
             new Shot("cafekitchen", "cafe", 0, 0, new Vector3(0.0f, 1.75f, -7.9f), 118f, 10f),
