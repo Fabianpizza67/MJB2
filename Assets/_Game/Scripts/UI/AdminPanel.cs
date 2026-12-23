@@ -12,8 +12,7 @@ namespace CityGame.UI
     /// </summary>
     public partial class AdminPanel : MonoBehaviour, IVisualOnly
     {
-        private const float ReferenceHeight = 1080f;
-        private const float MinScale = 0.75f;
+        private const float LeastHeight = 640f;
         private const float Width = 860f;
         private const float Height = 800f;
         private static readonly string[] Tabs = { "Players", "Logins", "Money log", "Admin actions", "Invites", "Give / take money", "Apartments", "Items", "Jobs", "Police and law", "Companies", "Cars" };
@@ -220,13 +219,14 @@ namespace CityGame.UI
             {
                 return;
             }
-            float scale = Mathf.Max(MinScale, Screen.height / ReferenceHeight);
+            UiTheme.Begin();
+            float scale = UiTheme.Scale(Width, LeastHeight);
             Matrix4x4 previous = GUI.matrix;
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
             float height = Mathf.Min(Height, Screen.height / scale - 16f);
             GUILayout.BeginArea(new Rect((Screen.width / scale - Width) * 0.5f, (Screen.height / scale - height) * 0.5f, Width, height), IsAdmin ? "Admin" : "Invites", GUI.skin.window);
 
-            int next = IsAdmin ? GUILayout.SelectionGrid(tab, Tabs, 5) : tab;
+            int next = IsAdmin ? GUILayout.SelectionGrid(tab, Tabs, 5, UiTheme.Choice) : tab;
             if (next != tab)
             {
                 // The other tab has other controls, so it starts with the next frame and not halfway through this one.

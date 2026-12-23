@@ -33,6 +33,7 @@ namespace CityGame.World.EditorTools
             List<Spot> list = new List<Spot>
             {
                 new Spot { name = "old city spawn", place = new Vector3(-7f, 0.3f, 7f), yaw = 90f, low = true, medium = true },
+                new Spot { name = "park with trees", place = new Vector3(0f, 0.3f, -70f), yaw = 180f, low = true, medium = true },
                 new Spot { name = "canal street", place = new Vector3(185f, 0.3f, 9f), yaw = 80f },
                 new Spot { name = "in the cafe", place = new Vector3(236f, 0.3f, 23.2f), yaw = 330f },
                 new Spot { name = "in an apartment", place = new Vector3(281f, 0.3f, -26f), yaw = 335f },

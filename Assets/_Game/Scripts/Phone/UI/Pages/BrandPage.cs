@@ -12,8 +12,6 @@ namespace CityGame.Phones.UI
         private const float AskSeconds = 2f;
         private const float MapHeight = 210f;
         private const float MetresShown = 70f;
-        private static readonly Color CarColour = new Color(1f, 0.75f, 0.15f);
-        private static readonly Color MeColour = new Color(0.2f, 0.75f, 1f);
 
         private readonly PhoneAppInfo app;
         private PhoneBrandCarsView cars;
@@ -125,7 +123,7 @@ namespace CityGame.Phones.UI
         private IEnumerator MakePicture(int area)
         {
             yield return null;
-            picture = PhoneMap.Get(area);
+            picture = PhoneMap.Get(area, true);
             pictureArea = area;
             making = false;
         }
@@ -149,19 +147,19 @@ namespace CityGame.Phones.UI
             Vector2 middle = map.size * 0.5f;
             float unitsPerMetre = map.width / (2f * MetresShown);
             Vector2 corner = middle + new Vector2(covers.xMin - car.x, car.z - covers.yMax) * unitsPerMetre;
-            Ui.Picture(new Rect(corner.x, corner.y, covers.width * unitsPerMetre, covers.height * unitsPerMetre), picture, Color.white);
-            Dot(middle, 8f, CarColour);
+            Ui.Picture(new Rect(corner.x, corner.y, covers.width * unitsPerMetre, covers.height * unitsPerMetre), picture, Theme.picture);
+            Dot(middle, 8f, Theme.good);
             Transform eye = Camera.main != null ? Camera.main.transform : null;
             if (eye != null)
             {
-                Dot(middle + new Vector2(eye.position.x - car.x, car.z - eye.position.z) * unitsPerMetre, 5f, MeColour);
+                Dot(middle + new Vector2(eye.position.x - car.x, car.z - eye.position.z) * unitsPerMetre, 5f, Theme.accent);
             }
             GUI.EndGroup();
         }
 
         private void Dot(Vector2 at, float radius, Color colour)
         {
-            Ui.Fill(new Rect(at.x - radius - 2f, at.y - radius - 2f, 2f * radius + 4f, 2f * radius + 4f), Color.black, radius + 2f);
+            Ui.Fill(new Rect(at.x - radius - 2f, at.y - radius - 2f, 2f * radius + 4f, 2f * radius + 4f), Theme.card, radius + 2f);
             Ui.Fill(new Rect(at.x - radius, at.y - radius, 2f * radius, 2f * radius), colour, radius);
         }
     }

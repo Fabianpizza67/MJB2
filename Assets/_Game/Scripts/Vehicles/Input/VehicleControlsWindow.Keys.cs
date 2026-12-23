@@ -88,7 +88,7 @@ namespace CityGame.Vehicles
             {
                 BuildSections();
             }
-            shownSection = GUILayout.Toolbar(shownSection, SectionNames);
+            shownSection = GUILayout.Toolbar(shownSection, SectionNames, UiTheme.Choice);
             GUILayout.Space(4f);
             if (rebinding != null)
             {
@@ -102,7 +102,7 @@ namespace CityGame.Vehicles
             }
             for (int i = 0; i < clashes.Count; i++)
             {
-                GUILayout.Label("<color=#ffb03a>Used twice: " + clashes[i] + "</color>", Rich());
+                GUILayout.Label((UiPrefs.HighContrast ? "<color=#ffe000>Used twice: " : "<color=#93450f>Used twice: ") + clashes[i] + "</color>", Rich());
             }
             GUILayout.BeginHorizontal();
             GUILayout.Label(string.Empty, GUILayout.Width(LabelWidth));
@@ -138,11 +138,17 @@ namespace CityGame.Vehicles
             GUI.enabled = true;
         }
 
+        private static int richVersion;
         private static GUIStyle richLabel;
 
         private static GUIStyle Rich()
         {
-            return richLabel ?? (richLabel = new GUIStyle(GUI.skin.label) { richText = true });
+            if (richLabel == null || richVersion != UiTheme.Version)
+            {
+                richVersion = UiTheme.Version;
+                richLabel = new GUIStyle(GUI.skin.label) { richText = true };
+            }
+            return richLabel;
         }
 
         private void DrawCell(KeyRow row, List<int> indices, float width)

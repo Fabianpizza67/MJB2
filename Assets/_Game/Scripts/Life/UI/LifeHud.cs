@@ -58,15 +58,17 @@ namespace CityGame.Life.UI
         private static void DrawNeed(Rect rect, string icon, int left)
         {
             int warn = LifeClient.Needs.warn;
-            Color colour = left > warn ? new Color(0.92f, 0.94f, 0.95f) : left > warn / 2 ? new Color(1f, 0.66f, 0.2f) : new Color(1f, 0.32f, 0.26f);
+            Color colour = left > warn ? UiTheme.Colours.text : left > warn / 2 ? UiTheme.Colours.accent : UiTheme.Colours.bad;
             if (left <= warn / 2 && Mathf.Repeat(Time.unscaledTime, 1f) > 0.7f)
             {
                 colour.a = 0.35f;
             }
-            LifeUi.Fill(new Rect(rect.x - 2f, rect.y - 2f, rect.width + 4f, rect.height + 4f), new Color(0f, 0f, 0f, 0.55f));
+            UiTheme.Panel(new Rect(rect.x - 2f, rect.y - 2f, rect.width + 4f, rect.height + 4f), 7f);
             Texture2D texture = Phones.UI.PhoneIcons.Get(icon);
             Color old = GUI.color;
-            GUI.color = new Color(1f, 1f, 1f, 0.2f);
+            Color empty = UiTheme.Colours.text;
+            empty.a = 0.22f;
+            GUI.color = empty;
             GUI.DrawTexture(rect, texture);
             GUI.color = colour;
             float part = Mathf.Clamp01(left / 100f);
@@ -78,7 +80,7 @@ namespace CityGame.Life.UI
         {
             float x = (width - Pack.Pockets * SlotSize - (Pack.Pockets - 1) * Gap) * 0.5f;
             float y = height - SlotSize - 14f;
-            LifeUi.Fill(new Rect(x - 6f, y - 6f, Pack.Pockets * (SlotSize + Gap) - Gap + 12f, SlotSize + 12f), new Color(0f, 0f, 0f, 0.4f));
+            UiTheme.Panel(new Rect(x - 6f, y - 6f, Pack.Pockets * (SlotSize + Gap) - Gap + 12f, SlotSize + 12f));
             int held = controls.HeldSlot;
             for (int i = 0; i < Pack.Pockets; i++)
             {
@@ -86,9 +88,7 @@ namespace CityGame.Life.UI
             }
             if (controls.UsePart >= 0f)
             {
-                Rect bar = new Rect(width * 0.5f - 130f, y - 34f, 260f, 12f);
-                LifeUi.Fill(new Rect(bar.x - 3f, bar.y - 3f, bar.width + 6f, bar.height + 6f), new Color(0f, 0f, 0f, 0.6f));
-                LifeUi.Fill(new Rect(bar.x, bar.y, bar.width * controls.UsePart, bar.height), new Color(0.45f, 0.78f, 0.5f));
+                UiTheme.Bar(new Rect(width * 0.5f - 133f, y - 37f, 266f, 18f), controls.UsePart, UiTheme.Colours.good);
             }
         }
     }

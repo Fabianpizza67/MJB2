@@ -14,6 +14,7 @@ namespace CityGame.Life.UI
     public sealed class LifeWindow : MonoBehaviour, IVisualOnly
     {
         private const float Width = 620f;
+        private const float LeastHeight = 600f;
         private const float MaxDistance = 5f;
         private const string Field = "life_typed";
 
@@ -208,7 +209,7 @@ namespace CityGame.Life.UI
                 return;
             }
             LifeUi.Prepare();
-            float scale = Mathf.Max(0.8f, Screen.height / LifeUi.ReferenceHeight);
+            float scale = UiTheme.Scale(Width, LeastHeight);
             Matrix4x4 before = GUI.matrix;
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
             float most = Screen.height / scale - 60f;
@@ -218,9 +219,9 @@ namespace CityGame.Life.UI
             {
                 inner += RowHeight(page.rows[i]);
             }
-            float tall = Mathf.Min(most, 150f + textTall + inner + (page.input.Length > 0 ? 40f : 0f));
+            float tall = Mathf.Min(most, 156f + textTall + inner + (page.input.Length > 0 ? 40f : 0f));
             Rect place = new Rect((Screen.width / scale - Width) * 0.5f, (Screen.height / scale - tall) * 0.5f, Width, tall);
-            LifeUi.Fill(place, LifeUi.Panel);
+            UiTheme.Panel(place, 14f);
             GUILayout.BeginArea(new Rect(place.x + 20f, place.y + 14f, place.width - 40f, place.height - 28f));
             GUILayout.Label(page.title, LifeUi.Title);
             GUILayout.Label(LifeClient.Waiting ? "One moment..." : string.IsNullOrEmpty(page.answer) ? " " : page.answer, LifeUi.ButtonFocusText, GUILayout.Height(24f));
@@ -248,7 +249,7 @@ namespace CityGame.Life.UI
                 {
                     Rect r = GUILayoutUtility.GetLastRect();
                     ColorUtility.TryParseHtmlString(row.colour, out Color colour);
-                    LifeUi.Icon(new Rect(r.x + 8f, r.y + 4f, 26f, 26f), row.icon, Color.Lerp(colour, Color.white, 0.18f));
+                    LifeUi.Icon(new Rect(r.x + 8f, r.y + 4f, 26f, 26f), row.icon, LifeUi.OnCard(colour));
                 }
             }
             GUILayout.EndScrollView();
@@ -262,7 +263,7 @@ namespace CityGame.Life.UI
                 typing = GUI.GetNameOfFocusedControl() == Field;
                 GUILayout.EndHorizontal();
             }
-            if (GUILayout.Button("Close", focus == page.rows.Count ? LifeUi.ButtonFocus : LifeUi.Button, GUILayout.Height(32f)))
+            if (GUILayout.Button("Close", focus == page.rows.Count ? UiTheme.Focus : GUI.skin.button, GUILayout.Height(32f)))
             {
                 chosen = page.rows.Count;
             }

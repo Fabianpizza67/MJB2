@@ -32,9 +32,7 @@ namespace CityGame.Characters.UI
         private GUIStyle fieldStyle;
         private GUIStyle keyStyle;
         private GUIStyle keyFocusStyle;
-        private Texture2D panelTexture;
-        private Texture2D focusTexture;
-        private Texture2D backdropTexture;
+        private int themeVersion;
         private Rect lastViewport;
 
         private static float PanelWidthFor(float screenWidth)
@@ -56,6 +54,7 @@ namespace CityGame.Characters.UI
             {
                 return;
             }
+            UiTheme.Begin();
             MakeStyles();
             float scale = Screen.height / ReferenceHeight;
             Matrix4x4 previous = GUI.matrix;
@@ -71,9 +70,9 @@ namespace CityGame.Characters.UI
             float previewWidth = viewport.width * screenWidth;
 
             // Everything right of the preview is covered, so the world (not drawn now) never shows through.
-            GUI.DrawTexture(new Rect(previewWidth, 0f, screenWidth - previewWidth, ReferenceHeight), backdropTexture);
+            GUI.DrawTexture(new Rect(previewWidth, 0f, screenWidth - previewWidth, ReferenceHeight), Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f, UiTheme.Colours.over, 0f, 0f);
             Rect panel = new Rect(screenWidth - panelWidth - Margin, Margin, panelWidth, ReferenceHeight - Margin * 2f);
-            GUI.DrawTexture(panel, panelTexture);
+            UiTheme.Panel(panel, 16f);
 
             HandleTextEvents();
             HandleDrag(previewWidth);
@@ -183,7 +182,8 @@ namespace CityGame.Characters.UI
             Row target = rows[index];
             if (index == row && typing == 0)
             {
-                GUI.DrawTexture(rect, focusTexture);
+                UiTheme.Fill(rect, UiTheme.Colours.over, 8f);
+                UiTheme.Line(rect, UiTheme.Colours.accent, 2.5f, 8f);
             }
             if (Event.current.type == EventType.MouseDown && rect.Contains(Event.current.mousePosition))
             {
@@ -281,7 +281,7 @@ namespace CityGame.Characters.UI
         private void DrawKeyboard(Rect inner)
         {
             Rect area = new Rect(inner.x, inner.yMax - 470f, inner.width, 340f);
-            GUI.DrawTexture(new Rect(area.x - 8f, area.y - 58f, area.width + 16f, area.height + 66f), panelTexture);
+            UiTheme.Panel(new Rect(area.x - 8f, area.y - 58f, area.width + 16f, area.height + 66f));
             string label = (typing == 1 ? "First name: " : "Last name: ") + keyboard.Text + "_";
             GUI.Label(new Rect(area.x, area.y - 52f, area.width, 44f), label, titleStyle);
             if (keyboard.Draw(area, keyStyle, keyFocusStyle))
@@ -381,47 +381,29 @@ namespace CityGame.Characters.UI
 
         private void MakeStyles()
         {
-            if (titleStyle != null)
+            if (titleStyle != null && themeVersion == UiTheme.Version)
             {
                 return;
             }
-            panelTexture = Solid(new Color(0.1f, 0.11f, 0.13f, 0.96f));
-            focusTexture = Solid(new Color(0.32f, 0.5f, 0.7f, 0.45f));
-            backdropTexture = Solid(new Color(0.78f, 0.8f, 0.83f, 1f));
-            Color text = new Color(0.93f, 0.94f, 0.95f);
+            themeVersion = UiTheme.Version;
+            UiPalette c = UiTheme.Colours;
             titleStyle = new GUIStyle(GUI.skin.label) { fontSize = 28, fontStyle = FontStyle.Bold, wordWrap = false, clipping = TextClipping.Clip };
-            titleStyle.normal.textColor = text;
             textStyle = new GUIStyle(GUI.skin.label) { fontSize = 19, wordWrap = true };
-            textStyle.normal.textColor = text;
             smallStyle = new GUIStyle(GUI.skin.label) { fontSize = 16, wordWrap = true };
-            smallStyle.normal.textColor = new Color(0.72f, 0.75f, 0.79f);
+            smallStyle.normal.textColor = c.faint;
             previewHintStyle = new GUIStyle(smallStyle) { fontSize = 18 };
-            previewHintStyle.normal.textColor = new Color(0.25f, 0.28f, 0.32f);
+            previewHintStyle.normal.textColor = UiPalette.Warm.text;
             warnStyle = new GUIStyle(textStyle);
-            warnStyle.normal.textColor = new Color(1f, 0.72f, 0.45f);
+            warnStyle.normal.textColor = c.warn;
             labelStyle = new GUIStyle(GUI.skin.label) { fontSize = 19, alignment = TextAnchor.MiddleLeft, wordWrap = true };
-            labelStyle.normal.textColor = text;
             valueStyle = new GUIStyle(labelStyle) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, clipping = TextClipping.Clip, wordWrap = false };
             buttonStyle = new GUIStyle(GUI.skin.button) { fontSize = 20, fontStyle = FontStyle.Bold };
             bigButtonStyle = new GUIStyle(GUI.skin.button) { fontSize = 21, fontStyle = FontStyle.Bold, wordWrap = true };
-            tabStyle = new GUIStyle(GUI.skin.button) { fontSize = 18, clipping = TextClipping.Clip };
-            tabActiveStyle = new GUIStyle(tabStyle) { fontStyle = FontStyle.Bold };
-            tabActiveStyle.normal.background = Solid(new Color(0.32f, 0.5f, 0.7f, 1f));
-            tabActiveStyle.normal.textColor = Color.white;
-            tabActiveStyle.hover = tabActiveStyle.normal;
+            tabStyle = new GUIStyle(UiTheme.Choice) { fontSize = 18, clipping = TextClipping.Clip };
+            tabActiveStyle = new GUIStyle(GUI.skin.button) { fontSize = 18, fontStyle = FontStyle.Bold, clipping = TextClipping.Clip };
             fieldStyle = new GUIStyle(GUI.skin.textField) { fontSize = 21, alignment = TextAnchor.MiddleLeft, clipping = TextClipping.Clip };
-            keyStyle = new GUIStyle(GUI.skin.button) { fontSize = 19 };
-            keyFocusStyle = new GUIStyle(keyStyle) { fontStyle = FontStyle.Bold };
-            keyFocusStyle.normal.background = tabActiveStyle.normal.background;
-            keyFocusStyle.normal.textColor = Color.white;
-        }
-
-        private static Texture2D Solid(Color color)
-        {
-            Texture2D texture = new Texture2D(1, 1) { hideFlags = HideFlags.HideAndDontSave };
-            texture.SetPixel(0, 0, color);
-            texture.Apply();
-            return texture;
+            keyStyle = new GUIStyle(UiTheme.Choice) { fontSize = 19 };
+            keyFocusStyle = new GUIStyle(UiTheme.Focus) { fontSize = 19 };
         }
     }
 }

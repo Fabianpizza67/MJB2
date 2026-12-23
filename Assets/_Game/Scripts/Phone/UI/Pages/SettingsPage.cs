@@ -74,7 +74,7 @@ namespace CityGame.Phones.UI
 
         private float DrawDisplay(float y, float width)
         {
-            Ui.Label(new Rect(Pad, y, width, 22f), "Display (phone and health bar, only on this computer)", Theme.small);
+            Ui.Label(new Rect(Pad, y, width, 22f), "Menus, phone and health bar (this computer)", Theme.small);
             y += 26f;
             if (Ui.Button(new Rect(Pad, y, 60f, 42f), "-"))
             {

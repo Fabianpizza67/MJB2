@@ -14,9 +14,6 @@ namespace CityGame.Phones.UI
         private const float MapHeight = 330f;
 
         private static readonly float[] Zooms = { 1f, 2f, 3.5f, 6f };
-        private static readonly Color MeColour = new Color(0.2f, 0.75f, 1f);
-        private static readonly Color StreetColour = new Color(0.75f, 0.9f, 1f);
-        private static readonly Color CarColour = new Color(1f, 0.75f, 0.15f);
 
         private int area;
         private int zoom = 1;
@@ -56,7 +53,7 @@ namespace CityGame.Phones.UI
         private IEnumerator MakePicture(int wanted)
         {
             yield return null;
-            Texture made = PhoneMap.Get(wanted);
+            Texture made = PhoneMap.Get(wanted, true);
             if (wanted == area)
             {
                 picture = made;
@@ -125,7 +122,7 @@ namespace CityGame.Phones.UI
             if (picture != null)
             {
                 Vector2 corner = middle + new Vector2(covers.xMin - centre.x, centre.y - covers.yMax) * pixelsPerMetre;
-                Ui.Picture(new Rect(corner.x, corner.y, covers.width * pixelsPerMetre, covers.height * pixelsPerMetre), picture, Color.white);
+                Ui.Picture(new Rect(corner.x, corner.y, covers.width * pixelsPerMetre, covers.height * pixelsPerMetre), picture, Theme.picture);
             }
             else
             {
@@ -138,13 +135,13 @@ namespace CityGame.Phones.UI
             PhoneMap.Place[] places = PhoneMap.Places[area];
             for (int i = 0; i < places.Length; i++)
             {
-                Mark(middle + To(places[i].x, places[i].z) * pixelsPerMetre, places[i].name, Color.white, zoom > 0);
+                Mark(middle + To(places[i].x, places[i].z) * pixelsPerMetre, places[i].name, Theme.accent, zoom > 0);
             }
             for (int i = 0; cars != null && i < cars.cars.Length; i++)
             {
                 if (covers.Contains(new Vector2(cars.cars[i].x, cars.cars[i].z)))
                 {
-                    Mark(middle + To(cars.cars[i].x, cars.cars[i].z) * pixelsPerMetre, carNames[i], CarColour, true);
+                    Mark(middle + To(cars.cars[i].x, cars.cars[i].z) * pixelsPerMetre, carNames[i], Theme.good, true);
                 }
             }
             if (here && Event.current.type == EventType.Repaint)
@@ -154,8 +151,8 @@ namespace CityGame.Phones.UI
                 // The matrix works on the whole phone, not on this group: turn around the arrow's place there.
                 Vector2 pivot = at + map.position + new Vector2(PhoneWindow.Bezel, PhoneWindow.Bezel);
                 GUI.matrix = previous * Matrix4x4.TRS(pivot, Quaternion.Euler(0f, 0f, yaw), Vector3.one) * Matrix4x4.Translate(-pivot);
-                Ui.Fill(new Rect(at.x - 13f, at.y - 13f, 26f, 26f), new Color(0f, 0f, 0f, 0.55f), 13f);
-                Ui.Picture(new Rect(at.x - 10f, at.y - 10f, 20f, 20f), PhoneIcons.Get("arrow"), MeColour);
+                Ui.Fill(new Rect(at.x - 13f, at.y - 13f, 26f, 26f), Theme.card, 13f);
+                Ui.Picture(new Rect(at.x - 10f, at.y - 10f, 20f, 20f), PhoneIcons.Get("arrow"), Theme.accent);
                 GUI.matrix = previous;
             }
             GUI.EndGroup();
@@ -203,8 +200,7 @@ namespace CityGame.Phones.UI
                     {
                         continue;
                     }
-                    Ui.Label(new Rect(at.x - 79f, at.y - 8f, 160f, 18f), streets[i].name, Theme.smallCentre, Color.black);
-                    Ui.Label(new Rect(at.x - 80f, at.y - 9f, 160f, 18f), streets[i].name, Theme.smallCentre, StreetColour);
+                    MapText(new Rect(at.x - 80f, at.y - 9f, 160f, 18f), streets[i].name, Theme.faint);
                 }
             }
         }
@@ -216,13 +212,23 @@ namespace CityGame.Phones.UI
 
         private void Mark(Vector2 at, string name, Color colour, bool withName)
         {
-            Ui.Fill(new Rect(at.x - 6f, at.y - 6f, 12f, 12f), Color.black, 6f);
+            Ui.Fill(new Rect(at.x - 6f, at.y - 6f, 12f, 12f), Theme.card, 6f);
             Ui.Fill(new Rect(at.x - 4f, at.y - 4f, 8f, 8f), colour, 4f);
             if (withName)
             {
-                Ui.Label(new Rect(at.x - 79f, at.y + 5f, 160f, 18f), name, Theme.smallCentre, Color.black);
-                Ui.Label(new Rect(at.x - 80f, at.y + 4f, 160f, 18f), name, Theme.smallCentre, colour);
+                MapText(new Rect(at.x - 80f, at.y + 4f, 160f, 18f), name, Theme.text);
             }
+        }
+
+        /// <summary>A name on the map with a soft edge in the colour of a card, so it can be read on roads, roofs and water.</summary>
+        private void MapText(Rect at, string text, Color colour)
+        {
+            Color edge = Theme.card;
+            Ui.Label(new Rect(at.x - 1f, at.y, at.width, at.height), text, Theme.smallCentre, edge);
+            Ui.Label(new Rect(at.x + 1f, at.y, at.width, at.height), text, Theme.smallCentre, edge);
+            Ui.Label(new Rect(at.x, at.y - 1f, at.width, at.height), text, Theme.smallCentre, edge);
+            Ui.Label(new Rect(at.x, at.y + 1f, at.width, at.height), text, Theme.smallCentre, edge);
+            Ui.Label(at, text, Theme.smallCentre, colour);
         }
 
         private void BuildCars()

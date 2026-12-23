@@ -195,6 +195,8 @@ namespace CityGame.Phones.UI
 
             Rect screen = new Rect(0f, 0f, Width - 2f * Bezel, Height - 2f * Bezel);
             PhoneTheme theme = PhoneTheme.Current;
+            UiTheme.Begin();
+            GUI.skin.settings.cursorColor = theme.text;
             // The case and the line above it only need to be drawn. Begin reads the mouse and may run only once per event: a second one would
             // find the button already let go, and no click would ever count.
             Ui.Fill(new Rect(0f, 0f, Width, Height), theme.body, 38f);
@@ -225,8 +227,8 @@ namespace CityGame.Phones.UI
         private void DrawHint(PhoneTheme theme)
         {
             Rect pill = new Rect(0f, -HintHeight + 4f, Width, HintHeight - 10f);
-            Ui.Fill(pill, Focused ? theme.accent : new Color(0f, 0f, 0f, 0.72f), 12f);
-            Ui.Label(pill, Hint, theme.smallCentre, Focused ? theme.onAccent : Color.white);
+            Ui.Fill(pill, Focused ? theme.accent : theme.note, 12f);
+            Ui.Label(pill, Hint, theme.smallCentre, Focused ? theme.onAccent : theme.onNote);
         }
 
         private void DrawStatus(Rect screen, PhoneTheme theme)
@@ -347,8 +349,8 @@ namespace CityGame.Phones.UI
                 return;
             }
             Rect box = new Rect(14f, body.yMax - 66f, body.width - 28f, 58f);
-            Ui.Fill(box, theme.contrast ? Color.white : new Color(0.03f, 0.04f, 0.05f, 0.96f), 12f);
-            Ui.Label(new Rect(box.x + 10f, box.y, box.width - 20f, box.height), toast, theme.centre, theme.contrast ? Color.black : Color.white);
+            Ui.Fill(box, theme.note, 12f);
+            Ui.Label(new Rect(box.x + 10f, box.y, box.width - 20f, box.height), toast, theme.centre, theme.onNote);
         }
     }
 }

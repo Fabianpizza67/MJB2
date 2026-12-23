@@ -27,6 +27,7 @@ namespace CityGame.UI
         }
 
         private readonly List<Block> blocks = new List<Block>(8);
+        private int themeVersion;
         private GUIStyle promptStyle;
         private GUIStyle messageStyle;
         private GUIStyle panelStyle;
@@ -46,6 +47,7 @@ namespace CityGame.UI
             {
                 return;
             }
+            UiTheme.Begin();
             CreateStyles();
 
             float scale = Screen.height / ReferenceHeight;
@@ -61,8 +63,11 @@ namespace CityGame.UI
                 string prompt = interactor != null && interactor.Target != null ? interactor.Target.Prompt : null;
                 if (!string.IsNullOrEmpty(prompt))
                 {
-                    GUI.Label(new Rect(width * 0.5f - 300f, height * 0.5f + 24f, 600f, 60f), GuiText.Of(prompt), promptStyle);
-                    DrawProgress(interactor.Target.Progress, width * 0.5f, height * 0.5f + 60f);
+                    GUIContent text = GuiText.Of(prompt);
+                    float wide = Mathf.Min(promptStyle.CalcSize(text).x, 620f);
+                    float tall = promptStyle.CalcHeight(text, wide);
+                    GUI.Label(new Rect((width - wide) * 0.5f, height * 0.5f + 22f, wide, tall), text, promptStyle);
+                    DrawProgress(interactor.Target.Progress, width * 0.5f, height * 0.5f + 34f + tall);
                 }
             }
 
@@ -116,26 +121,20 @@ namespace CityGame.UI
             {
                 return;
             }
-            Color before = GUI.color;
-            GUI.color = new Color(0f, 0f, 0f, 0.6f);
-            GUI.DrawTexture(new Rect(centre - BarWidth * 0.5f - 3f, y - 3f, BarWidth + 6f, 18f), Texture2D.whiteTexture);
-            GUI.color = new Color(1f, 0.75f, 0.2f);
-            GUI.DrawTexture(new Rect(centre - BarWidth * 0.5f, y, BarWidth * Mathf.Clamp01(progress), 12f), Texture2D.whiteTexture);
-            GUI.color = before;
+            UiTheme.Bar(new Rect(centre - BarWidth * 0.5f - 3f, y - 3f, BarWidth + 6f, 18f), progress, UiTheme.Colours.accent);
         }
 
         private void CreateStyles()
         {
-            if (promptStyle != null)
+            if (promptStyle != null && themeVersion == UiTheme.Version)
             {
                 return;
             }
-            promptStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.UpperCenter, fontSize = 20, fontStyle = FontStyle.Bold, wordWrap = true };
-            promptStyle.normal.textColor = Color.white;
+            themeVersion = UiTheme.Version;
+            blocks.Clear();
+            promptStyle = new GUIStyle(GUI.skin.box) { alignment = TextAnchor.MiddleCenter, fontSize = 18, fontStyle = FontStyle.Bold, wordWrap = true, padding = new RectOffset(14, 14, 6, 6) };
             messageStyle = new GUIStyle(GUI.skin.box) { alignment = TextAnchor.MiddleCenter, fontSize = 18, wordWrap = true };
-            messageStyle.normal.textColor = new Color(1f, 0.95f, 0.7f);
             panelStyle = new GUIStyle(GUI.skin.box) { alignment = TextAnchor.UpperLeft, fontSize = 16, wordWrap = true, padding = new RectOffset(10, 10, 8, 8) };
-            panelStyle.normal.textColor = Color.white;
         }
     }
 }

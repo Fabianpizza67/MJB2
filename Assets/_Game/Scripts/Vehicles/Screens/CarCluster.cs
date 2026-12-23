@@ -15,10 +15,10 @@ namespace CityGame.Vehicles.Screens
         public const float Height = 140f;
         private const float Sweep = 125f;
 
-        private static readonly Color Back = new Color(0.04f, 0.05f, 0.065f);
-        private static readonly Color Face = new Color(0.09f, 0.1f, 0.12f);
+        private static Color Back => CarScreenPrefs.Warm ? new Color(0.09f, 0.065f, 0.05f) : new Color(0.04f, 0.05f, 0.065f);
+        private static Color Face => CarScreenPrefs.Warm ? new Color(0.17f, 0.13f, 0.1f) : new Color(0.09f, 0.1f, 0.12f);
         private static readonly Color Needle = new Color(1f, 0.32f, 0.16f);
-        private static readonly Color InfoGlass = new Color(0.05f, 0.1f, 0.17f);
+        private static Color InfoGlass => CarScreenPrefs.Warm ? new Color(0.14f, 0.1f, 0.075f) : new Color(0.05f, 0.1f, 0.17f);
         private static readonly Color Good = new Color(0.35f, 0.9f, 0.5f);
         private static readonly Color Low = new Color(1f, 0.55f, 0.15f);
 

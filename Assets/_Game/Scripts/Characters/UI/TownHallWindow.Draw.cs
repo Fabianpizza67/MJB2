@@ -21,14 +21,15 @@ namespace CityGame.Characters.UI
             {
                 return;
             }
+            UiTheme.Begin();
             MakeStyles();
-            float scale = Screen.height / ReferenceHeight;
+            float scale = UiTheme.Scale(Width, Tall);
             Matrix4x4 previous = GUI.matrix;
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
             float screenWidth = Screen.width / scale;
             float width = Mathf.Min(Width, screenWidth - 40f);
-            Rect area = new Rect((screenWidth - width) * 0.5f, 150f, width, 780f);
-            GUI.Box(area, GUIContent.none);
+            Rect area = new Rect((screenWidth - width) * 0.5f, (Screen.height / scale - Tall) * 0.5f, width, Tall);
+            UiTheme.Panel(area, 14f);
             GUILayout.BeginArea(new Rect(area.x + 24f, area.y + 20f, area.width - 48f, area.height - 40f));
             switch (page)
             {
@@ -47,7 +48,7 @@ namespace CityGame.Characters.UI
             if (typing != 0)
             {
                 Rect keys = new Rect(area.x + 24f, area.yMax - 330f, area.width - 48f, 250f);
-                GUI.Box(new Rect(keys.x - 10f, keys.y - 60f, keys.width + 20f, keys.height + 70f), GUIContent.none);
+                UiTheme.Panel(new Rect(keys.x - 10f, keys.y - 60f, keys.width + 20f, keys.height + 70f));
                 GUI.Label(new Rect(keys.x, keys.y - 54f, keys.width, 44f), keyboard.Text + "_", titleStyle);
                 if (keyboard.Draw(keys, buttonStyle, focusStyle))
                 {
@@ -173,22 +174,17 @@ namespace CityGame.Characters.UI
 
         private void MakeStyles()
         {
-            if (titleStyle != null)
+            if (titleStyle != null && themeVersion == UiTheme.Version)
             {
                 return;
             }
+            themeVersion = UiTheme.Version;
             titleStyle = new GUIStyle(GUI.skin.label) { fontSize = 26, fontStyle = FontStyle.Bold, wordWrap = true };
             textStyle = new GUIStyle(GUI.skin.label) { fontSize = 18, wordWrap = true };
             warnStyle = new GUIStyle(textStyle);
-            warnStyle.normal.textColor = new Color(1f, 0.72f, 0.45f);
+            warnStyle.normal.textColor = UiTheme.Colours.warn;
             buttonStyle = new GUIStyle(GUI.skin.button) { fontSize = 19, wordWrap = true };
-            focusStyle = new GUIStyle(buttonStyle) { fontStyle = FontStyle.Bold };
-            Texture2D focusTexture = new Texture2D(1, 1) { hideFlags = HideFlags.HideAndDontSave };
-            focusTexture.SetPixel(0, 0, new Color(0.32f, 0.5f, 0.7f, 1f));
-            focusTexture.Apply();
-            focusStyle.normal.background = focusTexture;
-            focusStyle.normal.textColor = Color.white;
-            focusStyle.hover = focusStyle.normal;
+            focusStyle = new GUIStyle(UiTheme.Focus) { fontSize = 19, wordWrap = true };
         }
     }
 }

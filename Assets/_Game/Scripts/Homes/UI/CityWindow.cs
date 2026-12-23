@@ -25,8 +25,7 @@ namespace CityGame.Homes.UI
     public sealed partial class CityWindow : MonoBehaviour
     {
         private const float Width = 560f;
-        private const float ReferenceHeight = 1080f;
-        private const float MinScale = 0.8f;
+        private const float LeastHeight = 600f;
         private const float MaxDistance = 4.5f;
         private const float AnswerSeconds = 4f;
 
@@ -56,6 +55,7 @@ namespace CityGame.Homes.UI
         private string answer;
         private string title;
         private Vector3 openedAt;
+        private int themeVersion;
         private GUIStyle textStyle;
         private GUIStyle focusStyle;
 
@@ -222,21 +222,18 @@ namespace CityGame.Homes.UI
 
         private void OnGUI()
         {
-            if (textStyle == null)
+            UiTheme.Begin();
+            if (textStyle == null || themeVersion != UiTheme.Version)
             {
+                themeVersion = UiTheme.Version;
                 textStyle = new GUIStyle(GUI.skin.label) { fontSize = 16, wordWrap = true };
-                focusStyle = new GUIStyle(GUI.skin.button) { fontSize = 16 };
-                focusStyle.normal.textColor = new Color(1f, 0.85f, 0.45f);
+                focusStyle = new GUIStyle(UiTheme.Focus) { fontSize = 15 };
             }
-            float scale = Mathf.Max(MinScale, Screen.height / ReferenceHeight);
+            float scale = UiTheme.Scale(Width, LeastHeight);
             Matrix4x4 previous = GUI.matrix;
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
-            float height = Mathf.Min(170f + rows.Count * 36f + (page == CityPage.CashMachine || page == CityPage.BankCounter ? 40f : 0f), Screen.height / scale - 16f);
+            float height = Mathf.Min(190f + rows.Count * 36f + (page == CityPage.CashMachine || page == CityPage.BankCounter ? 40f : 0f), Screen.height / scale - 16f);
             Rect place = new Rect((Screen.width / scale - Width) * 0.5f, (Screen.height / scale - height) * 0.5f, Width, height);
-            Color colour = GUI.color;
-            GUI.color = new Color(0.07f, 0.08f, 0.1f, 0.88f);
-            GUI.DrawTexture(place, Texture2D.whiteTexture);
-            GUI.color = colour;
             GUILayout.BeginArea(place, title, GUI.skin.window);
             GUILayout.Label(Time.unscaledTime < waitingUntil ? "One moment..." : answer ?? " ", textStyle, GUILayout.Height(48f));
             Action chosen = null;

@@ -27,6 +27,7 @@ namespace CityGame.Phones.UI
 
         private const int PhotoWidth = 768;
         private const int PlanWidth = 384;
+        private const int WarmWidth = 768;
         private const float CameraHeight = 120f;
         private const float NoonHours = 13f;
 
@@ -111,6 +112,8 @@ namespace CityGame.Phones.UI
             }
         };
 
+        /// <summary>The drawn plans in the warm colours of the phone, at every quality level.</summary>
+        private static readonly Texture2D[] MadeWarm = new Texture2D[Count];
         private static readonly Texture[] Made = new Texture[Count];
         private static readonly bool[] MadeAsPhoto = new bool[Count];
 
@@ -136,9 +139,20 @@ namespace CityGame.Phones.UI
 
         public static bool UsesPhoto => QualityTier.Current != GraphicsPreset.Low;
 
-        /// <summary>Call it outside of OnGUI (it can render): the picture, made the first time and again after a change to or from Low.</summary>
-        public static Texture Get(int area)
+        /// <summary>
+        /// Call it outside of OnGUI (it can render): the picture, made the first time and again after a change to or from Low. Warm is the plan in the
+        /// colours of the menus (the phone); otherwise the photo or plan of the car screens.
+        /// </summary>
+        public static Texture Get(int area, bool warm = false)
         {
+            if (warm)
+            {
+                if (MadeWarm[area] == null)
+                {
+                    MadeWarm[area] = area == City || area == TestArea ? Plan(area, MapColours.Warm) : IslandPlan.Draw(Areas[area], MapColours.Warm);
+                }
+                return MadeWarm[area];
+            }
             bool photo = UsesPhoto && (area == City || area == TestArea);
             RenderTexture lost = Made[area] as RenderTexture;
             if (Made[area] != null && MadeAsPhoto[area] == photo && (lost == null || lost.IsCreated()))
@@ -146,7 +160,7 @@ namespace CityGame.Phones.UI
                 return Made[area];
             }
             Release(area);
-            Made[area] = photo ? Photo(area) : area == City || area == TestArea ? Plan(area) : IslandPlan.Draw(Areas[area]);
+            Made[area] = photo ? Photo(area) : area == City || area == TestArea ? Plan(area, MapColours.Classic) : IslandPlan.Draw(Areas[area], MapColours.Classic);
             MadeAsPhoto[area] = photo;
             return Made[area];
         }
@@ -209,19 +223,12 @@ namespace CityGame.Phones.UI
             return target;
         }
 
-        // ---------------------------------------------------------------- the plan for Low
+        // ---------------------------------------------------------------- the drawn plan
 
-        public static readonly Color32 Water = new Color32(70, 110, 135, 255);
-        public static readonly Color32 Houses = new Color32(150, 105, 85, 255);
-        public static readonly Color32 Paving = new Color32(150, 148, 140, 255);
-        public static readonly Color32 Road = new Color32(72, 74, 78, 255);
-        public static readonly Color32 Green = new Color32(92, 130, 80, 255);
-        public static readonly Color32 Building = new Color32(190, 165, 110, 255);
-
-        private static Texture2D Plan(int area)
+        private static Texture2D Plan(int area, MapColours c)
         {
             Rect covers = Areas[area];
-            int width = PlanWidth;
+            int width = c == MapColours.Warm ? WarmWidth : PlanWidth;
             int height = Mathf.RoundToInt(width * covers.height / covers.width);
             Color32[] pixels = new Color32[width * height];
             for (int y = 0; y < height; y++)
@@ -230,7 +237,7 @@ namespace CityGame.Phones.UI
                 for (int x = 0; x < width; x++)
                 {
                     float wx = covers.xMin + (x + 0.5f) * covers.width / width;
-                    pixels[y * width + x] = area == City ? CityColour(wx, z) : TestColour(wx - VehicleTestAreaLayout.Centre.x, z - VehicleTestAreaLayout.Centre.z);
+                    pixels[y * width + x] = area == City ? CityColour(wx, z, c) : TestColour(wx - VehicleTestAreaLayout.Centre.x, z - VehicleTestAreaLayout.Centre.z, c);
                 }
             }
             Texture2D texture = new Texture2D(width, height, TextureFormat.RGBA32, false)
@@ -242,68 +249,68 @@ namespace CityGame.Phones.UI
             return texture;
         }
 
-        private static Color32 CityColour(float x, float z)
+        private static Color32 CityColour(float x, float z, MapColours c)
         {
             float ax = Mathf.Abs(x);
             if (ax > MapLayout.PlayHalfX || Mathf.Abs(z) > MapLayout.PlayHalfZ)
             {
-                return Water;
+                return c.water;
             }
             for (int i = 0; i < MapLayout.NewBridges.Length; i++)
             {
                 BridgeSpot bridge = MapLayout.NewBridges[i];
                 if (Mathf.Abs(x - bridge.x) < (bridge.type == BridgeType.Road ? 4f : 2f) && Mathf.Abs(z - bridge.canalZ) < 7f)
                 {
-                    return bridge.type == BridgeType.Road ? Road : Paving;
+                    return bridge.type == BridgeType.Road ? c.road : c.paving;
                 }
             }
             if (Mathf.Abs(z) < 7f && (ax < 4f || Mathf.Abs(x - 40f) < 2f))
             {
-                return Road;
+                return c.road;
             }
             if (MapLayout.OverCanal(x, z))
             {
-                return Water;
+                return c.water;
             }
             if (Mathf.Abs(x - MapLayout.TownHallX) < 15f && z > MapLayout.TownHallFrontZ || Mathf.Abs(x - 14f) < 8f && z > 17f && z < 28f)
             {
-                return Building;
+                return c.building;
             }
             bool square = x > MapLayout.SquareMinX && x < MapLayout.SquareMaxX;
             if (Mathf.Abs(Mathf.Abs(z) - 13f) < 3.5f || (Mathf.Abs(z - 67f) < 3f && !square) || Mathf.Abs(z + 66f) < 3f)
             {
-                return Road;
+                return c.road;
             }
             if (z < MapLayout.ParkNorthZ && x > MapLayout.ParkMinX && x < MapLayout.ParkMaxX)
             {
                 bool path = Mathf.Abs(z + 76.5f) < 1.5f || ax < 1.5f || Mathf.Abs(ax - 60f) < 1.5f;
-                return path ? Paving : new Vector2(x + 30f, z + 85.5f).sqrMagnitude < 25f ? Water : Green;
+                return path ? c.paving : new Vector2(x + 30f, z + 85.5f).sqrMagnitude < 25f ? c.water : c.green;
             }
             for (int i = 0; i < MapLayout.Connectors.Length; i++)
             {
                 if (Mathf.Abs(x - MapLayout.Connectors[i].x) < MapLayout.Connectors[i].y * 0.5f)
                 {
-                    return Paving;
+                    return c.paving;
                 }
             }
             bool rows = Mathf.Abs(z) > 17f && Mathf.Abs(z) < 27f || Mathf.Abs(z) > 38f && Mathf.Abs(z) < 48f && ax < MapLayout.BaseHalfX || Mathf.Abs(z) > 73f && !square;
-            return rows ? Houses : Paving;
+            return rows ? c.houses : c.paving;
         }
 
-        private static Color32 TestColour(float x, float z)
+        private static Color32 TestColour(float x, float z, MapColours c)
         {
             // Distance to the line the oval follows.
             float over = Mathf.Max(Mathf.Abs(x) - VehicleTestAreaLayout.TrackStraightHalf, 0f);
             float ring = Mathf.Abs(Mathf.Sqrt(over * over + z * z) - VehicleTestAreaLayout.TrackRadius);
             if (ring < VehicleTestAreaLayout.TrackWidth * 0.5f)
             {
-                return Road;
+                return c.road;
             }
             if (x > VehicleTestAreaLayout.LotMin.x && x < VehicleTestAreaLayout.LotMax.x && z > VehicleTestAreaLayout.LotMin.y && z < VehicleTestAreaLayout.LotMax.y)
             {
-                return Building;
+                return c.building;
             }
-            return Mathf.Abs(x) < VehicleTestAreaLayout.PavingHalf.x && Mathf.Abs(z) < VehicleTestAreaLayout.PavingHalf.y ? Paving : Green;
+            return Mathf.Abs(x) < VehicleTestAreaLayout.PavingHalf.x && Mathf.Abs(z) < VehicleTestAreaLayout.PavingHalf.y ? c.paving : c.green;
         }
     }
 }

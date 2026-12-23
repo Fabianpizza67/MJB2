@@ -29,6 +29,7 @@ namespace CityGame.Characters.UI
         private bool cardOpen;
         private float cardUntil;
         private string cardTitle;
+        private int themeVersion;
         private GUIStyle titleStyle;
         private string hudText;
         private int hudKey = -1;
@@ -176,17 +177,18 @@ namespace CityGame.Characters.UI
             {
                 return;
             }
-            if (titleStyle == null)
+            UiTheme.Begin();
+            if (titleStyle == null || themeVersion != UiTheme.Version)
             {
+                themeVersion = UiTheme.Version;
                 titleStyle = new GUIStyle(GUI.skin.label) { fontSize = 22, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
-                titleStyle.normal.textColor = Color.white;
             }
             float scale = Screen.height / ReferenceHeight;
             Matrix4x4 previous = GUI.matrix;
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
             float screenWidth = Screen.width / scale;
             Rect card = new Rect((screenWidth - IdCardView.Width) * 0.5f, (ReferenceHeight - IdCardView.Height) * 0.5f, IdCardView.Width, IdCardView.Height);
-            GUI.Box(new Rect(card.x - 20f, card.y - 70f, card.width + 40f, card.height + 150f), GUIContent.none);
+            UiTheme.Panel(new Rect(card.x - 20f, card.y - 70f, card.width + 40f, card.height + 150f), 14f);
             GUI.Label(new Rect(card.x, card.y - 60f, card.width, 44f), cardTitle, titleStyle);
             view.Draw(card);
             if (GUI.Button(new Rect(card.center.x - 110f, card.yMax + 22f, 220f, 44f), "Close (Esc / B)"))

@@ -45,7 +45,7 @@ namespace CityGame.Phones.UI
             float top = Mathf.Min(TallestText, body.height * 0.22f);
             float keyHeight = Mathf.Min(TallestKey, (body.height - top - 8f) / 5f);
             Rect area = new Rect(0f, body.yMax - top - 5f * keyHeight - 8f, body.width, top + 5f * keyHeight + 8f);
-            ui.Fill(area, theme.contrast ? Color.black : new Color(0.05f, 0.06f, 0.08f, 1f), 12f);
+            ui.Fill(area, theme.keys, 12f);
             Rect shown = new Rect(10f, area.y + 8f, area.width - 20f, top - 16f);
             ui.Card(shown, theme.card, 8f);
             // The end of the text stays in view.

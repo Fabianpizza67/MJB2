@@ -25,6 +25,8 @@ namespace CityGame.Characters.UI
         private bool open;
         private int hovered = -1;
         private Vector2 stick;
+        private int themeVersion;
+        private GUIStyle overStyle;
         private GUIStyle slotStyle;
         private GUIStyle hintStyle;
 
@@ -152,10 +154,13 @@ namespace CityGame.Characters.UI
             float scale = Screen.height / ReferenceHeight;
             Matrix4x4 old = GUI.matrix;
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
-            if (slotStyle == null)
+            UiTheme.Begin();
+            if (slotStyle == null || themeVersion != UiTheme.Version)
             {
-                slotStyle = new GUIStyle(GUI.skin.button) { fontSize = 22, wordWrap = true };
-                hintStyle = new GUIStyle(GUI.skin.label) { fontSize = 20, alignment = TextAnchor.MiddleCenter };
+                themeVersion = UiTheme.Version;
+                slotStyle = new GUIStyle(UiTheme.Choice) { fontSize = 20, wordWrap = true };
+                overStyle = new GUIStyle(UiTheme.Focus) { fontSize = 20, wordWrap = true };
+                hintStyle = new GUIStyle(GUI.skin.box) { fontSize = 20, alignment = TextAnchor.MiddleCenter };
             }
             Vector2 center = new Vector2(Screen.width / scale * 0.5f, ReferenceHeight * 0.5f);
             for (int i = 0; i < Emotes.Count; i++)
@@ -163,13 +168,10 @@ namespace CityGame.Characters.UI
                 float angle = i * (360f / Emotes.Count) * Mathf.Deg2Rad;
                 Vector2 at = center + new Vector2(Mathf.Sin(angle), -Mathf.Cos(angle)) * Radius;
                 Rect rect = new Rect(at.x - SlotSize * 0.5f, at.y - SlotSize * 0.25f, SlotSize, SlotSize * 0.5f);
-                Color before = GUI.color;
-                GUI.color = i == hovered ? new Color(1f, 0.85f, 0.4f) : Color.white;
-                if (GUI.Button(rect, Emotes.Names[i + 1], slotStyle))
+                if (GUI.Button(rect, Emotes.Names[i + 1], i == hovered ? overStyle : slotStyle))
                 {
                     Play(i);
                 }
-                GUI.color = before;
             }
             float wait = pose.EmoteCooldownLeft;
             string hint = wait > 0f ? "Wait " + wait.ToString("0.0") + " s" : "Let go of T to play";

@@ -82,7 +82,7 @@ namespace CityGame.Vehicles
             WheelDevices.Candidates(devices);
             GUILayout.Label("Which device is your wheel? Other wheels and joysticks are ignored.");
             GUILayout.BeginHorizontal();
-            if (GUILayout.Toggle(wheel.IsAutomatic, "Automatic", GUI.skin.button) && !wheel.IsAutomatic)
+            if (GUILayout.Toggle(wheel.IsAutomatic, "Automatic", UiTheme.Choice) && !wheel.IsAutomatic)
             {
                 StopSetup();
                 wheel.ChooseAutomatic();
@@ -91,13 +91,13 @@ namespace CityGame.Vehicles
             {
                 bool used = !wheel.IsAutomatic && wheel.Device == devices[i];
                 string name = WheelDevices.NameOf(devices[i]) + (wheel.Device == devices[i] ? " (in use)" : string.Empty);
-                if (GUILayout.Toggle(used, name, GUI.skin.button) && !used)
+                if (GUILayout.Toggle(used, name, UiTheme.Choice) && !used)
                 {
                     StopSetup();
                     wheel.Choose(devices[i]);
                 }
             }
-            if (GUILayout.Toggle(wheel.IsOff, "No wheel", GUI.skin.button) && !wheel.IsOff)
+            if (GUILayout.Toggle(wheel.IsOff, "No wheel", UiTheme.Choice) && !wheel.IsOff)
             {
                 StopSetup();
                 wheel.ChooseNone();
@@ -179,9 +179,9 @@ namespace CityGame.Vehicles
         internal static void Bar(Rect rect, float value, bool centred)
         {
             Color before = GUI.color;
-            GUI.color = new Color(0f, 0f, 0f, 0.6f);
+            GUI.color = UiTheme.Colours.track;
             GUI.DrawTexture(rect, Texture2D.whiteTexture);
-            GUI.color = new Color(0.35f, 0.75f, 0.45f, 1f);
+            GUI.color = UiTheme.Colours.accent;
             float from = centred ? Mathf.Min(0.5f, value) : 0f;
             float to = centred ? Mathf.Max(0.5f, value) : value;
             GUI.DrawTexture(new Rect(rect.x + rect.width * Mathf.Clamp01(from), rect.y + 2f, rect.width * Mathf.Clamp01(to - from), rect.height - 4f), Texture2D.whiteTexture);
@@ -197,7 +197,7 @@ namespace CityGame.Vehicles
             for (int i = 0; i < RangeValues.Length; i++)
             {
                 bool on = Mathf.Approximately(s.range, RangeValues[i]);
-                if (GUILayout.Toggle(on, RangeLabels[i], GUI.skin.button) && !on)
+                if (GUILayout.Toggle(on, RangeLabels[i], UiTheme.Choice) && !on)
                 {
                     s.range = RangeValues[i];
                     rangeText = null;

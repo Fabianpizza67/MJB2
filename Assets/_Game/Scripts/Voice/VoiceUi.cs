@@ -12,10 +12,10 @@ namespace CityGame.Voice
     /// </summary>
     public sealed class VoiceUi : MonoBehaviour
     {
-        private const float ReferenceHeight = 1080f;
+        private const float LeastHeight = 560f;
         private const float Reach = 25f;
         private const float AimDegrees = 9f;
-        private const float Width = 440f;
+        private const float Width = 520f;
         private static readonly string[] ModeNames = { "Push to talk", "Open mic", "Voice activation" };
 
         private static VoiceUi instance;
@@ -220,7 +220,8 @@ namespace CityGame.Voice
             {
                 return;
             }
-            float scale = Mathf.Max(1f, Screen.height / ReferenceHeight) * UiPrefs.Scale;
+            UiTheme.Begin();
+            float scale = UiTheme.Scale(Width, LeastHeight);
             if (Event.current.type == EventType.Repaint || IsOpen)
             {
                 GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
@@ -241,7 +242,7 @@ namespace CityGame.Voice
             }
             if (menuOpen)
             {
-                GUI.Window(7101, new Rect((width - 300f) * 0.5f, (height - 250f) * 0.5f, 300f, 250f), DrawMenu, "Player");
+                GUI.Window(7101, new Rect((width - 320f) * 0.5f, (height - 280f) * 0.5f, 320f, 280f), DrawMenu, "Player");
             }
             else if (setupOpen)
             {
@@ -263,7 +264,7 @@ namespace CityGame.Voice
                 markStyle.normal.textColor = Color.white;
             }
             Rect box = new Rect(width * 0.5f - 60f, height - 56f, 120f, 26f);
-            GUI.DrawTexture(box, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f, new Color(0.1f, 0.5f, 0.2f, 0.75f), 0f, 8f);
+            GUI.DrawTexture(box, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f, UiPalette.Warm.good, 0f, 8f);
             GUI.Label(box, "Talking", markStyle);
         }
 
@@ -367,7 +368,7 @@ namespace CityGame.Voice
         private void DrawModeAndDevice(VoiceClient client)
         {
             int mode = (int)VoiceSettings.Mode;
-            int newMode = GUILayout.Toolbar(mode, ModeNames);
+            int newMode = GUILayout.Toolbar(mode, ModeNames, UiTheme.Choice);
             if (newMode != mode)
             {
                 VoiceSettings.Mode = (MicMode)newMode;
@@ -412,13 +413,11 @@ namespace CityGame.Voice
             GUILayout.Label("Microphone level");
             GUILayout.Label(client.MicInfo + (client.Problem.Length > 0 ? " - " + client.Problem : string.Empty));
             Rect bar = GUILayoutUtility.GetRect(10f, 16f, GUILayout.ExpandWidth(true));
-            GUI.DrawTexture(bar, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f, new Color(0f, 0f, 0f, 0.5f), 0f, 0f);
-            GUI.DrawTexture(new Rect(bar.x, bar.y, bar.width * client.Level, bar.height), Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f,
-                client.Level >= VoiceSettings.Threshold ? new Color(0.3f, 0.8f, 0.3f) : new Color(0.7f, 0.7f, 0.3f), 0f, 0f);
+            UiTheme.Bar(bar, client.Level, client.Level >= VoiceSettings.Threshold ? UiTheme.Colours.good : UiTheme.Colours.focusLine);
             if (VoiceSettings.Mode == MicMode.VoiceActivation)
             {
                 float x = bar.x + bar.width * VoiceSettings.Threshold;
-                GUI.DrawTexture(new Rect(x - 1f, bar.y - 2f, 2f, bar.height + 4f), Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f, Color.white, 0f, 0f);
+                GUI.DrawTexture(new Rect(x - 1f, bar.y - 2f, 2f, bar.height + 4f), Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f, UiTheme.Colours.text, 0f, 0f);
             }
             bool hear = client.HearMyself;
             bool wantHear = GUILayout.Toggle(hear, " Hear myself (a short delay; use headphones)");

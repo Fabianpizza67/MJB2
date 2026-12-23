@@ -1,3 +1,4 @@
+using CityGame.Core;
 using System.Globalization;
 using CityGame.Net;
 using UnityEngine;
@@ -12,6 +13,7 @@ namespace CityGame.Updates
         private const float Edge = 8f;
         private const float Mega = 1024f * 1024f;
 
+        private int themeVersion;
         private GUIStyle window;
         private GUIStyle title;
         private GUIStyle body;
@@ -96,8 +98,7 @@ namespace CityGame.Updates
             GUILayout.Label(unpacking ? "Unpacking..." : "Downloading...", title);
             float part = Mathf.Clamp01(updates.Received / (float)updates.Package.size);
             Rect bar = GUILayoutUtility.GetRect(100f, 22f, GUILayout.ExpandWidth(true));
-            GUI.DrawTexture(bar, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f, new Color(0f, 0f, 0f, 0.6f), 0f, 4f);
-            GUI.DrawTexture(new Rect(bar.x, bar.y, bar.width * part, bar.height), Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f, new Color(0.25f, 0.6f, 0.35f), 0f, 4f);
+            UiTheme.Bar(bar, part, UiTheme.Colours.good);
             if (Time.unscaledTime >= nextProgress)
             {
                 nextProgress = Time.unscaledTime + 0.25f;
@@ -120,15 +121,16 @@ namespace CityGame.Updates
 
         private void CreateStyles()
         {
-            if (title != null)
+            if (title != null && themeVersion == UiTheme.Version)
             {
                 return;
             }
+            themeVersion = UiTheme.Version;
             window = new GUIStyle(GUI.skin.window) { padding = new RectOffset(18, 18, 14, 12) };
             title = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 20, fontStyle = FontStyle.Bold };
             body = new GUIStyle(GUI.skin.label) { wordWrap = true };
             small = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.LowerRight, fontSize = 12 };
-            small.normal.textColor = new Color(1f, 1f, 1f, 0.6f);
+            small.normal.textColor = UiTheme.Colours.faint;
         }
     }
 }

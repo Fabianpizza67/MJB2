@@ -2435,3 +2435,18 @@ Two causes, both older than build 7:
 - **Notifications:** Google accepted the key from the VM; a message marked "only check" to a made up device was refused only because of that device. The watcher runs every minute and finds the server healthy.
 - **Not tested live:** pairing a real phone, a notification on it, and the watcher really finding the live server down.
 - Afterwards the five scratch databases, their user and the two working folders on the VM were removed by name.
+
+## Warm menus, trees, car fixes and the council chamber (decisions made while unattended)
+
+### Part 1: one warm look for all menus
+- **One theme.** `UiPalette` has all interface colours, `UiTheme` makes one skin from them (cream panels, cards, terracotta buttons, rounded corners, drawn in code) and every window starts with `UiTheme.Begin()`. No window has its own colours any more, apart from things that stand for something real (paint colours, the ID card, app icons).
+- **Buttons that do something are terracotta; things to choose from are cards** (tabs, lists, rows of a shop), and terracotta when chosen. A list of ten terracotta bars was hard to read. What the keyboard or controller is on has a dark button with a golden edge.
+- **The HUD changed too** (prompts, messages, money, health, needs, pockets): the grey see-through boxes there were the same glass look.
+- **The phone goes dark by the sun of the game,** 0.4 degrees past the horizon both ways so it does not flicker. Menus stay cream at night; the task only asks this for the phone.
+- **The phone's map is always the drawn plan now,** in paper colours. The photo from above is still used by the car screens.
+- **Car screens:** nothing changed by default. "Car screens in the warm style" is in Settings, Cars, and in the settings of the car screen itself. The dials stay dark in the warm style, because light dials would blind at night.
+- **High contrast** (black, white, yellow) is for all menus now, not only the phone, and can also be set in Settings, Graphics.
+- **Size:** menus follow the height of the screen, never smaller than 85 %, times the size setting (which was only for the phone and the health bar), and never larger than the screen. So ultrawide looks like 16:9.
+- **Not changed:** the ID card (it is a card, not a menu) and the black bars of the arrival film.
+- **Checked:** `City/Run Menu Look Play Test` (new) opens 16 screens at 1366 x 768 and 2560 x 1080 and keeps pictures in Logs; the pictures were looked at. Contrast of every text colour is at least 4.5 (self-test). Phone click test: 973 checks passed. The test adds two sizes called "City test" to the size list of the Game tab.
+- **Not checked:** the online-only screens in use (admin panel, update panel, Esc menu); they use the same skin but no picture was taken.

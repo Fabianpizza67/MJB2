@@ -1,3 +1,4 @@
+using CityGame.Core;
 using System;
 using CityGame.Core.EditorTools;
 using CityGame.Phones.UI;
@@ -17,6 +18,7 @@ namespace CityGame.Phones.EditorTools
             Links();
             Pictures();
             Keys();
+            Look();
         }
 
         private static void Check(bool good, string what)
@@ -83,6 +85,28 @@ namespace CityGame.Phones.EditorTools
                 }
             }
             Check(places, "maps: every named place is inside its own map");
+        }
+
+        /// <summary>Every text of the menus and the phone can be read on what is behind it, and every window fits on a small laptop.</summary>
+        private static void Look()
+        {
+            foreach (UiPalette c in new[] { UiPalette.Warm, UiPalette.WarmNight, UiPalette.Contrast })
+            {
+                Color[,] pairs =
+                {
+                    { c.text, c.panel }, { c.text, c.card }, { c.text, c.over }, { c.faint, c.panel }, { c.faint, c.card }, { c.warn, c.panel }, { c.warn, c.card }, { c.text, c.mine },
+                    { c.onAccent, c.accent }, { c.onAccent, c.accentDown }
+                };
+                float worst = 21f;
+                for (int i = 0; i < pairs.GetLength(0); i++)
+                {
+                    worst = Mathf.Min(worst, UiPalette.Ratio(pairs[i, 0], pairs[i, 1]));
+                }
+                Check(worst >= 4.5f, "look: texts have enough contrast (worst " + worst.ToString("0.0") + ")");
+            }
+            Check(UiTheme.ScaleFor(3440f, 1440f, 1f, 860f, 640f) == UiTheme.ScaleFor(2560f, 1440f, 1f, 860f, 640f), "look: menus are the same size on ultrawide as on 16:9");
+            Check(UiTheme.ScaleFor(1366f, 768f, 1f, 860f, 640f) >= 0.85f && UiTheme.ScaleFor(1366f, 768f, 1.4f, 860f, 640f) * 640f <= 768f, "look: menus stay readable and fit on a small laptop, also at the largest size");
+            Check(PhoneTheme.NightAt(-1f, false) && !PhoneTheme.NightAt(1f, true) && PhoneTheme.NightAt(0f, true) && !PhoneTheme.NightAt(0f, false), "look: the phone is dark after sunset and does not flicker around it");
         }
 
         private static void Keys()

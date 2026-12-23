@@ -35,6 +35,7 @@ namespace CityGame.Vehicles.Screens
         private bool dragging;
         private Vector2 downAt;
         private Vector2 last;
+        private int themeVersion;
         private GUIStyle labelStyle;
 
         public static CarScreenController Instance { get; private set; }
@@ -302,14 +303,15 @@ namespace CityGame.Vehicles.Screens
             {
                 return;
             }
-            if (labelStyle == null)
+            Core.UiTheme.Begin();
+            if (labelStyle == null || themeVersion != Core.UiTheme.Version)
             {
+                themeVersion = Core.UiTheme.Version;
                 labelStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
-                labelStyle.normal.textColor = Color.white;
             }
             labelStyle.fontSize = Mathf.RoundToInt(17f * unit);
             Rect box = new Rect(middle.x - 150f * unit, middle.y + 22f * unit, 300f * unit, 28f * unit);
-            GUI.DrawTexture(box, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f, new Color(0f, 0f, 0f, 0.6f), 0f, 8f * unit);
+            Core.UiTheme.Panel(box, 8f * unit);
             GUI.Label(box, OnScreen ? "Switch the screen on" : CabinLabels.Text(car, Target), labelStyle);
         }
 

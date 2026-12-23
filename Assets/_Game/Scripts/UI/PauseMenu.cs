@@ -11,10 +11,8 @@ namespace CityGame.UI
     /// </summary>
     public class PauseMenu : MonoBehaviour, IVisualOnly
     {
-        private const float ReferenceHeight = 1080f;
-        private const float MinScale = 0.75f;
-        private const float Width = 300f;
-        private const float Height = 274f;
+        private const float Width = 320f;
+        private const float Height = 300f;
 
         [SerializeField] private InputActionAsset controls;
 
@@ -90,7 +88,8 @@ namespace CityGame.UI
             {
                 return;
             }
-            float scale = Mathf.Max(MinScale, Screen.height / ReferenceHeight);
+            UiTheme.Begin();
+            float scale = UiTheme.Scale(Width, Height);
             Matrix4x4 previous = GUI.matrix;
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
             Rect area = new Rect((Screen.width / scale - Width) * 0.5f, (Screen.height / scale - Height) * 0.5f, Width, Height);

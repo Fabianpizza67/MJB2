@@ -1,3 +1,4 @@
+using CityGame.Core;
 using CityGame.Network;
 using UnityEngine;
 
@@ -63,7 +64,7 @@ namespace CityGame.UI
             GUILayout.BeginVertical();
             GUILayout.Label(" ");
             GUILayout.BeginHorizontal();
-            moneyPlace = GUILayout.Toolbar(moneyPlace, MoneyPlaces, GUILayout.Width(140f));
+            moneyPlace = GUILayout.Toolbar(moneyPlace, MoneyPlaces, UiTheme.Choice, GUILayout.Width(140f));
             if (GUILayout.Button("Give", GUILayout.Width(80f)))
             {
                 AskMoney("give");

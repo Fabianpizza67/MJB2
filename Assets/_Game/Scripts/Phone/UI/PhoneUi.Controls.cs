@@ -65,7 +65,7 @@ namespace CityGame.Phones.UI
             }
             else if (clip.Contains(mouse) && at.Contains(mouse) && !dragging)
             {
-                Fill(rect, new Color(1f, 1f, 1f, pressed ? 0.16f : 0.07f), radius);
+                Fill(rect, pressed ? Theme.pressed : Theme.over, radius);
                 if (pointerClick && clip.Contains(pressedAt) && at.Contains(pressedAt))
                 {
                     pointerClick = false;
@@ -101,7 +101,7 @@ namespace CityGame.Phones.UI
             Card(rect, Theme.card);
             Label(new Rect(rect.x + 12f, rect.y, rect.width - 80f, rect.height), text, Theme.label);
             Rect track = new Rect(rect.xMax - 58f, rect.center.y - 12f, 46f, 24f);
-            Fill(track, on ? Theme.good : new Color(0.4f, 0.43f, 0.47f), 12f);
+            Fill(track, on ? Theme.good : Theme.off, 12f);
             Fill(new Rect(on ? track.xMax - 22f : track.x + 2f, track.y + 2f, 20f, 20f), on && Theme.contrast ? Color.black : Color.white, 10f);
             return Hit(rect);
         }
@@ -122,13 +122,13 @@ namespace CityGame.Phones.UI
             style.normal.textColor = previous;
         }
 
-        /// <summary>A card: in high contrast with a clear border.</summary>
+        /// <summary>A card: with a thin edge in the warm looks and a clear one in high contrast.</summary>
         public void Card(Rect rect, Color colour, float radius = 10f)
         {
             Fill(rect, colour, radius);
-            if (Theme.contrast && Event.current.type == EventType.Repaint)
+            if (Theme.line.a > 0f && (Theme.contrast || colour == Theme.card) && Event.current.type == EventType.Repaint)
             {
-                GUI.DrawTexture(rect, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f, Color.white, 1.5f, radius);
+                GUI.DrawTexture(rect, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f, Theme.line, Theme.contrast ? 1.5f : 1f, radius);
             }
         }
 
@@ -151,7 +151,7 @@ namespace CityGame.Phones.UI
         private void Outline(Rect rect, float radius)
         {
             GUI.DrawTexture(new Rect(rect.x - 1f, rect.y - 1f, rect.width + 2f, rect.height + 2f), Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f,
-                Theme.contrast ? Theme.accent : Color.white, 3f, radius);
+                Theme.chosen, 3f, radius);
         }
 
         // ---------------------------------------------------------------- text fields

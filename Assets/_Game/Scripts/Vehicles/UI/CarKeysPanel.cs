@@ -21,6 +21,7 @@ namespace CityGame.Vehicles
         private string hint;
         private string footer;
         private int textsFor = -1;
+        private int themeVersion;
         private GUIStyle left;
         private GUIStyle right;
         private GUIStyle centre;
@@ -66,6 +67,7 @@ namespace CityGame.Vehicles
             {
                 return;
             }
+            UiTheme.Begin();
             MakeTexts();
             Matrix4x4 previous = GUI.matrix;
             float scale = Screen.height / 1080f * UiPrefs.Scale;
@@ -103,18 +105,18 @@ namespace CityGame.Vehicles
 
         private static void Back(Rect box)
         {
-            GUI.DrawTexture(box, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f, new Color(0.03f, 0.05f, 0.08f, UiPrefs.HighContrast ? 0.96f : 0.78f), 0f, 8f);
+            UiTheme.Panel(box);
         }
 
         private void MakeTexts()
         {
-            if (left == null)
+            if (left == null || themeVersion != UiTheme.Version)
             {
+                themeVersion = UiTheme.Version;
                 left = new GUIStyle(GUI.skin.label) { fontSize = 15, alignment = TextAnchor.MiddleLeft };
                 right = new GUIStyle(left) { alignment = TextAnchor.MiddleRight, fontStyle = FontStyle.Bold };
                 centre = new GUIStyle(left) { alignment = TextAnchor.MiddleCenter };
-                left.normal.textColor = centre.normal.textColor = Color.white;
-                right.normal.textColor = new Color(1f, 0.85f, 0.45f);
+                right.normal.textColor = UiTheme.Colours.warn;
             }
             if (textsFor == InputLabels.Version)
             {

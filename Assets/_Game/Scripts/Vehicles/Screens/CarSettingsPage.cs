@@ -23,7 +23,7 @@ namespace CityGame.Vehicles.Screens
             }
             float width = area.width - 2f * Pad - 6f;
             bool owner = car.Cabin.OwnerIn(car.Seats.SeatOf(car.NetworkManager.LocalClientId));
-            int rows = 5 + (owner ? 1 : 0) + CarScreenPrefs.Order.Count;
+            int rows = 6 + (owner ? 1 : 0) + CarScreenPrefs.Order.Count;
             scroll = ui.BeginList(new Rect(area.x, area.y, area.width, area.height - 4f), scroll, rows * (Row + Gap) + 44f);
             float y = 0f;
 
@@ -71,6 +71,11 @@ namespace CityGame.Vehicles.Screens
             if (ui.Button(new Rect(Pad + width - 46f, y + 3f, 42f, Row - 6f), "+", ui.Theme.page, ui.Theme.text))
             {
                 CarScreenPrefs.Brightness += BrightnessStep;
+            }
+            y += Row + Gap;
+            if (ui.Toggle(new Rect(Pad, y, width, Row), "Warm style, as on the phone", CarScreenPrefs.Warm))
+            {
+                CarScreenPrefs.Warm = !CarScreenPrefs.Warm;
             }
             y += Row + Gap;
             int up = -1;

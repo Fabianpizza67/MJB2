@@ -1,9 +1,10 @@
+using CityGame.Core;
 using CityGame.Phones.UI;
 using UnityEngine;
 
 namespace CityGame.Life.UI
 {
-    /// <summary>The shared look of the small windows: a dark panel, an item in its own colour, texts that are only made once.</summary>
+    /// <summary>What the windows of daily life share: rows, items in their own colour, texts that are only made once. The look itself is UiTheme.</summary>
     public static class LifeUi
     {
         public const float ReferenceHeight = 1080f;
@@ -11,10 +12,7 @@ namespace CityGame.Life.UI
         private static GUIStyle count;
         private static GUIStyle key;
 
-        public static readonly Color Panel = new Color(0.07f, 0.08f, 0.1f, 0.93f);
-        public static readonly Color Slot = new Color(1f, 1f, 1f, 0.08f);
-        public static readonly Color SlotOver = new Color(1f, 1f, 1f, 0.18f);
-        public static readonly Color Chosen = new Color(1f, 0.78f, 0.3f, 0.95f);
+        private static int themeVersion;
 
         public static GUIStyle Text { get; private set; }
         public static GUIStyle Small { get; private set; }
@@ -27,23 +25,24 @@ namespace CityGame.Life.UI
 
         public static void Prepare()
         {
-            if (Text != null)
+            UiTheme.Begin();
+            if (Text != null && themeVersion == UiTheme.Version)
             {
                 return;
             }
+            themeVersion = UiTheme.Version;
+            UiPalette c = UiTheme.Colours;
             Text = new GUIStyle(GUI.skin.label) { fontSize = 16, wordWrap = true };
-            Text.normal.textColor = new Color(0.94f, 0.95f, 0.96f);
             Small = new GUIStyle(Text) { fontSize = 13 };
-            Small.normal.textColor = new Color(0.74f, 0.77f, 0.8f);
+            Small.normal.textColor = c.faint;
             Title = new GUIStyle(Text) { fontSize = 21, fontStyle = FontStyle.Bold };
-            Button = new GUIStyle(GUI.skin.button) { fontSize = 16, alignment = TextAnchor.MiddleLeft, padding = new RectOffset(12, 10, 4, 4), wordWrap = true };
-            ButtonFocus = new GUIStyle(Button);
-            ButtonFocus.normal.textColor = new Color(1f, 0.85f, 0.45f);
+            Button = new GUIStyle(UiTheme.Choice) { fontSize = 16, alignment = TextAnchor.MiddleLeft, padding = new RectOffset(12, 10, 4, 4), wordWrap = true };
+            ButtonFocus = new GUIStyle(UiTheme.Focus) { fontSize = 16, alignment = TextAnchor.MiddleLeft, padding = new RectOffset(12, 10, 4, 4), wordWrap = true };
             ButtonFocusText = new GUIStyle(Text);
-            ButtonFocusText.normal.textColor = new Color(1f, 0.85f, 0.45f);
+            ButtonFocusText.normal.textColor = c.warn;
             count = new GUIStyle(Text) { fontSize = 15, fontStyle = FontStyle.Bold, alignment = TextAnchor.LowerRight, wordWrap = false };
-            count.normal.textColor = Color.white;
             key = new GUIStyle(Small) { alignment = TextAnchor.UpperLeft, wordWrap = false };
+            colours = null;
         }
 
         public static void Fill(Rect rect, Color colour)
@@ -52,14 +51,6 @@ namespace CityGame.Life.UI
             GUI.color = colour;
             GUI.DrawTexture(rect, Texture2D.whiteTexture);
             GUI.color = before;
-        }
-
-        public static void Frame(Rect r, float w, Color colour)
-        {
-            Fill(new Rect(r.x, r.y, r.width, w), colour);
-            Fill(new Rect(r.x, r.yMax - w, r.width, w), colour);
-            Fill(new Rect(r.x, r.y + w, w, r.height - 2f * w), colour);
-            Fill(new Rect(r.xMax - w, r.y + w, w, r.height - 2f * w), colour);
         }
 
         public static void Icon(Rect rect, string icon, Color colour)
@@ -87,7 +78,7 @@ namespace CityGame.Life.UI
                 for (int i = 0; i < colours.Length; i++)
                 {
                     ColorUtility.TryParseHtmlString(Items.All[i].colour, out colours[i]);
-                    colours[i] = Color.Lerp(colours[i], Color.white, 0.18f);
+                    colours[i] = OnCard(colours[i]);
                 }
             }
             return colours[def.index];
@@ -95,13 +86,24 @@ namespace CityGame.Life.UI
 
         private static Color[] colours;
 
+        /// <summary>The colour of an item, dark enough (or light enough in high contrast) to be seen on a card.</summary>
+        public static Color OnCard(Color colour)
+        {
+            Color card = UiTheme.Colours.card;
+            Color towards = UiTheme.Colours.text;
+            for (int i = 0; i < 8 && UiPalette.Ratio(colour, card) < 2.6f; i++)
+            {
+                colour = Color.Lerp(colour, towards, 0.16f);
+            }
+            colour.a = 1f;
+            return colour;
+        }
+
         public static void ItemSlot(Rect rect, ItemDef def, int number, string hint, bool chosen, bool over)
         {
-            Fill(rect, over ? SlotOver : Slot);
-            if (chosen)
-            {
-                Frame(rect, 2f, Chosen);
-            }
+            UiPalette c = UiTheme.Colours;
+            UiTheme.Fill(rect, over ? c.over : c.card, 8f);
+            UiTheme.Line(rect, chosen ? c.accent : c.line, chosen ? 3f : 1.5f, 8f);
             if (def != null)
             {
                 float inset = rect.width * 0.14f;

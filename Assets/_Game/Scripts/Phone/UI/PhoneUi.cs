@@ -58,6 +58,12 @@ namespace CityGame.Phones.UI
 
         public PhoneTheme Theme { get; private set; }
 
+        /// <summary>This one draws a screen in a car, which has its own look.</summary>
+        public bool CarScreen { get; set; }
+
+        /// <summary>This one draws the dials of a car, which are dark by day as well.</summary>
+        public bool Dials { get; set; }
+
         /// <summary>The controls of the last picture and where they are, in screen units. For the tests.</summary>
         public int TargetCount => shownCount;
 
@@ -73,7 +79,7 @@ namespace CityGame.Phones.UI
 
         public void Begin(Rect screenRect, bool interactive)
         {
-            Theme = PhoneTheme.Current;
+            Theme = CarScreen || Dials ? PhoneTheme.OfCar(Vehicles.Screens.CarScreenPrefs.Warm, Dials) : PhoneTheme.Current;
             screen = screenRect;
             origin = Vector2.zero;
             clip = screenRect;

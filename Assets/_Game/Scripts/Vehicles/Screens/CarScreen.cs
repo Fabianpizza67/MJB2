@@ -172,9 +172,9 @@ namespace CityGame.Vehicles.Screens
         {
             PhoneTheme theme = ui.Theme;
             ui.Fill(new Rect(0f, 0f, width, BarHeight), theme.body, 0f);
-            ui.Label(new Rect(10f, 0f, 60f, BarHeight), clock, theme.label, theme.contrast ? Color.black : theme.text);
+            ui.Label(new Rect(10f, 0f, 60f, BarHeight), clock, theme.label, theme.onBody);
             int kmh = Car != null ? Mathf.RoundToInt(Car.Shown.speed * 3.6f) : 0;
-            ui.Label(new Rect(width * 0.5f - 60f, 0f, 120f, BarHeight), speedText.Of(Mathf.Abs(kmh)), theme.centre, theme.contrast ? Color.black : theme.text);
+            ui.Label(new Rect(width * 0.5f - 60f, 0f, 120f, BarHeight), speedText.Of(Mathf.Abs(kmh)), theme.centre, theme.onBody);
             Vector3 at = Car != null ? Car.Shown.position : Vector3.zero;
             int limit = SpeedZones.City.LimitAt(at.x, at.z);
             CarStyles.Limit(ui, new Vector2(width * 0.5f + 62f, BarHeight * 0.5f), 11.5f, limit, limitText, Mathf.Abs(kmh) > limit + 3);

@@ -22,8 +22,7 @@ namespace CityGame.UI
 
         private const string LastNameKey = "login.username";
         private const string RulesResource = "Rules";
-        private const float ReferenceHeight = 1080f;
-        private const float MinScale = 0.75f;
+        private const float LeastHeight = 560f;
         private const float Width = 480f;
         private static readonly string[] LoginFields = { "username", "password" };
         private static readonly string[] RegisterFields = { "invite", "username", "password", "repeat", "email" };
@@ -39,6 +38,7 @@ namespace CityGame.UI
         private string rulesText;
         private Vector2 rulesScroll;
         private string focusNext;
+        private int themeVersion;
         private GUIStyle titleStyle;
         private GUIStyle messageStyle;
         private GUIStyle rulesStyle;
@@ -79,8 +79,9 @@ namespace CityGame.UI
             {
                 return;
             }
+            UiTheme.Begin();
             CreateStyles();
-            float scale = Mathf.Max(MinScale, Screen.height / ReferenceHeight);
+            float scale = UiTheme.Scale(Width, LeastHeight);
             Matrix4x4 previous = GUI.matrix;
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
             float screenWidth = Screen.width / scale;
@@ -88,7 +89,7 @@ namespace CityGame.UI
             string[] fields = page == Page.Register ? RegisterFields : LoginFields;
             bool submit = ReadKeys(fields);
 
-            float height = Mathf.Min(page == Page.Login ? 360f : page == Page.Register ? 730f : 640f, screenHeight - 16f);
+            float height = Mathf.Min(page == Page.Login ? 380f : page == Page.Register ? 780f : 660f, screenHeight - 16f);
             GUILayout.BeginArea(new Rect((screenWidth - Width) * 0.5f, (screenHeight - height) * 0.5f, Width, height), windowStyle);
             GUI.enabled = !Busy;
             switch (page)
@@ -359,13 +360,14 @@ namespace CityGame.UI
 
         private void CreateStyles()
         {
-            if (titleStyle != null)
+            if (titleStyle != null && themeVersion == UiTheme.Version)
             {
                 return;
             }
+            themeVersion = UiTheme.Version;
             titleStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 22, fontStyle = FontStyle.Bold };
             messageStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.UpperCenter, fontSize = 14, wordWrap = true };
-            messageStyle.normal.textColor = new Color(1f, 0.95f, 0.7f);
+            messageStyle.normal.textColor = UiTheme.Colours.warn;
             rulesStyle = new GUIStyle(GUI.skin.label) { wordWrap = true };
             windowStyle = new GUIStyle(GUI.skin.window) { padding = new RectOffset(18, 18, 14, 12) };
         }

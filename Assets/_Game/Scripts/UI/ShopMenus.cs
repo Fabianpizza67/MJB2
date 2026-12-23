@@ -14,7 +14,7 @@ namespace CityGame.UI
     /// </summary>
     public class ShopMenus : MonoBehaviour, CityGame.Core.IVisualOnly
     {
-        private const float ReferenceHeight = 1080f;
+        private const float Tall = 580f;
         private const float Width = 520f;
 
         private enum Menu
@@ -35,6 +35,7 @@ namespace CityGame.UI
         private InputAction closeAction;
         private string[] orderLabels;
         private string bankLabel;
+        private int themeVersion;
         private GUIStyle titleStyle;
 
         private int priceSlot;
@@ -143,18 +144,20 @@ namespace CityGame.UI
             {
                 return;
             }
-            if (titleStyle == null)
+            UiTheme.Begin();
+            if (titleStyle == null || themeVersion != UiTheme.Version)
             {
+                themeVersion = UiTheme.Version;
                 titleStyle = new GUIStyle(GUI.skin.label) { fontSize = 18, fontStyle = FontStyle.Bold, wordWrap = true };
             }
 
-            float scale = Screen.height / ReferenceHeight;
+            float scale = UiTheme.Scale(Width, Tall);
             Matrix4x4 previous = GUI.matrix;
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
             float screenWidth = Screen.width / scale;
-            Rect area = new Rect((screenWidth - Width) * 0.5f, 220f, Width, 560f);
+            Rect area = new Rect((screenWidth - Width) * 0.5f, (Screen.height / scale - Tall) * 0.5f, Width, Tall);
 
-            GUILayout.BeginArea(area, GUI.skin.box);
+            GUILayout.BeginArea(area, "Shop", GUI.skin.window);
             if (open == Menu.Order)
             {
                 DrawOrder();

@@ -13,8 +13,8 @@ namespace CityGame.UI
     [RequireComponent(typeof(GraphicsSettings))]
     public partial class SettingsWindow : MonoBehaviour, CityGame.Core.IVisualOnly
     {
-        private const float ReferenceHeight = 1080f;
-        private const float WindowWidth = 420f;
+        private const float LeastHeight = 560f;
+        private const float WindowWidth = 460f;
         private const float WindowHeight = 820f;
         private static readonly string[] DistanceLabels = { "150 m", "300 m", "600 m" };
         private static readonly string[] LevelLabels = { "1", "2", "3", "4", "5" };
@@ -35,7 +35,10 @@ namespace CityGame.UI
         public static bool IsShown => instance != null && instance.open;
 
         private static readonly string[] TabNames = { "Graphics", "Sound", "Cars" };
+        private const float SizeStep = 0.05f;
         private int tab;
+        private int shownSize = -1;
+        private string sizeText;
 
         /// <summary>Opens the window from another menu (login screen, pause menu).</summary>
         public static void Show()
@@ -116,7 +119,8 @@ namespace CityGame.UI
                 return;
             }
 
-            float scale = Mathf.Max(1f, Screen.height / ReferenceHeight);
+            UiTheme.Begin();
+            float scale = UiTheme.Scale(WindowWidth, LeastHeight);
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
             float width = Screen.width / scale;
             float height = Screen.height / scale;
@@ -129,7 +133,7 @@ namespace CityGame.UI
         private void DrawWindow(int id)
         {
             GUILayout.Space(4f);
-            int newTab = GUILayout.Toolbar(tab, TabNames);
+            int newTab = GUILayout.Toolbar(tab, TabNames, UiTheme.Choice);
             if (newTab != tab)
             {
                 tab = newTab;
@@ -157,7 +161,7 @@ namespace CityGame.UI
         {
             GUILayout.Label("Quality preset");
             int presetIndex = (int)graphics.Preset;
-            int newPreset = GUILayout.Toolbar(presetIndex, GraphicsSettings.PresetNames);
+            int newPreset = GUILayout.Toolbar(presetIndex, GraphicsSettings.PresetNames, UiTheme.Choice);
             if (newPreset != presetIndex)
             {
                 graphics.SetPreset((GraphicsPreset)newPreset);
@@ -174,10 +178,41 @@ namespace CityGame.UI
             GUILayout.Space(12f);
             GUILayout.Label("View distance");
             int distance = graphics.ViewDistanceIndex;
-            int newDistance = GUILayout.Toolbar(distance, DistanceLabels);
+            int newDistance = GUILayout.Toolbar(distance, DistanceLabels, UiTheme.Choice);
             if (newDistance != distance)
             {
                 graphics.SetViewDistance(newDistance);
+            }
+
+            GUILayout.Space(12f);
+            DrawMenuSize();
+        }
+
+        /// <summary>Buttons and not a slider: the window itself changes size, so a slider would run away from the mouse.</summary>
+        private void DrawMenuSize()
+        {
+            int percent = Mathf.RoundToInt(UiPrefs.Scale * 100f);
+            if (percent != shownSize)
+            {
+                shownSize = percent;
+                sizeText = "Size of menus and phone: " + percent + " %";
+            }
+            GUILayout.Label(sizeText);
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("Smaller"))
+            {
+                UiPrefs.Scale -= SizeStep;
+            }
+            if (GUILayout.Button("Larger"))
+            {
+                UiPrefs.Scale += SizeStep;
+            }
+            GUILayout.EndHorizontal();
+            GUILayout.Space(6f);
+            bool contrast = UiPrefs.HighContrast;
+            if (GUILayout.Toggle(contrast, "High contrast (black, white and yellow)") != contrast)
+            {
+                UiPrefs.HighContrast = !contrast;
             }
         }
 
@@ -214,7 +249,7 @@ namespace CityGame.UI
         {
             int level = Vehicles.VehicleClientSettings.HandlingLevel;
             GUILayout.Label("Car handling: " + Vehicles.VehicleClientSettings.LevelName(level));
-            int newLevel = GUILayout.Toolbar(level - 1, LevelLabels) + 1;
+            int newLevel = GUILayout.Toolbar(level - 1, LevelLabels, UiTheme.Choice) + 1;
             if (newLevel != level)
             {
                 Vehicles.VehicleClientSettings.HandlingLevel = newLevel;
@@ -229,7 +264,7 @@ namespace CityGame.UI
             GUILayout.Space(6f);
             int gears = (int)Vehicles.VehicleClientSettings.Gears;
             GUILayout.Label(GearNotes[gears]);
-            int newGears = GUILayout.Toolbar(gears, GearLabels);
+            int newGears = GUILayout.Toolbar(gears, GearLabels, UiTheme.Choice);
             if (newGears != gears)
             {
                 Vehicles.VehicleClientSettings.Gears = (Vehicles.GearMode)newGears;
@@ -238,7 +273,7 @@ namespace CityGame.UI
             GUILayout.Space(6f);
             GUILayout.Label("Car mirrors");
             int mirrors = Vehicles.VehicleClientSettings.MirrorsChoice;
-            int newMirrors = GUILayout.Toolbar(mirrors, MirrorLabels);
+            int newMirrors = GUILayout.Toolbar(mirrors, MirrorLabels, UiTheme.Choice);
             if (newMirrors != mirrors)
             {
                 Vehicles.VehicleClientSettings.MirrorsChoice = newMirrors;
@@ -247,7 +282,7 @@ namespace CityGame.UI
             GUILayout.Space(6f);
             GUILayout.Label("Car parts that come off (Auto: Low on Low, otherwise Full)");
             int parts = Vehicles.VehicleClientSettings.PartsChoice;
-            int newParts = GUILayout.Toolbar(parts, PartsLabels);
+            int newParts = GUILayout.Toolbar(parts, PartsLabels, UiTheme.Choice);
             if (newParts != parts)
             {
                 Vehicles.VehicleClientSettings.PartsChoice = newParts;
@@ -289,6 +324,11 @@ namespace CityGame.UI
             if (GUILayout.Toggle(chime, " Seatbelt warning sound") != chime)
             {
                 Vehicles.VehicleClientSettings.BeltChime = !chime;
+            }
+            bool warm = Vehicles.Screens.CarScreenPrefs.Warm;
+            if (GUILayout.Toggle(warm, " Car screens in the warm style of the menus") != warm)
+            {
+                Vehicles.Screens.CarScreenPrefs.Warm = !warm;
             }
             bool readout = Vehicles.VehicleClientSettings.SpeedReadout;
             if (GUILayout.Toggle(readout, " Show speed and gear on the screen in cars") != readout)

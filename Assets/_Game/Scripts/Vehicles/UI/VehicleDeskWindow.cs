@@ -10,9 +10,8 @@ namespace CityGame.Vehicles
     public sealed class VehicleDeskWindow : MonoBehaviour
     {
         private const float Width = 560f;
-        private const float Height = 505f;
-        private const float ReferenceHeight = 1080f;
-        private const float MinScale = 0.8f;
+        private const float Height = 540f;
+        private const float LeastHeight = 540f;
         private const float MaxDistance = 7f;
 
         private static VehicleDeskWindow instance;
@@ -70,7 +69,8 @@ namespace CityGame.Vehicles
 
         private void OnGUI()
         {
-            float scale = Mathf.Max(MinScale, Screen.height / ReferenceHeight);
+            UiTheme.Begin();
+            float scale = UiTheme.Scale(Width, LeastHeight);
             Matrix4x4 previous = GUI.matrix;
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
             float height = Mathf.Min(Height, Screen.height / scale - 16f);
@@ -102,7 +102,7 @@ namespace CityGame.Vehicles
             {
                 VehicleModelConfig m = config.models[i];
                 string text = m.brand + " " + m.name + "   " + m.Tier + ", " + m.Energy + ", " + Mathf.RoundToInt(m.top_speed_kmh) + " km/h, " + m.seats + " seats";
-                if (GUILayout.Toggle(model == i, text, GUI.skin.button))
+                if (GUILayout.Toggle(model == i, text, UiTheme.Choice))
                 {
                     model = i;
                 }
@@ -126,13 +126,16 @@ namespace CityGame.Vehicles
                         GUILayout.BeginHorizontal();
                     }
                     Color32 c = VehiclePaints.Color(i);
-                    Color old = GUI.backgroundColor;
-                    GUI.backgroundColor = new Color(c.r / 255f, c.g / 255f, c.b / 255f) * 1.6f;
-                    if (GUILayout.Button(paint == i ? "X" : " ", GUILayout.Width(44f), GUILayout.Height(30f)))
+                    if (GUILayout.Button(" ", UiTheme.Choice, GUILayout.Width(44f), GUILayout.Height(30f)))
                     {
                         paint = i;
                     }
-                    GUI.backgroundColor = old;
+                    Rect at = GUILayoutUtility.GetLastRect();
+                    UiTheme.Fill(new Rect(at.x + 5f, at.y + 5f, at.width - 10f, at.height - 10f), c, 5f);
+                    if (paint == i)
+                    {
+                        UiTheme.Line(at, UiTheme.Colours.accent, 3f, 9f);
+                    }
                 }
                 GUILayout.EndHorizontal();
             }

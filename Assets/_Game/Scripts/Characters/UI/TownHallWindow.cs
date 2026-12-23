@@ -14,7 +14,7 @@ namespace CityGame.Characters.UI
     {
         private enum Page { Menu, Pose, Name, Gender }
 
-        private const float ReferenceHeight = 1080f;
+        private const float Tall = 780f;
         private const float Width = 760f;
         private const string FirstField = "hall_first";
         private const string LastField = "hall_last";
@@ -40,6 +40,7 @@ namespace CityGame.Characters.UI
         private readonly OnScreenKeyboard keyboard = new OnScreenKeyboard();
         private readonly RenderTexture[] portraits = new RenderTexture[3];
         private NameFilter filter;
+        private int themeVersion;
         private GUIStyle titleStyle;
         private GUIStyle textStyle;
         private GUIStyle warnStyle;

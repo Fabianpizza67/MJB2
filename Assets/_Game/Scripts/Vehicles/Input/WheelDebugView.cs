@@ -69,6 +69,7 @@ namespace CityGame.Vehicles
             {
                 return;
             }
+            CityGame.Core.UiTheme.Begin();
             float scale = Mathf.Max(MinScale, Screen.height / ReferenceHeight);
             Matrix4x4 previous = GUI.matrix;
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));

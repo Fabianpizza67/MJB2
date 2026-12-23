@@ -33,6 +33,7 @@ namespace CityGame.UI
         private readonly StringBuilder builder = new StringBuilder(160);
         private string text = "-- FPS";
         private int lines = 1;
+        private int themeVersion;
         private GUIStyle style;
 
         private void Awake()
@@ -155,8 +156,10 @@ namespace CityGame.UI
             {
                 return;
             }
-            if (style == null)
+            UiTheme.Begin();
+            if (style == null || themeVersion != UiTheme.Version)
             {
+                themeVersion = UiTheme.Version;
                 style = new GUIStyle(GUI.skin.box) { alignment = TextAnchor.MiddleCenter, fontSize = 14 };
             }
 

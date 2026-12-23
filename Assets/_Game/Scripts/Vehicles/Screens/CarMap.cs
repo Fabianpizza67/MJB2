@@ -21,7 +21,7 @@ namespace CityGame.Vehicles.Screens
         public void Prepare(Vector3 car)
         {
             area = PhoneMap.AreaOf(car.x, car.z);
-            picture = PhoneMap.Get(area);
+            picture = PhoneMap.Get(area, CarScreenPrefs.Warm);
         }
 
         public void Forget()
@@ -41,7 +41,7 @@ namespace CityGame.Vehicles.Screens
 
         public void Draw(PhoneUi ui, Rect view, Vector2 centre, float unitsPerMetre, RouteNavigator route, Vector3 car, float yaw)
         {
-            ui.Fill(view, new Color(0.2f, 0.25f, 0.28f), 4f);
+            ui.Fill(view, CarScreenPrefs.Warm ? ui.Theme.card : new Color(0.2f, 0.25f, 0.28f), 4f);
             if (Event.current.type != EventType.Repaint)
             {
                 return;
@@ -55,7 +55,7 @@ namespace CityGame.Vehicles.Screens
             Vector2 middle = view.size * 0.5f;
             Rect covers = Covers;
             Vector2 corner = middle + new Vector2(covers.xMin - centre.x, centre.y - covers.yMax) * unitsPerMetre;
-            ui.Picture(new Rect(corner.x, corner.y, covers.width * unitsPerMetre, covers.height * unitsPerMetre), picture, Color.white);
+            ui.Picture(new Rect(corner.x, corner.y, covers.width * unitsPerMetre, covers.height * unitsPerMetre), picture, ui.Theme.picture);
             if (route.Active && area != PhoneMap.TestArea)
             {
                 DrawRoute(ui, route, middle, centre, unitsPerMetre, LineEdge, 7f);

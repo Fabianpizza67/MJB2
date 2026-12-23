@@ -125,7 +125,7 @@ namespace CityGame.Phones.UI
             ui.Card(box, b.mine ? theme.mine : theme.card, 12f);
             if (b.id == ChosenId)
             {
-                ui.Fill(box, new Color(1f, 1f, 1f, 0.18f), 12f);
+                ui.Fill(box, theme.pressed, 12f);
             }
             float y = box.y + 6f;
             if (b.from != null)

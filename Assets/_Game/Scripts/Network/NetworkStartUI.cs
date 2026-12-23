@@ -92,6 +92,7 @@ namespace CityGame.Network
             {
                 return;
             }
+            CityGame.Core.UiTheme.Begin();
             float scale = Mathf.Max(1f, Screen.height / ReferenceHeight);
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
 
@@ -109,7 +110,7 @@ namespace CityGame.Network
 
         private void DrawStartMenu()
         {
-            GUILayout.BeginArea(new Rect(20f, 20f, 260f, 270f), GUI.skin.box);
+            GUILayout.BeginArea(new Rect(20f, 20f, 290f, 310f), GUI.skin.box);
             GUILayout.Label("Server address");
             addressField = GUILayout.TextField(CityGame.Core.TextPaste.Field("start_address", addressField, 64), 64);
             GUILayout.Label("Port " + transport.ConnectionData.Port);
@@ -142,7 +143,7 @@ namespace CityGame.Network
 
         private void DrawStatus()
         {
-            GUILayout.BeginArea(new Rect(20f, 20f, 260f, 110f), GUI.skin.box);
+            GUILayout.BeginArea(new Rect(20f, 20f, 290f, 130f), GUI.skin.box);
             GUILayout.Label(statusText);
             if (GUILayout.Button("Disconnect"))
             {

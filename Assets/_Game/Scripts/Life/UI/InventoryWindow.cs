@@ -210,13 +210,13 @@ namespace CityGame.Life.UI
         private void OnGUI()
         {
             LifeUi.Prepare();
-            float scale = Mathf.Max(0.8f, Screen.height / LifeUi.ReferenceHeight);
             Matrix4x4 before = GUI.matrix;
-            GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
             bool bag = LifeClient.Pack.backpack;
             float tall = 330f + (bag ? 2f * (Size + Gap) + 30f : 0f) + (Names.Length + 1) / 2 * (ButtonTall + 6f) - 60f;
+            float scale = UiTheme.Scale(Width, tall);
+            GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
             Rect place = new Rect((Screen.width / scale - Width) * 0.5f, (Screen.height / scale - tall) * 0.5f, Width, tall);
-            LifeUi.Fill(place, LifeUi.Panel);
+            UiTheme.Panel(place, 14f);
             float x = place.x + Side;
             float y = place.y + 14f;
             GUI.Label(new Rect(x, y, Width, 30f), "Your things", LifeUi.Title);
@@ -246,7 +246,7 @@ namespace CityGame.Life.UI
             for (int i = 0; i < Names.Length; i++)
             {
                 Rect r = new Rect(x + (i & 1) * (half2 + 8f), y + i / 2 * (ButtonTall + 6f), half2, ButtonTall);
-                if (GUI.Button(r, Names[i], focus == LifeClient.Size + i ? LifeUi.ButtonFocus : LifeUi.Button))
+                if (GUI.Button(r, Names[i], focus == LifeClient.Size + i ? UiTheme.Focus : GUI.skin.button))
                 {
                     pressed = i;
                 }

@@ -75,12 +75,12 @@ namespace CityGame.Health
         {
             bool contrast = UiPrefs.HighContrast;
             float part = Mathf.Clamp01(health.Current / (float)health.Max);
-            GUI.color = contrast ? Color.white : new Color(0f, 0f, 0f, 0.65f);
+            GUI.color = contrast ? Color.white : UiTheme.Colours.panel;
             GUI.DrawTexture(bar, Texture2D.whiteTexture);
             Rect inside = new Rect(bar.x + 3f, bar.y + 3f, bar.width - 6f, bar.height - 6f);
-            GUI.color = contrast ? Color.black : new Color(0.18f, 0.18f, 0.2f, 0.9f);
+            GUI.color = contrast ? Color.black : UiTheme.Colours.frame;
             GUI.DrawTexture(inside, Texture2D.whiteTexture);
-            GUI.color = part > 0.5f ? new Color(0.16f, 0.55f, 0.27f) : part > 0.25f ? new Color(0.72f, 0.42f, 0.05f) : new Color(0.75f, 0.14f, 0.12f);
+            GUI.color = part > 0.5f ? UiPalette.Warm.good : part > 0.25f ? UiPalette.Warm.warn : UiPalette.Warm.bad;
             GUI.DrawTexture(new Rect(inside.x, inside.y, inside.width * part, inside.height), Texture2D.whiteTexture);
             GUI.color = Color.white;
             GUI.Label(bar, Core.GuiText.Of(text), number);

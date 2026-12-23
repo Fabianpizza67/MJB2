@@ -15,9 +15,9 @@ namespace CityGame.Vehicles.Screens
         private static readonly int BaseMap = Shader.PropertyToID("_BaseMap");
         private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
 
-        private readonly PhoneUi ui = new PhoneUi();
+        private readonly PhoneUi ui = new PhoneUi { Dials = true };
         /// <summary>The centre screen keeps its own: it remembers what is being typed.</summary>
-        private readonly PhoneUi screenUi = new PhoneUi();
+        private readonly PhoneUi screenUi = new PhoneUi { CarScreen = true };
         private readonly CarCluster cluster = new CarCluster();
         private RenderTexture screenTexture;
         private RenderTexture clusterTexture;

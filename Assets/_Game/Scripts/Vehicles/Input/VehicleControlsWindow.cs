@@ -13,7 +13,7 @@ namespace CityGame.Vehicles
         private const string KeyBindings = "vehicles.bindings";
         private const float Width = 860f;
         private const float Height = 820f;
-        private const float ReferenceHeight = 1080f;
+        private const float LeastHeight = 640f;
         private static readonly string[] Tabs = { "Keys and buttons", "Steering wheel", "Raw input", "Force feedback" };
 
         private static VehicleControlsWindow instance;
@@ -107,13 +107,14 @@ namespace CityGame.Vehicles
 
         private void OnGUI()
         {
-            float scale = Mathf.Max(1f, Screen.height / ReferenceHeight);
+            UiTheme.Begin();
+            float scale = UiTheme.Scale(Width, LeastHeight);
             Matrix4x4 previous = GUI.matrix;
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
             float height = Mathf.Min(Height, Screen.height / scale - 16f);
             Rect rect = new Rect((Screen.width / scale - Width) * 0.5f, (Screen.height / scale - height) * 0.5f, Width, height);
             GUILayout.BeginArea(rect, "Controls", GUI.skin.window);
-            int newTab = GUILayout.Toolbar(tab, Tabs);
+            int newTab = GUILayout.Toolbar(tab, Tabs, UiTheme.Choice);
             if (newTab != tab)
             {
                 CancelRebind();

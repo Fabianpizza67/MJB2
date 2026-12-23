@@ -24,12 +24,32 @@ namespace CityGame.Vehicles.Screens
         private const string KeyBrightness = "carscreen.brightness";
         private const string KeyTiles = "carscreen.tiles";
         private const string KeyHidden = "carscreen.hidden";
+        private const string KeyWarm = "carscreen.warm";
 
         public static readonly string[] Names = { "Navigation", "Radio", "Phone", "Settings", "Car" };
 
         private static float brightness = -1f;
         private static List<CarTile> order;
         private static int hidden = -1;
+        private static int warm = -1;
+
+        /// <summary>The screens in cars look like the menus and the phone. Off by default: they have their own look.</summary>
+        public static bool Warm
+        {
+            get
+            {
+                if (warm < 0)
+                {
+                    warm = PlayerPrefs.GetInt(KeyWarm, 0);
+                }
+                return warm == 1;
+            }
+            set
+            {
+                warm = value ? 1 : 0;
+                PlayerPrefs.SetInt(KeyWarm, warm);
+            }
+        }
 
         public static float Brightness
         {
@@ -117,6 +137,7 @@ namespace CityGame.Vehicles.Screens
             brightness = -1f;
             order = null;
             hidden = -1;
+            warm = -1;
         }
     }
 }
