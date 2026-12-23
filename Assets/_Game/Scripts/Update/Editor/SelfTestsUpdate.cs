@@ -47,7 +47,7 @@ namespace CityGame.Updates.EditorTools
 
         private static void Manifests()
         {
-            Check(GameVersion.Build >= 7 && GameVersion.Protocol == 17, "this is build " + GameVersion.Build + ", protocol " + GameVersion.Protocol);
+            Check(GameVersion.Build >= 7 && GameVersion.Protocol == 18, "this is build " + GameVersion.Build + ", protocol " + GameVersion.Protocol);
             const string good = "{\"build\":7,\"protocol\":12,\"notes\":\"One\\nTwo\",\"windows\":{\"file\":\"a.zip\",\"url\":\"https://github.com/Fabianpizza67/MJB2/releases/download/v7/a.zip\",\"size\":10,"
                 + "\"sha256\":\"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\"}}";
             UpdateManifest found = UpdateManifest.Read(good);

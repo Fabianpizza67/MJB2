@@ -2463,3 +2463,15 @@ Two causes, both older than build 7:
 - **Walking bridges.** Cause: the simulator took ground more than 0.40 m above the middle of the car for a wall. With a long wheelbase the front wheels are 0.39 m higher at the foot of a bridge, a little more while accelerating; then they lost the ground and the nose sank through. The limit now follows the slope the car itself stands on. The Corvane EQ had the same fault. New self-test "Bridges": all 9 models over all 5 footbridges, both ways, 180 trips per model. It fails on the old code for exactly the EQ and the Halden. Not changed: at the sharp foot of a bridge the drawn nose or tail can still touch the deck for a moment.
 - **Repairs at half price** (points, minimum, kit, engine, loose parts, and the garage's work 12.50 instead of 25 euro). **Bumps:** damage starts at 25 km/h into something (was 15), lights break from 38 (was 30). The push a hit gives the other car and the end of the cruise control still start at 15, so driving did not change.
 - vehicles.config.json is version 7. A kept older file is upgraded in memory: its own repair prices are halved, everything else stays. `garage_callout_cents` is in life.config.json, which has no version: a server that keeps that file still asks 25 euro until the number is changed there.
+
+### Part 4: the council chamber
+- **Same place, twice as high.** The upper floors of the town hall were empty, so the room in the east wing goes up to 6.6 m. The hall, the reception, the ID desk, the job board and the door kept their places and code.
+- **Layout after the Dutch Tweede Kamer:** 20 blue seats in a half circle (14 outside, 6 inside) with an aisle from the door, two microphones on the floor, a lectern, the government bench on the left of the speaker, a table for the clerks on the right, and the speaker on a platform. It is a room only: nothing political works, and the chairs cannot be sat on (no chair in a public building can).
+- **Public balcony** over the front side with 14 chairs and its own stairs right behind the door, so visitors do not walk through the chamber.
+- **Being heard:** the balcony is well within the 25 m voice range, but the railing counted as a wall and muffled people. Two people in the chamber or on the balcony now always hear each other clearly (`PublicRooms.InCouncilRoom`); the wall to the hall still muffles.
+- Tested by letting a body walk from the door up to the end of the balcony, and down the aisle to the speaker's desk.
+
+### Part 5: versions
+- **Protocol 18, build 9**, because the driving code that the game and the server share changed (bridges), so both must be the same version. No migration is needed. No builds were made and nothing was published or deployed.
+- `release-notes.txt` holds the text for build 9.
+- Test time: about 30 minutes, 7 of them lost on two test runs that were started while the code did not compile.

@@ -232,7 +232,7 @@ Version 5 (game protocol 11) changes how cars drive:
 - `rollover`: from which speed a roll breaks the engine (`engine_breaks_kmh`, or `damaged_engine_breaks_kmh` when the engine is below
   `damaged_engine_below` %), the damage of a roll, and how long pushing back takes (`push_seconds` alone, never under `push_min_seconds`, at most `push_helpers` people count);
 - `economy`: `engine_repair_cents` (extra for a broken engine at the garage) and `mechanic_cents` (extra when the mechanic comes to the car);
-- `damage` and `loose_parts`: small bumps do nothing (`min_impact_kmh` 15).
+- `damage` and `loose_parts`: small bumps do nothing (`min_impact_kmh` 25).
 
 A file from before version 5 keeps working: your prices and the numbers for people who are hit stay, and the driving, braking, gearbox and crash numbers
 above come from the defaults. They are not written into your file. To change them, copy the new blocks from `vehicles.config.example.json` and set `"version": 5`.

@@ -1,10 +1,8 @@
-- Start your own company at the town hall, with a name and a logo. Rent a shop, an office or a warehouse
-- Fit out your shop with shelves, tills and a sign from the locksmith and hardware shop, choose your prices and open the door
-- Buy stock by the crate at the wholesale desk in the harbour office. Collect it, or have it delivered
-- Town people come in and buy what you sell. Friends can pay at your till too, with cash or card
-- Hire other players. They are paid at midnight from your company. Everything is in the new Company app on your phone
-- A car dealer in Havenweg sells new cars that are really yours. Sell them again in the Used cars app, or trade them in
-- Petrol stations and chargers all over the island: pay at the pump
-- A garage that repairs dents, windows and broken parts
-- A driving school: a theory test and a real driving test with an examiner next to you. Your licence is on your ID card. The police need one, and can fine you without it
-- Fixed: the clock for work, fines and hunger ran a little slow, things on the ground could stay for ever, and a few smaller things
+- A warm new look for every menu, the phone and the map. The phone turns dark after sunset
+- Car screens can have the warm look too: see the settings
+- New trees in seven kinds, with flowers, leafy hedges and longer grass
+- The roofs of all cars fit properly now
+- Seatbelts for everybody, also in the back: click the buckle or press B
+- Fixed: the Corvane Halden and the Corvane EQ no longer sink through the walking bridges
+- Repairs cost about half, and small bumps do no damage any more
+- The town hall has a real council chamber with 20 seats and a public balcony where you can be heard
