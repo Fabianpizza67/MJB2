@@ -30,37 +30,42 @@ namespace CityGame.World.Roads
     }
 
     /// <summary>
-    /// Guides one driver to a place: keeps the route, the next turn and its distance, plans again after leaving the route and notices the
-    /// arrival. Runs on the player's own computer; call <see cref="Update"/> a few times per second with where the car is.
+    /// Guides one driver or walker to a place: keeps the route, the next turn and its distance, plans again after leaving the route and notices the
+    /// arrival. Runs on the player's own computer; call <see cref="Update"/> a few times per second with where the car or the player is.
+    /// A route only ends by <see cref="Stop"/>: a plan that fails keeps the one there was.
     /// </summary>
     public sealed class RouteNavigator
     {
         public const float OffRouteMetres = 14f;
         public const float ArriveMetres = 9f;
+        private const float WalkArriveMetres = 6f;
         private const float ReplanSeconds = 1f;
         private const float StraightDegrees = 35f;
         private const float AroundDegrees = 150f;
         private static readonly int[] TellAt = { 120, 35 };
 
         private readonly RoadGraph graph;
+        private readonly bool walking;
+        private RoadRoute spare = new RoadRoute();
         private Vector2 goal;
         private double nextPlan;
         private int turnCorner;
         private int toldCorner = -1;
         private int told;
 
-        public RouteNavigator(RoadGraph graph)
+        public RouteNavigator(RoadGraph graph, bool walking = false)
         {
             this.graph = graph;
+            this.walking = walking;
         }
 
         public event Action<NavAnnouncement> Announced;
 
-        public RoadRoute Route { get; } = new RoadRoute();
+        public RoadRoute Route { get; private set; } = new RoadRoute();
         public bool Active { get; private set; }
         public bool Arrived { get; private set; }
 
-        /// <summary>The route could not be made again yet (the car is far from every street).</summary>
+        /// <summary>Far from every street. A car then waits until it is back on one; for a walker the way to the nearest street is shown.</summary>
         public bool OffRoad { get; private set; }
         public string GoalName { get; private set; } = string.Empty;
         public Vector2 Goal => goal;
@@ -83,6 +88,7 @@ namespace CityGame.World.Roads
             GoalName = string.IsNullOrEmpty(name) ? "the chosen point" : name;
             Arrived = false;
             OffRoad = false;
+            nextPlan = 0d;
             Active = Plan(from);
             if (Active)
             {
@@ -96,14 +102,30 @@ namespace CityGame.World.Roads
         {
             Active = false;
             Arrived = false;
+            OffRoad = false;
             Route.Clear();
         }
 
         private bool Plan(Vector2 from)
         {
             Plans++;
+            if (!graph.Find(from, goal, spare))
+            {
+                return false;
+            }
             toldCorner = -1;
-            return graph.Find(from, goal, Route);
+            Vector2 end = spare.points[spare.points.Count - 1];
+            if (walking && (goal - end).sqrMagnitude > 9f && WalkPaths.Free(end, goal))
+            {
+                // On foot the last bit goes from the street to the place itself.
+                spare.points.Add(goal);
+                spare.streets.Add(GoalName);
+                spare.length += Vector2.Distance(end, goal);
+            }
+            RoadRoute old = Route;
+            Route = spare;
+            spare = old;
+            return true;
         }
 
         /// <summary>The car moved. <paramref name="now"/> is any clock in seconds; it only limits how often a new route is made.</summary>
@@ -122,7 +144,7 @@ namespace CityGame.World.Roads
                 }
                 nextPlan = now + ReplanSeconds;
                 OffRoad = graph.Nearest(car).distance > OffRouteMetres;
-                if (OffRoad || !Plan(car))
+                if (OffRoad && !walking || !Plan(car))
                 {
                     return;
                 }
@@ -131,7 +153,7 @@ namespace CityGame.World.Roads
                 return;
             }
             OffRoad = false;
-            if (MetresLeft <= ArriveMetres)
+            if (MetresLeft <= (walking ? WalkArriveMetres : ArriveMetres))
             {
                 Arrived = true;
                 Turn = NavTurn.Arrive;

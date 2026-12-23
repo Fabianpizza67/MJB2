@@ -1,3 +1,4 @@
+using CityGame.Vehicles;
 using CityGame.World;
 using CityGame.World.Expansion;
 using CityGame.World.Island;
@@ -5,24 +6,21 @@ using UnityEngine;
 
 namespace CityGame.Phones.UI
 {
-    /// <summary>The map of the island, drawn from the street data: it is right even when the island is far away and not loaded.</summary>
+    /// <summary>
+    /// The one drawn map of the whole world, from the street data: it is right even when a part is far away and not loaded. Paints any piece at any
+    /// size (see <see cref="PhoneMap"/>); it only reads, so it may run on another thread once <see cref="Ready"/> was called.
+    /// </summary>
     public static class IslandPlan
     {
-        private const int Width = 768;
+        /// <summary>North of this there is only the car test area.</summary>
+        private const float TestFrom = 480f;
 
-        /// <summary>One of the places in Island.json as a place on the map.</summary>
-        public static PhoneMap.Place Named(string name)
+        /// <summary>On the main thread: reads the files the map is drawn from.</summary>
+        public static void Ready()
         {
-            NamedPlace[] places = IslandData.Current.places;
-            for (int i = 0; i < places.Length; i++)
-            {
-                if (places[i].name == name)
-                {
-                    return new PhoneMap.Place(name, places[i].x, places[i].z);
-                }
-            }
-            Debug.LogError("[World] Island.json has no place called " + name + ".");
-            return new PhoneMap.Place(name, 0f, 0f);
+            _ = IslandData.Current;
+            _ = MainlandData.Current;
+            _ = World.Coast.CoastData.Current;
         }
 
         private static bool Special(IslandBuilding b)
@@ -50,28 +48,26 @@ namespace CityGame.Phones.UI
             }
         }
 
-        public static Texture2D Draw(Rect covers, MapColours c)
+        public static void Paint(Color32[] pixels, int width, int height, Rect covers, MapColours c)
         {
-            int height = Mathf.RoundToInt(Width * covers.height / covers.width);
-            Color32[] pixels = new Color32[Width * height];
-            float scale = Width / covers.width;
+            float scale = width / covers.width;
             void Fill(float x0, float x1, float z0, float z1, Color32 colour)
             {
-                int left = Mathf.Clamp(Mathf.RoundToInt((Mathf.Min(x0, x1) - covers.xMin) * scale), 0, Width);
-                int right = Mathf.Clamp(Mathf.RoundToInt((Mathf.Max(x0, x1) - covers.xMin) * scale), 0, Width);
+                int left = Mathf.Clamp(Mathf.RoundToInt((Mathf.Min(x0, x1) - covers.xMin) * scale), 0, width);
+                int right = Mathf.Clamp(Mathf.RoundToInt((Mathf.Max(x0, x1) - covers.xMin) * scale), 0, width);
                 int low = Mathf.Clamp(Mathf.RoundToInt((Mathf.Min(z0, z1) - covers.yMin) * scale), 0, height);
                 int high = Mathf.Clamp(Mathf.RoundToInt((Mathf.Max(z0, z1) - covers.yMin) * scale), 0, height);
                 for (int y = low; y < high; y++)
                 {
                     for (int x = left; x < right; x++)
                     {
-                        pixels[y * Width + x] = colour;
+                        pixels[y * width + x] = colour;
                     }
                 }
             }
 
             Fill(covers.xMin, covers.xMax, covers.yMin, covers.yMax, c.water);
-            CoastPlan.Land(pixels, Width, height, covers, c);
+            CoastPlan.Land(pixels, width, height, covers, c);
             float cityWest = Mathf.Max(covers.xMin, -MapLayout.PlayHalfX);
             for (int side = -1; side <= 1; side += 2)
             {
@@ -103,6 +99,7 @@ namespace CityGame.Phones.UI
             {
                 Fill(332f, MapLayout.EastWorldX, side * MapLayout.QuayEdge, side * 21f, c.paving);
             }
+            OldParts(pixels, width, height, covers, c);
             IslandData data = IslandData.Current;
             for (int i = 0; i < data.buildings.Length; i++)
             {
@@ -116,7 +113,7 @@ namespace CityGame.Phones.UI
                 StreetLine s = data.streets[i];
                 if (s.coast)
                 {
-                    CoastPlan.Line(pixels, Width, height, covers, s.points, Mathf.Max(s.width, 2.2f / scale), false, s.kind == "path" ? c.path : c.road);
+                    CoastPlan.Line(pixels, width, height, covers, s.points, Mathf.Max(s.width, 2.2f / scale), false, s.kind == "path" ? c.path : c.road);
                     continue;
                 }
                 bool path = s.kind == "path";
@@ -127,14 +124,97 @@ namespace CityGame.Phones.UI
                         Mathf.Min(s.points[p + 1], s.points[p + 3]) - half, Mathf.Max(s.points[p + 1], s.points[p + 3]) + half, path ? c.path : c.road);
                 }
             }
-            CoastPlan.Things(pixels, Width, height, covers, c);
-            Texture2D texture = new Texture2D(Width, height, TextureFormat.RGBA32, false)
+            CoastPlan.Things(pixels, width, height, covers, c);
+        }
+
+        /// <summary>The old city and the car test area have no street data of their own kind: they are drawn from the numbers of the map.</summary>
+        private static void OldParts(Color32[] pixels, int width, int height, Rect covers, MapColours c)
+        {
+            Vector3 test = VehicleTestAreaLayout.Centre;
+            if (covers.yMax < TestFrom && (covers.xMin > MapLayout.PlayHalfX || covers.xMax < -MapLayout.PlayHalfX || covers.yMin > MapLayout.PlayHalfZ || covers.yMax < -MapLayout.PlayHalfZ))
             {
-                name = "PhoneMapPlan_Island", wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave
-            };
-            texture.SetPixels32(pixels);
-            texture.Apply(false, true);
-            return texture;
+                return;
+            }
+            for (int y = 0; y < height; y++)
+            {
+                float z = covers.yMin + (y + 0.5f) * covers.height / height;
+                for (int x = 0; x < width; x++)
+                {
+                    float wx = covers.xMin + (x + 0.5f) * covers.width / width;
+                    if (Mathf.Abs(wx) < MapLayout.PlayHalfX && Mathf.Abs(z) < MapLayout.PlayHalfZ)
+                    {
+                        pixels[y * width + x] = CityColour(wx, z, c);
+                    }
+                    else if (Mathf.Abs(wx - test.x) < VehicleTestAreaLayout.GroundHalfX && Mathf.Abs(z - test.z) < VehicleTestAreaLayout.GroundHalfZ)
+                    {
+                        pixels[y * width + x] = TestColour(wx - test.x, z - test.z, c);
+                    }
+                }
+            }
+        }
+
+        private static Color32 CityColour(float x, float z, MapColours c)
+        {
+            float ax = Mathf.Abs(x);
+            if (ax > MapLayout.PlayHalfX || Mathf.Abs(z) > MapLayout.PlayHalfZ)
+            {
+                return c.water;
+            }
+            for (int i = 0; i < MapLayout.NewBridges.Length; i++)
+            {
+                BridgeSpot bridge = MapLayout.NewBridges[i];
+                if (Mathf.Abs(x - bridge.x) < (bridge.type == BridgeType.Road ? 4f : 2f) && Mathf.Abs(z - bridge.canalZ) < 7f)
+                {
+                    return bridge.type == BridgeType.Road ? c.road : c.paving;
+                }
+            }
+            if (Mathf.Abs(z) < 7f && (ax < 4f || Mathf.Abs(x - 40f) < 2f))
+            {
+                return c.road;
+            }
+            if (MapLayout.OverCanal(x, z))
+            {
+                return c.water;
+            }
+            if (Mathf.Abs(x - MapLayout.TownHallX) < 15f && z > MapLayout.TownHallFrontZ || Mathf.Abs(x - 14f) < 8f && z > 17f && z < 28f)
+            {
+                return c.building;
+            }
+            bool square = x > MapLayout.SquareMinX && x < MapLayout.SquareMaxX;
+            if (Mathf.Abs(Mathf.Abs(z) - 13f) < 3.5f || (Mathf.Abs(z - 67f) < 3f && !square) || Mathf.Abs(z + 66f) < 3f)
+            {
+                return c.road;
+            }
+            if (z < MapLayout.ParkNorthZ && x > MapLayout.ParkMinX && x < MapLayout.ParkMaxX)
+            {
+                bool path = Mathf.Abs(z + 76.5f) < 1.5f || ax < 1.5f || Mathf.Abs(ax - 60f) < 1.5f;
+                return path ? c.paving : new Vector2(x + 30f, z + 85.5f).sqrMagnitude < 25f ? c.water : c.green;
+            }
+            for (int i = 0; i < MapLayout.Connectors.Length; i++)
+            {
+                if (Mathf.Abs(x - MapLayout.Connectors[i].x) < MapLayout.Connectors[i].y * 0.5f)
+                {
+                    return c.paving;
+                }
+            }
+            bool rows = Mathf.Abs(z) > 17f && Mathf.Abs(z) < 27f || Mathf.Abs(z) > 38f && Mathf.Abs(z) < 48f && ax < MapLayout.BaseHalfX || Mathf.Abs(z) > 73f && !square;
+            return rows ? c.houses : c.paving;
+        }
+
+        private static Color32 TestColour(float x, float z, MapColours c)
+        {
+            // Distance to the line the oval follows.
+            float over = Mathf.Max(Mathf.Abs(x) - VehicleTestAreaLayout.TrackStraightHalf, 0f);
+            float ring = Mathf.Abs(Mathf.Sqrt(over * over + z * z) - VehicleTestAreaLayout.TrackRadius);
+            if (ring < VehicleTestAreaLayout.TrackWidth * 0.5f)
+            {
+                return c.road;
+            }
+            if (x > VehicleTestAreaLayout.LotMin.x && x < VehicleTestAreaLayout.LotMax.x && z > VehicleTestAreaLayout.LotMin.y && z < VehicleTestAreaLayout.LotMax.y)
+            {
+                return c.building;
+            }
+            return Mathf.Abs(x) < VehicleTestAreaLayout.PavingHalf.x && Mathf.Abs(z) < VehicleTestAreaLayout.PavingHalf.y ? c.paving : c.green;
         }
     }
 }

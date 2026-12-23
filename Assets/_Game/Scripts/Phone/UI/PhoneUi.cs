@@ -171,6 +171,15 @@ namespace CityGame.Phones.UI
             return drag;
         }
 
+        /// <summary>The wheel or the controller's stick over the rectangle, when nothing used it yet (for zooming a map). Down is more.</summary>
+        public float WheelIn(Rect rect)
+        {
+            bool mine = Interactive && !(modalOpen && !drawingModal) && scrollBy != 0f && (controller ? rect.Contains(selected.center) : rect.Contains(mouse));
+            float wheel = mine ? scrollBy : 0f;
+            scrollBy = mine ? 0f : scrollBy;
+            return wheel;
+        }
+
         public void End()
         {
             Event e = Event.current;

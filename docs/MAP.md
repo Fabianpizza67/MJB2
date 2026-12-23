@@ -91,6 +91,8 @@ Park Road. The data is in `Assets/_Game/Resources/World` (`RoadGraph.json`, `Spe
 
 ## Places on the phone map
 
+The phone and the cars show one map of the whole world (`Phone/UI/PhoneMap.cs`, painted by `IslandPlan`). Its places, streets and addresses come from `Island.json` and the road file (`Phone/UI/MapPlaces.cs`), so a new building or place is found by the search without extra work.
+
 | Place | Address | Entrance |
 |---|---|---|
 | Town hall | Stadhuisplein 1 | (-35, 83), reception, ID desk, council chamber (20 seats, two storeys) with a public balcony |

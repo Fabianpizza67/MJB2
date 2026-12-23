@@ -31,7 +31,6 @@ namespace CityGame.Vehicles.Screens
         public CarScreen()
         {
             Navigator = new RouteNavigator(RoadGraph.City);
-            Map = new CarMap();
             pages = new CarPage[] { new CarNavigationPage(), new CarRadioPage(), new CarPhonePage(), new CarSettingsPage(), new CarCarPage(), new CarPolicePage() };
             for (int i = 0; i < pages.Length; i++)
             {
@@ -41,7 +40,27 @@ namespace CityGame.Vehicles.Screens
         }
 
         public RouteNavigator Navigator { get; }
-        public CarMap Map { get; }
+
+        /// <summary>The map of the driver display.</summary>
+        public CityMapView DialMap { get; } = new CityMapView(1.3f);
+
+        /// <summary>Keeps the screen the same as the car's; every choice of a route goes through it.</summary>
+        public CarScreenSync Sync { get; } = new CarScreenSync();
+
+        /// <summary>Cheap cars have no map to follow.</summary>
+        public bool HasNavigation => Kind >= VehicleScreen.Centre;
+
+        /// <summary>The player here starts a route (from the car's screen, or sent by the phone).</summary>
+        public void Go(Vector2 to, string name)
+        {
+            // The network keeps at most this many letters.
+            Sync.Choose(new CarGoal(to, name.Length > CarScreenShare.MaxNameLength ? name.Substring(0, CarScreenShare.MaxNameLength) : name));
+        }
+
+        public void StopRoute()
+        {
+            Sync.Choose(default);
+        }
         public VehicleNet Car { get; private set; }
         public VehicleScreen Kind { get; private set; }
 

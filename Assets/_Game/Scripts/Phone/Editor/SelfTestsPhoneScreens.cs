@@ -76,15 +76,11 @@ namespace CityGame.Phones.EditorTools
             }
             Check(all, "icons: every app has one");
             bool places = true;
-            for (int a = 0; a < PhoneMap.Count; a++)
+            foreach (MapPlace p in MapPlaces.Places)
             {
-                for (int i = 0; i < PhoneMap.Places[a].Length; i++)
-                {
-                    PhoneMap.Place p = PhoneMap.Places[a][i];
-                    places &= PhoneMap.Areas[a].Contains(new Vector2(p.x, p.z)) && PhoneMap.AreaOf(p.x, p.z) == a;
-                }
+                places &= PhoneMap.Bounds.Contains(p.at);
             }
-            Check(places, "maps: every named place is inside its own map");
+            Check(places, "maps: every named place is on the map");
         }
 
         /// <summary>Every text of the menus and the phone can be read on what is behind it, and every window fits on a small laptop.</summary>

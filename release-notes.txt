@@ -1,13 +1,8 @@
-- The island has a real coast now: beaches, dunes, bays, a harbour bay and a small island only reached by water
-- Waves that follow the weather. Swim and dive, but rest on land in time, or let a friend pull you out
-- A car in the water floats for a moment and then sinks. The new Tow service app brings it back
-- Boats! Rent a rowing boat, a motorboat or a yacht at the marina, or buy your own. Take friends along, but not in a storm
-- A racetrack in the south-east: a circuit with pit stops, a drag strip with start lights, and a board with the best times
-- Organise races with an entry fee and prizes, and bet on the winner. See the Races app
-- A warm new look for every menu, the phone and the map. The phone turns dark after sunset
-- New trees in seven kinds, flowers, hedges and longer grass
-- The roofs of all cars fit properly now, and there are seatbelts for everybody: click the buckle or press B
-- Repairs cost about half, and small bumps do no damage any more
-- The town hall has a real council chamber with a public balcony
-- Fixed: the Corvane Halden and the Corvane EQ no longer sink through the walking bridges
-- Fixed: you can get on board of boats, and copied boat keys keep working
+- One map: the phone and every car screen now show the whole island as one map. Drag it, zoom with the wheel or + and -, and press the arrow button to get back to yourself
+- Street names, places and house numbers stay readable at every size
+- The route in the car stays on: opening another app, turning off the engine, a passenger at the screen, getting out for a moment or taking a wrong turn no longer end it. It stops when the driver stops it, or a moment after you arrive
+- Your route goes along when you change cars
+- The phone can navigate now, on foot and by car: tap a place, a house or any point on the map, or search a place, street or address
+- With the phone away a small sign at the top shows the next turn
+- In the front seat you can send the destination from your phone to the car
+- Search in the car's navigation too

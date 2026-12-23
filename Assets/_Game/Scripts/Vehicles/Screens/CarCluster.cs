@@ -245,7 +245,7 @@ namespace CityGame.Vehicles.Screens
             Rect right = new Rect(168f, 8f, Width - 176f, Height - 32f);
             if (model.driver_map)
             {
-                screen.Map.Draw(ui, right, new Vector2(at.x, at.z), 1.3f, nav, at, car.Shown.yaw);
+                CarMap.Draw(ui, right, screen.DialMap, screen, false, false);
                 if (guiding)
                 {
                     Rect box = new Rect(right.x + 3f, right.y + 3f, 84f, 26f);

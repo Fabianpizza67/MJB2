@@ -1,22 +1,30 @@
+using System.Collections.Generic;
 using CityGame.Phones.UI;
 using CityGame.World.Roads;
 using UnityEngine;
 
 namespace CityGame.Vehicles.Screens
 {
-    /// <summary>Navigation: pick a place from the list or tap the map, then follow the line, the arrow and the distance to the next turn.</summary>
+    /// <summary>
+    /// Navigation: search a place, a street or an address, or tap the map; then follow the line, the arrow and the distance to the next turn. The driver
+    /// decides when the route stops; the front passenger can pick another destination.
+    /// </summary>
     public sealed class CarNavigationPage : CarPage
     {
         private const float SideWidth = 92f;
-        private static readonly float[] Zooms = { 1.1f, 1.9f, 3.2f, 5.5f };
+        private const float FieldHeight = 34f;
+        private const float TapUnits = 14f;
+        private const int MostFound = 60;
 
         private readonly DistanceText turnText = new DistanceText();
         private readonly DistanceText leftText = new DistanceText();
-        private int zoom = 1;
-        private bool follow = true;
-        private Vector2 centre;
+        private readonly CityMapView map = new CityMapView(1.9f);
+        private readonly CityMapView preview = new CityMapView(1.6f);
+        private readonly List<MapPlace> found = new List<MapPlace>(MostFound);
         private bool list;
         private float scroll;
+        private string query = string.Empty;
+        private string searched;
         private string toPlace;
         private string toPlaceFor;
 
@@ -28,7 +36,6 @@ namespace CityGame.Vehicles.Screens
         {
             base.Opened();
             list = false;
-            follow = true;
         }
 
         public override bool Back()
@@ -45,71 +52,63 @@ namespace CityGame.Vehicles.Screens
                 DrawList(ui, area);
                 return;
             }
+            Rect view = new Rect(Pad, area.y, area.width - SideWidth - 2f * Pad, area.height - Pad);
+            CarMap.Draw(ui, view, map, Screen, true, true);
+            DrawGuide(ui, view);
+
             float x = area.xMax - SideWidth;
             float y = area.y;
-            if (ui.Button(new Rect(x, y, SideWidth - Pad, 34f), "Places", !Navigator.Active))
+            if (ui.Button(new Rect(x, y, SideWidth - Pad, 34f), "Search", !Navigator.Active))
             {
                 list = true;
+                query = string.Empty;
+                scroll = 0f;
             }
             y += 39f;
             float half = (SideWidth - Pad - 4f) * 0.5f;
-            if (ui.Button(new Rect(x, y, half, 34f), "+") && zoom < Zooms.Length - 1)
+            if (ui.Button(new Rect(x, y, half, 34f), "+"))
             {
-                zoom++;
+                map.ZoomIn();
             }
-            if (ui.Button(new Rect(x + half + 4f, y, half, 34f), "-") && zoom > 0)
+            if (ui.Button(new Rect(x + half + 4f, y, half, 34f), "-"))
             {
-                zoom--;
+                map.ZoomOut();
             }
             y += 39f;
-            if (ui.Button(new Rect(x, y, SideWidth - Pad, 34f), "My car", follow))
+            if (ui.Button(new Rect(x, y, SideWidth - Pad, 34f), "Recentre", map.Follow))
             {
-                follow = true;
+                map.Recentre();
             }
             y += 39f;
             if (Navigator.Active)
             {
-                if (ui.Button(new Rect(x, y, SideWidth - Pad, 34f), "Stop", ui.Theme.bad, ui.Theme.contrast ? Color.black : Color.white))
+                if (CarScreenSync.InCharge(Screen.Car))
                 {
-                    Navigator.Stop();
+                    if (ui.Button(new Rect(x, y, SideWidth - Pad, 34f), "Stop", ui.Theme.bad, ui.Theme.contrast ? Color.black : Color.white))
+                    {
+                        Screen.StopRoute();
+                    }
+                    y += 36f;
                 }
-                ui.Label(new Rect(x, y + 36f, SideWidth - Pad, 18f), leftText.Of(Navigator.MetresLeft), ui.Theme.smallCentre, ui.Theme.text);
+                ui.Label(new Rect(x, y, SideWidth - Pad, 18f), leftText.Of(Navigator.MetresLeft), ui.Theme.smallCentre, ui.Theme.text);
             }
-
-            Rect map = new Rect(Pad, area.y, area.width - SideWidth - 2f * Pad, area.height - Pad);
-            VehicleNet car = Screen.Car;
-            Vector3 at = car != null ? car.Shown.position : Vector3.zero;
-            if (follow)
+            if (ui.Tap(view))
             {
-                centre = new Vector2(at.x, at.z);
-            }
-            Vector2 drag = ui.DragIn(map);
-            if (drag != Vector2.zero)
-            {
-                follow = false;
-                centre += new Vector2(-drag.x, drag.y) / Zooms[zoom];
-                Rect covers = Screen.Map.Covers;
-                centre = new Vector2(Mathf.Clamp(centre.x, covers.xMin, covers.xMax), Mathf.Clamp(centre.y, covers.yMin, covers.yMax));
-            }
-            Screen.Map.Draw(ui, map, centre, Zooms[zoom], Navigator, at, car != null ? car.Shown.yaw : 0f);
-            DrawGuide(ui, map);
-            if (ui.Hit(map, 4f))
-            {
-                GoTo(CarMap.WorldAt(map, ui.Pointer, centre, Zooms[zoom]), "the chosen point");
+                MapPlace place = MapPlaces.At(map.WorldAt(view, ui.Pointer), TapUnits / map.Scale);
+                GoTo(place.at, place.name);
             }
         }
 
         /// <summary>The map with the next turn, without buttons (home screen of a big screen, driver display).</summary>
-        public void DrawPreview(PhoneUi ui, Rect map)
+        public void DrawPreview(PhoneUi ui, Rect view)
         {
             VehicleNet car = Screen.Car;
             if (car == null)
             {
                 return;
             }
-            Vector3 at = car.Shown.position;
-            Screen.Map.Draw(ui, map, new Vector2(at.x, at.z), Zooms[1], Navigator, at, car.Shown.yaw);
-            DrawGuide(ui, map);
+            CarMap.Draw(ui, view, preview, Screen, true, false);
+            DrawGuide(ui, view);
         }
 
         /// <summary>The arrow, the distance and the street of the next turn over the top of the map.</summary>
@@ -137,13 +136,13 @@ namespace CityGame.Vehicles.Screens
         {
             icon = "flag";
             VehicleNet car = Screen.Car;
-            if (car != null && !OnCityMap(car.Shown.position))
-            {
-                return "There is no navigation in the test area.";
-            }
             if (!Navigator.Active)
             {
                 return null;
+            }
+            if (car != null && !OnCityMap(car.Shown.position))
+            {
+                return "The route goes on in the city.";
             }
             if (Navigator.Arrived)
             {
@@ -170,33 +169,39 @@ namespace CityGame.Vehicles.Screens
 
         public static bool OnCityMap(Vector3 at)
         {
-            return PhoneMap.AreaOf(at.x, at.z) != PhoneMap.TestArea;
+            return !PhoneMap.InTestArea(at.z);
         }
 
         private void GoTo(Vector2 to, string name)
         {
-            VehicleNet car = Screen.Car;
-            if (car == null || !OnCityMap(car.Shown.position))
-            {
-                return;
-            }
-            Vector3 at = car.Shown.position;
-            Navigator.Start(new Vector2(at.x, at.z), to, name);
-            follow = true;
+            Screen.Go(to, name);
+            map.Recentre();
             list = false;
         }
 
         private void DrawList(PhoneUi ui, Rect area)
         {
-            RoadPlace[] places = RoadGraph.City.places;
             float width = area.width - 2f * Pad;
-            Rect view = new Rect(area.x, area.y, area.width, area.height - 4f);
-            scroll = ui.BeginList(view, scroll, places.Length * (Row + Gap));
+            query = ui.Field("car.search", new Rect(Pad, area.y, width, FieldHeight), query, 40, "Search a place, street or address");
+            if (searched != query)
+            {
+                searched = query;
+                scroll = 0f;
+                MapPlaces.Search(query, found, MostFound);
+            }
+            float top = area.y + FieldHeight + Gap;
+            Rect view = new Rect(area.x, top, area.width, area.yMax - top - 4f);
+            if (found.Count == 0)
+            {
+                ui.Label(view, "Nothing found. Try a street name with a number.", ui.Theme.smallCentre);
+                return;
+            }
+            scroll = ui.BeginList(view, scroll, found.Count * (Row + Gap));
             int picked = -1;
-            for (int i = 0; i < places.Length; i++)
+            for (int i = 0; i < found.Count; i++)
             {
                 float y = i * (Row + Gap);
-                if (ui.Near(y, Row) && ListRow(ui, new Rect(Pad, y, width, Row), places[i].name, string.Empty))
+                if (ui.Near(y, Row) && ListRow(ui, new Rect(Pad, y, width, Row), found[i].name, found[i].under, 150f))
                 {
                     picked = i;
                 }
@@ -204,7 +209,7 @@ namespace CityGame.Vehicles.Screens
             ui.EndList();
             if (picked >= 0)
             {
-                GoTo(places[picked].At, places[picked].name);
+                GoTo(found[picked].at, found[picked].name);
             }
         }
     }

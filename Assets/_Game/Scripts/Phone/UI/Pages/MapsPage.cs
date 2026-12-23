@@ -1,74 +1,112 @@
-using System.Collections;
-using CityGame.Player;
+using System.Collections.Generic;
+using CityGame.Vehicles;
+using CityGame.Vehicles.Screens;
+using CityGame.World.Roads;
 using UnityEngine;
 
 namespace CityGame.Phones.UI
 {
     /// <summary>
-    /// The map from above: drag to move, buttons to zoom, you as an arrow, named places and your own cars that have a tracker. The car
-    /// places are asked from the server every few seconds, only while this page is on the screen.
+    /// The map of the whole island and the navigation of the phone: drag, zoom, search a place, street or address or tap any point, then walk or drive there,
+    /// or send it to the car you sit in. Also shows your own cars that have a tracker; their places are asked from the server every few seconds, only while
+    /// this page is on the screen.
     /// </summary>
     public sealed class MapsPage : PhonePage
     {
         private const float CarSeconds = 3f;
-        private const float MapHeight = 330f;
+        private const float FieldHeight = 38f;
+        private const float MapHeight = 372f;
+        private const float RowHeight = 48f;
+        private const float RowGap = 6f;
+        private const float TapUnits = 16f;
+        private const float SearchScale = 2.2f;
+        private const int MostFound = 60;
 
-        private static readonly float[] Zooms = { 1f, 2f, 3.5f, 6f };
-
-        private int area;
-        private int zoom = 1;
-        private Vector2 centre;
-        private bool follow = true;
-        private Texture picture;
-        private bool making;
+        private readonly CityMapView map = new CityMapView(2f);
+        private readonly List<MapPlace> found = new List<MapPlace>(MostFound);
+        private readonly DistanceText turnText = new DistanceText();
+        private readonly DistanceText leftText = new DistanceText();
+        private string query = string.Empty;
+        private string searched;
+        private bool list;
+        private MapPlace chosen;
+        private string walkText = string.Empty;
+        private string driveText = string.Empty;
         private float nextCars;
         private PhoneCarsView cars;
-        private string[] carNames = new string[0];
+        private MapPlace[] carPlaces = new MapPlace[0];
         private string carNote = string.Empty;
         private float scroll;
-        private const float RowHeight = 29f;
 
         public override string Title => "Maps";
+
+        /// <summary>What was tapped or found, or null (for tests).</summary>
+        public MapPlace Chosen => chosen;
+
+        public CityMapView Map => map;
 
         public override void Opened()
         {
             base.Opened();
             nextCars = 0f;
-            follow = true;
-            if (TryMe(out Vector3 me, out _))
-            {
-                area = PhoneMap.AreaOf(me.x, me.z);
-            }
-            picture = null;
+            map.Follow = chosen == null;
         }
 
-        private static bool TryMe(out Vector3 position, out float yaw)
+        public override bool Back()
         {
+            if (query.Length > 0 || list)
+            {
+                CloseList();
+                return true;
+            }
+            if (chosen != null)
+            {
+                chosen = null;
+                return true;
+            }
+            return false;
+        }
+
+        private static bool InCar => VehicleNet.LocalVehicle != null;
+
+        private static void Me(out Vector2 at, out float yaw)
+        {
+            VehicleNet car = VehicleNet.LocalVehicle;
             Transform eye = Camera.main != null ? Camera.main.transform : null;
-            position = eye != null ? eye.position : Vector3.zero;
-            yaw = eye != null ? eye.eulerAngles.y : 0f;
-            return eye != null && PlayerInteractor.Local != null;
+            Vector3 p = car != null ? car.Shown.position : eye != null ? eye.position : Vector3.zero;
+            at = new Vector2(p.x, p.z);
+            yaw = car != null ? car.Shown.yaw : eye != null ? eye.eulerAngles.y : 0f;
         }
 
-        /// <summary>Making the picture can render a camera, which is not allowed while drawing the GUI.</summary>
-        private IEnumerator MakePicture(int wanted)
+        private void CloseList()
         {
-            yield return null;
-            Texture made = PhoneMap.Get(wanted, true);
-            if (wanted == area)
+            query = string.Empty;
+            list = false;
+            scroll = 0f;
+            Ui.StopTyping();
+        }
+
+        /// <summary>Shows a place on the map with the ways to get there.</summary>
+        public void Choose(MapPlace place, bool look)
+        {
+            chosen = place;
+            Me(out Vector2 at, out _);
+            bool test = PhoneMap.InTestArea(at.y) != PhoneMap.InTestArea(place.at.y);
+            walkText = "Walk  " + Far(PhoneNavigation.Distance(at, place.at, false), test);
+            driveText = "Drive  " + Far(PhoneNavigation.Distance(at, place.at, true), test);
+            if (look)
             {
-                picture = made;
+                map.LookAt(place.at, SearchScale);
             }
-            making = false;
+        }
+
+        private static string Far(float metres, bool elsewhere)
+        {
+            return metres < 0f || elsewhere ? string.Empty : DistanceText.Write(DistanceText.Step(metres));
         }
 
         public override void Draw(Rect view)
         {
-            if (picture == null && !making && Phone.isActiveAndEnabled)
-            {
-                making = true;
-                Phone.StartCoroutine(MakePicture(area));
-            }
             if (Time.unscaledTime >= nextCars)
             {
                 nextCars = Time.unscaledTime + CarSeconds;
@@ -79,219 +117,228 @@ namespace CityGame.Phones.UI
                 BuildCars();
             }
             float width = view.width - 2f * Pad;
-            for (int i = 0; i < PhoneMap.Count; i++)
+            bool searching = query.Length > 0 || list;
+            query = Ui.Field("maps.search", new Rect(Pad, view.y, width - 70f, FieldHeight), query, 40, "Place, street or address");
+            if (Ui.Button(new Rect(Pad + width - 64f, view.y, 64f, FieldHeight), searching ? "Close" : "List"))
             {
-                // Rows of three.
-                if (Ui.Button(new Rect(Pad + i % 3 * width / 3f + 2f, view.y + i / 3 * RowHeight, width / 3f - 4f, RowHeight - 3f), PhoneMap.Names[i], i == area) && i != area)
+                if (searching)
                 {
-                    Show(i);
+                    CloseList();
+                    return;
                 }
+                list = true;
             }
-            Rect map = new Rect(Pad, view.y + (PhoneMap.Count + 2) / 3 * RowHeight + 4f, width, MapHeight);
-            DrawMap(map);
-            DrawList(new Rect(view.x, map.yMax + 8f, view.width, view.yMax - map.yMax - 8f));
-        }
-
-        private void Show(int which)
-        {
-            area = which;
-            picture = null;
-            making = false;
-            follow = false;
-            centre = PhoneMap.Areas[which].center;
-        }
-
-        private void DrawMap(Rect map)
-        {
-            Rect covers = PhoneMap.Areas[area];
-            bool here = TryMe(out Vector3 me, out float yaw) && covers.Contains(new Vector2(me.x, me.z));
-            if (follow)
+            Rect below = new Rect(view.x, view.y + FieldHeight + 8f, view.width, view.height - FieldHeight - 8f);
+            if (query.Length > 0 || list)
             {
-                centre = here ? new Vector2(me.x, me.z) : covers.center;
+                DrawFound(below);
+                return;
             }
-            float pixelsPerMetre = map.width / covers.width * Zooms[zoom];
-            Vector2 drag = Ui.DragIn(map);
-            if (drag != Vector2.zero)
+            Rect at = new Rect(Pad, below.y, width, MapHeight);
+            DrawMap(at);
+            Rect card = new Rect(Pad, at.yMax + 8f, width, below.yMax - at.yMax - 12f);
+            if (chosen != null)
             {
-                follow = false;
-                centre += new Vector2(-drag.x, drag.y) / pixelsPerMetre;
-                centre = new Vector2(Mathf.Clamp(centre.x, covers.xMin, covers.xMax), Mathf.Clamp(centre.y, covers.yMin, covers.yMax));
+                DrawChosen(card);
             }
-            Ui.Fill(map, Theme.card, 8f);
-            GUI.BeginGroup(map);
-            Vector2 middle = new Vector2(map.width, map.height) * 0.5f;
-            if (picture != null)
+            else if (PhoneNavigation.Active)
             {
-                Vector2 corner = middle + new Vector2(covers.xMin - centre.x, centre.y - covers.yMax) * pixelsPerMetre;
-                Ui.Picture(new Rect(corner.x, corner.y, covers.width * pixelsPerMetre, covers.height * pixelsPerMetre), picture, Theme.picture);
+                DrawRoute(card);
             }
             else
             {
-                Ui.Label(new Rect(0f, 0f, map.width, map.height), "Drawing the map...", Theme.centre);
+                Ui.Label(card, "Tap a place or any point on the map, or search above, to go there on foot or by car.", Theme.centre, Theme.faint);
             }
-            if (zoom > 1)
+        }
+
+        private void DrawMap(Rect view)
+        {
+            Me(out Vector2 me, out float yaw);
+            map.Handle(Ui, view, me);
+            map.Begin(Ui, view, true, PhoneNavigation.Now, me);
+            for (int i = 0; i < carPlaces.Length; i++)
             {
-                StreetNames(map, middle, pixelsPerMetre);
+                map.Mark(carPlaces[i].at, carPlaces[i].name, Theme.good);
             }
-            PhoneMap.Place[] places = PhoneMap.Places[area];
-            for (int i = 0; i < places.Length; i++)
+            if (chosen != null)
             {
-                Mark(middle + To(places[i].x, places[i].z) * pixelsPerMetre, places[i].name, Theme.accent, zoom > 0);
+                map.Flag(map.Place(chosen.at));
             }
-            for (int i = 0; cars != null && i < cars.cars.Length; i++)
+            map.Reserve(me);
+            map.Reserve(new Rect(view.width - 44f, 0f, 44f, 86f));
+            map.Reserve(new Rect(view.width - 44f, view.height - 44f, 44f, 44f));
+            map.Names();
+            map.Arrow(me, yaw, view.position + new Vector2(PhoneWindow.Bezel, PhoneWindow.Bezel), Theme.card, Theme.accent);
+            map.End();
+
+            float x = view.xMax - 42f;
+            if (Ui.Button(new Rect(x, view.y + 6f, 36f, 36f), "+"))
             {
-                if (covers.Contains(new Vector2(cars.cars[i].x, cars.cars[i].z)))
+                map.ZoomIn();
+            }
+            if (Ui.Button(new Rect(x, view.y + 46f, 36f, 36f), "-"))
+            {
+                map.ZoomOut();
+            }
+            if (Ui.IconButton(new Rect(x, view.yMax - 42f, 36f, 36f), "arrow", map.Follow ? Theme.accent : Theme.card, map.Follow ? Theme.onAccent : Theme.text, 10f))
+            {
+                map.Recentre();
+            }
+            if (Ui.Tap(view))
+            {
+                Vector2 point = map.WorldAt(view, Ui.Pointer);
+                Choose(OwnCarAt(point) ?? MapPlaces.At(point, TapUnits / map.Scale), false);
+            }
+        }
+
+        private MapPlace OwnCarAt(Vector2 point)
+        {
+            for (int i = 0; i < carPlaces.Length; i++)
+            {
+                if ((carPlaces[i].at - point).magnitude < TapUnits / map.Scale)
                 {
-                    Mark(middle + To(cars.cars[i].x, cars.cars[i].z) * pixelsPerMetre, carNames[i], Theme.good, true);
+                    return carPlaces[i];
                 }
             }
-            if (here && Event.current.type == EventType.Repaint)
-            {
-                Vector2 at = middle + To(me.x, me.z) * pixelsPerMetre;
-                Matrix4x4 previous = GUI.matrix;
-                // The matrix works on the whole phone, not on this group: turn around the arrow's place there.
-                Vector2 pivot = at + map.position + new Vector2(PhoneWindow.Bezel, PhoneWindow.Bezel);
-                GUI.matrix = previous * Matrix4x4.TRS(pivot, Quaternion.Euler(0f, 0f, yaw), Vector3.one) * Matrix4x4.Translate(-pivot);
-                Ui.Fill(new Rect(at.x - 13f, at.y - 13f, 26f, 26f), Theme.card, 13f);
-                Ui.Picture(new Rect(at.x - 10f, at.y - 10f, 20f, 20f), PhoneIcons.Get("arrow"), Theme.accent);
-                GUI.matrix = previous;
-            }
-            GUI.EndGroup();
+            return null;
+        }
 
-            float x = map.xMax - 42f;
-            if (Ui.Button(new Rect(x, map.y + 6f, 36f, 36f), "+") && zoom < Zooms.Length - 1)
+        private void DrawChosen(Rect card)
+        {
+            Ui.Card(card, Theme.card);
+            Ui.Label(new Rect(card.x + 12f, card.y + 6f, card.width - 60f, 24f), chosen.name, Theme.label);
+            Ui.Label(new Rect(card.x + 12f, card.y + 28f, card.width - 60f, 18f), chosen.under, Theme.small);
+            if (Ui.Button(new Rect(card.xMax - 46f, card.y + 8f, 38f, 34f), "X", Theme.page, Theme.text))
             {
-                zoom++;
+                chosen = null;
+                return;
             }
-            if (Ui.Button(new Rect(x, map.y + 46f, 36f, 36f), "-") && zoom > 0)
+            float half = (card.width - 24f - Gap) * 0.5f;
+            float y = card.y + 54f;
+            if (Ui.Button(new Rect(card.x + 12f, y, half, 42f), walkText, !InCar))
             {
-                zoom--;
+                Go(false);
+                return;
             }
-            if (Ui.IconButton(new Rect(x, map.yMax - 42f, 36f, 36f), "arrow", follow ? Theme.accent : Theme.card, follow ? Theme.onAccent : Theme.text, 10f))
+            if (Ui.Button(new Rect(card.x + 12f + half + Gap, y, half, 42f), driveText, InCar))
             {
-                FollowMe(me);
+                Go(true);
+                return;
+            }
+            if (CarScreenController.CanSendRoute && Ui.Button(new Rect(card.x + 12f, y + 48f, card.width - 24f, 38f), "Send to this car", Theme.page, Theme.text))
+            {
+                Send(chosen.at, chosen.name);
+                chosen = null;
             }
         }
 
-        private void FollowMe(Vector3 me)
+        private void Go(bool driving)
         {
-            int mine = PhoneMap.AreaOf(me.x, me.z);
-            if (mine != area)
+            Me(out Vector2 at, out _);
+            if (!PhoneNavigation.Start(at, chosen.at, chosen.name, driving))
             {
-                Show(mine);
+                Phone.Toast("There is no way to that place.");
+                return;
             }
-            follow = true;
+            chosen = null;
+            map.Recentre();
         }
 
-        /// <summary>The names of the streets in view, at the middle of each street (and once more on the way there for long ones).</summary>
-        private void StreetNames(Rect map, Vector2 middle, float pixelsPerMetre)
+        private void Send(Vector2 at, string name)
         {
-            World.Island.StreetLine[] streets = World.Island.IslandData.Current.streets;
-            for (int i = 0; i < streets.Length; i++)
+            Phone.Toast(CarScreenController.SendRoute(at, name) ? "The car now guides you to " + name + "." : "The car could not take the destination.");
+        }
+
+        private void DrawRoute(Rect card)
+        {
+            RouteNavigator n = PhoneNavigation.Now;
+            Ui.Card(card, Theme.card);
+            Ui.Picture(new Rect(card.x + 10f, card.y + 8f, 38f, 38f), PhoneIcons.Get(n.OffRoad ? "around" : CarStyles.TurnIcon(n.Turn)), Theme.accent);
+            string first = !n.OffRoad ? turnText.Of(n.TurnMetres) : PhoneNavigation.Driving ? "Drive back to a street" : "Walk to the street";
+            Ui.Label(new Rect(card.x + 58f, card.y + 4f, card.width - 66f, 24f), first, Theme.title);
+            Ui.Label(new Rect(card.x + 58f, card.y + 28f, card.width - 66f, 20f), PhoneNavigation.Line(n), Theme.small, Theme.text);
+            Ui.Label(new Rect(card.x + 12f, card.y + 50f, card.width - 84f, 20f), PhoneNavigation.GoalName, Theme.small);
+            Ui.Label(new Rect(card.xMax - 92f, card.y + 50f, 80f, 20f), leftText.Of(n.MetresLeft), Theme.smallRight, Theme.text);
+            float third = (card.width - 24f - 2f * Gap) / 3f;
+            float y = card.y + 74f;
+            Me(out Vector2 at, out _);
+            if (Ui.Button(new Rect(card.x + 12f, y, third, 36f), "Walk", !PhoneNavigation.Driving))
             {
-                float[] p = streets[i].points;
-                float x1 = p[p.Length - 2];
-                float z1 = p[p.Length - 1];
-                int times = Mathf.Abs(x1 - p[0]) + Mathf.Abs(z1 - p[1]) > 90f ? 3 : 1;
-                for (int n = 1; n <= times; n++)
-                {
-                    float t = n / (times + 1f);
-                    Vector2 at = middle + To(Mathf.Lerp(p[0], x1, t), Mathf.Lerp(p[1], z1, t)) * pixelsPerMetre;
-                    if (at.x < -60f || at.y < -10f || at.x > map.width + 60f || at.y > map.height + 10f)
-                    {
-                        continue;
-                    }
-                    MapText(new Rect(at.x - 80f, at.y - 9f, 160f, 18f), streets[i].name, Theme.faint);
-                }
+                PhoneNavigation.Switch(at, false);
             }
-        }
-
-        private Vector2 To(float x, float z)
-        {
-            return new Vector2(x - centre.x, centre.y - z);
-        }
-
-        private void Mark(Vector2 at, string name, Color colour, bool withName)
-        {
-            Ui.Fill(new Rect(at.x - 6f, at.y - 6f, 12f, 12f), Theme.card, 6f);
-            Ui.Fill(new Rect(at.x - 4f, at.y - 4f, 8f, 8f), colour, 4f);
-            if (withName)
+            if (Ui.Button(new Rect(card.x + 12f + third + Gap, y, third, 36f), "Drive", PhoneNavigation.Driving))
             {
-                MapText(new Rect(at.x - 80f, at.y + 4f, 160f, 18f), name, Theme.text);
+                PhoneNavigation.Switch(at, true);
             }
-        }
-
-        /// <summary>A name on the map with a soft edge in the colour of a card, so it can be read on roads, roofs and water.</summary>
-        private void MapText(Rect at, string text, Color colour)
-        {
-            Color edge = Theme.card;
-            Ui.Label(new Rect(at.x - 1f, at.y, at.width, at.height), text, Theme.smallCentre, edge);
-            Ui.Label(new Rect(at.x + 1f, at.y, at.width, at.height), text, Theme.smallCentre, edge);
-            Ui.Label(new Rect(at.x, at.y - 1f, at.width, at.height), text, Theme.smallCentre, edge);
-            Ui.Label(new Rect(at.x, at.y + 1f, at.width, at.height), text, Theme.smallCentre, edge);
-            Ui.Label(at, text, Theme.smallCentre, colour);
+            if (Ui.Button(new Rect(card.x + 12f + 2f * (third + Gap), y, third, 36f), "Stop", Theme.bad, Theme.contrast ? Color.black : Color.white))
+            {
+                PhoneNavigation.Stop();
+                return;
+            }
+            if (CarScreenController.CanSendRoute && Ui.Button(new Rect(card.x + 12f, y + 41f, card.width - 24f, 32f), "Send to this car", Theme.page, Theme.text))
+            {
+                Send(PhoneNavigation.Goal, PhoneNavigation.GoalName);
+            }
         }
 
         private void BuildCars()
         {
             cars = PhoneClient.Cars;
+            carNote = string.Empty;
             if (cars == null)
             {
-                carNames = new string[0];
-                carNote = string.Empty;
+                carPlaces = new MapPlace[0];
                 return;
             }
-            carNames = new string[cars.cars.Length];
-            for (int i = 0; i < carNames.Length; i++)
+            carPlaces = new MapPlace[cars.cars.Length];
+            for (int i = 0; i < carPlaces.Length; i++)
             {
-                carNames[i] = cars.cars[i].name + " " + cars.cars[i].plate;
+                carPlaces[i] = new MapPlace { name = cars.cars[i].name + " " + cars.cars[i].plate, under = "Your car", at = new Vector2(cars.cars[i].x, cars.cars[i].z) };
             }
             carNote = cars.untracked == 0 ? string.Empty
                 : cars.untracked == 1 ? "1 of your cars has no tracker (the cheapest cars do not have one)."
                 : cars.untracked + " of your cars have no tracker (the cheapest cars do not have one).";
         }
 
-        /// <summary>Your cars and the places: tap one to see it on the map.</summary>
-        private void DrawList(Rect list)
+        /// <summary>What the search found; without a text your own cars and all places.</summary>
+        private void DrawFound(Rect area)
         {
-            PhoneMap.Place[] places = PhoneMap.Places[area];
-            int carCount = cars != null ? cars.cars.Length : 0;
-            float noteHeight = carNote.Length > 0 ? 40f : 0f;
-            float width = list.width - 2f * Pad;
-            scroll = Ui.BeginList(list, scroll, (carCount + places.Length) * 42f + noteHeight);
+            if (searched != query)
+            {
+                searched = query;
+                scroll = 0f;
+                MapPlaces.Search(query, found, MostFound);
+            }
+            int own = query.Length == 0 ? carPlaces.Length : 0;
+            float note = own > 0 || query.Length == 0 && carNote.Length > 0 ? carNote.Length > 0 ? 40f : 0f : 0f;
+            if (own + found.Count == 0)
+            {
+                Ui.Label(new Rect(area.x, area.y, area.width, 80f), "Nothing found. Try a street name with a number.", Theme.centre);
+                return;
+            }
+            float width = area.width - 2f * Pad;
+            MapPlace picked = null;
+            scroll = Ui.BeginList(area, scroll, (own + found.Count) * (RowHeight + RowGap) + note);
             float y = 0f;
-            for (int i = 0; i < carCount; i++, y += 42f)
+            for (int i = 0; i < own + found.Count; i++, y += RowHeight + RowGap)
             {
-                if (ListRow(new Rect(Pad, y, width, 36f), carNames[i], string.Empty, "your car", Theme.text))
+                if (i == own && note > 0f)
                 {
-                    LookAt(cars.cars[i].x, cars.cars[i].z);
+                    Ui.Label(new Rect(Pad, y, width, note - 4f), carNote, Theme.smallCentre);
+                    y += note;
                 }
-            }
-            if (noteHeight > 0f)
-            {
-                Ui.Label(new Rect(Pad, y, width, noteHeight - 4f), carNote, Theme.smallCentre);
-                y += noteHeight;
-            }
-            for (int i = 0; i < places.Length; i++, y += 42f)
-            {
-                if (ListRow(new Rect(Pad, y, width, 36f), places[i].name, string.Empty, string.Empty, Theme.text))
+                MapPlace place = i < own ? carPlaces[i] : found[i - own];
+                if (Ui.Near(y, RowHeight) && ListRow(new Rect(Pad, y, width, RowHeight), place.name, place.under, string.Empty, Theme.text))
                 {
-                    LookAt(places[i].x, places[i].z);
+                    picked = place;
                 }
             }
             Ui.EndList();
-        }
-
-        private void LookAt(float x, float z)
-        {
-            int where = PhoneMap.AreaOf(x, z);
-            if (where != area)
+            if (picked != null)
             {
-                Show(where);
+                CloseList();
+                Choose(picked, true);
             }
-            follow = false;
-            centre = new Vector2(x, z);
-            zoom = Mathf.Max(zoom, 2);
         }
     }
 }

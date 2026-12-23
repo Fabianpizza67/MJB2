@@ -31,7 +31,15 @@ namespace CityGame.Phones.UI
             return used;
         }
 
-        private bool Used(Rect rect, float radius)
+        /// <summary>The same for a large area such as a map: it does not light up under the mouse. Ask after the buttons that are on it.</summary>
+        public bool Tap(Rect rect)
+        {
+            bool used = Used(rect, 8f, true);
+            Uses += used ? 1 : 0;
+            return used;
+        }
+
+        private bool Used(Rect rect, float radius, bool quiet = false)
         {
             if (!Interactive || (modalOpen && !drawingModal))
             {
@@ -65,7 +73,10 @@ namespace CityGame.Phones.UI
             }
             else if (clip.Contains(mouse) && at.Contains(mouse) && !dragging)
             {
-                Fill(rect, pressed ? Theme.pressed : Theme.over, radius);
+                if (!quiet)
+                {
+                    Fill(rect, pressed ? Theme.pressed : Theme.over, radius);
+                }
                 if (pointerClick && clip.Contains(pressedAt) && at.Contains(pressedAt))
                 {
                     pointerClick = false;
@@ -146,6 +157,15 @@ namespace CityGame.Phones.UI
             {
                 GUI.DrawTexture(rect, texture, ScaleMode.StretchToFill, true, 0f, colour, 0f, 0f);
             }
+        }
+
+        /// <summary>A piece of a larger picture: with hard edges, so that pieces fit together.</summary>
+        public void Tile(Rect rect, Texture texture, Color colour)
+        {
+            Color before = GUI.color;
+            GUI.color = before * colour;
+            GUI.DrawTextureWithTexCoords(rect, texture, new Rect(0f, 0f, 1f, 1f), false);
+            GUI.color = before;
         }
 
         private void Outline(Rect rect, float radius)

@@ -1,4 +1,3 @@
-using System.Collections;
 using UnityEngine;
 
 namespace CityGame.Phones.UI
@@ -17,9 +16,7 @@ namespace CityGame.Phones.UI
         private PhoneBrandCarsView cars;
         private long chosen;
         private float nextAsk;
-        private Texture picture;
-        private int pictureArea = -1;
-        private bool making;
+        private readonly CityMapView map = new CityMapView((PhoneWindow.Width - 2f * PhoneWindow.Bezel - 2f * Pad) / (2f * MetresShown));
         private float scroll;
 
         public BrandPage(PhoneAppInfo app)
@@ -33,7 +30,6 @@ namespace CityGame.Phones.UI
         {
             base.Opened();
             nextAsk = 0f;
-            making = false;
         }
 
         public override void Draw(Rect area)
@@ -119,48 +115,20 @@ namespace CityGame.Phones.UI
             PhoneClient.Command(app.id, car, command, on);
         }
 
-        /// <summary>Making the picture can render a camera, which is not allowed while drawing the GUI.</summary>
-        private IEnumerator MakePicture(int area)
+        /// <summary>The map around the car, with the player when they are near.</summary>
+        private void DrawMap(Rect view, PhoneBrandCarView car)
         {
-            yield return null;
-            picture = PhoneMap.Get(area, true);
-            pictureArea = area;
-            making = false;
-        }
-
-        private void DrawMap(Rect map, PhoneBrandCarView car)
-        {
-            int area = PhoneMap.AreaOf(car.x, car.z);
-            if ((picture == null || pictureArea != area) && !making && Phone.isActiveAndEnabled)
-            {
-                making = true;
-                Phone.StartCoroutine(MakePicture(area));
-            }
-            Ui.Fill(map, Theme.card, 8f);
-            if (picture == null || pictureArea != area)
-            {
-                Ui.Label(map, "Drawing the map...", Theme.centre);
-                return;
-            }
-            GUI.BeginGroup(map);
-            Rect covers = PhoneMap.Areas[area];
-            Vector2 middle = map.size * 0.5f;
-            float unitsPerMetre = map.width / (2f * MetresShown);
-            Vector2 corner = middle + new Vector2(covers.xMin - car.x, car.z - covers.yMax) * unitsPerMetre;
-            Ui.Picture(new Rect(corner.x, corner.y, covers.width * unitsPerMetre, covers.height * unitsPerMetre), picture, Theme.picture);
-            Dot(middle, 8f, Theme.good);
+            Vector2 at = new Vector2(car.x, car.z);
+            map.Handle(Ui, view, at, false);
+            map.Begin(Ui, view, true, null, at);
+            map.Mark(at, car.plate, Theme.good);
             Transform eye = Camera.main != null ? Camera.main.transform : null;
             if (eye != null)
             {
-                Dot(middle + new Vector2(eye.position.x - car.x, car.z - eye.position.z) * unitsPerMetre, 5f, Theme.accent);
+                map.Mark(new Vector2(eye.position.x, eye.position.z), "You", Theme.accent);
             }
-            GUI.EndGroup();
-        }
-
-        private void Dot(Vector2 at, float radius, Color colour)
-        {
-            Ui.Fill(new Rect(at.x - radius - 2f, at.y - radius - 2f, 2f * radius + 4f, 2f * radius + 4f), Theme.card, radius + 2f);
-            Ui.Fill(new Rect(at.x - radius, at.y - radius, 2f * radius, 2f * radius), colour, radius);
+            map.Names();
+            map.End();
         }
     }
 }

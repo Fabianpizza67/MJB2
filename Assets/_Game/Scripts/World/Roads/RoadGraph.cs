@@ -91,11 +91,18 @@ namespace CityGame.World.Roads
         private readonly bool[] done;
         private readonly List<int> back = new List<int>(24);
 
-        private RoadGraph(File file)
+        /// <summary>The edges at every node.</summary>
+        private readonly int[][] at;
+
+        private RoadGraph(File file) : this(file.nodes, file.edges, file.places)
         {
-            nodes = file.nodes;
-            edges = file.edges;
-            places = file.places;
+        }
+
+        public RoadGraph(RoadNode[] nodes, RoadEdge[] edges, RoadPlace[] places)
+        {
+            this.nodes = nodes;
+            this.edges = edges;
+            this.places = places;
             Dictionary<string, int> index = new Dictionary<string, int>(StringComparer.Ordinal);
             for (int i = 0; i < nodes.Length; i++)
             {
@@ -112,6 +119,17 @@ namespace CityGame.World.Roads
             cost = new float[nodes.Length];
             cameBy = new int[nodes.Length];
             done = new bool[nodes.Length];
+            List<int>[] found = new List<int>[nodes.Length];
+            for (int i = 0; i < nodes.Length; i++)
+            {
+                found[i] = new List<int>(4);
+            }
+            for (int i = 0; i < edges.Length; i++)
+            {
+                found[edges[i].a].Add(i);
+                found[edges[i].b].Add(i);
+            }
+            at = Array.ConvertAll(found, f => f.ToArray());
         }
 
         /// <summary>The city's streets.</summary>
@@ -269,10 +287,11 @@ namespace CityGame.World.Roads
                     break;
                 }
                 done[node] = true;
-                for (int i = 0; i < edges.Length; i++)
+                for (int k = 0; k < at[node].Length; k++)
                 {
+                    int i = at[node][k];
                     bool out1 = edges[i].a == node;
-                    if (!out1 && (edges[i].b != node || edges[i].oneWay))
+                    if (!out1 && edges[i].oneWay)
                     {
                         continue;
                     }

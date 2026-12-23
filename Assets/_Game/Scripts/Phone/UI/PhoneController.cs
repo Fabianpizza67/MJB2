@@ -31,6 +31,7 @@ namespace CityGame.Phones.UI
         private InputAction escapeAction;
         private PlayerCharacter character;
         private PhoneWindow window;
+        private NavigationHud hint;
         private bool openedByCall;
         private bool focused;
         private bool byController;
@@ -68,6 +69,7 @@ namespace CityGame.Phones.UI
             map.Enable();
             window = gameObject.AddComponent<PhoneWindow>();
             window.enabled = false;
+            hint = gameObject.AddComponent<NavigationHud>();
             PhoneClient.Received += OnReceived;
         }
 
@@ -83,6 +85,8 @@ namespace CityGame.Phones.UI
             PhoneSounds.StopAll();
             PhoneRadio.Stop();
             map.Disable();
+            PhoneNavigation.Stop();
+            Destroy(hint);
             Destroy(window);
             window = null;
         }

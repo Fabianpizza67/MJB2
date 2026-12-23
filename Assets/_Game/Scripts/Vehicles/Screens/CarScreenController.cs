@@ -21,7 +21,8 @@ namespace CityGame.Vehicles.Screens
 
         private readonly CarDisplays displays = new CarDisplays();
         private readonly CarScreenTyping typing = new CarScreenTyping();
-        private readonly CarScreenSync sync = new CarScreenSync();
+        private const float ArrivedSeconds = 15f;
+        private float arrivedSince = -1f;
         private InputAction clickAction;
         private InputAction scrollAction;
         private VehicleNet car;
@@ -63,6 +64,26 @@ namespace CityGame.Vehicles.Screens
 
         /// <summary>The screens are lit: the engine runs, accessory mode is on, or the grace time is not over.</summary>
         public bool HasPower => car != null && car.IsSpawned && car.Cabin.Powered;
+
+        /// <summary>The player sits in front in a car that can navigate: the phone can send its destination there.</summary>
+        public static bool CanSendRoute => Instance != null && Instance.CanUse && Instance.Screen.HasNavigation;
+
+        /// <summary>The phone sends a destination to the car's own navigation. It also works while the screen is dark.</summary>
+        public static bool SendRoute(Vector2 to, string name)
+        {
+            if (!CanSendRoute)
+            {
+                return false;
+            }
+            Instance.Screen.Go(to, name);
+            return Instance.Screen.Navigator.Active;
+        }
+
+        /// <summary>The screen of the car guides to this point, so the phone does not have to.</summary>
+        public static bool GuidesTo(Vector2 goal)
+        {
+            return Instance != null && Instance.car != null && Instance.HasPower && Instance.Screen.HasNavigation && Instance.Screen.Navigator.Active && Instance.Screen.Navigator.Goal == goal;
+        }
 
         public static bool CanUseScreen(int seat)
         {
@@ -112,14 +133,9 @@ namespace CityGame.Vehicles.Screens
             {
                 nextNavigation = Time.unscaledTime + NavigationSeconds;
                 Screen.Tick();
-                if (NeedsMap)
+                if (Screen.HasNavigation)
                 {
-                    Screen.Map.Prepare(car.Shown.position);
-                }
-                if (Screen.Kind >= VehicleScreen.Centre)
-                {
-                    Vector3 at = car.Shown.position;
-                    Screen.Navigator.Update(new Vector2(at.x, at.z), Time.unscaledTimeAsDouble);
+                    Navigate();
                 }
             }
             bool power = HasPower;
@@ -128,13 +144,29 @@ namespace CityGame.Vehicles.Screens
                 PhoneRadio.Stop();
             }
             hadPower = power;
-            sync.Tick(Screen, CanUse && power);
+            Screen.Sync.Tick(CanUse && power);
             TellRadio();
             Look();
         }
 
-        /// <summary>The map picture is only made once something on the screens shows a map.</summary>
-        private bool NeedsMap => car.Model.driver_map || Screen.Kind >= VehicleScreen.Big && Screen.Open == null || Screen.Open == CarTile.Navigation;
+        /// <summary>A route ends here by itself only a while after the arrival.</summary>
+        private void Navigate()
+        {
+            Vector3 at = car.Shown.position;
+            Screen.Navigator.Update(new Vector2(at.x, at.z), Time.unscaledTimeAsDouble);
+            if (!Screen.Navigator.Active || !Screen.Navigator.Arrived)
+            {
+                arrivedSince = -1f;
+            }
+            else if (arrivedSince < 0f)
+            {
+                arrivedSince = Time.unscaledTime;
+            }
+            else if (Time.unscaledTime - arrivedSince > ArrivedSeconds && CarScreenSync.InCharge(car))
+            {
+                Screen.StopRoute();
+            }
+        }
 
         private void Use(VehicleNet now)
         {
@@ -146,7 +178,6 @@ namespace CityGame.Vehicles.Screens
                 car = now;
                 displays.ScreenUi.EditDone();
                 Screen.Use(now);
-                Screen.Map.Forget();
                 if (now != null)
                 {
                     clickAction.Enable();
@@ -169,7 +200,7 @@ namespace CityGame.Vehicles.Screens
             displays.Show(now);
             if (!sameCar)
             {
-                sync.Begin(now, Screen);
+                Screen.Sync.Begin(now, Screen);
             }
         }
 

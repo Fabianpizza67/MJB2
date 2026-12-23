@@ -18,7 +18,7 @@ namespace CityGame.Health.EditorTools
 {
     /// <summary>
     /// City/Run Phone And Health Play Test: enters Play mode as host, opens the phone and every app (a picture of each goes to
-    /// Temp/phone-*.png), keeps a note, draws both map versions, then a fall, a real car that hits the player, a crash, collapsing in a
+    /// Temp/phone-*.png), keeps a note, opens the map, then a fall, a real car that hits the player, a crash, collapsing in a
     /// car, the dropped cash and getting up. Prints "PHONE PLAYTEST PASS/FAIL" and a "PHONE PERF" line, then leaves Play mode.
     /// </summary>
     [InitializeOnLoad]
@@ -179,18 +179,11 @@ namespace CityGame.Health.EditorTools
 
         private static async Task Maps(PhoneController phone)
         {
-            QualitySettings.SetQualityLevel(0, true);
-            await Frames(3);
-            Check(!PhoneMap.UsesPhoto && PhoneMap.Get(PhoneMap.City) is Texture2D, "maps: Low uses the drawn plan");
             phone.Window.Open(PhoneApps.Maps);
-            await Frames(12);
-            await Picture("maps-low");
-            QualitySettings.SetQualityLevel(QualitySettings.names.Length - 1, true);
             await Frames(3);
-            Check(PhoneMap.UsesPhoto && PhoneMap.Get(PhoneMap.City) is RenderTexture && PhoneMap.Get(PhoneMap.TestArea) is RenderTexture, "maps: High uses photos");
-            phone.Window.Open(PhoneApps.Maps);
-            await Frames(12);
-            await Picture("maps-high");
+            await Until(() => !PhoneMap.Busy, "the map is painted");
+            Check(PhoneMap.Ready > 0, "maps: the pieces of the map are painted");
+            await Picture("maps");
         }
 
         private static async Task<float> Allocations()

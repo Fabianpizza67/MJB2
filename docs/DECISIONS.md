@@ -2570,3 +2570,24 @@ The builds (23 December 2026):
 - **Live checks:** protocol 19, /health ok, no restarts, no errors in the log, `/admin/...` 401 without a key or with a wrong one, both timers active, memory about the same. Money, accounts, characters and apartments identical; of the 9 cars only the save time changed (and one height by a tenth of a millimetre, by the save at the stop). The four settings files are unchanged: none has prices that had to change.
 - **Known, not changed:** pier 1 starts 0.44 m above the beach, so you have to jump onto it. Pier 4 can be walked onto.
 - **Not tested:** the Mac and Linux clients were not started, and nobody logged in to the live server with build 11. The test client, a development build with a window, crashes after closing; the release client was only opened, not closed the normal way.
+
+## Build 12: one map, a route that stays, navigation on the phone (decisions made while unattended)
+
+- **Still protocol 19.** Nothing that goes over the network changed and no server rule did, so the live server does not have to be deployed again. Build 11 and build 12 can play together; somebody with build 11 in the front of the same car can still lose their own route, as before.
+- **Why the map was cut up:** `PhoneMap` was 11 rectangles, each with its own picture, and the phone and the car each picked the rectangle they were in. Now it is one map in world coordinates, painted in small pieces of three sizes on another thread and kept in memory while they are looked at (at most 72 on Low, 128 above). The car test area is on it at its own place in the north.
+- **The photo of the city is gone** from the car map on Medium and High: it existed only for two of the eleven parts and would be a seam in one map. Everywhere is the drawn plan now.
+- **Why the route went away.** Engine, water, bridges and wrong turns never ended it by themselves. It was the shared screen: every message about a car screen carries the whole screen, so
+  1. a passenger who changed the volume or the app with a slightly older state also sent "no goal";
+  2. a late echo of the own previous tap did the same right after choosing a destination;
+  3. the first one in a car kept the route to themselves, so the next change by anybody wiped it;
+  4. a message that was lost, or refused because of too many at once, was never sent again;
+  5. the server clears the screen when an empty car loses its power, so a short stop ended it.
+- **The rules now** (`CarRouteShare`, tested without a network): what the player chose is sent until the car has it. The driver (or who sits in front alone) tells the car again when its goal disappears; an old goal that comes back within 3 seconds is not believed. Others wait 2.5 seconds before they believe there is none. Only the Stop button ends a route, or 15 seconds after the arrival.
+- **Who may stop it:** the driver; the front passenger only when nobody drives. The passenger can still pick another destination, as before.
+- **The route belongs to the driver**, not to the car: it goes on after getting out and in again, also in another car with a navigation screen. It is not kept after leaving the game.
+- **In the test area** the route waits and says so; no street leads there.
+- **Walking routes** use all streets plus paths, squares, footbridges and jetties from the data of the map (`WalkPaths`), made once in memory. Loose ends are linked over open ground, never through a building or deep water. The foot of two jetties stands in the shallows, which counts as walkable.
+- **On the phone** a route changes between walking and driving when getting in or out of a car and can be changed by hand. The hint with the next turn is at the top centre while the phone is away, and hidden when the car's screen guides to the same place. Pinch works with two fingers on a touch screen; on a touchpad pinching arrives as scrolling.
+- **The phone's route stays on the player's own computer.** Sending it to a car uses the existing message of the car screen, and is only possible in the front seats of a car with a navigation screen.
+- **Tested:** 393 self-tests of the touched parts (new suite "Navigation"), and a new play test with a real phone and car (`City/Run Navigation Play Test`, 21 checks, pictures in `Logs`). The lowest quality costs about 1 ms more per frame with the map open than with the home screen, measured in the editor on this computer.
+- **Not tested:** two real players in one car (the rules were tested with a simulated line with delay and lost messages), a real touch screen, a controller, the Mac and Linux clients, and an i3 laptop.
