@@ -325,7 +325,7 @@ This is game protocol 15 and migration `011_apartments.sql` (run automatically a
 new tables. Nothing has to be removed. If you do want them gone: `DROP TABLE apartment_keys; DROP TABLE apartments;` and
 `DELETE FROM schema_migrations WHERE number = 11;` (then everybody gets a new apartment when you go forward again, and copies are lost).
 
-Live from 22 December 2026 until protocol 16 replaced it the same day. Rollback copies: see "Going back" under "Police and law".
+Live from 22 December 2026 until protocol 16 replaced it the same day. Rollback copies: see "Going back" under "Buying cars, stations and driving licences".
 
 #### More apartments
 
@@ -375,10 +375,7 @@ tables. **Going back:** put the old server program and the old clients back; a p
 were already moved to the pockets are not seen by the old server; the top of `012_items.sql` has the line that gives them back, and every file has the
 `DROP TABLE` line for when you want the tables gone. Tried on a copy of the real database: the protocol 15 server runs on it.
 
-Live since 22 December 2026. Rollback copies on the VM: `/opt/cityserver.previous` is protocol 15, `previous2` 14, `previous3` 13, `previous4` 12,
-`previous5` 11. Older ones: `/opt/cityserver.kept-protocol10`, `kept-protocol8` and `kept-protocol7`; `kept-protocol14-gameold` is the same as `previous2`.
-The backup from just before is `predeploy-protocol16-20261222-185202.sql.gz` in `/var/backups/cityserver`. To go back: stop the service, move
-`/opt/cityserver/game` aside, copy `/opt/cityserver.previous` to `/opt/cityserver/game` with `cp -a`, and start the service. Players then also need the old client.
+Live from 22 December 2026 until protocol 17 replaced it on 23 December. Rollback copies: see "Going back" under "Buying cars, stations and driving licences".
 
 `update-server.sh` throws its own `/opt/cityserver/game.old` away at every update. Move it to another name first when it has to stay.
 
@@ -432,7 +429,16 @@ Companies and cars are also in the game under F10, tabs "Companies" and "Cars", 
 This is game protocol 17 (build 8) with migrations `016_companies.sql` and `017_cars_and_licences.sql` (run automatically at start). They only add tables. A
 `life.config.json` from before keeps working: without the new blocks the defaults above count, and the offence `no_licence` is added by the server itself.
 **Going back:** put the old server program and the old clients back; companies, shops and licences then wait in the database. On the old server "Return my cars" at the
-test lot also takes cars that were bought. Every file has the `DROP TABLE` line for when you want the tables gone, after a backup. Not deployed yet, and not tried on a real MariaDB.
+test lot also takes cars that were bought. Every file has the `DROP TABLE` line for when you want the tables gone, after a backup. Tried on a copy of the real database: the protocol 16 server runs on it.
+
+Live since 23 December 2026. Rollback copies on the VM: `/opt/cityserver.previous` is protocol 16, `previous2` 15, `previous3` 14, `previous4` 13,
+`previous5` 12. Older ones: `/opt/cityserver.kept-protocol11`, `kept-protocol10`, `kept-protocol8` and `kept-protocol7`; `kept-protocol15-gameold` is the same as
+`previous2` and `kept-protocol14-gameold` the same as `previous3`. The backup from just before is `predeploy-protocol17-20261223-091606.sql.gz` in
+`/var/backups/cityserver`. To go back: stop the service, move `/opt/cityserver/game` aside, copy `/opt/cityserver.previous` to `/opt/cityserver/game` with `cp -a`,
+and start the service. The database can stay as it is. Players then also need the old client.
+
+The live `life.config.json` does not have the blocks `company` and `cars` or the offence `no_licence`: the defaults above count. The server never writes in that file. To change a number,
+copy the block from `life.config.example.json` into it and restart the service.
 
 ### Players who drop out
 
