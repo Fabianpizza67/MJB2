@@ -473,7 +473,10 @@ publish the client first, then deploy the server.
 
 **Going back:** let a running race end or type `cancelrace` first (fees and bets wait in the account `shop:racing`; an old server does not know how to give them back), stop the server, and put the old program and
 the old clients back. Boats then wait in the database. People and cars that were stored on the new coast are then outside the old map; what the old server does with them was not tried.
-The file has the `DROP TABLE` line for when you want the tables gone, after a backup. **Not tried yet on a real database**; make a backup first, as always.
+The file has the `DROP TABLE` line for when you want the tables gone, after a backup. Make a backup first, as always.
+
+Tried on a copy of the live database on 23 December 2026: 019 can run twice, changes no old table, and the protocol 17 server runs on it. **Do not deploy the server of build 10:** it does not store copied boat keys, and nobody can
+get on board of a boat (see "deployment of protocol 19 stopped" in DECISIONS.md). Build 11 has to be made first. The live server is still protocol 17, and players with build 10 cannot log in to it.
 
 ### The private admin API
 
