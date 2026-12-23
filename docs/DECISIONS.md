@@ -2524,3 +2524,9 @@ Performance and versions:
 - **Protocol 19, build 10**, migration 019. Build 9 was made ready in the code but never built or published, so `release-notes.txt` tells about both.
 - Boats and races share one tab under F10. The app for admins was not changed: nothing it uses changed.
 - The migration was checked by the self-tests (it only adds tables, and has every column that the game writes), but not run on a real database, because Docker had to be left alone.
+
+The builds (23 December 2026):
+- Build 10, protocol 19: three clients, the Linux server, and `Builds\release-ready`. Build 8 is in `Builds\OLD-do-not-send`. Nothing is published, deployed or pushed.
+- The menu theme of the run before used a property that only exists in the Unity editor, so no build was possible since then. It is now only compiled for the editor (`UiTheme`).
+- The server was built in a temporary copy of the project while the clients were built in the project itself. In that copy a built Windows test client also played the online test without a database (parts Play, Phone, Life and World): 67 checks, all right.
+- The notes for players had to be shortened to the limit of 1200 characters.

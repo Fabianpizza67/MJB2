@@ -152,7 +152,10 @@ namespace CityGame.Core
         private static void Frame(GUIStyle style, Texture2D back, int edge)
         {
             style.normal.background = back;
+#if UNITY_EDITOR
+            // Only the editor has sharper pictures for its own look; a built game does not know this property.
             style.normal.scaledBackgrounds = new Texture2D[0];
+#endif
             style.border = new RectOffset(edge, edge, edge, edge);
         }
 
@@ -167,7 +170,10 @@ namespace CityGame.Core
         private static void State(GUIStyleState state, Texture2D back, Color text)
         {
             state.background = back;
+#if UNITY_EDITOR
+            // Only the editor has sharper pictures for its own look; a built game does not know this property.
             state.scaledBackgrounds = new Texture2D[0];
+#endif
             state.textColor = text;
         }
 
