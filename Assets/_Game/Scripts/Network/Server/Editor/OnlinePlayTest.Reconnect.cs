@@ -52,6 +52,9 @@ namespace CityGame.Network.Server.EditorTools
                 LifeChange change = new LifeChange();
                 life.Items.Give(owner, "apple", 3, change);
                 life.Items.Done(owner, change);
+                LifeChange licence = new LifeChange();
+                life.Cars.GiveLicence(owner, licence);
+                life.Store(licence);
                 life.TakeJob(owner, Jobs.Police);
                 string started = life.ClockIn(officer, Jobs.Police);
                 Pack pack = life.Items.PackOf(owner);

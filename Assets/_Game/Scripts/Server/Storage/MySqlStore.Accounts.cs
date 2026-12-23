@@ -15,7 +15,7 @@ namespace CityGame.Server
             return Run(connection =>
             {
                 using (MySqlCommand command = Command(connection, null,
-                    "SELECT id, username, password_hash, password_salt, iterations, rules_version, is_admin, is_inviter, ban_reason, banned_until, "
+                    "SELECT id, username, email, password_hash, password_salt, iterations, rules_version, is_admin, is_inviter, ban_reason, banned_until, "
                     + "(ban_reason IS NOT NULL AND (banned_until IS NULL OR banned_until > UTC_TIMESTAMP())) AS banned "
                     + "FROM accounts WHERE username_lower = @0", username.ToLowerInvariant()))
                 using (MySqlDataReader reader = command.ExecuteReader())
@@ -29,6 +29,7 @@ namespace CityGame.Server
                     {
                         id = Convert.ToInt64(reader["id"]),
                         username = reader.GetString("username"),
+                        email = reader.GetString("email"),
                         passwordHash = reader["password_hash"] as byte[],
                         passwordSalt = reader["password_salt"] as byte[],
                         iterations = reader.GetInt32("iterations"),

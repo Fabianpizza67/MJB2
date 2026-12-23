@@ -228,7 +228,7 @@ namespace CityGame.Network.Server
             }
         }
 
-        private static string CharacterNameOf(ulong clientId)
+        internal static string CharacterNameOf(ulong clientId)
         {
             CharacterEntry character = CharacterService.Exists ? CharacterService.Current.Find(clientId) : null;
             return character != null && character.record.finished ? character.record.FullName : null;

@@ -105,6 +105,7 @@ namespace CityGame.Phones
             reports.Add(report);
             Store(new ReportSaved { report = report.Copy() });
             Log("Voice report " + report.id + ": " + Who(reporterAccount) + " reported " + Who(reportedAccount) + ".");
+            ReportMade?.Invoke();
         }
 
         /// <summary>Reports the other person of a chat, or in a group the sender of the chosen message.</summary>
@@ -144,6 +145,7 @@ namespace CityGame.Phones
             reports.Add(report);
             Store(new ReportSaved { report = report.Copy() });
             Log("Report " + report.id + ": " + Who(entry.key) + " reported " + Who(reported) + ".");
+            ReportMade?.Invoke();
             CheckReports(reported, now, since);
             return Yes("Thank you. A moderator will look at this chat.");
         }

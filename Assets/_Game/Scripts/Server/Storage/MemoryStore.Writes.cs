@@ -77,6 +77,7 @@ namespace CityGame.Server
                     Change(money.to, money.toKind, money.amountCents);
                     Log(LogKind.Money, money.at, LogLines.Money(money.at, money.from, LogLines.KindName(money.fromKind),
                         money.to, LogLines.KindName(money.toKind), money.amountCents, money.reason));
+                    moneyMoves.Add(money);
                     WriteBankHistory(money);
                     break;
                 case PositionJob position:
@@ -116,6 +117,7 @@ namespace CityGame.Server
                     break;
                 case AdminLogJob admin:
                     Log(LogKind.Admin, admin.at, LogLines.Admin(admin.at, admin.admin, admin.action));
+                    KeepWarning(admin);
                     break;
                 case CharacterJob character:
                     ApplyCharacter(character);
@@ -144,6 +146,7 @@ namespace CityGame.Server
             Change(money.from, money.fromKind, money.amountCents);
             List<Row> rows = logs[(int)LogKind.Money];
             rows.RemoveAt(rows.Count - 1);
+            moneyMoves.Remove(money);
         }
 
         private SavedShop Shop(string shopId)

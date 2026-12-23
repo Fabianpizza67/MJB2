@@ -28,5 +28,9 @@
     "voice_bitrate_cap": 64000,
     "group_call_max": 8,
     "dead_connection_seconds": 10,
-    "takeover_silence_seconds": 3
+    "takeover_silence_seconds": 3,
+    "admin_owner": "",
+    "fcm_service_account_file": "",
+    "warn_move_euros": 100000,
+    "warn_hour_euros": 250000
 }

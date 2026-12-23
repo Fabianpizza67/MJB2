@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
@@ -22,6 +23,9 @@ namespace CityGame.Network
             /// <summary>Admin panel requests.</summary>
             Admin = 3
         }
+
+        /// <summary>A client was disconnected for something the real game does not do: who and what.</summary>
+        public static event Action<ulong, string> Suspicious;
 
         private const int MaxDropped = 400;
         private static readonly float[] PerSecond = { 60f, 15f, 8f, 5f };
@@ -63,6 +67,8 @@ namespace CityGame.Network
             budget.droppedAt = now;
             if (budget.dropped > MaxDropped)
             {
+                budget.dropped = 0f;
+                Suspicious?.Invoke(clientId, "far too many requests");
                 Disconnect(clientId, "Too many requests.");
             }
             return false;
@@ -76,6 +82,7 @@ namespace CityGame.Network
                 return;
             }
             Debug.LogWarning("Client " + clientId + " sent invalid data (" + what + ") and was disconnected.");
+            Suspicious?.Invoke(clientId, "impossible data (" + what + ")");
             Disconnect(clientId, "Invalid data received.");
         }
 

@@ -80,7 +80,7 @@ namespace CityGame.Server
                 bool banned = r.banned && (!r.bannedUntil.HasValue || r.bannedUntil.Value > clock());
                 return new AccountRecord
                 {
-                    id = r.id, username = r.username, passwordHash = r.passwordHash, passwordSalt = r.passwordSalt, iterations = r.iterations,
+                    id = r.id, username = r.username, email = r.email, passwordHash = r.passwordHash, passwordSalt = r.passwordSalt, iterations = r.iterations,
                     rulesVersion = r.rulesVersion, isAdmin = r.isAdmin, isInviter = r.isInviter, banned = banned, bannedUntil = banned ? r.bannedUntil : null, banReason = r.banReason
                 };
             }
@@ -102,7 +102,7 @@ namespace CityGame.Server
                 {
                     record = new AccountRecord
                     {
-                        id = accountId, username = account.username, passwordHash = account.passwordHash, passwordSalt = account.passwordSalt,
+                        id = accountId, username = account.username, email = account.email ?? string.Empty, passwordHash = account.passwordHash, passwordSalt = account.passwordSalt,
                         iterations = account.iterations, rulesVersion = account.rulesVersion
                     },
                     player = new StoredPlayer

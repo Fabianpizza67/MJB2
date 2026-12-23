@@ -143,6 +143,15 @@ namespace CityGame.Server
             }
         }
 
+        /// <summary>Forgets every key.</summary>
+        public void Clear()
+        {
+            lock (gate)
+            {
+                entries.Clear();
+            }
+        }
+
         private void Prune(DateTime now)
         {
             if (entries.Count < PruneAbove)

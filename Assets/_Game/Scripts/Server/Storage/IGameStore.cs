@@ -18,6 +18,7 @@ namespace CityGame.Server
     {
         public long id;
         public string username;
+        public string email = string.Empty;
         public byte[] passwordHash;
         public byte[] passwordSalt;
         public int iterations;
@@ -136,7 +137,7 @@ namespace CityGame.Server
     /// The saved world. All methods block, so call them only from worker threads, never from the game thread.
     /// They throw <see cref="StoreUnavailableException"/> when the database is away.
     /// </summary>
-    public interface IGameStore
+    public interface IGameStore : IAdminAppStore
     {
         string Description { get; }
 

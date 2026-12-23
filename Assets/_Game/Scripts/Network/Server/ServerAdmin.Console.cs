@@ -38,6 +38,7 @@ namespace CityGame.Network.Server
             + CityGame.Companies.CompanyWorld.Help
             + CityGame.CarTrade.CarWorld.Help
             + PlayerHelp
+            + AppHelp
             + WorldHelp
             + VehicleService.AdminHelp;
 
@@ -141,6 +142,10 @@ namespace CityGame.Network.Server
                     if (IsPlayerCommand(command.name))
                     {
                         return RunPlayerCommand(ConsoleName, command.name, args);
+                    }
+                    if (IsAppCommand(command.name))
+                    {
+                        return await RunAppCommand(command);
                     }
                     if (IsWorldCommand(command.name))
                     {

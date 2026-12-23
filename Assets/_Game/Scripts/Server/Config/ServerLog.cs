@@ -1,7 +1,9 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Text;
+using System.Threading;
 using UnityEngine;
 
 namespace CityGame.Server
@@ -19,6 +21,14 @@ namespace CityGame.Server
         private static string currentDay;
         private static StreamWriter writer;
         private static bool hooked;
+        private const int ProblemsKept = 20;
+        private static readonly Queue<string> Recent = new Queue<string>();
+        private static int errors;
+        private static int warnings;
+
+        /// <summary>Errors and warnings in the log since the server started.</summary>
+        public static int ErrorCount => Volatile.Read(ref errors);
+        public static int WarningCount => Volatile.Read(ref warnings);
 
         /// <summary>Starts the daily file and also records Unity's own warnings and errors in it.</summary>
         public static void Open(string logFolder, int daysToKeep)
@@ -94,10 +104,42 @@ namespace CityGame.Server
             return builder != null ? builder.ToString() : text;
         }
 
+        /// <summary>The last errors and warnings, newest first.</summary>
+        public static List<string> RecentProblems()
+        {
+            lock (Gate)
+            {
+                List<string> lines = new List<string>(Recent);
+                lines.Reverse();
+                return lines;
+            }
+        }
+
+        private static void Count(string message, LogType type)
+        {
+            if (type == LogType.Warning)
+            {
+                warnings++;
+            }
+            else
+            {
+                errors++;
+            }
+            if (Recent.Count >= ProblemsKept)
+            {
+                Recent.Dequeue();
+            }
+            Recent.Enqueue(DateTime.UtcNow.ToString("MM-dd HH:mm", CultureInfo.InvariantCulture) + " UTC  " + Clean(message.Length > 300 ? message.Substring(0, 300) : message));
+        }
+
         private static void OnUnityLog(string message, string stackTrace, LogType type)
         {
             lock (Gate)
             {
+                if (type != LogType.Log)
+                {
+                    Count(message, type);
+                }
                 if (folder == null)
                 {
                     return;

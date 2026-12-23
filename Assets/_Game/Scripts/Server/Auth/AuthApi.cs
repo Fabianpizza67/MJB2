@@ -18,6 +18,9 @@ namespace CityGame.Server
         private readonly TinyHttpServer http;
         private int warnedAboutProxy;
 
+        /// <summary>Answers everything under /admin/, given the real address of the caller. Null = those paths do not exist.</summary>
+        public Func<HttpRequest, string, HttpReply> Admin { get; set; }
+
         public AuthApi(IPEndPoint endPoint, IReadOnlyList<string> trustedProxies, AuthService service)
         {
             this.service = service;
@@ -41,6 +44,11 @@ namespace CityGame.Server
             if (request.path == "/health" && request.method == "GET")
             {
                 return new HttpReply(200, "{\"ok\":true}");
+            }
+            Func<HttpRequest, string, HttpReply> admin = Admin;
+            if (admin != null && request.path.StartsWith("/admin/", StringComparison.Ordinal))
+            {
+                return admin(request, AddressOf(request));
             }
             bool login = request.path == "/login";
             if (!login && request.path != "/register")
@@ -66,11 +74,16 @@ namespace CityGame.Server
                 return Reply(new AuthResponse { ok = false, code = AuthCodes.BadRequest, message = "Bad request." });
             }
 
+            string ip = AddressOf(request);
+            return Reply(login ? service.Login(body, ip) : service.Register(body, ip));
+        }
+
+        private string AddressOf(HttpRequest request)
+        {
             string forwardedFor = request.Header("x-forwarded-for");
             string realIp = request.Header("x-real-ip");
             WarnAboutUntrustedProxy(request.remote, forwardedFor ?? realIp);
-            string ip = ClientAddress.Resolve(request.remote, forwardedFor, realIp, trustedProxies);
-            return Reply(login ? service.Login(body, ip) : service.Register(body, ip));
+            return ClientAddress.Resolve(request.remote, forwardedFor, realIp, trustedProxies);
         }
 
         private void WarnAboutUntrustedProxy(IPAddress remote, string forwarded)

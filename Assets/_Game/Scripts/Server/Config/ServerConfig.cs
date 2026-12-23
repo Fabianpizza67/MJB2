@@ -78,6 +78,16 @@ namespace CityGame.Server
         /// <summary>Somebody who logs in with the right password takes the place of their own old connection when that says nothing for this many seconds.</summary>
         public int takeover_silence_seconds = 3;
 
+        /// <summary>The username of the one account that may pair a device with the private admin API. Empty = that API does not exist.</summary>
+        public string admin_owner = string.Empty;
+
+        /// <summary>The key file of the Firebase service account for notifications to that device. Empty or missing = no notifications.</summary>
+        public string fcm_service_account_file = string.Empty;
+
+        /// <summary>Money warnings, in whole euros: one move of at least this much, and a player who gets at least this much within an hour.</summary>
+        public int warn_move_euros = 100000;
+        public int warn_hour_euros = 250000;
+
         /// <summary>Reads the file (missing = defaults) and the environment. Throws FormatException with a clear text.</summary>
         public static ServerConfig Load(string path, Func<string, string> environment)
         {
@@ -151,6 +161,8 @@ namespace CityGame.Server
             RequireRange(group_call_max, 2, 32, nameof(group_call_max));
             RequireRange(dead_connection_seconds, 5, 120, nameof(dead_connection_seconds));
             RequireRange(takeover_silence_seconds, 2, 10, nameof(takeover_silence_seconds));
+            RequireRange(warn_move_euros, 1, 1000000000, nameof(warn_move_euros));
+            RequireRange(warn_hour_euros, 1, 1000000000, nameof(warn_hour_euros));
             if (!(voice_range_m >= 3f && voice_range_m <= 100f))
             {
                 throw new FormatException("voice_range_m must be between 3 and 100.");

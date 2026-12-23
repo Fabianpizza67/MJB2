@@ -46,6 +46,7 @@ namespace CityGame.Core.EditorTools
             Run("Invites", CityGame.Network.Server.EditorTools.SelfTestsInvites.Run);
             Run("Store", CityGame.Network.Server.EditorTools.SelfTestsStore.Run);
             Run("AdminMoney", CityGame.Network.Server.EditorTools.SelfTestsAdminMoney.Run);
+            Run("AdminApp", CityGame.Network.Server.EditorTools.SelfTestsAdminApp.Run);
             Run("Repository", CityGame.Network.Server.EditorTools.SelfTestsRepository.Run);
             Run("CharacterRules", CityGame.Characters.EditorTools.SelfTestsCharacterRules.Run);
             Run("Characters", CityGame.Characters.EditorTools.SelfTestsCharacterService.Run);
@@ -120,6 +121,7 @@ namespace CityGame.Core.EditorTools
             Run("Invites", CityGame.Network.Server.EditorTools.SelfTestsInvites.Run);
             Run("Store", CityGame.Network.Server.EditorTools.SelfTestsStore.Run);
             Run("AdminMoney", CityGame.Network.Server.EditorTools.SelfTestsAdminMoney.Run);
+            Run("AdminApp", CityGame.Network.Server.EditorTools.SelfTestsAdminApp.Run);
             Report("SELFTEST");
         }
 

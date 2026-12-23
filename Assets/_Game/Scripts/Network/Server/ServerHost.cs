@@ -190,7 +190,13 @@ namespace CityGame.Network.Server
             admin = new ServerAdmin(this);
             PlayerAdminBackend.Current = admin;
             AuthService service = new AuthService(store, queue, tokens, sessions, ipBans, config, UtcNow);
+            await StartAdminApp();
+            if (this == null || closed)
+            {
+                return;
+            }
             authApi = new AuthApi(config.AuthEndPoint(), config.trusted_proxy_ips, service);
+            ConnectAdminApp();
             authApi.Start();
             running = true;
             if (!Application.isEditor)
@@ -203,6 +209,7 @@ namespace CityGame.Network.Server
             {
                 ServerLog.Info("trusted_proxy_ips is empty: forwarding headers are ignored (right without a proxy, wrong behind nginx).");
             }
+            push.Tell(PushNotifier.Kind.Started);
         }
 
         /// <summary>The cars: the runtime vehicles.config.json next to the executable, then every stored car (spawned once the network runs).</summary>
@@ -260,6 +267,7 @@ namespace CityGame.Network.Server
                 return;
             }
             admin.RunConsole();
+            UpdateAdminApp();
             UpdateSessions();
             UpdateSaving();
             if (!Application.isEditor)
@@ -298,8 +306,8 @@ namespace CityGame.Network.Server
             }
         }
 
-        /// <summary>The stop command: tells the players, saves everything and ends the process.</summary>
-        public async void Stop()
+        /// <summary>The stop command: tells the players, saves everything and ends the process. With <paramref name="comeBack"/> the service starts it again.</summary>
+        public async void Stop(bool comeBack = false)
         {
             if (!running)
             {
@@ -317,7 +325,7 @@ namespace CityGame.Network.Server
             // A moment for the goodbye messages to leave; their players are saved as they go.
             await Task.Delay(1000);
             Close();
-            Quit(0);
+            Quit(comeBack ? ComeBackCode : 0);
         }
 
         private void Quit(int code)
@@ -348,6 +356,7 @@ namespace CityGame.Network.Server
             }
             closed = true;
             running = false;
+            StopAdminApp();
             authApi?.Dispose();
             if (queue != null)
             {

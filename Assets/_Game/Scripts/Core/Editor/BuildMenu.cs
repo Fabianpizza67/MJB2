@@ -24,7 +24,7 @@ namespace CityGame.Core.EditorTools
 
         /// <summary>Text that may not occur in the code files of a client build.</summary>
         private static readonly string[] ServerOnlyFiles = { "CityGame.Server.dll", "MySqlConnector.dll", "System.Diagnostics.DiagnosticSource.dll" };
-        private static readonly string[] ServerOnlyWords = { "MySqlConnector", "ServerAdmin", "ServerHost", "db_password" };
+        private static readonly string[] ServerOnlyWords = { "MySqlConnector", "ServerAdmin", "ServerHost", "db_password", "AdminApp", "admin_owner" };
 
         [MenuItem("City/Build/Linux Dedicated Server", priority = 60)]
         public static void BuildServer()

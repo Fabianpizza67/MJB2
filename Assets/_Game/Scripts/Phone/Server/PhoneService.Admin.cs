@@ -84,6 +84,18 @@ namespace CityGame.Phones
             Open(entry);
         }
 
+        /// <summary>A copy of the open reports, oldest first.</summary>
+        public List<PhoneReport> OpenReports()
+        {
+            return new List<PhoneReport>(reports);
+        }
+
+        /// <summary>The username (or "someone") and phone number of an account.</summary>
+        public string NameFor(long accountId)
+        {
+            return Who(accountId);
+        }
+
         /// <summary>The open reports, newest first.</summary>
         public string ListReports()
         {

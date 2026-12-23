@@ -68,6 +68,9 @@ namespace CityGame.Phones
         /// <summary>Lines for the server log.</summary>
         public static event Action<string> Logged;
 
+        /// <summary>A player sent a report (a chat or a voice).</summary>
+        public static event Action ReportMade;
+
         /// <summary>Sends a section to a client. Set by PhoneRunner; the self-tests listen here.</summary>
         public Action<ulong, PhoneSection, object> Send = (client, section, view) => { };
 
