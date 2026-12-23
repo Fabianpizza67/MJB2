@@ -83,6 +83,7 @@ namespace CityGame.Life
             ShopVisitors.Clear();
             ShopFronts.Clear();
             CarTrade.Scene.StationPosts.Clear();
+            Boats.BoatPlaces.ClearUses();
         }
 
         // ---------------------------------------------------------------- server

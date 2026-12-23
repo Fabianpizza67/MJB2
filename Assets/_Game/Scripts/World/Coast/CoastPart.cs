@@ -24,6 +24,7 @@ namespace CityGame.World.Coast
             Transform roads = PropKit.Group(coast, "Roads");
             Roads(roads, p);
             Pads(roads, p);
+            Boats.BoatPlaces.Build(PropKit.Group(coast, "BoatPlaces"), p);
             Piers(PropKit.Group(coast, "Piers"), p);
             Limits(PropKit.Group(coast, "Limits"));
         }

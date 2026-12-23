@@ -220,6 +220,10 @@ namespace CityGame.Health
             {
                 VehicleService.Current.TryExit(car.net, OwnerClientId, true);
             }
+            if (Life.LifeWorld.Exists)
+            {
+                Life.LifeWorld.Current.Boats.Exit(OwnerClientId, true);
+            }
             controller.Authority.Frozen = true;
             string account = Wallets.PlayerAccount(OwnerClientId);
             long cash = Wallets.Service.GetCash(account);

@@ -152,8 +152,22 @@ namespace CityGame.Life
             {
                 VehicleService.Current.TryExit(car.net, clientId, true);
             }
+            if (Exists)
+            {
+                Current.Boats.Exit(clientId, true);
+            }
             player.GetComponent<PlayerController>().ServerTeleport(position, yaw);
         }
+
+        /// <summary>Puts somebody who gets off a boat beside it. Replaceable for the self-tests.</summary>
+        public Action<ulong, Vector3> PutBeside = (clientId, position) =>
+        {
+            NetworkObject player = PlayerRegistry.Get(clientId);
+            if (player != null)
+            {
+                player.GetComponent<PlayerController>().ServerTeleport(position, player.transform.eulerAngles.y);
+            }
+        };
 
         private ulong DefaultClientOf(long owner)
         {

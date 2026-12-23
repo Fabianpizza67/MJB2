@@ -82,11 +82,21 @@ namespace CityGame.Life
         public static readonly LifeTable Stations = new LifeTable("filling_stations", 1, false, 0, "station_id", "owner_id", "litres", "kwh", "earned_cents");
         public static readonly LifeTable DrivingTests = new LifeTable("driving_tests", 1, false, 0, "vehicle_id", "account_id", "paid_cents", "started_at");
 
+        // Migration 019.
+        public static readonly LifeTable Boats = new LifeTable("boats", 1, false, 0,
+            "id", "owner_id", "model", "paint", "fuel", "x", "z", "yaw", "locked", "sunk", "price_cents", "bought_at");
+        public static readonly LifeTable BoatKeys = new LifeTable("boat_keys", 2, false, 0, "boat_id", "account_id");
+        public static readonly LifeTable BoatRentals = new LifeTable("boat_rentals", 1, false, 0, "account_id", "model", "minute_cents", "paid_until");
+        public static readonly LifeTable RaceStakes = new LifeTable("race_stakes", 3, false, 0, "race_id", "account_id", "kind", "on_id", "amount_cents", "placed_at");
+        public static readonly LifeTable RaceRecords = new LifeTable("race_records", 2, false, 0, "board", "account_id", "time_ms", "car", "set_at");
+        public static readonly LifeTable RaceLog = new LifeTable("race_log", 1, true, 500, "id", "at", "race_id", "kind", "account_id", "amount_cents", "detail");
+
         public static readonly LifeTable[] All =
         {
             Citizens, Slots, Drops, Jobs, Duty, Pay, Fines, Records, Detentions, Crimes, Stolen, Gear, FirstHour,
             Companies, CompanyStaff, CompanyKeys, Premises, Fittings, Stock, Boxes, Orders, Bought, CompanyDays, Owed, CompanyLedger, TownLedger,
-            CarPapers, CarAdverts, CarSales, Licences, Stations, DrivingTests
+            CarPapers, CarAdverts, CarSales, Licences, Stations, DrivingTests,
+            Boats, BoatKeys, BoatRentals, RaceStakes, RaceRecords, RaceLog
         };
     }
 

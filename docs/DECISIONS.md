@@ -2495,3 +2495,15 @@ Water, swimming and cars in the water:
 - Money that somebody loses by drowning washes ashore, so it is not gone for everybody.
 - A car floats about 8 s, nose down, and then sinks. The engine stops when the water is 0.75 m high; that is no damage. The doors never lock people in.
 - Tow service: an app on every phone, EUR 75 (`water.tow_cents`), nearest free marked parking place, paid and moved in one stored change. After a server restart a car that is still in the water is moved to a parking place without a fee, because the start-up rule of the map does that.
+
+Boats:
+- Three kinds: rowing boat (3 places, no petrol), small motorboat (4 places) and yacht with a cabin (5 places). They are made from code like everything else, one mesh per kind and colour.
+- The server moves every boat; the one at the helm only sends push and turn. There is no prediction on the client as with cars: a boat reacts slowly anyway, and it keeps the code small. With a high ping the helm feels a little heavy.
+- Everybody works out how a boat lies on the waves from the same waves, so that costs no network traffic. A boat never collides with other players; it does with quays, bridges, piers, shallow ground, cars and other boats.
+- The rental desk, the dealer and the pump are two huts and a post in the marina, not buildings of `Island.json`.
+- Renting: the first 10 minutes at the desk, then per minute from cash or bank. Whole minutes that were not used are paid back at the return, when the server restarted, and when the renter is away for more than 5 minutes. When the next minute cannot be paid the rental ends and the boat goes back; people on board land in the water beside it.
+- Owned boats: at most 3 per person, 60 % back at the dealer, keys for others, a lock. Without a key somebody can come along but never steer. A boat given by an admin is worth nothing at the dealer.
+- Left within 6 m of a free dock a boat is tied up there; elsewhere the anchor goes down. An anchored empty boat never drifts and never sinks, so nobody loses a boat while they are away.
+- Storm: only the two small kinds, only on open sea with people aboard, after a warning and one minute: then 25 % chance a minute to go over. Everybody lands in the water; the owner gets the boat back in the marina for 2 % of the new price (at least EUR 25) with the tow service app. A rented boat that goes over costs nothing extra; the unused minutes are not paid back.
+- Without petrol a boat can still be paddled slowly, so nobody is stuck at sea.
+- Prices are first guesses (rowing boat EUR 250, motorboat EUR 3,500, yacht EUR 45,000), all in `life.config.json` under `water`.

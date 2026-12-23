@@ -408,6 +408,10 @@ namespace CityGame.Vehicles
             {
                 return "You are already in a car.";
             }
+            if (player.GetComponent<PlayerController>().Mount != null)
+            {
+                return "Not now.";
+            }
             if (!ServerChecks.CanReach(clientId, net.Box, EnterReach))
             {
                 return "That car is too far away.";

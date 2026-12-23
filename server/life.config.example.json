@@ -273,5 +273,33 @@
         "theory_pass_percent": 80.0,
         "test_minor_faults": 4,
         "police_requires_licence": true
+    },
+    "water": {
+        "tow_cents": 7500,
+        "boats": [
+            {
+                "model": "rowboat",
+                "cents": 25000,
+                "rent_cents_per_minute": 25
+            },
+            {
+                "model": "motorboat",
+                "cents": 350000,
+                "rent_cents_per_minute": 150
+            },
+            {
+                "model": "yacht",
+                "cents": 4500000,
+                "rent_cents_per_minute": 900
+            }
+        ],
+        "rent_first_minutes": 10,
+        "max_boats": 3,
+        "boat_trade_in_percent": 60.0,
+        "boat_fuel_cents_per_litre": 210,
+        "boat_key_cents": 1000,
+        "recovery_least_cents": 2500,
+        "recovery_percent": 2.0,
+        "capsize_percent_per_minute": 25.0
     }
 }
