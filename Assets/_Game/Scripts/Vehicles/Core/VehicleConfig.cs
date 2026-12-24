@@ -79,11 +79,6 @@ namespace CityGame.Vehicles
         public int boot_litres = 300;
         public int price_cents = 0;
 
-        /// <summary>Empty for a car; "van", "truck" or "tractor" for a vehicle that only companies have.</summary>
-        public string kind = string.Empty;
-        /// <summary>Crates of goods that fit in it.</summary>
-        public int crates = 0;
-
         public bool IsWork => !string.IsNullOrEmpty(kind);
 
         /// <summary>none, small (clock, radio and speed), centre (tiles) or big (the same, larger). Empty: what fits the tier.</summary>

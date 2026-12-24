@@ -128,6 +128,11 @@ namespace CityGame.Vehicles.EditorTools
             for (int i = 0; i < Config.models.Length; i++)
             {
                 VehicleModelMeshes meshes = VehicleModelMeshes.Get(i, 1);
+                if (meshes.style.Open)
+                {
+                    Check(meshes.BodyWithout(0xFFFF).Count == meshes.BodyWithout(0).Count, "parts: nothing falls off a tractor");
+                    continue;
+                }
                 ushort existing = VehicleLooseParts.Existing(Config.models[i].seats);
                 bool right = true;
                 int whole = meshes.BodyWithout(0).Count;

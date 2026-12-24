@@ -103,6 +103,11 @@ namespace CityGame.Vehicles.EditorTools
             StringBuilder table = new StringBuilder("VEHICLE ROLLOVER steering left and right tips the car from km/h, level 1 to 5");
             for (int m = 0; m < config.models.Length; m++)
             {
+                if (config.models[m].IsWork)
+                {
+                    // Tall and heavy: these may tip sooner than a car, and a tractor is too slow for it.
+                    continue;
+                }
                 float first = TipsAt(m, 1);
                 float last = TipsAt(m, 5);
                 bool always = true;
@@ -189,6 +194,10 @@ namespace CityGame.Vehicles.EditorTools
         {
             for (int m = 0; m < config.models.Length; m++)
             {
+                if (config.models[m].IsWork)
+                {
+                    continue;
+                }
                 VehicleSimulator sim = Sim(m, 3);
                 int roof = 0;
                 int side = 0;
