@@ -13,8 +13,14 @@ namespace CityGame.Life.EditorTools
             Add<PlayerLife>("Assets/_Game/Prefabs/Player.prefab");
             Add<LifeNet>("Assets/_Game/Resources/Vehicles/VehicleWorld.prefab");
             AssetDatabase.SaveAssets();
-            System.IO.File.WriteAllText("server/life.config.example.json", JsonUtility.ToJson(new LifeConfig(), true).Replace("\r\n", "\n") + "\n");
+            WriteExample();
             Debug.Log("[Life] The prefabs are ready.");
+        }
+
+        /// <summary>Only the example config, for after new numbers were added. Also from the command line.</summary>
+        public static void WriteExample()
+        {
+            System.IO.File.WriteAllText("server/life.config.example.json", JsonUtility.ToJson(new LifeConfig(), true).Replace("\r\n", "\n") + "\n");
         }
 
         private static void Add<T>(string path) where T : Component

@@ -427,6 +427,12 @@ What `townrule` and `salestax` change is in the table `town_rules` and goes befo
 Numbers in the block `papers` of `life.config.json`: `most_drafts` (10, contracts one player is writing or that wait), `most_letters` (2000), `most_signers` (4), `archive_fee_cents` (1500, another
 paper copy at the town hall), `open_days` (7, then a contract that not everybody signed is a draft again).
 
+### Goods: what they are worth and when they go off
+
+The block `goods` in `life.config.json` has one line per thing: `cents` (the most that town people pay for one star), `town` (they buy it in a shop), `import_percent` (what the harbour asks), `export_percent` and
+`export_per_day` (what it pays, and for how many). A thing that is not in your file has the number from the game, so an older file keeps working. `star2_percent` and `star3_percent` say how much more better food is worth, and
+`fridge_factor` how much longer food lasts in a fridge. The hours that food stays good are in `Resources/Life/Items.json` (`keeps`) and belong to the game, not to the server.
+
 ### Buying cars, stations and driving licences
 
 | Command | What it does |
