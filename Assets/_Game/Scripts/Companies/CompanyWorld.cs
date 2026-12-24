@@ -41,6 +41,7 @@ namespace CityGame.Companies
         {
             this.life = life;
             life.TownRules.Add(TownRuleBook.SalesTax, "Sales tax in percent of what customers pay", 0d, CompanyRules.MostTax, () => Rules.tax_percent);
+            AddTownRules();
             Load(data);
             AddFoundMenus();
             AddPremisesMenus();
@@ -52,6 +53,7 @@ namespace CityGame.Companies
             AddRoleMenus();
             AddAuctionMenus();
             AddPhoneMenus();
+            AddWorkerMenus();
         }
 
         private CompanyRules Rules => life.config.company;
@@ -111,6 +113,7 @@ namespace CityGame.Companies
             LoadGoods(data);
             LoadBooks(data);
             LoadLots(data);
+            LoadWorkers(data);
             foreach (Company c in companies.Values)
             {
                 MakeRoles(c);
@@ -381,6 +384,7 @@ namespace CityGame.Companies
             LotsSecond();
             OrdersSecond();
             DemandSecond();
+            WorkersSecond();
             SpoilSecond();
         }
 

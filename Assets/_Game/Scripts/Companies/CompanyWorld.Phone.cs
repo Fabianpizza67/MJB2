@@ -149,6 +149,10 @@ namespace CityGame.Companies
                 page.Button("Money: put in, take out", "money");
                 page.Button("Books", "books");
             }
+            if (c.May(player.owner, Rights.Manage))
+            {
+                page.Button("Town workers: " + (c.workers.hired ? "hired" : "none"), "workers");
+            }
             if (p != null && c.May(player.owner, Rights.Manage))
             {
                 if (InShop(player.client, c))
@@ -177,6 +181,7 @@ namespace CityGame.Companies
                 case "staff": life.GoTo("costaff:" + c.id); return null;
                 case "money": life.GoTo("comoney:" + c.id); return null;
                 case "books": life.GoTo("cobooks:" + c.id); return null;
+                case "workers": life.GoTo("coworkers:" + c.id); return null;
                 case "fit": life.GoTo("fit:" + c.id); return null;
                 default: return null;
             }

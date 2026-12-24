@@ -175,7 +175,8 @@ namespace CityGame.Companies.EditorTools
             Check(s.amount == 0 && s.reserved == 0 && all.DayOf(c.id, "2026-12-22").npc == 5 * 180, "they buy what there is and never more: " + s.amount);
             Check(wallet.GetBank(c.Account) == 900 - all.DayOf(c.id, "2026-12-22").tax, "for the price on the shelf, without the tax");
 
-            // A shop that is always full reaches its limit and stays under it, and so does the whole town.
+            // A shop that is always full reaches its limit and stays under it, and so does the whole town. One owner may have more here than normal.
+            rig.life.config.company.npc_owner_cents_per_day = 1000000;
             Company[] shops = new Company[8];
             for (int i = 0; i < shops.Length; i++)
             {

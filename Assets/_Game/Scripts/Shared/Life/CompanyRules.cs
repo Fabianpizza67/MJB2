@@ -48,6 +48,17 @@ namespace CityGame.Life
         public int npc_city_cents_per_day = 150000;
         public int npc_shop_cents_per_day = 30000;
 
+        /// <summary>The most that town people spend on a day in all companies of one owner together.</summary>
+        public int npc_owner_cents_per_day = 60000;
+
+        /// <summary>How much more people like goods for every star above the first.</summary>
+        public float npc_star_percent = 30f;
+
+        /// <summary>The part of the normal customers that comes while the owner and all staff are offline, and how long it stays normal after the last one left.</summary>
+        public float offline_customers_percent = 10f;
+        public float offline_after_minutes = 5f;
+        public WorkerRules workers = new WorkerRules();
+
         /// <summary>The pay of the first role of a new company, per day.</summary>
         public int wage_cents = 6000;
         public int max_wage_cents = 50000;
@@ -89,6 +100,12 @@ namespace CityGame.Life
             delivery_minutes = Mathf.Clamp(delivery_minutes, 0f, 1440f);
             npc_city_cents_per_day = Mathf.Clamp(npc_city_cents_per_day, 0, 100000000);
             npc_shop_cents_per_day = Mathf.Clamp(npc_shop_cents_per_day, 0, 100000000);
+            npc_owner_cents_per_day = Mathf.Clamp(npc_owner_cents_per_day, 0, 100000000);
+            npc_star_percent = Mathf.Clamp(npc_star_percent, 0f, 200f);
+            offline_customers_percent = Mathf.Clamp(offline_customers_percent, 0f, 100f);
+            offline_after_minutes = Mathf.Clamp(offline_after_minutes, 0f, 240f);
+            workers = workers ?? new WorkerRules();
+            workers.Limit();
             wage_cents = Mathf.Clamp(wage_cents, 0, 10000000);
             max_wage_cents = Mathf.Clamp(max_wage_cents, wage_cents, 10000000);
             most_roles = Mathf.Clamp(most_roles, 1, 20);

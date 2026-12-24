@@ -36,6 +36,9 @@ namespace CityGame.Companies.EditorTools
             Wholesaling();
             Goods();
             Town();
+            Demand();
+            Offline();
+            HiredHands();
             Working();
             Roles();
             OldStaff();
