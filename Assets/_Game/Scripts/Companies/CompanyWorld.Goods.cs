@@ -145,6 +145,23 @@ namespace CityGame.Companies
             life.TellOwner(c.owner, gone + " things of " + c.name + " went off. Throw them away: spoiled food cannot be sold.");
         }
 
+        /// <summary>Only spoiled food goes in the bin like this, so a wrong click never costs good things.</summary>
+        private string ThrowAway(Company c, Fitting f, int place)
+        {
+            StockPlace s = f.places[place];
+            if (s == null || s.item != Items.Spoiled || s.reserved > 0)
+            {
+                return null;
+            }
+            int amount = s.amount;
+            f.places[place] = null;
+            LifeChange change = new LifeChange();
+            WritePlace(change, f, place);
+            life.Store(change);
+            Floored(c);
+            return amount + " spoiled things are in the bin.";
+        }
+
         // ---------------------------------------------------------------- stores
 
         /// <summary>Finds places with goods near a point, within a number of metres. Every part of the game with a store of its own adds one.</summary>

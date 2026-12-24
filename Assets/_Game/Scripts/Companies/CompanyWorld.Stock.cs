@@ -150,6 +150,10 @@ namespace CityGame.Companies
                     page.Item("Take 1 in your pockets", "one", def);
                     page.Item("Take as many as fit in your pockets", "all", def);
                 }
+                if (s.item == Items.Spoiled && s.Free > 0)
+                {
+                    page.Button("Throw it all away", "bin");
+                }
                 if (s.amount == 0)
                 {
                     page.Button("Use this place for something else", "clear");
@@ -222,6 +226,10 @@ namespace CityGame.Companies
             if (act.StartsWith("fill ", StringComparison.Ordinal))
             {
                 return FillFromCrates(c, f, place, act.Substring(5));
+            }
+            if (act == "bin")
+            {
+                return ThrowAway(c, f, place);
             }
             if (act == "clear" && f.places[place] != null && f.places[place].amount == 0)
             {

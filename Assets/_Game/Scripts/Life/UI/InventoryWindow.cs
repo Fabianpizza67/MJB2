@@ -311,15 +311,29 @@ namespace CityGame.Life.UI
 
         private string nameOf;
         private int nameOfMark;
+        private string goodFor;
+        private string goodForItem;
+        private int goodForHours;
 
-        /// <summary>Contracts have a number.</summary>
+        /// <summary>Contracts have a number, and food says how long it is still good.</summary>
         private string NameOf(ItemDef def)
         {
+            int mark = LifeClient.MarkAt(chosen);
+            if (def.keeps > 0f && mark > 0)
+            {
+                int hours = (mark - Marks.Minute(System.DateTime.UtcNow)) / 60;
+                if (goodFor == null || goodForHours != hours || goodForItem != def.id)
+                {
+                    goodForHours = hours;
+                    goodForItem = def.id;
+                    goodFor = def.name + ". " + (hours >= 48 ? "Good for " + hours / 24 + " days." : hours >= 1 ? "Good for " + hours + (hours == 1 ? " hour." : " hours.") : "Goes off within the hour.");
+                }
+                return goodFor;
+            }
             if (def.use != "read")
             {
                 return def.name;
             }
-            int mark = LifeClient.MarkAt(chosen);
             if (nameOf == null || nameOfMark != mark)
             {
                 nameOfMark = mark;

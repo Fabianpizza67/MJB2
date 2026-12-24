@@ -73,6 +73,9 @@ namespace CityGame.Companies.EditorTools
             Check(shelf.places[0].item == Items.Spoiled && shelf.places[0].amount == milk && shelf.places[0].price == 0 && all.InCrates(c, Items.Spoiled) == 50, "food that is too old is spoiled food, as many as it was");
             Check(bob.Count("milk") == 0 && bob.Count(Items.Spoiled) == 1, "also in the pockets");
             Check(all.MarketPrice(Items.Spoiled) == 0 && all.TakeGoods(rig.life.Player(Bob), c, shelf, 0, 1).Length > 0 && all.BasketOf(Bob) == null, "nobody can buy it");
+            Enter(rig, c, FittingKind.Shelf, Ann);
+            rig.Choose(Ann, "place:" + c.id + "." + shelf.id + ".0", "Throw it all away");
+            Check(shelf.places[0] == null && all.InCrates(c, Items.Spoiled) == 50, "one click throws it away");
             LifeDatabase.Same("goods with stars and hours", rig);
         }
     }
