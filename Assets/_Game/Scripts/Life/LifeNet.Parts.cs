@@ -30,6 +30,7 @@ namespace CityGame.Life
             links = new LawLinks(life);
             links.Begin();
             BeginShops();
+            BeginPapers();
         }
 
         partial void EndParts()
@@ -39,6 +40,7 @@ namespace CityGame.Life
             life.RideWanted -= OnRide;
             links.End();
             EndShops();
+            EndPapers();
             toldCustomers.Clear();
         }
 

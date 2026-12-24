@@ -48,6 +48,7 @@ namespace CityGame.Phones
         public const string CarMarket = "carmarket";
         public const string Tow = "tow";
         public const string Races = "races";
+        public const string Papers = "papers";
         public const string NeedsCarText = "Needs a compatible car";
 
         public static readonly PhoneAppInfo[] All =
@@ -63,6 +64,7 @@ namespace CityGame.Phones
             Life(Fines, "Fines", "fine", 0xA8483F, "Fines you still have to pay."),
             Life(Police, "Police", "badge", 0x27476E, "Report a car. The tablet of an officer at work."),
             Life(Company, "Company", "shop", 0x2F8F86, "Run your company: sales, stock, prices, staff and money."),
+            Life(Papers, "Contracts", "paper", 0x7A6A4F, "Write a contract with somebody, and sign what waits for you."),
             Life(CarMarket, "Used cars", "carmarket", 0x4B6F9E, "Buy a car from somebody else, or sell your own."),
             Life(Tow, "Tow service", "tow", 0x2D6E8E, "Brings a car or boat back that lies in the water."),
             Life(Races, "Races", "races", 0x8E2D3A, "The racetrack: races, bets, records and your pit stop."),

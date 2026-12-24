@@ -253,12 +253,13 @@ namespace CityGame.Life
 
         public static ItemsView ViewOf(Pack pack)
         {
-            ItemsView view = new ItemsView { serial = pack.Serial, backpack = pack.Backpack, item = new int[Pack.Most], count = new int[Pack.Most] };
+            ItemsView view = new ItemsView { serial = pack.Serial, backpack = pack.Backpack, item = new int[Pack.Most], count = new int[Pack.Most], mark = new int[Pack.Most] };
             for (int i = 0; i < Pack.Most; i++)
             {
                 ItemDef def = Items.Find(pack.ItemAt(i));
                 view.item[i] = def != null ? def.index + 1 : 0;
                 view.count[i] = pack.CountAt(i);
+                view.mark[i] = pack.MarkAt(i);
             }
             return view;
         }

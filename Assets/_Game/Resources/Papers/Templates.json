@@ -1,0 +1,34 @@
+{
+  "templates": [
+    {
+      "id": "blank",
+      "name": "Blank page",
+      "title": "",
+      "text": ""
+    },
+    {
+      "id": "job",
+      "name": "Job contract",
+      "title": "Job contract",
+      "text": "Employer: {me}\nWorker: ......\nDate: {date}\n\n1. The worker starts on ...... and works as .......\n2. The pay is ...... euros for every day with at least ...... minutes of work. It is paid at midnight.\n3. The work is: ......\n4. Each side can stop this contract by telling the other ...... days before.\n5. What else we agree: ......"
+    },
+    {
+      "id": "delivery",
+      "name": "Delivery contract",
+      "title": "Delivery contract",
+      "text": "Sender: {me}\nDriver or delivery company: ......\nDate: {date}\n\n1. The driver brings ...... from ...... to .......\n2. It has to be there on ...... before ...... o'clock.\n3. The price is ...... euros, paid when .......\n4. For goods that break or get lost on the way the driver pays ...... euros.\n5. What else we agree: ......"
+    },
+    {
+      "id": "rent",
+      "name": "Rent contract",
+      "title": "Rent contract",
+      "text": "Owner: {me}\nRenter: ......\nDate: {date}\n\n1. The renter may use ...... from ...... until .......\n2. The rent is ...... euros for every ......, paid on .......\n3. The deposit is ...... euros. The renter gets it back when everything is still in order.\n4. The renter pays for damage and may not rent it out to others.\n5. What else we agree: ......"
+    },
+    {
+      "id": "supply",
+      "name": "Supply contract",
+      "title": "Supply contract",
+      "text": "Supplier: {me}\nBuyer: ......\nDate: {date}\n\n1. The supplier delivers ...... of ...... every .......\n2. The price is ...... euros for each .......\n3. The goods are fetched by the buyer / brought by the supplier (choose one).\n4. Goods that are spoiled or broken are not paid.\n5. This contract runs from ...... until .......\n6. What else we agree: ......"
+    }
+  ]
+}

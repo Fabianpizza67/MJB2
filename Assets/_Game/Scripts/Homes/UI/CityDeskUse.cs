@@ -28,6 +28,7 @@ namespace CityGame.Homes.UI
                     case DeskKind.PoliceLocker: return "E: Police lockers";
                     case DeskKind.PrisonDesk: return "E: Prison reception";
                     case DeskKind.CompanyDesk: return "E: Companies and buildings";
+                    case DeskKind.Archive: return "E: Archive (contracts)";
                     case DeskKind.Wholesale: return "E: Wholesale desk";
                     case DeskKind.CarDealer: return "E: Car dealer";
                     case DeskKind.Garage: return "E: Garage";
@@ -54,6 +55,7 @@ namespace CityGame.Homes.UI
                 case DeskKind.PoliceLocker: return "locker";
                 case DeskKind.PrisonDesk: return "prison";
                 case DeskKind.CompanyDesk: return "companydesk";
+                case DeskKind.Archive: return "archive";
                 case DeskKind.Wholesale: return "wholesale";
                 case DeskKind.CarDealer: return "dealer";
                 case DeskKind.Garage: return "garage";

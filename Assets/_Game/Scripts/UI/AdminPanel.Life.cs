@@ -4,7 +4,7 @@ using UnityEngine;
 namespace CityGame.UI
 {
     /// <summary>
-    /// The tabs Items, Jobs, Police and law, Companies, Cars, Boats and races, Bikes and buses, Town, and Town rules. Each has a list, a few fields and buttons that send a console line; the server checks the rights and
+    /// The tabs Items, Jobs, Police and law, Companies, Cars, Boats and races, Bikes and buses, Town, Town rules, and Contracts. Each has a list, a few fields and buttons that send a console line; the server checks the rights and
     /// logs what is done. A line that starts with "?" asks for a second click.
     /// </summary>
     public partial class AdminPanel
@@ -102,6 +102,14 @@ namespace CityGame.UI
                 buttons = new[]
                 {
                     new[] { "Set this number", "?townrule {0} {1}" }, new[] { "Back to the config file", "?townrule {0} file" }, new[] { "All rules", "townrules" }
+                }
+            },
+            new LifeTab
+            {
+                list = "contracts", fields = new[] { "Contract number or player", string.Empty, string.Empty },
+                buttons = new[]
+                {
+                    new[] { "Read (number)", "contract {0}" }, new[] { "Of this player", "contracts {0}" }, new[] { "Delete (number)", "?deletecontract {0}" }, new[] { "All contracts", "contracts" }
                 }
             }
         };

@@ -146,8 +146,13 @@ namespace CityGame.Characters
         public ulong outfit;
         public byte width;
 
+        /// <summary>The drawn signature, or "" when they never drew one: then the card shows one made from the name.</summary>
+        public string signature;
+
         public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
         {
+            signature = signature ?? string.Empty;
+            serializer.SerializeValue(ref signature, true);
             serializer.SerializeValue(ref firstName);
             serializer.SerializeValue(ref lastName);
             serializer.SerializeValue(ref citizenNumber);
@@ -161,7 +166,7 @@ namespace CityGame.Characters
             serializer.SerializeValue(ref width);
         }
 
-        public static ShownCard From(CharacterRecord record, long licence)
+        public static ShownCard From(CharacterRecord record, long licence, string signature)
         {
             IdCardRecord card = record.card;
             CharacterLooks looks = record.looks;
@@ -169,7 +174,7 @@ namespace CityGame.Characters
             return new ShownCard
             {
                 firstName = OwnCharacterState.Fit(card.firstName), lastName = OwnCharacterState.Fit(card.lastName), citizenNumber = card.citizenNumber ?? string.Empty,
-                gender = card.gender, pose = card.pose, version = card.version, issuedTicks = card.issuedAtUtc.Ticks, licenceTicks = licence, body = looks.PackBody(), outfit = looks.PackOutfit(), width = looks.width
+                gender = card.gender, pose = card.pose, version = card.version, issuedTicks = card.issuedAtUtc.Ticks, licenceTicks = licence, body = looks.PackBody(), outfit = looks.PackOutfit(), width = looks.width, signature = signature
             };
         }
 

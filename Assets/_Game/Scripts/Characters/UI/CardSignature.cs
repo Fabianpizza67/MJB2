@@ -63,6 +63,52 @@ namespace CityGame.Characters.UI
             return texture;
         }
 
+        /// <summary>A signature that somebody drew (see Papers.Strokes). Null when there is none.</summary>
+        public static Texture2D FromStrokes(string strokes, int width, int height)
+        {
+            if (!Papers.Strokes.TryRead(strokes, out System.Collections.Generic.List<Vector2[]> lines))
+            {
+                return null;
+            }
+            Color32[] pixels = new Color32[width * height];
+            for (int i = 0; i < lines.Count; i++)
+            {
+                Smooth(pixels, width, height, lines[i], height / 75f);
+            }
+            Texture2D texture = new Texture2D(width, height, TextureFormat.RGBA32, false) { name = "Signature", hideFlags = HideFlags.HideAndDontSave, wrapMode = TextureWrapMode.Clamp };
+            texture.SetPixels32(pixels);
+            texture.Apply(false, true);
+            return texture;
+        }
+
+        /// <summary>A line through all points (0 to 1 across the picture), without corners between them.</summary>
+        internal static void Smooth(Color32[] pixels, int width, int height, Vector2[] line, float radius)
+        {
+            Vector2 size = new Vector2(width - 1, height - 1);
+            Vector2 previous = Vector2.Scale(line[0], size);
+            for (int i = 1; i < line.Length; i++)
+            {
+                Vector2 a = Vector2.Scale(line[Mathf.Max(0, i - 2)], size);
+                Vector2 b = Vector2.Scale(line[i - 1], size);
+                Vector2 c = Vector2.Scale(line[i], size);
+                Vector2 d = Vector2.Scale(line[Mathf.Min(line.Length - 1, i + 1)], size);
+                // How the line leaves b and comes into c, no stronger than the piece between them is long: a sharp turn does not swing out.
+                float length = (c - b).magnitude;
+                Vector2 leaves = Vector2.ClampMagnitude((c - a) * 0.5f, length);
+                Vector2 comes = Vector2.ClampMagnitude((d - b) * 0.5f, length);
+                int steps = Mathf.Clamp(Mathf.CeilToInt(length / 4f), 1, 16);
+                for (int s = 1; s <= steps; s++)
+                {
+                    float t = s / (float)steps;
+                    float tt = t * t;
+                    float ttt = tt * t;
+                    Vector2 point = (2f * ttt - 3f * tt + 1f) * b + (ttt - 2f * tt + t) * leaves + (3f * tt - 2f * ttt) * c + (ttt - tt) * comes;
+                    Line(pixels, width, height, previous, point, radius);
+                    previous = point;
+                }
+            }
+        }
+
         private static void Curve(Color32[] pixels, int width, int height, Vector2 a, Vector2 b, Vector2 c, float radius)
         {
             Vector2 previous = a;
@@ -75,7 +121,7 @@ namespace CityGame.Characters.UI
             }
         }
 
-        private static void Line(Color32[] pixels, int width, int height, Vector2 a, Vector2 b, float radius)
+        internal static void Line(Color32[] pixels, int width, int height, Vector2 a, Vector2 b, float radius)
         {
             float length = Vector2.Distance(a, b);
             int steps = Mathf.Max(1, Mathf.CeilToInt(length / 0.7f));

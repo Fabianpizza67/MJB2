@@ -234,6 +234,13 @@
         "auction_lot_items": 60,
         "auction_step_percent": 5.0
     },
+    "papers": {
+        "most_drafts": 10,
+        "most_letters": 2000,
+        "most_signers": 4,
+        "archive_fee_cents": 1500,
+        "open_days": 7.0
+    },
     "cars": {
         "models": [
             {

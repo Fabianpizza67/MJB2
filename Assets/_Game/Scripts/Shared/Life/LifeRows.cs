@@ -32,8 +32,8 @@ namespace CityGame.Life
         // Migration 012.
         public static readonly LifeTable Citizens = new LifeTable("citizen_life", 1, false, 0,
             "account_id", "hunger", "thirst", "online_seconds", "backpack", "kits_moved", "food_day", "food_taken");
-        public static readonly LifeTable Slots = new LifeTable("item_slots", 2, false, 0, "account_id", "slot", "item", "amount");
-        public static readonly LifeTable Drops = new LifeTable("dropped_items", 1, false, 0, "id", "item", "amount", "x", "y", "z", "dropped_at");
+        public static readonly LifeTable Slots = new LifeTable("item_slots", 2, false, 0, "account_id", "slot", "item", "amount", "mark");
+        public static readonly LifeTable Drops = new LifeTable("dropped_items", 1, false, 0, "id", "item", "amount", "x", "y", "z", "dropped_at", "mark");
 
         // Migration 013.
         public static readonly LifeTable Jobs = new LifeTable("job_members", 2, false, 0, "account_id", "job", "since");
@@ -102,6 +102,13 @@ namespace CityGame.Life
             "id", "company_id", "item", "amount", "mark", "start_cents", "bid_cents", "bidder_id", "ends_at", "ended");
         public static readonly LifeTable TownRules = new LifeTable("town_rules", 1, false, 0, "name", "value", "changed_by", "changed_at");
 
+        // Migration 023.
+        public static readonly LifeTable Contracts = new LifeTable("contracts", 1, false, 0,
+            "id", "kind", "title", "body", "author_id", "state", "version", "made_at", "changed_at");
+        public static readonly LifeTable ContractSigners = new LifeTable("contract_signers", 2, false, 0,
+            "contract_id", "account_id", "place", "company_id", "name", "strokes", "signed_at", "copied");
+        public static readonly LifeTable Signatures = new LifeTable("signatures", 1, false, 0, "account_id", "strokes", "drawn_at");
+
         public static readonly LifeTable[] All =
         {
             Citizens, Slots, Drops, Jobs, Duty, Pay, Fines, Records, Detentions, Crimes, Stolen, Gear, FirstHour,
@@ -109,7 +116,8 @@ namespace CityGame.Life
             CarPapers, CarAdverts, CarSales, Licences, Stations, DrivingTests,
             Boats, BoatKeys, BoatRentals, RaceStakes, RaceRecords, RaceLog,
             Bikes,
-            CompanyRoles, AuctionLots, TownRules
+            CompanyRoles, AuctionLots, TownRules,
+            Contracts, ContractSigners, Signatures
         };
     }
 
@@ -167,6 +175,9 @@ namespace CityGame.Life
         public double Double(int i) => values[i] == null || values[i] is DBNull ? 0d : Convert.ToDouble(values[i]);
         public float Float(int i) => (float)Double(i);
         public string Text(int i) => values[i] == null || values[i] is DBNull ? string.Empty : Convert.ToString(values[i]);
+
+        /// <summary>As it came from the store, for the self-tests.</summary>
+        public object Raw(int i) => values[i];
 
         public DateTime? Time(int i)
         {

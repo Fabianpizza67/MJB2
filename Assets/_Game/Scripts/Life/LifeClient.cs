@@ -96,6 +96,11 @@ namespace CityGame.Life
             return slot >= 0 && slot < Pack.item.Length ? Items.At(Pack.item[slot] - 1) : null;
         }
 
+        public static int MarkAt(int slot)
+        {
+            return slot >= 0 && slot < Pack.mark.Length ? Pack.mark[slot] : 0;
+        }
+
         public static int CountAt(int slot)
         {
             return slot >= 0 && slot < Pack.count.Length ? Pack.count[slot] : 0;

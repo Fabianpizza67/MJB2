@@ -63,6 +63,9 @@ namespace CityGame.Life
         public bool backpack;
         public int[] item = new int[0];
         public int[] count = new int[0];
+
+        /// <summary>The number of a contract, or when food goes off.</summary>
+        public int[] mark = new int[0];
     }
 
     [Serializable]

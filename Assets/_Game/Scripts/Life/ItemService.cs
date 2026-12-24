@@ -12,6 +12,9 @@ namespace CityGame.Life
         public long id;
         public string item;
         public int count;
+
+        /// <summary>See <see cref="Marks"/>.</summary>
+        public int mark;
         public Vector3 position;
         public DateTime at;
     }
@@ -26,6 +29,7 @@ namespace CityGame.Life
         public const float DropReach = 3.5f;
 
         private readonly LifeWorld life;
+        private readonly Func<DateTime> clockOf;
         private readonly Dictionary<long, Pack> packs = new Dictionary<long, Pack>();
         private readonly Dictionary<long, DroppedItem> drops = new Dictionary<long, DroppedItem>();
         private readonly Dictionary<ulong, double> nextUse = new Dictionary<ulong, double>();
@@ -52,15 +56,16 @@ namespace CityGame.Life
         public ItemService(LifeWorld life, LifeData data)
         {
             this.life = life;
+            clockOf = () => life.Now();
             foreach (LifeRow row in data.Rows(LifeTables.Slots))
             {
-                PackOf(row.Long(0)).Load(row.Int(1), row.Text(2), row.Int(3));
+                PackOf(row.Long(0)).Load(row.Int(1), row.Text(2), row.Int(3), row.Int(4));
             }
             foreach (LifeRow row in data.Rows(LifeTables.Drops))
             {
                 DroppedItem drop = new DroppedItem
                 {
-                    id = row.Long(0), item = row.Text(1), count = row.Int(2), position = new Vector3(row.Float(3), row.Float(4), row.Float(5)), at = row.Time(6) ?? DateTime.UtcNow
+                    id = row.Long(0), item = row.Text(1), count = row.Int(2), position = new Vector3(row.Float(3), row.Float(4), row.Float(5)), at = row.Time(6) ?? DateTime.UtcNow, mark = row.Int(7)
                 };
                 nextDrop = Math.Max(nextDrop, drop.id + 1);
                 if (Items.Find(drop.item) != null && drop.count > 0)
@@ -78,7 +83,7 @@ namespace CityGame.Life
         {
             if (!packs.TryGetValue(owner, out Pack pack))
             {
-                pack = new Pack(owner);
+                pack = new Pack(owner, clockOf);
                 packs.Add(owner, pack);
             }
             return pack;
@@ -165,18 +170,19 @@ namespace CityGame.Life
                 return no;
             }
             LifeChange change = new LifeChange();
+            int mark = pack.MarkAt(slot);
             if (!pack.TakeFrom(slot, number, change))
             {
                 life.Notify(owner, LifeView.Items);
                 return "You do not have that.";
             }
-            PutDown(item, number, where.Value, change);
+            PutDown(item, number, where.Value, change, null, mark);
             Done(owner, change);
             return "You put down " + Amount(item, number) + ".";
         }
 
         /// <summary>Puts something on the ground as part of a change. The oldest thing goes when there is too much.</summary>
-        public DroppedItem PutDown(string item, int number, Vector3 position, LifeChange change, DateTime? since = null)
+        public DroppedItem PutDown(string item, int number, Vector3 position, LifeChange change, DateTime? since = null, int mark = 0)
         {
             while (drops.Count >= life.config.items.max_drops)
             {
@@ -200,9 +206,9 @@ namespace CityGame.Life
             // Not all on one spot.
             double angle = life.random.NextDouble() * Math.PI * 2d;
             position += new Vector3((float)Math.Cos(angle), 0f, (float)Math.Sin(angle)) * 0.25f;
-            DroppedItem drop = new DroppedItem { id = nextDrop++, item = item, count = number, position = position, at = since ?? life.Now() };
+            DroppedItem drop = new DroppedItem { id = nextDrop++, item = item, count = number, position = position, at = since ?? life.Now(), mark = mark == 0 ? Marks.Fresh(Items.Find(item), life.Now()) : mark };
             drops.Add(drop.id, drop);
-            change.Write(LifeTables.Drops, drop.id, item, number, Math.Round(position.x, 2), Math.Round(position.y, 2), Math.Round(position.z, 2), drop.at);
+            change.Write(LifeTables.Drops, drop.id, item, number, Math.Round(position.x, 2), Math.Round(position.y, 2), Math.Round(position.z, 2), drop.at, drop.mark);
             DropChanged?.Invoke(drop.id, drop);
             return drop;
         }
@@ -239,12 +245,12 @@ namespace CityGame.Life
                 return "Your pockets are full.";
             }
             LifeChange change = new LifeChange();
-            PackOf(owner).Put(def, part, change);
+            PackOf(owner).Put(def, part, change, drop.mark);
             Vanish(drop, change);
             if (part < drop.count)
             {
                 // The rest does not start again: it is gone at the same time as before.
-                PutDown(drop.item, drop.count - part, drop.position, change, drop.at);
+                PutDown(drop.item, drop.count - part, drop.position, change, drop.at, drop.mark);
             }
             Done(owner, change);
             return "You picked up " + Amount(drop.item, part) + ".";
@@ -290,8 +296,9 @@ namespace CityGame.Life
                 return "They cannot carry that: no free place.";
             }
             LifeChange change = new LifeChange();
+            int mark = pack.MarkAt(slot);
             pack.TakeFrom(slot, number, change);
-            PackOf(to).Put(def, number, change);
+            PackOf(to).Put(def, number, change, mark);
             Done(owner, change);
             PackChanged?.Invoke(to);
             life.Notify(to, LifeView.Items);
@@ -350,6 +357,10 @@ namespace CityGame.Life
                 life.WriteCitizen(owner, change);
                 Done(owner, change);
                 return "You put the backpack on: " + Pack.InBackpack + " more places.";
+            }
+            if (def.use == "read")
+            {
+                return life.Papers.Read(clientId, pack.MarkAt(slot));
             }
             if (!def.Eatable)
             {

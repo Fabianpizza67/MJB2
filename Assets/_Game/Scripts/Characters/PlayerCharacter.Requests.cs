@@ -70,7 +70,8 @@ namespace CityGame.Characters
             return new ShownCard
             {
                 firstName = state.cardFirstName, lastName = state.cardLastName, citizenNumber = state.citizenNumber, gender = state.cardGender,
-                pose = state.cardPose, version = state.cardVersion, issuedTicks = state.cardIssuedTicks, licenceTicks = state.licenceTicks, body = body.PackBody(), outfit = body.PackOutfit(), width = body.width
+                pose = state.cardPose, version = state.cardVersion, issuedTicks = state.cardIssuedTicks, licenceTicks = state.licenceTicks, body = body.PackBody(), outfit = body.PackOutfit(), width = body.width,
+                signature = CharacterSignatures.Own
             };
         }
 
@@ -195,7 +196,7 @@ namespace CityGame.Characters
                 AnswerRpc((byte)CharacterRequest.Show, false, "Nobody is standing in front of you.");
                 return;
             }
-            CardRpc(ShownCard.From(service.Find(sender).record, CharacterLicences.Of(sender)), RpcTarget.Single(target, RpcTargetUse.Temp));
+            CardRpc(ShownCard.From(service.Find(sender).record, CharacterLicences.Of(sender), CharacterSignatures.Of(sender)), RpcTarget.Single(target, RpcTargetUse.Temp));
             CharacterService.Log(service.Find(sender).username + " showed their ID card to client " + target + ".");
             AnswerRpc((byte)CharacterRequest.Show, true, "You showed your ID card.");
         }

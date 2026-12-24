@@ -2814,4 +2814,21 @@ What was found: there is no moving computer traffic, so a bus never meets anothe
 - **Sales tax is 5 %** (was 9). It is the first of the "town rules": numbers with limits that are kept in the database and can be changed in F10 "Town rules" or with `townrule`. A council can later use the same list.
 - **One government job plus any number of company jobs** was already how it worked; checked and left alone.
 - **Migration 022** only adds: three columns to `companies`, two to `company_staff`, and the tables `company_roles`, `auction_lots` and `town_rules`.
-- **Checked:** self-tests of companies (pay, roles, closing, auction, restart in the middle, money adds up to zero) in memory and the tables on a real MariaDB 10.11; migration 022 twice on a scratch database with build 14 rows, which stayed the same.
+- **Checked:** self-tests of companies (pay, roles, closing, auction, restart in the middle, money adds up to zero) in memory; the same seven stories written to a real MariaDB 10.11 with the statements of the server and
+  read back row by row (`LifeDatabase.Same`, made after the first commit of this part); migration 022 twice on a scratch database with build 14 rows, which stayed the same.
+
+### Part 2: contracts
+
+- **The Contracts app** on the phone is where you write: a blank page or a template (job, delivery, rent, supply). The templates are plain texts in `Resources/Papers/Templates.json` with dots to fill in; the name and the date are filled in.
+- **You put it before somebody by standing in front of them.** Then the text is fixed. The writer is always the first signer; up to 4 people can sign one contract, and nobody is added after the first signature. Everybody
+  can sign at once or later on the phone, for themselves or for a company they own or manage.
+- **Saying no, taking it back, or waiting longer than 7 days** makes it a draft again and wipes all signatures. Every time it is put before somebody it gets a new version number, so nobody can sign another text than the one they read.
+- **The signature is drawn** with the mouse, or with the stick of a controller. It is kept as your own signature, can be used again with one button, and replaces the made-up one on the ID card.
+- **Paper copies are real things in the pockets** ("Contract no. 12"): drop, give, lose, or have them stolen by a pickpocket. Whoever has the paper can read it and hold it up to somebody. Without a paper you only see the title in the app.
+- **The spare is in the archive**, a new desk in the town hall next to the ID desk. Another copy costs 15 euros, for the town. When your pockets were full at the signing, the first copy waits there for free.
+- **Nothing is paid or done by a contract.** It is proof for the courts that come later; the text, the names of that moment, the dates and the signatures are kept as they were.
+- **Things have a number of their own now** (`mark`, column in `item_slots` and `dropped_items`): for a paper which contract it is, for food later when it goes off. Everything from before has 0 and works as before.
+- **Admins** can list and read contracts and delete one (`contracts`, `contract`, `deletecontract`, F10 tab "Contracts"). Reading the text of one and deleting one are written in the admin log.
+- **Migration 023** only adds: the column `mark` twice, and the tables `contracts`, `contract_signers` and `signatures`.
+- **Checked:** self-tests (writing, signing, refusing, old versions, companies, copies, full pockets, thieves, restart), the same stories on a real MariaDB, migrations 022 and 023 twice on a scratch database with old
+  rows, and pictures of the window, the pad and the archive from a running game with one player. Two players with each other come at the end, with the built clients.

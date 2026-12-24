@@ -18,11 +18,16 @@ namespace CityGame.Companies.EditorTools
         public readonly LifeData data = new LifeData();
         public long low;
 
-        public StoreReplay(LifeRig rig)
+        /// <summary>One server, or several that ran after each other on the same store.</summary>
+        public StoreReplay(params LifeRig[] servers)
         {
-            for (int i = 0; i < rig.stored.Count; i++)
+            LifeRig rig = servers[servers.Length - 1];
+            for (int s = 0; s < servers.Length; s++)
             {
-                Apply(rig.stored[i]);
+                for (int i = 0; i < servers[s].stored.Count; i++)
+                {
+                    Apply(servers[s].stored[i]);
+                }
             }
             foreach (KeyValuePair<LifeTable, Dictionary<string, object[]>> table in rows)
             {

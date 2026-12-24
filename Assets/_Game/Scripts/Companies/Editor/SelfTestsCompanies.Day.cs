@@ -291,6 +291,7 @@ namespace CityGame.Companies.EditorTools
                 }
             }
             Check(again == there, "and a restart changes nothing");
+            LifeDatabase.Same("a whole day of a company", rig);
         }
 
         private static long Count(Dictionary<string, int> box)

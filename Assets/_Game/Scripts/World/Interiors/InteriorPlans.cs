@@ -35,7 +35,10 @@ namespace CityGame.World.Interiors
         DrivingSchool = 19,
 
         /// <summary>Not in a room: the hut of the bus depot.</summary>
-        BusDepot = 20
+        BusDepot = 20,
+
+        /// <summary>The town hall: the spares of signed contracts.</summary>
+        Archive = 21
     }
 
     public struct DeskSpec

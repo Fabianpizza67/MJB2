@@ -161,11 +161,12 @@ namespace CityGame.Companies.EditorTools
             rig.Choose(Ann, "cologo:" + c.id, "Picture");
             rig.Choose(Bob, "cologo:" + c.id, "Picture");
             Check(c.icon == 1, "only the owner changes the logo");
-            wallet.TryTransfer(WalletAccounts.External, MoneyKind.Bank, c.Account, MoneyKind.Bank, 777, "test");
+            rig.life.Admin("Tester", "givecompany", new List<string> { c.id.ToString(), "7.77" });
             rig.Choose(Ann, "companydesk", "Stop Bakkerij");
             Check(rig.life.Companies.Find(c.id) == null && wallet.GetBank(ann) == 20777 && wallet.GetBank(c.Account) == 0, "a company that stops gives its money to the owner");
             LifeRig next = new LifeRig(null, new StoreReplay(rig).data);
             Check(next.life.Companies.Count == 5 && next.life.Companies.Search("dubbel") != null && next.life.Companies.Search("Tweede").roles.Count == 2, "the others are there after a restart");
+            LifeDatabase.Same("starting companies", rig);
         }
 
         private static void Renting()
@@ -272,6 +273,7 @@ namespace CityGame.Companies.EditorTools
             LifeRig next = new LifeRig(null, new StoreReplay(rig).data);
             Fitting again = next.life.Companies.Find(c.id).FittingOf(shelf.id);
             Check(again.places[0].amount == 19 && again.places[0].price == 43 && next.life.Items.PackOf(1).Count("apple") == 11, "the shelf is the same after a restart");
+            LifeDatabase.Same("stock and prices", rig);
         }
     }
 }

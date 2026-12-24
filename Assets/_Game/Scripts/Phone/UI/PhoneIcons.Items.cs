@@ -106,6 +106,16 @@ namespace CityGame.Phones.UI
                     CutBox(25, 28, 39, 37);
                     Cut(32, 18, 3.5f);
                     break;
+                case "paper":
+                    Box(14, 6, 50, 58, 2);
+                    CutLine(21, 48, 43, 48, 1.8f);
+                    CutLine(21, 40, 43, 40, 1.4f);
+                    CutLine(21, 33, 43, 33, 1.4f);
+                    CutLine(21, 26, 34, 26, 1.4f);
+                    CutLine(26, 13, 31, 18, 1.4f);
+                    CutLine(31, 18, 35, 12, 1.4f);
+                    CutLine(35, 12, 44, 16, 1.4f);
+                    break;
                 case "radar":
                     Triangle(8, 24, 8, 52, 30, 38);
                     Box(26, 32, 52, 44, 3);

@@ -236,7 +236,7 @@ namespace CityGame.Life.UI
             }
             y += (bag ? 2f : 1f) * (Size + Gap) + 4f;
             ItemDef def = LifeClient.ItemAt(chosen);
-            string about = moving >= 0 ? "Choose the place to move it to." : sure ? "This cannot be undone. Press Destroy again." : def != null ? def.name : "Choose something, or drag it to another place.";
+            string about = moving >= 0 ? "Choose the place to move it to." : sure ? "This cannot be undone. Press Destroy again." : def != null ? NameOf(def) : "Choose something, or drag it to another place.";
             GUI.Label(new Rect(x, y, Width - 2f * Side, 24f), about, LifeUi.ButtonFocusText);
             y += 28f;
             GUI.Label(new Rect(x, y, Width - 2f * Side, 42f), Papers(), LifeUi.Small);
@@ -307,6 +307,25 @@ namespace CityGame.Life.UI
                 Vector2 at = Event.current.mousePosition;
                 LifeUi.Icon(new Rect(at.x - 26f, at.y - 26f, 52f, 52f), def.icon, LifeUi.ColourOf(def));
             }
+        }
+
+        private string nameOf;
+        private int nameOfMark;
+
+        /// <summary>Contracts have a number.</summary>
+        private string NameOf(ItemDef def)
+        {
+            if (def.use != "read")
+            {
+                return def.name;
+            }
+            int mark = LifeClient.MarkAt(chosen);
+            if (nameOf == null || nameOfMark != mark)
+            {
+                nameOfMark = mark;
+                nameOf = def.name + " no. " + mark + ". Use: read it.";
+            }
+            return nameOf;
         }
 
         /// <summary>The ID card and the keys, which were there before the pockets and take no place.</summary>

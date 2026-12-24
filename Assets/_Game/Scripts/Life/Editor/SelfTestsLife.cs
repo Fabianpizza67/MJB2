@@ -44,11 +44,36 @@ namespace CityGame.Life.EditorTools
             SelfTests.Check(good, "life: " + what);
         }
 
-        /// <summary>The new files only add tables, and every table the code uses has its columns in one of them.</summary>
+        /// <summary>
+        /// Whether a statement only gives a table new columns, each with a value for the rows that are there already. Adds them to the list as "table.column".
+        /// </summary>
+        private static bool AddsColumns(string statement, HashSet<string> columns)
+        {
+            string[] parts = System.Text.RegularExpressions.Regex.Replace(statement, @"\s+", " ").Split(new[] { " ADD COLUMN IF NOT EXISTS " }, StringSplitOptions.None);
+            string[] start = parts[0].Split(' ');
+            if (parts.Length < 2 || start.Length != 3 || start[0] != "ALTER" || start[1] != "TABLE")
+            {
+                return false;
+            }
+            for (int i = 1; i < parts.Length; i++)
+            {
+                string column = parts[i].Trim();
+                column = i < parts.Length - 1 && column.EndsWith(",", StringComparison.Ordinal) ? column.Substring(0, column.Length - 1) : column;
+                if (column.IndexOf(',') >= 0 || !column.Contains(" DEFAULT ") && column.Contains(" NOT NULL"))
+                {
+                    return false;
+                }
+                columns.Add(start[2] + "." + column.Substring(0, column.IndexOf(' ')));
+            }
+            return true;
+        }
+
+        /// <summary>The new files only add tables and columns, and every table the code uses has its columns in one of them.</summary>
         private static void Migrations12()
         {
             List<Migration> all = Migrations.Read(ServerHost.MigrationsFolder);
             string sql = string.Empty;
+            HashSet<string> added = new HashSet<string>();
             bool adds = true;
             for (int i = 0; i < all.Count; i++)
             {
@@ -59,11 +84,12 @@ namespace CityGame.Life.EditorTools
                 foreach (string statement in all[i].statements)
                 {
                     string upper = statement.ToUpperInvariant().Replace("ON DELETE ", string.Empty);
-                    adds &= upper.StartsWith("CREATE TABLE IF NOT EXISTS ", StringComparison.Ordinal) && !upper.Contains("DROP ") && !upper.Contains("DELETE ") && !upper.Contains("UPDATE ");
+                    adds &= (upper.StartsWith("CREATE TABLE IF NOT EXISTS ", StringComparison.Ordinal) || AddsColumns(statement, added)) && !upper.Contains("DROP ") && !upper.Contains("DELETE ")
+                        && !upper.Contains("UPDATE ");
                     sql += statement + "\n;";
                 }
             }
-            Check(adds, "the migrations from 012 on only add tables");
+            Check(adds, "the migrations from 012 on only add tables and columns");
             for (int i = 0; i < LifeTables.All.Length; i++)
             {
                 LifeTable table = LifeTables.All[i];
@@ -72,7 +98,7 @@ namespace CityGame.Life.EditorTools
                 string body = good ? sql.Substring(at, sql.IndexOf("\n;", at, StringComparison.Ordinal) - at) : string.Empty;
                 for (int c = 0; good && c < table.columns.Length; c++)
                 {
-                    good = body.Contains("    " + table.columns[c] + " ");
+                    good = body.Contains("    " + table.columns[c] + " ") || added.Contains(table.name + "." + table.columns[c]);
                 }
                 string keys = "PRIMARY KEY (" + string.Join(", ", table.columns, 0, table.keys) + ")";
                 Check(good && body.Contains(keys), "table " + table.name + " has the columns and the key of the code");

@@ -34,7 +34,8 @@ namespace CityGame.Characters.UI
             HasCard = true;
             CharacterLooks looks = shown.Looks;
             portrait = CharacterStudio.Get().Portrait(looks, shown.pose, 240, 300);
-            signature = CardSignature.Make(shown.firstName.ToString(), shown.lastName.ToString(), 360, 90);
+            signature = CardSignature.FromStrokes(shown.signature, 360, 90);
+            signature = signature != null ? signature : CardSignature.Make(shown.firstName.ToString(), shown.lastName.ToString(), 360, 90);
             string issued = shown.issuedTicks > 0 ? new DateTime(shown.issuedTicks, DateTimeKind.Utc).ToString("dd-MM-yyyy") : "-";
             lines = new[]
             {

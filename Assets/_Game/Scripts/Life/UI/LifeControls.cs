@@ -46,6 +46,7 @@ namespace CityGame.Life.UI
             drop = Find(asset, "Player/DropItem");
             show = Find(asset, "Player/ShowItem");
             LifeWindow.Ensure();
+            Papers.UI.PaperWindow.Ensure();
             Scene.TaskMarker.Ensure();
         }
 
@@ -133,7 +134,7 @@ namespace CityGame.Life.UI
                 }
                 return;
             }
-            if (def.use == "wear")
+            if (def.use == "wear" || def.use == "read")
             {
                 net.Ask(LifeAsk.Use, slot);
                 return;

@@ -79,6 +79,17 @@ namespace CityGame.World.Interiors
             }
             m.Text("ID desk  -  ID card, name, look, gender, lost keys", new Vector3(-8.9f, 2.55f, back + 0.08f), 0f, new Vector2(5f, 0.34f), Ink);
             desks.Add(new DeskSpec { kind = DeskKind.IdDesk, min = new Vector3(-11.6f, 0f, -6.4f), max = new Vector3(-6.2f, 1.05f, -5.7f) });
+            // The archive, next to it.
+            Look steel = new Look(150, 160, 164, RoomSkin.Metal);
+            k.Counter(-5.85f, -4.65f, 0f, -6.4f, -5.7f, 1.05f, blue, RoomKit.White);
+            for (int i = 0; i < 3; i++)
+            {
+                k.Filing(-5.6f + i * 0.5f, 0f, back, 0f, steel);
+            }
+            k.Papers(-5.5f, 1.05f, -6.05f, 12f);
+            k.Books(-4.85f, 1.05f, -6.2f, 180f, 3, 5);
+            k.HangingSign(-5.25f, top - 0.2f, -5.2f, 0f, 1.3f, "Archief", new Look(50, 92, 138), 0.25f);
+            desks.Add(new DeskSpec { kind = DeskKind.Archive, min = new Vector3(-5.85f, 0f, -6.4f), max = new Vector3(-4.65f, 1.05f, -5.7f) });
             // The photo corner for a new look, and a waiting corner.
             k.Box(-half + 0.045f, -half + 0.07f, 0.6f, 2.4f, -4.8f, -3.2f, new Look(214, 226, 236, RoomSkin.Fabric));
             k.Stool(-half + 0.75f, 0f, -4.0f, 0.55f, RoomKit.Black);

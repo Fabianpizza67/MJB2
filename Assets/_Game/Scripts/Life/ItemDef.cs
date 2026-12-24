@@ -13,12 +13,15 @@ namespace CityGame.Life
         public string colour;
         public int stack = 1;
 
-        /// <summary>"eat", "drink", "wear" (the backpack), "hold" (police gear), or empty.</summary>
+        /// <summary>"eat", "drink", "wear" (the backpack), "hold" (police gear), "read" (a contract), or empty.</summary>
         public string use = string.Empty;
         public float hunger;
         public float thirst;
         public bool police;
         public bool weapon;
+
+        /// <summary>Hours that food stays good outside a fridge; 0 = it never goes off.</summary>
+        public float keeps;
 
         [NonSerialized] public int index;
 

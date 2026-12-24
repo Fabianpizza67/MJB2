@@ -54,6 +54,7 @@ namespace CityGame.Companies.EditorTools
                 rig.Give(Bob, "sandwich");
             }
             Check(all.TakeGoods(rig.life.Player(Bob), c, Of(c, FittingKind.Shelf), 0, 2).Contains("cannot carry") && s.reserved == 0, "nobody takes more than fits");
+            LifeDatabase.Same("buying in a shop", rig);
         }
 
         private static void TwoAtOnce()
@@ -151,6 +152,7 @@ namespace CityGame.Companies.EditorTools
             Check(c.orders.Count == 0 && crate.places[0].amount == 60 && c.boxes[1]["milk"] == 5, "what does not fit in the crate waits at the desk");
             rig.now = rig.now.AddDays(1);
             Check(rig.Read(Ann, key).Contains("6 crates left"), "tomorrow there is more");
+            LifeDatabase.Same("wholesale", rig);
         }
 
         private static void Town()

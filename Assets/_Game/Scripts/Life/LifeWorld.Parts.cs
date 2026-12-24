@@ -16,6 +16,9 @@ namespace CityGame.Life
         /// <summary>The companies of players and their shops.</summary>
         public CompanyWorld Companies { get; private set; }
 
+        /// <summary>Contracts and signatures.</summary>
+        public CityGame.Papers.PaperWorld Papers { get; private set; }
+
         /// <summary>The car dealer, used cars, pumps, the garage and the driving school.</summary>
         public CarWorld Cars { get; private set; }
 
@@ -47,6 +50,7 @@ namespace CityGame.Life
             LoadWelcome(data);
             TownRules = new TownRuleBook(this, data);
             Companies = new CompanyWorld(this, data);
+            Papers = new CityGame.Papers.PaperWorld(this, data);
             Cars = new CarWorld(this, data);
             Boats = new BoatWorld(this, data);
             Bikes = new BikeWorld(this, data);
@@ -60,11 +64,13 @@ namespace CityGame.Life
             JobsJoin(player);
             LawJoin(player);
             WelcomeJoin(player);
+            Papers.Join(player);
         }
 
         partial void OnLeave(LifePlayer player)
         {
             Companies.Leave(player);
+            Papers.Leave(player);
             Cars.Leave(player);
             Boats.Leave(player);
             Bikes.Leave(player);
@@ -84,6 +90,7 @@ namespace CityGame.Life
             CheckPoliceCars();
             WelcomeSecond();
             Companies.Second();
+            Papers.Second();
             Cars.Second();
             Boats.Second();
             Bikes.Second();
@@ -111,7 +118,7 @@ namespace CityGame.Life
 
         partial void MoreAdmin(string by, string name, List<string> args, ref string answer)
         {
-            answer = JobAdmin(by, name, args) ?? LawAdmin(by, name, args) ?? Companies.Admin(by, name, args) ?? Cars.Admin(by, name, args) ?? Boats.Admin(by, name, args) ?? Bikes.Admin(by, name, args) ?? Transit.Admin(by, name, args) ?? Races.Admin(by, name, args) ?? Town.Admin(by, name, args);
+            answer = JobAdmin(by, name, args) ?? LawAdmin(by, name, args) ?? Companies.Admin(by, name, args) ?? Papers.Admin(by, name, args) ?? Cars.Admin(by, name, args) ?? Boats.Admin(by, name, args) ?? Bikes.Admin(by, name, args) ?? Transit.Admin(by, name, args) ?? Races.Admin(by, name, args) ?? Town.Admin(by, name, args);
         }
 
         /// <summary>Off a boat, a bike or a bus, whatever it does now: before somebody is put elsewhere.</summary>

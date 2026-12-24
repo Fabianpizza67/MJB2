@@ -83,6 +83,7 @@ namespace CityGame.Companies.EditorTools
             Check(wallet.GetBank(Wallets.PlayerAccount(Bob)) == before + 100, "tomorrow counts for the new pay");
             rig.Choose(Ann, "member:" + c.id + ".2", "Make shop assistant");
             Check(c.StaffOf(2).role == assistant.id && c.StaffOf(2).pay == assistant.pay && !c.May(2, Rights.Order), "another role changes all of it at once");
+            LifeDatabase.Same("roles and pay", rig);
         }
 
         /// <summary>A database from before migration 022: people with their own pay and rights, no roles.</summary>
@@ -183,6 +184,7 @@ namespace CityGame.Companies.EditorTools
             }
             Check(sum == 0, "no money appeared or got lost");
             Check(next.life.Companies.Rent(next.life.Player(Ann), again, Shop) == null, "the owner rents a building again");
+            LifeDatabase.Same("closing, auction and starting again", rig, next);
 
             // An admin takes a company away while people bid.
             LifeRig third = Open(out wallet, out Company d, 100000);

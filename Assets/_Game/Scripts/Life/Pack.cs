@@ -15,10 +15,13 @@ namespace CityGame.Life
         public readonly long owner;
         private readonly string[] item = new string[Most];
         private readonly int[] count = new int[Most];
+        private readonly int[] mark = new int[Most];
+        private readonly Func<DateTime> now;
 
-        public Pack(long owner)
+        public Pack(long owner, Func<DateTime> now = null)
         {
             this.owner = owner;
+            this.now = now ?? (() => DateTime.UtcNow);
         }
 
         private bool backpack;
@@ -41,25 +44,30 @@ namespace CityGame.Life
         public string ItemAt(int slot) => slot >= 0 && slot < Most ? item[slot] : null;
         public int CountAt(int slot) => slot >= 0 && slot < Most ? count[slot] : 0;
 
+        /// <summary>Which contract it is, or when it goes off: see <see cref="Marks"/>.</summary>
+        public int MarkAt(int slot) => slot >= 0 && slot < Most ? mark[slot] : 0;
+
         /// <summary>From the store. An item that does not exist any more, or an impossible number, is left out.</summary>
-        public void Load(int slot, string id, int number)
+        public void Load(int slot, string id, int number, int sign = 0)
         {
             ItemDef def = Items.Find(id);
             if (slot >= 0 && slot < Most && def != null && number > 0)
             {
                 item[slot] = id;
                 count[slot] = Math.Min(number, def.stack);
+                mark[slot] = sign;
             }
         }
 
-        private void Set(int slot, string id, int number, LifeChange change)
+        private void Set(int slot, string id, int number, int sign, LifeChange change)
         {
             item[slot] = number > 0 ? id : null;
             count[slot] = number > 0 ? number : 0;
+            mark[slot] = number > 0 ? sign : 0;
             Serial++;
             if (number > 0)
             {
-                change.Write(LifeTables.Slots, owner, slot, id, number);
+                change.Write(LifeTables.Slots, owner, slot, id, number, sign);
             }
             else
             {
@@ -88,13 +96,16 @@ namespace CityGame.Life
             return room;
         }
 
-        /// <summary>Puts all of it in, first on stacks that are there. False (and nothing done) when it does not fit.</summary>
-        public bool Put(ItemDef def, int number, LifeChange change)
+        /// <summary>
+        /// Puts all of it in, first on stacks that are there. False (and nothing done) when it does not fit. Without a mark, food is as fresh as can be.
+        /// </summary>
+        public bool Put(ItemDef def, int number, LifeChange change, int sign = 0)
         {
             if (number <= 0 || Room(def) < number)
             {
                 return false;
             }
+            sign = sign == 0 ? Marks.Fresh(def, now()) : sign;
             for (int pass = 0; pass < 2; pass++)
             {
                 for (int i = 0; i < Size && number > 0; i++)
@@ -102,7 +113,7 @@ namespace CityGame.Life
                     if (pass == 0 ? item[i] == def.id && count[i] < def.stack : item[i] == null)
                     {
                         int part = Math.Min(number, def.stack - count[i]);
-                        Set(i, def.id, count[i] + part, change);
+                        Set(i, def.id, count[i] + part, Marks.Join(count[i], mark[i], part, sign), change);
                         number -= part;
                     }
                 }
@@ -113,16 +124,26 @@ namespace CityGame.Life
         /// <summary>Takes this many away, wherever they are. False (and nothing done) when there are not enough.</summary>
         public bool Take(string id, int number, LifeChange change)
         {
+            return Take(id, number, change, out _);
+        }
+
+        /// <summary>The same, and says what mark all of it together has.</summary>
+        public bool Take(string id, int number, LifeChange change, out int sign)
+        {
+            sign = 0;
             if (number <= 0 || Count(id) < number)
             {
                 return false;
             }
+            int taken = 0;
             for (int i = Most - 1; i >= 0 && number > 0; i--)
             {
                 if (item[i] == id)
                 {
                     int part = Math.Min(number, count[i]);
-                    Set(i, id, count[i] - part, change);
+                    sign = Marks.Join(taken, sign, part, mark[i]);
+                    taken += part;
+                    Set(i, id, count[i] - part, mark[i], change);
                     number -= part;
                 }
             }
@@ -135,7 +156,7 @@ namespace CityGame.Life
             {
                 return false;
             }
-            Set(slot, item[slot], count[slot] - number, change);
+            Set(slot, item[slot], count[slot] - number, mark[slot], change);
             return true;
         }
 
@@ -147,6 +168,7 @@ namespace CityGame.Life
                 return false;
             }
             string id = item[from];
+            int sign = mark[from];
             if (item[to] == null || item[to] == id)
             {
                 int part = Math.Min(number, Items.Find(id).stack - count[to]);
@@ -155,8 +177,8 @@ namespace CityGame.Life
                     return false;
                 }
                 int left = count[from] - part;
-                Set(to, id, count[to] + part, change);
-                Set(from, id, left, change);
+                Set(to, id, count[to] + part, Marks.Join(count[to], mark[to], part, sign), change);
+                Set(from, id, left, sign, change);
                 return true;
             }
             if (number != count[from])
@@ -165,8 +187,9 @@ namespace CityGame.Life
             }
             string other = item[to];
             int others = count[to];
-            Set(to, id, number, change);
-            Set(from, other, others, change);
+            int otherSign = mark[to];
+            Set(to, id, number, sign, change);
+            Set(from, other, others, otherSign, change);
             return true;
         }
 

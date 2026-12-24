@@ -118,8 +118,9 @@ namespace CityGame.Life
                 string id = theirs.ItemAt(slot);
                 if (Items.PackOf(thief.owner).Room(Life.Items.Find(id)) >= 1)
                 {
+                    int mark = theirs.MarkAt(slot);
                     theirs.TakeFrom(slot, 1, change);
-                    Items.PackOf(thief.owner).Put(Life.Items.Find(id), 1, change);
+                    Items.PackOf(thief.owner).Put(Life.Items.Find(id), 1, change, mark);
                     item = id;
                 }
             }

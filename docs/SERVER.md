@@ -416,6 +416,17 @@ Rent and wages are paid at midnight Dutch time, also for the days a server was o
 The names `max_per_player` and `sales_tax_percent` of before build 15 do not count any more, so an old file does not keep the old limit of 3 and the old 9 %.
 What `townrule` and `salestax` change is in the table `town_rules` and goes before the file.
 
+### Contracts
+
+| Command | What it does |
+|---|---|
+| `contracts [name]` | the last 50 contracts, of everybody or of one player |
+| `contract <number>` | who signed it, and the whole text. Who looked is in the admin log |
+| `deletecontract <number>` | takes it away for good; the paper copies cannot be read any more |
+
+Numbers in the block `papers` of `life.config.json`: `most_drafts` (10, contracts one player is writing or that wait), `most_letters` (2000), `most_signers` (4), `archive_fee_cents` (1500, another
+paper copy at the town hall), `open_days` (7, then a contract that not everybody signed is a draft again).
+
 ### Buying cars, stations and driving licences
 
 | Command | What it does |

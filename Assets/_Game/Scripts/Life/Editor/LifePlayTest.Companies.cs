@@ -22,6 +22,7 @@ namespace CityGame.Life.EditorTools
             await GoTo("hall", new Vector3(0f, 0f, -4.6f), 180f);
             await Open("companydesk");
             await Picture("company-desk");
+            await Choose("Start a new company: shop");
             await Until(() => !LifeClient.Waiting, "no request under way");
             LifeNet.Instance.Choose(false, LifeWindow.Page, LifeWindow.Page.rows.Find(r => r.text.StartsWith("Start the")).act, "Winkel Zon");
             await Until(() => all.OwnedBy(Mine.owner).Count == 1, "a company");

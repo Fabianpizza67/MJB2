@@ -199,6 +199,13 @@ namespace CityGame.Life
                     kit.Box(new Vector3(0f, 0.05f, 0.115f), new Vector3(0.06f, 0.06f, 0.01f), dark);
                     kit.Box(new Vector3(0f, -0.03f, -0.01f), new Vector3(0.032f, 0.1f, 0.04f), dark);
                     break;
+                case "paper":
+                    kit.Box(Vector3.zero, new Vector3(0.15f, 0.003f, 0.21f), c);
+                    for (int i = 0; i < 6; i++)
+                    {
+                        kit.Box(new Vector3(i == 5 ? -0.02f : 0f, 0.0018f, 0.07f - i * 0.024f), new Vector3(i == 5 ? 0.07f : 0.11f, 0.001f, 0.004f), dark);
+                    }
+                    break;
                 case "cuffs":
                     kit.Box(new Vector3(-0.045f, 0f, 0f), new Vector3(0.07f, 0.07f, 0.012f), c);
                     kit.Box(new Vector3(0.045f, 0f, 0f), new Vector3(0.07f, 0.07f, 0.012f), c);
