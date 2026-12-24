@@ -111,6 +111,14 @@ namespace CityGame.UI
                 {
                     new[] { "Read (number)", "contract {0}" }, new[] { "Of this player", "contracts {0}" }, new[] { "Delete (number)", "?deletecontract {0}" }, new[] { "All contracts", "contracts" }
                 }
+            },
+            new LifeTab
+            {
+                list = "fields", fields = new[] { "Number of the field", string.Empty, string.Empty },
+                buttons = new[]
+                {
+                    new[] { "Look at it", "field {0}" }, new[] { "Make it ripe", "?growfield {0}" }, new[] { "Take it back", "?freefield {0}" }, new[] { "All fields", "fields" }
+                }
             }
         };
 

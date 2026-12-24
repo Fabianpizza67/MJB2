@@ -76,7 +76,11 @@ namespace CityGame.World.Island
             }
             for (int i = 0; i + 5 <= covers.Count; i += 5)
             {
-                GroundBuilder.Cover(m, (GroundKind)(int)covers[i], covers[i + 1], covers[i + 2], covers[i + 3], covers[i + 4]);
+                // The fields that companies rent change all the time: PolderScenery draws them.
+                if (!Farms.PolderPlan.Covers(covers[i + 1], covers[i + 2], covers[i + 3], covers[i + 4]))
+                {
+                    GroundBuilder.Cover(m, (GroundKind)(int)covers[i], covers[i + 1], covers[i + 2], covers[i + 3], covers[i + 4]);
+                }
             }
             for (int i = 0; i < dashes.Count; i++)
             {
