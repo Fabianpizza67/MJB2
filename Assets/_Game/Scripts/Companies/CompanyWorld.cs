@@ -52,6 +52,7 @@ namespace CityGame.Companies
             AddRoleMenus();
             AddAuctionMenus();
             AddPhoneMenus();
+            AddKitchen(data);
         }
 
         private CompanyRules Rules => life.config.company;
@@ -381,6 +382,7 @@ namespace CityGame.Companies
             LotsSecond();
             OrdersSecond();
             DemandSecond();
+            KitchenSecond();
             SpoilSecond();
         }
 

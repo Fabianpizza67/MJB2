@@ -43,7 +43,15 @@ namespace CityGame.Companies
         Shelf = 0,
         Register = 1,
         Crate = 2,
-        Sign = 3
+        Sign = 3,
+
+        // For kitchens and restaurants.
+        Worktop = 4,
+        Oven = 5,
+        Stove = 6,
+        Fridge = 7,
+        Table = 8,
+        Mixer = 9
     }
 
     /// <summary>A place on a shelf or in a crate. It keeps its item and price when it is empty.</summary>

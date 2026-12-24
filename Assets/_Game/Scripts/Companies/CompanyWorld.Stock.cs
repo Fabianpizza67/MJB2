@@ -64,12 +64,12 @@ namespace CityGame.Companies
             {
                 return GoodsPage(player, c, f);
             }
-            MenuPage page = new MenuPage { title = (f.kind == FittingKind.Shelf ? "Shelf - " : "Storage crate - ") + c.name };
+            MenuPage page = new MenuPage { title = (ShopFloor.NameOf(f.kind) + " - ") + c.name };
             if (!Runs(player, c))
             {
                 return page.Line("Only for people who work here.");
             }
-            page.text = f.kind == FittingKind.Shelf ? "Choose a place to fill it or to set the price." : "Goods for later. Shelves can be filled from here.";
+            page.text = f.kind == FittingKind.Shelf ? "Choose a place to fill it or to set the price." : f.kind == FittingKind.Fridge ? "Food keeps longer in here. Shelves can be filled from it." : "Goods for later. Shelves can be filled from here.";
             for (int i = 0; i < f.places.Length; i++)
             {
                 StockPlace s = f.places[i];
@@ -260,7 +260,7 @@ namespace CityGame.Companies
             WritePlace(change, f, place);
             life.Items.Done(player.owner, change);
             Floored(c);
-            return ItemService.Amount(item, part) + (f.kind == FittingKind.Shelf ? " on the shelf for " + Money.Format(f.places[place].price) + " each." : " in the crate.");
+            return ItemService.Amount(item, part) + (f.kind == FittingKind.Shelf ? " on the shelf for " + Money.Format(f.places[place].price) + " each." : f.kind == FittingKind.Fridge ? " in the fridge." : " in the crate.");
         }
 
         /// <summary>Puts goods on a place. The mark is the one they have outside a fridge.</summary>

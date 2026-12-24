@@ -37,6 +37,14 @@ namespace CityGame.Life
         /// <summary>Nothing more to choose: the window closes by itself.</summary>
         public bool close;
 
+        /// <summary>A timing bar of this many seconds, 0 for none. Its middle is the best moment; best and good are how many seconds beside it still count.</summary>
+        public float bar;
+        public float barBest;
+        public float barGood;
+
+        /// <summary>Another number is another bar: it starts from the beginning.</summary>
+        public int barId;
+
         public MenuPage Line(string line)
         {
             rows.Add(new MenuRow { text = line });
