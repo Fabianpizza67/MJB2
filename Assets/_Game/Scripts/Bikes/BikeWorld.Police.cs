@@ -173,6 +173,7 @@ namespace CityGame.Bikes
             {
                 return "All bike racks are full.";
             }
+            Appear(b);
             Store(b);
             life.LogAdmin(by, "returnbike " + FrameText(b.id));
             return "Bike " + FrameText(b.id) + " stands near " + LifeWorld.PlaceName(b.at) + ".";

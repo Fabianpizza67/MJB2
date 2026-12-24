@@ -130,8 +130,14 @@ namespace CityGame.Bikes.EditorTools
             rig.life.Choose(Ann, page.key, page.serial, row.act, "", out _);
             Check(bikes.OwnedBy(1).Count == 1 && Bank(wallet, Ann) == 7000, "a double click buys one bike");
             b = bikes.OwnedBy(1)[0];
+            BikeEntry shown = null;
+            bikes.Spawner = (e, rent) => { shown = e; return null; };
+            Check(bikes.Buy(rig.life.Player(Bob), "granny", 1, 3000, out BikeEntry fresh).StartsWith("It is yours") && shown == fresh, "a bought bike stands in the world at once, not a second later");
+            shown = null;
+            bikes.Admin("test", "returnbike", new List<string> { BikeWorld.FrameText(fresh.id) });
+            Check(shown == fresh, "a returned bike too");
             Check(b.locked && bikes.FindFrame(BikeWorld.FrameText(b.id)) == b && bikes.FindFrame("CG10099") == null, "it is locked and has a frame number");
-            Check(bikes.Sell(rig.life.Player(Bob), b.id, 1500).StartsWith("Sorry") && Bank(wallet, Bob) == 10000, "somebody else cannot sell it");
+            Check(bikes.Sell(rig.life.Player(Bob), b.id, 1500).StartsWith("Sorry") && Bank(wallet, Bob) == 7000, "somebody else cannot sell it");
             Check(bikes.Sell(ann, b.id, 1500).StartsWith("Sold") && Bank(wallet, Ann) == 8500 && bikes.OwnedBy(1).Count == 0, "selling gives half");
             rig.places[Ann] = Vector3.zero;
             Check(rig.Read(Ann, "bikeshop").StartsWith("(closed)") && rig.Read(Ann, "bikeshed:0").StartsWith("(closed)") && rig.Read(Ann, "bikeshed:77").StartsWith("(closed)"), "the shop and sheds need you there");
@@ -263,7 +269,10 @@ namespace CityGame.Bikes.EditorTools
             rig.Choose(Ann, "bikeshed:2", "Put away");
             Check(b.place == BikePlace.Shed && bikes.Enter(Bob, b) != null, "in the shed nobody can take it");
             rig.places[Ann] = BikePlaces.Sheds[0].Front(1f);
+            BikeEntry shown = null;
+            bikes.Spawner = (e, rent) => { shown = e; return null; };
             rig.Choose(Ann, "bikeshed:0", "Take out");
+            Check(shown == b, "it stands there at once");
             Check(b.place == BikePlace.Out && Vector3.Distance(b.at, BikePlaces.Sheds[0].at) < 6f, "out again at another shed");
         }
 

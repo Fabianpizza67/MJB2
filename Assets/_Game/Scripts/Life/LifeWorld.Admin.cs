@@ -14,11 +14,12 @@ namespace CityGame.Life
             + "  inventory <name>                     what somebody carries\n"
             + "  giveitem <name> <item> [number]      give items\n"
             + "  takeitem <name> <item> [number]      take items away\n"
-            + "  feed <name>                          not hungry and not thirsty any more\n";
+            + "  feed <name>                          not hungry and not thirsty any more\n"
+            + "  moveplayer <name> <x> <z>            puts an online player on dry ground there\n";
 
         private static readonly string[] Commands =
         {
-            "items", "inventory", "giveitem", "takeitem", "feed",
+            "items", "inventory", "giveitem", "takeitem", "feed", "moveplayer",
             "jobs", "setjob", "clearjob", "forcepay",
             "fines", "refundfine", "records", "clearrecord", "detentions", "sentence", "release", "crimes"
         };
@@ -47,6 +48,10 @@ namespace CityGame.Life
             {
                 return ItemService.AllItems();
             }
+            if (name == "moveplayer")
+            {
+                return MovePlayer(by, args);
+            }
             bool item = name == "giveitem" || name == "takeitem";
             if (args.Count < (item ? 2 : 1) || args.Count > (item ? 3 : 1))
             {
@@ -74,6 +79,35 @@ namespace CityGame.Life
         private static string Nobody(string name)
         {
             return "There is no account called " + name + " that has been in the world.";
+        }
+
+        private string MovePlayer(string by, List<string> args)
+        {
+            System.Globalization.CultureInfo plain = System.Globalization.CultureInfo.InvariantCulture;
+            float x = 0f;
+            float z = 0f;
+            if (args.Count != 3 || !float.TryParse(args[1], System.Globalization.NumberStyles.Float, plain, out x) || !float.TryParse(args[2], System.Globalization.NumberStyles.Float, plain, out z)
+                || !World.MapLayout.InPlayArea(new UnityEngine.Vector3(x, 0f, z)))
+            {
+                return "Use: moveplayer <name> <x> <z>, a place on the map.";
+            }
+            LifePerson who = FindPerson(args[0]);
+            LifePlayer player = who != null ? Player(ClientOf(who.id)) : null;
+            if (player == null)
+            {
+                return "That player is not in the world now.";
+            }
+            if (IsDetained(who.id))
+            {
+                return "They are in a cell. Use release first.";
+            }
+            if (!Rides.StandSpots.Stand(new UnityEngine.Vector3(x, 0.6f, z), out UnityEngine.Vector3 spot))
+            {
+                return "There is no free dry ground at that place.";
+            }
+            Place(player.client, spot, 0f);
+            LogAdmin(by, "moveplayer " + who.username + " " + x.ToString("0", plain) + " " + z.ToString("0", plain));
+            return who.username + " stands near " + PlaceName(spot) + " now.";
         }
 
         private string Feed(string by, LifePerson who)

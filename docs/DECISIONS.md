@@ -2670,3 +2670,12 @@ What was found: there is no moving computer traffic, so a bus never meets anothe
 - **Live checks:** protocol 20, /health ok also from outside, no restarts, no errors in the log, 25 rental bikes and 4 buses driving. Money, accounts, characters, apartments and phones identical; new are the empty table `bikes`, the migration row and one admin log row. Of the 9 cars only the save time changed, and millimetres and 0.12 litre of one car that had been saved in between.
 - **Not tested:** the published release clients were not started, nobody logged in to the live server with build 13, the Mac and Linux clients, and the update from build 12 by the button.
 - The two scratch databases, their user and the working folder on the VM were removed by name.
+
+## Build 14: a living town (decisions made while unattended)
+
+### First: three small things
+
+- **Downforce:** only the Velcore Fulmine has a visible wing. Its `downforce_area` went from 1.2 to 2.6: half its weight at 240 km/h, 2 % at 50 km/h. The raised edge on other boots is body shape, not a wing, so those cars stay as they are. The vehicle settings file went to version 8; an existing `vehicles.config.json` gets the new downforce by itself (a higher value made by hand is kept).
+- **A bought bike was not there:** the server put bikes into the world in its round of once per second, so for up to a second after paying there was nothing. Now a bike appears in the same moment: bought, given by an admin, taken out of a shed, fetched by the tow service or returned. The message also names the right place when the rack beside the shop is full, and is short enough to be read whole.
+- **Materials and render settings that Unity changed:** committed are the rain drop, exhaust smoke and mirror materials, the URP settings (lists of shader variants and runtime settings that a build writes) and the project settings (microphone text for macOS, static batching). Not committed: colour differences of 0.00003 in asphalt, bike lane, cobbles and pavement (rounding, invisible), and `UnityConnectSettings.asset`, which would switch on Unity's cloud connection. `Assets/_Recovery` is a rescue copy of a scene made by Unity and stays out of git too.
+- **New admin command** `moveplayer <name> <x> <z>`, needed for testing and handy for a player who is stuck. The test client got the step `look x y z`.

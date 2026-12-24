@@ -270,7 +270,17 @@ namespace CityGame.Vehicles.EditorTools
             Drive(sim, ref r, 0.1f, 0.5f, 0f, 0f);
             float load = sim.TyreLoad[0] + sim.TyreLoad[1] + sim.TyreLoad[2] + sim.TyreLoad[3];
             float weight = sim.Tuning.mass * VehicleTuning.Gravity;
-            SelfTests.Check(load > weight * 1.15f && load < weight * 1.4f, "handling: at 240 km/h the air presses the supercar down with " + ((load / weight - 1f) * 100f).ToString("0") + " % of its weight");
+            SelfTests.Check(load > weight * 1.4f && load < weight * 1.6f, "handling: at 240 km/h the air presses the supercar down with " + ((load / weight - 1f) * 100f).ToString("0") + " % of its weight");
+            for (int m = 0; m < config.models.Length; m++)
+            {
+                VehicleSimulator any = Sim(m, 3);
+                float own = any.Tuning.mass * VehicleTuning.Gravity;
+                float town = any.Tuning.downforceK * Mathf.Pow(50f / 3.6f, 2f) / own;
+                float fast = any.Tuning.downforceK * Mathf.Pow(200f / 3.6f, 2f) / own;
+                bool spoiler = VehicleStyle.For(config.models[m], new VehicleLayout(config.models[m])).spoiler;
+                SelfTests.Check(town < 0.03f && (!spoiler || fast > 0.3f), "handling: " + config.models[m].id + (spoiler ? " with its spoiler" : string.Empty) + " is pressed down with "
+                    + (town * 100f).ToString("0.0") + " % of its weight at 50 km/h and " + (fast * 100f).ToString("0") + " % at 200");
+            }
             r = At(60f);
             Drive(sim, ref r, 1.5f, 0.3f, 0f, 0.8f);
             SelfTests.Check(sim.TyreLoad[0] > sim.TyreLoad[1] * 1.2f && sim.TyreLoad[2] > sim.TyreLoad[3] * 1.2f, "handling: in a right-hand corner the left tyres carry more");

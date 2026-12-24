@@ -140,7 +140,7 @@ namespace CityGame.Bikes
             Write(change, bike);
             life.Store(change);
             LifeWorld.Log(life.Person(player.owner).username + " bought bike " + FrameText(bike.id) + " (" + model + ") for " + cents + " cents.");
-            return "Enjoy your ride! It stands locked in the rack beside the shop. Frame number " + FrameText(bike.id) + ".";
+            return "It is yours! Frame " + FrameText(bike.id) + ", locked, " + (bike.place == BikePlace.Shed ? "in a bike shed." : Flat(bike.at, BikePlaces.Shop) < 20f ? "in the rack beside the shop." : "in the rack near " + LifeWorld.PlaceName(bike.at) + ".");
         }
 
         private BikeEntry Add(long owner, string model, int paint, long cents, Vector3 near)
@@ -153,6 +153,7 @@ namespace CityGame.Bikes
                 b.at = near;
             }
             bikes.Add(b.id, b);
+            Appear(b);
             return b;
         }
 
@@ -249,6 +250,7 @@ namespace CityGame.Bikes
                 }
                 b.place = BikePlace.Out;
                 Put(b, to, shed.yaw);
+                Appear(b);
                 Store(b);
                 return "Your bike stands beside the doors" + (b.locked ? ", locked." : ".");
             }
@@ -304,6 +306,7 @@ namespace CityGame.Bikes
             }
             b.stolen = null;
             SetLock(b, true);
+            Appear(b);
             Write(change, b);
             life.Store(change);
             LifeWorld.Log(life.Person(player.owner).username + " paid " + seen + " cents to get bike " + FrameText(b.id) + " back.");

@@ -195,6 +195,15 @@ namespace CityGame.Bikes
             }
         }
 
+        /// <summary>In the world at once, not at the next round of <see cref="Second"/>: somebody is standing there waiting for it.</summary>
+        private void Appear(BikeEntry b)
+        {
+            if (b.place == BikePlace.Out && b.net == null)
+            {
+                b.net = Spawner(b, Rules.rent_cents);
+            }
+        }
+
         /// <summary>Into the nearest rack with a free place, wherever that is.</summary>
         private bool PutInRack(BikeEntry b, Vector3 near)
         {
@@ -266,10 +275,7 @@ namespace CityGame.Bikes
                 {
                     continue;
                 }
-                if (b.net == null)
-                {
-                    b.net = Spawner(b, Rules.rent_cents);
-                }
+                Appear(b);
                 if (b.at.y < MapLayout.WaterLevel - 0.25f)
                 {
                     Sink(b);

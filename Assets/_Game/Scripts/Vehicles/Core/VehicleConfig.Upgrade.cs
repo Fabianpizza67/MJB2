@@ -25,6 +25,10 @@ namespace CityGame.Vehicles
             {
                 UpgradeRepairs(defaults);
             }
+            if (version < 8)
+            {
+                UpgradeDownforce(defaults);
+            }
             version = Mathf.Max(version, CurrentVersion);
             added = AddMissingModels(defaults);
             return old || added.Length > 0;
@@ -49,6 +53,19 @@ namespace CityGame.Vehicles
             }
             damage.min_impact_kmh = Mathf.Max(damage.min_impact_kmh, defaults.damage.min_impact_kmh);
             damage.lights_break_kmh = Mathf.Max(damage.lights_break_kmh, defaults.damage.lights_break_kmh);
+        }
+
+        /// <summary>Version 8: a spoiler that can be seen presses the car down. A file that already asks for more keeps its number.</summary>
+        private void UpgradeDownforce(VehicleConfig defaults)
+        {
+            for (int i = 0; i < models.Length; i++)
+            {
+                int index = defaults.ModelIndex(models[i].id);
+                if (index >= 0)
+                {
+                    models[i].downforce_area = Mathf.Max(models[i].downforce_area, defaults.models[index].downforce_area);
+                }
+            }
         }
 
         /// <summary>Half a price, except when it already is the new one (the file did not have it, so it came from the defaults).</summary>

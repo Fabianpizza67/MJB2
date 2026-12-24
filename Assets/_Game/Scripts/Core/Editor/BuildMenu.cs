@@ -87,9 +87,20 @@ namespace CityGame.Core.EditorTools
         public static void BuildTestPair()
         {
             string result = Client(BuildTarget.StandaloneWindows64, "Builds/Test-Client", "Game.exe", BuildOptions.Development);
-            result += "\n" + Build("Test server", BuildTarget.StandaloneWindows64, "Builds/Test-Server/cityserver.exe", BuildOptions.None, true, false);
+            Report(result + "\n" + TestServer());
+        }
+
+        /// <summary>Only the Windows test server, so that it can be built in a second copy of the project next to the test client.</summary>
+        public static void BuildTestServer()
+        {
+            Report(TestServer());
+        }
+
+        private static string TestServer()
+        {
+            string result = Build("Test server", BuildTarget.StandaloneWindows64, "Builds/Test-Server/cityserver.exe", BuildOptions.None, true, false);
             CopyServerFiles("Builds/Test-Server");
-            Report(result);
+            return result;
         }
 
         /// <summary>Only the Windows test client: enough for the online test in the editor.</summary>

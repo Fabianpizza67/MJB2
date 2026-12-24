@@ -134,6 +134,11 @@ namespace CityGame.Network
                 case "wait":
                     yield return new WaitForSecondsRealtime(Number(words, 1));
                     break;
+                case "look":
+                    // look x y z: turns the eyes to a point in the world.
+                    NetworkManager.Singleton.LocalClient.PlayerObject.GetComponent<PlayerView>().TestLookAt(new Vector3(Number(words, 1), Number(words, 2), Number(words, 3)));
+                    yield return new WaitForSecondsRealtime(0.4f);
+                    break;
                 case "where":
                 {
                     Vector3 p = NetworkManager.Singleton.LocalClient.PlayerObject.transform.position;
