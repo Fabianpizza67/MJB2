@@ -31,6 +31,7 @@ namespace CityGame.Life
             links.Begin();
             BeginShops();
             BeginPapers();
+            BeginFreight();
         }
 
         partial void EndParts()
@@ -41,6 +42,7 @@ namespace CityGame.Life
             links.End();
             EndShops();
             EndPapers();
+            EndFreight();
             toldCustomers.Clear();
         }
 
@@ -48,6 +50,7 @@ namespace CityGame.Life
         {
             links.Tick();
             TickShops();
+            TickFreight();
             byte now = 0;
             for (int i = 0; i < life.Players.Count; i++)
             {

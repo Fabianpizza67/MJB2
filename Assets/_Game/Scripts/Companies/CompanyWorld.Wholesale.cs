@@ -33,11 +33,12 @@ namespace CityGame.Companies
             if (c == null || !c.May(player.owner, Rights.Order))
             {
                 page.text = "Goods by the crate, only for companies.";
+                page.Button("Sell a crate to the harbour", "export");
                 foreach (Company mine in With(player.owner, Rights.Order))
                 {
                     page.Button("Order for " + mine.name, "for " + mine.id);
                 }
-                return page.rows.Count > 0 ? page : page.Line("You do not order for a company. You can start one at the town hall.");
+                return page.rows.Count > 1 ? page : page.Line("You do not order for a company. You can start one at the town hall.");
             }
             bool bring = parts.Length > 1;
             page.title = "Wholesale for " + c.name;
@@ -73,6 +74,11 @@ namespace CityGame.Companies
 
         private string WholesaleAct(LifePlayer player, string arg, string act, string typed)
         {
+            if (act == "export")
+            {
+                life.GoTo("export");
+                return null;
+            }
             if (act.StartsWith("for ", StringComparison.Ordinal))
             {
                 life.GoTo("wholesale:" + act.Substring(4));

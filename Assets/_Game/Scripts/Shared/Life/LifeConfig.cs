@@ -155,6 +155,7 @@ namespace CityGame.Life
         public PaperRules papers = new PaperRules();
         public CarTradeRules cars = new CarTradeRules();
         public WaterRules water = new WaterRules();
+        public FreightRules freight = new FreightRules();
         public RaceRules races = new RaceRules();
         public BikeRules bikes = new BikeRules();
         public TransitRules transit = new TransitRules();
@@ -231,6 +232,7 @@ namespace CityGame.Life
             papers.Limit();
             cars.Limit();
             water.Limit();
+            freight.Limit();
             races.Limit();
             bikes.Limit();
             transit.Limit();

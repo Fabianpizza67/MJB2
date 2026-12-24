@@ -117,7 +117,8 @@ namespace CityGame.Life
             Boats, BoatKeys, BoatRentals, RaceStakes, RaceRecords, RaceLog,
             Bikes,
             CompanyRoles, AuctionLots, TownRules,
-            Contracts, ContractSigners, Signatures
+            Contracts, ContractSigners, Signatures,
+            FreightTables.Crates, FreightTables.Offers, FreightTables.Deals, FreightTables.Freights, FreightTables.Carriers, FreightTables.Harbour
         };
     }
 

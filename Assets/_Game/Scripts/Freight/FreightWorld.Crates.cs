@@ -1,0 +1,389 @@
+using System;
+using System.Collections.Generic;
+using CityGame.Companies;
+using CityGame.Life;
+using UnityEngine;
+
+namespace CityGame.Freight
+{
+    /// <summary>Packing, carrying, loading, emptying, stealing and breaking crates.</summary>
+    public sealed partial class FreightWorld
+    {
+        private const int Handles = Rights.Restock | Rights.Order | Rights.Farm | Rights.Drive;
+
+        private void Show(LifePlayer player, bool carries)
+        {
+            player.crate = carries;
+            if (carries)
+            {
+                player.heldSlot = -1;
+                player.handsUp = false;
+            }
+            life.ShowStatus(player);
+            life.Notify(player.owner, LifeView.Task);
+        }
+
+        private string Free(LifePlayer player)
+        {
+            return life.Blocked(player.client) ?? (player.crate || CarriedBy(player.owner) != null ? "Your hands are full: put the crate down first." : null);
+        }
+
+        /// <summary>A new crate in the arms of somebody, filled from a store.</summary>
+        public string Pack(LifePlayer player, IGoodsStore store, string item, int number)
+        {
+            string no = Free(player);
+            if (no != null || store == null)
+            {
+                return no ?? "There is no storage near you.";
+            }
+            if (!store.Company.May(player.owner, Handles))
+            {
+                return "That is not yours to pack.";
+            }
+            number = Math.Min(number, Math.Min(Rules.crate_items, AmountIn(store, item)));
+            if (number <= 0)
+            {
+                return "There is none of that here.";
+            }
+            LifeChange change = new LifeChange();
+            Crate c = Fill(player, store, item, number, store.Company.id, 0, change);
+            if (c == null)
+            {
+                return "There is none of that here.";
+            }
+            life.Store(change);
+            store.Changed();
+            Show(player, true);
+            return "You carry a crate with " + ItemService.Amount(item, number) + ".";
+        }
+
+        private Crate Fill(LifePlayer player, IGoodsStore store, string item, int number, long company, long freight, LifeChange change)
+        {
+            if (!store.Take(change, item, number, out int mark))
+            {
+                return null;
+            }
+            Crate c = new Crate
+            {
+                id = nextCrate++, company = company, item = item, amount = number, mark = mark, place = CratePlace.Carried, holder = player.owner, at = life.Where(player.client) ?? store.Place,
+                freight = freight, made = life.Now()
+            };
+            crates.Add(c.id, c);
+            Write(change, c);
+            return c;
+        }
+
+        private static int AmountIn(IGoodsStore store, string item)
+        {
+            int n = 0;
+            foreach (KeyValuePair<string, int> pair in store.Goods)
+            {
+                n += pair.Key == item ? pair.Value : 0;
+            }
+            return n;
+        }
+
+        public string PutDown(LifePlayer player)
+        {
+            Crate c = CarriedBy(player.owner);
+            Vector3? here = life.Where(player.client);
+            if (c == null || !here.HasValue)
+            {
+                return "You carry no crate.";
+            }
+            Ground(c, here.Value);
+            Show(player, false);
+            return "You put the crate down. Anybody can take it.";
+        }
+
+        private void Ground(Crate c, Vector3 at)
+        {
+            c.place = CratePlace.Ground;
+            c.holder = 0;
+            c.at = at;
+            c.made = life.Now();
+            LifeChange change = new LifeChange();
+            Write(change, c);
+            life.Store(change);
+            CrateChanged?.Invoke(c.id, c);
+        }
+
+        /// <summary>Goods of somebody else, and no delivery of this person.</summary>
+        private bool Foreign(LifePlayer player, Crate c)
+        {
+            Company owner = Companies.Find(c.company);
+            FreightOrder f = Order(c.freight);
+            return owner != null && !owner.May(player.owner, Handles) && !owner.Works(player.owner) && (f == null || !Drives(player.owner, f));
+        }
+
+        private void Stolen(LifePlayer player, Crate c)
+        {
+            Company owner = Companies.Find(c.company);
+            string what = ItemService.Amount(c.item, c.amount) + " of " + owner.name;
+            life.CrateStolen(player, owner.owner, what);
+            life.TellOwner(owner.owner, "Somebody carries off a crate with " + what + "!");
+        }
+
+        public string PickUp(LifePlayer player, long id)
+        {
+            string no = Free(player);
+            Crate c = Find(id);
+            Vector3? here = life.Where(player.client);
+            if (no != null || c == null || c.place != CratePlace.Ground)
+            {
+                return no ?? "It is gone.";
+            }
+            if (!here.HasValue || (here.Value - c.at).sqrMagnitude > ItemService.DropReach * ItemService.DropReach)
+            {
+                return "That is too far away.";
+            }
+            Carry(player, c, here.Value);
+            return "You carry a crate with " + ItemService.Amount(c.item, c.amount) + ".";
+        }
+
+        private void Carry(LifePlayer player, Crate c, Vector3 at)
+        {
+            if (Foreign(player, c))
+            {
+                Stolen(player, c);
+            }
+            c.place = CratePlace.Carried;
+            c.holder = player.owner;
+            c.at = at;
+            LifeChange change = new LifeChange();
+            Write(change, c);
+            life.Store(change);
+            CrateChanged?.Invoke(c.id, c);
+            Show(player, true);
+        }
+
+        public string Load(LifePlayer player)
+        {
+            Crate c = CarriedBy(player.owner);
+            CargoSpace? space = SpaceNear(player);
+            string no = life.Blocked(player.client);
+            if (no != null || c == null || !space.HasValue)
+            {
+                return no ?? (c == null ? "You carry no crate." : "Stand at the back of a vehicle.");
+            }
+            if (!space.Value.open)
+            {
+                return "It is locked.";
+            }
+            if (InVehicle(space.Value.vehicle) >= space.Value.room)
+            {
+                return space.Value.room == 0 ? "No crate fits in this vehicle." : "It is full: " + space.Value.room + " crates.";
+            }
+            c.place = CratePlace.Vehicle;
+            c.holder = space.Value.vehicle;
+            LifeChange change = new LifeChange();
+            Write(change, c);
+            life.Store(change);
+            health[c.holder] = VehicleHealth(c.holder);
+            CrateChanged?.Invoke(c.id, c);
+            Show(player, false);
+            return "Loaded: " + InVehicle(c.holder) + " of " + space.Value.room + " crates.";
+        }
+
+        public string Unload(LifePlayer player, long id)
+        {
+            string no = Free(player);
+            Crate c = Find(id);
+            CargoSpace? space = SpaceNear(player);
+            if (no != null || c == null || !space.HasValue || c.place != CratePlace.Vehicle || c.holder != space.Value.vehicle)
+            {
+                return no ?? "It is not here.";
+            }
+            if (!space.Value.open)
+            {
+                return "It is locked.";
+            }
+            Carry(player, c, life.Where(player.client) ?? c.at);
+            return "You carry a crate with " + ItemService.Amount(c.item, c.amount) + ".";
+        }
+
+        /// <summary>The carried crate into a store: of its own company, or of the one that waits for the delivery.</summary>
+        public string Empty(LifePlayer player, IGoodsStore store)
+        {
+            Crate c = CarriedBy(player.owner);
+            string no = life.Blocked(player.client);
+            if (no != null || c == null || store == null)
+            {
+                return no ?? (c == null ? "You carry no crate." : "There is no storage near you.");
+            }
+            FreightOrder f = Order(c.freight);
+            bool delivery = f != null && f.buyer == store.Company.id;
+            if (!delivery && (f != null || c.company != store.Company.id || !store.Company.May(player.owner, Handles)))
+            {
+                return f != null ? "This crate has to go to " + NameOf(f.buyer) + "." : "This crate does not belong here.";
+            }
+            int part = Math.Min(c.amount, store.Room(c.item));
+            LifeChange change = new LifeChange();
+            if (part <= 0 || !store.Put(change, c.item, part, c.mark))
+            {
+                return "There is no room for it here.";
+            }
+            string text = ItemService.Amount(c.item, part) + " in the storage of " + store.Company.name + ".";
+            Lessen(change, c, part);
+            if (delivery)
+            {
+                f.arrived += part;
+                Write(change, f);
+            }
+            life.Store(change);
+            store.Changed();
+            if (Find(c.id) == null)
+            {
+                Show(player, false);
+            }
+            if (delivery && f.Travelling == 0 && f.Open == 0)
+            {
+                text += " " + Close(f, "delivered");
+            }
+            return text;
+        }
+
+        private void Lessen(LifeChange change, Crate c, int part)
+        {
+            c.amount -= part;
+            if (c.amount > 0)
+            {
+                Write(change, c);
+            }
+            else
+            {
+                Remove(change, c);
+            }
+        }
+
+        /// <summary>Breaks a carried crate open: what fits goes in the pockets, the rest stays in it.</summary>
+        public string OpenUp(LifePlayer player)
+        {
+            Crate c = CarriedBy(player.owner);
+            string no = life.Blocked(player.client);
+            if (no != null || c == null)
+            {
+                return no ?? "You carry no crate.";
+            }
+            ItemDef def = Items.Find(c.item);
+            Pack pack = life.Items.PackOf(player.owner);
+            int part = Math.Min(c.amount, pack.Room(def));
+            if (part <= 0)
+            {
+                return "Your pockets are full.";
+            }
+            LifeChange change = new LifeChange();
+            pack.Put(def, part, change, c.mark);
+            Lost(change, c, part);
+            Lessen(change, c, part);
+            life.Items.Done(player.owner, change);
+            if (Find(c.id) == null)
+            {
+                Show(player, false);
+            }
+            return ItemService.Amount(def.id, part) + " in your pockets.";
+        }
+
+        /// <summary>Goods of a delivery that will not arrive: the guarantee pays the buyer at once.</summary>
+        private void Lost(LifeChange change, Crate c, int part)
+        {
+            FreightOrder f = Order(c.freight);
+            if (f == null)
+            {
+                return;
+            }
+            f.lost += part;
+            PayLoss(change, f, part);
+            Write(change, f);
+        }
+
+        private void Break(Crate c)
+        {
+            LifeChange change = new LifeChange();
+            Lost(change, c, c.amount);
+            Company owner = Companies.Find(c.company);
+            FreightOrder f = Order(c.freight);
+            Companies.BookFreight(change, c.company, "broken", 0, 0, ItemService.Amount(c.item, c.amount) + " broke on the way");
+            string what = "A crate with " + ItemService.Amount(c.item, c.amount) + " broke.";
+            Remove(change, c);
+            life.Store(change);
+            if (owner != null)
+            {
+                life.TellOwner(owner.owner, what);
+            }
+            if (f != null && f.driver != 0 && (owner == null || f.driver != owner.owner))
+            {
+                life.TellOwner(f.driver, what);
+            }
+            if (f != null && f.Travelling == 0 && f.Open == 0)
+            {
+                Close(f, "ended");
+            }
+        }
+
+        /// <summary>Nobody keeps a crate in their arms in a vehicle, in handcuffs or on the ground.</summary>
+        private void CarrySecond()
+        {
+            for (int i = 0; i < life.Players.Count; i++)
+            {
+                LifePlayer p = life.Players[i];
+                Crate c = CarriedBy(p.owner);
+                if (c == null)
+                {
+                    continue;
+                }
+                c.at = life.Where(p.client) ?? c.at;
+                if (!p.crate || life.Blocked(p.client) != null)
+                {
+                    Ground(c, c.at);
+                    Show(p, false);
+                }
+            }
+        }
+
+        /// <summary>What somebody with a crate or a delivery has to do, and what E does where they stand.</summary>
+        public void FillTask(LifePlayer player, TaskView view)
+        {
+            Crate c = CarriedBy(player.owner);
+            string more = c != null ? "You carry " + ItemService.Amount(c.item, c.amount) + ". Freight on your phone: load, empty or put down." : string.Empty;
+            foreach (FreightOrder f in orders.Values)
+            {
+                if (f.driver == player.owner && f.state == FreightState.Riding)
+                {
+                    more += (more.Length > 0 ? "\n" : string.Empty) + "Delivery: " + ItemService.Amount(f.item, f.amount) + " from " + NameOf(f.seller) + " to " + NameOf(f.buyer) + ", until "
+                        + DutchTime.FromUtc(f.due).ToString("HH:mm") + ".";
+                }
+            }
+            if (more.Length > 0)
+            {
+                view.text += (view.text.Length > 0 ? "\n" : string.Empty) + more;
+            }
+        }
+
+        public void Leave(LifePlayer player)
+        {
+            Crate c = CarriedBy(player.owner);
+            if (c != null)
+            {
+                Ground(c, life.Where(player.client) ?? c.at);
+            }
+        }
+
+        private void GroundTidy()
+        {
+            DateTime old = life.Now().AddHours(-Rules.ground_hours);
+            broken.Clear();
+            foreach (Crate c in crates.Values)
+            {
+                if (c.place == CratePlace.Ground && c.made < old)
+                {
+                    broken.Add(c);
+                }
+            }
+            for (int i = 0; i < broken.Count; i++)
+            {
+                Break(broken[i]);
+            }
+        }
+    }
+}
