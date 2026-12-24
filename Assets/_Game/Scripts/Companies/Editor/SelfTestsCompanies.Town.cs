@@ -201,6 +201,39 @@ namespace CityGame.Companies.EditorTools
             return n;
         }
 
+        /// <summary>Work on the fields is done by the farms: they get the minutes, and only time with something to do is paid.</summary>
+        private static void FieldHands()
+        {
+            LifeRig rig = Bakery(out _, out Company c, 3);
+            CompanyWorld all = rig.life.Companies;
+            c.type = CompanyTypes.Find("farm");
+            bool Says(string text)
+            {
+                return rig.Read(Ann, "coworkers:" + c.id).Contains(text) || rig.life.Open(Ann, "coworkers:" + c.id, out _).rows.Exists(r => r.text.Contains(text));
+            }
+            all.WorkersFarm = null;
+            Check(!Says("look after the fields") && Says("stays with your own people"), "without farm work the page does not promise it");
+            float minutes = 0f;
+            bool busy = true;
+            all.WorkersFarm = (company, more) =>
+            {
+                minutes += company == c ? more : 0f;
+                return busy;
+            };
+            Check(Says("look after the fields"), "and with it, it does");
+            all.HireWorkers(rig.life.Player(Ann), c, true);
+            all.WorkerStep(600f);
+            long bill = c.workers.Bill;
+            Check(Math.Abs(minutes - 10f) < 0.01f && Math.Abs(c.workers.seconds - 600d) < 0.5d && bill > 0, "ten minutes go to the fields and are paid: " + minutes + " for " + bill);
+            busy = false;
+            all.WorkerStep(600f);
+            Check(Math.Abs(minutes - 20f) < 0.01f && c.workers.Bill == bill, "nothing to do there costs nothing: " + c.workers.Bill);
+            rig.life.Leave(Ann);
+            rig.clock += 1000d;
+            all.WorkerStep(600f);
+            Check(Math.Abs(minutes - 25f) < 0.01f, "half as many minutes while nobody is online: " + minutes);
+        }
+
         private static void HiredHands()
         {
             LifeRig rig = Bakery(out TestWalletService wallet, out Company c, 31);

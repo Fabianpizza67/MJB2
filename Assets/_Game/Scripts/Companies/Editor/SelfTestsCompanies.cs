@@ -39,6 +39,7 @@ namespace CityGame.Companies.EditorTools
             Demand();
             Offline();
             HiredHands();
+            FieldHands();
             Working();
             Roles();
             OldStaff();
