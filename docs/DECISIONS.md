@@ -2679,3 +2679,18 @@ What was found: there is no moving computer traffic, so a bus never meets anothe
 - **A bought bike was not there:** the server put bikes into the world in its round of once per second, so for up to a second after paying there was nothing. Now a bike appears in the same moment: bought, given by an admin, taken out of a shed, fetched by the tow service or returned. The message also names the right place when the rack beside the shop is full, and is short enough to be read whole.
 - **Materials and render settings that Unity changed:** committed are the rain drop, exhaust smoke and mirror materials, the URP settings (lists of shader variants and runtime settings that a build writes) and the project settings (microphone text for macOS, static batching). Not committed: colour differences of 0.00003 in asphalt, bike lane, cobbles and pavement (rounding, invisible), and `UnityConnectSettings.asset`, which would switch on Unity's cloud connection. `Assets/_Recovery` is a rescue copy of a scene made by Unity and stays out of git too.
 - **New admin command** `moveplayer <name> <x> <z>`, needed for testing and handy for a player who is stuck. The test client got the step `look x y z`.
+
+### Part 1: rooms with a character
+
+- The light in every room was too bright and flat. The lamps now fall off faster, the ambient light is halved, bright spots are
+  rounded off softly, and lit places are warm while shaded ones stay neutral. This is worked out once when a room is built, so it
+  costs nothing per frame. Homes get it too.
+- Eight new code-made textures: marble, herringbone wood, hexagon tiles, leather, linoleum, boards, ceiling tiles and damask.
+  They sit in the same texture array as the others, so a building is still one material.
+- Every place has its own things: the town hall is stately (columns, coffers, chandeliers, arms of the town, a model of the town),
+  the bank rich (vault door, deposit boxes, slats, ropes), the cafe cosy (string lights, plants, a chalk board, a sideboard), the
+  police station a workplace (case board, radio desk, posters, tiles in the locker room), the prison worn (painted brick, pipes,
+  columns, yellow lines, steel tables, weights) and the shops differ by what they sell and by their seed.
+- New furniture you can bump into stands beside the walking lines; the ways between the door, the counter and the other doors
+  stayed as they were. A shop that is for rent only gets walls, beams and lamps, because its floor belongs to the renter.
+- Known before this work and left alone: the self-test finds one marked parking place (-25, 63) that a bike shed stands on.

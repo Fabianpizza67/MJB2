@@ -108,10 +108,10 @@ namespace CityGame.World.Interiors
             CityMesh m = k.mesh;
             Look[] walls =
             {
-                new Look(240, 226, 196, RoomSkin.Plaster), new Look(206, 222, 214, RoomSkin.Plaster), new Look(232, 210, 186, RoomSkin.Stripes), new Look(190, 122, 92, RoomSkin.Brick),
+                new Look(240, 226, 196, RoomSkin.Plaster), new Look(206, 222, 214, RoomSkin.Plaster), new Look(232, 210, 186, RoomSkin.Damask), new Look(190, 122, 92, RoomSkin.Brick),
                 new Look(214, 222, 232, RoomSkin.Plaster)
             };
-            Look[] floors = { new Look(178, 126, 82, RoomSkin.Planks), new Look(200, 192, 178, RoomSkin.FloorTiles), new Look(188, 142, 96, RoomSkin.Parquet), new Look(206, 200, 188, RoomSkin.Stone) };
+            Look[] floors = { new Look(178, 126, 82, RoomSkin.Planks), new Look(214, 206, 192, RoomSkin.HexTiles), new Look(188, 142, 96, RoomSkin.Herringbone), new Look(206, 200, 188, RoomSkin.Stone) };
             Look wood = new[] { RoomKit.Oak, RoomKit.DarkWood, RoomKit.Pine, new Look(236, 230, 216) }[random.Next(4)];
             Look accent = new[] { new Look(188, 72, 56), new Look(62, 116, 106), new Look(210, 152, 56), new Look(72, 96, 146) }[random.Next(4)];
             Hull(k, b, half, back, top, floors[random.Next(floors.Length)], walls[random.Next(walls.Length)], 2, 3, 0.75f, 1, accent);
@@ -125,6 +125,7 @@ namespace CityGame.World.Interiors
             m.Text(b.name, new Vector3(cx, top - 0.41f, back + 0.06f), 0f, new Vector2(2.8f, 0.3f), Light);
             k.Plant(-side * (half - 0.4f), 0f, -0.7f, 1.0f);
             float free = -side;
+            ShopDecor(k, b, half, back, top, side, wood, accent);
             // Panelling and pictures on the wall of the counter, a mat at the door.
             k.PictureAt(side * (half - 0.004f), 1.8f, back + 3.4f, side > 0f ? 270f : 90f, 0.9f, 0.7f, accent, new Look(226, 214, 186));
             k.PictureAt(side * (half - 0.004f), 1.8f, back + 4.6f, side > 0f ? 270f : 90f, 0.7f, 0.9f, new Look(120, 150, 128), new Look(232, 222, 200));

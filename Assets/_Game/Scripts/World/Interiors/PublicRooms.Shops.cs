@@ -14,7 +14,7 @@ namespace CityGame.World.Interiors
             float back = -b.depth + In;
             const float top = 3.1f;
             Look wall = new Look(226, 188, 134, RoomSkin.Plaster);
-            Look paper = new Look(214, 176, 120, RoomSkin.Flowers);
+            Look paper = new Look(214, 176, 120, RoomSkin.Damask);
             Look panel = new Look(124, 80, 52, RoomSkin.WoodGrain);
             Look shade = new Look(196, 76, 48);
             Look wallTiles = new Look(232, 236, 232, RoomSkin.Tiles);
@@ -32,7 +32,7 @@ namespace CityGame.World.Interiors
             k.LightFrom(new Vector3(5.4f, 2.3f, -5.4f), 0.7f);
             k.LightFrom(new Vector3(3.6f, 2.6f, -9.8f), 0.9f);
             k.LightFrom(new Vector3(-5.2f, 2.6f, -10.2f), 0.7f);
-            k.Room(-half, half, back, -In, 0f, top, new Look(168, 116, 74, RoomSkin.Planks), wall, new Look(222, 198, 160, RoomSkin.Plaster), false, front: false);
+            k.Room(-half, half, back, -In, 0f, top, new Look(176, 124, 80, RoomSkin.Herringbone), wall, new Look(222, 198, 160, RoomSkin.Plaster), false, front: false);
             k.FrontInside(-half, half, 0f, top, -In, b.door, DoorPlan.EntranceWidth(b), DoorPlan.EntranceHeight, wall);
             m.Solid(new Vector3(-half, top, back), new Vector3(half, top + 0.2f, -In));
             // Beams under the ceiling, wallpaper on the side walls and wood on their lower half.
@@ -46,7 +46,7 @@ namespace CityGame.World.Interiors
             k.LowerZ(-7.6f, -In, 0f, 1.05f, half, -1f, panel);
             for (int i = 0; i < tables.Length; i++)
             {
-                Look seat = i % 2 == 0 ? new Look(178, 64, 48, RoomSkin.Fabric) : new Look(64, 110, 92, RoomSkin.Fabric);
+                Look seat = i % 2 == 0 ? new Look(142, 58, 42, RoomSkin.Leather) : new Look(58, 92, 76, RoomSkin.Leather);
                 Vector2 t = tables[i];
                 k.RoundTable(t.x, 0f, t.y, 0.48f, RoomKit.Oak);
                 k.Chair(t.x - 0.8f, 0f, t.y, 1, 0, seat);
@@ -116,6 +116,7 @@ namespace CityGame.World.Interiors
             k.Plant(half - 0.5f, 0f, -0.75f, 1.2f);
             k.Speaker(-half + 0.2f, 2.6f, -0.6f);
             k.Speaker(half - 0.2f, 2.6f, -0.6f);
+            CafeDecor(k, half, top, panel);
             int columns = Mathf.RoundToInt(b.width / 2.6f);
             for (int c = 0; c < columns; c++)
             {
@@ -182,6 +183,12 @@ namespace CityGame.World.Interiors
             k.Bin(-half + 0.3f, 0f, -1.4f, RoomKit.Black);
             k.Window(2.2f, 0.55f, -In, 1.9f, 1.9f, false, -1f, false);
             k.Plant(-half + 0.4f, 0f, -4.4f, 0.9f);
+            k.Coffers(-half, half, back, -In, top, 3, 3, new Look(128, 88, 60, RoomSkin.WoodGrain), 0.14f);
+            k.HangingSign(0.8f, top, -4.2f, 0f, 1.9f, "Sleutels en sloten", new Look(52, 94, 76), 0.3f);
+            k.WallSign(half, 1.75f, -1.7f, 270f, 1.4f, 0.4f, "Hang- en sluitwerk", new Look(178, 96, 46), RoomKit.DarkWood);
+            k.Poster(half, 1.2f, -4.1f, 270f, 0.55f, 0.8f, "Veilig wonen", RoomKit.White, new Look(60, 100, 140), 4);
+            k.Extinguisher(half, -3.2f, 270f);
+            k.Basket(-0.8f, 1.05f, -5.2f, 0.42f, 0.3f, RoomKit.Brass, 2);
         }
 
         private static void KeyMachine(RoomKit k, float x, float y, float z)

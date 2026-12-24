@@ -8,11 +8,11 @@ namespace CityGame.World.EditorTools
     /// Works out the textures of the rooms (plaster, planks, tiles, wallpaper...) and saves them as one small, compressed texture array. Every
     /// texture is a change around middle grey, so one texture serves all colours; its height is in the alpha channel.
     /// </summary>
-    public static class RoomTextures
+    public static partial class RoomTextures
     {
         public const string Path = "Assets/_Game/Resources/World/RoomTextures.asset";
         private const int Size = 256;
-        private const int Count = 16;
+        private const int Count = 24;
 
         private struct Dot
         {
@@ -162,6 +162,14 @@ namespace CityGame.World.EditorTools
                     return new Dot(t + 0.1f * (Hash(x, y, 61) - 0.5f) + 0.06f * Cloud(u, v, 4, 62), over ? 0.8f : 0.3f);
                 }
                 case RoomSkin.OldPaper: return OldPaper(u, v);
+                case RoomSkin.Marble:
+                case RoomSkin.Herringbone:
+                case RoomSkin.HexTiles:
+                case RoomSkin.Leather:
+                case RoomSkin.Linoleum:
+                case RoomSkin.Boards:
+                case RoomSkin.CeilingTiles:
+                case RoomSkin.Damask: return More(skin, u, v);
                 default:
                 {
                     // Terrazzo: small chips in a light base.

@@ -54,8 +54,8 @@ Shader "CityGame/Island"
             SAMPLER(sampler_Skins);
 
             // How many times a texture repeats per metre, in the order of RoomSkin.
-            static const float SkinScale[16] = { 0.5, 0.78, 1.78, 1.66, 1.11, 2.0, 1.11, 1.25, 1.66, 0.45, 1.1, 1.4, 4.0, 0.42, 0.78, 1.0 };
-            static const half SkinGloss[16] = { 0.0h, 0.25h, 0.4h, 0.8h, 0.5h, 0.0h, 0.0h, 0.0h, 0.05h, 0.05h, 0.15h, 0.7h, 0.0h, 0.0h, 0.05h, 0.5h };
+            static const float SkinScale[24] = { 0.5, 0.78, 1.78, 1.66, 1.11, 2.0, 1.11, 1.25, 1.66, 0.45, 1.1, 1.4, 4.0, 0.42, 0.78, 1.0, 0.4, 0.9, 1.5, 1.6, 0.6, 1.0, 0.83, 0.9 };
+            static const half SkinGloss[24] = { 0.0h, 0.25h, 0.4h, 0.8h, 0.5h, 0.0h, 0.0h, 0.0h, 0.05h, 0.05h, 0.15h, 0.7h, 0.0h, 0.0h, 0.05h, 0.5h, 1.0h, 0.45h, 0.7h, 0.35h, 0.55h, 0.1h, 0.0h, 0.12h };
 
             struct Attributes
             {
@@ -139,7 +139,8 @@ Shader "CityGame/Island"
                             level *= 1.0h + clamp((detail.a - above) * 0.9h, -0.25h, 0.25h);
                         }
                     }
-                    half3 room = base * level * half3(1.0h, 0.93h, 0.82h);
+                    // Lamp light is warm; what is far from a lamp gets the cooler light of the windows.
+                    half3 room = base * level * lerp(half3(0.94h, 0.93h, 0.95h), half3(1.10h, 0.95h, 0.76h), saturate(level * 1.5h - 0.25h));
                     // A soft sheen at a flat angle: lamps in a polished floor.
                     room += shine * level * 0.10h * pow(1.0h - facing, 3.0h) * half3(1.0h, 0.9h, 0.75h);
                     #if defined(_ADDITIONAL_LIGHTS)

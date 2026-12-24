@@ -21,7 +21,15 @@ namespace CityGame.World.Interiors
         Fabric = 13,
         OldPaper = 14,
         OldFloor = 15,
-        Stone = 16
+        Stone = 16,
+        Marble = 17,
+        Herringbone = 18,
+        HexTiles = 19,
+        Leather = 20,
+        Linoleum = 21,
+        Boards = 22,
+        CeilingTiles = 23,
+        Damask = 24
     }
 
     /// <summary>What something looks like: a colour and a texture. A plain colour is a look too.</summary>

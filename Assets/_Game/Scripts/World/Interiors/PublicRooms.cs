@@ -32,17 +32,17 @@ namespace CityGame.World.Interiors
             Look panel = new Look(150, 106, 70, RoomSkin.WoodGrain);
             for (int i = 0; i < 4; i++)
             {
-                k.LightFrom(new Vector3(-12f + i * 4.9f, top - 0.6f, -4.4f), 0.75f);
+                k.LightFrom(new Vector3(HallLamp(i, half), top - 0.75f, -4.4f), 0.95f);
             }
             const float east = CouncilWallX - 0.08f;
-            k.Room(-half, east, back, -In, 0f, top, new Look(212, 204, 190, RoomSkin.FloorTiles), Cream, Ceiling, false, right: false, front: false);
+            k.Room(-half, east, back, -In, 0f, top, new Look(222, 212, 196, RoomSkin.Marble), Cream, Ceiling, false, right: false, front: false);
             k.FrontInside(-half, east, 0f, top, -In, b.door, DoorPlan.EntranceWidth(b), 2.4f, Cream);
             m.Solid(new Vector3(-half, top, back), new Vector3(east, top + 0.2f, -In));
             k.LowerX(-half, -2.1f, 0f, 1.0f, back, 1f, panel);
             k.LowerZ(back, -In, 0f, 1.0f, -half, 1f, panel);
             for (int i = 0; i < 4; i++)
             {
-                k.CeilingLamp(-12f + i * 4.9f, top, -4.4f, 0.34f);
+                k.Chandelier(HallLamp(i, half), top - 0.1f, -4.4f, 0.55f, 0.42f, 8);
             }
             // The council chamber in the east (left when you look at the front from the square) is made at the end.
             k.WallAlongZ(back, -In, 0f, top, CouncilWallX, 0.16f, Cream, 1.0f, 2.1f, -4.5f);
@@ -114,7 +114,13 @@ namespace CityGame.World.Interiors
                     k.Radiator(x, 0f, -In, 180f, 1.2f);
                 }
             }
+            HallDecor(k, half, back, top, east);
             CouncilRoom(m, b);
+        }
+
+        private static float HallLamp(int i, float half)
+        {
+            return Mathf.Lerp(-half, CouncilWallX - 0.08f, (i + 0.5f) / 4f);
         }
 
         private static void Flag(RoomKit k, float x, float z)
@@ -143,10 +149,10 @@ namespace CityGame.World.Interiors
             Look panel = new Look(158, 114, 76, RoomSkin.WoodGrain);
             for (int i = 0; i < 4; i++)
             {
-                k.LightFrom(new Vector3(i % 2 == 0 ? -2.6f : 2.6f, top - 0.5f, i < 2 ? -2.8f : -6.4f), 0.8f);
-                k.Panel(i % 2 == 0 ? -2.6f : 2.6f, top, i < 2 ? -2.8f : -6.4f, 0.6f, 1.6f);
+                k.LightFrom(new Vector3(i % 2 == 0 ? -2.6f : 2.6f, top - 0.5f, i < 2 ? -2.6f : -7.4f), 0.95f);
+                k.Chandelier(i % 2 == 0 ? -2.6f : 2.6f, top - 0.1f, i < 2 ? -2.6f : -7.4f, 0.42f, 0.34f, 6);
             }
-            k.Room(-half, half, back, -In, 0f, top, new Look(204, 198, 186, RoomSkin.Stone), wall, Ceiling, false, front: false);
+            k.Room(-half, half, back, -In, 0f, top, new Look(214, 208, 200, RoomSkin.Marble), wall, Ceiling, false, front: false);
             k.FrontInside(-half, half, 0f, top, -In, b.door, DoorPlan.EntranceWidth(b), DoorPlan.EntranceHeight, wall);
             m.Solid(new Vector3(-half, top, back), new Vector3(half, top + 0.2f, -In));
             k.LowerZ(-5.8f, -In, 0f, 0.95f, -half, 1f, panel);
@@ -165,15 +171,13 @@ namespace CityGame.World.Interiors
             }
             m.Solid(new Vector3(-half, 1.06f, -6.3f), new Vector3(half, 2.1f, -6.2f));
             k.Box(-half, half, 2.1f, 2.18f, -6.33f, -6.17f, RoomKit.Steel);
-            m.Text("Bank", new Vector3(0f, 2.62f, back + 0.03f), 0f, new Vector2(2.4f, 0.5f), new Color32(38, 80, 136, 255));
+            m.Text("Bank", new Vector3(0f, 2.62f, back + 0.08f), 0f, new Vector2(2.4f, 0.4f), Gold);
             desks.Add(new DeskSpec { kind = DeskKind.BankCounter, min = new Vector3(-half, 0f, -6.6f), max = new Vector3(half, 1.06f, -5.9f) });
             // Behind the counter: the safe and the files.
-            Safe(k, -half + 0.75f, back);
-            for (int i = 0; i < 4; i++)
-            {
-                k.Filing(half - 0.4f - i * 0.5f, 0f, back, 0f, new Look(150, 160, 164, RoomSkin.Metal));
-            }
-            k.Clock(0f, 2.05f, back + 0.02f, 0f);
+            k.VaultDoor(-half + 1.45f, back, 0f, 1.0f);
+            k.DepositBoxes(half - 1.3f, back, 0f, 2.4f, 1.95f, new Look(176, 166, 140, RoomSkin.Metal));
+            k.Clock(0f, 2.05f, back + 0.06f, 0f);
+            BankDecor(k, half, back, top, panel);
             // Two machines on the west wall side, made against the counter end of the hall.
             Machine(k, desks, -4.2f, -5.88f);
             Machine(k, desks, -2.9f, -5.88f);
@@ -186,30 +190,13 @@ namespace CityGame.World.Interiors
             k.Plant(-4.7f, 0f, -0.8f, 1.3f);
             for (int i = 0; i < 3; i++)
             {
-                k.Chair(4.75f, 0f, -4.3f - i * 0.6f, -1, 0, blue);
+                k.Chair(4.75f, 0f, -4.3f - i * 0.6f, -1, 0, new Look(112, 58, 40, RoomSkin.Leather));
             }
             k.PictureAt(-half + 0.045f, 1.9f, -2.6f, 90f, 1.4f, 0.9f, new Look(84, 128, 96), new Look(176, 208, 224));
             k.PictureAt(half - 0.045f, 1.9f, -4.9f, 270f, 1.2f, 0.8f, new Look(196, 160, 90), new Look(226, 214, 180));
             k.Window(-3.6f, 0.9f, -In, 1.3f, 1.35f, false, -1f, false, null, true);
             k.Window(3.6f, 0.9f, -In, 1.3f, 1.35f, false, -1f, false, null, true);
             k.Radiator(-3.6f, 0f, -In, 180f, 1.2f);
-        }
-
-        private static void Safe(RoomKit k, float x, float back)
-        {
-            k.Begin(x, 0f, back, 0f);
-            Look steel = new Look(116, 124, 130, RoomSkin.Metal);
-            k.Soft(-0.6f, 0.6f, 0f, 1.7f, 0f, 0.6f, 0.03f, steel);
-            k.Box(-0.48f, 0.48f, 0.14f, 1.56f, 0.6f, 0.66f, steel.Shade(1.15f), false, Faces.Back);
-            for (int i = 0; i < 4; i++)
-            {
-                float a = i * Mathf.PI / 4f;
-                k.Box(-0.2f * Mathf.Abs(Mathf.Cos(a)) - 0.015f, 0.2f * Mathf.Abs(Mathf.Cos(a)) + 0.015f, 0.9f - 0.2f * Mathf.Abs(Mathf.Sin(a)) - 0.015f, 0.9f + 0.2f * Mathf.Abs(Mathf.Sin(a)) + 0.015f, 0.7f, 0.72f, i % 2 == 0 ? RoomKit.Chrome : steel);
-            }
-            k.Box(-0.04f, 0.04f, 0.86f, 0.94f, 0.66f, 0.74f, RoomKit.Chrome);
-            k.Box(0.22f, 0.38f, 1.2f, 1.36f, 0.66f, 0.68f, RoomKit.Black);
-            k.Block(-0.6f, 0.6f, 0f, 1.7f, 0f, 0.66f);
-            k.End();
         }
 
         /// <summary>The cash machine next to the front door, on the pavement. It is part of the outside, so it is there when the rooms are not.</summary>

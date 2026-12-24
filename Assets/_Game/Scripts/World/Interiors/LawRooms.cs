@@ -8,7 +8,7 @@ namespace CityGame.World.Interiors
     /// The police station (front desk, office, briefing room, locker room, interview room and two cells) and the prison (reception, visitors' room,
     /// four cells around a day room, and a door to the yard). The places where the server puts people are here too. Any thread.
     /// </summary>
-    public static class LawRooms
+    public static partial class LawRooms
     {
         private const float In = HomeBuilder.Wall + 0.012f;
         private const float Thin = 0.14f;
@@ -130,7 +130,7 @@ namespace CityGame.World.Interiors
         {
             for (int i = 0; i + 1 < at.Length; i += 2)
             {
-                k.LightFrom(new Vector3(at[i], top - 0.5f, at[i + 1]), 0.8f);
+                k.LightFrom(new Vector3(at[i], top - 0.5f, at[i + 1]), 1.15f);
             }
         }
 
@@ -151,7 +151,7 @@ namespace CityGame.World.Interiors
             Look steel = new Look(84, 108, 142, RoomSkin.Metal);
             float[] lamps = { -2.5f, -3f, 2.5f, -3f, -2.4f, -9f, 2.4f, -9f, -2.4f, -14f, 2.4f, -14f, -9.8f, -3f, -9.8f, -6.5f, -9.8f, -11f, -9.8f, -15f, 9.8f, -4.4f, 6.7f, -11f, 6.7f, -15.5f, 11.5f, -11f, 11.5f, -15.4f };
             Lamps(k, top, lamps);
-            k.Room(-half, half, back, -In, 0f, top, new Look(200, 202, 198, RoomSkin.FloorTiles), wall, Ceiling, false, front: false);
+            k.Room(-half, half, back, -In, 0f, top, new Look(148, 164, 178, RoomSkin.Linoleum), wall, new Look(236, 238, 234, RoomSkin.CeilingTiles), false, front: false);
             k.FrontInside(-half, half, 0f, top, -In, b.door, DoorPlan.EntranceWidth(b), DoorPlan.EntranceHeight, wall);
             Panels(k, top, lamps);
             k.WallAlongZ(back, -In, 0f, top, -WingX, Thin, wall, 1.0f, 2.1f, -12.4f, -7.6f);
@@ -258,6 +258,7 @@ namespace CityGame.World.Interiors
             k.Bench(WingX + 0.07f, 0f, -13.4f, 90f, 1.8f, RoomKit.Oak);
             k.FloorAgain();
             OfficeWindows(k, b, half);
+            StationDecor(k, half, back, top);
         }
 
         /// <summary>A bed on the outer wall, a steel toilet and a small high window. The corner is at the given x and z; the cell goes on in the direction of the signs.</summary>
@@ -311,13 +312,13 @@ namespace CityGame.World.Interiors
         private static void Jail(RoomKit k, IslandBuilding b, List<DeskSpec> desks, float half, float back, float top)
         {
             CityMesh m = k.mesh;
-            Look wall = new Look(214, 220, 214, RoomSkin.Plaster);
+            Look wall = new Look(222, 224, 212, RoomSkin.Brick);
             Look green = new Look(126, 156, 140, RoomSkin.Plaster);
             Look steel = new Look(110, 124, 132, RoomSkin.Metal);
             Look cloth = new Look(84, 110, 124, RoomSkin.Fabric);
             float[] lamps = { -4f, -3.4f, 4f, -3.4f, -13f, -3.4f, 13f, -3.4f, -6f, -11f, 0f, -11f, 6f, -11f, -6f, -16.5f, 0f, -16.5f, 6f, -16.5f, -6f, -22f, 6f, -22f, -15f, -9.8f, 15f, -9.8f, -15f, -15f, 15f, -15f, -15f, -21.5f, 15f, -21.5f };
             Lamps(k, top, lamps);
-            k.Room(-half, half, back, -In, 0f, top, new Look(186, 190, 184, RoomSkin.Concrete), wall, Ceiling, false, back: false, front: false);
+            k.Room(-half, half, back, -In, 0f, top, new Look(150, 158, 152, RoomSkin.Linoleum), wall, new Look(206, 210, 204, RoomSkin.Concrete), false, back: false, front: false);
             k.FrontInside(-half, half, 0f, top, -In, b.door, DoorPlan.EntranceWidth(b), DoorPlan.EntranceHeight, wall);
             // The back wall with the hole for the door to the yard.
             float w = YardDoorWidth * 0.5f;
@@ -404,6 +405,7 @@ namespace CityGame.World.Interiors
             k.Table(14.2f, 0f, -21.6f, 0.9f, 1.8f, 0.75f, RoomKit.Oak);
             k.ChairAt(13.4f, 0f, -21.2f, 90f, cloth, true, RoomKit.Oak);
             k.ChairAt(13.4f, 0f, -22.1f, 90f, cloth, true, RoomKit.Oak);
+            JailDecor(k, half, back, top, green, steel);
         }
     }
 }

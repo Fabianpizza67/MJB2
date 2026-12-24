@@ -37,6 +37,7 @@ namespace CityGame.World.Interiors
                     Look[] floors = { new Look(178, 126, 82, RoomSkin.Planks), new Look(200, 192, 178, RoomSkin.FloorTiles), new Look(188, 142, 96, RoomSkin.Parquet) };
                     Hull(k, b, half, back, top, floors[random.Next(floors.Length)], new Look(236, 230, 214, RoomSkin.Plaster), 2, 3, 0.75f, 1, new Look(62, 116, 106));
                     ShopWindows(k, b, top);
+                    EmptyShopDecor(k, half, back, top);
                     break;
             }
             k.Rug(b.door, 0f, -1.0f, 1.5f, 0.9f, new Look(70, 64, 60), new Look(96, 88, 80));

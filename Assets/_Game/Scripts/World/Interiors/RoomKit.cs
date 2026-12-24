@@ -91,7 +91,7 @@ namespace CityGame.World.Interiors
         {
             p = ToRoom(p);
             n = new Vector3(n.x * cos + n.z * sin, n.y, -n.x * sin + n.z * cos);
-            float sum = ambient + 0.06f * n.y;
+            float sum = ambient * 0.5f + 0.05f * n.y;
             for (int i = 0; i < lamps.Count; i++)
             {
                 Vector3 to = lamps[i].at - p;
@@ -104,10 +104,11 @@ namespace CityGame.World.Interiors
                 float facing = Vector3.Dot(n, to) / d * 0.6f + 0.4f;
                 if (facing > 0f)
                 {
-                    sum += lamps[i].power * facing / (1f + d2 * 0.16f);
+                    sum += lamps[i].power * 1.2f * facing / (1f + d2 * 0.24f);
                 }
             }
-            sum = Mathf.Min(sum, 1.35f);
+            // Bright places come close to white but never quite get there, so a wall beside a lamp keeps its colour.
+            sum = 1.22f * (1f - Mathf.Exp(-1.05f * sum));
             if (hasRoom)
             {
                 if (Mathf.Abs(n.x) < 0.7f) sum *= Edge(p.x - roomMin.x) * Edge(roomMax.x - p.x);
