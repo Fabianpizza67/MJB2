@@ -189,6 +189,7 @@ namespace CityGame.Companies
             {
                 page.text = Cashier(c) ?? "Take something from a shelf first. You can pay here yourself.";
             }
+            GuestRows(page, player, c);
             if (c.Works(player.owner))
             {
                 if (player.duty == c.Duty)
@@ -248,7 +249,7 @@ namespace CityGame.Companies
                 case "company":
                     life.GoTo("co:" + c.id);
                     return null;
-                default: return null;
+                default: return GuestAct(player, c, act);
             }
         }
 

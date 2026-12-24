@@ -206,7 +206,8 @@ namespace CityGame.Companies.Scene
 
         public void Set(long company, Fitting f)
         {
-            key = (f.kind == FittingKind.Register ? "till:" : "shelf:") + company + "." + f.id;
+            string page = f.kind == FittingKind.Register ? "till:" : f.kind == FittingKind.Table ? "table:" : f.places.Length > 0 ? "shelf:" : "station:";
+            key = page + company + "." + f.id;
             prompt = "E: " + ShopFloor.NameOf(f.kind);
         }
 

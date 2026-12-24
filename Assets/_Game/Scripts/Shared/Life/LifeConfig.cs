@@ -151,6 +151,7 @@ namespace CityGame.Life
         public JobRules jobs = new JobRules();
         public LawRules law = new LawRules();
         public CompanyRules company = new CompanyRules();
+        public KitchenRules kitchen = new KitchenRules();
         public GoodsRules goods = new GoodsRules();
         public PaperRules papers = new PaperRules();
         public FarmRules farm = new FarmRules();
@@ -228,6 +229,7 @@ namespace CityGame.Life
             law.robbery_least_cents = Math.Max(0, Math.Min(1000000, law.robbery_least_cents));
             law.robbery_most_cents = Math.Max(law.robbery_least_cents, Math.Min(1000000, law.robbery_most_cents));
             company.Limit();
+            kitchen.Limit();
             goods.Limit();
             papers.Limit();
             farm.Limit();

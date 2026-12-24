@@ -61,7 +61,8 @@ namespace CityGame.World.Interiors
                 {
                     case FittingKind.Shelf: Shelf(k, f); break;
                     case FittingKind.Register: Till(k); break;
-                    default: Crates(k, f); break;
+                    case FittingKind.Crate: Crates(k, f); break;
+                    default: KitchenFitting(k, f); break;
                 }
                 k.End();
             }
@@ -69,7 +70,7 @@ namespace CityGame.World.Interiors
 
         public static float HeightOf(FittingKind kind)
         {
-            return kind == FittingKind.Shelf ? ShelfTop : kind == FittingKind.Register ? CounterTop + 0.4f : 0.9f;
+            return kind == FittingKind.Shelf ? ShelfTop : kind == FittingKind.Register ? CounterTop + 0.4f : kind == FittingKind.Crate ? 0.9f : KitchenHeight(kind);
         }
 
         private static void Shelf(RoomKit k, Fitting f)

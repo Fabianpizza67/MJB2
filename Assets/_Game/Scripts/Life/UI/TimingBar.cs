@@ -1,0 +1,64 @@
+using CityGame.UI;
+using UnityEngine;
+
+namespace CityGame.Life.UI
+{
+    /// <summary>
+    /// The bar of a cooking step: a needle that runs from left to right, with a green and a yellow part around the middle. Only a picture: the server judges
+    /// by its own clock.
+    /// </summary>
+    public static class TimingBar
+    {
+        public const float Height = 52f;
+
+        private static readonly Color Back = new Color(0.16f, 0.17f, 0.19f, 1f);
+        private static readonly Color Good = new Color(0.86f, 0.68f, 0.22f, 1f);
+        private static readonly Color Best = new Color(0.3f, 0.68f, 0.33f, 1f);
+        private static readonly Color Needle = new Color(1f, 1f, 1f, 1f);
+
+        private static int shown;
+        private static float since;
+
+        public static void Came(MenuPage page)
+        {
+            if (page.bar > 0f && page.barId != shown)
+            {
+                shown = page.barId;
+                since = Time.unscaledTime;
+            }
+        }
+
+        public static void Draw(MenuPage page)
+        {
+            if (page.bar <= 0f)
+            {
+                return;
+            }
+            Rect r = GUILayoutUtility.GetRect(10f, Height - 12f, GUILayout.ExpandWidth(true));
+            GUILayout.Space(12f);
+            if (Event.current.type != EventType.Repaint)
+            {
+                return;
+            }
+            Fill(r, Back);
+            Around(r, page.barGood / page.bar, Good);
+            Around(r, page.barBest / page.bar, Best);
+            float at = Mathf.Clamp01((Time.unscaledTime - since) / page.bar);
+            Fill(new Rect(r.x + at * r.width - 2f, r.y - 3f, 4f, r.height + 6f), Needle);
+        }
+
+        private static void Around(Rect r, float half, Color colour)
+        {
+            half = Mathf.Min(0.5f, half);
+            Fill(new Rect(r.x + (0.5f - half) * r.width, r.y, 2f * half * r.width, r.height), colour);
+        }
+
+        private static void Fill(Rect r, Color colour)
+        {
+            Color before = GUI.color;
+            GUI.color = colour;
+            GUI.DrawTexture(r, Texture2D.whiteTexture);
+            GUI.color = before;
+        }
+    }
+}

@@ -16,6 +16,10 @@ namespace CityGame.Companies
         public const float Reach = 3f;
         public const int ShelfPlaces = 8;
         public const int CratePlaces = 12;
+        public const int FridgePlaces = 10;
+
+        /// <summary>The last kind of fitting that can be bought.</summary>
+        public const FittingKind Last = FittingKind.Mixer;
 
         private const float DoorDeep = 1.7f;
 
@@ -68,7 +72,7 @@ namespace CityGame.Companies
 
         public static int PlacesOf(FittingKind kind)
         {
-            return kind == FittingKind.Shelf ? ShelfPlaces : kind == FittingKind.Crate ? CratePlaces : 0;
+            return kind == FittingKind.Shelf ? ShelfPlaces : kind == FittingKind.Crate ? CratePlaces : kind == FittingKind.Fridge ? FridgePlaces : 0;
         }
 
         public static string NameOf(FittingKind kind)
@@ -78,6 +82,12 @@ namespace CityGame.Companies
                 case FittingKind.Shelf: return "Shelf";
                 case FittingKind.Register: return "Cash register";
                 case FittingKind.Crate: return "Storage crate";
+                case FittingKind.Worktop: return "Worktop";
+                case FittingKind.Oven: return "Oven";
+                case FittingKind.Stove: return "Stove";
+                case FittingKind.Fridge: return "Fridge";
+                case FittingKind.Table: return "Table";
+                case FittingKind.Mixer: return "Mixer";
                 default: return "Shop sign";
             }
         }
@@ -85,7 +95,18 @@ namespace CityGame.Companies
         /// <summary>Width and depth on the floor.</summary>
         public static Vector2 Size(FittingKind kind)
         {
-            return kind == FittingKind.Shelf ? new Vector2(1.5f, 0.5f) : kind == FittingKind.Register ? new Vector2(1.5f, 0.5f) : new Vector2(1f, 0.5f);
+            switch (kind)
+            {
+                case FittingKind.Shelf:
+                case FittingKind.Register:
+                case FittingKind.Worktop: return new Vector2(1.5f, 0.5f);
+                case FittingKind.Oven:
+                case FittingKind.Stove:
+                case FittingKind.Fridge: return new Vector2(0.75f, 0.75f);
+                case FittingKind.Table: return new Vector2(1.5f, 1f);
+                case FittingKind.Mixer: return new Vector2(0.5f, 0.5f);
+                default: return new Vector2(1f, 0.5f);
+            }
         }
 
         /// <summary>The floor inside the walls.</summary>

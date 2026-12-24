@@ -26,7 +26,19 @@ namespace CityGame.Companies
 
         public long PriceOf(FittingKind kind)
         {
-            return kind == FittingKind.Shelf ? Rules.shelf_cents : kind == FittingKind.Register ? Rules.register_cents : kind == FittingKind.Crate ? Rules.crate_cents : Rules.sign_cents;
+            switch (kind)
+            {
+                case FittingKind.Shelf: return Rules.shelf_cents;
+                case FittingKind.Register: return Rules.register_cents;
+                case FittingKind.Crate: return Rules.crate_cents;
+                case FittingKind.Worktop: return Kitchens.worktop_cents;
+                case FittingKind.Oven: return Kitchens.oven_cents;
+                case FittingKind.Stove: return Kitchens.stove_cents;
+                case FittingKind.Fridge: return Kitchens.fridge_cents;
+                case FittingKind.Table: return Kitchens.table_cents;
+                case FittingKind.Mixer: return Kitchens.mixer_cents;
+                default: return Rules.sign_cents;
+            }
         }
 
         private MenuPage HardwarePage(LifePlayer player, string arg)
@@ -48,8 +60,12 @@ namespace CityGame.Companies
             page.text = "For " + c.name + ". Paid from its account (" + Money.Format(Funds(c)) + "), or by you when that has too little. Delivered to the shop at once: put it in its place there.";
             if (c.May(player.owner, Rights.Manage))
             {
-                for (FittingKind kind = FittingKind.Shelf; kind <= FittingKind.Sign; kind++)
+                for (FittingKind kind = FittingKind.Shelf; kind <= ShopFloor.Last; kind++)
                 {
+                    if (!FitsType(c, kind))
+                    {
+                        continue;
+                    }
                     if (kind == FittingKind.Sign && c.Has(kind, false))
                     {
                         page.Line("Shop sign: you have one. The logo is changed at the town hall.");
@@ -82,8 +98,14 @@ namespace CityGame.Companies
             {
                 return CopyKey(player, c);
             }
-            return act.StartsWith("buy ", StringComparison.Ordinal) && int.TryParse(act.Substring(4), out int kind) && kind >= 0 && kind <= (int)FittingKind.Sign
+            return act.StartsWith("buy ", StringComparison.Ordinal) && int.TryParse(act.Substring(4), out int kind) && kind >= 0 && kind <= (int)ShopFloor.Last && FitsType(c, (FittingKind)kind)
                 ? BuyFitting(player, c, (FittingKind)kind) : null;
+        }
+
+        /// <summary>Kitchen things are for companies that cook, tables for those that serve. A fridge is for everybody.</summary>
+        private static bool FitsType(Company c, FittingKind kind)
+        {
+            return kind <= FittingKind.Sign || kind == FittingKind.Fridge || c.Can(kind == FittingKind.Table ? Ability.Serves : Ability.Cooks);
         }
 
         public string BuyFitting(LifePlayer player, Company c, FittingKind kind)

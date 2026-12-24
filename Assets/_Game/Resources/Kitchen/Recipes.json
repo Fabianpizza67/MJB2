@@ -1,0 +1,17 @@
+{
+  "recipes": [
+    { "id": "bread_roll", "makes": 4, "known": true, "steps": ["mix", "bake"], "needs": [ { "item": "flour", "amount": 1 }, { "item": "milk", "amount": 1 } ] },
+    { "id": "bread", "makes": 2, "known": true, "steps": ["mix", "bake"], "needs": [ { "item": "flour", "amount": 2 }, { "item": "butter", "amount": 1 } ] },
+    { "id": "sandwich", "makes": 2, "known": true, "steps": ["cut"], "needs": [ { "item": "bread", "amount": 1 }, { "item": "ham", "amount": 1 } ] },
+    { "id": "pancake", "makes": 3, "known": true, "steps": ["mix", "cook"], "needs": [ { "item": "flour", "amount": 1 }, { "item": "egg", "amount": 1 }, { "item": "milk", "amount": 1 } ] },
+    { "id": "tomato_soup", "makes": 3, "known": true, "steps": ["cut", "cook"], "needs": [ { "item": "tomato", "amount": 4 }, { "item": "onion", "amount": 1 } ] },
+    { "id": "fries", "makes": 2, "known": true, "steps": ["cut", "cook"], "needs": [ { "item": "potato", "amount": 3 } ] },
+    { "id": "omelette", "makes": 2, "known": true, "steps": ["mix", "cook"], "needs": [ { "item": "egg", "amount": 3 }, { "item": "cheese", "amount": 1 } ] },
+    { "id": "apple_pie", "makes": 4, "known": false, "steps": ["mix", "bake"], "needs": [ { "item": "flour", "amount": 1 }, { "item": "butter", "amount": 1 }, { "item": "sugar", "amount": 1 }, { "item": "apple", "amount": 3 } ] },
+    { "id": "pear_tart", "makes": 4, "known": false, "steps": ["mix", "bake"], "needs": [ { "item": "flour", "amount": 1 }, { "item": "butter", "amount": 1 }, { "item": "sugar", "amount": 1 }, { "item": "pear", "amount": 3 } ] },
+    { "id": "carrot_cake", "makes": 4, "known": false, "steps": ["mix", "bake"], "needs": [ { "item": "flour", "amount": 1 }, { "item": "egg", "amount": 2 }, { "item": "sugar", "amount": 1 }, { "item": "carrot", "amount": 2 } ] },
+    { "id": "croissant", "makes": 4, "known": false, "steps": ["mix", "bake"], "needs": [ { "item": "flour", "amount": 1 }, { "item": "butter", "amount": 1 }, { "item": "milk", "amount": 1 }, { "item": "sugar", "amount": 1 } ] },
+    { "id": "vegetable_soup", "makes": 4, "known": false, "steps": ["cut", "cook"], "needs": [ { "item": "carrot", "amount": 2 }, { "item": "onion", "amount": 1 }, { "item": "potato", "amount": 2 }, { "item": "tomato", "amount": 2 } ] },
+    { "id": "hutspot", "makes": 3, "known": false, "steps": ["cut", "cook"], "needs": [ { "item": "carrot", "amount": 2 }, { "item": "onion", "amount": 1 }, { "item": "potato", "amount": 3 } ] }
+  ]
+}

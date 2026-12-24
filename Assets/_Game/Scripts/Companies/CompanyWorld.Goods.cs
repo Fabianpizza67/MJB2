@@ -54,7 +54,7 @@ namespace CityGame.Companies
         /// <summary>Goods for later are kept here, and shelves are filled from here.</summary>
         internal static bool Stores(FittingKind kind)
         {
-            return kind == FittingKind.Crate;
+            return kind == FittingKind.Crate || kind == FittingKind.Fridge;
         }
 
         /// <summary>From before food could go off: as fresh as can be from now on.</summary>
@@ -66,13 +66,15 @@ namespace CityGame.Companies
         /// <summary>The mark that goods get when they are put in a fitting.</summary>
         internal int MarkIn(Fitting f, int mark)
         {
-            return mark;
+            int now = Marks.Minute(life.Now());
+            return f.kind != FittingKind.Fridge || mark <= now ? mark : now + (int)Math.Min(100000000d, Math.Floor((mark - now) * (double)life.config.goods.fridge_factor));
         }
 
         /// <summary>The mark that goods have when they leave a fitting.</summary>
         internal int MarkOut(Fitting f, int mark)
         {
-            return mark;
+            int now = Marks.Minute(life.Now());
+            return f.kind != FittingKind.Fridge || mark <= now ? mark : now + (int)Math.Floor((mark - now) / (double)life.config.goods.fridge_factor);
         }
 
         /// <summary>Every now and then: food that went off becomes "spoiled food" where it is. Nothing disappears by itself; somebody has to throw it away.</summary>

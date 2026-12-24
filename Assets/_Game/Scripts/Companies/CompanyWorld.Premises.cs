@@ -302,6 +302,7 @@ namespace CityGame.Companies
         public void GiveUp(Company c, string why)
         {
             EndVisits(c);
+            EndGuests(c);
             EmptyBaskets(c, "This shop is closed now.");
             int building = c.premises.building;
             LifeChange change = new LifeChange();
