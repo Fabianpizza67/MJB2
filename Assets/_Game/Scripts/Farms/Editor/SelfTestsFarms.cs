@@ -214,6 +214,9 @@ namespace CityGame.Farms.EditorTools
             rig.now = rig.now.AddHours(100d);
             rig.Pass(6f);
             Check(f.Stored == 48 && f.animals == 4, "after a day of feed it stops, and nobody dies: " + f.Stored);
+            rig.now = rig.now.AddHours(24d * 60d);
+            rig.Pass(6f);
+            Check(f.Stored == 48 && f.store.Count == 1 && f.store.ContainsKey(Items.Spoiled), "milk that nobody takes away goes off");
             farms.Feed(ann, f);
             farms.Feed(ann, f);
             before = CompanyWorld.Funds(c);

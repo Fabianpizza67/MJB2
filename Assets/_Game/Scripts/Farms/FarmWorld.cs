@@ -294,8 +294,13 @@ namespace CityGame.Farms
                 {
                     continue;
                 }
+                if (CompanyOf(fields[i]) == null)
+                {
+                    GiveUp(fields[i], "The company is gone");
+                    continue;
+                }
                 LifeChange change = new LifeChange();
-                if (Grow(fields[i], change) || store && fields[i].crop.Length > 0)
+                if (Grow(fields[i], change) | GoOff(fields[i], change) || store && fields[i].crop.Length > 0)
                 {
                     Done(fields[i], change);
                 }
@@ -376,6 +381,27 @@ namespace CityGame.Farms
                 return true;
             }
             return Step(f) != before;
+        }
+
+        /// <summary>What lay at the gate too long is only waste.</summary>
+        private bool GoOff(FarmField f, LifeChange change)
+        {
+            int now = Marks.Minute(life.Now());
+            List<string> old = null;
+            foreach (KeyValuePair<string, FarmPile> pile in f.store)
+            {
+                if (pile.Value.mark > 0 && pile.Value.mark <= now && pile.Key != Items.Spoiled)
+                {
+                    (old = old ?? new List<string>()).Add(pile.Key);
+                }
+            }
+            for (int i = 0; old != null && i < old.Count; i++)
+            {
+                int amount = f.store[old[i]].amount;
+                TakeAway(change, f, old[i], amount, out _);
+                PutAway(change, f, Items.Find(Items.Spoiled), amount);
+            }
+            return old != null;
         }
 
         /// <summary>What can be seen from the road: ten steps of growing.</summary>
