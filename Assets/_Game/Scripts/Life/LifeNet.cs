@@ -360,9 +360,11 @@ namespace CityGame.Life
                 return;
             }
             life.Player(sender).idle = 0f;
-            RpcParams back = RpcTarget.Single(sender, RpcTargetUse.Temp);
             string answer;
             MenuPage page = serial == 0 ? life.Open(sender, key, out answer) : life.Choose(sender, key, serial, act, typed, out answer);
+            // Only now: a "Temp" target is one shared object, and the choice itself may have sent something to somebody else. Made before it, this page
+            // would go to that other player.
+            RpcParams back = RpcTarget.Single(sender, RpcTargetUse.Temp);
             if (page != null)
             {
                 ShowRpc(phone, JsonUtility.ToJson(page), back);

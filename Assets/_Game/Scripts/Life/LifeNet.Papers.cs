@@ -1,5 +1,4 @@
 using CityGame.Characters;
-using CityGame.Core;
 using CityGame.Network;
 using CityGame.Papers;
 using Unity.Netcode;
@@ -72,10 +71,8 @@ namespace CityGame.Life
         [Rpc(SendTo.SpecifiedInParams)]
         private void PaperViewRpc(string json, RpcParams rpcParams)
         {
-            if (!HeadlessMode.Active)
-            {
-                PaperClient.Show(JsonUtility.FromJson<PaperView>(json));
-            }
+            // Without a screen there is no window that listens, only the scripted client of the tests.
+            PaperClient.Show(JsonUtility.FromJson<PaperView>(json));
         }
 
         [Rpc(SendTo.SpecifiedInParams)]

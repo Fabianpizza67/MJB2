@@ -13,6 +13,7 @@ namespace CityGame.Network
     /// <summary>
     /// Steps of the test client for shops of companies and the car trade: untilshop building (the board outside and what stands inside), untilexaminer
     /// (a car with an examiner in it), untillicence, page key (opens a page of the phone and writes down what it says).
+    /// Companies and contracts: see AutoClient.Companies.cs.
     /// </summary>
     public partial class AutoClient
     {
@@ -52,7 +53,7 @@ namespace CityGame.Network
                     break;
                 }
                 default:
-                    yield return CabinStep(words);
+                    yield return CompanyStep(words);
                     break;
             }
         }
