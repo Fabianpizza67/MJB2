@@ -205,6 +205,20 @@ namespace CityGame.Companies.EditorTools
         {
             LifeRig rig = Bakery(out TestWalletService wallet, out Company c, 31);
             CompanyWorld all = rig.life.Companies;
+            string wrong = string.Empty;
+            foreach (WorkerRecipe r in new WorkerRules().recipes)
+            {
+                long goods = 0;
+                foreach (WorkerNeed n in r.needs)
+                {
+                    wrong += Items.Find(n.item) == null ? " " + n.item : string.Empty;
+                    goods += all.WorthOf(n.item) * n.number;
+                }
+                double hour = (all.MarketPrice(r.product) * r.amount - goods) * 60d / r.minutes;
+                bool pays = Items.Find(r.product) != null && CompanyTypes.Exists(r.company) && hour > all.WorkerDayCents(c) / 8d && hour < all.WorkerDayCents(c) / 8d * 3d;
+                wrong += pays ? string.Empty : " " + r.product + " (" + hour.ToString("0") + " an hour)";
+            }
+            Check(wrong.Length == 0, "everything in the built-in table exists, and earns a little more than the workers cost:" + wrong);
             all.WorkerStep(3600f);
             Check(All(all, c, "apple_pie") == 0 && c.workers.Bill == 0, "with the switch off nothing is made");
             Check(all.HireWorkers(rig.life.Player(Bob), c, true).Contains("Only the boss"), "somebody else cannot hire them");
