@@ -241,6 +241,18 @@ namespace CityGame.Farms
 
         // ---------------------------------------------------------------- admins
 
+        public const string Help = "\nFields:\n"
+            + "  fields                               all fields: who rents them and what grows\n"
+            + "  field <number>                       one field, with what lies at its gate\n"
+            + "  growfield <number>                   makes it ripe now\n"
+            + "  freefield <number>                   back to the town; the harvest goes to the storage of the company\n";
+
+        private string NameOf(FarmField f)
+        {
+            Company c = CompanyOf(f);
+            return c != null ? c.name : "a company that is gone";
+        }
+
         public static bool IsAdminCommand(string name)
         {
             return name == "fields" || name == "field" || name == "growfield" || name == "freefield";
@@ -257,7 +269,7 @@ namespace CityGame.Farms
                 string text = "Fields: " + fields.Length;
                 for (int i = 0; i < fields.Length; i++)
                 {
-                    text += "\n" + (i + 1) + "\t" + (fields[i].company == 0 ? "for rent" : CompanyOf(fields[i]).name + "\t" + About(fields[i]) + "\t" + fields[i].Stored + " at the gate");
+                    text += "\n" + (i + 1) + "\t" + (fields[i].company == 0 ? "for rent" : NameOf(fields[i]) + "\t" + About(fields[i]) + "\t" + fields[i].Stored + " at the gate");
                 }
                 return text;
             }
@@ -291,7 +303,7 @@ namespace CityGame.Farms
                 life.LogAdmin(by, "took back " + PolderPlan.Name(f.index));
                 return PolderPlan.Name(f.index) + " is for rent again.";
             }
-            string about = PolderPlan.Name(f.index) + ", " + CompanyOf(f).name + ": " + About(f);
+            string about = PolderPlan.Name(f.index) + ", " + NameOf(f) + ": " + About(f);
             foreach (KeyValuePair<string, FarmPile> pile in f.store)
             {
                 about += "\n" + ItemService.Amount(pile.Key, pile.Value.amount);

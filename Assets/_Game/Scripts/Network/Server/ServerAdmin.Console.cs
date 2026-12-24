@@ -36,7 +36,7 @@ namespace CityGame.Network.Server
             + CityGame.Life.LifeWorld.JobHelp
             + CityGame.Life.LifeWorld.LawHelp
             + CityGame.Companies.CompanyWorld.Help
-            + CityGame.Papers.PaperWorld.Help
+            + CityGame.Papers.PaperWorld.Help + CityGame.Farms.FarmWorld.Help
             + CityGame.CarTrade.CarWorld.Help
             + CityGame.Boats.BoatWorld.Help
             + CityGame.Bikes.BikeWorld.Help
