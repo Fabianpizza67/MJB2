@@ -1,5 +1,4 @@
 using CityGame.Core;
-using CityGame.Settings;
 using UnityEngine;
 
 namespace CityGame.World.Coast
@@ -53,7 +52,7 @@ namespace CityGame.World.Coast
                 return;
             }
             Vector3 p = eye.transform.position;
-            float wave = QualityTier.Current == GraphicsPreset.Low ? 0f : SeaWaves.At(p.x, p.z, SeaWaves.Clock);
+            float wave = SeaWaves.At(p.x, p.z, SeaWaves.Clock);
             bool under = p.y < MapLayout.WaterLevel + wave - 0.02f && p.y > CoastData.Deep - 2f;
             if (under && !Under)
             {

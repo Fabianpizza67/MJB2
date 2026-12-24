@@ -11,7 +11,7 @@ namespace CityGame.World.Coast
     {
         public const float Calm = 0.10f;
         public const float Rain = 0.22f;
-        public const float Storm = 0.62f;
+        public const float Storm = 0.78f;
 
         /// <summary>Metres from the old quays where the waves reach their full height.</summary>
         private const float FullAt = 40f;

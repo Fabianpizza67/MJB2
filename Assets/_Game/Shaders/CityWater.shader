@@ -1,8 +1,8 @@
 // Canal water for Medium and High (Low uses a flat colour material).
 // Medium: one scrolling normal layer, fake sky reflection (gradient from the sky controller) and a sun glint.
 // High (_WATER_HIGH): a second normal layer, darker and slightly see-through edges and foam along them from the scene depth.
-// The open sea (_SEA, Medium and High): real waves (the same sum as World/Coast/SeaWaves.cs) and a line of foam that runs up the beach. Its meshes
-// say in uv how deep the water is and how free the waves are.
+// The open sea (_SEA, all levels): real waves (the same sum as World/Coast/SeaWaves.cs) and a line of foam that runs up the beach. Its meshes
+// say in uv how deep the water is and how free the waves are. Low (_WATER_LOW) keeps the waves and the foam on the beach, with a single texture.
 Shader "CityGame/Water"
 {
     Properties
@@ -43,7 +43,7 @@ Shader "CityGame/Water"
             #pragma fragment Frag
             #pragma multi_compile_fog
             #pragma multi_compile_instancing
-            #pragma shader_feature_local _WATER_HIGH
+            #pragma shader_feature_local _WATER_HIGH _WATER_LOW
             #pragma shader_feature_local _SEA
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
@@ -136,14 +136,38 @@ Shader "CityGame/Water"
             {
                 float t = _Time.y;
                 float2 xz = input.positionWS.xz;
+                half3 ambient = SampleSH(half3(0, 1, 0));
+                Light sun = GetMainLight();
+                half3 day = ambient + sun.color * saturate(sun.direction.y);
+
+                #if defined(_WATER_LOW)
+                // One look at the texture: the waves, the sky at a low angle, the light sand and the foam.
+                half3 flat3 = normalize(half3(-input.sea.z, 1.0h, -input.sea.w));
+                half small = SAMPLE_TEXTURE2D(_NormalMap, sampler_NormalMap, xz * 0.12 + _Speed1.xy * t).x;
+                half3 eyeWay = normalize(_WorldSpaceCameraPos - input.positionWS);
+                half low = 1.0h - saturate(abs(dot(flat3, eyeWay)));
+                half3 plain = _Color.rgb * (ambient + sun.color * saturate(sun.direction.y) * 0.45h) * (0.8h + 0.4h * small);
+                plain = lerp(plain, _CitySkyHorizon.rgb * 0.75h, low * low * low * 0.6h);
+                half sand = saturate(1.0h - input.sea.x / 2.5h);
+                plain = lerp(plain, half3(0.26h, 0.44h, 0.38h) * day, sand * 0.6h);
+                half line0 = saturate(1.0h - abs(input.sea.x - 0.15h) / 0.25h) + saturate((input.sea.y - _CitySeaHeight * 0.6h) * 2.0h) * saturate(_CitySeaHeight * 2.5h - 0.3h);
+                plain = lerp(plain, day * 0.8h, saturate(line0) * smoothstep(0.42h, 0.6h, small));
+                return half4(MixFog(plain, ComputeFogFactor(TransformWorldToHClip(input.positionWS).z)), 1.0h);
+                #else
+
+                // Rain and storm make all water choppy, the canals too.
+                half choppy = saturate((_CitySeaHeight - 0.1h) * 1.8h);
                 half3 n = SampleWave(xz * _Scale1 + _Speed1.xy * t);
                 #if defined(_WATER_HIGH)
                 half3 n2 = SampleWave(xz * _Scale2 + _Speed2.xy * t);
                 n = half3(n.xy + n2.xy, n.z * n2.z);
+                // Wrinkles close by, gone where they would only glitter.
+                half close = saturate(1.0h - input.screenPos.w / 28.0h);
+                n.xy += SampleWave(xz * _Scale1 * 4.3 - _Speed1.yx * t * 2.6).xy * (0.55h * close);
                 #endif
-                half bump = _Bump;
-                #if defined(_SEA)
-                bump *= 1.0h + 1.5h * saturate(_CitySeaHeight);
+                half bump = _Bump * (1.0h + 1.1h * choppy);
+                #if !defined(_SEA)
+                bump *= 1.5h;
                 #endif
                 half3 normalWS = normalize(half3(n.x * bump - input.sea.z, 1.0h, n.y * bump - input.sea.w));
                 normalWS = front ? normalWS : -normalWS;
@@ -154,13 +178,20 @@ Shader "CityGame/Water"
 
                 float3 r = reflect(-viewDir, normalWS);
                 // Reflections on canal water are dim: the far quay and houses block most of the bright horizon.
-                half3 sky = lerp(_CitySkyHorizon.rgb, _CitySkyTop.rgb, saturate(r.y * 1.5h)) * 0.55h;
-
-                Light sun = GetMainLight();
-                half3 ambient = SampleSH(half3(0, 1, 0));
+                half3 sky = lerp(_CitySkyHorizon.rgb, _CitySkyTop.rgb, saturate(r.y * 1.5h));
+                #if defined(_SEA)
+                sky *= 0.8h;
+                #else
+                // The canal mirrors its quays and houses: brick and shade below, sky above, with an uneven edge like a row of gables.
+                half gable = 0.26h + 0.10h * sin(xz.x * 0.55) * sin(xz.x * 0.21 + 1.3) + 0.06h * sin(xz.y * 0.6);
+                half open = smoothstep(gable - 0.07h, gable + 0.07h, abs(r.y) + n.x * 0.08h);
+                sky = lerp(half3(0.20h, 0.13h, 0.10h) * day * 0.7h, sky * 0.72h, open);
+                #endif
                 half3 body = _Color.rgb * (ambient + sun.color * saturate(sun.direction.y) * 0.35h);
                 half3 color = lerp(body, sky, saturate(fresnel * _Reflect + 0.05h));
-                half glint = pow(saturate(dot(r, sun.direction)), 300.0h) * _Glint;
+                // The sun: a hard sparkle and a wide path of light.
+                half toSun = saturate(dot(r, sun.direction));
+                half glint = pow(toSun, 300.0h) * _Glint + pow(toSun, 28.0h) * 0.10h * _Glint;
                 color += sun.color * glint;
 
                 half alpha = 1.0h;
@@ -177,14 +208,20 @@ Shader "CityGame/Water"
                 #if defined(_SEA)
                 // The sea is greener over the sand, and foam comes and goes along the water line and on the tops of high waves.
                 half shallow = saturate(1.0h - input.sea.x / 3.5h);
-                color = lerp(color, half3(0.16h, 0.36h, 0.33h) * (ambient + sun.color * saturate(sun.direction.y) * 0.5h), shallow * 0.55h);
+                half thinness = exp(-max(input.sea.x, 0.0h) * 1.1h);
+                color = lerp(color, half3(0.17h, 0.42h, 0.38h) * day * 0.85h, shallow * (1.0h - thinness * 0.6h) * 0.6h);
+                // Light that the waves throw on the sand.
+                half net = 1.0h - abs(SAMPLE_TEXTURE2D(_NormalMap, sampler_NormalMap, xz * 0.42 + float2(t * 0.03, -t * 0.021)).x + SAMPLE_TEXTURE2D(_NormalMap, sampler_NormalMap, xz * 0.37 - float2(t * 0.026, t * 0.03)).y - 1.0h) * 5.0h;
+                color += sun.color * (saturate(net) * saturate(net) * shallow * saturate(input.sea.x * 2.0h) * saturate(sun.direction.y) * 0.16h);
                 half rough = SAMPLE_TEXTURE2D(_NormalMap, sampler_NormalMap, xz * 0.31 + n.xy * 0.05).x;
                 half run = 0.30h + 0.22h * sin(t * 0.9 + xz.x * 0.05 + xz.y * 0.07);
                 half shore = saturate(1.0h - abs(input.sea.x - run * 0.6h) / 0.28h) * step(-0.3, input.sea.x);
                 half crest = saturate((input.sea.y - _CitySeaHeight * 0.55h) * 2.2h) * saturate(_CitySeaHeight * 2.5h - 0.3h);
-                half foam = saturate((shore + crest) * _Foam * smoothstep(0.38h, 0.62h, rough));
+                // Streaks that a storm draws along the wind, and more white the higher the sea.
+                half streak = smoothstep(0.60h, 0.72h, SAMPLE_TEXTURE2D(_NormalMap, sampler_NormalMap, float2(dot(xz, float2(0.94, 0.34)) * 0.03, dot(xz, float2(-0.34, 0.94)) * 0.22)).y) * choppy * choppy * 0.55h;
+                half foam = saturate((shore + crest * (1.0h + choppy)) * _Foam * smoothstep(0.38h, 0.62h, rough) + streak * _Foam * smoothstep(0.3h, 0.6h, rough) * saturate(input.sea.x));
                 color = lerp(color, (ambient + sun.color * saturate(sun.direction.y)) * 0.8h, foam);
-                alpha = saturate(max(alpha - shallow * 0.35h * step(0.5h, 1.0h - _ZWrite), foam));
+                alpha = saturate(max(lerp(alpha, 0.22h + fresnel, thinness * step(0.5h, 1.0h - _ZWrite)), foam));
                 #elif defined(_WATER_HIGH)
                 // A thin broken line of foam where the canal touches a wall or a boat.
                 half thin = saturate(1.0h - (sceneDepth - surfaceDepth) / 0.25h) * smoothstep(0.45h, 0.6h, SAMPLE_TEXTURE2D(_NormalMap, sampler_NormalMap, xz * 0.5).x);
@@ -194,6 +231,7 @@ Shader "CityGame/Water"
                 // Fog per pixel: canal surfaces are long quads, per-vertex fog would smear.
                 color = MixFog(color, ComputeFogFactor(TransformWorldToHClip(input.positionWS).z));
                 return half4(color, alpha);
+                #endif
             }
             ENDHLSL
         }

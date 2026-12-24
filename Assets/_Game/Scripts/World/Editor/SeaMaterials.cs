@@ -13,7 +13,13 @@ namespace CityGame.World.EditorTools
         [MenuItem("City/Water and Sky/Build Sea Materials", priority = 36)]
         public static void Build()
         {
-            Copy(WaterSkyLibrary.WaterLowPath, "Sea_Low").color = new Color(0.10f, 0.25f, 0.31f);
+            Material low = Copy(WaterSkyLibrary.WaterMediumPath, "Sea_Low");
+            Sea(low, 1f);
+            low.EnableKeyword("_WATER_LOW");
+            low.SetColor("_Color", new Color(0.09f, 0.24f, 0.30f));
+            low.SetFloat("_Cull", (float)CullMode.Back);
+            EditorUtility.SetDirty(low);
+            Foam(low.GetTexture("_NormalMap"));
             Sea(Copy(WaterSkyLibrary.WaterMediumPath, "Sea_Med"), 0.75f);
             Material high = Copy(WaterSkyLibrary.WaterHighPath, "Sea_High");
             Sea(high, 1f);
@@ -30,12 +36,28 @@ namespace CityGame.World.EditorTools
             Debug.Log("Sea materials built.");
         }
 
+        /// <summary>The material of wakes, splashes and the lights of lamps (<see cref="Coast.WaterEffects"/>).</summary>
+        private static void Foam(Texture waves)
+        {
+            const string path = Folder + "WaterFoam.mat";
+            Material m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m == null)
+            {
+                m = new Material(Shader.Find("CityGame/WaterFoam"));
+                AssetDatabase.CreateAsset(m, path);
+            }
+            m.SetTexture("_NormalMap", waves);
+            EditorUtility.SetDirty(m);
+            AssetDatabase.SaveAssetIfDirty(m);
+        }
+
         private static void Sea(Material m, float foam)
         {
             m.EnableKeyword("_SEA");
             m.SetFloat("_Foam", foam);
             m.SetFloat("_Cull", (float)CullMode.Off);
             m.SetColor("_Color", new Color(0.05f, 0.17f, 0.21f));
+            m.SetFloat("_Bump", 0.55f);
             m.SetFloat("_Scale1", 0.11f);
             m.SetFloat("_Scale2", 0.045f);
             EditorUtility.SetDirty(m);

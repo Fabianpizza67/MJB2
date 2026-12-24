@@ -71,6 +71,22 @@ namespace CityGame.Vehicles
             }
         }
 
+        private Vector3 lastPlace;
+
+        /// <summary>A car that drives or falls into the water splashes and leaves a wake until it has gone under.</summary>
+        private void Splash()
+        {
+            Vector3 at = Shown.position;
+            float dt = Mathf.Max(Time.deltaTime, 0.001f);
+            Vector3 way = (at - lastPlace) / dt;
+            lastPlace = at;
+            float level = World.MapLayout.WaterLevel;
+            if (at.y < level + 0.1f && at.y > level - 1.5f && way.sqrMagnitude < 3600f)
+            {
+                World.Coast.WaterEffects.Touch(GetInstanceID(), World.Coast.WaterThing.Car, at, way, box.size.x, -way.y);
+            }
+        }
+
         private void UpdateVapour()
         {
             if (vapour != null)

@@ -33,7 +33,7 @@ Material:
     m_Ints: []
     m_Floats:
     - _Alpha: 0.93
-    - _Bump: 0.22
+    - _Bump: 0.55
     - _Cull: 0
     - _DstBlend: 10
     - _EdgeDark: 0.45

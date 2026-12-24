@@ -247,6 +247,8 @@ namespace CityGame.Characters
             if (inputs.stance == Stance.None && !inputs.seated && Player.Movement.SwimRules.Swimming(transform.position.y, CityGame.World.MapLayout.WaterLevel))
             {
                 inputs.stance = Stance.Swim;
+                Vector3 way = new Vector3(inputs.velocity.x, 0f, inputs.velocity.y);
+                CityGame.World.Coast.WaterEffects.Touch(GetInstanceID(), CityGame.World.Coast.WaterThing.Person, transform.position, transform.rotation * way, 0.55f, -inputs.verticalVelocity);
             }
         }
 

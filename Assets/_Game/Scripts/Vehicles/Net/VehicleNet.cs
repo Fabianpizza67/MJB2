@@ -416,6 +416,7 @@ namespace CityGame.Vehicles
             {
                 visual.Show(Shown, ShownLamps, status.Value, IsLocalDriver);
                 UpdateVapour();
+                Splash();
             }
             int mine = IsClient ? now.SeatOf(NetworkManager.LocalClientId) : -1;
             if (mine >= 0)

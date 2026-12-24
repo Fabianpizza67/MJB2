@@ -249,6 +249,12 @@ namespace CityGame.Boats
                 Follow(pose.Value, dt);
             }
             Float(dt);
+            if (shown.speed != 0f && !HeadlessMode.Active)
+            {
+                BoatSpec spec = Spec;
+                Vector3 way = shown.Forward * shown.speed;
+                WaterEffects.Touch(GetInstanceID(), WaterThing.Boat, new Vector3(shown.x, 0f, shown.z) + way.normalized * (spec.length * 0.36f), way, spec.width, 0f);
+            }
             if (Local == this)
             {
                 LocalHelm();

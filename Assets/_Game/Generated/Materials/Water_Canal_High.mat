@@ -37,7 +37,7 @@ Material:
     - _DstBlend: 10
     - _EdgeDark: 0.45
     - _EdgeDistance: 1.2
-    - _Foam: 0
+    - _Foam: 0.5
     - _Glint: 1.5
     - _Reflect: 0.6
     - _Scale1: 0.18

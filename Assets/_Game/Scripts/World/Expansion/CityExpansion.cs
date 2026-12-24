@@ -94,6 +94,7 @@ namespace CityGame.World.Expansion
                 HarbourShips.Create(root);
                 Coast.CoastWorld.Create(root, palette);
                 Coast.UnderwaterView.Create(root);
+                Coast.WaterEffects.Create(root);
             }
             Roads.TrafficLightsPart.Build(root, palette);
             Roads.RoadCamerasPart.Build(root, palette);

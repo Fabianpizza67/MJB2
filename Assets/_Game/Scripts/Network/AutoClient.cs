@@ -139,6 +139,16 @@ namespace CityGame.Network
                     NetworkManager.Singleton.LocalClient.PlayerObject.GetComponent<PlayerView>().TestLookAt(new Vector3(Number(words, 1), Number(words, 2), Number(words, 3)));
                     yield return new WaitForSecondsRealtime(0.4f);
                     break;
+                case "treeday":
+                    // treeday n: the trees look as on this day of the year.
+                    CityGame.World.Nature.TreeSeasons.ForcedDay = (int)Number(words, 1);
+                    yield return new WaitForSecondsRealtime(0.5f);
+                    CityGame.World.Nature.TreeField field = CityGame.World.Nature.TreeField.Instance;
+                    Say("treeday " + words[1] + ": " + field.LastTrees + " of " + field.Count + " trees in " + field.LastCalls + " calls");
+                    break;
+                case "water":
+                    Say("water: " + CityGame.World.Coast.WaterEffects.Report);
+                    break;
                 case "where":
                 {
                     Vector3 p = NetworkManager.Singleton.LocalClient.PlayerObject.transform.position;
