@@ -294,7 +294,7 @@ namespace CityGame.Companies.EditorTools
             LifeDatabase.Same("a whole day of a company", rig);
         }
 
-        private static long Count(Dictionary<string, int> box)
+        private static long Count(Dictionary<string, Pile> box)
         {
             long n = 0;
             foreach (int amount in box.Values)

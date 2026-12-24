@@ -1,0 +1,191 @@
+using System;
+using System.Collections.Generic;
+using CityGame.Economy;
+using CityGame.Life;
+using UnityEngine;
+
+namespace CityGame.Companies
+{
+    /// <summary>What goods are worth, and what happens to them with time: food goes off, slower in a fridge.</summary>
+    public sealed partial class CompanyWorld
+    {
+        private const float SpoilEvery = 20f;
+
+        private float spoilIn = SpoilEvery;
+
+        // ---------------------------------------------------------------- worth
+
+        /// <summary>The most that town people pay for something, or 0 when they do not buy it in a shop.</summary>
+        public long MarketPrice(string item)
+        {
+            PriceEntry entry = PriceIn(life.config.shops.supermarket, item);
+            return entry != null ? entry.cents : life.config.goods.TownBuys(item) ? life.config.goods.ValueOf(item) : 0;
+        }
+
+        /// <summary>What one is worth between companies and at the auction, also when town people do not buy it.</summary>
+        public long WorthOf(string item)
+        {
+            long market = MarketPrice(item);
+            return market > 0 ? market : life.config.goods.ValueOf(item);
+        }
+
+        /// <summary>
+        /// What the harbour asks for one: a part of the supermarket's price, and more than its worth for things that players can make. 0 when it does not bring
+        /// it. Only plain goods come in, never with more stars.
+        /// </summary>
+        public long WholesalePrice(string item)
+        {
+            ItemDef def = Items.Find(item);
+            if (def == null || def.star > 1)
+            {
+                return 0;
+            }
+            GoodsEntry goods = life.config.goods.Of(item);
+            if (goods != null && goods.import_percent > 0f)
+            {
+                return Math.Max(1, CompanyRules.Part(goods.cents, goods.import_percent));
+            }
+            PriceEntry entry = PriceIn(life.config.shops.supermarket, item);
+            return entry != null ? Math.Max(1, CompanyRules.Part(entry.cents, Rules.wholesale_percent)) : 0;
+        }
+
+        // ---------------------------------------------------------------- freshness
+
+        /// <summary>Goods for later are kept here, and shelves are filled from here.</summary>
+        internal static bool Stores(FittingKind kind)
+        {
+            return kind == FittingKind.Crate;
+        }
+
+        /// <summary>From before food could go off: as fresh as can be from now on.</summary>
+        private int MarkOf(string item, int stored)
+        {
+            return stored == 0 ? Marks.Fresh(Items.Find(item), life.Now()) : stored;
+        }
+
+        /// <summary>The mark that goods get when they are put in a fitting.</summary>
+        internal int MarkIn(Fitting f, int mark)
+        {
+            return mark;
+        }
+
+        /// <summary>The mark that goods have when they leave a fitting.</summary>
+        internal int MarkOut(Fitting f, int mark)
+        {
+            return mark;
+        }
+
+        /// <summary>Every now and then: food that went off becomes "spoiled food" where it is. Nothing disappears by itself; somebody has to throw it away.</summary>
+        private void SpoilSecond()
+        {
+            spoilIn -= 1f;
+            if (spoilIn > 0f)
+            {
+                return;
+            }
+            spoilIn = SpoilEvery;
+            int now = Marks.Minute(life.Now());
+            life.Items.Spoil(now);
+            foreach (Company c in companies.Values)
+            {
+                Spoil(c, now);
+            }
+        }
+
+        private void Spoil(Company c, int now)
+        {
+            LifeChange change = new LifeChange();
+            int gone = 0;
+            for (int i = 0; i < c.fittings.Count; i++)
+            {
+                Fitting f = c.fittings[i];
+                for (int p = 0; p < f.places.Length; p++)
+                {
+                    StockPlace s = f.places[p];
+                    // What is in somebody's basket waits until it is paid or put back.
+                    if (s == null || s.mark == 0 || s.mark > now || s.reserved > 0 || s.item == Items.Spoiled)
+                    {
+                        continue;
+                    }
+                    if (s.amount == 0)
+                    {
+                        s.mark = 0;
+                        continue;
+                    }
+                    gone += s.amount;
+                    f.places[p] = new StockPlace { item = Items.Spoiled, amount = s.amount };
+                    WritePlace(change, f, p);
+                }
+            }
+            for (int box = 0; box < c.boxes.Length; box++)
+            {
+                List<string> old = null;
+                foreach (KeyValuePair<string, Pile> pair in c.boxes[box])
+                {
+                    if (pair.Value.mark != 0 && pair.Value.mark <= now)
+                    {
+                        (old = old ?? new List<string>()).Add(pair.Key);
+                    }
+                }
+                for (int i = 0; old != null && i < old.Count; i++)
+                {
+                    int amount = c.boxes[box][old[i]].amount;
+                    gone += amount;
+                    TakeFromBox(change, c, box, old[i], amount);
+                    AddToBox(change, c, box, Items.Spoiled, amount, 0);
+                }
+            }
+            if (gone == 0)
+            {
+                return;
+            }
+            Book(change, c, "spoiled", 0, 0, 0, gone + " things went off");
+            life.Store(change);
+            Floored(c);
+            life.TellOwner(c.owner, gone + " things of " + c.name + " went off. Throw them away: spoiled food cannot be sold.");
+        }
+
+        // ---------------------------------------------------------------- stores
+
+        /// <summary>Finds places with goods near a point, within a number of metres. Every part of the game with a store of its own adds one.</summary>
+        public readonly List<Func<Vector3, float, IGoodsStore>> StoreFinders = new List<Func<Vector3, float, IGoodsStore>>();
+
+        /// <summary>The nearest store of goods, or null: the crates in the building of a company, or the edge of a field.</summary>
+        public IGoodsStore StoreNear(Vector3 at, float metres)
+        {
+            IGoodsStore best = null;
+            float nearest = float.MaxValue;
+            foreach (Company c in companies.Values)
+            {
+                if (c.premises == null || !c.Has(FittingKind.Crate, true))
+                {
+                    continue;
+                }
+                World.Island.IslandBuilding b = ShopFloor.Of(c.premises.building);
+                float far = ShopFloor.Inside(b, at, 0.5f) ? 0f : new Vector2(at.x - b.Origin.x, at.z - b.Origin.z).magnitude - ReachOf(b);
+                if (far <= metres && far < nearest)
+                {
+                    nearest = far;
+                    best = new PremisesStore(this, c);
+                }
+            }
+            for (int i = 0; i < StoreFinders.Count; i++)
+            {
+                IGoodsStore other = StoreFinders[i](at, metres);
+                float far = other != null ? new Vector2(at.x - other.Place.x, at.z - other.Place.z).magnitude : float.MaxValue;
+                if (far < nearest)
+                {
+                    nearest = far;
+                    best = other;
+                }
+            }
+            return best;
+        }
+
+        /// <summary>From the middle of a building to about its walls.</summary>
+        private static float ReachOf(World.Island.IslandBuilding b)
+        {
+            return Mathf.Max(b.width, b.depth) * 0.5f;
+        }
+    }
+}

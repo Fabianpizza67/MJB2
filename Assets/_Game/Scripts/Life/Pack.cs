@@ -150,6 +150,21 @@ namespace CityGame.Life
             return true;
         }
 
+        /// <summary>Everything that went off becomes spoiled food in its place. True when there was any.</summary>
+        public bool Spoil(int nowMinute, LifeChange change)
+        {
+            bool any = false;
+            for (int i = 0; i < Most; i++)
+            {
+                if (item[i] != null && mark[i] != 0 && mark[i] <= nowMinute && item[i] != Items.Spoiled && Items.Find(item[i]).keeps > 0f)
+                {
+                    Set(i, Items.Spoiled, count[i], 0, change);
+                    any = true;
+                }
+            }
+            return any;
+        }
+
         public bool TakeFrom(int slot, int number, LifeChange change)
         {
             if (slot < 0 || slot >= Size || item[slot] == null || number <= 0 || number > count[slot])
