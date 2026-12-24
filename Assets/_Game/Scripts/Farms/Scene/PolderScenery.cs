@@ -40,6 +40,12 @@ namespace CityGame.Farms.Scene
             }
         }
 
+        /// <summary>What this computer knows of a field.</summary>
+        public static FieldLook LookOf(int field)
+        {
+            return Looks[field];
+        }
+
         /// <summary>Called once a second on the computer of a player.</summary>
         public static void Make()
         {
