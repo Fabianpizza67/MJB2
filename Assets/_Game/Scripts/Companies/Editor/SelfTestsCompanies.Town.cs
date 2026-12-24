@@ -56,6 +56,15 @@ namespace CityGame.Companies.EditorTools
             shelf.places[1] = new StockPlace { item = "tomato_soup.2", amount = 5, price = plain.life.Companies.MarketPrice("tomato_soup.2") };
             Check(Math.Abs(plain.life.Companies.Pull(one) - alone) < 0.0001f, "the same thing with other stars is not more choice");
 
+            LifeRig rich = Open(out _, out Company best, 500000);
+            for (int step = 0; step < 24 * 8; step++)
+            {
+                Of(best, FittingKind.Shelf).places[0] = new StockPlace { item = "tomato_soup.3", amount = 20, price = worth3 / 2 };
+                rich.life.Companies.DemandStep(1800f);
+            }
+            long full = rich.life.Companies.DayOf(best.id, Tuesday).npc;
+            Check(full <= 30000 && full > 25000, "goods with stars stay under the same limit of a shop: " + full);
+
             // More shops of one owner do not mean more limits without end.
             LifeRig rig2 = Open(out _, out Company first, 500000);
             CompanyWorld chain = rig2.life.Companies;
@@ -320,6 +329,14 @@ namespace CityGame.Companies.EditorTools
             next.life.Companies.Hour = () => 12f;
             Check(again.workers.hired && again.workers.Bill > 0 && again.workers.Bill <= c.workers.Bill && All(next.life.Companies, again, "apple_pie") == All(all, c, "apple_pie")
                 && next.life.Companies.InCrates(again, "apple") == 28, "after a restart everything is as it was: " + again.workers.Bill + " of " + c.workers.Bill);
+            next.life.config.company.workers.recipes = rig.life.config.company.workers.recipes;
+            next.life.config.company.npc_city_cents_per_day = 0;
+            again.type = c.type;
+            next.life.Tick(1f);
+            next.life.Companies.WorkerStep(598f);
+            int still = next.life.Companies.InCrates(again, "apple");
+            next.life.Companies.WorkerStep(4f);
+            Check(still == 28 && next.life.Companies.InCrates(again, "apple") == 25, "the five hours without a server are not worked, and then they go on: " + still + " and " + next.life.Companies.InCrates(again, "apple"));
             LifeDatabase.Same("town workers", rig);
 
             // No money: they leave, and first want what they had to get.
