@@ -156,7 +156,7 @@ namespace CityGame.Freight
             GoodsEntry e = life.config.goods.Of(item);
             string plain = Items.Find(item)?.plain ?? item;
             int had = harbour.TryGetValue(plain, out (string day, int amount) b) && b.day == DutchTime.Day(life.Now()) ? b.amount : 0;
-            return e == null ? 0 : Math.Max(0, e.export_per_day - had);
+            return e == null ? 0 : Math.Max(0, (int)(e.export_per_day * (double)life.TownRules.Number(HarbourRule) / 100d) - had);
         }
 
         public string SellToHarbour(LifePlayer player, Company c)

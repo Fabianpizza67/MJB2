@@ -15,8 +15,8 @@ namespace CityGame.UI
         private const float LeastHeight = 640f;
         private const float Width = 860f;
         private const float Height = 800f;
-        private static readonly string[] Tabs = { "Players", "Logins", "Money log", "Admin actions", "Invites", "Give / take money", "Apartments", "Items", "Jobs", "Police and law", "Companies", "Cars", "Boats, races", "Bikes, buses", "Town", "Town rules", "Contracts" };
-        private static readonly AdminRequest[] TabRequests = { AdminRequest.Players, AdminRequest.LoginLog, AdminRequest.MoneyLog, AdminRequest.AdminLog, AdminRequest.InviteList, AdminRequest.Players, AdminRequest.Apartment, AdminRequest.Life, AdminRequest.Life, AdminRequest.Life, AdminRequest.Life, AdminRequest.Life, AdminRequest.Life, AdminRequest.Life, AdminRequest.Life, AdminRequest.Life, AdminRequest.Life };
+        private static readonly string[] Tabs = { "Players", "Logins", "Money log", "Admin actions", "Invites", "Give / take money", "Apartments", "Items", "Jobs", "Police and law", "Companies", "Cars", "Boats, races", "Bikes, buses", "Town", "Town rules", "Contracts", "Freight" };
+        private static readonly AdminRequest[] TabRequests = { AdminRequest.Players, AdminRequest.LoginLog, AdminRequest.MoneyLog, AdminRequest.AdminLog, AdminRequest.InviteList, AdminRequest.Players, AdminRequest.Apartment, AdminRequest.Life, AdminRequest.Life, AdminRequest.Life, AdminRequest.Life, AdminRequest.Life, AdminRequest.Life, AdminRequest.Life, AdminRequest.Life, AdminRequest.Life, AdminRequest.Life, AdminRequest.Life };
         private const int InvitesTab = 4;
         private const int MoneyTab = 5;
         private const int HomesTab = 6;

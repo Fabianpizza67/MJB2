@@ -118,7 +118,7 @@ namespace CityGame.Life
             Bikes,
             CompanyRoles, AuctionLots, TownRules,
             Contracts, ContractSigners, Signatures,
-            FreightTables.Crates, FreightTables.Offers, FreightTables.Deals, FreightTables.Freights, FreightTables.Carriers, FreightTables.Harbour
+            FreightTables.Crates, FreightTables.Offers, FreightTables.Deals, FreightTables.Freights, FreightTables.Carriers, FreightTables.Harbour,
         };
     }
 
