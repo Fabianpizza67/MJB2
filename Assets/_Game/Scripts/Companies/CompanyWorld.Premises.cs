@@ -313,7 +313,7 @@ namespace CityGame.Companies
                     {
                         continue;
                     }
-                    AddToBox(change, c, 0, f.places[p].item, f.places[p].amount);
+                    AddToBox(change, c, 0, f.places[p].item, f.places[p].amount, MarkOut(f, f.places[p].mark));
                     f.places[p] = null;
                     WritePlace(change, f, p);
                 }

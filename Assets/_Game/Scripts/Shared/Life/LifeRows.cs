@@ -63,8 +63,8 @@ namespace CityGame.Life
         public static readonly LifeTable Premises = new LifeTable("company_premises", 1, false, 0,
             "building", "company_id", "since", "rent_day", "unpaid_days", "is_open", "open_from", "open_until");
         public static readonly LifeTable Fittings = new LifeTable("company_fittings", 1, false, 0, "id", "company_id", "kind", "x", "z", "turn", "placed");
-        public static readonly LifeTable Stock = new LifeTable("company_stock", 2, false, 0, "fitting_id", "place", "item", "amount", "price_cents");
-        public static readonly LifeTable Boxes = new LifeTable("company_boxes", 3, false, 0, "company_id", "place", "item", "amount");
+        public static readonly LifeTable Stock = new LifeTable("company_stock", 2, false, 0, "fitting_id", "place", "item", "amount", "price_cents", "mark");
+        public static readonly LifeTable Boxes = new LifeTable("company_boxes", 3, false, 0, "company_id", "place", "item", "amount", "mark");
         public static readonly LifeTable Orders = new LifeTable("company_orders", 1, false, 0, "id", "company_id", "item", "amount", "paid_cents", "ordered_at", "due_at");
         public static readonly LifeTable Bought = new LifeTable("company_bought", 2, false, 0, "company_id", "item", "day", "crates");
         public static readonly LifeTable CompanyDays = new LifeTable("company_days", 2, false, 0,

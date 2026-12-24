@@ -118,21 +118,21 @@ namespace CityGame.Companies.EditorTools
             LifeRig rig = Open(out TestWalletService wallet, out Company c, 100000);
             CompanyWorld all = rig.life.Companies;
             all.PutIn(rig.life.Player(Ann), c, 40000);
-            Check(all.WholesalePrice("apple") == 27 && all.WholesalePrice("coffee") == 0, "wholesale is sixty percent of the supermarket");
+            Check(all.WholesalePrice("bread_roll") == 36 && all.WholesalePrice("coffee") == 0, "wholesale is sixty percent of the supermarket");
             string key = "wholesale:" + c.id;
-            Check(rig.Choose(Ann, key, "Apple").Contains("Walk up"), "only at the desk");
+            Check(rig.Choose(Ann, key, "Bread roll").Contains("Walk up"), "only at the desk");
             rig.desk = DeskKind.Wholesale;
             Check(rig.Read(Bob, key).Contains("do not order"), "only for companies");
-            string answer = rig.Choose(Ann, key, "Apple");
-            Check(wallet.GetBank(c.Account) == 40000 - 270 && c.boxes[1]["apple"] == 10, "a crate of ten: " + answer);
+            string answer = rig.Choose(Ann, key, "Bread roll");
+            Check(wallet.GetBank(c.Account) == 40000 - 360 && c.boxes[1]["bread_roll"] == 10, "a crate of ten: " + answer);
             for (int i = 0; i < 8; i++)
             {
-                answer = rig.Choose(Ann, key, "Apple");
+                answer = rig.Choose(Ann, key, "Bread roll");
             }
-            Check(c.boxes[1]["apple"] == 60 && wallet.GetBank(c.Account) == 40000 - 6 * 270 && answer.Contains("today"), "six crates of one thing a day: " + answer);
+            Check(c.boxes[1]["bread_roll"] == 60 && wallet.GetBank(c.Account) == 40000 - 6 * 360 && answer.Contains("today"), "six crates of one thing a day: " + answer);
             rig.Choose(Ann, key, "Take what fits");
-            Check(rig.Count(Ann, "apple") == 60 && c.boxes[1].Count == 0, "taken along in the pockets");
-            Check(rig.Choose(Ann, key + ".b", "Carton").Contains("crate") && c.orders.Count == 0, "no delivery without a storage crate");
+            Check(rig.Count(Ann, "bread_roll") == 60 && c.boxes[1].Count == 0, "taken along in the pockets");
+            Check(rig.Choose(Ann, key + ".b", "Soda").Contains("crate") && c.orders.Count == 0, "no delivery without a storage crate");
             all.BuyFitting(rig.life.Player(Ann), c, FittingKind.Crate);
             Fitting crate = Of(c, FittingKind.Crate);
             crate.placed = true;
@@ -140,16 +140,16 @@ namespace CityGame.Companies.EditorTools
             {
                 crate.places[i] = new StockPlace { item = "cheese", amount = 60 };
             }
-            crate.places[0] = new StockPlace { item = "milk", amount = 55 };
+            crate.places[0] = new StockPlace { item = "soda", amount = 55 };
             long before = wallet.GetBank(c.Account);
-            rig.Choose(Ann, key + ".b", "Carton");
-            Check(before - wallet.GetBank(c.Account) == 750 + 38 && c.orders.Count == 1, "delivery is five percent more: " + (before - wallet.GetBank(c.Account)));
+            rig.Choose(Ann, key + ".b", "Soda");
+            Check(before - wallet.GetBank(c.Account) == 660 + 33 && c.orders.Count == 1, "delivery is five percent more: " + (before - wallet.GetBank(c.Account)));
             LifeRig next = new LifeRig(null, new StoreReplay(rig).data);
             Check(next.life.Companies.Find(c.id).orders.Count == 1, "an order is kept over a restart");
             rig.Pass(590f, 10f);
             Check(c.orders.Count == 1 && crate.places[0].amount == 55, "it takes ten minutes");
             rig.Pass(20f, 10f);
-            Check(c.orders.Count == 0 && crate.places[0].amount == 60 && c.boxes[1]["milk"] == 5, "what does not fit in the crate waits at the desk");
+            Check(c.orders.Count == 0 && crate.places[0].amount == 60 && c.boxes[1]["soda"] == 5, "what does not fit in the crate waits at the desk");
             rig.now = rig.now.AddDays(1);
             Check(rig.Read(Ann, key).Contains("6 crates left"), "tomorrow there is more");
             LifeDatabase.Same("wholesale", rig);

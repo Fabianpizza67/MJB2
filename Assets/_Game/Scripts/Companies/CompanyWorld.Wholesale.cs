@@ -44,11 +44,10 @@ namespace CityGame.Companies
             page.text = "In the account: " + Money.Format(Funds(c)) + ". " + (bring ? "Brought to the storage crates of your shop for " + Rules.delivery_percent.ToString("0.#") + "% more, in about "
                 + Math.Max(1, (int)Math.Round(Rules.delivery_minutes)) + " minutes." : "You take the goods along yourself.");
             page.Button(bring ? "Change to: take it along" : "Change to: bring it to the shop (+" + Rules.delivery_percent.ToString("0.#") + "%)", "how");
-            PriceEntry[] market = life.config.shops.supermarket;
-            for (int i = 0; i < market.Length; i++)
+            for (int i = 0; i < Items.All.Length; i++)
             {
-                ItemDef def = Items.Find(market[i].item);
-                if (def != null)
+                ItemDef def = Items.All[i];
+                if (WholesalePrice(def.id) > 0)
                 {
                     page.Item(CrateSize(def) + " x " + def.name + "   " + Money.Format(CrateCost(def, bring)) + "   (" + CratesLeft(c, def.id) + " crates left today)", "buy " + def.id, def);
                 }
@@ -141,7 +140,7 @@ namespace CityGame.Companies
             }
             else
             {
-                AddToBox(change, c, 1, item, number);
+                AddToBox(change, c, 1, item, number, Marks.Fresh(def, life.Now()));
             }
             Book(change, c, "wholesale", -cents, 0, player.owner, ItemService.Amount(item, number) + (bring ? ", brought" : string.Empty));
             CompanyDay day = DayOf(c.id, today);
@@ -181,12 +180,13 @@ namespace CityGame.Companies
         private void Arrive(Company c, CompanyOrder order)
         {
             LifeChange change = new LifeChange();
+            int fresh = Marks.Fresh(Items.Find(order.item), life.Now());
             int fits = c.premises != null ? Math.Min(order.amount, CrateRoom(c, order.item)) : 0;
             if (fits > 0)
             {
-                PutInCrates(change, c, order.item, fits);
+                PutInCrates(change, c, order.item, fits, fresh);
             }
-            AddToBox(change, c, 1, order.item, order.amount - fits);
+            AddToBox(change, c, 1, order.item, order.amount - fits, fresh);
             c.orders.Remove(order);
             change.Delete(LifeTables.Orders, order.id);
             life.Store(change);

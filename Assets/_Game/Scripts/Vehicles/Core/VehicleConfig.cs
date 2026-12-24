@@ -69,6 +69,12 @@ namespace CityGame.Vehicles
         public float battery_kwh = 0f;
         public float battery_kwh_per_100km = 0f;
         public int seats = 4;
+
+        /// <summary>Empty for a car, else "van", "truck" or "tractor".</summary>
+        public string kind = string.Empty;
+
+        /// <summary>How many crates of goods fit in it. 0 for a car: that takes a few in its boot.</summary>
+        public int crates;
         /// <summary>Litres of room in the boot (shown in the car; storing things comes later, see <see cref="VehicleBoot"/>).</summary>
         public int boot_litres = 300;
         public int price_cents = 0;

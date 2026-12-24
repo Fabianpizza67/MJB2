@@ -23,7 +23,16 @@ namespace CityGame.Life
         /// <summary>Hours that food stays good outside a fridge; 0 = it never goes off.</summary>
         public float keeps;
 
+        /// <summary>Comes in one, two and three stars. The better ones are items of their own with the name "tomato.2".</summary>
+        public bool stars;
+
         [NonSerialized] public int index;
+
+        /// <summary>1 to 3; everything without stars counts as one.</summary>
+        [NonSerialized] public int star = 1;
+
+        /// <summary>The name of the same thing with one star.</summary>
+        [NonSerialized] public string plain;
 
         public bool Eatable => use == "eat" || use == "drink";
 
@@ -42,6 +51,13 @@ namespace CityGame.Life
         public const string Pistol = "pistol";
         public const string Ammo = "ammo";
         public const string Radar = "radar";
+
+        /// <summary>What food becomes when it goes off.</summary>
+        public const string Spoiled = "spoiled";
+        public const int MostStars = 3;
+
+        /// <summary>Better food fills more: this much for every star above the first.</summary>
+        private const float StarFills = 0.2f;
 
         [Serializable]
         private sealed class File
@@ -68,13 +84,48 @@ namespace CityGame.Life
                 return;
             }
             TextAsset text = Resources.Load<TextAsset>("Life/Items");
-            all = JsonUtility.FromJson<File>(text.text).items;
+            List<ItemDef> made = new List<ItemDef>(JsonUtility.FromJson<File>(text.text).items);
+            int plain = made.Count;
+            for (int star = 2; star <= MostStars; star++)
+            {
+                for (int i = 0; i < plain; i++)
+                {
+                    if (made[i].stars)
+                    {
+                        made.Add(Better(made[i], star));
+                    }
+                }
+            }
+            all = made.ToArray();
             byId = new Dictionary<string, ItemDef>(StringComparer.Ordinal);
             for (int i = 0; i < all.Length; i++)
             {
                 all[i].index = i;
+                all[i].plain = all[i].plain ?? all[i].id;
                 byId.Add(all[i].id, all[i]);
             }
+        }
+
+        private static ItemDef Better(ItemDef d, int star)
+        {
+            float more = 1f + StarFills * (star - 1);
+            return new ItemDef
+            {
+                id = d.id + "." + star, plain = d.id, star = star, stars = true, name = d.name + " (" + star + " stars)", icon = d.icon, colour = d.colour, stack = d.stack, use = d.use,
+                hunger = Mathf.Round(d.hunger * more), thirst = Mathf.Round(d.thirst * more), keeps = d.keeps
+            };
+        }
+
+        /// <summary>The same thing with this many stars. What does not come in stars stays what it is.</summary>
+        public static ItemDef WithStars(string id, int star)
+        {
+            ItemDef def = Find(id);
+            if (def == null || !def.stars)
+            {
+                return def;
+            }
+            star = Mathf.Clamp(star, 1, MostStars);
+            return star == def.star ? def : star == 1 ? Find(def.plain) : Find(def.plain + "." + star);
         }
 
         public static ItemDef Find(string id)

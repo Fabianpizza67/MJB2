@@ -59,7 +59,8 @@ namespace CityGame.Life
             clockOf = () => life.Now();
             foreach (LifeRow row in data.Rows(LifeTables.Slots))
             {
-                PackOf(row.Long(0)).Load(row.Int(1), row.Text(2), row.Int(3), row.Int(4));
+                // Food from before it could go off is as fresh as can be from now on.
+                PackOf(row.Long(0)).Load(row.Int(1), row.Text(2), row.Int(3), row.Int(4) == 0 ? Marks.Fresh(Items.Find(row.Text(2)), life.Now()) : row.Int(4));
             }
             foreach (LifeRow row in data.Rows(LifeTables.Drops))
             {
@@ -460,6 +461,24 @@ namespace CityGame.Life
                 Vanish(old[i], change);
             }
             life.Store(change);
+        }
+
+        /// <summary>Food that went off becomes spoiled food, also in the pockets of people who are not here.</summary>
+        public void Spoil(int now)
+        {
+            LifeChange change = null;
+            foreach (Pack pack in packs.Values)
+            {
+                if (pack.Spoil(now, change = change ?? new LifeChange()))
+                {
+                    PackChanged?.Invoke(pack.owner);
+                    life.Notify(pack.owner, LifeView.Items);
+                }
+            }
+            if (change != null && !change.Empty)
+            {
+                life.Store(change);
+            }
         }
 
         public static string Amount(string item, int number)

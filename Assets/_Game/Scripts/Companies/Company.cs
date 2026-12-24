@@ -53,10 +53,25 @@ namespace CityGame.Companies
         public int amount;
         public long price;
 
+        /// <summary>When it goes off, see <see cref="CityGame.Life.Marks"/>.</summary>
+        public int mark;
+
         /// <summary>In somebody's basket: still counted in <see cref="amount"/>, but nobody else can take it. Never stored.</summary>
         public int reserved;
 
         public int Free => amount - reserved;
+    }
+
+    /// <summary>A number of one thing in storage, and when it goes off.</summary>
+    public struct Pile
+    {
+        public int amount;
+        public int mark;
+
+        public static implicit operator int(Pile pile)
+        {
+            return pile.amount;
+        }
     }
 
     public sealed class Fitting
@@ -183,7 +198,7 @@ namespace CityGame.Companies
         public readonly Dictionary<string, CratesBought> bought = new Dictionary<string, CratesBought>();
 
         /// <summary>What waits at the town hall (0) and at the harbour office (1).</summary>
-        public readonly Dictionary<string, int>[] boxes = { new Dictionary<string, int>(), new Dictionary<string, int>() };
+        public readonly Dictionary<string, Pile>[] boxes = { new Dictionary<string, Pile>(), new Dictionary<string, Pile>() };
 
         /// <summary>What the town people would still like to spend here, in cents. Only in memory.</summary>
         public double appetite;
