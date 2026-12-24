@@ -31,6 +31,7 @@ namespace CityGame.Life
             links.Begin();
             BeginShops();
             BeginPapers();
+            BeginFarms();
         }
 
         partial void EndParts()
@@ -41,6 +42,7 @@ namespace CityGame.Life
             links.End();
             EndShops();
             EndPapers();
+            EndFarms();
             toldCustomers.Clear();
         }
 
@@ -48,6 +50,7 @@ namespace CityGame.Life
         {
             links.Tick();
             TickShops();
+            TickFarms();
             byte now = 0;
             for (int i = 0; i < life.Players.Count; i++)
             {
@@ -110,6 +113,7 @@ namespace CityGame.Life
             // Also now and then: the rooms come and go.
             nextLook = Time.unscaledTime + 1f;
             CarTrade.Scene.StationPosts.Make();
+            Farms.Scene.PolderScenery.Make();
             Boats.BoatPlaces.MakeUses();
             Bikes.BikePlaces.MakeUses();
             Transit.BusPlaces.MakeUses();

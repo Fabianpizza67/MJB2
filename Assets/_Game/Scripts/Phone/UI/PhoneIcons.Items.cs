@@ -24,6 +24,23 @@ namespace CityGame.Phones.UI
                     Line(32, 42, 35, 54, 2);
                     Line(37, 49, 46, 52, 3);
                     break;
+                case "sack":
+                    Box(16, 8, 48, 42, 9);
+                    Triangle(20, 40, 44, 40, 32, 54);
+                    Box(25, 42, 39, 46, 1);
+                    CutLine(24, 24, 40, 24, 1.8f);
+                    break;
+                case "root":
+                    Triangle(18, 42, 44, 42, 34, 8);
+                    Disc(31, 40, 11);
+                    Line(31, 48, 24, 58, 2.6f);
+                    Line(31, 48, 38, 58, 2.6f);
+                    CutLine(24, 34, 33, 34, 1.5f);
+                    break;
+                case "egg":
+                    Disc(32, 26, 15);
+                    Disc(32, 36, 11);
+                    break;
                 case "cheese":
                     Triangle(8, 22, 56, 22, 56, 46);
                     Box(8, 14, 56, 23, 1);

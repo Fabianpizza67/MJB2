@@ -265,7 +265,7 @@ namespace CityGame.Companies
             Refresh(c);
         }
 
-        private static int DaysBetween(string from, string to)
+        internal static int DaysBetween(string from, string to)
         {
             System.Globalization.CultureInfo plain = System.Globalization.CultureInfo.InvariantCulture;
             bool ok = DateTime.TryParseExact(from, "yyyy-MM-dd", plain, System.Globalization.DateTimeStyles.None, out DateTime a);

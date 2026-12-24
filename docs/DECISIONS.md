@@ -2832,3 +2832,14 @@ What was found: there is no moving computer traffic, so a bus never meets anothe
 - **Migration 023** only adds: the column `mark` twice, and the tables `contracts`, `contract_signers` and `signatures`.
 - **Checked:** self-tests (writing, signing, refusing, old versions, companies, copies, full pockets, thieves, restart), the same stories on a real MariaDB, migrations 022 and 023 twice on a scratch database with old
   rows, and pictures of the window, the pad and the archive from a running game with one player. Two players with each other come at the end, with the built clients.
+
+### Goods: stars and freshness
+
+- **Better food is an item of its own.** A tomato with two stars has the name `tomato.2`. So pockets, shelves, crates, prices and orders all work with stars without knowing about them. One star is the plain thing, and everything from
+  the harbour or the supermarket has one star. More stars fill 20 % more each and are worth 130 % and 170 %.
+- **Food goes off in real hours** (fries 8, soup 24, bread 72, milk 168, apples 336, potatoes 1440; grain, flour and sugar never). The minute goes along from the pocket to the shelf, the crates, the storage, the auction and the
+  buyer. Putting old and new on one pile gives the average, so mixing never makes anything fresher. The bag says how long something is good.
+- **What went off becomes "spoiled food" where it is**, as many as it was. Nothing disappears by itself; somebody has to throw it away with one click, and it is written in the books. Food that players already have starts fresh.
+- **What goods are worth** is in the new block `goods` of life.config.json: the most town people pay, whether they buy it at all, and what the harbour asks and pays. A server file without the newest goods gets their numbers from the game.
+- **The harbour asks 130 % of the worth for things that players can make** (milk 110 %) and 80 % for sugar, butter and ham, which nobody can make yet. It pays 40 % for raw goods and 30 % for baked ones. It can never pay more than it asks.
+- **Migration 024** adds the column `mark` to `company_stock` and `company_boxes`.

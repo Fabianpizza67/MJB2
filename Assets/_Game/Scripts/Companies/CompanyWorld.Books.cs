@@ -59,7 +59,7 @@ namespace CityGame.Companies
             return c.name + " does not have " + Money.Format(cents) + " in its account.";
         }
 
-        private void Book(LifeChange change, Company c, string kind, long amount, long tax, long account, string detail)
+        internal void Book(LifeChange change, Company c, string kind, long amount, long tax, long account, string detail)
         {
             BookLine line = new BookLine { id = nextLine++, at = life.Now(), kind = kind, amount = amount, tax = tax, account = account, detail = Short(detail) };
             c.books.Add(line);
