@@ -335,6 +335,11 @@ namespace CityGame.Companies
                 Move(WalletAccounts.External, MoneyKind.Bank, c.Account, MoneyKind.Bank, cents, "Sold: " + car.saved.plate, change);
             }
             Book(change, c, cents > 0 ? "vehicle sold" : "vehicle back", cents, 0, 0, (car != null ? car.saved.plate + ", " + ModelOf(car).FullName + ". " : string.Empty) + why);
+            if (cents > 0 && !c.frozen)
+            {
+                // Pay that is still owed goes first, like with the auction.
+                PayOwed(c, change);
+            }
             life.Store(change);
             if (car != null)
             {

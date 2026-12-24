@@ -34,6 +34,12 @@ namespace CityGame.Vehicles
             return new VehicleStyle { shape = s.shape, wheelRadius = s.rearRadius, wheelWidth = s.rearWidth };
         }
 
+        /// <summary>A block with any corners, seen from outside. The corners go left rear, left front, right front, right rear, below and then above.</summary>
+        private static void Block(CarMeshBuilder b, Vector3 b0, Vector3 b1, Vector3 b2, Vector3 b3, Vector3 t0, Vector3 t1, Vector3 t2, Vector3 t3, Color32 color, bool bottom = true)
+        {
+            b.Hexahedron(b3, b2, b1, b0, t3, t2, t1, t0, color, bottom);
+        }
+
         // ---------------------------------------------------------------- the box of a van or a truck
 
         private static void LoadBox(CarMeshBuilder b, CarBodyShape c, CarDetail detail, Color32 paint)
@@ -49,7 +55,7 @@ namespace CityGame.Vehicles
             // The edges along the roof are cut off a little, so it does not look like a brick.
             float edge = truck ? 0.04f : 0.12f;
             b.Box(new Vector3(-half, low, rear), new Vector3(half, top - edge, front), colour);
-            b.Hexahedron(new Vector3(-half, top - edge, rear), new Vector3(-half, top - edge, front), new Vector3(half, top - edge, front), new Vector3(half, top - edge, rear),
+            Block(b, new Vector3(-half, top - edge, rear), new Vector3(-half, top - edge, front), new Vector3(half, top - edge, front), new Vector3(half, top - edge, rear),
                 new Vector3(-half + edge, top, rear + 0.03f), new Vector3(-half + edge, top, front - 0.03f), new Vector3(half - edge, top, front - 0.03f), new Vector3(half - edge, top, rear + 0.03f), colour, false);
             if (detail == CarDetail.Far)
             {
@@ -88,7 +94,7 @@ namespace CityGame.Vehicles
             b.Box(new Vector3(-0.2f, 0.42f, s.rearAxleZ - 0.2f), new Vector3(0.2f, 0.78f, nose - 0.1f), Frame);
             b.Box(new Vector3(-s.wheelX, s.wheelRadius - 0.06f, s.frontAxleZ - 0.07f), new Vector3(s.wheelX, s.wheelRadius + 0.06f, s.frontAxleZ + 0.07f), Frame);
             b.Box(new Vector3(-s.rearX, s.rearRadius - 0.1f, s.rearAxleZ - 0.12f), new Vector3(s.rearX, s.rearRadius + 0.1f, s.rearAxleZ + 0.12f), Frame);
-            b.Hexahedron(new Vector3(-0.31f, 0.74f, hoodRear), new Vector3(-0.29f, 0.74f, nose), new Vector3(0.29f, 0.74f, nose), new Vector3(0.31f, 0.74f, hoodRear),
+            Block(b, new Vector3(-0.31f, 0.74f, hoodRear), new Vector3(-0.29f, 0.74f, nose), new Vector3(0.29f, 0.74f, nose), new Vector3(0.31f, 0.74f, hoodRear),
                 new Vector3(-0.27f, hoodTop + 0.06f, hoodRear), new Vector3(-0.24f, hoodTop - 0.05f, nose - 0.05f), new Vector3(0.24f, hoodTop - 0.05f, nose - 0.05f), new Vector3(0.27f, hoodTop + 0.06f, hoodRear), paint);
             b.Box(new Vector3(-0.22f, 0.8f, nose - 0.01f), new Vector3(0.22f, hoodTop - 0.12f, nose + 0.006f), CarBodyBuilder.Dark);
             // Weights at the nose, up to the front bumper line.
@@ -111,7 +117,7 @@ namespace CityGame.Vehicles
                 float z = s.rearAxleZ;
                 float r = s.rearRadius;
                 b.Box(new Vector3(x0, over, z - r * 0.45f), new Vector3(x1, over + 0.03f, z + r * 0.45f), paint);
-                b.Hexahedron(new Vector3(x0, over - 0.38f, z + r * 0.95f), new Vector3(x0, over - 0.35f, z + r * 0.98f), new Vector3(x1, over - 0.35f, z + r * 0.98f), new Vector3(x1, over - 0.38f, z + r * 0.95f),
+                Block(b, new Vector3(x0, over - 0.38f, z + r * 0.95f), new Vector3(x0, over - 0.35f, z + r * 0.98f), new Vector3(x1, over - 0.35f, z + r * 0.98f), new Vector3(x1, over - 0.38f, z + r * 0.95f),
                     new Vector3(x0, over, z + r * 0.42f), new Vector3(x0, over + 0.03f, z + r * 0.45f), new Vector3(x1, over + 0.03f, z + r * 0.45f), new Vector3(x1, over, z + r * 0.42f), paint);
                 float w = side * inner;
                 b.Box(new Vector3(Mathf.Min(w, w - side * 0.02f), floor, z - r * 0.45f), new Vector3(Mathf.Max(w, w - side * 0.02f), over + 0.03f, z + r * 0.6f), dark);
