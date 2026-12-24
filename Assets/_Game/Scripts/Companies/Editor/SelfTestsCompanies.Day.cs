@@ -36,11 +36,11 @@ namespace CityGame.Companies.EditorTools
             Check(c.StaffOf(2).state == StaffState.Asked && !c.May(2, Rights.Restock), "asking is not working yet");
             rig.Choose(Ann, "costaff:" + c.id, "Hire Bob");
             Check(c.Works(2) && all.HasKey(2, c) && c.May(2, Rights.Restock) && !c.May(2, Rights.Prices) && !c.May(2, Rights.Manage), "hired with a key, to restock and for the register");
-            Check(rig.Read(Bob, "co:" + c.id).Contains("not your company"), "staff does not see the company app");
-            string member = "member:" + c.id + ".2";
-            rig.Choose(Ann, member, "Set this pay", "80");
-            rig.Choose(Ann, member, "May change prices");
-            Check(c.StaffOf(2).pay == 8000 && c.May(2, Rights.Prices), "pay and rights can be changed");
+            Check(rig.Read(Bob, "co:" + c.id).Contains("not your company"), "somebody without office work does not see the company app");
+            string role = "corole:" + c.id + "." + c.StaffOf(2).role;
+            rig.Choose(Ann, role, "Set this pay", "80");
+            rig.Choose(Ann, role, "Prices:");
+            Check(c.StaffOf(2).pay == 8000 && c.May(2, Rights.Prices), "pay and rights of a role can be changed, for everybody who has it");
 
             // Next to a government job, and not counted in what the town pays at most.
             rig.life.TakeJob(2, Jobs.Port);
@@ -122,6 +122,10 @@ namespace CityGame.Companies.EditorTools
             Check(wallet.GetBank(c.Account) == 1250 && Say("takecompany", "1", "50").Contains("does not have") && Say("givecompany", "1", "-5").Contains("above 0"), "money can be given, and not more taken than there is");
             Say("takecompany", "1", "2.50");
             Check(wallet.GetBank(c.Account) == 1000 && Say("townmoney").Contains("Companies on 2026-12-22"), "and taken");
+            Check(Say("salestax", "7,5").Contains("7.5") && rig.life.Companies.SalesTax == 7.5f && Say("townrule", "sales_tax_percent", "99").Contains("from 0 to 60") && Say("townrules").Contains("changed"),
+                "the town changes the sales tax while the server runs");
+            Check(new LifeRig(null, new StoreReplay(rig).data).life.Companies.SalesTax == 7.5f && Say("townrule", "sales_tax_percent", "file").Contains("5") && rig.life.Companies.SalesTax == 5f,
+                "it is kept over a restart, and can follow the config file again");
             Say("freezecompany", "1");
             Fill(rig, c, 0, "milk", 5, "1.00");
             Check(c.frozen && !rig.life.Companies.IsOpen(c) && rig.life.Companies.TakeOut(rig.life.Player(Ann), c, 100).Contains("froze"), "a frozen company stands still");
@@ -233,7 +237,7 @@ namespace CityGame.Companies.EditorTools
             {
                 townBooks += r.Long(3);
             }
-            Check(townBooks == wallet.GetBank(WalletAccounts.Government) && townBooks > 24000, "the books of the town are right: " + townBooks);
+            Check(townBooks == wallet.GetBank(WalletAccounts.Government) && townBooks > 19000, "the books of the town are right: " + townBooks);
             Dictionary<long, long> books = new Dictionary<long, long>();
             foreach (LifeRow r in stored.Rows(LifeTables.CompanyLedger))
             {

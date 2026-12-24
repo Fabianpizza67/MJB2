@@ -15,9 +15,17 @@ namespace CityGame.Companies
             + "  deletecompany <number or name>       takes it away; its money goes to the owner\n"
             + "  givecompany <number or name> <euros> puts money in the account of a company\n"
             + "  takecompany <number or name> <euros> takes money out of it\n"
-            + "  townmoney [YYYY-MM-DD]               money in from town people, out for wages, wholesale, rent and tax on a day\n";
+            + "  closecompany <number or name>        closes it now and auctions its goods for the people it owes\n"
+            + "  auctions                             the lots at the auction\n"
+            + "  townmoney [YYYY-MM-DD]               money in from town people, out for wages, wholesale, rent and tax on a day\n"
+            + "  townrules                            the numbers that the town can change, like the sales tax\n"
+            + "  townrule <name> <number or file>     changes one now and for later; \"file\" follows life.config.json again\n"
+            + "  salestax <percent>                   the same for the sales tax\n";
 
-        public static readonly string[] Commands = { "companies", "company", "freezecompany", "unfreezecompany", "deletecompany", "givecompany", "takecompany", "townmoney" };
+        public static readonly string[] Commands =
+        {
+            "companies", "company", "freezecompany", "unfreezecompany", "deletecompany", "givecompany", "takecompany", "townmoney", "closecompany", "auctions", "townrules", "townrule", "salestax"
+        };
 
         /// <summary>Null when it is not one of these commands.</summary>
         public string Admin(string by, string name, List<string> args)
@@ -30,9 +38,13 @@ namespace CityGame.Companies
             {
                 return AllCompanies();
             }
-            if (name == "townmoney")
+            switch (name)
             {
-                return TownMoney(args.Count > 0 ? args[0] : Today);
+                case "townmoney": return TownMoney(args.Count > 0 ? args[0] : Today);
+                case "auctions": return AllLots();
+                case "townrules": return life.TownRules.List();
+                case "salestax": return args.Count == 1 ? life.TownRules.Set(by, TownRuleBook.SalesTax, args[0]) : "The sales tax is " + TaxText + "%. Use: salestax <percent>";
+                case "townrule": return args.Count == 2 ? life.TownRules.Set(by, args[0], args[1]) : "Use: townrule <name> <number or file>. townrules shows them.";
             }
             bool money = name == "givecompany" || name == "takecompany";
             if (args.Count < (money ? 2 : 1))
@@ -51,6 +63,15 @@ namespace CityGame.Companies
                 case "company": return Describe(c);
                 case "freezecompany": return Freeze(by, c, true);
                 case "unfreezecompany": return Freeze(by, c, false);
+                case "closecompany":
+                    if (c.closed)
+                    {
+                        return c.name + " is already closed.";
+                    }
+                    CloseDown(c, "by the town");
+                    life.LogAdmin(by, "closecompany " + c.id + " " + c.name);
+                    Reopen(c);
+                    return c.name + (c.closed ? " is closed. Its goods are at the auction." : " lost its building and its people. It had no goods and no debts, so it can start again.");
                 case "deletecompany":
                     long sent = Remove(c, by);
                     life.LogAdmin(by, "deletecompany " + c.id + " " + c.name + " (" + sent + " cents to the owner)");
@@ -65,8 +86,8 @@ namespace CityGame.Companies
             foreach (Company c in companies.Values)
             {
                 CompanyDay day = DayOf(c.id, Today);
-                rows.Add(c.id + "\t" + c.name + "\t" + life.Person(c.owner).username + "\t" + (c.premises != null ? ShopFloor.Address(c.premises.building) : "no building") + "\t"
-                    + (c.frozen ? "frozen" : IsOpen(c) ? "open" : "closed") + "\t" + Money.Format(Funds(c)) + "\ttoday " + Money.Format(day.npc + day.player));
+                rows.Add(c.id + "\t" + c.name + "\t" + c.type.id + "\t" + life.Person(c.owner).username + "\t" + (c.premises != null ? ShopFloor.Address(c.premises.building) : "no building") + "\t"
+                    + (c.frozen ? "frozen" : c.closed ? "closed down" : IsOpen(c) ? "open" : "shut") + "\t" + Money.Format(Funds(c)) + "\ttoday " + Money.Format(day.npc + day.player));
             }
             return rows.Count > 0 ? string.Join("\n", rows) : "There are no companies yet.";
         }
@@ -76,14 +97,18 @@ namespace CityGame.Companies
             CompanyDay day = DayOf(c.id, Today);
             List<string> rows = new List<string>
             {
-                c.id + "  " + c.name + (c.frozen ? " (FROZEN)" : string.Empty) + ", owner " + life.Person(c.owner).username + ", since " + c.founded.ToString("yyyy-MM-dd"),
+                c.id + "  " + c.name + ", " + c.type.id + (c.frozen ? " (FROZEN)" : c.closed ? " (CLOSED: owes pay)" : string.Empty) + ", owner " + life.Person(c.owner).username + ", since " + c.founded.ToString("yyyy-MM-dd"),
                 "Account: " + Money.Format(Funds(c)) + ". Building: " + (c.premises != null ? ShopFloor.Address(c.premises.building) + ", unpaid days: " + c.premises.unpaidDays : "none"),
                 "Today: town people " + Money.Format(day.npc) + ", players " + Money.Format(day.player) + ", tax " + Money.Format(day.tax) + ", wages " + Money.Format(day.wages) + ", wholesale "
                     + Money.Format(day.wholesale) + ", rent " + Money.Format(day.rent)
             };
+            for (int i = 0; i < c.roles.Count; i++)
+            {
+                rows.Add("Role: " + RoleText(c.roles[i]) + (c.Newcomer == c.roles[i] ? ", for newcomers" : string.Empty));
+            }
             for (int i = 0; i < c.staff.Count; i++)
             {
-                rows.Add("Staff: " + life.Person(c.staff[i].account).username + ", " + c.staff[i].state.ToString().ToLowerInvariant() + ", " + Money.Format(c.staff[i].pay) + " (" + RightsText(c.staff[i].rights) + ")");
+                rows.Add("Staff: " + life.Person(c.staff[i].account).username + ", " + c.staff[i].state.ToString().ToLowerInvariant() + ", " + RoleName(c, c.staff[i]) + ", " + Money.Format(c.staff[i].pay));
             }
             for (int i = 0; i < c.owed.Count; i++)
             {
@@ -94,6 +119,19 @@ namespace CityGame.Companies
                 rows.Add(c.books[i].at.ToString("MM-dd HH:mm") + "  " + c.books[i].kind + "  " + Money.Format(c.books[i].amount) + "  " + c.books[i].detail);
             }
             return string.Join("\n", rows);
+        }
+
+        private string AllLots()
+        {
+            List<string> rows = new List<string>();
+            for (int i = 0; i < lots.Count; i++)
+            {
+                AuctionLot l = lots[i];
+                Company c = Find(l.company);
+                rows.Add(l.id + "\t" + ItemService.Amount(l.item, l.amount) + "\t" + (c != null ? c.name : "company " + l.company) + "\t" + (l.bidder == 0 ? "no bid, from " + Money.Format(l.start)
+                    : Money.Format(l.bid) + " by " + life.Person(l.bidder).username) + "\t" + (l.ended ? "waits for the winner" : TimeLeft(l.ends)));
+            }
+            return rows.Count > 0 ? string.Join("\n", rows) : "There is nothing at the auction.";
         }
 
         private string Freeze(string by, Company c, bool frozen)

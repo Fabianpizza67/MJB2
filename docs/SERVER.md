@@ -388,14 +388,19 @@ Live from 22 December 2026 until protocol 17 replaced it on 23 December. Rollbac
 | `freezecompany`, `unfreezecompany <number or name>` | stops all trade and money of a company, or starts it again |
 | `deletecompany <number or name>` | takes it away for good; the money goes to the owner, the building is free |
 | `givecompany`, `takecompany <number or name> <euros>` | money in or out of its account |
+| `closecompany <number or name>` | closes it now: building and people gone, its goods go to the auction for what it owes |
+| `auctions` | the lots at the auction with the highest bids |
 | `townmoney [YYYY-MM-DD]` | one day in numbers: money from town people, wages, wholesale, rent and tax |
+| `townrules` | the numbers that the town can change while the server runs |
+| `townrule <name> <number or file>` | changes one, now and after a restart; `file` follows `life.config.json` again |
+| `salestax <percent>` | the same for the sales tax (0 to 60) |
 
 Rent and wages are paid at midnight Dutch time, also for the days a server was off (at most 31). Numbers in the block `company` of `life.config.json`:
 
 | Setting | Default | What it is |
 |---|---|---|
-| `founding_cents`, `max_per_player` | 10000, 3 | price and number of companies |
-| `sales_tax_percent` | 9 | tax in every sale; it goes to the account of the town |
+| `founding_cents`, `most_per_player` | 5000, 0 | price and number of companies of one player; 0 = as many as they like |
+| `tax_percent` | 5 | sales tax in every sale; it goes to the account of the town. `salestax` and F10 "Town rules" change it for good |
 | `rent_per_day_cents`, `rent_unpaid_days`, `storage_fee_cents` | 2000, 3, 2500 | rent, days until a shop is closed, price of getting the goods back |
 | `shelf_cents`, `register_cents`, `crate_cents`, `sign_cents`, `key_copy_cents` | 4000, 6000, 2500, 3000, 1000 | prices at the locksmith and hardware shop |
 | `shelf_place_amount`, `crate_place_amount`, `max_price_cents` | 20, 60, 100000 | things in one place, highest price |
@@ -403,7 +408,13 @@ Rent and wages are paid at midnight Dutch time, also for the days a server was o
 | `wholesale_crate_items`, `wholesale_crates_per_day` | 10, 6 | size of a crate, crates per kind per company per day |
 | `delivery_percent`, `delivery_minutes` | 5, 10 | delivery to the back of the shop |
 | `npc_city_cents_per_day`, `npc_shop_cents_per_day` | 150000, 30000 | the most that town people spend in a day: in all shops, in one shop |
-| `wage_cents`, `max_wage_cents` | 6000, 50000 | daily pay for staff: the first proposal and the highest |
+| `wage_cents`, `max_wage_cents`, `most_roles` | 6000, 50000, 8 | daily pay: the first proposal and the highest; roles per company |
+| `wage_unpaid_days` | 3 | days that pay may stay owed before the company closes |
+| `auction_hours`, `auction_lot_items` | 24, 60 | how long a lot can be bid on, things in one lot |
+| `auction_start_percent`, `auction_step_percent` | 25, 5 | first price as part of the shop price, least step of a next bid |
+
+The names `max_per_player` and `sales_tax_percent` of before build 15 do not count any more, so an old file does not keep the old limit of 3 and the old 9 %.
+What `townrule` and `salestax` change is in the table `town_rules` and goes before the file.
 
 ### Buying cars, stations and driving licences
 

@@ -4,7 +4,7 @@ using UnityEngine;
 namespace CityGame.UI
 {
     /// <summary>
-    /// The tabs Items, Jobs, Police and law, Companies, Cars, and Boats and races. Each has a list, a few fields and buttons that send a console line; the server checks the rights and
+    /// The tabs Items, Jobs, Police and law, Companies, Cars, Boats and races, Bikes and buses, Town, and Town rules. Each has a list, a few fields and buttons that send a console line; the server checks the rights and
     /// logs what is done. A line that starts with "?" asks for a second click.
     /// </summary>
     public partial class AdminPanel
@@ -55,7 +55,8 @@ namespace CityGame.UI
                 {
                     new[] { "Everything about it", "company {0}" }, new[] { "Freeze", "?freezecompany {0}" }, new[] { "End freeze", "unfreezecompany {0}" },
                     new[] { "Delete", "?deletecompany {0}" }, new[] { "Give money", "?givecompany {0} {1}" }, new[] { "Take money", "?takecompany {0} {1}" },
-                    new[] { "Money today", "townmoney" }, new[] { "Money of a day", "townmoney {2}" }, new[] { "All companies", "companies" }
+                    new[] { "Close and auction", "?closecompany {0}" }, new[] { "Auctions", "auctions" }, new[] { "Money today", "townmoney" }, new[] { "Money of a day", "townmoney {2}" },
+                    new[] { "All companies", "companies" }
                 }
             },
             new LifeTab
@@ -94,8 +95,18 @@ namespace CityGame.UI
                     new[] { "People: set percent", "townpeople {0}" }, new[] { "Traffic: set percent", "towntraffic {0}" }, new[] { "Police: set percent", "townpolice {0}" },
                     new[] { "Pause all", "townpause" }, new[] { "Go on", "towngo" }, new[] { "Clear all now", "?townclear" }, new[] { "Show numbers", "town" }
                 }
+            },
+            new LifeTab
+            {
+                list = "townrules", fields = new[] { "Rule (select one)", "New number", string.Empty },
+                buttons = new[]
+                {
+                    new[] { "Set this number", "?townrule {0} {1}" }, new[] { "Back to the config file", "?townrule {0} file" }, new[] { "All rules", "townrules" }
+                }
             }
         };
+
+        private const int ButtonsPerRow = 7;
 
         private readonly string[] lifeFields = { string.Empty, string.Empty, string.Empty };
         private int lifeArmed = -1;
@@ -169,6 +180,11 @@ namespace CityGame.UI
             GUILayout.BeginHorizontal();
             for (int i = 0; i < page.buttons.Length; i++)
             {
+                if (i > 0 && i % ButtonsPerRow == 0)
+                {
+                    GUILayout.EndHorizontal();
+                    GUILayout.BeginHorizontal();
+                }
                 string line = page.buttons[i][1];
                 bool ask = line[0] == '?';
                 bool armed = lifeArmed == tab * 100 + i && Time.unscaledTime < lifeArmedUntil;

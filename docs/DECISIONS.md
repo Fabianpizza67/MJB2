@@ -2793,3 +2793,25 @@ What was found: there is no moving computer traffic, so a bus never meets anothe
 - **Checked** with the built server (the Windows test build of the same code) on a real MariaDB 10.11 on this PC, in a folder it could not write in: a database made by the build 14 server got 021 by itself and only that table was added; the config counted until a setting was changed;
   people, police and the pause came back after a normal restart and after a hard kill, while traffic followed the edited file; no errors, no file; the build 14 server still started on it. Self-tests TownLaw: 26 passed.
 - **Not checked:** the Linux build of this, a copy of the live database, and clicking it in F10 in a real client (it runs the same command as the console).
+
+## Build 15: player companies (decisions made while unattended)
+
+### Part 1: company basics
+
+- **The companies that were already there were extended, not made again.** Every company from before is a "shop" now; farm, bakery, restaurant and delivery are new kinds beside it. A kind is one entry in
+  `CompanyTypes.cs`: name, text, what it can do, buildings and first roles. That is the place to add another kind.
+- **Starting costs 50 euros** (was 100) and there is no limit per player (was 3). `most_per_player` in the config file can set one again. Logo and colours are chosen after it, as before.
+- **Roles have the tick boxes** Till, Ordering, Stock, Prices, Cooking, Farming, Driving, Hiring, Money and Manager. "Prices" and "Manager" existed already and stayed. A manager may do everything except take money out.
+- **Only the owner** ticks Manager, Hiring and Money, changes roles that have them, and gives them to people. Otherwise somebody who may hire could make themselves boss.
+- **Every kind starts with a few roles** that fit it. The boss marks which role a newcomer gets. At most 8 roles per company.
+- **People from before the roles** keep exactly the pay and the rights they had: every different combination becomes a role at the first start.
+- **Pay goes with the role.** When it is lowered during a day that somebody already worked, that day still pays the old amount.
+- **Owed pay:** the days count from the midnight on which it could not be paid. After 3 days the company closes: building and people gone, all goods in the storage to the auction. The company itself, its account, name, logo and fittings stay, and it can start again
+  as soon as everybody is paid (also when the owner puts the money in). While the town has frozen a company the count does not close it.
+- **The auction** is in the Company app and at the company desk. Lots of at most 60 things run for 24 hours and start at a quarter of the shop price. A bid is set aside at once in an account of its own ("escrow") and goes back when somebody bids more, so nobody
+  wins without money. Without a bid the traders of the town pay the starting price, so workers always get something. The winner collects at the town hall.
+- **The owner can bid too.** That creates no money: it goes to the workers first.
+- **Sales tax is 5 %** (was 9). It is the first of the "town rules": numbers with limits that are kept in the database and can be changed in F10 "Town rules" or with `townrule`. A council can later use the same list.
+- **One government job plus any number of company jobs** was already how it worked; checked and left alone.
+- **Migration 022** only adds: three columns to `companies`, two to `company_staff`, and the tables `company_roles`, `auction_lots` and `town_rules`.
+- **Checked:** self-tests of companies (pay, roles, closing, auction, restart in the middle, money adds up to zero) in memory and the tables on a real MariaDB 10.11; migration 022 twice on a scratch database with build 14 rows, which stayed the same.

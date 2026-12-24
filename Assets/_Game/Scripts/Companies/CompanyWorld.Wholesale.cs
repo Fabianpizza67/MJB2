@@ -30,14 +30,14 @@ namespace CityGame.Companies
             MenuPage page = new MenuPage { title = "Wholesale" };
             string[] parts = arg.Split('.');
             Company c = FromArg(parts[0]);
-            if (c == null || !c.May(player.owner, Rights.Manage))
+            if (c == null || !c.May(player.owner, Rights.Order))
             {
                 page.text = "Goods by the crate, only for companies.";
-                foreach (Company mine in RunBy(player.owner))
+                foreach (Company mine in With(player.owner, Rights.Order))
                 {
                     page.Button("Order for " + mine.name, "for " + mine.id);
                 }
-                return page.rows.Count > 0 ? page : page.Line("You do not run a company. You can start one at the town hall.");
+                return page.rows.Count > 0 ? page : page.Line("You do not order for a company. You can start one at the town hall.");
             }
             bool bring = parts.Length > 1;
             page.title = "Wholesale for " + c.name;
@@ -92,7 +92,7 @@ namespace CityGame.Companies
                 life.GoTo("wholesale:" + c.id + (bring ? string.Empty : ".b"));
                 return null;
             }
-            if (!c.May(player.owner, Rights.Manage))
+            if (!c.May(player.owner, Rights.Order))
             {
                 return null;
             }
@@ -102,13 +102,13 @@ namespace CityGame.Companies
         public string BuyCrate(LifePlayer player, Company c, string item, bool bring)
         {
             ItemDef def = Items.Find(item);
-            if (!c.May(player.owner, Rights.Manage) || def == null || WholesalePrice(item) == 0)
+            if (!c.May(player.owner, Rights.Order) || def == null || WholesalePrice(item) == 0)
             {
                 return "That is not sold here.";
             }
-            if (c.frozen)
+            if (c.frozen || c.closed)
             {
-                return "The town froze this company.";
+                return c.closed ? ClosedText(c) : "The town froze this company.";
             }
             if (bring && (c.premises == null || !c.Has(FittingKind.Crate, true)))
             {

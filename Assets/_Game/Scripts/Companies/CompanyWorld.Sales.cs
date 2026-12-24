@@ -204,6 +204,9 @@ namespace CityGame.Companies
             if (c.May(player.owner, Rights.Manage))
             {
                 page.Button("Fittings: put down, move, pick up", "fit");
+            }
+            if (c.May(player.owner, Rights.Office))
+            {
                 page.Button("Company overview", "company");
             }
             return page;
@@ -301,7 +304,7 @@ namespace CityGame.Companies
                 text += (i > 0 ? ", " : string.Empty) + ItemService.Amount(l.item, l.amount);
             }
             long total = basket.Total;
-            long tax = CompanyRules.Part(total, Rules.sales_tax_percent);
+            long tax = CompanyRules.Part(total, SalesTax);
             Ready(WalletAccounts.Government);
             Move(c.Account, MoneyKind.Bank, WalletAccounts.External, MoneyKind.Bank, fee, "Card fee", change);
             Move(c.Account, MoneyKind.Bank, WalletAccounts.Government, MoneyKind.Bank, tax, "Sales tax " + c.name, change);

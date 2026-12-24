@@ -10,6 +10,9 @@ namespace CityGame.Life
     /// <summary>Puts the parts together: which of them hear that somebody comes, leaves, waits a second or uses something.</summary>
     public sealed partial class LifeWorld
     {
+        /// <summary>The numbers that the town can change, like the sales tax.</summary>
+        public TownRuleBook TownRules { get; private set; }
+
         /// <summary>The companies of players and their shops.</summary>
         public CompanyWorld Companies { get; private set; }
 
@@ -42,6 +45,7 @@ namespace CityGame.Life
             AddLockMenu();
             AddWaterMenus();
             LoadWelcome(data);
+            TownRules = new TownRuleBook(this, data);
             Companies = new CompanyWorld(this, data);
             Cars = new CarWorld(this, data);
             Boats = new BoatWorld(this, data);

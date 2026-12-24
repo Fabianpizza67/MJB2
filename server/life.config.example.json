@@ -204,9 +204,9 @@
         "camera_wait_seconds": 30.0
     },
     "company": {
-        "founding_cents": 10000,
-        "max_per_player": 3,
-        "sales_tax_percent": 9.0,
+        "founding_cents": 5000,
+        "most_per_player": 0,
+        "tax_percent": 5.0,
         "rent_per_day_cents": 2000,
         "rent_unpaid_days": 3,
         "storage_fee_cents": 2500,
@@ -226,7 +226,13 @@
         "npc_city_cents_per_day": 150000,
         "npc_shop_cents_per_day": 30000,
         "wage_cents": 6000,
-        "max_wage_cents": 50000
+        "max_wage_cents": 50000,
+        "most_roles": 8,
+        "wage_unpaid_days": 3,
+        "auction_hours": 24.0,
+        "auction_start_percent": 25.0,
+        "auction_lot_items": 60,
+        "auction_step_percent": 5.0
     },
     "cars": {
         "models": [

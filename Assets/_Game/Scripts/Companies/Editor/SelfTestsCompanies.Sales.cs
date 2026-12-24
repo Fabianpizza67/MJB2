@@ -32,7 +32,7 @@ namespace CityGame.Companies.EditorTools
             rig.life.Choose(Bob, till.key, till.serial, act, string.Empty, out string answer);
             rig.life.Choose(Bob, till.key, till.serial, act, string.Empty, out _);
             Check(rig.Count(Bob, "sandwich") == 2 && wallet.GetBank(bob) == 49600 && s.amount == 3 && s.reserved == 0, "a double click pays once: " + answer);
-            Check(wallet.GetBank(WalletAccounts.Government) - town == 36 && wallet.GetBank(c.Account) == 400 - 36 - Money.CardFee(400), "the company gets it without the tax and the card fee");
+            Check(wallet.GetBank(WalletAccounts.Government) - town == 20 && wallet.GetBank(c.Account) == 400 - 20 - Money.CardFee(400), "the company gets it without the tax and the card fee");
             LifeChange sale = rig.stored.FindLast(x => x.money.Count > 0);
             Check(sale.money.Count == 3 && sale.rows.Exists(r => r.table == LifeTables.Stock) && sale.rows.Exists(r => r.table == LifeTables.Slots) && sale.rows.Exists(r => r.table == LifeTables.CompanyLedger),
                 "goods, money, tax and the books are one stored change");
@@ -121,7 +121,7 @@ namespace CityGame.Companies.EditorTools
             string key = "wholesale:" + c.id;
             Check(rig.Choose(Ann, key, "Apple").Contains("Walk up"), "only at the desk");
             rig.desk = DeskKind.Wholesale;
-            Check(rig.Read(Bob, key).Contains("do not run"), "only for companies");
+            Check(rig.Read(Bob, key).Contains("do not order"), "only for companies");
             string answer = rig.Choose(Ann, key, "Apple");
             Check(wallet.GetBank(c.Account) == 40000 - 270 && c.boxes[1]["apple"] == 10, "a crate of ten: " + answer);
             for (int i = 0; i < 8; i++)
@@ -177,7 +177,6 @@ namespace CityGame.Companies.EditorTools
             Company[] shops = new Company[8];
             for (int i = 0; i < shops.Length; i++)
             {
-                rig.life.config.company.max_per_player = 20;
                 all.Found(rig.life.Player(Ann), "Keten " + (char)('a' + i) + "x", out shops[i]);
                 Check(all.Rent(rig.life.Player(Ann), shops[i], Shop + 1 + i) == null, "a chain of shops");
                 all.SetOpen(rig.life.Player(Ann), shops[i], true);

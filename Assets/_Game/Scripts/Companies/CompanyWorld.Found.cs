@@ -15,7 +15,8 @@ namespace CityGame.Companies
 
         private void AddFoundMenus()
         {
-            life.AddMenu("companydesk", AtDesk, (p, a) => DeskPage(p), (p, a, act, t) => DeskAct(p, act, t));
+            life.AddMenu("companydesk", AtDesk, (p, a) => DeskPage(p), (p, a, act, t) => DeskAct(p, act));
+            life.AddMenu("cofound", AtDesk, (p, a) => StartPage(p, a), (p, a, act, t) => StartAct(p, a, act, t));
             life.AddMenu("cologo", AtOwnDesk, LogoPage, LogoAct);
         }
 
@@ -36,34 +37,39 @@ namespace CityGame.Companies
             MenuPage page = new MenuPage
             {
                 title = "Company desk", text = "Start a company, rent a building, and run it with the Company app on your phone. Starting one costs " + Money.Format(Rules.founding_cents)
-                    + ". You can have " + Rules.max_per_player + "."
+                    + (Rules.most_per_player > 0 ? ". You can have " + Rules.most_per_player + "." : ". You can have as many as you like.")
             };
             for (int i = 0; i < mine.Count; i++)
             {
                 Company c = mine[i];
-                page.Line(c.name + (c.frozen ? " (frozen by the town)" : string.Empty) + ": " + (c.premises != null ? ShopFloor.Address(c.premises.building) : "no building yet"));
+                page.Line(c.name + ", " + c.type.name.ToLowerInvariant() + (c.frozen ? " (frozen by the town)" : c.closed ? " (closed: it owes its people money)" : string.Empty) + ": "
+                    + (c.premises != null ? ShopFloor.Address(c.premises.building) : "no building yet"));
                 page.Button("Logo of " + c.name, "logo " + c.id);
                 page.Button("Stop " + c.name + " for good", "stop " + c.id, true);
             }
             page.Button("Free buildings to rent", "premises");
             page.Button("Storage of shops that were given up", "box");
-            if (mine.Count < Rules.max_per_player)
+            page.Button("Auction of closed companies", "auction");
+            if (Rules.most_per_player == 0 || mine.Count < Rules.most_per_player)
             {
-                page.input = "Name of the new company";
-                page.Button("Start the company with this name", "typed found", true);
+                for (int i = 0; i < CompanyTypes.All.Length; i++)
+                {
+                    page.Button("Start a new company: " + CompanyTypes.All[i].name.ToLowerInvariant(), "new " + CompanyTypes.All[i].id);
+                }
             }
             return page;
         }
 
-        private string DeskAct(LifePlayer player, string act, string typed)
+        private string DeskAct(LifePlayer player, string act)
         {
-            if (act == "typed found")
+            if (act.StartsWith("new ", StringComparison.Ordinal))
             {
-                return Found(player, typed, out Company made) ?? Welcome(made);
+                life.GoTo("cofound:" + act.Substring(4));
+                return null;
             }
-            if (act == "premises" || act == "box")
+            if (act == "premises" || act == "box" || act == "auction")
             {
-                life.GoTo(act == "box" ? "cobox" : "premises");
+                life.GoTo(act == "box" ? "cobox" : act);
                 return null;
             }
             Company c = Chosen(act, "logo ") ?? Chosen(act, "stop ");
@@ -77,6 +83,25 @@ namespace CityGame.Companies
                 return null;
             }
             return Stop(player, c);
+        }
+
+        private MenuPage StartPage(LifePlayer player, string arg)
+        {
+            CompanyType type = CompanyTypes.Find(arg);
+            MenuPage page = new MenuPage { title = "New company: " + type.name.ToLowerInvariant(), text = type.about + "\nIt costs " + Money.Format(Rules.founding_cents) + ", once. After this you choose a logo." };
+            page.input = "Name of the new company";
+            page.Button("Start the company with this name", "typed found", true);
+            return page.Button("Back to the desk", "back");
+        }
+
+        private string StartAct(LifePlayer player, string arg, string act, string typed)
+        {
+            if (act == "typed found")
+            {
+                return Found(player, typed, out Company made, arg) ?? Welcome(made);
+            }
+            life.GoTo("companydesk");
+            return null;
         }
 
         private string Welcome(Company made)
@@ -132,12 +157,16 @@ namespace CityGame.Companies
         }
 
         /// <summary>Null when the company was made, else why not.</summary>
-        public string Found(LifePlayer player, string name, out Company made)
+        public string Found(LifePlayer player, string name, out Company made, string kind = CompanyTypes.Shop)
         {
             made = null;
-            if (OwnedBy(player.owner).Count >= Rules.max_per_player)
+            if (Rules.most_per_player > 0 && OwnedBy(player.owner).Count >= Rules.most_per_player)
             {
-                return "You already have " + Rules.max_per_player + " companies.";
+                return "You already have " + Rules.most_per_player + " companies.";
+            }
+            if (!CompanyTypes.Exists(kind))
+            {
+                return "There is no such kind of company.";
             }
             string no = NameProblem(ref name);
             if (no != null)
@@ -150,15 +179,16 @@ namespace CityGame.Companies
             {
                 return no;
             }
-            made = new Company { id = nextCompany++, owner = player.owner, name = name, colour = (int)((nextCompany * 3) % 8), colourB = 9, founded = life.Now() };
+            made = new Company { id = nextCompany++, owner = player.owner, name = name, type = CompanyTypes.Find(kind), colour = (int)((nextCompany * 3) % 8), colourB = 9, founded = life.Now() };
             companies.Add(made.id, made);
             Ready(made.Account);
             WriteCompany(change, made);
+            FirstRoles(made, change);
             Book(change, made, "founded", 0, 0, player.owner, "Started by " + life.NameOf(player.owner));
             BookTown(change, "founding", Rules.founding_cents, made.id, made.name);
             life.Store(change);
             life.Notify(player.owner, LifeView.Phone);
-            LifeWorld.Log(life.Person(player.owner).username + " started the company \"" + made.name + "\" (" + made.id + ").");
+            LifeWorld.Log(life.Person(player.owner).username + " started the " + made.type.id + " \"" + made.name + "\" (" + made.id + ").");
             return null;
         }
 
@@ -208,9 +238,9 @@ namespace CityGame.Companies
             {
                 return "End the rent of " + ShopFloor.Address(c.premises.building) + " first.";
             }
-            if (c.boxes[0].Count + c.boxes[1].Count + c.orders.Count > 0)
+            if (c.boxes[0].Count + c.boxes[1].Count + c.orders.Count > 0 || HasLots(c))
             {
-                return "There are still goods in the storage, at the harbour or on their way.";
+                return HasLots(c) ? "Its goods are still at the auction." : "There are still goods in the storage, at the harbour or on their way.";
             }
             if (c.frozen)
             {
@@ -218,7 +248,7 @@ namespace CityGame.Companies
             }
             if (c.owed.Count > 0 || WorkedToday(c))
             {
-                return "There is still pay to come for your staff. That is settled at midnight.";
+                return c.closed ? ClosedText(c) : "There is still pay to come for your staff. That is settled at midnight.";
             }
             string name = c.name;
             Remove(c, life.NameOf(player.owner));
@@ -250,9 +280,9 @@ namespace CityGame.Companies
                 }
             }
             LifeChange change = new LifeChange();
-            long money = Funds(c);
+            DropLots(c, change);
             PayOwed(c, change);
-            money = Funds(c);
+            long money = Funds(c);
             if (money > 0 && !Move(c.Account, MoneyKind.Bank, life.OpenAccount(c.owner), MoneyKind.Bank, money, "Company stopped: " + c.name, change))
             {
                 LifeWorld.Log("WARNING: the money of company " + c.id + " (" + money + " cents) could not go to its owner and stays in its account.");
@@ -280,6 +310,10 @@ namespace CityGame.Companies
             for (int i = 0; i < c.staff.Count; i++)
             {
                 change.Delete(LifeTables.CompanyStaff, c.id, c.staff[i].account);
+            }
+            for (int i = 0; i < c.roles.Count; i++)
+            {
+                change.Delete(LifeTables.CompanyRoles, c.id, c.roles[i].id);
             }
             change.Delete(LifeTables.Companies, c.id);
             life.Store(change);

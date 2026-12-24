@@ -11,7 +11,7 @@ namespace CityGame.Companies
 {
     /// <summary>
     /// Server only: the companies of players, their shops, stock, customers, staff and books. Everything happens in memory on the game thread and is stored
-    /// as one change with its money, like the rest of the daily life. This file: loading, finding, money and books.
+    /// as one change with its money, like the rest of the daily life. This file: loading, finding and the clock.
     /// </summary>
     public sealed partial class CompanyWorld
     {
@@ -40,6 +40,7 @@ namespace CityGame.Companies
         public CompanyWorld(LifeWorld life, LifeData data)
         {
             this.life = life;
+            life.TownRules.Add(TownRuleBook.SalesTax, "Sales tax in percent of what customers pay", 0d, CompanyRules.MostTax, () => Rules.tax_percent);
             Load(data);
             AddFoundMenus();
             AddPremisesMenus();
@@ -48,6 +49,8 @@ namespace CityGame.Companies
             AddSaleMenus();
             AddWholesaleMenus();
             AddStaffMenus();
+            AddRoleMenus();
+            AddAuctionMenus();
             AddPhoneMenus();
         }
 
@@ -70,13 +73,20 @@ namespace CityGame.Companies
                 companies[r.Long(0)] = new Company
                 {
                     id = r.Long(0), owner = r.Long(1), name = r.Text(2), icon = r.Int(3), colour = r.Int(4), colourB = r.Int(5), founded = r.Time(6) ?? DateTime.UtcNow,
-                    frozen = r.Bool(7), listed = r.Bool(8), boxPaid = r.Bool(9)
+                    frozen = r.Bool(7), listed = r.Bool(8), boxPaid = r.Bool(9), type = CompanyTypes.Find(r.Text(10)), newcomer = r.Long(11), closed = r.Bool(12)
                 };
                 nextCompany = Math.Max(nextCompany, r.Long(0) + 1);
             }
+            foreach (LifeRow r in data.Rows(LifeTables.CompanyRoles))
+            {
+                Find(r.Long(0))?.roles.Add(new CompanyRole { id = r.Long(1), name = r.Text(2), rights = r.Int(3), pay = r.Long(4) });
+            }
             foreach (LifeRow r in data.Rows(LifeTables.CompanyStaff))
             {
-                Find(r.Long(0))?.staff.Add(new Staff { account = r.Long(1), state = (StaffState)r.Int(2), pay = r.Long(3), rights = r.Int(4), since = r.Time(5) ?? DateTime.UtcNow });
+                Find(r.Long(0))?.staff.Add(new Staff
+                {
+                    account = r.Long(1), state = (StaffState)r.Int(2), pay = r.Long(3), rights = r.Int(4), since = r.Time(5) ?? DateTime.UtcNow, role = r.Long(6), dayPay = r.Long(7)
+                });
             }
             foreach (LifeRow r in data.Rows(LifeTables.CompanyKeys))
             {
@@ -100,6 +110,11 @@ namespace CityGame.Companies
             }
             LoadGoods(data);
             LoadBooks(data);
+            LoadLots(data);
+            foreach (Company c in companies.Values)
+            {
+                MakeRoles(c);
+            }
         }
 
         private void LoadGoods(LifeData data)
@@ -262,18 +277,28 @@ namespace CityGame.Companies
             return list;
         }
 
-        /// <summary>The companies somebody runs: owns, or is manager of.</summary>
-        private List<Company> RunBy(long account)
+        /// <summary>The companies where somebody has one of these rights.</summary>
+        public List<Company> With(long account, int rights)
         {
             List<Company> list = new List<Company>();
             foreach (Company c in companies.Values)
             {
-                if (c.May(account, Rights.Manage))
+                if (c.May(account, rights))
                 {
                     list.Add(c);
                 }
             }
             return list;
+        }
+
+        /// <summary>A check for pages about one company ("12" or "12.34"): only for people with one of these rights.</summary>
+        private Func<LifePlayer, string, string> For(int rights)
+        {
+            return (player, arg) =>
+            {
+                Company c = FromArg(arg.Split('.')[0]);
+                return c != null && c.May(player.owner, rights) ? null : "That is not your company.";
+            };
         }
 
         /// <summary>Money in the companies of somebody, for the food bank.</summary>
@@ -293,154 +318,7 @@ namespace CityGame.Companies
             return at.HasValue && ShopFloor.Inside(ShopFloor.Of(c.premises.building), at.Value, extra);
         }
 
-        // ---------------------------------------------------------------- money and books
-
-        public static long Funds(Company c)
-        {
-            Ready(c.Account);
-            return Wallets.Service.GetBank(c.Account);
-        }
-
-        internal static void Ready(string account)
-        {
-            Wallets.Service.Open(account, 0, 0);
-        }
-
-        /// <summary>Money as part of a change. True for nothing at all.</summary>
-        internal static bool Move(string from, MoneyKind fromKind, string to, MoneyKind toKind, long cents, string reason, LifeChange change)
-        {
-            return cents <= 0 || Wallets.Service.TryTransferBundled(from, fromKind, to, toKind, cents, reason, change.money.Add);
-        }
-
-        /// <summary>A player pays in the way they like best, or else in the other. Null when paid.</summary>
-        internal string PlayerPays(LifePlayer player, long cents, bool cashFirst, string to, string reason, LifeChange change, out bool card)
-        {
-            string account = life.WalletOf(player.client);
-            card = !cashFirst;
-            if (cents <= 0)
-            {
-                return null;
-            }
-            if (to != WalletAccounts.External)
-            {
-                Ready(to);
-            }
-            if (Move(account, cashFirst ? MoneyKind.Cash : MoneyKind.Bank, to, MoneyKind.Bank, cents, reason, change))
-            {
-                return null;
-            }
-            card = cashFirst;
-            return Move(account, cashFirst ? MoneyKind.Bank : MoneyKind.Cash, to, MoneyKind.Bank, cents, reason, change) ? null : Fees.NotEnough(cents);
-        }
-
-        private static string NotEnough(Company c, long cents)
-        {
-            return c.name + " does not have " + Money.Format(cents) + " in its account.";
-        }
-
-        private void Book(LifeChange change, Company c, string kind, long amount, long tax, long account, string detail)
-        {
-            BookLine line = new BookLine { id = nextLine++, at = life.Now(), kind = kind, amount = amount, tax = tax, account = account, detail = Short(detail) };
-            c.books.Add(line);
-            Trim(c);
-            change.Write(LifeTables.CompanyLedger, line.id, c.id, line.at, kind, amount, tax, account, line.detail);
-        }
-
-        internal void BookTown(LifeChange change, string kind, long amount, long company, string detail)
-        {
-            if (amount > 0)
-            {
-                change.Write(LifeTables.TownLedger, nextTownLine++, life.Now(), kind, amount, company, Short(detail));
-            }
-        }
-
-        private static void Trim(Company c)
-        {
-            if (c.books.Count > BooksShown)
-            {
-                c.books.RemoveRange(0, c.books.Count - BooksShown);
-            }
-        }
-
-        private static string Short(string text)
-        {
-            return text.Length > 160 ? text.Substring(0, 160) : text;
-        }
-
-        private static string DayKey(long company, string day) => company + "|" + day;
-
-        public CompanyDay DayOf(long company, string day)
-        {
-            string key = DayKey(company, day);
-            if (!days.TryGetValue(key, out CompanyDay found))
-            {
-                found = new CompanyDay { company = company, day = day };
-                days.Add(key, found);
-            }
-            return found;
-        }
-
-        private string Today => DutchTime.Day(life.Now());
-
-        private static void WriteDay(LifeChange change, CompanyDay d)
-        {
-            change.Write(LifeTables.CompanyDays, d.company, d.day, d.npc, d.player, d.sales, d.tax, d.wages, d.wholesale, d.rent);
-        }
-
-        private static void WriteCompany(LifeChange change, Company c)
-        {
-            change.Write(LifeTables.Companies, c.id, c.owner, c.name, c.icon, c.colour, c.colourB, c.founded, c.frozen, c.listed, c.boxPaid);
-        }
-
-        private static void WritePremises(LifeChange change, Company c)
-        {
-            Premises p = c.premises;
-            change.Write(LifeTables.Premises, p.building, c.id, p.since, p.rentDay, p.unpaidDays, p.open, p.from, p.until);
-        }
-
-        private static void WriteFitting(LifeChange change, Company c, Fitting f)
-        {
-            change.Write(LifeTables.Fittings, f.id, c.id, (int)f.kind, Math.Round(f.x, 3), Math.Round(f.z, 3), f.turn, f.placed);
-        }
-
-        private static void WritePlace(LifeChange change, Fitting f, int place)
-        {
-            StockPlace s = f.places[place];
-            if (s == null)
-            {
-                change.Delete(LifeTables.Stock, f.id, place);
-            }
-            else
-            {
-                change.Write(LifeTables.Stock, f.id, place, s.item, s.amount, s.price);
-            }
-        }
-
-        private static void AddToBox(LifeChange change, Company c, int box, string item, int amount)
-        {
-            if (amount <= 0)
-            {
-                return;
-            }
-            int now = (c.boxes[box].TryGetValue(item, out int before) ? before : 0) + amount;
-            c.boxes[box][item] = now;
-            change.Write(LifeTables.Boxes, c.id, box, item, now);
-        }
-
-        private static void TakeFromBox(LifeChange change, Company c, int box, string item, int amount)
-        {
-            int left = c.boxes[box][item] - amount;
-            if (left > 0)
-            {
-                c.boxes[box][item] = left;
-                change.Write(LifeTables.Boxes, c.id, box, item, left);
-            }
-            else
-            {
-                c.boxes[box].Remove(item);
-                change.Delete(LifeTables.Boxes, c.id, box, item);
-            }
-        }
+        // ---------------------------------------------------------------- telling others
 
         private void Fronted(int building)
         {
@@ -495,6 +373,11 @@ namespace CityGame.Companies
         /// <summary>Once a second, after the jobs were paid.</summary>
         public void Second()
         {
+            if (!starting.Empty)
+            {
+                life.Store(starting);
+                starting = new LifeChange();
+            }
             string today = Today;
             if (today != settledDay)
             {
@@ -502,6 +385,7 @@ namespace CityGame.Companies
                 NewDay(today);
             }
             BasketSecond();
+            LotsSecond();
             OrdersSecond();
             DemandSecond();
         }

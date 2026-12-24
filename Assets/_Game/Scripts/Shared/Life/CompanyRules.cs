@@ -7,11 +7,15 @@ namespace CityGame.Life
     [Serializable]
     public sealed class CompanyRules
     {
-        public int founding_cents = 10000;
-        public int max_per_player = 3;
+        public const float MostTax = 60f;
 
-        /// <summary>The one place for the sales tax. It is part of the price that a customer pays.</summary>
-        public float sales_tax_percent = 9f;
+        public int founding_cents = 5000;
+
+        /// <summary>The most companies of one player; 0 = no limit.</summary>
+        public int most_per_player = 0;
+
+        /// <summary>The sales tax at the start; it is part of the price that a customer pays. What the town changes later (F10, a council) is in the database.</summary>
+        public float tax_percent = 5f;
 
         public int rent_per_day_cents = 2000;
         public int rent_unpaid_days = 3;
@@ -44,14 +48,29 @@ namespace CityGame.Life
         public int npc_city_cents_per_day = 150000;
         public int npc_shop_cents_per_day = 30000;
 
+        /// <summary>The pay of the first role of a new company, per day.</summary>
         public int wage_cents = 6000;
         public int max_wage_cents = 50000;
+
+        /// <summary>Roles that one company can make.</summary>
+        public int most_roles = 8;
+
+        /// <summary>Pay that is owed longer than this many days closes the company, and its goods are auctioned for the people who worked there.</summary>
+        public int wage_unpaid_days = 3;
+        public float auction_hours = 24f;
+
+        /// <summary>The first price of a lot, as a part of what the goods are worth in a shop. Without a bid the traders of the town pay this.</summary>
+        public float auction_start_percent = 25f;
+        public int auction_lot_items = 60;
+
+        /// <summary>A bid has to be at least this much higher than the last one.</summary>
+        public float auction_step_percent = 5f;
 
         public void Limit()
         {
             founding_cents = Mathf.Clamp(founding_cents, 0, 10000000);
-            max_per_player = Mathf.Clamp(max_per_player, 0, 20);
-            sales_tax_percent = Mathf.Clamp(sales_tax_percent, 0f, 60f);
+            most_per_player = Mathf.Clamp(most_per_player, 0, 1000);
+            tax_percent = Mathf.Clamp(tax_percent, 0f, MostTax);
             rent_per_day_cents = Mathf.Clamp(rent_per_day_cents, 0, 10000000);
             rent_unpaid_days = Mathf.Clamp(rent_unpaid_days, 1, 60);
             storage_fee_cents = Mathf.Clamp(storage_fee_cents, 0, 1000000);
@@ -72,6 +91,12 @@ namespace CityGame.Life
             npc_shop_cents_per_day = Mathf.Clamp(npc_shop_cents_per_day, 0, 100000000);
             wage_cents = Mathf.Clamp(wage_cents, 0, 10000000);
             max_wage_cents = Mathf.Clamp(max_wage_cents, wage_cents, 10000000);
+            most_roles = Mathf.Clamp(most_roles, 1, 20);
+            wage_unpaid_days = Mathf.Clamp(wage_unpaid_days, 1, 60);
+            auction_hours = Mathf.Clamp(auction_hours, 0.01f, 24f * 14f);
+            auction_start_percent = Mathf.Clamp(auction_start_percent, 0f, 60f);
+            auction_lot_items = Mathf.Clamp(auction_lot_items, 1, 10000);
+            auction_step_percent = Mathf.Clamp(auction_step_percent, 0f, 100f);
         }
 
         /// <summary>A part of an amount, rounded half up to a whole cent.</summary>

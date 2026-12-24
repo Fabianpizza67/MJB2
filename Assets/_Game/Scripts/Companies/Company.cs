@@ -4,17 +4,13 @@ using CityGame.Economy;
 
 namespace CityGame.Companies
 {
-    /// <summary>What somebody may do in the company they work for. The owner may do everything.</summary>
-    public static class Rights
+    /// <summary>A job inside a company, made by the boss: a name, what it may do, and the pay for a day.</summary>
+    public sealed class CompanyRole
     {
-        public const int Restock = 1;
-        public const int Prices = 2;
-
-        /// <summary>Open and close the shop at the register.</summary>
-        public const int Register = 4;
-
-        /// <summary>All of the above, and the company app, wholesale, fittings and staff. Never taking money out.</summary>
-        public const int Manage = 8;
+        public long id;
+        public string name;
+        public int rights;
+        public long pay;
     }
 
     public enum StaffState
@@ -31,9 +27,15 @@ namespace CityGame.Companies
     {
         public long account;
         public StaffState state;
+        public long role;
+
+        /// <summary>Copies of the role, so whoever asks needs no search. Also stored with the person, for a server from before there were roles.</summary>
         public long pay;
         public int rights;
         public DateTime since;
+
+        /// <summary>The best pay that counted on the day that is worked now. 0 when it was not lowered.</summary>
+        public long dayPay;
     }
 
     public enum FittingKind
@@ -154,6 +156,7 @@ namespace CityGame.Companies
         public long id;
         public long owner;
         public string name;
+        public CompanyType type = CompanyTypes.All[0];
         public int icon;
         public int colour;
         public int colourB;
@@ -163,7 +166,14 @@ namespace CityGame.Companies
         /// <summary>On the job board as looking for people.</summary>
         public bool listed;
         public bool boxPaid;
+
+        /// <summary>Lost its building, people and goods because pay stayed owed. Ends when all of it is paid.</summary>
+        public bool closed;
+
+        /// <summary>The role of somebody who is hired.</summary>
+        public long newcomer;
         public Premises premises;
+        public readonly List<CompanyRole> roles = new List<CompanyRole>();
         public readonly List<Staff> staff = new List<Staff>();
         public readonly List<Fitting> fittings = new List<Fitting>();
         public readonly List<CompanyOrder> orders = new List<CompanyOrder>();
@@ -182,6 +192,26 @@ namespace CityGame.Companies
 
         /// <summary>The name of work here in the lists of duty and pay.</summary>
         public string Duty => DutyPrefix + id;
+
+        public bool Can(Ability ability)
+        {
+            return (type.can & ability) != 0;
+        }
+
+        public CompanyRole RoleOf(long role)
+        {
+            for (int i = 0; i < roles.Count; i++)
+            {
+                if (roles[i].id == role)
+                {
+                    return roles[i];
+                }
+            }
+            return null;
+        }
+
+        /// <summary>What a newcomer starts as: the chosen role, else the first one.</summary>
+        public CompanyRole Newcomer => RoleOf(newcomer) ?? (roles.Count > 0 ? roles[0] : null);
 
         public Staff StaffOf(long account)
         {
@@ -225,14 +255,19 @@ namespace CityGame.Companies
             return s != null && s.state == StaffState.Works;
         }
 
-        public bool May(long account, int right)
+        /// <summary>True for the owner, and for people whose role has one of these boxes. A manager may everything but the money.</summary>
+        public bool May(long account, int rights)
         {
             if (account == owner)
             {
                 return true;
             }
             Staff s = StaffOf(account);
-            return s != null && s.state == StaffState.Works && (s.rights & (right | Rights.Manage)) != 0;
+            if (s == null || s.state != StaffState.Works)
+            {
+                return false;
+            }
+            return (s.rights & rights) != 0 || (s.rights & Rights.Manage) != 0 && (rights & ~Rights.Money) != 0;
         }
     }
 }

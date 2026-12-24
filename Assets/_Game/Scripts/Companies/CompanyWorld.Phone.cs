@@ -13,13 +13,16 @@ namespace CityGame.Companies
         private void AddPhoneMenus()
         {
             life.AddMenu("company", null, (p, a) => HomePage(p), (p, a, act, t) => HomeAct(p, act));
-            life.AddMenu("co", MayRun, OverviewPage, OverviewAct);
-            life.AddMenu("costock", MayRun, StockPage, StockAct);
-            life.AddMenu("coprice", MayRun, PricePage, PriceAct);
-            life.AddMenu("cobooks", MayRun, BooksPage, (p, a, act, t) => BackTo(a));
+            life.AddMenu("co", For(Rights.Office), OverviewPage, OverviewAct);
+            life.AddMenu("costock", For(Rights.Prices | Rights.Order), StockPage, StockAct);
+            life.AddMenu("coprice", For(Rights.Prices), PricePage, PriceAct);
+            life.AddMenu("cobooks", For(Accounts), BooksPage, (p, a, act, t) => BackTo(a));
             life.AddMenu("cobank", null, (p, a) => BankPage(p), BankAct);
-            life.AddMenu("comoney", MayRun, MoneyPage, MoneyAct);
+            life.AddMenu("comoney", For(Accounts), MoneyPage, MoneyAct);
         }
+
+        /// <summary>Who sees the account and the books. Taking money out is only for the owner and people with the box "Money".</summary>
+        private const int Accounts = Rights.Money | Rights.Manage;
 
         private string BackTo(string arg)
         {
@@ -30,16 +33,17 @@ namespace CityGame.Companies
         private MenuPage HomePage(LifePlayer player)
         {
             MenuPage page = new MenuPage { title = "Company" };
-            foreach (Company c in RunBy(player.owner))
+            foreach (Company c in With(player.owner, Rights.Office))
             {
-                page.Button(c.name + (c.owner == player.owner ? string.Empty : " (manager)"), "open " + c.id);
+                page.Button(c.name + "   " + (c.owner == player.owner ? c.type.name : RoleName(c, c.StaffOf(player.owner))), "open " + c.id);
             }
             InviteRows(player, page);
             foreach (Company c in companies.Values)
             {
                 if (c.Works(player.owner))
                 {
-                    page.Line("You work for " + c.name + " (" + RightsText(c.StaffOf(player.owner).rights) + "), " + Money.Format(c.StaffOf(player.owner).pay) + " a day. Today: "
+                    page.Line("You work for " + c.name + " as " + RoleName(c, c.StaffOf(player.owner)).ToLowerInvariant() + ", " + Money.Format(c.StaffOf(player.owner).pay) + " a day. You may: "
+                        + Rights.Text(c.StaffOf(player.owner).rights) + ". Today: "
                         + life.MinutesToday(player.owner, c.Duty) + " minutes" + (player.duty == c.Duty ? ", at work now." : "."));
                     if (player.duty == c.Duty)
                     {
@@ -56,11 +60,16 @@ namespace CityGame.Companies
             {
                 page.Line("You have no company yet. Start one at the company desk in the town hall, or look for work at the job board there.");
             }
-            return page;
+            return page.Button("Auction of closed companies", "auction");
         }
 
         private string HomeAct(LifePlayer player, string act)
         {
+            if (act == "auction")
+            {
+                life.GoTo("auction");
+                return null;
+            }
             Company c = Chosen(act, "open ");
             if (c != null)
             {
@@ -99,9 +108,10 @@ namespace CityGame.Companies
             Company c = FromArg(arg);
             CompanyDay day = DayOf(c.id, Today);
             Premises p = c.premises;
+            bool money = c.May(player.owner, Accounts);
             MenuPage page = new MenuPage { title = c.name };
-            page.text = "Account: " + Money.Format(Funds(c)) + "\nToday: " + Money.Format(day.npc + day.player) + " from " + day.sales + " sales (town people " + Money.Format(day.npc) + ", players "
-                + Money.Format(day.player) + "), tax " + Money.Format(day.tax) + "\n" + (p == null ? "No building. The town hall rents them out."
+            page.text = c.type.name + (money ? ". Account: " + Money.Format(Funds(c)) : string.Empty) + "\nToday: " + Money.Format(day.npc + day.player) + " from " + day.sales + " sales (town people "
+                + Money.Format(day.npc) + ", players " + Money.Format(day.player) + "), tax " + Money.Format(day.tax) + "\n" + (p == null ? "No building. The town hall rents them out."
                 : ShopFloor.Address(p.building) + ": " + (IsOpen(c) ? "open now" : p.open && !c.frozen ? "closed until " + p.from + " o'clock" : "closed") + ", hours "
                 + (p.from == p.until ? "all day" : p.from + "-" + p.until) + "\nRent: " + Money.Format(Rules.rent_per_day_cents) + " at midnight" + (p.unpaidDays > 0 ? ". NOT PAID for " + p.unpaidDays + " day(s), at "
                 + Rules.rent_unpaid_days + " the building is gone" : string.Empty));
@@ -109,19 +119,37 @@ namespace CityGame.Companies
             {
                 page.Line("The town froze this company. It cannot sell, buy or pay until an admin ends that.");
             }
+            if (c.closed)
+            {
+                page.Line(ClosedText(c));
+            }
             if (c.owed.Count > 0)
             {
-                page.Line("Pay that is still owed: " + c.owed.Count + ". It is paid as soon as there is money.");
+                long sum = 0;
+                for (int i = 0; i < c.owed.Count; i++)
+                {
+                    sum += c.owed[i].cents;
+                }
+                page.Line("Pay that is still owed: " + Money.Format(sum) + ". It is paid as soon as there is money." + (c.closed ? string.Empty : " After " + Rules.wage_unpaid_days + " days the company closes and its goods are auctioned."));
             }
-            if (p != null)
+            if (p != null && c.May(player.owner, Rights.Register))
             {
                 page.Button(p.open ? "Close the shop" : "Open the shop", "sign");
             }
-            page.Button("Stock and prices", "stock");
-            page.Button("Staff", "staff");
-            page.Button("Money: put in, take out", "money");
-            page.Button("Books", "books");
-            if (p != null)
+            if (c.May(player.owner, Rights.Prices | Rights.Order))
+            {
+                page.Button("Stock and prices", "stock");
+            }
+            if (c.May(player.owner, Rights.Hire))
+            {
+                page.Button("Staff and roles", "staff");
+            }
+            if (money)
+            {
+                page.Button("Money: put in, take out", "money");
+                page.Button("Books", "books");
+            }
+            if (p != null && c.May(player.owner, Rights.Manage))
             {
                 if (InShop(player.client, c))
                 {
@@ -249,7 +277,7 @@ namespace CityGame.Companies
         private MenuPage BooksPage(LifePlayer player, string arg)
         {
             Company c = FromArg(arg);
-            MenuPage page = new MenuPage { title = "Books of " + c.name, text = "The newest first. Sales are shown after the sales tax of " + Rules.sales_tax_percent.ToString("0.#") + "%." };
+            MenuPage page = new MenuPage { title = "Books of " + c.name, text = "The newest first. Sales are shown after the sales tax, which is " + TaxText + "% now." };
             for (int i = c.books.Count - 1; i >= Math.Max(0, c.books.Count - BooksOnPhone); i--)
             {
                 BookLine b = c.books[i];
@@ -263,7 +291,7 @@ namespace CityGame.Companies
         private MenuPage BankPage(LifePlayer player)
         {
             MenuPage page = new MenuPage { title = "Company accounts", text = "Your own account: " + Money.Format(Wallets.Service.GetBank(life.WalletOf(player.client))) };
-            foreach (Company c in RunBy(player.owner))
+            foreach (Company c in With(player.owner, Accounts))
             {
                 page.Button(c.name + "   " + Money.Format(Funds(c)), "open " + c.id);
             }
@@ -287,7 +315,7 @@ namespace CityGame.Companies
             page.text = "In the account: " + Money.Format(Funds(c)) + "\nYour own bank account: " + Money.Format(Wallets.Service.GetBank(life.WalletOf(player.client)));
             page.input = "Amount, like 50";
             page.Button("Put this in the company", "typed in");
-            if (player.owner == c.owner)
+            if (c.May(player.owner, Rights.Money))
             {
                 page.Button("Take this out to your own account", "typed out");
             }
@@ -308,7 +336,7 @@ namespace CityGame.Companies
         {
             LifeChange change = new LifeChange();
             Ready(c.Account);
-            if (!c.May(player.owner, Rights.Manage) || !Move(life.WalletOf(player.client), MoneyKind.Bank, c.Account, MoneyKind.Bank, cents, "To " + c.name, change))
+            if (!c.May(player.owner, Accounts) || !Move(life.WalletOf(player.client), MoneyKind.Bank, c.Account, MoneyKind.Bank, cents, "To " + c.name, change))
             {
                 return "You do not have " + Money.Format(cents) + " in your bank account.";
             }
@@ -321,14 +349,15 @@ namespace CityGame.Companies
             }
             life.Store(change);
             Refresh(c);
+            Reopen(c);
             return Money.Format(cents) + " is in the account of " + c.name + "." + (paid > 0 ? " Pay that was owed is paid." : string.Empty);
         }
 
         public string TakeOut(LifePlayer player, Company c, long cents)
         {
-            if (player.owner != c.owner || c.frozen)
+            if (!c.May(player.owner, Rights.Money) || c.frozen)
             {
-                return c.frozen ? "The town froze this company." : "Only the owner can take money out.";
+                return c.frozen ? "The town froze this company." : "You may not take money out.";
             }
             if (c.owed.Count > 0 || c.premises != null && c.premises.unpaidDays > 0)
             {
@@ -343,6 +372,10 @@ namespace CityGame.Companies
             Book(change, c, "taken out", -cents, 0, player.owner, "To " + life.NameOf(player.owner));
             life.Store(change);
             Refresh(c);
+            if (player.owner != c.owner)
+            {
+                life.TellOwner(c.owner, life.NameOf(player.owner) + " took " + Money.Format(cents) + " out of the account of " + c.name + ".");
+            }
             return Money.Format(cents) + " is in your own bank account.";
         }
 

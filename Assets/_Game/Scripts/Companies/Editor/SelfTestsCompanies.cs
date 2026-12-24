@@ -36,7 +36,10 @@ namespace CityGame.Companies.EditorTools
             Wholesaling();
             Town();
             Working();
+            Roles();
+            OldStaff();
             Unpaid();
+            Auction();
             Admins();
             WholeDay();
         }
@@ -123,34 +126,46 @@ namespace CityGame.Companies.EditorTools
             TestWalletService wallet = LifeRig.Money(0, 45000);
             LifeRig rig = new LifeRig().Join(Ann, Bob);
             string ann = Wallets.PlayerAccount(Ann);
-            Check(rig.Choose(Ann, "companydesk", "Start the company", "Test").Contains("Walk up"), "only at the desk");
+            const string Start = "cofound:bakery";
+            Check(rig.Choose(Ann, Start, "Start the company", "Test").Contains("Walk up"), "only at the desk");
             rig.desk = DeskKind.CompanyDesk;
+            string kinds = rig.Read(Ann, "companydesk");
+            for (int i = 0; i < CompanyTypes.All.Length; i++)
+            {
+                Check(kinds.Contains("Start a new company: " + CompanyTypes.All[i].name.ToLowerInvariant()), "the desk offers a " + CompanyTypes.All[i].id);
+            }
             foreach (string bad in new[] { "", "ab", "123", "Shop!", "<b>Shop</b>", new string('a', 25), "Fuck shop" })
             {
-                rig.Choose(Ann, "companydesk", "Start the company", bad);
+                rig.Choose(Ann, Start, "Start the company", bad);
             }
-            Check(rig.life.Companies.Count == 0 && wallet.GetBank(ann) == 45000, "bad names start nothing and cost nothing");
-            string answer = rig.Choose(Ann, "companydesk", "Start the company", "  Bakkerij   Zon 2 ");
+            rig.Choose(Ann, "cofound:casino", "Start the company", "Casino");
+            Check(rig.life.Companies.Count == 0 && wallet.GetBank(ann) == 45000, "bad names and unknown kinds start nothing and cost nothing");
+            string answer = rig.Choose(Ann, Start, "Start the company", "  Bakkerij   Zon 2 ");
             Company c = FirstOf(rig);
-            Check(c != null && c.name == "Bakkerij Zon 2" && wallet.GetBank(ann) == 35000 && wallet.GetBank(WalletAccounts.Government) == 10000, "started for the fee, which the town gets: " + answer);
-            Check(rig.Choose(Bob, "companydesk", "Start the company", "bakkerij zon2").Contains("already") && wallet.GetBank(Wallets.PlayerAccount(Bob)) == 45000, "a name exists once");
-            rig.Choose(Ann, "companydesk", "Start the company", "Tweede");
-            rig.Choose(Ann, "companydesk", "Start the company", "Derde");
-            rig.Choose(Ann, "companydesk", "Start the company", "Vierde");
-            Check(rig.life.Companies.OwnedBy(1).Count == 3 && wallet.GetBank(ann) == 15000, "three at most");
-            MenuPage page = rig.life.Open(Bob, "companydesk", out _);
+            Check(c != null && c.name == "Bakkerij Zon 2" && wallet.GetBank(ann) == 40000 && wallet.GetBank(WalletAccounts.Government) == 5000, "started for the fee, which the town gets: " + answer);
+            Check(c.type.id == CompanyTypes.Bakery && c.Can(Ability.Cooks) && !c.Can(Ability.Farms) && c.roles.Count == 3 && c.Newcomer.name == "Baker", "it is a bakery, with roles to start with");
+            Check(rig.Choose(Bob, Start, "Start the company", "bakkerij zon2").Contains("already") && wallet.GetBank(Wallets.PlayerAccount(Bob)) == 45000, "a name exists once");
+            foreach (string more in new[] { "Tweede", "Derde", "Vierde", "Vijfde" })
+            {
+                rig.Choose(Ann, "cofound:shop", "Start the company", more);
+            }
+            Check(rig.life.Companies.OwnedBy(1).Count == 5 && wallet.GetBank(ann) == 20000, "as many as you like");
+            rig.life.config.company.most_per_player = 5;
+            rig.Choose(Ann, "cofound:shop", "Start the company", "Zesde");
+            Check(rig.life.Companies.OwnedBy(1).Count == 5 && wallet.GetBank(ann) == 20000, "or as many as the config file says");
+            MenuPage page = rig.life.Open(Bob, "cofound:shop", out _);
             string act = page.rows.Find(r => r.text.StartsWith("Start the")).act;
             rig.life.Choose(Bob, page.key, page.serial, act, "Dubbel", out _);
             rig.life.Choose(Bob, page.key, page.serial, act, "Dubbel twee", out _);
-            Check(rig.life.Companies.OwnedBy(2).Count == 1 && wallet.GetBank(Wallets.PlayerAccount(Bob)) == 35000, "a double click starts one company");
+            Check(rig.life.Companies.OwnedBy(2).Count == 1 && wallet.GetBank(Wallets.PlayerAccount(Bob)) == 40000, "a double click starts one company");
             rig.Choose(Ann, "cologo:" + c.id, "Picture");
             rig.Choose(Bob, "cologo:" + c.id, "Picture");
             Check(c.icon == 1, "only the owner changes the logo");
             wallet.TryTransfer(WalletAccounts.External, MoneyKind.Bank, c.Account, MoneyKind.Bank, 777, "test");
             rig.Choose(Ann, "companydesk", "Stop Bakkerij");
-            Check(rig.life.Companies.Find(c.id) == null && wallet.GetBank(ann) == 15777 && wallet.GetBank(c.Account) == 0, "a company that stops gives its money to the owner");
+            Check(rig.life.Companies.Find(c.id) == null && wallet.GetBank(ann) == 20777 && wallet.GetBank(c.Account) == 0, "a company that stops gives its money to the owner");
             LifeRig next = new LifeRig(null, new StoreReplay(rig).data);
-            Check(next.life.Companies.Count == 3 && next.life.Companies.Search("dubbel") != null, "the others are there after a restart");
+            Check(next.life.Companies.Count == 5 && next.life.Companies.Search("dubbel") != null && next.life.Companies.Search("Tweede").roles.Count == 2, "the others are there after a restart");
         }
 
         private static void Renting()
@@ -168,8 +183,8 @@ namespace CityGame.Companies.EditorTools
             MenuPage bobs = rig.life.Open(Bob, address, out _);
             rig.life.Choose(Ann, address, anns.serial, anns.rows[0].act, string.Empty, out string got);
             rig.life.Choose(Bob, address, bobs.serial, bobs.rows[0].act, string.Empty, out string late);
-            Check(all.At(Shop) == a && b.premises == null && wallet.GetBank(Wallets.PlayerAccount(Bob)) == 40000, "two want one building: the first gets it, the other pays nothing: " + got + " / " + late);
-            Check(wallet.GetBank(Wallets.PlayerAccount(Ann)) == 38000 && wallet.GetBank(WalletAccounts.Government) == 22000, "the first day is paid at once");
+            Check(all.At(Shop) == a && b.premises == null && wallet.GetBank(Wallets.PlayerAccount(Bob)) == 45000, "two want one building: the first gets it, the other pays nothing: " + got + " / " + late);
+            Check(wallet.GetBank(Wallets.PlayerAccount(Ann)) == 43000 && wallet.GetBank(WalletAccounts.Government) == 12000, "the first day is paid at once");
             Check(a.Has(FittingKind.Shelf, true) && a.Has(FittingKind.Register, true) && a.fittings.Count == 2, "with a shelf and a register");
             Check(all.Rent(rig.life.Player(Ann), a, Shop + 1).Contains("already") && all.Rent(rig.life.Player(Bob), b, 320).Contains("not for rent"), "one building per company, and never the supermarket");
             IslandBuilding shop = ShopFloor.Of(Shop);

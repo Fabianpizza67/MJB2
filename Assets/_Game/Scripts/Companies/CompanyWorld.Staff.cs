@@ -13,32 +13,20 @@ namespace CityGame.Companies
 
         private void AddStaffMenus()
         {
-            life.AddMenu("costaff", MayRun, StaffPage, StaffAct);
-            life.AddMenu("member", MayRun, MemberPage, MemberAct);
+            life.AddMenu("costaff", For(Rights.Hire), StaffPage, StaffAct);
+            life.AddMenu("member", For(Rights.Hire), MemberPage, MemberAct);
             life.AddMenu("cojobs", (p, a) => life.CanReach(p.client, DeskKind.JobBoard) ? null : "Walk up to the job board first.", (p, a) => LookingPage(p), (p, a, act, t) => LookingAct(p, act));
         }
 
-        private string MayRun(LifePlayer player, string arg)
+        private static void WriteStaff(LifeChange change, Company c, Staff s)
         {
-            Company c = FromArg(arg.Split('.')[0]);
-            return c != null && c.May(player.owner, Rights.Manage) ? null : "That is not your company.";
+            change.Write(LifeTables.CompanyStaff, c.id, s.account, (int)s.state, s.pay, s.rights, s.since, s.role, s.dayPay);
         }
 
-        private void WriteStaff(LifeChange change, Company c, Staff s)
+        private static string RoleName(Company c, Staff s)
         {
-            change.Write(LifeTables.CompanyStaff, c.id, s.account, (int)s.state, s.pay, s.rights, s.since);
-        }
-
-        private static string RightsText(int rights)
-        {
-            if ((rights & Rights.Manage) != 0)
-            {
-                return "manager";
-            }
-            string text = (rights & Rights.Restock) != 0 ? "restock" : string.Empty;
-            text += (rights & Rights.Prices) != 0 ? (text.Length > 0 ? ", " : string.Empty) + "prices" : string.Empty;
-            text += (rights & Rights.Register) != 0 ? (text.Length > 0 ? ", " : string.Empty) + "register" : string.Empty;
-            return text.Length > 0 ? text : "nothing special";
+            CompanyRole r = c.RoleOf(s.role);
+            return r != null ? r.name : "Helper";
         }
 
         // ---------------------------------------------------------------- the people who run it
@@ -51,6 +39,10 @@ namespace CityGame.Companies
                 title = "Staff of " + c.name, text = "Staff who work at least " + life.config.jobs.minutes_needed + " minutes a day get their pay at midnight from the account of the company. They start at the cash register."
             };
             page.Button(c.listed ? "On the job board: yes (change to no)" : "On the job board: no (change to yes)", "listed");
+            if (c.May(player.owner, Rights.Manage))
+            {
+                page.Button("Roles: what people may do and what they earn", "roles");
+            }
             for (int i = 0; i < c.staff.Count; i++)
             {
                 Staff s = c.staff[i];
@@ -66,7 +58,7 @@ namespace CityGame.Companies
                 }
                 else if (s.state == StaffState.Works)
                 {
-                    page.Button(name + "   " + Money.Format(s.pay) + " a day   (" + RightsText(s.rights) + ")", "see " + s.account);
+                    page.Button(name + "   " + RoleName(c, s) + "   " + Money.Format(s.pay) + " a day", "see " + s.account);
                 }
             }
             for (int i = 0; i < c.owed.Count; i++)
@@ -74,7 +66,7 @@ namespace CityGame.Companies
                 page.Line("Owed to " + life.NameOf(c.owed[i].account) + " for " + c.owed[i].day + ": " + Money.Format(c.owed[i].cents));
             }
             page.input = "Name, username or citizen number";
-            page.Button("Invite this person", "typed invite");
+            page.Button("Invite this person as " + c.Newcomer.name.ToLowerInvariant(), "typed invite");
             return page.Button("Back", "back");
         }
 
@@ -86,8 +78,17 @@ namespace CityGame.Companies
                 life.GoTo("co:" + c.id);
                 return null;
             }
+            if (act == "roles")
+            {
+                life.GoTo("coroles:" + c.id);
+                return null;
+            }
             if (act == "listed")
             {
+                if (c.closed)
+                {
+                    return ClosedText(c);
+                }
                 c.listed = !c.listed;
                 LifeChange change = new LifeChange();
                 WriteCompany(change, c);
@@ -126,26 +127,36 @@ namespace CityGame.Companies
             {
                 return s.state == StaffState.Works ? "That person already works here." : "That person is already invited.";
             }
-            if (c.staff.Count >= MostStaff)
+            if (c.staff.Count >= MostStaff || c.closed)
             {
-                return "You have enough people.";
+                return c.closed ? ClosedText(c) : "You have enough people.";
             }
             Join(c, who.id, s, StaffState.Invited);
-            life.TellOwner(who.id, c.name + " wants to hire you for " + Money.Format(Rules.wage_cents) + " a day. Answer in the Company app on your phone or at the job board.");
+            life.TellOwner(who.id, c.name + " wants to hire you as " + c.Newcomer.name.ToLowerInvariant() + " for " + Money.Format(c.Newcomer.pay)
+                + " a day. Answer in the Company app on your phone or at the job board.");
             return "Invited. " + life.NameOf(who.id) + " can say yes on the phone or at the job board.";
         }
 
         private void Join(Company c, long account, Staff s, StaffState state)
         {
-            if (s == null)
+            LifeChange change = new LifeChange();
+            bool fresh = s == null;
+            if (fresh)
             {
-                s = new Staff { account = account, pay = Rules.wage_cents, rights = Rights.Restock | Rights.Register };
+                s = new Staff { account = account };
                 c.staff.Add(s);
             }
+            bool again = !fresh && s.state == StaffState.Left;
             s.state = state;
             s.since = life.Now();
-            LifeChange change = new LifeChange();
-            WriteStaff(change, c, s);
+            if (fresh || again)
+            {
+                TakeRole(change, c, s, c.Newcomer);
+            }
+            else
+            {
+                WriteStaff(change, c, s);
+            }
             if (state == StaffState.Works && c.premises != null && !HasKey(account, c))
             {
                 SetKeys(change, c, account, 1);
@@ -164,7 +175,8 @@ namespace CityGame.Companies
             }
             Join(c, account, s, StaffState.Works);
             string name = life.NameOf(account);
-            life.TellOwner(account, "You work for " + c.name + " now. Start at the cash register" + (c.premises != null ? " in " + ShopFloor.Address(c.premises.building) : string.Empty) + ". You have a key.");
+            life.TellOwner(account, "You work for " + c.name + " now, as " + RoleName(c, s).ToLowerInvariant() + ". Start at the cash register"
+                + (c.premises != null ? " in " + ShopFloor.Address(c.premises.building) : string.Empty) + ". You have a key.");
             if (from == StaffState.Invited)
             {
                 life.TellOwner(c.owner, name + " works for " + c.name + " now.");
@@ -198,20 +210,20 @@ namespace CityGame.Companies
             {
                 return page.Line("This person does not work here any more.").Button("Back", "back");
             }
-            page.text = "Works here since " + DutchTime.FromUtc(s.since).ToString("d-M-yyyy") + ". Today: " + life.MinutesToday(s.account, c.Duty) + " minutes. Pay: " + Money.Format(s.pay) + " a day.";
+            page.text = "Works here since " + DutchTime.FromUtc(s.since).ToString("d-M-yyyy") + " as " + RoleName(c, s).ToLowerInvariant() + ", " + Money.Format(s.pay) + " a day. May: "
+                + Rights.Text(s.rights) + ". Today: " + life.MinutesToday(s.account, c.Duty) + " minutes.";
             if (!MayChange(player, c, s))
             {
                 return page.Line("Only the owner can change this.").Button("Back", "back");
             }
-            page.Button("May restock: " + ((s.rights & Rights.Restock) != 0 ? "yes" : "no"), "right " + Rights.Restock);
-            page.Button("May change prices: " + ((s.rights & Rights.Prices) != 0 ? "yes" : "no"), "right " + Rights.Prices);
-            page.Button("May open and close at the register: " + ((s.rights & Rights.Register) != 0 ? "yes" : "no"), "right " + Rights.Register);
-            if (player.owner == c.owner)
+            for (int i = 0; i < c.roles.Count; i++)
             {
-                page.Button("Manager (everything but taking money out): " + ((s.rights & Rights.Manage) != 0 ? "yes" : "no"), "right " + Rights.Manage);
+                CompanyRole r = c.roles[i];
+                if (r.id != s.role && MayGive(player.owner, c, r.rights))
+                {
+                    page.Button("Make " + r.name.ToLowerInvariant() + "   " + Money.Format(r.pay) + " a day", "role " + r.id);
+                }
             }
-            page.input = "New pay per day, like 60";
-            page.Button("Set this pay", "typed pay");
             page.Button("Fire " + life.NameOf(s.account), "fire", true);
             return page.Button("Back", "back");
         }
@@ -223,10 +235,10 @@ namespace CityGame.Companies
             return s != null && s.state == StaffState.Works ? s : null;
         }
 
-        /// <summary>A manager cannot change managers, also not themselves.</summary>
+        /// <summary>Whoever hires cannot change managers and others who hire, also not themselves.</summary>
         private static bool MayChange(LifePlayer player, Company c, Staff s)
         {
-            return player.owner == c.owner || (s.rights & Rights.Manage) == 0;
+            return MayGive(player.owner, c, s.rights);
         }
 
         private string MemberAct(LifePlayer player, string arg, string act, string typed)
@@ -250,29 +262,17 @@ namespace CityGame.Companies
                 PartWays(c, s);
                 return name + " does not work here any more.";
             }
-            if (act == "typed pay")
-            {
-                if (!Money.TryParseEuros(typed, out long cents) || cents < 0 || cents > Rules.max_wage_cents)
-                {
-                    return "Type an amount up to " + Money.Format(Rules.max_wage_cents) + ".";
-                }
-                s.pay = cents;
-                life.TellOwner(s.account, "Your pay at " + c.name + " is " + Money.Format(cents) + " a day now.");
-            }
-            else if (act.StartsWith("right ", StringComparison.Ordinal) && int.TryParse(act.Substring(6), out int right)
-                && (right == Rights.Restock || right == Rights.Prices || right == Rights.Register || right == Rights.Manage && player.owner == c.owner))
-            {
-                s.rights ^= right;
-            }
-            else
+            CompanyRole role = act.StartsWith("role ", StringComparison.Ordinal) && IdOf(act.Substring(5), out long id) ? c.RoleOf(id) : null;
+            if (role == null || !MayGive(player.owner, c, role.rights))
             {
                 return null;
             }
             LifeChange change = new LifeChange();
-            WriteStaff(change, c, s);
+            TakeRole(change, c, s, role);
             life.Store(change);
+            life.TellOwner(s.account, "You are " + role.name.ToLowerInvariant() + " at " + c.name + " now, for " + Money.Format(role.pay) + " a day. You may: " + Rights.Text(role.rights) + ".");
             life.Notify(s.account, LifeView.Phone);
-            return "Changed.";
+            return life.NameOf(s.account) + " is " + role.name.ToLowerInvariant() + " now.";
         }
 
         /// <summary>Quit or fired: work stops now, the key goes back, and a day that was worked long enough is still paid.</summary>
@@ -310,7 +310,7 @@ namespace CityGame.Companies
             foreach (Company c in companies.Values)
             {
                 Staff s = c.StaffOf(player.owner);
-                if (!c.listed || c.frozen || c.owner == player.owner || s != null && s.state != StaffState.Left && s.state != StaffState.Asked)
+                if (!c.listed || c.frozen || c.closed || c.owner == player.owner || s != null && s.state != StaffState.Left && s.state != StaffState.Asked)
                 {
                     continue;
                 }
@@ -321,7 +321,7 @@ namespace CityGame.Companies
                 }
                 else
                 {
-                    page.Button("Ask for work at " + c.name + where, "ask " + c.id);
+                    page.Button("Ask for work at " + c.name + where + ": " + c.Newcomer.name.ToLowerInvariant() + ", " + Money.Format(c.Newcomer.pay) + " a day", "ask " + c.id);
                 }
             }
             if (page.rows.Count == 0)
@@ -338,7 +338,7 @@ namespace CityGame.Companies
                 Staff s = c.StaffOf(player.owner);
                 if (s != null && s.state == StaffState.Invited)
                 {
-                    page.Button("Say yes: work for " + c.name + " for " + Money.Format(s.pay) + " a day", "yes " + c.id);
+                    page.Button("Say yes: work for " + c.name + " as " + RoleName(c, s).ToLowerInvariant() + " for " + Money.Format(s.pay) + " a day", "yes " + c.id);
                     page.Button("Say no to " + c.name, "nothanks " + c.id);
                 }
             }
@@ -357,7 +357,7 @@ namespace CityGame.Companies
                 return InviteAct(player, act);
             }
             Staff s = c.StaffOf(player.owner);
-            if (!c.listed || c.owner == player.owner || s != null && s.state != StaffState.Left || c.staff.Count >= MostStaff)
+            if (!c.listed || c.closed || c.owner == player.owner || s != null && s.state != StaffState.Left || c.staff.Count >= MostStaff)
             {
                 return "That is not possible now.";
             }
@@ -390,23 +390,28 @@ namespace CityGame.Companies
             owed = false;
             Company c = OfDuty(duty);
             Staff s = c?.StaffOf(account);
-            if (s == null || s.state < StaffState.Works || s.pay <= 0)
+            long cents = s == null || s.state < StaffState.Works ? 0 : Math.Max(s.pay, s.dayPay);
+            if (cents <= 0)
             {
                 return 0;
             }
-            if (!PayPerson(c, account, day, s.pay, change))
+            if (s.dayPay > 0)
             {
-                owed = true;
-                c.owed.Add(new OwedPay { account = account, day = day, cents = s.pay });
-                change.Write(LifeTables.Owed, c.id, account, day, s.pay);
-                Book(change, c, "owed", 0, 0, account, "Pay of " + Money.Format(s.pay) + " for " + life.NameOf(account) + " (" + day + ") could not be paid");
-                life.TellOwner(c.owner, c.name + " could not pay " + life.NameOf(account) + " " + Money.Format(s.pay) + ". Put money in its account.");
-                life.TellOwner(account, c.name + " could not pay you " + Money.Format(s.pay) + " yet. It is written down.");
-                Refresh(c);
-                return s.pay;
+                s.dayPay = 0;
+                WriteStaff(change, c, s);
+            }
+            owed = !PayPerson(c, account, day, cents, change);
+            if (owed)
+            {
+                c.owed.Add(new OwedPay { account = account, day = day, cents = cents });
+                change.Write(LifeTables.Owed, c.id, account, day, cents);
+                Book(change, c, "owed", 0, 0, account, "Pay of " + Money.Format(cents) + " for " + life.NameOf(account) + " (" + day + ") could not be paid");
+                life.TellOwner(c.owner, c.name + " could not pay " + life.NameOf(account) + " " + Money.Format(cents) + ". Put money in its account: after " + Rules.wage_unpaid_days
+                    + " days the company closes and its goods are auctioned.");
+                life.TellOwner(account, c.name + " could not pay you " + Money.Format(cents) + " yet. It is written down.");
             }
             Refresh(c);
-            return s.pay;
+            return cents;
         }
 
         private bool PayPerson(Company c, long account, string day, long cents, LifeChange change)
