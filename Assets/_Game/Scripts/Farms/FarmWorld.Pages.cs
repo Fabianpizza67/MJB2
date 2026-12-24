@@ -282,13 +282,13 @@ namespace CityGame.Farms
                 f.care = Math.Max(f.care, 1d);
                 f.ripe = f.ripe ?? life.Now();
                 Done(f, new LifeChange());
-                life.Persistence.LogAdmin(by, "made " + PolderPlan.Name(f.index) + " ripe");
+                life.LogAdmin(by, "made " + PolderPlan.Name(f.index) + " ripe");
                 return PolderPlan.Name(f.index) + " is ripe.";
             }
             if (name == "freefield")
             {
                 GiveUp(f, "Taken back by the town");
-                life.Persistence.LogAdmin(by, "took back " + PolderPlan.Name(f.index));
+                life.LogAdmin(by, "took back " + PolderPlan.Name(f.index));
                 return PolderPlan.Name(f.index) + " is for rent again.";
             }
             string about = PolderPlan.Name(f.index) + ", " + CompanyOf(f).name + ": " + About(f);

@@ -25,6 +25,7 @@ namespace CityGame.World.Coast
             Roads(roads, p);
             Pads(roads, p);
             Boats.BoatPlaces.Build(PropKit.Group(coast, "BoatPlaces"), p);
+            Farms.Scene.PolderScenery.Solids(PropKit.Group(coast, "PolderMill"), p);
             Bikes.BikePlaces.Build(PropKit.Group(coast, "BikePlaces"), p);
             Transit.BusPlaces.Build(PropKit.Group(coast, "BusPlaces"), p);
             Races.RacePlaces.Build(PropKit.Group(coast, "Racetrack"), p);

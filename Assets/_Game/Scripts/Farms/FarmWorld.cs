@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using CityGame.Companies;
 using CityGame.Economy;
 using CityGame.Life;
-using CityGame.World.Weather;
+using CityGame.World;
 using UnityEngine;
 
 namespace CityGame.Farms
@@ -422,12 +422,13 @@ namespace CityGame.Farms
                 return false;
             }
             f.made += hours * f.animals * crop.Month(DutchTime.FromUtc(now).Month) / crop.hours * crop.yield;
-            int whole = (int)Math.Min(f.made, Rules.store_most);
+            // A little is added for the rounding of the hours.
+            int whole = (int)Math.Min(f.made + 0.0001d, Rules.store_most);
             if (whole <= 0)
             {
                 return false;
             }
-            f.made -= whole;
+            f.made = Math.Max(0d, f.made - whole);
             int put = PutAway(change, f, Items.WithStars(crop.item, f.fed > now ? 2 : 1), whole);
             f.made = put < whole ? 0d : f.made;
             return put > 0;

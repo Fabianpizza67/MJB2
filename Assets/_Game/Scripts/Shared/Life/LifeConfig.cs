@@ -153,6 +153,7 @@ namespace CityGame.Life
         public CompanyRules company = new CompanyRules();
         public GoodsRules goods = new GoodsRules();
         public PaperRules papers = new PaperRules();
+        public FarmRules farm = new FarmRules();
         public CarTradeRules cars = new CarTradeRules();
         public WaterRules water = new WaterRules();
         public RaceRules races = new RaceRules();
@@ -229,6 +230,7 @@ namespace CityGame.Life
             company.Limit();
             goods.Limit();
             papers.Limit();
+            farm.Limit();
             cars.Limit();
             water.Limit();
             races.Limit();

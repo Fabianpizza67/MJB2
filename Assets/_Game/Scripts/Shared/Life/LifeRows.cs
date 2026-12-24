@@ -109,13 +109,18 @@ namespace CityGame.Life
             "contract_id", "account_id", "place", "company_id", "name", "strokes", "signed_at", "copied");
         public static readonly LifeTable Signatures = new LifeTable("signatures", 1, false, 0, "account_id", "strokes", "drawn_at");
 
+        // Migration 026.
+        public static readonly LifeTable FarmFields = new LifeTable("farm_fields", 1, false, 0,
+            "field", "company_id", "rent_day", "unpaid_days", "crop", "seeds", "cells", "grown", "hours", "care", "counted_at", "ripe_at", "animals", "fed_until", "made");
+        public static readonly LifeTable FarmStore = new LifeTable("farm_store", 2, false, 0, "field", "item", "amount", "mark");
+
         public static readonly LifeTable[] All =
         {
             Citizens, Slots, Drops, Jobs, Duty, Pay, Fines, Records, Detentions, Crimes, Stolen, Gear, FirstHour,
             Companies, CompanyStaff, CompanyKeys, Premises, Fittings, Stock, Boxes, Orders, Bought, CompanyDays, Owed, CompanyLedger, TownLedger,
             CarPapers, CarAdverts, CarSales, Licences, Stations, DrivingTests,
             Boats, BoatKeys, BoatRentals, RaceStakes, RaceRecords, RaceLog,
-            Bikes,
+            Bikes, FarmFields, FarmStore,
             CompanyRoles, AuctionLots, TownRules,
             Contracts, ContractSigners, Signatures
         };
