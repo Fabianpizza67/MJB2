@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.usermc.cityadmin.widget.StatusWidget
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -103,6 +104,10 @@ class AdminModel(application: Application) : AndroidViewModel(application) {
         } else {
             problems[path] = reply.message
         }
+        if (path == "status") {
+            if (reply.ok && screen == Screen.Home) vault.seeErrors(reply.json.optInt("errors"), System.currentTimeMillis())
+            StatusWidget.show(getApplication(), reply)
+        }
     }
 
     private fun seeWarnings(json: JSONObject) {
@@ -110,6 +115,7 @@ class AdminModel(application: Application) : AndroidViewModel(application) {
         if (newest > seenWarning) {
             seenWarning = newest
             vault.seenWarning = newest
+            StatusWidget.draw(getApplication())
         }
     }
 
@@ -155,6 +161,7 @@ class AdminModel(application: Application) : AndroidViewModel(application) {
         seenWarning = 0
         question = null
         ReachWorker.stop(getApplication())
+        StatusWidget.showNotPaired(getApplication())
         PushService.stop(getApplication())
         pairProblem = "This phone was removed on the server. Pair it again to go on."
     }

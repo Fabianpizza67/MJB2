@@ -50,6 +50,18 @@ class KeyVault(context: Context) {
         get() = prefs.getLong(SEEN, 0)
         set(value) = prefs.edit { putLong(SEEN, value) }
 
+    /** The number of errors the server had when the owner last looked at the home screen of the app, at [now]. */
+    fun seeErrors(count: Int, now: Long) = prefs.edit {
+        putInt(SEEN_ERRORS, count)
+        putLong(SEEN_ERRORS_AT, now)
+    }
+
+    /** How many of the [count] errors at the time [at] came after that. The server counts from its start, so after a restart all of them are new. */
+    fun newErrors(count: Int, uptimeSeconds: Long, at: Long): Int {
+        val restarted = at - uptimeSeconds * 1000 > prefs.getLong(SEEN_ERRORS_AT, 0)
+        return if (restarted) count else maxOf(0, count - prefs.getInt(SEEN_ERRORS, 0))
+    }
+
     /** The background check found the server unreachable and said so. */
     var toldUnreachable: Boolean
         get() = prefs.getBoolean(UNREACHABLE, false)
@@ -84,6 +96,8 @@ class KeyVault(context: Context) {
         const val TAG_BITS = 128
         const val TOKEN = "token"
         const val SEEN = "seen_warning"
+        const val SEEN_ERRORS = "seen_errors"
+        const val SEEN_ERRORS_AT = "seen_errors_at"
         const val UNREACHABLE = "told_unreachable"
         const val HISTORY = "console_history"
         const val HISTORY_KEPT = 30

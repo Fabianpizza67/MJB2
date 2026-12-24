@@ -1,4 +1,18 @@
 <resources>
     <color name="terracotta">#C4613F</color>
     <color name="cream">#FBF3E6</color>
+    <!-- The widget: the same colours as in Theme.kt. -->
+    <color name="widget_back">#FFFAF1</color>
+    <color name="widget_ink">#3B2A20</color>
+    <color name="widget_quiet">#6E5848</color>
+    <color name="widget_primary">#B4532F</color>
+    <color name="widget_alert">#A5281F</color>
+    <color name="widget_good_back">#DFE7D3</color>
+    <color name="widget_good">#34452A</color>
+    <color name="widget_attention_back">#F8E3B4</color>
+    <color name="widget_attention">#5C3F08</color>
+    <color name="widget_bad_back">#F8D5CF</color>
+    <color name="widget_bad">#6E140E</color>
+    <color name="widget_plain_back">#F1E4D0</color>
+    <color name="widget_plain">#6E5848</color>
 </resources>

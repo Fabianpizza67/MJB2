@@ -1,3 +1,17 @@
 <resources>
     <color name="cream">#211813</color>
+    <!-- The widget: the same colours as in Theme.kt. -->
+    <color name="widget_back">#2D221B</color>
+    <color name="widget_ink">#F1E3D3</color>
+    <color name="widget_quiet">#D0BBA7</color>
+    <color name="widget_primary">#E99A78</color>
+    <color name="widget_alert">#F2A297</color>
+    <color name="widget_good_back">#3D4D33</color>
+    <color name="widget_good">#DCE9CF</color>
+    <color name="widget_attention_back">#5B4312</color>
+    <color name="widget_attention">#FBE5B8</color>
+    <color name="widget_bad_back">#722A22</color>
+    <color name="widget_bad">#FFDAD4</color>
+    <color name="widget_plain_back">#43342A</color>
+    <color name="widget_plain">#D0BBA7</color>
 </resources>

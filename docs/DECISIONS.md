@@ -2756,3 +2756,17 @@ What was found: there is no moving computer traffic, so a bus never meets anothe
 ### Version
 
 - Protocol 21 and build 14, because there are new messages. No migration.
+
+## Admin app: widget for the home screen (decisions made while unattended)
+
+- **Left out, because the server does not give it:** processor load (CPU) and the time of the last backup. The server was not changed for it.
+- **It asks only `/admin/status`,** with the key the app already has. Only the numbers the widget shows are kept on the phone; the lines of the log in that answer, which can have names in them, are not kept.
+- **"New"** is: errors since the owner last had the first screen of the app open (after a restart of the server all of them), warnings not looked at yet, open reports and plans that wait.
+- **No old numbers:** a failed look throws the earlier numbers away and only says when the last contact was. When Android puts off the look in the background, the numbers go away by themselves after 35 to 45 minutes.
+- **"Offline" and "No connection" are different things:** the second one means that the phone itself has no internet, so nothing is known about the server.
+- **The lock:** the app has no lock of its own (see part 3 above), so a tap opens it behind the lock of the phone. None was added. The widget is for the home screen only, not for the lock screen.
+- **Made with the widgets of Android itself,** without a new library. Five shapes, from 2 x 1 up; the home screen picks the one that fits.
+- **While the app is open** it passes its own answers on to the widget.
+- **Version 1.1** (code 2), signed with the same key, so it installs over 1.0 and the phone stays paired.
+- **Checked** on an emulator (Android 16) with a made up server: every kind of answer, server gone, phone offline, light and dark, large letters, four of the five shapes (not the low narrow one), old numbers, the look in the background (started by hand), an app update and a phone removed on the server.
+  The signed release build was only tried unpaired. **Not checked:** a real phone, the live server, Android 11 (which has its own way to choose the shape) and other brands of home screens.

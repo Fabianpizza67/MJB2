@@ -555,6 +555,9 @@ Once per VM, after a server with this has been installed with `update-server.sh`
   `sudo systemctl stop cityserver-watch.timer`. **It runs on the VM, so it cannot tell anything when the whole VM or its internet is down;** the app
   itself also looks about every 15 minutes, which does cover that.
 
+**The widget.** "Server status" on the home screen asks `/admin/status` about every 15 minutes and after a tap on its button, so the server log has
+a line for each time. It shows no numbers when the server did not answer. CPU load and the last backup are not in that answer.
+
 **Building the app.** It needs the Android SDK and JDK 17 or newer. In `Assets/_Game/Settings/Local/` (ignored by git) it reads `cityadmin.properties`
 (`server_url`, `key_alias`, `key_password`, `store_password`), the signing key `cityadmin.jks` and `google-services.json`. Then, in `android-admin`:
 `gradlew :app:assembleRelease`, and copy `app/build/outputs/apk/release/app-release.apk` to `Builds/Admin/CityAdmin.apk`. Raise `versionCode` in
