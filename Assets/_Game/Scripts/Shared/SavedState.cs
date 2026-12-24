@@ -65,6 +65,15 @@ namespace CityGame.Net
         public bool clockFrozen;
     }
 
+    /// <summary>What admins changed for the people and traffic of the computer. Null = never changed, so life.config.json decides.</summary>
+    public struct SavedTown
+    {
+        public int? people;
+        public int? traffic;
+        public int? police;
+        public bool? paused;
+    }
+
     /// <summary>
     /// Where the shop keeps its state. Null in development host mode (nothing is saved there); the dedicated
     /// server provides one that reads what was loaded at start and queues every change for the database.

@@ -517,13 +517,14 @@ need build 11 or 12 again, because the server refuses clients of another protoco
 | `townpause`, `towngo` | everything stands still, and goes on |
 | `townclear` | takes all of them away now; they come back slowly, unless it is paused |
 
-They are also under F10, tab "Town", with the same rights and the same admin log. The settings are kept in `town.settings.json` next to the server. The other numbers are in the block `town` of `life.config.json`;
+They are also under F10, tab "Town", with the same rights and the same admin log. What is changed there is kept in the database (table `town_settings`, migration 021). The other numbers are in the block `town` of `life.config.json`;
 a file without it works with the defaults. When the server or the players cannot keep up, lower `townpeople` and `towntraffic` first.
 
 This is game protocol 21 (build 14). There is no migration. Publish the client first, then deploy the server.
 
-Live since 24 December 2026. **On the VM the settings of the tab "Town" only count until the server restarts:** the service may not write in its own folder, where `town.settings.json` belongs. The answer to the
-command says so. Numbers that have to stay go in the block `town` of `life.config.json`.
+Live since 24 December 2026. **In that first version the settings of the tab "Town" only count until the server restarts:** it kept them in a file in its own folder, where the service may not write.
+From migration 021 on they are in the database. The block `town` of `life.config.json` is the default: a number counts until that same setting is changed in F10, on the console or in the admin app, also when
+the file is edited later. To follow the file again: stop the server, `DELETE FROM town_settings;` and start it. The migration runs by itself and only adds a table; the server of build 14 still starts on it.
 
 ### The private admin API
 

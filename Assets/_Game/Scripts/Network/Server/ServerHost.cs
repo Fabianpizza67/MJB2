@@ -163,6 +163,7 @@ namespace CityGame.Network.Server
             PhoneDirectory phones = await Task.Run(() => store.LoadPhoneDirectory());
             CityGame.Homes.SavedHomes homes = await Task.Run(() => store.LoadHomes());
             CityGame.Life.LifeData life = await Task.Run(() => store.LoadLife());
+            SavedTown town = await Task.Run(() => store.LoadTown());
             if (this == null || closed)
             {
                 return;
@@ -183,7 +184,7 @@ namespace CityGame.Network.Server
             CharacterService.Logged += ServerLog.Info;
             StartVehicles(vehicles);
             StartHomes(homes);
-            StartLife(life);
+            StartLife(life, town);
             StartPhones(phones);
             RestoreWorld(world);
             StartNetwork();

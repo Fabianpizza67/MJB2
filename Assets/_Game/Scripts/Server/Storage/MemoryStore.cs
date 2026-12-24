@@ -42,6 +42,7 @@ namespace CityGame.Server
         private readonly List<Row>[] logs = { new List<Row>(), new List<Row>(), new List<Row>() };
         private readonly Func<DateTime> clock;
         private SavedWorld world;
+        private SavedTown town;
         private string lastBatch;
         private long nextId = 1;
 
@@ -175,6 +176,15 @@ namespace CityGame.Server
             lock (gate)
             {
                 return world;
+            }
+        }
+
+        public SavedTown LoadTown()
+        {
+            Ping();
+            lock (gate)
+            {
+                return town;
             }
         }
 

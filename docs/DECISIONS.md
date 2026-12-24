@@ -2782,3 +2782,14 @@ What was found: there is no moving computer traffic, so a bus never meets anothe
 - **Live checks:** protocol 21, /health ok also from outside, no restarts, no errors. All 76 tables have the same number of rows, except one more line in the admin log (the stop of the update). Money, accounts, characters, apartments, phones and bikes are identical; of the 9 cars only the save time changed. The admin API gives 401 without the key and the phone is still paired.
 - **Not tested:** logging in to the live server with build 14, so also the town with players on it there; the admin app itself against protocol 21; the Mac and Linux clients; the update from build 13 by the button.
 - The scratch database, its user and the working folder on the VM were removed by name.
+
+## Town settings survive a restart (decisions made while unattended)
+
+- **The settings of the F10 tab "Town" are in the database now,** in the new table `town_settings` (migration 021), through the same write queue as everything else. So nothing about the rights of the service or the VM changes, the nightly backup has them too, and a change made while the database is away is stored later.
+- **Each setting by itself:** only what an admin really changed is stored. The others keep following `life.config.json`, also when that file is edited later.
+- **`town.settings.json` is not read any more.** The live server never could write it. With `-nodb` nothing is kept, like everything else there.
+- **Going back to the default** of the file has no button: typing the same percent stores it as a choice. How to do it by hand is in SERVER.md.
+- **Protocol 21 and build 14 stay,** because clients notice nothing. Only the server has to be built and deployed again; `Builds/Server` is still the version that is live.
+- **Checked** with the built server (the Windows test build of the same code) on a real MariaDB 10.11 on this PC, in a folder it could not write in: a database made by the build 14 server got 021 by itself and only that table was added; the config counted until a setting was changed;
+  people, police and the pause came back after a normal restart and after a hard kill, while traffic followed the edited file; no errors, no file; the build 14 server still started on it. Self-tests TownLaw: 26 passed.
+- **Not checked:** the Linux build of this, a copy of the live database, and clicking it in F10 in a real client (it runs the same command as the console).

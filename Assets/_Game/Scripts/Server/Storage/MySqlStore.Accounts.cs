@@ -218,5 +218,25 @@ namespace CityGame.Server
                 }
             });
         }
+
+        public SavedTown LoadTown()
+        {
+            return Run(connection =>
+            {
+                using (MySqlCommand command = Command(connection, null, "SELECT people_percent, traffic_percent, police_percent, paused FROM town_settings WHERE id = 1"))
+                using (MySqlDataReader reader = command.ExecuteReader())
+                {
+                    if (!reader.Read())
+                    {
+                        return default;
+                    }
+                    return new SavedTown
+                    {
+                        people = reader.IsDBNull(0) ? (int?)null : reader.GetInt32(0), traffic = reader.IsDBNull(1) ? (int?)null : reader.GetInt32(1),
+                        police = reader.IsDBNull(2) ? (int?)null : reader.GetInt32(2), paused = reader.IsDBNull(3) ? (bool?)null : reader.GetBoolean(3)
+                    };
+                }
+            });
+        }
     }
 }

@@ -112,6 +112,9 @@ namespace CityGame.Server
                     world = state.world;
                     world.exists = true;
                     break;
+                case TownJob settings:
+                    town = settings.town;
+                    break;
                 case LoginLogJob login:
                     Log(LogKind.Login, login.at, LogLines.Login(login.at, login.name, login.ip, login.result));
                     break;

@@ -192,15 +192,27 @@ namespace CityGame.Town.EditorTools
         private static void Admin(TownRig t)
         {
             System.Collections.Generic.List<string> none = new System.Collections.Generic.List<string>();
-            string kept = null;
-            TownWorld.Keep = json => kept = json;
+            CityGame.Net.SavedTown kept = default;
+            int times = 0;
+            TownWorld.Keep = changed =>
+            {
+                kept = changed;
+                times++;
+            };
+            t.rig.life.Admin("test", "town", none);
+            SelfTests.Check(times == 0 && !t.Town.IsChanged, "admin: looking stores nothing");
             t.rig.life.Admin("test", "townpeople", new System.Collections.Generic.List<string> { "50" });
             t.rig.life.Admin("test", "townpause", none);
             TownWorld.Keep = null;
-            SelfTests.Check(t.Town.Rules.people_percent == 50 && t.Town.Rules.paused && kept != null && kept.Contains("50"), "admin: amounts and pause are set and kept");
+            SelfTests.Check(t.Town.Rules.people_percent == 50 && t.Town.Rules.paused && times == 2 && kept.people == 50 && kept.paused == true, "admin: amounts and pause are set and kept");
+            SelfTests.Check(!kept.traffic.HasValue && !kept.police.HasValue, "admin: what was not changed is not stored");
             t.Town.Rules.people_percent = 1;
+            t.Town.Rules.police_percent = 70;
             t.Town.Restore(kept);
-            SelfTests.Check(t.Town.Rules.people_percent == 50, "admin: and come back after a restart");
+            SelfTests.Check(t.Town.Rules.people_percent == 50 && t.Town.Rules.paused, "admin: and come back after a restart");
+            SelfTests.Check(t.Town.Rules.police_percent == 70, "admin: the rest follows the config");
+            t.Town.Restore(default);
+            SelfTests.Check(t.Town.Rules.people_percent == 50 && !t.Town.IsChanged, "admin: nothing stored changes nothing");
             SelfTests.Check(LifeWorld.IsAdminCommand("townclear") && t.rig.life.Admin("test", "townclear", none).Contains("gone") && t.Town.Agents.Count == 0, "admin: clear takes all away");
             SelfTests.Check(t.rig.life.Admin("test", "towntraffic", new System.Collections.Generic.List<string> { "9999" }).StartsWith("Use"), "admin: a silly number is refused");
         }

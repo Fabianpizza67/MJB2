@@ -199,6 +199,9 @@ namespace CityGame.Server
 
         SavedWorld LoadWorld();
 
+        /// <summary>What admins changed in the tab "Town". Everything is null when nothing was ever changed.</summary>
+        SavedTown LoadTown();
+
         /// <summary>Every car, car key and item stack (cars are spawned again where they were parked).</summary>
         CityGame.Vehicles.SavedVehicles LoadVehicles();
 

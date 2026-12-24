@@ -1,7 +1,6 @@
 #if UNITY_EDITOR || UNITY_SERVER || CITY_SERVER
-using System;
-using System.IO;
 using CityGame.Life;
+using CityGame.Net;
 using CityGame.Server;
 using CityGame.Town;
 
@@ -10,7 +9,7 @@ namespace CityGame.Network.Server
     /// <summary>Items, hunger, jobs and the law: life.config.json next to the server, then everything that was stored.</summary>
     public partial class ServerHost
     {
-        private void StartLife(LifeData data)
+        private void StartLife(LifeData data, SavedTown town)
         {
             LifeConfig rules = LifeConfig.Load(BaseFolder, out string problem);
             if (problem != null)
@@ -20,22 +19,18 @@ namespace CityGame.Network.Server
             LifeWorld.Logged += ServerLog.Info;
             LifeWorld life = LifeWorld.Begin(new LifeSaver(queue), data, rules);
             life.OpenWallet = (account, cash, bank) => wallet.Load(account, cash, bank);
-            RestoreTown(life);
+            RestoreTown(life, town);
             ServerLog.Info("Daily life: " + life.Summary());
         }
 
-        /// <summary>What admins set for the people and traffic of the computer: a small file next to the server, no secret and no part of the database.</summary>
-        private void RestoreTown(LifeWorld life)
+        /// <summary>What admins changed for the people and traffic of the computer comes from the database, over the numbers of life.config.json.</summary>
+        private void RestoreTown(LifeWorld life, SavedTown town)
         {
-            string file = Path.Combine(BaseFolder, TownWorld.SettingsFile);
-            TownWorld.Keep = json => File.WriteAllText(file, json);
-            try
+            TownWorld.Keep = changed => queue.Add(new TownJob { town = changed });
+            life.Town.Restore(town);
+            if (life.Town.IsChanged)
             {
-                life.Town.Restore(File.Exists(file) ? File.ReadAllText(file) : null);
-            }
-            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException || e is ArgumentException)
-            {
-                ServerLog.Warning(TownWorld.SettingsFile + " could not be read: " + e.Message);
+                ServerLog.Info("Town, as admins set it: " + life.Town.Settings());
             }
         }
 

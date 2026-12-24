@@ -1,14 +1,14 @@
 using System;
 using System.Collections.Generic;
 using CityGame.Life;
+using CityGame.Net;
 using UnityEngine;
 
 namespace CityGame.Town
 {
-    /// <summary>Numbers of people, traffic and police for admins; they are kept in a small file next to the server.</summary>
+    /// <summary>Numbers of people, traffic and police for admins; they are kept in the database.</summary>
     public sealed partial class TownWorld
     {
-        public const string SettingsFile = "town.settings.json";
         public static readonly string[] Commands = { "town", "townpeople", "towntraffic", "townpolice", "townpause", "towngo", "townclear" };
 
         public const string Help =
@@ -19,36 +19,23 @@ namespace CityGame.Town
             + "  townpause, towngo                    everything stands still, and goes on\n"
             + "  townclear                            takes all of them away now; they come back slowly\n";
 
-        [Serializable]
-        private sealed class Kept
-        {
-            public int people = 100;
-            public int traffic = 100;
-            public int police = 100;
-            public bool paused;
-        }
+        /// <summary>Set by the server: stores everything that was changed until now. Null in host mode, where nothing is kept.</summary>
+        public static Action<SavedTown> Keep { get; set; }
 
-        /// <summary>Set by the server: writes the settings to its folder. Null in host mode, where nothing is kept.</summary>
-        public static Action<string> Keep { get; set; }
+        /// <summary>Only what an admin changed. The rest follows life.config.json, also when that is edited later.</summary>
+        private SavedTown changed;
 
-        /// <summary>The settings an admin made before, over those of the config.</summary>
-        public void Restore(string json)
+        public bool IsChanged => changed.people.HasValue || changed.traffic.HasValue || changed.police.HasValue || changed.paused.HasValue;
+
+        /// <summary>The settings admins changed before, over those of the config.</summary>
+        public void Restore(SavedTown stored)
         {
-            if (string.IsNullOrEmpty(json))
-            {
-                return;
-            }
-            Kept kept = JsonUtility.FromJson<Kept>(json);
-            Rules.people_percent = kept.people;
-            Rules.traffic_percent = kept.traffic;
-            Rules.police_percent = kept.police;
-            Rules.paused = kept.paused;
+            changed = stored;
+            Rules.people_percent = stored.people ?? Rules.people_percent;
+            Rules.traffic_percent = stored.traffic ?? Rules.traffic_percent;
+            Rules.police_percent = stored.police ?? Rules.police_percent;
+            Rules.paused = stored.paused ?? Rules.paused;
             Rules.Limit();
-        }
-
-        private void Store()
-        {
-            Keep?.Invoke(JsonUtility.ToJson(new Kept { people = Rules.people_percent, traffic = Rules.traffic_percent, police = Rules.police_percent, paused = Rules.paused }, true));
         }
 
         /// <summary>Null when it is not one of these commands. The caller has checked that it is an admin.</summary>
@@ -65,6 +52,7 @@ namespace CityGame.Town
                 case "townpause":
                 case "towngo":
                     Rules.paused = name == "townpause";
+                    changed.paused = Rules.paused;
                     break;
                 case "townclear":
                     int n = Clear();
@@ -78,31 +66,26 @@ namespace CityGame.Town
                     if (name == "townpeople")
                     {
                         Rules.people_percent = percent;
+                        changed.people = percent;
                     }
                     else if (name == "towntraffic")
                     {
                         Rules.traffic_percent = percent;
+                        changed.traffic = percent;
                     }
                     else
                     {
                         Rules.police_percent = percent;
+                        changed.police = percent;
                     }
                     break;
             }
             life.LogAdmin(by, name + (args.Count > 0 ? " " + args[0] : string.Empty));
-            string problem = string.Empty;
-            try
-            {
-                Store();
-            }
-            catch (Exception e) when (e is System.IO.IOException || e is UnauthorizedAccessException)
-            {
-                problem = " It could not be stored, so it counts until the server restarts.";
-            }
-            return Settings() + problem;
+            Keep?.Invoke(changed);
+            return Settings();
         }
 
-        private string Settings()
+        public string Settings()
         {
             return "People " + Rules.people_percent + "%, traffic " + Rules.traffic_percent + "%, police " + Rules.police_percent + "%" + (Rules.paused ? ", PAUSED." : ".");
         }

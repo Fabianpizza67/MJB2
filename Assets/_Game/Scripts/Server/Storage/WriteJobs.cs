@@ -64,6 +64,12 @@ namespace CityGame.Server
         public SavedWorld world;
     }
 
+    /// <summary>Everything admins changed in the tab "Town" until now.</summary>
+    public sealed class TownJob : WriteJob
+    {
+        public SavedTown town;
+    }
+
     public sealed class LoginLogJob : WriteJob
     {
         public string name;

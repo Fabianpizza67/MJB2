@@ -78,6 +78,12 @@ namespace CityGame.Server
                         world.world.timeOfDay, world.world.clockOffsetHours, world.world.dayCount, world.world.raining, world.world.wetness, world.world.savedAtUtc,
                         world.world.storm, world.world.clockFrozen);
                     break;
+                case TownJob town:
+                    Execute(connection, transaction,
+                        "INSERT INTO town_settings (id, people_percent, traffic_percent, police_percent, paused, last_changed) VALUES (1, @0, @1, @2, @3, @4) "
+                        + "ON DUPLICATE KEY UPDATE people_percent = @0, traffic_percent = @1, police_percent = @2, paused = @3, last_changed = @4",
+                        town.town.people, town.town.traffic, town.town.police, town.town.paused, town.at);
+                    break;
                 case LoginLogJob login:
                     Execute(connection, transaction, "INSERT INTO login_log (at, account_name, ip, result) VALUES (@0, @1, @2, @3)",
                         login.at, Cut(login.name, 32), Cut(login.ip, 45), Cut(login.result, 40));
