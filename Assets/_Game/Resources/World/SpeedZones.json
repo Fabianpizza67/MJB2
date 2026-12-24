@@ -124,10 +124,6 @@
  ],
  "cameras": [
   {"id": 1, "name": "Havenweg", "x": 700, "z": 13, "halfWidth": 5.0, "acrossX": false},
-  {"id": 2, "name": "Oosterkade", "x": 585, "z": 13, "halfWidth": 5.0, "acrossX": false},
-  {"id": 3, "name": "Marktstraat", "x": 450, "z": -118, "halfWidth": 5.0, "acrossX": false},
-  {"id": 4, "name": "Molenweg", "x": 120, "z": -160, "halfWidth": 5.0, "acrossX": false},
-  {"id": 5, "name": "Oosterdijk", "x": 820, "z": -330, "halfWidth": 5.0, "acrossX": false},
-  {"id": 6, "name": "Duinweg", "x": 650, "z": -250, "halfWidth": 5.0, "acrossX": true}
+  {"id": 4, "name": "Molenweg", "x": 120, "z": -160, "halfWidth": 5.0, "acrossX": false}
  ]
 }

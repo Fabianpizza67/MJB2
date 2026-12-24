@@ -14,17 +14,17 @@ namespace CityGame.Life
         public bool paused;
 
         /// <summary>People and vehicles around somebody who plays alone, and around each player when it is full.</summary>
-        public int people_alone = 56;
-        public int people_crowded = 14;
-        public int traffic_alone = 16;
-        public int traffic_crowded = 5;
+        public int people_alone = 72;
+        public int people_crowded = 18;
+        public int traffic_alone = 20;
+        public int traffic_crowded = 6;
 
         /// <summary>From this many players online it counts as full.</summary>
         public int crowded_from = 40;
 
         /// <summary>Never more than this in the whole city.</summary>
-        public int people_most = 180;
-        public int traffic_most = 48;
+        public int people_most = 220;
+        public int traffic_most = 60;
 
         /// <summary>How long the police search before somebody has escaped, and how long they are remembered for something serious.</summary>
         public float escape_seconds = 25f;

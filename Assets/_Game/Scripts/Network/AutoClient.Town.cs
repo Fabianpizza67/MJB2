@@ -15,7 +15,7 @@ namespace CityGame.Network
     /// <summary>
     /// Town steps of the test client: town (what is shown), townlook Kind [metres] (turns to the nearest one within so many metres, waits at most 20 s for it),
     /// frames seconds name (frame times and draw calls), cruise kmh seconds x z (drives the car it sits in to a point at a speed),
-    /// ram Kind seconds (drives the car it sits in at the nearest one).
+    /// ram Kind seconds (drives the car it sits in at the nearest one), admintab number (opens F10 there, for admins).
     /// </summary>
     public partial class AutoClient
     {
@@ -48,6 +48,9 @@ namespace CityGame.Network
                     Say("townlook " + words[1] + (found ? " at " + Vector3.Distance(at, self.position).ToString("F0", CultureInfo.InvariantCulture) + " m" : ": none"));
                     break;
                 }
+                case "admintab":
+                    Object.FindAnyObjectByType<UI.AdminPanel>().TestShow((int)Number(words, 1));
+                    break;
                 case "frames":
                     yield return Frames(Number(words, 1), words.Length > 2 ? words[2] : string.Empty);
                     break;
@@ -58,7 +61,7 @@ namespace CityGame.Network
                 {
                     TownKind kind = (TownKind)System.Enum.Parse(typeof(TownKind), words[1]);
                     Vector3 last = self.position;
-                    yield return Cruise(35f, Number(words, 2), () => TownScene.Nearest(kind, VehicleNet.LocalVehicle != null ? VehicleNet.LocalVehicle.transform.position : last, out Vector3 at) ? last = at : last, "ram");
+                    yield return Cruise(55f, Number(words, 2), () => TownScene.Nearest(kind, VehicleNet.LocalVehicle != null ? VehicleNet.LocalVehicle.transform.position : last, out Vector3 at) ? last = at : last, "ram");
                     break;
                 }
             }
@@ -75,6 +78,9 @@ namespace CityGame.Network
                 double work = 0d;
                 while (Time.unscaledTime < until)
                 {
+                    // As fast as it can: the settings of the game put their limit back all the time.
+                    QualitySettings.vSyncCount = 0;
+                    Application.targetFrameRate = -1;
                     yield return null;
                     times.Add(Time.unscaledDeltaTime * 1000f);
                     work += main.LastValue * 1e-6d;
@@ -105,8 +111,11 @@ namespace CityGame.Network
                 top = Mathf.Max(top, speed);
                 float angle = Vector3.SignedAngle(car.transform.forward, way, Vector3.up);
                 VehicleNet.TestSteer = Mathf.Clamp(angle / 25f, -1f, 1f);
-                VehicleNet.TestThrottle = Mathf.Clamp01((kmh - speed) * 0.12f);
-                VehicleNet.TestBrake = speed > kmh + 8f ? 0.5f : 0f;
+                // Slower before the end and while it still has to turn round.
+                float wish = Mathf.Min(kmh, name == "ram" ? 36f + left : 14f + left * 0.9f);
+                wish = Mathf.Abs(angle) > 35f ? Mathf.Min(wish, 14f) : wish;
+                VehicleNet.TestThrottle = Mathf.Clamp01((wish - speed) * 0.12f);
+                VehicleNet.TestBrake = speed > wish + 4f ? Mathf.Clamp01((speed - wish) * 0.05f) : 0f;
                 yield return null;
             }
             VehicleNet.TestThrottle = VehicleNet.TestSteer = 0f;

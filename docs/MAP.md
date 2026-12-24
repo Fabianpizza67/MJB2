@@ -158,9 +158,9 @@ Petrol stations and chargers belong to the town; they are made by `tools/island_
 
 Shops of players: the property desk in the town hall rents out the small shops, and the offices and warehouses without a use of their own. The name of the company is on the front.
 
-Traffic lights: the six of the old city and 12 junctions of the big part. Speed cameras: Havenweg, Oosterkade, Marktstraat, Molenweg, Oosterdijk and Duinweg.
+Traffic lights: the six of the old city and 12 junctions of the big part. Speed cameras: Havenweg and Molenweg.
 
-Red-light cameras: at one in three junctions with traffic lights, always the same ones, with a grey box on a pole.
+Red-light cameras: at one in nine junctions with traffic lights, always the same ones, with a grey box on a pole.
 
 Ships (`Harbour.cs` has the timetable, Dutch time): a cargo ship at the quay at 7, 11, 15 and 19 hours for almost two hours, a big one on Saturday at 15 hours,
 and the ferry every 20 minutes for 5 minutes. New players start at the ferry terminal, (804, 98).

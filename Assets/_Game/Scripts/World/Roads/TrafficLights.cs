@@ -162,10 +162,10 @@ namespace CityGame.World.Roads
             return new string(text);
         }
 
-        /// <summary>One in three junctions has a camera for the red light, always the same ones.</summary>
+        /// <summary>Only a few junctions have a camera for the red light, always the same ones: mostly the police has to see it.</summary>
         public static bool HasCamera(int junction)
         {
-            return junction % 3 == 0;
+            return junction % 9 == 3;
         }
 
         /// <summary>The arm whose stop line a car crossed while driving into the junction, or -1.</summary>

@@ -507,6 +507,22 @@ clients back. Bikes then wait in the database. Make a backup first, as always.
 Live since 24 December 2026. Tried on a copy of the live database first: 020 can run twice, changes no old table, and the protocol 19 server starts on it. After going back to protocol 19 the players
 need build 11 or 12 again, because the server refuses clients of another protocol.
 
+### People, traffic and police of the town
+
+| Command | What it does |
+|---|---|
+| `town` | how many people, cars and police there are now, how long the server works on them per frame and how much it sends |
+| `townpeople <percent>` | people on the street: 100 is normal, 0 is none, 300 is the most |
+| `towntraffic <percent>` | cars and bikes |
+| `townpolice <percent>` | police of the town |
+| `townpause`, `towngo` | everything stands still, and goes on |
+| `townclear` | takes all of them away now; they come back slowly, unless it is paused |
+
+They are also under F10, tab "Town", with the same rights and the same admin log. The settings are kept in `town.settings.json` next to the server. The other numbers are in the block `town` of `life.config.json`;
+a file without it works with the defaults. When the server or the players cannot keep up, lower `townpeople` and `towntraffic` first.
+
+This is game protocol 21 (build 14). There is no migration. Publish the client first, then deploy the server.
+
 ### The private admin API
 
 A separate Android app (`android-admin/`) can manage the server through `/admin/...` on the same HTTPS address as the login. No port, firewall or proxy

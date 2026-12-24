@@ -12,6 +12,7 @@ namespace CityGame.Town
         private const float RunSpeed = 6.1f;
         private const float GrabMetres = 1.9f;
         private const float MostUnits = 3;
+        private const double GuessSeconds = 7d;
         private const string Name = "Town police";
 
         private TownCase Begin(LifePlayer p, string offence, long cents, bool serious, double now)
@@ -109,7 +110,7 @@ namespace CityGame.Town
                 c.seenAt = now;
                 c.lastPlace = at + velocity * 0.4f;
             }
-            else if (now - c.seenAt < 3d)
+            else if (now - c.seenAt < GuessSeconds)
             {
                 // They guess for a moment where somebody went round a corner.
                 c.lastPlace = at;
@@ -262,7 +263,9 @@ namespace CityGame.Town
         {
             bool slow = speed < 1.5f;
             Effort(c, 1f, slow ? 4.5f : 3f);
-            if (now > c.backupAt && c.units.Count < MostUnits && now - c.seenAt < 5d)
+            // An officer on foot has nothing to follow with: a car is called at once.
+            bool onFoot = c.units.Count == 0 && now - c.stepSince > 2d;
+            if ((now > c.backupAt || onFoot) && c.units.Count < MostUnits && now - c.seenAt < GuessSeconds)
             {
                 c.backupAt = now + (c.serious ? 8d : 15d);
                 AddUnit(c, TakeUnit(at));
@@ -287,6 +290,10 @@ namespace CityGame.Town
                 {
                     c.officers.Add(made);
                 }
+            }
+            if (drives && !slow)
+            {
+                BackIn(c, at);
             }
             bool grabs = false;
             for (int i = 0; i < c.officers.Count; i++)

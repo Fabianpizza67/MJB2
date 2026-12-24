@@ -19,11 +19,13 @@ namespace CityGame.Town
         private void Look(TownAgent a, DriveBrain b, double now)
         {
             float brake = b.speed * b.speed / (2f * Braking);
+            blocker = null;
             b.clear = Free(a, b, b.aside, Mathf.Min(42f, brake + 8f), out b.inTheWay);
+            b.behind = blocker;
             bool stuck = b.speed < 0.4f && b.clear < 2.5f && b.inTheWay != InTheWay.Nothing && now > b.standsUntil && !b.arrived;
             bool slow = b.inTheWay == InTheWay.Pass && b.clear < 12f;
             // Behind a queue one waits as long as the queue does; that is not being stuck.
-            b.blocked = stuck ? b.blocked + (b.inTheWay == InTheWay.Traffic ? 0.05f : 0.2f) : slow ? b.blocked + 0.2f : Mathf.Max(0f, b.blocked - 0.4f);
+            b.blocked = stuck ? b.blocked + (b.inTheWay == InTheWay.Traffic ? WaitForEachOther(a) ? 1f : 0.05f : 0.2f) : slow ? b.blocked + 0.2f : Mathf.Max(0f, b.blocked - 0.4f);
             if (stuck && b.blocked > HornAfter && b.inTheWay != InTheWay.Traffic && now > b.hornAt + 6d && !b.bike && !b.urgent)
             {
                 b.hornAt = now + 0.5d;
@@ -62,6 +64,23 @@ namespace CityGame.Town
             }
         }
 
+        private TownAgent blocker;
+
+        /// <summary>The one in front waits for the one in front of it, and so on, back to this one: that never ends by itself.</summary>
+        private static bool WaitForEachOther(TownAgent a)
+        {
+            TownAgent o = a.drive.behind;
+            for (int hops = 0; hops < 6 && o != null && !o.gone && o.drive != null; hops++)
+            {
+                if (o == a)
+                {
+                    return true;
+                }
+                o = o.drive.behind;
+            }
+            return false;
+        }
+
         /// <summary>Free metres in front of the nose, along the way it will drive.</summary>
         private float Free(TownAgent a, DriveBrain b, float aside, float far, out InTheWay what)
         {
@@ -91,6 +110,7 @@ namespace CityGame.Town
                     }
                     else if (o.drive != null && !o.drive.ghost && Covers(o.now.at, o.now.yaw, o.drive.width * 0.5f + half + 0.2f, o.drive.length * 0.5f + 0.3f, at))
                     {
+                        blocker = o;
                         bool pass = !b.bike && o.drive.bike || Clock() < o.drive.standsUntil || o.drive.arrived;
                         // Side by side the other way round (it is not in front, we are both turning): the crossing decides, not this.
                         what = pass ? InTheWay.Pass : InTheWay.Traffic;
@@ -268,12 +288,12 @@ namespace CityGame.Town
                     continue;
                 }
                 DriveBrain d = o.drive;
-                if (d.holds != null && d.holds.node == bend.node && b.waits < 30f && (d.net == b.net ? b.net.Conflict(bend, d.holds) : TownRoads.Touches(bend, d.holds, 1.7f)))
+                if (d.holds != null && d.holds.node == bend.node && b.waits < 12f && (d.net == b.net ? b.net.Conflict(bend, d.holds) : TownRoads.Touches(bend, d.holds, 1.7f)))
                 {
                     return false;
                 }
                 // No room on the other side: stay out of the crossing.
-                if (d.net == b.net && d.on.lane == bend.to && d.speed < 1.5f && d.s < d.length + b.length + 1.5f && b.waits < 45f)
+                if (d.net == b.net && d.on.lane == bend.to && d.speed < 1.5f && d.s < d.length + b.length + 1.5f && b.waits < 15f)
                 {
                     return false;
                 }

@@ -140,6 +140,7 @@ namespace CityGame.Network
                 }
                 case "town":
                 case "townlook":
+                case "admintab":
                 case "frames":
                 case "cruise":
                 case "ram":

@@ -357,5 +357,26 @@
         "cents_per_km": 25,
         "most_cents": 200,
         "buses": 4
+    },
+    "town": {
+        "people_percent": 100,
+        "traffic_percent": 100,
+        "police_percent": 100,
+        "paused": false,
+        "people_alone": 72,
+        "people_crowded": 18,
+        "traffic_alone": 20,
+        "traffic_crowded": 6,
+        "crowded_from": 40,
+        "people_most": 220,
+        "traffic_most": 60,
+        "escape_seconds": 25.0,
+        "search_minutes": 10.0,
+        "stop_seconds": 16.0,
+        "arrest_minutes": 4.0,
+        "arrest_most_minutes": 12.0,
+        "ambulance_seconds": 14.0,
+        "officer_metres": 300.0,
+        "officer_seconds": 45.0
     }
 }

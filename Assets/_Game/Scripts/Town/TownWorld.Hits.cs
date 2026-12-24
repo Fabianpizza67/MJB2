@@ -23,6 +23,8 @@ namespace CityGame.Town
             public double helpedAt;
             public double nextTry;
             public bool walks;
+            /// <summary>Since when the ambulance stands in a queue.</summary>
+            public double queuesSince;
         }
 
         private readonly List<Casualty> casualties = new List<Casualty>();
@@ -253,7 +255,10 @@ namespace CityGame.Town
             DriveBrain b = c.ambulance.drive;
             if (c.medic == null || c.medic.gone)
             {
-                bool close = Flat(c.ambulance.now.at, v.now.at) < HelpMetres * HelpMetres && b.speed < 1f;
+                float far = Flat(c.ambulance.now.at, v.now.at);
+                c.queuesSince = b.speed > 1f || c.queuesSince == 0d ? now : c.queuesSince;
+                bool queues = now - c.queuesSince > 5d && far < 60f * 60f;
+                bool close = far < HelpMetres * HelpMetres && b.speed < 1f || queues;
                 if (b.arrived || close)
                 {
                     b.arrived = true;
@@ -292,7 +297,7 @@ namespace CityGame.Town
                 c.helpedAt = now;
                 c.walks = true;
                 c.medic.now.pose = TownPose.Free;
-                m.hurry = 1.3f;
+                m.hurry = 1.5f;
                 v.now.pose = TownPose.Free;
                 if (v.walk != null)
                 {
@@ -366,6 +371,11 @@ namespace CityGame.Town
         public TownAgent PutAt(TownKind kind, Vector3 near)
         {
             Prepare();
+            if (kind > TownKind.Medic)
+            {
+                int lane = roads.Nearest(new Vector2(near.x, near.z), out float s, out _);
+                return AddVehicle(kind, roads, lane, s);
+            }
             int place = walks.Nearest(near, 60f);
             return place >= 0 ? AddPerson(kind, walks.places[place], place) : null;
         }

@@ -77,9 +77,12 @@ namespace CityGame.Town
             if (b.reverse > 0f)
             {
                 b.reverse -= dt;
-                return new RideCommand { push = -1f, turn = b.stuckTimes % 2 == 0 ? 0.8f : -0.8f };
+                return new RideCommand { push = -1f, turn = b.backTurn };
             }
-            Vector3 near = b.direct ? goal : Ahead(a, b.route, 6f + Mathf.Abs(v) * 0.55f, goal);
+            // Before a corner it looks less far ahead, or it would cut it, over the kerb and into the posts.
+            Vector3 soon = b.direct ? goal : Ahead(a, b.route, 5f + Mathf.Abs(v) * 0.9f, goal);
+            float corner = Mathf.InverseLerp(12f, 45f, Mathf.Abs(Mathf.DeltaAngle(b.state.yaw, Yaw(soon - a.now.at))));
+            Vector3 near = b.direct ? goal : Ahead(a, b.route, Mathf.Lerp(6f + Mathf.Abs(v) * 0.55f, 3.5f + Mathf.Abs(v) * 0.3f, corner), goal);
             Vector3 later = b.direct ? goal : Ahead(a, b.route, 10f + Mathf.Abs(v) * 1.5f, goal);
             Vector3 to = near - a.now.at;
             float angle = Mathf.DeltaAngle(b.state.yaw, Yaw(to));
@@ -90,11 +93,14 @@ namespace CityGame.Town
             top = b.returns ? Mathf.Min(top, 9f) : top;
             top = Mathf.Min(top, PeopleAhead(a, v));
             b.stuck = Mathf.Abs(v) < 0.5f && top > 1f ? b.stuck + dt : 0f;
-            if (b.stuck > 1.2f)
+            // Turning round in a street: a little back with the wheel the other way, and on.
+            bool turnsRound = Mathf.Abs(angle) > 60f;
+            if (b.stuck > (turnsRound ? 0.4f : 1.2f))
             {
                 b.stuck = 0f;
                 b.stuckTimes++;
-                b.reverse = 1.1f;
+                b.reverse = turnsRound ? 1.5f : 1.1f;
+                b.backTurn = turnsRound ? -Mathf.Sign(angle) : b.stuckTimes % 2 == 0 ? 0.8f : -0.8f;
                 b.thinkIn = 0f;
                 if (b.stuckTimes > 5 && Hidden(a))
                 {
@@ -103,6 +109,35 @@ namespace CityGame.Town
             }
             float turn = Mathf.Clamp(angle / 28f, -1f, 1f);
             return v > top + 1.5f ? new RideCommand { turn = turn, push = -0.9f } : v > top ? new RideCommand { turn = turn } : new RideCommand { turn = turn, push = Mathf.Clamp01((top - v) / 4f + 0.25f) };
+        }
+
+        /// <summary>Somebody drives away from officers on foot: they get in again, or go back to their round when there is no car. Nobody runs in front of a police car.</summary>
+        private void BackIn(TownCase c, Vector3 at)
+        {
+            for (int i = c.officers.Count - 1; i >= 0; i--)
+            {
+                TownAgent o = c.officers[i];
+                if (Flat(o.now.at, at) < 30f * 30f)
+                {
+                    continue;
+                }
+                bool near = false;
+                for (int k = 0; k < c.units.Count; k++)
+                {
+                    near |= Flat(c.units[k].now.at, o.now.at) < 12f * 12f;
+                }
+                c.officers.RemoveAt(i);
+                o.now.pose = TownPose.Free;
+                if (near)
+                {
+                    Remove(o);
+                }
+                else
+                {
+                    o.busy = false;
+                    Leave(o, o.walk);
+                }
+            }
         }
 
         /// <summary>How fast the one in front drives: there is no need to stop behind somebody who does not.</summary>

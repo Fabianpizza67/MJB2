@@ -19,6 +19,9 @@ namespace CityGame.Town
         public float rest;
         public float thinkIn;
         public float reverse;
+
+        /// <summary>Where the wheel goes while it reverses.</summary>
+        public float backTurn;
         public float stuck;
         public int stuckTimes;
         public bool direct;

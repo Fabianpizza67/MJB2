@@ -1,6 +1,7 @@
 using CityGame.Core.EditorTools;
 using CityGame.Life;
 using CityGame.Life.EditorTools;
+using CityGame.World.Roads;
 using UnityEngine;
 
 namespace CityGame.Town.EditorTools
@@ -33,6 +34,7 @@ namespace CityGame.Town.EditorTools
                 Accident(t);
                 Caught(t);
                 Escaped(t);
+                Chased(t);
                 Admin(t);
             }
         }
@@ -112,6 +114,79 @@ namespace CityGame.Town.EditorTools
             town.Rules.police_percent = 0;
             t.rig.life.TownCrime("pickpocket", t.rig.places[LifeRig.Ann], 1, "test");
             SelfTests.Check(town.OpenCases == 0, "police: what nobody sees has no consequences");
+        }
+
+        /// <summary>Somebody drives off through the streets at 60 km/h and stops after a while: the police stay close, hit no wall and arrest them.</summary>
+        private static void Chased(TownRig t)
+        {
+            TownWorld town = t.Town;
+            town.Rules.police_percent = 100;
+            RoadRoute route = new RoadRoute();
+            SelfTests.Check(RoadGraph.City.Find(new Vector2(190f, 13f), new Vector2(560f, 13f), route), "chase: there is a way to drive");
+            float metres = 0f;
+            float speed = 0f;
+            Vector3 at = On(route, 0f, out Vector3 way);
+            t.rig.places[LifeRig.Ann] = at;
+            TownAgent officer = town.PutAt(TownKind.Officer, at);
+            SelfTests.Check(town.PutAt(TownKind.PoliceCar, On(route, 45f, out _)) != null, "chase: a patrol car in the same street");
+            town.LookForMovers = list => list.Add(new TownMover { at = at, velocity = way * speed, speed = speed, yaw = Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg, halfWidth = 0.9f, halfLength = 2.2f, driver = LifeRig.Ann });
+            Pass(t, 0.2f);
+            t.rig.life.TownCrime("robbery", officer.now.at + officer.Forward * 4f, 1, "test");
+            TownCase c = town.CaseOf(LifeRig.Ann);
+            SelfTests.Check(c != null && c.step == CaseStep.Chase, "chase: it begins");
+            float nearest = float.MaxValue;
+            float fastest = 0f;
+            int inside = 0;
+            int backup = 0;
+            for (float s = 0f; s < 45f && c != null && town.CaseOf(LifeRig.Ann) != null; s += TownRig.Step)
+            {
+                speed = s < 30f ? Mathf.Min(16f, s * 3f) : Mathf.Max(0f, speed - 8f * TownRig.Step);
+                metres += speed * TownRig.Step;
+                at = On(route, metres, out way);
+                t.rig.places[LifeRig.Ann] = at;
+                Pass(t, TownRig.Step * 0.9f);
+                foreach (TownAgent unit in c.units)
+                {
+                    float far = Vector3.Distance(unit.now.at, at);
+                    nearest = s > 12f ? Mathf.Min(nearest, far) : nearest;
+                    fastest = Mathf.Max(fastest, unit.now.speed);
+                    inside += Physics.CheckSphere(unit.now.at + Vector3.up * 1.2f, 0.4f, Vehicles.VehiclePhysicsWorld.Mask, QueryTriggerInteraction.Ignore) ? 1 : 0;
+                }
+                backup = Mathf.Max(backup, c.units.Count);
+            }
+            SelfTests.Check(backup >= 1 && nearest < 60f, "chase: a police car comes within 60 m, " + Mathf.RoundToInt(nearest) + " m, " + backup + " cars, up to " + Mathf.RoundToInt(fastest * 3.6f) + " km/h");
+            SelfTests.Check(inside == 0, "chase: they do not drive through walls (" + inside + ")");
+            speed = 0f;
+            Pass(t, 60f, () => t.rig.life.IsDetained(1));
+            SelfTests.Check(t.rig.life.IsDetained(1), "chase: whoever stops in the end is arrested");
+            town.LookForMovers = list => { };
+            Pass(t, 60f);
+            int waits = 0;
+            foreach (TownAgent a in town.Agents)
+            {
+                waits += a.busy ? 1 : 0;
+            }
+            SelfTests.Check(town.OpenCases == 0 && waits == 0, "chase: afterwards everybody goes back to work (" + waits + " do not)");
+            t.rig.life.Admin("test", "release", new System.Collections.Generic.List<string> { "Ann" });
+            t.Town.Clear();
+        }
+
+        private static Vector3 On(RoadRoute route, float metres, out Vector3 way)
+        {
+            for (int i = 1; i < route.points.Count; i++)
+            {
+                float length = Vector2.Distance(route.points[i - 1], route.points[i]);
+                Vector2 along = (route.points[i] - route.points[i - 1]) / Mathf.Max(0.01f, length);
+                if (metres <= length || i == route.points.Count - 1)
+                {
+                    Vector2 p = route.points[i - 1] + along * Mathf.Min(metres, length) + new Vector2(along.y, -along.x) * TownRoads.CarOffset;
+                    way = new Vector3(along.x, 0f, along.y);
+                    return new Vector3(p.x, 0.02f, p.y);
+                }
+                metres -= length;
+            }
+            way = Vector3.forward;
+            return Vector3.zero;
         }
 
         private static void Admin(TownRig t)

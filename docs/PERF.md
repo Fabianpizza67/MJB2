@@ -386,3 +386,24 @@ So the difference is smaller than the noise. 176 draw calls on Low is a bit over
 Low, along the bus line at 90 km/h (twice the speed of a bus) with everything driving: middle 4.7 ms, 99 % under 11.0 ms, longest 19.6 ms over 13521 frames.
 A parked bike does nothing per frame: its script is switched off until somebody touches it. The inside of a bus is only drawn within 45 m.
 **Not measured on a laptop with a 10th or 13th generation i3 and its own graphics, or on the MacBook,** and not with many players on buses.
+
+## Living town (build 14, 24 December 2026)
+
+A real test client (development build, 1920 x 1080, no frame limit) on a real test server on the same PC: Ryzen 7 7700X with RTX 4070. On the wide quay at (245, 18.8), looking along it.
+"Empty" is the same picture with the town set to 0 and cleared.
+
+| | Middle | 99 % under | Draw calls | Triangles |
+|---|---|---|---|---|
+| High, 76 people, 25 vehicles | 1.84 ms | 4.65 ms | 1101 | 657k |
+| High, empty | 1.53 ms | 3.08 ms | 1007 | 605k |
+| Low, 75 people, 22 vehicles | 1.17 ms | 2.53 ms | 243 | 324k |
+| Low, empty | 0.98 ms | 2.36 ms | 186 | 238k |
+
+With eight clients on this one PC, High: middle 3.6 ms, 99 % under 27 ms and one frame of 922 ms, while the other seven were running and had just been moved there. The PC was shared, so this says little about one player.
+
+| Server | Town per frame | Whole server | Sent for the town |
+|---|---|---|---|
+| 1 player | 0.3 to 0.5 ms | 6 to 7 % of one core | 2.4 to 3.0 KB/s |
+| 6 to 8 players together | 1.0 ms | 9 % of one core | 12.8 KB/s in total, about 2 KB/s each |
+
+**Not measured on an i3 laptop with built-in graphics or on a MacBook Air M3.** The town adds about a fifth to a frame here; on a slow PC the 60 fps on High still has to be tried.

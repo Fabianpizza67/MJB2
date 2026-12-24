@@ -142,7 +142,17 @@ namespace CityGame.Town
 
         private bool Hidden(TownAgent a)
         {
-            return Hidden(a.now.at, a.look.IsPerson);
+            for (int i = 0; i < watchers.Count; i++)
+            {
+                if (watchers[i].fresh)
+                {
+                    // Their street is filling up this moment; it must not empty again before their eyes.
+                    return false;
+                }
+            }
+            // Also just behind and in front of it: half of it may still stick out from behind a house.
+            Vector3 half = a.Forward * (a.look.IsPerson ? 0.4f : a.drive != null ? a.drive.length * 0.5f : 1f);
+            return Hidden(a.now.at, a.look.IsPerson) && Hidden(a.now.at - half, a.look.IsPerson) && Hidden(a.now.at + half, a.look.IsPerson);
         }
 
         /// <summary>No player can see this place now.</summary>
@@ -187,7 +197,12 @@ namespace CityGame.Town
             Vector3 way = at - eye;
             way.y = 0f;
             Vector3 side = new Vector3(way.z, 0f, -way.x).normalized * (person ? 0.6f : 2.7f);
-            return Blocked(eye, at + Vector3.up * 1.7f) && Blocked(eye, at + side + Vector3.up) && Blocked(eye, at - side + Vector3.up) && Blocked(eye, at + Vector3.up * 0.4f);
+            if (!person && !(Blocked(eye, at + side * 0.5f + Vector3.up * 1.2f) && Blocked(eye, at - side * 0.5f + Vector3.up * 1.2f) && Blocked(eye, at + side * 1.5f + Vector3.up * 1.2f) && Blocked(eye, at - side * 1.5f + Vector3.up * 1.2f)))
+            {
+                // A gap between two houses, or the corner it has only just passed.
+                return false;
+            }
+            return Blocked(eye, at + Vector3.up * 1.7f) && Blocked(eye, at + side + Vector3.up) && Blocked(eye, at - side + Vector3.up) && Blocked(eye, at + Vector3.up * 0.4f) && Blocked(eye, at + Vector3.up * 1.2f);
         }
 
         /// <summary>A wall in between. Cars, buses and people are not walls: they drive or walk away.</summary>

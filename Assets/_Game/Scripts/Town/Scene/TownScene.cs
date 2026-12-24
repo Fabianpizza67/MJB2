@@ -14,7 +14,11 @@ namespace CityGame.Town.Scene
         private static readonly int[] MostTalk = { 2, 3, 4 };
         private static readonly int[] MostEngines = { 2, 4, 6 };
 
+        private const int DressPerFrame = 2;
+
         private static TownScene instance;
+        private static int dressFrame;
+        private static int dressed;
         private readonly Dictionary<ushort, TownView> shown = new Dictionary<ushort, TownView>();
         private readonly List<TownView> list = new List<TownView>(200);
         private readonly List<TownFigure> spareFigures = new List<TownFigure>();
@@ -67,6 +71,17 @@ namespace CityGame.Town.Scene
                 Destroy(instance.gameObject);
                 instance = null;
             }
+        }
+
+        /// <summary>Making a body takes a moment. When a whole street appears at once it is spread over some frames.</summary>
+        public static bool MayDress()
+        {
+            if (dressFrame != Time.frameCount)
+            {
+                dressFrame = Time.frameCount;
+                dressed = 0;
+            }
+            return dressed++ < DressPerFrame;
         }
 
         /// <summary>One line for test logs.</summary>

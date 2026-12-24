@@ -10,7 +10,10 @@ namespace CityGame.Town.Scene
     /// <summary>A person of the town on screen: the same body and the same movements as a player.</summary>
     public sealed class TownFigure : TownView, IAnimSource
     {
+        private const int NaturalHair = 8;
         private CarLoop voice;
+        /// <summary>No body yet: only a few are made in one frame.</summary>
+        private bool waits = true;
 
         public Transform Anchor => transform;
         public bool IsLocal => false;
@@ -22,6 +25,8 @@ namespace CityGame.Town.Scene
         public static CharacterLooks LooksOf(in TownLook look)
         {
             CharacterLooks looks = CharacterService.RandomLooks(new System.Random(look.seed % 48));
+            // Dyed hair is rare on the street.
+            looks.hairColor = looks.hairColor >= NaturalHair && look.seed % 48 != 7 ? (byte)(look.seed % NaturalHair) : looks.hairColor;
             looks.uniform = look.variant;
             return looks;
         }
@@ -33,18 +38,29 @@ namespace CityGame.Town.Scene
                 Model = CharacterModel.Create(transform, gameObject.layer);
                 voice = new CarLoop(gameObject, 1.5f, TownSounds.MurmurMetres, 170);
             }
-            Model.Show(LooksOf(Look), true);
-            CharacterAnimSystem.Register(this);
+            waits = true;
         }
 
         protected override void Gone()
         {
             voice?.Stop();
-            CharacterAnimSystem.Unregister(this);
+            if (!waits)
+            {
+                CharacterAnimSystem.Unregister(this);
+            }
+            waits = true;
+            Model.gameObject.SetActive(false);
         }
 
         protected override void Show(float dt)
         {
+            if (waits && TownScene.MayDress())
+            {
+                waits = false;
+                Model.gameObject.SetActive(true);
+                Model.Show(LooksOf(Look), true);
+                CharacterAnimSystem.Register(this);
+            }
             if (Heard && MakesSound)
             {
                 voice.Play(TownSounds.Murmur(Look.id), 0.32f * GameAudio.Gain(SoundGroup.Effects), 0.86f + Look.seed % 9 * 0.045f);

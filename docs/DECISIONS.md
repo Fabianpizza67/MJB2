@@ -2716,7 +2716,7 @@ What was found: there is no moving computer traffic, so a bus never meets anothe
 ### Part 4: town people
 
 - **Where.** The server plays the town (`Scripts/Town`, class `TownWorld`). Only what is near a player exists; nothing of it is stored. The pavement is felt once when the first player is there (about 0.4 s): 3100 places, 118 crossings, with trees, posts and terraces walked around.
-- **Numbers.** 56 people around somebody who plays alone, down to 14 around each when 40 or more are online, never more than 180 in the whole city. Fewer at night. All of it is in the `town` part of `life.config.json`.
+- **Numbers.** 72 people around somebody who plays alone, down to 18 around each when 40 or more are online, never more than 220 in the whole city. Fewer at night. All of it is in the `town` part of `life.config.json`.
 - **Coming and going.** Only outside the real view of every player: their own field of view and screen shape (also 32:9) plus 28 degrees on every side, or behind a building. Somebody who drives or sits can look all around, so there the whole circle counts. Exception: in the first third of a second after a login or a teleport the street may fill up, because that player has not seen it yet. Medics and officers appear at the door of their vehicle.
 - **What they do.** Walk, wait for the light or for traffic, sit on benches, go to shop doors, stand and talk in twos and threes (one talks with gestures and a soft murmur, others listen and nod), step aside for players, jump away from cars. After a crime some run, some put their hands up, and a few phone the police after some seconds; that call is what makes them a witness.
 - **They cannot be robbed, talked to or pushed around.** Not asked for, and it would be a new way to earn money.
@@ -2724,9 +2724,35 @@ What was found: there is no moving computer traffic, so a bus never meets anothe
 
 ### Part 5: traffic
 
-- **Lanes** come from the road graph that the navigation uses. Dead ends are not driven. 16 vehicles around somebody alone, 5 around each when it is full, at most 48; about one in four is a bike.
+- **Lanes** come from the road graph that the navigation uses. Dead ends are not driven. 20 vehicles around somebody alone, 6 around each when it is full, at most 60; about one in four is a bike.
 - **Bus lane.** There is no bus lane on the map. I read the rule as: they keep bus stops free, give way to buses and never drive on the tram strips.
 - **Mistakes.** Now and then somebody drives a little too fast, takes a late orange, forgets the indicator, wanders in the lane or brakes late. Never into people.
 - **Not stuck.** After waiting long they go round what is in the way; after very long, out of sight, they are taken away. As a last resort they slowly drive through what blocks them.
 - They cannot be entered, stolen or towed: they are not entries in the car system, only shapes. The driving of players and the car network code is unchanged.
 - On a client the cars have a box to bump into; the server has its own. A car of a player that hits one is stopped by it like by a wall; the other car does not get dents.
+
+### Part 6: hitting a town person
+
+- The server works out the hit from its own positions; a client sends nothing. A slow touch only makes them step back; harder, they fall and lie still. No blood, and nobody of them dies: a medic helps them.
+- **Ambulance.** Comes after about 14 seconds from a place nobody sees. When traffic holds it up, the medic gets out and walks the rest.
+- **Police.** It goes into the crime log as `hit_person` and is a fine for dangerous driving. Whoever stays and stops gets a talk and that fine. Whoever drives on is chased and arrested. A witness who calls counts, so it also works when no officer saw it.
+- The buses that the computer drives never hurt people.
+
+### Part 7: police of the town
+
+- They use the offences, fines, record, cells and new-player protection that were there. Nothing about a fine is new, only who writes it: "Town police".
+- **Only what they see.** Within their own view, with no wall in between, and for speeding long enough to be sure. Exception: calls of witnesses, and only for serious crimes.
+- **Stop, chase, escape.** Blue lights and a message; the driver has 16 seconds to stop. Then a chase with backup. The police lose somebody after 25 seconds out of sight; for something serious they stay alert to that player for 10 minutes. For the first 7 seconds out of sight they still know which way somebody went. An officer on foot calls a car after 2 seconds, and gets in again when somebody drives off. They do not drive through walls, take no short cut through a canal and brake for people.
+- **Arrest** is 4 to 12 minutes in the existing cell, plus the open fine.
+- **Player officers first.** With an officer on duty within 300 m, the police of the town leave it to them for 45 seconds.
+- **New players** only get a warning.
+- **Cameras.** Speed cameras went from six to two (Havenweg and Molenweg) and red-light cameras from one in three junctions to one in nine. Fines should come from police you can see.
+
+### Part 8: admin
+
+- F10, tab "Town": numbers for people, traffic and police in percent (0 to 300), pause, go on and clear. The same as commands on the console. All of it is in the admin log.
+- The settings are kept in `town.settings.json` next to the server, not in the database, so there is no migration. "Clear" does not switch anything off: new ones come slowly, unless it is paused.
+
+### Version
+
+- Protocol 21 and build 14, because there are new messages. No migration.

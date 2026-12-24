@@ -83,3 +83,9 @@ companies, a page of a company, stations, the examiner in the school car and the
 Protocol 20 needs a new client **and** a new server: publish the clients first, then deploy the server straight after it (see above). Players with build 12
 get the Update button. Migration 020 runs by itself at the start of the server and only adds the table `bikes`; the file says at the top how to go back. New in
 `life.config.json`: the blocks `bikes` and `transit` (see SERVER.md); a file without them works with the defaults. New in the messages: bikes and buses.
+
+## Build 14 (protocol 21)
+
+Protocol 21 needs a new client **and** a new server: publish the clients first, then deploy the server straight after it (see above). Players with build 13
+get the Update button. There is no migration, so going back is only putting the old server and the old clients back. New in `life.config.json`: the block
+`town` (see SERVER.md); a file without it works with the defaults. New in the messages: the people, traffic and police of the town.

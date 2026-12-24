@@ -59,6 +59,9 @@ namespace CityGame.Town
         public float lookIn;
         public float clear = 1000f;
         public InTheWay inTheWay;
+
+        /// <summary>The vehicle of the town it waits for, if that is what is in the way.</summary>
+        public TownAgent behind;
         public float blocked;
         public double hornAt;
         public bool honks;
