@@ -22,6 +22,9 @@ namespace CityGame.Companies
         /// <summary>What is set apart on the shelf, from the moment that a worker has the plate. Null before that.</summary>
         public Basket basket;
         public ulong carrier = ulong.MaxValue;
+
+        /// <summary>The player who ordered it by phone; 0 for people of the town.</summary>
+        public long customer;
         public double since;
         public double until;
     }
@@ -140,7 +143,7 @@ namespace CityGame.Companies
                 int waiting = 0;
                 for (int i = 0; i < guests.Count; i++)
                 {
-                    waiting += guests[i].company == c && guests[i].table == null ? 1 : 0;
+                    waiting += guests[i].company == c && guests[i].table == null && guests[i].customer == 0 ? 1 : 0;
                 }
                 Recipe r = Recipes.All[life.random.Next(Recipes.All.Length)];
                 dish = waiting < MostPhoneOrders && (r.known || KitchenOf(c).shared.Contains(r.id) || RecipesOf(c.owner).Contains(r.id)) && MarketPrice(r.id) > 0 && MarketPrice(r.id) <= left ? r.id : null;
@@ -247,6 +250,7 @@ namespace CityGame.Companies
         /// <summary>What the register shows about guests to the people who work there.</summary>
         private void GuestRows(MenuPage page, LifePlayer player, Company c)
         {
+            OwnOrderRows(page, player, c);
             if (!HasKitchen(c) || !c.Works(player.owner) && c.owner != player.owner)
             {
                 return;
@@ -254,7 +258,7 @@ namespace CityGame.Companies
             for (int i = 0; i < guests.Count; i++)
             {
                 GuestOrder g = guests[i];
-                if (g.company == c && g.carrier == ulong.MaxValue)
+                if (g.company == c && g.carrier == ulong.MaxValue && g.customer == 0)
                 {
                     page.Item((g.table != null ? "Take the plate for a table: " : "Hand over the phone order: ") + ItemService.Amount(g.dish, 1), "guest " + g.id, Items.Find(g.dish));
                 }
@@ -281,12 +285,16 @@ namespace CityGame.Companies
             {
                 return SetWay(c, number, (KitchenOf(c).ways & number) == 0);
             }
+            if (parts[0] == "fetch")
+            {
+                return Fetch(player, c, number);
+            }
             if (parts[0] != "guest" || !c.Works(player.owner) && c.owner != player.owner)
             {
                 return null;
             }
             GuestOrder g = guests.Find(o => o.id == number && o.company == c);
-            if (g == null || g.carrier != ulong.MaxValue)
+            if (g == null || g.carrier != ulong.MaxValue || g.customer != 0)
             {
                 return "Somebody was faster.";
             }

@@ -60,14 +60,15 @@ namespace CityGame.Companies
             {
                 page.Line("You have no company yet. Start one at the company desk in the town hall, or look for work at the job board there.");
             }
+            page.Button("Order food by phone", "food");
             return page.Button("Auction of closed companies", "auction");
         }
 
         private string HomeAct(LifePlayer player, string act)
         {
-            if (act == "auction")
+            if (act == "auction" || act == "food")
             {
-                life.GoTo("auction");
+                life.GoTo(act);
                 return null;
             }
             Company c = Chosen(act, "open ");

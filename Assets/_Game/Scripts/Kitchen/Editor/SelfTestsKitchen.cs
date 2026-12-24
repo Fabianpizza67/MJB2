@@ -319,6 +319,25 @@ namespace CityGame.Kitchen.EditorTools
             long price = shelf.places[3].price;
             answer = At(rig, c, FittingKind.Register, "guest " + g.id);
             Check(all.Guests.Count == 0 && Sum(wallet, c) - before == price && shelf.places[3].amount == 0, "handed over and paid once: " + answer);
+
+            // Bob orders with his own phone.
+            rig.Give(Ann, "fries", 1);
+            Stand(rig, c, shelf, Ann);
+            all.PutGoods(ann, c, shelf, 4, "fries", 1);
+            all.SetOpen(ann, c, true);
+            rig.places[Bob] = Vector3.zero;
+            Check(rig.Read(Bob, "food").Contains("Nobody"), "nothing to order while the owner has it switched off");
+            all.SetWay(c, CompanyKitchen.Phone, true);
+            answer = rig.Choose(Bob, "dishes:" + c.id, Items.Find("fries").name);
+            GuestOrder own = all.Guests[all.Guests.Count - 1];
+            Check(own.customer == rig.life.OwnerOf(Bob) && shelf.places[4].reserved == 1, "set apart for Bob: " + answer);
+            Check(At(rig, c, FittingKind.Register, "guest " + own.id).Contains("faster") && At(rig, c, FittingKind.Register, "fetch " + own.id).Contains("over"), "nobody else can take it");
+            before = Sum(wallet, c);
+            long card = wallet.GetBank(Wallets.PlayerAccount(Bob));
+            price = shelf.places[4].price;
+            answer = At(rig, c, FittingKind.Register, "fetch " + own.id, Bob);
+            At(rig, c, FittingKind.Register, "fetch " + own.id, Bob);
+            Check(rig.Count(Bob, "fries") == 1 && card - wallet.GetBank(Wallets.PlayerAccount(Bob)) == price && Sum(wallet, c) - before == price - Money.CardFee(price) && shelf.places[4].amount == 0, "Bob pays once and has the fries: " + answer);
         }
 
         private static void Inspecting()
