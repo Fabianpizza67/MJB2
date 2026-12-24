@@ -146,9 +146,10 @@ namespace CityGame.Companies
         }
 
         /// <summary>What town workers do for this kind of company, or null for nothing.</summary>
-        private static string Can(Company c)
+        private string Can(Company c)
         {
-            return c.type.id == CompanyTypes.Delivery ? null : c.Can(Ability.Farms) ? "look after the fields and fill the shelves" : c.Can(Ability.Cooks) ? "make these things and fill the shelves" : "fill the shelves from the storage crates";
+            return c.type.id == CompanyTypes.Delivery ? null : c.Can(Ability.Farms) && WorkersFarm != null ? "look after the fields and fill the shelves"
+                : c.Can(Ability.Farms) ? "fill the shelves from the storage crates; the work on the fields stays with your own people" : c.Can(Ability.Cooks) ? "make these things and fill the shelves" : "fill the shelves from the storage crates";
         }
 
         private static string NeedText(WorkerRecipe r)
