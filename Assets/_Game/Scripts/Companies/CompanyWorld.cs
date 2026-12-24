@@ -139,7 +139,7 @@ namespace CityGame.Companies
             {
                 if (all.TryGetValue(r.Long(0), out Fitting f) && r.Int(1) >= 0 && r.Int(1) < f.places.Length && Items.Find(r.Text(2)) != null)
                 {
-                    f.places[r.Int(1)] = new StockPlace { item = r.Text(2), amount = Math.Max(0, r.Int(3)), price = r.Long(4) };
+                    f.places[r.Int(1)] = new StockPlace { item = r.Text(2), amount = Math.Max(0, r.Int(3)), price = r.Long(4), mark = MarkOf(r.Text(2), r.Int(5)) };
                 }
             }
             foreach (LifeRow r in data.Rows(LifeTables.Boxes))
@@ -147,7 +147,7 @@ namespace CityGame.Companies
                 Company c = Find(r.Long(0));
                 if (c != null && r.Int(1) >= 0 && r.Int(1) < c.boxes.Length && r.Int(3) > 0 && Items.Find(r.Text(2)) != null)
                 {
-                    c.boxes[r.Int(1)][r.Text(2)] = r.Int(3);
+                    c.boxes[r.Int(1)][r.Text(2)] = new Pile { amount = r.Int(3), mark = MarkOf(r.Text(2), r.Int(4)) };
                 }
             }
             foreach (LifeRow r in data.Rows(LifeTables.Orders))
@@ -333,6 +333,11 @@ namespace CityGame.Companies
             }
         }
 
+        internal void ShowFloor(Company c)
+        {
+            Floored(c);
+        }
+
         /// <summary>The phones of the people who run a company show it anew.</summary>
         private void Refresh(Company c)
         {
@@ -355,18 +360,6 @@ namespace CityGame.Companies
             return null;
         }
 
-        /// <summary>What the supermarket asks for something, or 0 when it does not sell it.</summary>
-        public long MarketPrice(string item)
-        {
-            PriceEntry entry = PriceIn(life.config.shops.supermarket, item);
-            return entry != null ? entry.cents : 0;
-        }
-
-        public long WholesalePrice(string item)
-        {
-            long market = MarketPrice(item);
-            return market > 0 ? Math.Max(1, CompanyRules.Part(market, Rules.wholesale_percent)) : 0;
-        }
 
         // ---------------------------------------------------------------- time
 
@@ -388,6 +381,7 @@ namespace CityGame.Companies
             LotsSecond();
             OrdersSecond();
             DemandSecond();
+            SpoilSecond();
         }
 
         public void Leave(LifePlayer player)

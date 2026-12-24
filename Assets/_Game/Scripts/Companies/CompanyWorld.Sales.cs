@@ -278,7 +278,8 @@ namespace CityGame.Companies
             Pack pack = life.Items.PackOf(player.owner);
             for (int i = 0; i < basket.lines.Count; i++)
             {
-                pack.Put(Items.Find(basket.lines[i].item), basket.lines[i].amount, change);
+                BasketLine l = basket.lines[i];
+                pack.Put(Items.Find(l.item), l.amount, change, MarkOut(l.fitting, l.fitting.places[l.place].mark));
             }
             baskets.Remove(player.client);
             Sold(change, c, basket, cash ? 0 : Money.CardFee(total), false, player.owner, life.NameOf(player.owner));

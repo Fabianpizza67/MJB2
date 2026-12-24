@@ -138,34 +138,38 @@ namespace CityGame.Companies
             }
             else
             {
-                change.Write(LifeTables.Stock, f.id, place, s.item, s.amount, s.price);
+                change.Write(LifeTables.Stock, f.id, place, s.item, s.amount, s.price, s.mark);
             }
         }
 
-        private static void AddToBox(LifeChange change, Company c, int box, string item, int amount)
+        internal static void AddToBox(LifeChange change, Company c, int box, string item, int amount, int mark)
         {
             if (amount <= 0)
             {
                 return;
             }
-            int now = (c.boxes[box].TryGetValue(item, out int before) ? before : 0) + amount;
+            c.boxes[box].TryGetValue(item, out Pile before);
+            Pile now = new Pile { amount = before.amount + amount, mark = Marks.Join(before.amount, before.mark, amount, mark) };
             c.boxes[box][item] = now;
-            change.Write(LifeTables.Boxes, c.id, box, item, now);
+            change.Write(LifeTables.Boxes, c.id, box, item, now.amount, now.mark);
         }
 
-        private static void TakeFromBox(LifeChange change, Company c, int box, string item, int amount)
+        /// <summary>Takes goods out of a box and gives back when they go off.</summary>
+        internal static int TakeFromBox(LifeChange change, Company c, int box, string item, int amount)
         {
-            int left = c.boxes[box][item] - amount;
+            Pile pile = c.boxes[box][item];
+            int left = pile.amount - amount;
             if (left > 0)
             {
-                c.boxes[box][item] = left;
-                change.Write(LifeTables.Boxes, c.id, box, item, left);
+                c.boxes[box][item] = new Pile { amount = left, mark = pile.mark };
+                change.Write(LifeTables.Boxes, c.id, box, item, left, pile.mark);
             }
             else
             {
                 c.boxes[box].Remove(item);
                 change.Delete(LifeTables.Boxes, c.id, box, item);
             }
+            return pile.mark;
         }
     }
 }

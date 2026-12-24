@@ -37,7 +37,7 @@ namespace CityGame.Companies
         private static string BoxText(Company c, int box)
         {
             string text = string.Empty;
-            foreach (KeyValuePair<string, int> pair in c.boxes[box])
+            foreach (KeyValuePair<string, Pile> pair in c.boxes[box])
             {
                 text += (text.Length > 0 ? ", " : string.Empty) + ItemService.Amount(pair.Key, pair.Value);
             }
@@ -97,14 +97,14 @@ namespace CityGame.Companies
                 {
                     continue;
                 }
-                TakeFromBox(change, c, box, items[i], part);
+                int mark = TakeFromBox(change, c, box, items[i], part);
                 if (toShop)
                 {
-                    PutInCrates(change, c, items[i], part);
+                    PutInCrates(change, c, items[i], part, mark);
                 }
                 else
                 {
-                    pack.Put(def, part, change);
+                    pack.Put(def, part, change, mark);
                 }
                 moved += part;
             }

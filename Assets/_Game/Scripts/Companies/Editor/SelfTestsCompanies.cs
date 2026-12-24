@@ -34,6 +34,7 @@ namespace CityGame.Companies.EditorTools
             TwoAtOnce();
             Interrupted();
             Wholesaling();
+            Goods();
             Town();
             Working();
             Roles();
@@ -259,7 +260,7 @@ namespace CityGame.Companies.EditorTools
             string answer = rig.Choose(Ann, place, "From your pockets");
             Check(shelf.places[0].amount == 20 && rig.Count(Ann, "apple") == 10 && shelf.places[0].price == 41, "twenty on a place, for a little under the supermarket: " + answer);
             string page = rig.Read(Ann, place);
-            Check(page.Contains("Wholesale") && page.Contains("supermarket"), "the owner sees what others ask");
+            Check(page.Contains("Wholesale") && page.Contains("people pay at most"), "the owner sees what others ask");
             rig.Choose(Ann, place, "Set this price", "0,43");
             Check(shelf.places[0].price == 43, "the price is set");
             rig.Choose(Ann, place, "Set this price", "-5");

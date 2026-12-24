@@ -136,15 +136,15 @@ namespace CityGame.Companies
                 for (int i = 0; i < items.Count; i++)
                 {
                     int left = c.boxes[box][items[i]];
-                    TakeFromBox(change, c, box, items[i], left);
+                    int mark = TakeFromBox(change, c, box, items[i], left);
                     while (left > 0)
                     {
                         int part = Math.Min(left, Rules.auction_lot_items);
                         left -= part;
                         AuctionLot l = new AuctionLot
                         {
-                            id = nextLot++, company = c.id, item = items[i], amount = part, ends = life.Now().AddHours(Rules.auction_hours),
-                            start = CompanyRules.Part(MarketPrice(items[i]) * part, Rules.auction_start_percent)
+                            id = nextLot++, company = c.id, item = items[i], amount = part, mark = KeptCool(items[i], mark), ends = life.Now().AddHours(Rules.auction_hours),
+                            start = CompanyRules.Part(WorthOf(items[i]) * part, Rules.auction_start_percent)
                         };
                         lots.Add(l);
                         WriteLot(change, l);
@@ -152,6 +152,12 @@ namespace CityGame.Companies
                 }
             }
             life.Store(change);
+        }
+
+        /// <summary>The auction house keeps food cool: it does not go off before the buyer had a day to fetch it.</summary>
+        private int KeptCool(string item, int mark)
+        {
+            return Items.Find(item).keeps > 0f ? Math.Max(mark, Marks.Minute(life.Now().AddHours(Rules.auction_hours + 24d))) : mark;
         }
 
         /// <summary>Everything is paid: the owner can start again with the same company.</summary>
@@ -362,7 +368,7 @@ namespace CityGame.Companies
                 return "Your pockets are full.";
             }
             LifeChange change = new LifeChange();
-            pack.Put(def, part, change);
+            pack.Put(def, part, change, l.mark);
             l.amount -= part;
             if (l.amount > 0)
             {
