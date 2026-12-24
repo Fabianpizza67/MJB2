@@ -68,7 +68,8 @@ namespace CityGame.Vehicles.EditorTools
                         worst.hood = Mathf.Min(worst.hood, r.hood);
                     }
                 }
-                SelfTests.Check(worst.Fits, "wheels: " + model.id + " " + (CarDetail)d + " stay inside the body at rest, pushed in and at full lock (" + Cm(worst.sideways) + " beside, " + Cm(worst.above)
+                // The wheels of a tractor turn beside its body, not in an arch.
+                SelfTests.Check(s.Open ? worst.sideways >= 0f : worst.Fits, "wheels: " + model.id + " " + (CarDetail)d + " stay inside the body at rest, pushed in and at full lock (" + Cm(worst.sideways) + " beside, " + Cm(worst.above)
                     + " under the arch, " + Cm(worst.hood) + " under the hood)");
             }
         }

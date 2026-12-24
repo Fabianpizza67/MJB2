@@ -89,7 +89,7 @@ namespace CityGame.Vehicles
             archRadius = s.wheelRadius + ArchGap;
             noseY = s.beltY - 0.15f;
             tailY = s.beltY + 0.015f;
-            bool box = s.shape != VehicleShape.Sedan && s.shape != VehicleShape.Coupe;
+            bool box = s.shape != VehicleShape.Sedan && s.shape != VehicleShape.Coupe && !s.Work;
             if (box)
             {
                 // The rear window goes down to the tail: its upper edge has to be straight.
@@ -173,6 +173,11 @@ namespace CityGame.Vehicles
                     Tails(0.5f, 0.96f, 0.68f, 0.9f, false);
                     break;
                 default:
+                    if (s.Work)
+                    {
+                        Working();
+                        break;
+                    }
                     if (s.shape == VehicleShape.Coupe)
                     {
                         goto case "velcore_fulmine";
@@ -186,6 +191,27 @@ namespace CityGame.Vehicles
                     cladding = s.shape == VehicleShape.Suv;
                     break;
             }
+        }
+
+        private void Working()
+        {
+            Nose(s.beltY - 0.12f, 0.16f, 0.16f, 0.12f, 2.2f);
+            face = s.shape == VehicleShape.Truck ? CarFace.Tall : CarFace.Bars;
+            rim = RimKind.Cover;
+            exhausts = s.Open ? 0 : 1;
+            tailY = s.beltY;
+            tailCorner = 0.05f;
+            tailCornerTop = 0.04f;
+            tailRake = 0.02f;
+            tailTaper = 0.01f;
+            if (s.Open)
+            {
+                Heads(0.12f, 0.32f, 0.7f, 0.86f, 0f);
+                Tails(0.62f, 0.9f, 0.6f, 0.74f, false);
+                return;
+            }
+            Heads(0.66f, 0.95f, 0.62f, 0.86f, 0f);
+            Tails(0.86f, 0.985f, 0.3f, 0.8f, false);
         }
 
         private static void Fit(ref float corner, ref float rake, float room)

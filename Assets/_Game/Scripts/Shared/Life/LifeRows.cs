@@ -109,6 +109,9 @@ namespace CityGame.Life
             "contract_id", "account_id", "place", "company_id", "name", "strokes", "signed_at", "copied");
         public static readonly LifeTable Signatures = new LifeTable("signatures", 1, false, 0, "account_id", "strokes", "drawn_at");
 
+        // Migration 025.
+        public static readonly LifeTable CompanyVehicles = new LifeTable("company_vehicles", 1, false, 0, "vehicle_id", "company_id", "paid_cents", "rent_cents", "since", "rent_day", "unpaid_days");
+
         public static readonly LifeTable[] All =
         {
             Citizens, Slots, Drops, Jobs, Duty, Pay, Fines, Records, Detentions, Crimes, Stolen, Gear, FirstHour,
@@ -117,6 +120,7 @@ namespace CityGame.Life
             Boats, BoatKeys, BoatRentals, RaceStakes, RaceRecords, RaceLog,
             Bikes,
             CompanyRoles, AuctionLots, TownRules,
+            CompanyVehicles,
             Contracts, ContractSigners, Signatures
         };
     }

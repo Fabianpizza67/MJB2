@@ -38,7 +38,7 @@ namespace CityGame.Life
         /// <summary>For the car service: does somebody have the key of a car that belongs to no person? Null = the normal rule.</summary>
         public bool? HasCarKey(long person, VehicleEntry car)
         {
-            return IsPoliceCar(car) && IsOfficer(person) ? true : (bool?)null;
+            return IsPoliceCar(car) && IsOfficer(person) ? true : Companies.VehicleKey(person, car);
         }
 
         private static List<VehicleEntry> Fleet()

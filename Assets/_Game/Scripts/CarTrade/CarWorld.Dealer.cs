@@ -42,6 +42,7 @@ namespace CityGame.CarTrade
                     page.Button(model.FullName + "   " + Money.Format(prices[i].cents), "model " + model.id);
                 }
             }
+            page.Button("Vans, trucks and tractors for companies", "work");
             bool head = false;
             foreach (VehicleEntry car in BoughtBy(player.owner))
             {
@@ -69,6 +70,11 @@ namespace CityGame.CarTrade
             if (act.StartsWith("model ", StringComparison.Ordinal))
             {
                 life.GoTo("carmodel:" + act.Substring(6));
+                return null;
+            }
+            if (act == "work")
+            {
+                life.GoTo("workcars");
                 return null;
             }
             string[] parts = act.Split(' ');
@@ -233,7 +239,7 @@ namespace CityGame.CarTrade
         }
 
         /// <summary>A place in the car park with no car near it. The school takes them from the other end.</summary>
-        private bool FreeBay(bool school, out Vector4 bay)
+        internal bool FreeBay(bool school, out Vector4 bay)
         {
             IReadOnlyList<Vector4> bays = CarLot.Bays;
             for (int i = 0; i < bays.Count; i++)

@@ -73,6 +73,13 @@ namespace CityGame.Vehicles
         public int boot_litres = 300;
         public int price_cents = 0;
 
+        /// <summary>Empty for a car; "van", "truck" or "tractor" for a vehicle that only companies have.</summary>
+        public string kind = string.Empty;
+        /// <summary>Crates of goods that fit in it.</summary>
+        public int crates = 0;
+
+        public bool IsWork => !string.IsNullOrEmpty(kind);
+
         /// <summary>none, small (clock, radio and speed), centre (tiles) or big (the same, larger). Empty: what fits the tier.</summary>
         public string screen = string.Empty;
         /// <summary>A digital display behind the steering wheel instead of round dials.</summary>
@@ -350,9 +357,11 @@ namespace CityGame.Vehicles
             m.track = Mathf.Clamp(m.track, 1.1f, 2.1f);
             m.length = Mathf.Clamp(m.length, m.wheelbase + 0.4f, 6.5f);
             m.width = Mathf.Clamp(m.width, m.track + 0.1f, 2.5f);
-            m.height = Mathf.Clamp(m.height, 0.9f, 2.4f);
+            m.height = Mathf.Clamp(m.height, 0.9f, m.IsWork ? 3.4f : 2.4f);
             m.cg_height = Mathf.Clamp(m.cg_height, 0.3f, 1.2f);
-            m.wheel_radius = Mathf.Clamp(m.wheel_radius, 0.22f, 0.45f);
+            m.wheel_radius = Mathf.Clamp(m.wheel_radius, 0.22f, m.IsWork ? 0.55f : 0.45f);
+            m.kind = m.kind == "van" || m.kind == "truck" || m.kind == "tractor" ? m.kind : string.Empty;
+            m.crates = m.IsWork ? Mathf.Clamp(m.crates, 0, 60) : 0;
             m.max_steer_deg = Mathf.Clamp(m.max_steer_deg, 15f, 45f);
             m.gears = m.Energy == EnergyKind.Electric ? 1 : Mathf.Clamp(m.gears, 1, 9);
             m.final_drive = Mathf.Clamp(m.final_drive, 1f, 20f);

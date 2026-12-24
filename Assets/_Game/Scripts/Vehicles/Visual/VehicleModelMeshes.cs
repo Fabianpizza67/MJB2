@@ -51,6 +51,7 @@ namespace CityGame.Vehicles
 
         private readonly CarBodyMesh[] bodies = new CarBodyMesh[Details];
         private readonly Mesh[] wheels = new Mesh[Details];
+        private readonly Mesh[] rearWheels = new Mesh[Details];
         private Mesh brake;
         private string id;
         private Color32 paint;
@@ -124,13 +125,31 @@ namespace CityGame.Vehicles
             {
                 CarMeshBuilder b = Builder;
                 b.Clear();
-                new CarBodyBuilder(b, shape, detail, paint).Build();
+                WorkBodies.Build(b, shape, detail, paint);
                 bodies[at] = new CarBodyMesh
                 {
                     mesh = b.ToMesh(id + " body " + detail), vertices = b.vertices.ToArray(), regions = b.regions.ToArray(), parts = b.parts.ToArray(), indices = b.triangles.ToArray()
                 };
             }
             return bodies[at];
+        }
+
+        /// <summary>The same for a rear wheel: only a tractor has others there.</summary>
+        public Mesh RearWheel(CarDetail detail)
+        {
+            int at = (int)detail;
+            if (!style.Open || detail == CarDetail.Far)
+            {
+                return Wheel(detail);
+            }
+            if (rearWheels[at] == null)
+            {
+                CarMeshBuilder b = Builder;
+                b.Clear();
+                CarWheelBuilder.Wheel(b, WorkBodies.RearStyle(style), shape.rim, detail);
+                rearWheels[at] = b.ToMesh(id + " rear wheel " + detail);
+            }
+            return rearWheels[at];
         }
 
         /// <summary>One wheel, or null far away: there the wheels are part of the body.</summary>
@@ -176,6 +195,16 @@ namespace CityGame.Vehicles
         private static void BuildGlass(CarMeshBuilder b, VehicleStyle s)
         {
             Color32 white = new Color32(255, 255, 255, 255);
+            if (s.Open)
+            {
+                // No windows: six panes without a size, so whatever slides windows finds its corners.
+                Vector3 seat = new Vector3(0f, s.beltY, s.roofRearZ);
+                for (int i = 0; i < 6; i++)
+                {
+                    b.Quad(seat, seat, seat, seat, white);
+                }
+                return;
+            }
             float bx = s.halfWidth - 0.05f;
             float tx = s.halfWidth - s.cabinInset - 0.03f;
             float by = s.beltY;
@@ -211,7 +240,7 @@ namespace CityGame.Vehicles
         private static void BuildMirrorGlass(CarMeshBuilder b, VehicleStyle s)
         {
             float mz = s.windshieldBottomZ - 0.12f - 0.065f;
-            for (int side = -1; side <= 1; side += 2)
+            for (int side = -1; side <= 1 && !s.Open; side += 2)
             {
                 float x0 = side * (s.halfWidth + 0.03f);
                 float x1 = side * (s.halfWidth + 0.18f);

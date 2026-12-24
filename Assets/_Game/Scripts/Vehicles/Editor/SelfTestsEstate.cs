@@ -25,7 +25,7 @@ namespace CityGame.Vehicles.EditorTools
         private static void Best(VehicleConfig config)
         {
             int index = config.ModelIndex(Estate);
-            Check(index == config.models.Length - 1, "estate: it is the last model, so the numbers of the others did not move");
+            Check(index == 8 && config.models[index + 1].IsWork, "estate: it is the last of the cars, so the numbers of the others did not move");
             VehicleModelConfig e = config.Model(index);
             Check(e.Tier == VehicleTier.Top && e.seats == 5 && e.Energy == EnergyKind.Hybrid && e.driver_display && e.driver_map, "estate: top tier, five seats, hybrid, digital instruments with the map");
             Check(VehicleEquipment.AppOf(config, e) == "car_corvane", "estate: it works with the Corvane app");
@@ -36,6 +36,11 @@ namespace CityGame.Vehicles.EditorTools
             for (int i = 0; i < config.models.Length; i++)
             {
                 VehicleModelConfig m = config.models[i];
+                if (m.IsWork)
+                {
+                    // Vans and trucks are no cars: they have more room, drink more, and only companies buy them.
+                    continue;
+                }
                 priced &= m.price_cents > 0 && m.boot_litres > 0;
                 if (m.Tier == VehicleTier.Cheap)
                 {

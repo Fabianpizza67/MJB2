@@ -41,6 +41,7 @@ namespace CityGame.Companies.EditorTools
             Unpaid();
             Auction();
             Admins();
+            WorkVehicles();
             WholeDay();
         }
 

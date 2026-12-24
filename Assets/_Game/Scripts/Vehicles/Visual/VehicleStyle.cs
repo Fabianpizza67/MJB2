@@ -8,7 +8,11 @@ namespace CityGame.Vehicles
         Sedan,
         Estate,
         Suv,
-        Coupe
+        Coupe,
+        /// <summary>From here on: vehicles for work.</summary>
+        Van,
+        Truck,
+        Tractor
     }
 
     /// <summary>
@@ -41,12 +45,22 @@ namespace CityGame.Vehicles
         public float wheelRadius;
         public float wheelX;
         public float wheelWidth;
+        /// <summary>The rear wheels: the same as the front ones, but not on a tractor.</summary>
+        public float rearRadius;
+        public float rearWidth;
+        public float rearX;
+        /// <summary>The top of the closed box behind the cab; 0 without one.</summary>
+        public float boxTop;
         public bool spoiler;
         public bool police;
         public bool lightBar;
         public bool electric;
         public bool rearDoors;
         public byte paintGloss = 235;
+
+        public bool Work => shape >= VehicleShape.Van;
+        /// <summary>No cab: no windows, doors or car interior.</summary>
+        public bool Open => shape == VehicleShape.Tractor;
 
         public static VehicleStyle For(VehicleModelConfig model, VehicleLayout layout)
         {
@@ -73,8 +87,16 @@ namespace CityGame.Vehicles
                 case "corvane_halden": s.shape = VehicleShape.Estate; s.paintGloss = 255; break;
                 case "politie": s.police = true; s.lightBar = true; break;
             }
+            if (model.IsWork)
+            {
+                s.shape = model.kind == "van" ? VehicleShape.Van : model.kind == "truck" ? VehicleShape.Truck : VehicleShape.Tractor;
+                s.paintGloss = 200;
+            }
             // Tyres stand a little inside the widest line of the body, whatever the physics track is: in the arch, never through the side.
             s.wheelX = s.halfWidth - WheelInset - s.wheelWidth * 0.5f;
+            s.rearRadius = s.wheelRadius;
+            s.rearWidth = s.wheelWidth;
+            s.rearX = s.wheelX;
             if (model.Tier == VehicleTier.Police)
             {
                 s.police = true;
@@ -86,6 +108,11 @@ namespace CityGame.Vehicles
             s.beltY = Mathf.Min(s.beltY, s.height - 0.42f);
             s.hoodFrontY = s.beltY - (s.shape == VehicleShape.Coupe ? 0.22f : s.shape == VehicleShape.Suv ? 0.06f : 0.14f);
             s.roofY = s.height;
+            if (s.Work)
+            {
+                s.Working(layout);
+                return s;
+            }
             s.cabinInset = s.shape == VehicleShape.Suv ? 0.08f : s.shape == VehicleShape.Coupe ? 0.2f : 0.14f;
             s.windshieldBottomZ = Mathf.Min(layout.dashZ + 0.3f, s.halfLength - 0.75f);
             float rake = s.shape == VehicleShape.Coupe ? 0.95f : s.shape == VehicleShape.Suv ? 0.55f : 0.72f;
@@ -116,6 +143,29 @@ namespace CityGame.Vehicles
             }
             s.rearGlassBottomZ = Mathf.Max(s.rearGlassBottomZ, -s.halfLength + 0.1f);
             return s;
+        }
+
+        /// <summary>A cab for two with a steep window, and the load behind it.</summary>
+        private void Working(VehicleLayout layout)
+        {
+            roofY = shape == VehicleShape.Truck ? Mathf.Min(height, 2.45f) : height;
+            beltY = Mathf.Min(layout.cushionY + 0.38f, roofY - 0.5f);
+            hoodFrontY = beltY - 0.06f;
+            cabinInset = 0.1f;
+            windshieldBottomZ = Mathf.Min(layout.dashZ + 0.3f, halfLength - 0.6f);
+            roofFrontZ = windshieldBottomZ - 0.45f;
+            roofRearZ = layout.frontRowZ - 0.45f;
+            rearGlassBottomZ = roofRearZ - 0.06f;
+            trunkY = beltY;
+            boxTop = Open ? 0f : height;
+            if (Open)
+            {
+                wheelWidth = 0.26f;
+                wheelX = halfWidth - WheelInset - wheelWidth * 0.5f;
+                rearRadius = wheelRadius * 1.55f;
+                rearWidth = 0.42f;
+                rearX = halfWidth - WheelInset - rearWidth * 0.5f;
+            }
         }
     }
 }

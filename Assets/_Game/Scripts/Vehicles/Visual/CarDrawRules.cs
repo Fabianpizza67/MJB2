@@ -50,8 +50,8 @@ namespace CityGame.Vehicles
         {
             bool front = wheel < 2;
             float side = (wheel & 1) == 0 ? -1f : 1f;
-            float x = s.wheelX - (front ? CarBodyShape.SlideIn(s, steerDegrees) : 0f);
-            return new Vector3(side * x, s.wheelRadius + Mathf.Clamp(travel, -CarBodyShape.Travel, CarBodyShape.Travel), front ? s.frontAxleZ : s.rearAxleZ);
+            float x = front ? s.wheelX - CarBodyShape.SlideIn(s, steerDegrees) : s.rearX;
+            return new Vector3(side * x, (front ? s.wheelRadius : s.rearRadius) + Mathf.Clamp(travel, -CarBodyShape.Travel, CarBodyShape.Travel), front ? s.frontAxleZ : s.rearAxleZ);
         }
 
         /// <summary>Without its spin: which way the rim looks and how far it is steered.</summary>
