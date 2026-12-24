@@ -2847,7 +2847,7 @@ What was found: there is no moving computer traffic, so a bus never meets anothe
 ### Parts 3 to 6: first version
 
 - **Several copies of Claude wrote these at the same time**, each in its own copy of the project, and they were merged on 24 December 2026. The usage limit ended the work in the middle: parts 3 to 6 are a first version, not finished.
-- **Checked:** all touched groups of self-tests on the merged code (1831 checks, 0 failed), partly with the same stories on a real MariaDB, and migrations 022 to 029 twice on a scratch database with old rows.
+- **Checked:** all touched groups of self-tests on the merged code (1831 checks, 0 failed), partly with the same stories on a real MariaDB, and migrations 022 to 027 and 029 twice on a scratch database with old rows. The result for 028 (deliveries) was not seen, so run that again before a deployment.
 - **Not checked:** real clients with parts 3 to 6, a real tractor on a field, loading a van, the kitchen on the screen. No build 15 was made; `Builds` still holds build 14.
 - **Not made:** the market stall, barns to rent, guests and plates that you can see at the tables, town workers on the fields.
 
