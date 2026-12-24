@@ -31,6 +31,7 @@ namespace CityGame.Life
             return Array.IndexOf(Commands, name) >= 0 || Array.IndexOf(CityGame.Companies.CompanyWorld.Commands, name) >= 0
                 || Array.IndexOf(CityGame.Papers.PaperWorld.Commands, name) >= 0
                 || CityGame.Farms.FarmWorld.IsAdminCommand(name)
+                || Array.IndexOf(CityGame.Freight.FreightWorld.Commands, name) >= 0
                 || Array.IndexOf(CityGame.CarTrade.CarWorld.Commands, name) >= 0
                 || Array.IndexOf(CityGame.Boats.BoatWorld.Commands, name) >= 0
                 || Array.IndexOf(CityGame.Bikes.BikeWorld.Commands, name) >= 0
