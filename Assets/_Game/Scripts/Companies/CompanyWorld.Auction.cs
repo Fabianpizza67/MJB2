@@ -109,6 +109,7 @@ namespace CityGame.Companies
             {
                 GiveUp(c, "Closed: " + why);
             }
+            TakeVehicles(c, "The company closed");
             for (int i = c.staff.Count - 1; i >= 0; i--)
             {
                 life.TellOwner(c.staff[i].account, c.name + " is closed. What it still owes you is paid from the auction of its goods.");

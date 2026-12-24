@@ -52,6 +52,7 @@ namespace CityGame.Companies
             AddStaffMenus();
             AddRoleMenus();
             AddAuctionMenus();
+            AddVehicleMenus();
             AddPhoneMenus();
             AddWorkerMenus();
         }
@@ -114,6 +115,7 @@ namespace CityGame.Companies
             LoadBooks(data);
             LoadLots(data);
             LoadWorkers(data);
+            LoadVehicles(data);
             foreach (Company c in companies.Values)
             {
                 MakeRoles(c);

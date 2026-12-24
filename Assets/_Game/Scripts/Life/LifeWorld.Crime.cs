@@ -312,6 +312,7 @@ namespace CityGame.Life
         {
             SetStolen(car, false, 0);
             Cars.CarGone(car);
+            Companies.VehicleGone(car);
         }
 
         /// <summary>For the car service: may somebody start this car without its key? Null = the normal rule.</summary>
@@ -321,7 +322,7 @@ namespace CityGame.Life
             {
                 return true;
             }
-            return IsPoliceCar(car) ? IsOfficer(person) : (bool?)null;
+            return IsPoliceCar(car) ? IsOfficer(person) : Companies.VehicleKey(person, car);
         }
 
         /// <summary>The owner drives the car again: it is back.</summary>

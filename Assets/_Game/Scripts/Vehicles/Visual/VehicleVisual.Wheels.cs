@@ -16,6 +16,7 @@ namespace CityGame.Vehicles
         private readonly MeshRenderer[] brakeRenderers = new MeshRenderer[4];
         private CarDetail bodyDetail = CarDetail.Simple;
         private float wheelAngle;
+        private float rearAngle;
         private Vector2 lean;
         private float lastSpeed;
         private float lastYaw;
@@ -65,10 +66,10 @@ namespace CityGame.Vehicles
             for (int i = 0; i < 4; i++)
             {
                 wheelRenderers[i].enabled = near;
-                brakeRenderers[i].enabled = wanted == CarDetail.High;
+                brakeRenderers[i].enabled = wanted == CarDetail.High && !meshes.style.Open;
                 if (near)
                 {
-                    wheelFilters[i].sharedMesh = meshes.Wheel(wanted);
+                    wheelFilters[i].sharedMesh = i < 2 ? meshes.Wheel(wanted) : meshes.RearWheel(wanted);
                     wheelRenderers[i].sharedMaterial = material;
                 }
                 if (wanted == CarDetail.High)
@@ -78,8 +79,8 @@ namespace CityGame.Vehicles
                 }
             }
             steeringRenderer.enabled = near;
-            interiorRenderer.enabled = near;
-            beltRenderer.enabled = near;
+            interiorRenderer.enabled = near && !meshes.style.Open;
+            beltRenderer.enabled = near && !meshes.style.Open;
             plateRenderer.enabled = near;
             bodyRenderer.shadowCastingMode = near ? ShadowCastingMode.On : ShadowCastingMode.Off;
             // The body itself is put in place by the damage, which works on this level of detail from now on.
@@ -95,6 +96,7 @@ namespace CityGame.Vehicles
             if (dt > 0f)
             {
                 wheelAngle = Mathf.Repeat(wheelAngle + shown.speed / Mathf.Max(0.1f, s.wheelRadius) * Mathf.Rad2Deg * dt, 360f);
+                rearAngle = Mathf.Repeat(rearAngle + shown.speed / Mathf.Max(0.1f, s.rearRadius) * Mathf.Rad2Deg * dt, 360f);
                 float forward = Mathf.Clamp((shown.speed - lastSpeed) / dt, -MostAcceleration, MostAcceleration);
                 float side = Mathf.Clamp(shown.speed * Mathf.DeltaAngle(lastYaw, yaw) * Mathf.Deg2Rad / dt, -MostAcceleration, MostAcceleration);
                 lean = Vector2.Lerp(lean, CarDrawRules.Lean(forward, side), 1f - Mathf.Exp(-LeanSpeed * dt));
@@ -110,7 +112,8 @@ namespace CityGame.Vehicles
             {
                 Vector3 at = CarDrawRules.WheelAt(s, i, steer, CarDrawRules.TravelOf(s, i, lean));
                 Quaternion turn = CarDrawRules.WheelTurn(i, steer);
-                wheels[i].SetLocalPositionAndRotation(at, turn * Quaternion.Euler((i & 1) == 0 ? -wheelAngle : wheelAngle, 0f, 0f));
+                float angle = i < 2 ? wheelAngle : rearAngle;
+                wheels[i].SetLocalPositionAndRotation(at, turn * Quaternion.Euler((i & 1) == 0 ? -angle : angle, 0f, 0f));
                 if (bodyDetail == CarDetail.High)
                 {
                     brakeRenderers[i].transform.SetLocalPositionAndRotation(at, turn);

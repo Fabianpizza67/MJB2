@@ -242,6 +242,10 @@ namespace CityGame.Companies
             {
                 return HasLots(c) ? "Its goods are still at the auction." : "There are still goods in the storage, at the harbour or on their way.";
             }
+            if (VehiclesOf(c).Count > 0)
+            {
+                return "It still has vehicles. Give them back first, on the phone or at the car dealer.";
+            }
             if (c.frozen)
             {
                 return "The town froze this company. Ask an admin.";
@@ -279,6 +283,7 @@ namespace CityGame.Companies
                     life.EndDuty(life.Players[i]);
                 }
             }
+            TakeVehicles(c, "The company stopped");
             LifeChange change = new LifeChange();
             DropLots(c, change);
             PayOwed(c, change);

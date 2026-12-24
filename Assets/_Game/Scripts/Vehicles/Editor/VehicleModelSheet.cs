@@ -168,10 +168,10 @@ namespace CityGame.Vehicles.EditorTools
             for (int i = 0; i < 4; i++)
             {
                 bool left = (i & 1) == 0;
-                Vector3 p = new Vector3(left ? -s.wheelX : s.wheelX, s.wheelRadius, i < 2 ? s.frontAxleZ : s.rearAxleZ);
+                Vector3 p = CarDrawRules.WheelAt(s, i, 0f, 0f);
                 if (detail != CarDetail.Far)
                 {
-                    Add(root.transform, meshes.Wheel(detail), materials.body, p, Quaternion.Euler(0f, left ? 180f : 0f, 0f), ref drawCalls);
+                    Add(root.transform, i < 2 ? meshes.Wheel(detail) : meshes.RearWheel(detail), materials.body, p, Quaternion.Euler(0f, left ? 180f : 0f, 0f), ref drawCalls);
                 }
                 if (detail == CarDetail.High)
                 {
@@ -179,7 +179,7 @@ namespace CityGame.Vehicles.EditorTools
                 }
             }
             InteriorMeshes inside = InteriorMeshes.Get(model, CarInteriorRules.Standard(CabinLayout.LevelOf(VehicleConfigStore.Current.Model(model).Tier)), InteriorDetail.High);
-            MeshRenderer cabin = Add(root.transform, inside.body.mesh, materials.interior, Vector3.zero, Quaternion.identity, ref drawCalls);
+            MeshRenderer cabin = Add(root.transform, s.Open ? inside.steeringWheel : inside.body.mesh, materials.interior, Vector3.zero, Quaternion.identity, ref drawCalls);
             MaterialPropertyBlock block = new MaterialPropertyBlock();
             block.SetColor("_Ambient", InteriorMaterials.Ambient(inside.cabin.level, CarInteriorRules.Standard(inside.cabin.level)));
             cabin.SetPropertyBlock(block);

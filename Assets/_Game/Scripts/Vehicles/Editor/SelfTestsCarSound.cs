@@ -121,6 +121,11 @@ namespace CityGame.Vehicles.EditorTools
             int used = 0;
             foreach (VehicleModelConfig m in config.models)
             {
+                if (m.IsWork)
+                {
+                    // They share the plain petrol engine; their low engine speed makes it a deep one.
+                    continue;
+                }
                 EngineKind kind = EngineVoices.KindOf(m);
                 EngineVoice v = EngineVoices.Of(kind);
                 Check(v.HasEngine == (m.Energy != EnergyKind.Electric) && (v.motor != 0) == (m.Energy != EnergyKind.Petrol) && (used & (1 << (int)kind)) == 0,

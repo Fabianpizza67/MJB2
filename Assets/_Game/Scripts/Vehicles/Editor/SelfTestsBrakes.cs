@@ -51,6 +51,11 @@ namespace CityGame.Vehicles.EditorTools
             for (int m = 0; m < config.models.Length; m++)
             {
                 VehicleModelConfig model = config.models[m];
+                if (model.IsWork)
+                {
+                    // A van and a truck need longer, and a tractor never gets near 100.
+                    continue;
+                }
                 float least = model.Tier == VehicleTier.Super ? 22f : model.Tier == VehicleTier.Police ? 25f : 26f;
                 float most = model.Tier == VehicleTier.Super ? 25f : model.Tier == VehicleTier.Police ? 28f : 30f;
                 table.Append('\n').Append(model.id);

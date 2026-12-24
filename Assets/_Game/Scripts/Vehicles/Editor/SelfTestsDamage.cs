@@ -59,6 +59,11 @@ namespace CityGame.Vehicles.EditorTools
             float[] speeds = { 10f, 20f, 40f, 80f, 120f };
             for (int m = 0; m < Config.models.Length; m++)
             {
+                if (Config.models[m].IsWork)
+                {
+                    // Heavier than cars, so they lose less in the same crash.
+                    continue;
+                }
                 int[] front = new int[speeds.Length];
                 int[] engine = new int[speeds.Length];
                 ushort[] off = new ushort[speeds.Length];

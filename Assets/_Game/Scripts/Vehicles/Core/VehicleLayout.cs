@@ -31,12 +31,13 @@ namespace CityGame.Vehicles
             float halfWidth = model.width * 0.5f;
             bool two = seats <= 2;
             // Low cars sit low; tall cars (SUV) sit high.
-            cushionY = Mathf.Clamp(model.height * 0.33f, 0.36f, 0.66f);
+            cushionY = model.IsWork ? model.kind == "van" ? 0.86f : model.kind == "truck" ? 1.12f : 1.02f : Mathf.Clamp(model.height * 0.33f, 0.36f, 0.66f);
             floorY = cushionY - 0.25f;
-            frontRowZ = two ? -0.15f : model.wheelbase * 0.02f - 0.05f;
+            // Vans and trucks: the door has to end before the front wheel. On a tractor the seat is just before the rear axle.
+            frontRowZ = model.kind == "tractor" ? -0.3f : model.IsWork ? model.wheelbase * 0.47f - model.wheel_radius - 0.51f : two ? -0.15f : model.wheelbase * 0.02f - 0.05f;
             rearRowZ = frontRowZ - 0.85f;
             dashZ = frontRowZ + 0.75f;
-            float side = Mathf.Min(0.38f, halfWidth - 0.48f);
+            float side = model.kind == "tractor" ? 0f : Mathf.Min(0.38f, halfWidth - 0.48f);
             float eyeUp = Mathf.Clamp(model.height - cushionY - 0.15f, 0.55f, 0.72f);
             for (int i = 0; i < seats; i++)
             {

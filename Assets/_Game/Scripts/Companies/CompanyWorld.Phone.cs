@@ -143,6 +143,7 @@ namespace CityGame.Companies
             if (c.May(player.owner, Rights.Hire))
             {
                 page.Button("Staff and roles", "staff");
+                page.Button("Vehicles", "vehicles");
             }
             if (money)
             {
@@ -179,6 +180,7 @@ namespace CityGame.Companies
                 case "end": return EndRent(player, c);
                 case "stock": life.GoTo("costock:" + c.id); return null;
                 case "staff": life.GoTo("costaff:" + c.id); return null;
+                case "vehicles": life.GoTo("covehicles:" + c.id); return null;
                 case "money": life.GoTo("comoney:" + c.id); return null;
                 case "books": life.GoTo("cobooks:" + c.id); return null;
                 case "workers": life.GoTo("coworkers:" + c.id); return null;

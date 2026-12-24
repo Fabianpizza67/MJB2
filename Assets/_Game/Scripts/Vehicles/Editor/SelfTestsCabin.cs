@@ -247,6 +247,11 @@ namespace CityGame.Vehicles.EditorTools
             string wrong = string.Empty;
             for (int m = 0; m < VehicleConfigStore.Current.models.Length; m++)
             {
+                if (VehicleConfigStore.Current.models[m].kind == "tractor")
+                {
+                    // An open seat: there is no belt on it.
+                    continue;
+                }
                 CabinLayout cabin = new CabinLayout(VehicleConfigStore.Current.models[m]);
                 for (int seat = 0; seat < VehicleSeats.Max; seat++)
                 {

@@ -3,6 +3,15 @@ using UnityEngine;
 
 namespace CityGame.Life
 {
+    /// <summary>A van, truck or tractor that companies can have, in cents.</summary>
+    [Serializable]
+    public sealed class WorkVehiclePrice
+    {
+        public string model;
+        public int buy_cents;
+        public int rent_cents;
+    }
+
     /// <summary>Player companies: the "company" block of life.config.json. Money in cents.</summary>
     [Serializable]
     public sealed class CompanyRules
@@ -77,6 +86,19 @@ namespace CityGame.Life
         /// <summary>A bid has to be at least this much higher than the last one.</summary>
         public float auction_step_percent = 5f;
 
+        /// <summary>Vehicles for work: to buy, or to rent by the day.</summary>
+        public WorkVehiclePrice[] vehicles =
+        {
+            new WorkVehiclePrice { model = "akkra_tractor", buy_cents = 240000, rent_cents = 1200 }, new WorkVehiclePrice { model = "lindro_vrachter", buy_cents = 260000, rent_cents = 1200 },
+            new WorkVehiclePrice { model = "astrel_kolos", buy_cents = 560000, rent_cents = 2500 }
+        };
+        public int most_vehicles = 10;
+
+        /// <summary>A bought one loses value every day, down to the least; the dealer gives a part of what it is still worth.</summary>
+        public float vehicle_loss_percent_per_day = 1f;
+        public float vehicle_least_percent = 30f;
+        public float vehicle_trade_percent = 70f;
+
         public void Limit()
         {
             founding_cents = Mathf.Clamp(founding_cents, 0, 10000000);
@@ -114,6 +136,16 @@ namespace CityGame.Life
             auction_start_percent = Mathf.Clamp(auction_start_percent, 0f, 60f);
             auction_lot_items = Mathf.Clamp(auction_lot_items, 1, 10000);
             auction_step_percent = Mathf.Clamp(auction_step_percent, 0f, 100f);
+            vehicles = vehicles ?? new WorkVehiclePrice[0];
+            for (int i = 0; i < vehicles.Length; i++)
+            {
+                vehicles[i].buy_cents = Mathf.Clamp(vehicles[i].buy_cents, 1, 100000000);
+                vehicles[i].rent_cents = Mathf.Clamp(vehicles[i].rent_cents, 1, 10000000);
+            }
+            most_vehicles = Mathf.Clamp(most_vehicles, 0, 100);
+            vehicle_loss_percent_per_day = Mathf.Clamp(vehicle_loss_percent_per_day, 0f, 100f);
+            vehicle_least_percent = Mathf.Clamp(vehicle_least_percent, 0f, 100f);
+            vehicle_trade_percent = Mathf.Clamp(vehicle_trade_percent, 0f, 90f);
         }
 
         /// <summary>A part of an amount, rounded half up to a whole cent.</summary>
