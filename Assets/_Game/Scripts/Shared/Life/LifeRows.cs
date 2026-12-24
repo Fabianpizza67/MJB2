@@ -136,7 +136,7 @@ namespace CityGame.Life
             Contracts, ContractSigners, Signatures,
             Workers,
             CompanyVehicles,
-            Kitchens, SharedRecipes, PersonRecipes
+            Kitchens, SharedRecipes, PersonRecipes,
             FreightTables.Crates, FreightTables.Offers, FreightTables.Deals, FreightTables.Freights, FreightTables.Carriers, FreightTables.Harbour
         };
     }

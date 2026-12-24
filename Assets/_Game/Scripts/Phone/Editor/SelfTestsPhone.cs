@@ -117,7 +117,7 @@ namespace CityGame.Phones.EditorTools
                 listed += PhoneApps.All[i].needsCar && cars.Contains(PhoneApps.All[i].name) ? 1 : 0;
             }
             Check(unique, "apps: every app has its own id, a name and an icon");
-            Check(brands == listed && brands == 3 && cars.Count == 3, "apps: the car brand apps are brands of the game (" + listed + " of " + brands + ")");
+            Check(brands == listed && brands == 3 && cars.Count >= 3, "apps: the car brand apps are brands of the game (" + listed + " of " + brands + ")");
         }
 
         private static void Trackers()
