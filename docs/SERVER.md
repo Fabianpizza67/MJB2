@@ -431,11 +431,12 @@ This is game protocol 17 (build 8) with migrations `016_companies.sql` and `017_
 **Going back:** put the old server program and the old clients back; companies, shops and licences then wait in the database. On the old server "Return my cars" at the
 test lot also takes cars that were bought. Every file has the `DROP TABLE` line for when you want the tables gone, after a backup. Tried on a copy of the real database: the protocol 16 server runs on it.
 
-Live from 23 December 2026 until protocol 19 replaced it the same day. Rollback copies on the VM:
-`/opt/cityserver.previous` is protocol 17 with the admin API, `previous2` protocol 17 without it, `previous3` 16, `previous4` 15, `previous5` 14. Older ones:
-`/opt/cityserver.kept-protocol13`, `kept-protocol12`, `kept-protocol11`, `kept-protocol10`, `kept-protocol8` and `kept-protocol7`; `kept-protocol17-gameold` is the same as
-`previous2`, `kept-protocol16-gameold` as `previous3`, `kept-protocol15-gameold` as `previous4` and `kept-protocol14-gameold` as `previous5`. The backup from just before protocol 19 is
-`predeploy-build11-20261223-152416.sql.gz`, the one of the moment of the update `city-20261223-155928.sql.gz`, both in `/var/backups/cityserver`.
+Live from 23 December 2026 until protocol 19 replaced it the same day. Rollback copies on the VM, since protocol 20:
+`/opt/cityserver.previous` is protocol 19 (build 11), `previous2` protocol 17 with the admin API, `previous3` protocol 17 without it, `previous4` 16, `previous5` 15. Older ones:
+`/opt/cityserver.kept-protocol14`, `kept-protocol13`, `kept-protocol12`, `kept-protocol11`, `kept-protocol10`, `kept-protocol8` and `kept-protocol7`. `kept-protocol17-admin-gameold` is the
+same as `previous2`, `kept-protocol17-gameold` as `previous3`, `kept-protocol16-gameold` as `previous4`, `kept-protocol15-gameold` as `previous5` and `kept-protocol14-gameold` as
+`kept-protocol14`. The backup from just before protocol 20 is `predeploy-build13-20261224-132449.sql.gz`, the one of the moment of the update `city-20261224-133700.sql.gz`, both in
+`/var/backups/cityserver`. **Before every update:** `update-server.sh` throws `/opt/cityserver/game.old` away, so move that folder first if it has to stay.
 To go back: stop the service, move `/opt/cityserver/game` aside, copy `/opt/cityserver.previous` to `/opt/cityserver/game` with `cp -a`,
 and start the service. The database can stay as it is. Players then also need the old client.
 
@@ -502,6 +503,9 @@ This is game protocol 20 (build 13) with migration `020_bikes.sql` (runs by itse
 
 **Going back:** stop the server, then run the one line at the top of `020_bikes.sql` (it marks the unpaid days of bus drivers as paid; an older server does not know that job), and put the old program and the old
 clients back. Bikes then wait in the database. Make a backup first, as always.
+
+Live since 24 December 2026. Tried on a copy of the live database first: 020 can run twice, changes no old table, and the protocol 19 server starts on it. After going back to protocol 19 the players
+need build 11 or 12 again, because the server refuses clients of another protocol.
 
 ### The private admin API
 
