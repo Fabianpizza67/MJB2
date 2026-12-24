@@ -17,6 +17,7 @@ namespace CityGame.Companies
             + "  takecompany <number or name> <euros> takes money out of it\n"
             + "  closecompany <number or name>        closes it now and auctions its goods for the people it owes\n"
             + "  auctions                             the lots at the auction\n"
+            + "  companyworkers <number or name>      the town workers of a company: what they do, cost and still have to get\n"
             + "  townmoney [YYYY-MM-DD]               money in from town people, out for wages, wholesale, rent and tax on a day\n"
             + "  townrules                            the numbers that the town can change, like the sales tax\n"
             + "  townrule <name> <number or file>     changes one now and for later; \"file\" follows life.config.json again\n"
@@ -24,7 +25,8 @@ namespace CityGame.Companies
 
         public static readonly string[] Commands =
         {
-            "companies", "company", "freezecompany", "unfreezecompany", "deletecompany", "givecompany", "takecompany", "townmoney", "closecompany", "auctions", "townrules", "townrule", "salestax"
+            "companies", "company", "freezecompany", "unfreezecompany", "deletecompany", "givecompany", "takecompany", "townmoney", "closecompany", "auctions", "townrules", "townrule", "salestax",
+            "companyworkers"
         };
 
         /// <summary>Null when it is not one of these commands.</summary>
@@ -61,6 +63,7 @@ namespace CityGame.Companies
             switch (name)
             {
                 case "company": return Describe(c);
+                case "companyworkers": return DescribeWorkers(c);
                 case "freezecompany": return Freeze(by, c, true);
                 case "unfreezecompany": return Freeze(by, c, false);
                 case "closecompany":
@@ -203,7 +206,7 @@ namespace CityGame.Companies
                         + "\twholesale " + Money.Format(d.wholesale) + "\trent " + Money.Format(d.rent));
                 }
             }
-            rows.Insert(0, "Companies on " + day + ": in from town people " + Money.Format(npc) + " of at most " + Money.Format(Rules.npc_city_cents_per_day) + ", from players " + Money.Format(player));
+            rows.Insert(0, "Companies on " + day + ": in from town people " + Money.Format(npc) + " of at most " + Money.Format(CityBudget) + ", from players " + Money.Format(player));
             rows.Insert(1, "Out: wages " + Money.Format(wages) + ", wholesale " + Money.Format(wholesale) + ", rent " + Money.Format(rent) + ", sales tax " + Money.Format(tax));
             Ready(WalletAccounts.Government);
             rows.Insert(2, "Account of the town: " + Money.Format(Wallets.Service.GetBank(WalletAccounts.Government)));

@@ -200,6 +200,8 @@ namespace CityGame.Companies
         /// <summary>What waits at the town hall (0) and at the harbour office (1).</summary>
         public readonly Dictionary<string, Pile>[] boxes = { new Dictionary<string, Pile>(), new Dictionary<string, Pile>() };
 
+        public readonly TownWorkers workers = new TownWorkers();
+
         /// <summary>What the town people would still like to spend here, in cents. Only in memory.</summary>
         public double appetite;
 

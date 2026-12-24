@@ -232,6 +232,7 @@ namespace CityGame.Companies
                 {
                     RentDay(c, today);
                 }
+                PayWorkers(c, today);
                 CheckOwed(c, today);
                 Reopen(c);
             }

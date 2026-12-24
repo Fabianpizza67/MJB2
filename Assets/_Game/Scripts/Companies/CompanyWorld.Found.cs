@@ -246,7 +246,7 @@ namespace CityGame.Companies
             {
                 return "The town froze this company. Ask an admin.";
             }
-            if (c.owed.Count > 0 || WorkedToday(c))
+            if (c.owed.Count > 0 || WorkedToday(c) || c.workers.Unpaid)
             {
                 return c.closed ? ClosedText(c) : "There is still pay to come for your staff. That is settled at midnight.";
             }
@@ -315,6 +315,7 @@ namespace CityGame.Companies
             {
                 change.Delete(LifeTables.CompanyRoles, c.id, c.roles[i].id);
             }
+            change.Delete(LifeTables.Workers, c.id);
             change.Delete(LifeTables.Companies, c.id);
             life.Store(change);
             companies.Remove(c.id);
