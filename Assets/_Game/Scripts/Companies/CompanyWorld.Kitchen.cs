@@ -63,6 +63,7 @@ namespace CityGame.Companies
             life.AddMenu("trial", AtStation, TrialPage, TrialAct);
             life.AddMenu("recipes", For(Rights.Cook), RecipesPage, RecipesAct);
             life.AddMenu("table", AtFitting, TablePage, TableAct);
+            AddFoodMenus();
         }
 
         public CompanyKitchen KitchenOf(Company c)
