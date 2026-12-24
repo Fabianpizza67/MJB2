@@ -2,33 +2,17 @@ using UnityEngine;
 
 namespace CityGame.World.Island
 {
-    /// <summary>Trees, lamps, bins, bike racks, parking bays and street signs. Runs on any thread.</summary>
+    /// <summary>Trunks, lamps, bins, bike racks, parking bays and street signs. Runs on any thread.</summary>
     public static class StreetBuilder
     {
         private static readonly Color32 Metal = new Color32(58, 66, 64, 0);
         private static readonly Color32 SignBlue = new Color32(24, 66, 140, 0);
 
-        public static void Tree(CityMesh m, float x, float z, float size, int seed)
+        /// <summary>The trunk of a tree to bump into; what you see is drawn by Nature.TreeField.</summary>
+        public static void Tree(CityMesh m, float x, float z, float size)
         {
             m.Place(new Vector3(x, 0.1f, z), 0f);
             m.Solid(new Vector3(-0.2f, 0f, -0.2f), new Vector3(0.2f, 2.6f * size, 0.2f));
-            if (m.OnlySolids)
-            {
-                return;
-            }
-            m.Place(new Vector3(x, 0.1f, z), seed * 47 % 360);
-            m.Kind = SurfaceKind.Plain;
-            Nature.TreeShape shape = Nature.TreeShape.Get(Nature.TreeShape.StreetKind(x, z, seed), seed / 3, false);
-            int first = m.vertices.Count;
-            float scale = size * 0.88f;
-            for (int i = 0; i < shape.positions.Length; i++)
-            {
-                m.Corner(shape.positions[i] * scale, shape.normals[i], shape.colours[i]);
-            }
-            for (int i = 0; i < shape.triangles.Length; i++)
-            {
-                m.triangles.Add(first + shape.triangles[i]);
-            }
         }
 
         /// <summary>A street lamp; <paramref name="yaw"/> is the way from the road to the lamp.</summary>

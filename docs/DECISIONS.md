@@ -2694,3 +2694,21 @@ What was found: there is no moving computer traffic, so a bus never meets anothe
 - New furniture you can bump into stands beside the walking lines; the ways between the door, the counter and the other doors
   stayed as they were. A shop that is for rent only gets walls, beams and lamps, because its floor belongs to the renter.
 - Known before this work and left alone: the self-test finds one marked parking place (-25, 63) that a bike shed stands on.
+
+### Part 2: trees
+
+- Eighteen kinds that grow in a Dutch town: lime, plane, chestnut, elm, oak, beech, birch, willow, poplar, cherry, pine, spruce and
+  others. A street has one kind over its length; parks and the coast mix them. Size, lean, turn and colour differ per tree.
+- The seasons follow the real calendar of the computer: buds and blossom in spring, green in summer, colour in autumn, bare in
+  winter; pines stay green. Nothing is sent over the network, and it changes nothing about where somebody can walk.
+- Every kind has three levels of detail and two shapes. They are drawn instanced, only what is in view, per quality preset; about
+  35 to 86 draw calls for the whole town. The wind moves them in the shader. On the server a tree is only its trunk.
+
+### Part 3: water
+
+- The waves stay the ones that the server also works out for boats and swimmers; only the height of the highest storm went from
+  0.62 to 0.78 m. All the rest (small waves, reflections, foam) is for the eye and changes nothing about sailing or swimming.
+- Boats, swimmers and cars that end up in the water leave a wake of foam and throw up drops. They share one mesh and one particle system.
+- The canals mirror sky and gables by a cheap estimate in the shader, not by a second camera, and lamps give a streak of light on
+  the water at night. A real mirror would cost a whole extra picture per frame.
+- On Low the water has one texture, no drops from storm waves and no lamp streaks, but the same waves, wakes and beach foam.

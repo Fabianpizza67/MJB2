@@ -152,6 +152,7 @@ namespace CityGame.World.Island
             if (draws)
             {
                 gameObject.AddComponent<IslandLighting>();
+                Nature.TreeField.PlantIsland(gameObject.scene);
             }
         }
 

@@ -38,17 +38,40 @@ namespace CityGame.World.Nature
             return go;
         }
 
-        /// <summary>What you see of a tree. The trunk you can bump into is made by the caller.</summary>
-        public static GameObject Tree(Transform parent, TreeKind kind, int seed, float scale, CityPalette palette)
+        /// <summary>
+        /// What you see of a tree; the trunk you can bump into is made by the caller. In the game <see cref="TreeField"/> draws it; the editor's
+        /// preview gets an object with the leaves of summer.
+        /// </summary>
+        public static void Tree(Transform parent, TreeKind kind, int seed, float scale, CityPalette palette)
         {
+            float yaw = (seed >> 3 & 0xffff) % 360;
+            Vector3 size = TreeField.SizeOf(scale * (0.90f + (seed & 0xff) / 255f * 0.20f), seed);
+            if (Application.isPlaying)
+            {
+                if (!Core.HeadlessMode.Active)
+                {
+                    TreeField.Plant(parent, kind, seed, yaw, size);
+                }
+                return;
+            }
             int index = (int)kind * TreeShape.Variants + (seed & 0x7fffffff) % TreeShape.Variants;
             if (trees[index] == null)
             {
-                TreeShape s = TreeShape.Get(kind, index % TreeShape.Variants, true);
-                trees[index] = LeafMesh.ToMesh("Tree_" + kind + "_" + index % TreeShape.Variants, s.positions, s.normals, s.colours, s.triangles);
+                TreeShape s = TreeShape.Get(kind, index % TreeShape.Variants, 0);
+                Color leaf = TreeSeasons.Of(kind, 190).a / TreeShape.LeafTone;
+                Color32[] colours = new Color32[s.colours.Length];
+                for (int i = 0; i < colours.Length; i++)
+                {
+                    Color c = s.colours[i];
+                    c = s.colours[i].a > 0 ? new Color(c.r * leaf.r, c.g * leaf.g, c.b * leaf.b) : c;
+                    c.a = 0f;
+                    colours[i] = c;
+                }
+                List<int> triangles = new List<int>(s.wood);
+                triangles.AddRange(s.leaves);
+                trees[index] = LeafMesh.ToMesh("Tree_" + kind + "_" + index % TreeShape.Variants, s.positions, s.normals, colours, triangles);
             }
-            float size = scale * (0.92f + (seed & 0xff) / 255f * 0.16f);
-            return Piece(parent, "Shape", trees[index], palette.Get(LowCombined.MaterialName), Vector3.zero, (seed >> 3 & 0xffff) % 360, Vector3.one * size);
+            Piece(parent, "Shape", trees[index], palette.Get(LowCombined.MaterialName), Vector3.zero, yaw, size);
         }
 
         /// <summary>A number that is always the same for a place, to pick a shape with.</summary>
@@ -196,8 +219,7 @@ namespace CityGame.World.Nature
                         old[r].enabled = false;
                     }
                     int seed = SeedOf(tree.position);
-                    GameObject shape = Tree(tree, TreeShape.StreetKind(tree.position.x, tree.position.z, seed), seed, 1f, palette);
-                    shape.layer = tree.gameObject.layer;
+                    Tree(tree, TreeChoice.InStreet(tree.position.x, tree.position.z, seed), seed, 1f, palette);
                     count++;
                 }
             }

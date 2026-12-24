@@ -32,6 +32,7 @@ namespace CityGame.Core.EditorTools
             Run("Money", CityGame.Economy.EditorTools.SelfTestsMoney.Run);
             Run("ShopRules", CityGame.Shop.EditorTools.SelfTestsShopRules.Run);
             Run("Map", CityGame.World.EditorTools.SelfTestsMap.Run);
+            Run("Trees", CityGame.World.EditorTools.SelfTestsTrees.Run);
             Run("Island", CityGame.World.EditorTools.SelfTestsIsland.Run);
             Run("Swimming", CityGame.Life.EditorTools.SelfTestsSwimming.Run);
             Run("Boats", CityGame.Boats.EditorTools.SelfTestsBoats.Run);

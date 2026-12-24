@@ -63,7 +63,7 @@ namespace CityGame.World.Island
                 int seed = (int)(t.x * 7f + t.y * 13f) & 0x7fff;
                 switch ((int)t.w)
                 {
-                    case Tree: StreetBuilder.Tree(m, t.x, t.y, t.z, seed); break;
+                    case Tree: StreetBuilder.Tree(m, t.x, t.y, t.z); break;
                     case Lamp: StreetBuilder.Lamp(m, t.x, t.y, t.z); break;
                     case Bin: StreetBuilder.Bin(m, t.x, t.y); break;
                     case Rack: StreetBuilder.Rack(m, t.x, t.y, t.z, seed); break;

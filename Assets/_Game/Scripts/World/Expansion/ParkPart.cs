@@ -25,8 +25,9 @@ namespace CityGame.World.Expansion
         /// <summary>In the park every kind stands next to the others.</summary>
         private static readonly Nature.TreeKind[] ParkKinds =
         {
-            Nature.TreeKind.Linden, Nature.TreeKind.Birch, Nature.TreeKind.Plane, Nature.TreeKind.PollardWillow, Nature.TreeKind.Elm, Nature.TreeKind.Poplar,
-            Nature.TreeKind.Linden, Nature.TreeKind.CopperBeech, Nature.TreeKind.Birch
+            Nature.TreeKind.Oak, Nature.TreeKind.Birch, Nature.TreeKind.Pine, Nature.TreeKind.PollardWillow, Nature.TreeKind.Linden, Nature.TreeKind.Cherry,
+            Nature.TreeKind.WeepingWillow, Nature.TreeKind.CopperBeech, Nature.TreeKind.Spruce, Nature.TreeKind.Birch, Nature.TreeKind.Chestnut, Nature.TreeKind.Magnolia,
+            Nature.TreeKind.Alder, Nature.TreeKind.Hawthorn, Nature.TreeKind.Maple, Nature.TreeKind.Pine, Nature.TreeKind.Poplar
         };
 
         public static void Build(Transform root, CityPalette p)

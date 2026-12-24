@@ -203,7 +203,7 @@ namespace CityGame.World
                 random.NextDouble();
             }
             int seed = Nature.Greenery.SeedOf(position);
-            Nature.Greenery.Tree(tree, kind ?? Nature.TreeShape.StreetKind(position.x, position.z, seed), seed, scale, palette);
+            Nature.Greenery.Tree(tree, kind ?? Nature.TreeChoice.InStreet(position.x, position.z, seed), seed, scale, palette);
             SetLayer(tree, CityLayers.Props);
             return tree;
         }
