@@ -2712,3 +2712,21 @@ What was found: there is no moving computer traffic, so a bus never meets anothe
 - The canals mirror sky and gables by a cheap estimate in the shader, not by a second camera, and lamps give a streak of light on
   the water at night. A real mirror would cost a whole extra picture per frame.
 - On Low the water has one texture, no drops from storm waves and no lamp streaks, but the same waves, wakes and beach foam.
+
+### Part 4: town people
+
+- **Where.** The server plays the town (`Scripts/Town`, class `TownWorld`). Only what is near a player exists; nothing of it is stored. The pavement is felt once when the first player is there (about 0.4 s): 3100 places, 118 crossings, with trees, posts and terraces walked around.
+- **Numbers.** 56 people around somebody who plays alone, down to 14 around each when 40 or more are online, never more than 180 in the whole city. Fewer at night. All of it is in the `town` part of `life.config.json`.
+- **Coming and going.** Only outside the real view of every player: their own field of view and screen shape (also 32:9) plus 28 degrees on every side, or behind a building. Somebody who drives or sits can look all around, so there the whole circle counts. Exception: in the first third of a second after a login or a teleport the street may fill up, because that player has not seen it yet. Medics and officers appear at the door of their vehicle.
+- **What they do.** Walk, wait for the light or for traffic, sit on benches, go to shop doors, stand and talk in twos and threes (one talks with gestures and a soft murmur, others listen and nod), step aside for players, jump away from cars. After a crime some run, some put their hands up, and a few phone the police after some seconds; that call is what makes them a witness.
+- **They cannot be robbed, talked to or pushed around.** Not asked for, and it would be a new way to earn money.
+- A bench where one of them sits is taken for players too.
+
+### Part 5: traffic
+
+- **Lanes** come from the road graph that the navigation uses. Dead ends are not driven. 16 vehicles around somebody alone, 5 around each when it is full, at most 48; about one in four is a bike.
+- **Bus lane.** There is no bus lane on the map. I read the rule as: they keep bus stops free, give way to buses and never drive on the tram strips.
+- **Mistakes.** Now and then somebody drives a little too fast, takes a late orange, forgets the indicator, wanders in the lane or brakes late. Never into people.
+- **Not stuck.** After waiting long they go round what is in the way; after very long, out of sight, they are taken away. As a last resort they slowly drive through what blocks them.
+- They cannot be entered, stolen or towed: they are not entries in the car system, only shapes. The driving of players and the car network code is unchanged.
+- On a client the cars have a box to bump into; the server has its own. A car of a player that hits one is stopped by it like by a wall; the other car does not get dents.

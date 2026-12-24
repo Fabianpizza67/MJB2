@@ -41,6 +41,7 @@ namespace CityGame.Network.Server
             + CityGame.Bikes.BikeWorld.Help
             + CityGame.Transit.TransitWorld.Help
             + CityGame.Races.RaceWorld.Help
+            + CityGame.Town.TownWorld.Help
             + PlayerHelp
             + AppHelp
             + WorldHelp

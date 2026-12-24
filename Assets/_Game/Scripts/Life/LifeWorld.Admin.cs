@@ -33,7 +33,8 @@ namespace CityGame.Life
                 || Array.IndexOf(CityGame.Boats.BoatWorld.Commands, name) >= 0
                 || Array.IndexOf(CityGame.Bikes.BikeWorld.Commands, name) >= 0
                 || Array.IndexOf(CityGame.Transit.TransitWorld.Commands, name) >= 0
-                || Array.IndexOf(CityGame.Races.RaceWorld.Commands, name) >= 0;
+                || Array.IndexOf(CityGame.Races.RaceWorld.Commands, name) >= 0
+                || Array.IndexOf(CityGame.Town.TownWorld.Commands, name) >= 0;
         }
 
         public string Admin(string by, string name, List<string> args)

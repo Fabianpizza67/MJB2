@@ -54,6 +54,10 @@ namespace CityGame.Life
         private void Hit(LifePlayer player, ulong at, int strokes, float damage, string cause, ref string answer)
         {
             LifePlayer target = Player(at);
+            if (target == null && HitTown(player, cause == "taser" ? config.law.taser_range : BatonReach, cause))
+            {
+                return;
+            }
             if (target == null || Collapsed(at) || IsDetained(target.owner))
             {
                 return;
@@ -100,7 +104,11 @@ namespace CityGame.Life
                     AlertPolice("Shots fired at " + PlaceName(Where(player.client)) + ".");
                 }
             }
-            if (target != null && !IsDetained(target.owner))
+            if (target == null)
+            {
+                HitTown(player, config.law.gun_range, "a gunshot");
+            }
+            else if (!IsDetained(target.owner))
             {
                 Hurt(target.client, config.law.gun_damage, "a gunshot");
             }

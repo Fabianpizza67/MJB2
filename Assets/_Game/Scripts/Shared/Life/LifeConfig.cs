@@ -156,6 +156,7 @@ namespace CityGame.Life
         public RaceRules races = new RaceRules();
         public BikeRules bikes = new BikeRules();
         public TransitRules transit = new TransitRules();
+        public TownRules town = new TownRules();
 
         public static LifeConfig Parse(string json)
         {
@@ -229,6 +230,7 @@ namespace CityGame.Life
             races.Limit();
             bikes.Limit();
             transit.Limit();
+            town.Limit();
             AddNewOffences();
             for (int i = 0; law.offences != null && i < law.offences.Length; i++)
             {

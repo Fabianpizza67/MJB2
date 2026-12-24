@@ -16,6 +16,9 @@ namespace CityGame.Characters.Seats
         private static readonly Dictionary<int, ulong> Occupants = new Dictionary<int, ulong>();
         private static readonly Dictionary<ulong, int> SeatOf = new Dictionary<ulong, int>();
 
+        /// <summary>Set by the town: one of its people sits there.</summary>
+        public static System.Func<int, bool> Taken { get; set; }
+
         public static int Occupied => Occupants.Count;
 
         public static bool IsFree(int seat)
@@ -42,6 +45,10 @@ namespace CityGame.Characters.Seats
                 return "There is no seat there.";
             }
             if (Occupants.TryGetValue(seat, out ulong occupant) && occupant != clientId)
+            {
+                return "Someone is already sitting there.";
+            }
+            if (Taken != null && Taken(seat))
             {
                 return "Someone is already sitting there.";
             }

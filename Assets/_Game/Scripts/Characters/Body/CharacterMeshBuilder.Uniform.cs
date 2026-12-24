@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace CityGame.Characters.Body
 {
-    /// <summary>Work clothes, drawn over the basic outfit: 1 police, 2 port, 3 cafe, 4 supermarket, 5 post, 6 bus.</summary>
+    /// <summary>Work clothes, drawn over the basic outfit: 1 police, 2 port, 3 cafe, 4 supermarket, 5 post, 6 bus, 7 ambulance. From 32 on: ordinary clothes of the people of the town.</summary>
     public static partial class CharacterMeshBuilder
     {
         public const byte Police = 1;
@@ -12,6 +12,7 @@ namespace CityGame.Characters.Body
         public const byte Market = 4;
         public const byte Post = 5;
         public const byte Bus = 6;
+        public const byte Medic = 7;
 
         private static readonly Color32 Navy = new Color32(30, 38, 62, 255);
         private static readonly Color32 Lime = new Color32(214, 226, 64, 255);
@@ -26,6 +27,18 @@ namespace CityGame.Characters.Body
 
         private static void Dress(byte uniform)
         {
+            if (uniform >= TownClothes)
+            {
+                Shirt = Shirts[(uniform - TownClothes) % Shirts.Length];
+                Trousers = Bottoms[(uniform - TownClothes) / Shirts.Length % Bottoms.Length];
+                return;
+            }
+            if (uniform == Medic)
+            {
+                Shirt = Yellow;
+                Trousers = new Color32(28, 52, 92, 255);
+                return;
+            }
             Shirt = uniform == Police ? Navy : uniform == Port ? new Color32(70, 82, 98, 255) : uniform == Cafe ? White : uniform == Market ? Blue : uniform == Post ? Red : uniform == Bus ? Teal : OwnShirt;
             Trousers = uniform == Police ? new Color32(24, 28, 42, 255) : uniform == Port ? new Color32(56, 64, 80, 255) : uniform == Bus ? Navy : OwnTrousers;
         }
@@ -37,8 +50,19 @@ namespace CityGame.Characters.Body
                 return;
             }
             Kit.SetBone((int)Bone.Spine);
+            if (uniform >= TownClothes)
+            {
+                OverClothes(uniform - TownClothes, b);
+                return;
+            }
             switch (uniform)
             {
+                case Medic:
+                    Band(b, 1.27f, 0.05f, Silver);
+                    Band(b, 1.14f, 0.04f, Silver);
+                    Kit.Box(new Vector3(0.09f, 1.37f, b.depth * 1.05f), new Vector3(0.05f, 0.016f, 0.012f), Green);
+                    Kit.Box(new Vector3(0.09f, 1.37f, b.depth * 1.05f), new Vector3(0.016f, 0.05f, 0.013f), Green);
+                    break;
                 case Police:
                     Band(b, 1.27f, 0.06f, Lime);
                     Kit.Box(new Vector3(-0.09f, 1.36f, b.depth * 1.05f), new Vector3(0.05f, 0.04f, 0.012f), Silver);

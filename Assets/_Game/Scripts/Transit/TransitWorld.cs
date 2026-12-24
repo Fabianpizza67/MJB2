@@ -241,7 +241,7 @@ namespace CityGame.Transit
                     return false;
                 }
             }
-            return !LifeWorld.Exists || !LifeWorld.Current.Bikes.RiddenIn(at.Position, at.yaw, 1.8f, 5.5f);
+            return !LifeWorld.Exists || !LifeWorld.Current.Bikes.RiddenIn(at.Position, at.yaw, 1.8f, 5.5f) && !LifeWorld.Current.Town.SomebodyIn(at.Position, at.yaw, 1.7f, 5.5f);
         }
 
         public bool Bus(in RideState at)

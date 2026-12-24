@@ -65,10 +65,12 @@ namespace CityGame.Life
                 lastTick = Time.unscaledTime;
                 BeginParts();
             }
+            BeginTown();
         }
 
         public override void OnNetworkDespawn()
         {
+            EndTown();
             if (life != null)
             {
                 EndParts();
@@ -113,6 +115,7 @@ namespace CityGame.Life
 
         private void Update()
         {
+            TickTown();
             if (life == null || Time.unscaledTime < nextCheck)
             {
                 return;

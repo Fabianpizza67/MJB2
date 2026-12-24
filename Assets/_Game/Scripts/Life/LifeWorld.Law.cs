@@ -274,6 +274,10 @@ namespace CityGame.Life
             }
             Store(new LifeChange().Write(LifeTables.Crimes, crime.id, crime.at, kind, crime.x, crime.z, actor, victim, crime.detail));
             Log("Crime " + kind + " by " + Person(actor).username + (victim != 0 ? ", victim " + Person(victim).username : string.Empty) + ": " + detail);
+            if (where.HasValue && Town != null && detail != "by an officer at work")
+            {
+                Town.Crime(kind, at, actor);
+            }
         }
 
         /// <summary>A message on the radio of every officer at work.</summary>

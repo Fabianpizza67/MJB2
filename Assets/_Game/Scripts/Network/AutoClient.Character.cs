@@ -138,6 +138,13 @@ namespace CityGame.Network
                     yield return new WaitForSecondsRealtime(0.5f);
                     break;
                 }
+                case "town":
+                case "townlook":
+                case "frames":
+                case "cruise":
+                case "ram":
+                    yield return TownStep(words);
+                    break;
                 case "untilcard":
                 {
                     float until = Time.unscaledTime + 60f;

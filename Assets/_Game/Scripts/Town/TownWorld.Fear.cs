@@ -1,0 +1,172 @@
+using CityGame.Characters.Animation;
+using CityGame.Life;
+using UnityEngine;
+
+namespace CityGame.Town
+{
+    /// <summary>When something bad happens: hands up, running away, calling the police and telling what they saw.</summary>
+    public sealed partial class TownWorld
+    {
+        private const float GunMetres = 8f;
+        private const double CallSeconds = 6d;
+        private float gunsIn;
+
+        /// <summary>How far away people are scared by it, and how sure somebody notices it at all.</summary>
+        private static float ScareMetres(string kind, out float notice)
+        {
+            notice = 1f;
+            switch (kind)
+            {
+                case "shots": return 60f;
+                case "robbery": return 18f;
+                case "assault": return 18f;
+                case "hit_person": return 24f;
+                case "car_theft": notice = 0.7f; return 16f;
+                case "bike_theft": notice = 0.5f; return 12f;
+                case "pickpocket": notice = 0.35f; return 9f;
+                default: return 0f;
+            }
+        }
+
+        /// <summary>A line of the crime log was written: who saw it?</summary>
+        public void Crime(string kind, Vector3 at, long actor)
+        {
+            float metres = ScareMetres(kind, out float notice);
+            LifePlayer player = life.Player(life.ClientOf(actor));
+            // What an officer does at work is no crime to be scared of.
+            if (metres <= 0f || !ready || player != null && player.duty == Jobs.Police)
+            {
+                return;
+            }
+            TownIncident incident = new TownIncident { kind = kind, at = at, time = Clock(), actor = actor, client = player != null ? player.client : ulong.MaxValue };
+            bool calm = kind == "pickpocket" || kind == "bike_theft";
+            for (int i = 0; i < agents.Count; i++)
+            {
+                TownAgent a = agents[i];
+                if (a.look.kind != TownKind.Person || a.walk == null || a.walk.state == WalkState.Down || a.busy || Flat(a.now.at, at) > metres * metres || !Chance(notice)
+                    || kind != "shots" && !LineOfSight(a.now.at, at))
+                {
+                    continue;
+                }
+                incident.witnesses++;
+                WalkBrain b = a.walk;
+                Leave(a, b);
+                b.incident = incident;
+                b.danger = at;
+                b.calls = incident.witnesses <= 2;
+                b.state = calm ? WalkState.Call : WalkState.Flee;
+                b.until = Clock() + (calm ? CallSeconds : Rand(6f, 12f));
+            }
+            PoliceSee(incident);
+        }
+
+        private void Fear(TownAgent a, WalkBrain b, float dt, double now)
+        {
+            if (b.state == WalkState.Scared)
+            {
+                a.now.pose = TownPose.HandsUp;
+                Turn(a, Yaw(b.danger - a.now.at), dt);
+                if (now > b.until)
+                {
+                    b.state = WalkState.Flee;
+                    b.until = now + Rand(6f, 11f);
+                    a.now.pose = TownPose.Free;
+                }
+                return;
+            }
+            if (b.state == WalkState.Flee)
+            {
+                a.now.pose = TownPose.Free;
+                AlongTheWay(a, b, 4.6f, dt);
+                if (now > b.until)
+                {
+                    if (b.incident != null && b.calls && !b.incident.reported)
+                    {
+                        b.state = WalkState.Call;
+                        b.until = now + CallSeconds;
+                    }
+                    else
+                    {
+                        Leave(a, b);
+                    }
+                }
+                return;
+            }
+            a.now.pose = TownPose.Phone;
+            Turn(a, Yaw(b.danger - a.now.at), dt);
+            if (now > b.until)
+            {
+                if (b.incident != null && !b.incident.reported)
+                {
+                    b.incident.reported = true;
+                    Reported(b.incident);
+                }
+                b.incident = null;
+                Leave(a, b);
+            }
+        }
+
+        /// <summary>Somebody holds a gun in front of a face: hands up.</summary>
+        private void Guns(float dt, double now)
+        {
+            if ((gunsIn -= dt) > 0f)
+            {
+                return;
+            }
+            gunsIn = 0.4f;
+            for (int i = 0; i < watchers.Count; i++)
+            {
+                TownWatcher w = watchers[i];
+                LifePlayer player = w.rides ? null : life.Player(w.client);
+                if (player == null || player.duty.Length > 0 || life.Held(player)?.id != Life.Items.Pistol)
+                {
+                    continue;
+                }
+                Vector3 eye = w.at + Vector3.up * w.eye;
+                Vector3 way = Quaternion.Euler(w.pitch, w.yaw, 0f) * Vector3.forward;
+                for (int k = 0; k < agents.Count; k++)
+                {
+                    TownAgent a = agents[k];
+                    if (a.look.kind != TownKind.Person || a.busy || a.walk.state == WalkState.Down || Flat(a.now.at, w.at) > GunMetres * GunMetres
+                        || LifeAim.Along(eye, way, a.now.at, GunMetres) < 0f)
+                    {
+                        continue;
+                    }
+                    if (a.walk.state != WalkState.Scared)
+                    {
+                        Leave(a, a.walk);
+                        a.walk.incident = new TownIncident { kind = "weapon", at = w.at, time = now, actor = player.owner, client = w.client, witnesses = 1 };
+                        a.walk.calls = true;
+                    }
+                    a.walk.state = WalkState.Scared;
+                    a.walk.danger = w.at;
+                    a.walk.until = now + 2.5d;
+                }
+            }
+        }
+
+        /// <summary>The call reached the station: player officers hear it on the radio with what the witness saw, and the police of the town drive there.</summary>
+        private void Reported(TownIncident incident)
+        {
+            string what = incident.kind == "shots" ? "shots" : incident.kind == "robbery" ? "a robbery" : incident.kind == "assault" ? "somebody being attacked" : incident.kind == "hit_person" ? "somebody hit by a car"
+                : incident.kind == "car_theft" ? "a car being broken open" : incident.kind == "bike_theft" ? "a bike being stolen" : incident.kind == "weapon" ? "somebody with a gun" : "a pickpocket";
+            life.TownRadio("A witness saw " + what + ", " + LifeWorld.PlaceName(incident.at) + Describe(incident.client) + ".");
+            CallPolice(incident);
+        }
+
+        /// <summary>What somebody can remember of a stranger: hair, build and what they left in.</summary>
+        private string Describe(ulong client)
+        {
+            Characters.CharacterEntry entry = client != ulong.MaxValue && Characters.CharacterService.Exists ? Characters.CharacterService.Current.Find(client) : null;
+            if (entry == null)
+            {
+                return string.Empty;
+            }
+            Characters.CharacterLooks looks = entry.record.looks;
+            string text = ": " + (looks.height > 14 ? "tall, " : looks.height < 7 ? "short, " : string.Empty) + Characters.CharacterCatalog.HairColorNames[Mathf.Min(looks.hairColor, Characters.CharacterCatalog.HairColorNames.Length - 1)].ToLowerInvariant() + " hair";
+            Vehicles.VehicleEntry car = null;
+            bool drives = Vehicles.VehicleService.Exists && Vehicles.VehicleService.Current.SeatOf(client, out car) == 0;
+            return text + (drives ? ", in a car with plate " + car.saved.plate : string.Empty);
+        }
+    }
+}

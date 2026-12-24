@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using CityGame.Life;
 using CityGame.Player.Movement;
 using CityGame.Rides;
@@ -238,6 +239,19 @@ return null;
         public void Knock(BikeEntry b)
         {
             Empty(b, "Ouch! You fell off the bike. Nothing broken.");
+        }
+
+        /// <summary>Every bike with somebody on it that is in the world.</summary>
+        public void FindRidden(List<BikeEntry> into)
+        {
+            into.Clear();
+            foreach (BikeEntry b in bikes.Values)
+            {
+                if (b.Ridden && b.net != null)
+                {
+                    into.Add(b);
+                }
+            }
         }
 
         /// <summary>Somebody rides in this strip of the road: so far to both sides, and in front of and behind a point.</summary>

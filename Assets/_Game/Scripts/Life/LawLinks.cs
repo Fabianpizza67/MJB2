@@ -113,6 +113,10 @@ namespace CityGame.Life
         private void OnRed(long car, int arm, double time)
         {
             VehicleEntry entry = VehicleService.Current.FindId(car);
+            if (entry != null)
+            {
+                life.Town.RedLight(entry, DriverOf(entry));
+            }
             // In a driving test the examiner is stricter than a camera.
             if (entry != null && !life.Cars.IsTestCar(entry) && TrafficLights.HasCamera(TrafficLights.Arms[arm].junction))
             {

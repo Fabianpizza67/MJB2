@@ -85,6 +85,15 @@ namespace CityGame.UI
                     new[] { "All bikes", "bikes" }, new[] { "Give bike", "?givebike {0} {1}" }, new[] { "Back to rack (frame)", "returnbike {0}" }, new[] { "Remove (frame)", "?removebike {0}" },
                     new[] { "Rentals to racks", "?returnrentals" }, new[] { "All buses", "buses" }, new[] { "Reset bus (number)", "?resetbus {0}" }
                 }
+            },
+            new LifeTab
+            {
+                list = "town", fields = new[] { "Percent (100 = normal, 0 = none)", string.Empty, string.Empty },
+                buttons = new[]
+                {
+                    new[] { "People: set percent", "townpeople {0}" }, new[] { "Traffic: set percent", "towntraffic {0}" }, new[] { "Police: set percent", "townpolice {0}" },
+                    new[] { "Pause all", "townpause" }, new[] { "Go on", "towngo" }, new[] { "Clear all now", "?townclear" }, new[] { "Show numbers", "town" }
+                }
             }
         };
 
