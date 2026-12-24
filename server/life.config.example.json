@@ -225,6 +225,72 @@
         "delivery_minutes": 10.0,
         "npc_city_cents_per_day": 150000,
         "npc_shop_cents_per_day": 30000,
+        "npc_owner_cents_per_day": 60000,
+        "npc_star_percent": 30.0,
+        "offline_customers_percent": 10.0,
+        "offline_after_minutes": 5.0,
+        "workers": {
+            "day_cents": 9000,
+            "over_best_role_percent": 125.0,
+            "day_hours": 8.0,
+            "offline_speed_percent": 50.0,
+            "most_stock": 40,
+            "minutes_per_shelf": 1.0,
+            "recipes": [
+                {
+                    "company": "bakery",
+                    "product": "bread_roll",
+                    "amount": 4,
+                    "minutes": 6.0,
+                    "needs": [
+                        {
+                            "item": "flour",
+                            "number": 1
+                        }
+                    ]
+                },
+                {
+                    "company": "bakery",
+                    "product": "bread",
+                    "amount": 1,
+                    "minutes": 6.0,
+                    "needs": [
+                        {
+                            "item": "flour",
+                            "number": 1
+                        }
+                    ]
+                },
+                {
+                    "company": "restaurant",
+                    "product": "fries",
+                    "amount": 1,
+                    "minutes": 6.0,
+                    "needs": [
+                        {
+                            "item": "potato",
+                            "number": 2
+                        }
+                    ]
+                },
+                {
+                    "company": "restaurant",
+                    "product": "tomato_soup",
+                    "amount": 1,
+                    "minutes": 8.0,
+                    "needs": [
+                        {
+                            "item": "tomato",
+                            "number": 2
+                        },
+                        {
+                            "item": "onion",
+                            "number": 1
+                        }
+                    ]
+                }
+            ]
+        },
         "wage_cents": 6000,
         "max_wage_cents": 50000,
         "most_roles": 8,
@@ -232,7 +298,278 @@
         "auction_hours": 24.0,
         "auction_start_percent": 25.0,
         "auction_lot_items": 60,
-        "auction_step_percent": 5.0
+        "auction_step_percent": 5.0,
+        "vehicles": [
+            {
+                "model": "akkra_tractor",
+                "buy_cents": 240000,
+                "rent_cents": 1200
+            },
+            {
+                "model": "lindro_vrachter",
+                "buy_cents": 260000,
+                "rent_cents": 1200
+            },
+            {
+                "model": "astrel_kolos",
+                "buy_cents": 560000,
+                "rent_cents": 2500
+            }
+        ],
+        "most_vehicles": 10,
+        "vehicle_loss_percent_per_day": 1.0,
+        "vehicle_least_percent": 30.0,
+        "vehicle_trade_percent": 70.0
+    },
+    "kitchen": {
+        "worktop_cents": 15000,
+        "oven_cents": 35000,
+        "stove_cents": 30000,
+        "fridge_cents": 30000,
+        "table_cents": 8000,
+        "mixer_cents": 25000,
+        "cut_seconds": 4.0,
+        "mix_seconds": 5.0,
+        "bake_seconds": 8.0,
+        "cook_seconds": 7.0,
+        "perfect_seconds": 0.44999998807907107,
+        "good_seconds": 1.2000000476837159,
+        "recipe_cents": 7500,
+        "dirt_per_cooking": 3.0,
+        "dirt_per_guest": 1.0,
+        "clean_per_turn": 20.0,
+        "dirty_from": 60.0,
+        "inspections_per_day": 1.0,
+        "fine_dirty_cents": 7500,
+        "fine_spoiled_cents": 10000,
+        "table_extra_percent": 20.0,
+        "guest_every_seconds": 60.0,
+        "guest_waits_seconds": 240.0,
+        "phone_every_seconds": 180.0,
+        "phone_waits_seconds": 900.0
+    },
+    "goods": {
+        "list": [
+            {
+                "item": "wheat",
+                "cents": 25,
+                "town": false,
+                "import_percent": 130.0,
+                "export_percent": 40.0,
+                "export_per_day": 400
+            },
+            {
+                "item": "potato",
+                "cents": 35,
+                "town": true,
+                "import_percent": 130.0,
+                "export_percent": 40.0,
+                "export_per_day": 300
+            },
+            {
+                "item": "carrot",
+                "cents": 40,
+                "town": true,
+                "import_percent": 130.0,
+                "export_percent": 40.0,
+                "export_per_day": 300
+            },
+            {
+                "item": "onion",
+                "cents": 35,
+                "town": true,
+                "import_percent": 130.0,
+                "export_percent": 40.0,
+                "export_per_day": 300
+            },
+            {
+                "item": "tomato",
+                "cents": 55,
+                "town": true,
+                "import_percent": 130.0,
+                "export_percent": 40.0,
+                "export_per_day": 200
+            },
+            {
+                "item": "apple",
+                "cents": 45,
+                "town": true,
+                "import_percent": 130.0,
+                "export_percent": 40.0,
+                "export_per_day": 200
+            },
+            {
+                "item": "pear",
+                "cents": 55,
+                "town": true,
+                "import_percent": 130.0,
+                "export_percent": 40.0,
+                "export_per_day": 200
+            },
+            {
+                "item": "egg",
+                "cents": 40,
+                "town": true,
+                "import_percent": 130.0,
+                "export_percent": 40.0,
+                "export_per_day": 200
+            },
+            {
+                "item": "milk",
+                "cents": 125,
+                "town": true,
+                "import_percent": 110.0,
+                "export_percent": 40.0,
+                "export_per_day": 100
+            },
+            {
+                "item": "flour",
+                "cents": 45,
+                "town": true,
+                "import_percent": 130.0,
+                "export_percent": 40.0,
+                "export_per_day": 200
+            },
+            {
+                "item": "sugar",
+                "cents": 110,
+                "town": true,
+                "import_percent": 80.0,
+                "export_percent": 0.0,
+                "export_per_day": 0
+            },
+            {
+                "item": "butter",
+                "cents": 220,
+                "town": true,
+                "import_percent": 80.0,
+                "export_percent": 0.0,
+                "export_per_day": 0
+            },
+            {
+                "item": "ham",
+                "cents": 260,
+                "town": true,
+                "import_percent": 80.0,
+                "export_percent": 0.0,
+                "export_per_day": 0
+            },
+            {
+                "item": "cheese",
+                "cents": 240,
+                "town": true,
+                "import_percent": 0.0,
+                "export_percent": 0.0,
+                "export_per_day": 0
+            },
+            {
+                "item": "bread_roll",
+                "cents": 60,
+                "town": true,
+                "import_percent": 0.0,
+                "export_percent": 0.0,
+                "export_per_day": 0
+            },
+            {
+                "item": "bread",
+                "cents": 260,
+                "town": true,
+                "import_percent": 0.0,
+                "export_percent": 30.0,
+                "export_per_day": 40
+            },
+            {
+                "item": "croissant",
+                "cents": 160,
+                "town": true,
+                "import_percent": 0.0,
+                "export_percent": 30.0,
+                "export_per_day": 40
+            },
+            {
+                "item": "pancake",
+                "cents": 240,
+                "town": true,
+                "import_percent": 0.0,
+                "export_percent": 0.0,
+                "export_per_day": 0
+            },
+            {
+                "item": "apple_pie",
+                "cents": 380,
+                "town": true,
+                "import_percent": 0.0,
+                "export_percent": 30.0,
+                "export_per_day": 30
+            },
+            {
+                "item": "pear_tart",
+                "cents": 420,
+                "town": true,
+                "import_percent": 0.0,
+                "export_percent": 30.0,
+                "export_per_day": 30
+            },
+            {
+                "item": "carrot_cake",
+                "cents": 420,
+                "town": true,
+                "import_percent": 0.0,
+                "export_percent": 30.0,
+                "export_per_day": 30
+            },
+            {
+                "item": "sandwich",
+                "cents": 260,
+                "town": true,
+                "import_percent": 0.0,
+                "export_percent": 0.0,
+                "export_per_day": 0
+            },
+            {
+                "item": "tomato_soup",
+                "cents": 520,
+                "town": true,
+                "import_percent": 0.0,
+                "export_percent": 0.0,
+                "export_per_day": 0
+            },
+            {
+                "item": "vegetable_soup",
+                "cents": 560,
+                "town": true,
+                "import_percent": 0.0,
+                "export_percent": 0.0,
+                "export_per_day": 0
+            },
+            {
+                "item": "omelette",
+                "cents": 620,
+                "town": true,
+                "import_percent": 0.0,
+                "export_percent": 0.0,
+                "export_per_day": 0
+            },
+            {
+                "item": "fries",
+                "cents": 380,
+                "town": true,
+                "import_percent": 0.0,
+                "export_percent": 0.0,
+                "export_per_day": 0
+            },
+            {
+                "item": "hutspot",
+                "cents": 880,
+                "town": true,
+                "import_percent": 0.0,
+                "export_percent": 0.0,
+                "export_per_day": 0
+            }
+        ],
+        "star2_percent": 130.0,
+        "star3_percent": 170.0,
+        "fridge_factor": 4.0
     },
     "papers": {
         "most_drafts": 10,
@@ -240,6 +577,233 @@
         "most_signers": 4,
         "archive_fee_cents": 1500,
         "open_days": 7.0
+    },
+    "farm": {
+        "rent_per_day_cents": 500,
+        "rent_unpaid_days": 3,
+        "most_fields": 6,
+        "rain_percent": 125.0,
+        "storm_percent": 70.0,
+        "fresh_part": 0.5,
+        "good_growth_percent": 85.0,
+        "store_most": 400,
+        "work_slowest_kmh": 0.5,
+        "work_fastest_kmh": 20.0,
+        "most_cows": 4,
+        "most_chickens": 12,
+        "cow_feed_cents": 300,
+        "chicken_feed_cents": 25,
+        "feed_hours": 24.0,
+        "mill_fee_cents": 3,
+        "crops": [
+            {
+                "id": "wheat",
+                "item": "wheat",
+                "kind": "crop",
+                "price_cents": 300,
+                "hours": 20.0,
+                "yield": 4,
+                "ripe_hours": 48.0,
+                "months": [
+                    60,
+                    60,
+                    80,
+                    100,
+                    110,
+                    120,
+                    130,
+                    120,
+                    100,
+                    90,
+                    70,
+                    60
+                ]
+            },
+            {
+                "id": "potato",
+                "item": "potato",
+                "kind": "crop",
+                "price_cents": 600,
+                "hours": 24.0,
+                "yield": 3,
+                "ripe_hours": 48.0,
+                "months": [
+                    50,
+                    50,
+                    80,
+                    100,
+                    110,
+                    120,
+                    120,
+                    110,
+                    100,
+                    80,
+                    60,
+                    50
+                ]
+            },
+            {
+                "id": "carrot",
+                "item": "carrot",
+                "kind": "crop",
+                "price_cents": 450,
+                "hours": 16.0,
+                "yield": 3,
+                "ripe_hours": 48.0,
+                "months": [
+                    50,
+                    50,
+                    80,
+                    100,
+                    110,
+                    120,
+                    120,
+                    110,
+                    100,
+                    80,
+                    60,
+                    50
+                ]
+            },
+            {
+                "id": "onion",
+                "item": "onion",
+                "kind": "crop",
+                "price_cents": 450,
+                "hours": 18.0,
+                "yield": 3,
+                "ripe_hours": 48.0,
+                "months": [
+                    50,
+                    50,
+                    80,
+                    100,
+                    110,
+                    120,
+                    120,
+                    110,
+                    100,
+                    80,
+                    60,
+                    50
+                ]
+            },
+            {
+                "id": "tomato",
+                "item": "tomato",
+                "kind": "crop",
+                "price_cents": 750,
+                "hours": 14.0,
+                "yield": 2,
+                "ripe_hours": 36.0,
+                "months": [
+                    30,
+                    30,
+                    60,
+                    90,
+                    110,
+                    130,
+                    130,
+                    120,
+                    90,
+                    60,
+                    40,
+                    30
+                ]
+            },
+            {
+                "id": "apple",
+                "item": "apple",
+                "kind": "tree",
+                "price_cents": 6000,
+                "hours": 16.0,
+                "yield": 8,
+                "ripe_hours": 60.0,
+                "months": [
+                    40,
+                    40,
+                    60,
+                    90,
+                    110,
+                    120,
+                    120,
+                    130,
+                    130,
+                    100,
+                    60,
+                    40
+                ]
+            },
+            {
+                "id": "pear",
+                "item": "pear",
+                "kind": "tree",
+                "price_cents": 6000,
+                "hours": 18.0,
+                "yield": 8,
+                "ripe_hours": 60.0,
+                "months": [
+                    40,
+                    40,
+                    60,
+                    90,
+                    110,
+                    120,
+                    120,
+                    130,
+                    130,
+                    100,
+                    60,
+                    40
+                ]
+            },
+            {
+                "id": "cow",
+                "item": "milk",
+                "kind": "animal",
+                "price_cents": 15000,
+                "hours": 2.0,
+                "yield": 1,
+                "ripe_hours": 48.0,
+                "months": [
+                    100,
+                    100,
+                    100,
+                    100,
+                    100,
+                    100,
+                    100,
+                    100,
+                    100,
+                    100,
+                    100,
+                    100
+                ]
+            },
+            {
+                "id": "chicken",
+                "item": "egg",
+                "kind": "animal",
+                "price_cents": 1200,
+                "hours": 4.0,
+                "yield": 1,
+                "ripe_hours": 48.0,
+                "months": [
+                    80,
+                    90,
+                    100,
+                    110,
+                    110,
+                    110,
+                    110,
+                    110,
+                    100,
+                    100,
+                    90,
+                    80
+                ]
+            }
+        ]
     },
     "cars": {
         "models": [
@@ -320,6 +884,27 @@
         "recovery_least_cents": 2500,
         "recovery_percent": 2.0,
         "capsize_percent_per_minute": 25.0
+    },
+    "freight": {
+        "crate_items": 40,
+        "car_litres_per_crate": 220.0,
+        "ground_hours": 48.0,
+        "break_damage": 14.0,
+        "break_percent": 35.0,
+        "most_offers": 30,
+        "most_orders": 12,
+        "most_order_items": 400,
+        "answer_hours": 24.0,
+        "fetch_hours": 72.0,
+        "ride_minutes": 45.0,
+        "most_start_cents": 20000,
+        "most_km_cents": 20000,
+        "most_posted_cents": 50000,
+        "courier_start_cents": 3000,
+        "courier_km_cents": 1500,
+        "courier_minutes": 30.0,
+        "courier_minutes_per_km": 10.0,
+        "export_most_percent": 70.0
     },
     "races": {
         "max_fee_cents": 50000,

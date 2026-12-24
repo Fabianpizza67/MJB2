@@ -2843,3 +2843,131 @@ What was found: there is no moving computer traffic, so a bus never meets anothe
 - **What goods are worth** is in the new block `goods` of life.config.json: the most town people pay, whether they buy it at all, and what the harbour asks and pays. A server file without the newest goods gets their numbers from the game.
 - **The harbour asks 130 % of the worth for things that players can make** (milk 110 %) and 80 % for sugar, butter and ham, which nobody can make yet. It pays 40 % for raw goods and 30 % for baked ones. It can never pay more than it asks.
 - **Migration 024** adds the column `mark` to `company_stock` and `company_boxes`.
+
+### Parts 3 to 6: first version
+
+- **Several copies of Claude wrote these at the same time**, each in its own copy of the project, and they were merged on 24 December 2026. The usage limit ended the work in the middle: parts 3 to 6 are a first version, not finished.
+- **Checked:** all touched groups of self-tests on the merged code (1831 checks, 0 failed), partly with the same stories on a real MariaDB, and migrations 022 to 029 twice on a scratch database with old rows.
+- **Not checked:** real clients with parts 3 to 6, a real tractor on a field, loading a van, the kitchen on the screen. No build 15 was made; `Builds` still holds build 14.
+- **Not made:** the market stall, barns to rent, guests and plates that you can see at the tables, town workers on the fields.
+
+#### Part 3: farm
+
+**For docs/DECISIONS.md: "### Part 3: farm"**
+
+- The fifteen fields that were already in the western polder (20 x 40 m each) are the farm land. The map data did not change; those fields are no longer
+  part of the fixed scenery but are drawn by `PolderScenery` from what the server says, because they change.
+- Land is rented per field from the town at a gate on its north side: 5 euro a day, at most 6 fields per farm. Rent is taken at midnight like the rent of
+  a building. After 3 unpaid days the field goes back; what lay at the gate goes to the storage in the town hall.
+- Only a company of the type farm can rent (Rights.Office); working needs the box "farming".
+- Seed is paid for the whole field at once from the company account (3 to 7.50 euro), so there are no seed items to carry or duplicate.
+- A field is 50 squares of 4 x 4 m. The tractor does the square under its tool, 2.6 m behind it, between 0.5 and 20 km/h. The server uses the place and speed of
+  the tractor that it simulates itself; a client only chooses the tool (at the gate or with the phone app Fields).
+- Sowing more squares later pulls the growth of the field down to the average, so late seed never skips time.
+- Growth in real hours at a factor 1: wheat 20, potato 24, carrot 16, onion 18, tomato 14, apples 16, pears 18. Month factor 30 to 130 %, rain 125 %, storm 70 %.
+  Time that the server was off counts as dry weather. Ripe crops stay good 48 hours (tomatoes 36, fruit 60), then they rot.
+- Stars: 1, plus 1 for harvesting in the first half of the ripe time, plus 1 when season and rain were good (85 % on average). So in winter two stars at most.
+- One field gives 200 wheat, 150 potatoes/carrots/onions or 100 tomatoes. An orchard has 10 trees (60 euro once) that give 80 pieces a round and are picked by hand.
+- Cows (150 euro, at most 4 on a field) give one milk per 2 hours, chickens (12 euro, at most 12) one egg per 4 hours, only while they are fed (3 euro / 25 cents per animal per
+  day, at most two days ahead). They never die. Their products are 2 stars while they are fed.
+- The harvest lies at the gate (at most 400 pieces, table farm_store). It is an IGoodsStore, so vans can load it there; people take it in their pockets.
+- The windmill at (-75, -200) makes flour of wheat from the pockets, one for one with the same stars, for 3 cents each (to the town).
+- The ditches are shallow scenery that a tractor can drive over: water that stops a car would need a change of the map data and its fingerprints.
+- Barns are not rentable yet: a farm can rent a shop, office or warehouse for storage.
+
+**For docs/SERVER.md: "### Farms"**
+
+- Config block `farm` in life.config.json: rent, seed prices, hours, months, limits. A file without the block uses the built-in numbers.
+- Migration 026_farms.sql: tables farm_fields and farm_store. Going back: the old server ignores them.
+- Commands: `fields`, `field <number>`, `growfield <number>` (makes it ripe), `freefield <number>` (back to the town, harvest to the storage). F10 tab "Fields".
+- Pictures: `CityGame.Farms.EditorTools.FarmPictures.Take` (batch mode with graphics) writes Logs/farm-*.png. Suite: Farms.
+
+#### Vehicles for work
+
+**Company vehicles (part/vehicles)**
+
+**For DECISIONS.md**
+
+- Three models for work stand at the end of the vehicle config, so no number of an older model moves: Akkra Veld 40 (tractor, 1 seat, 40 km/h, 8 crates), Lindro Vrachter (van, 2 seats, 140 km/h, 12 crates) and Astrel Kolos (truck, 2 seats, 85 km/h, 30 crates). Invented names.
+- `kind` is empty for a car. Only a vehicle with a kind may be higher than 2.4 m or have wheels larger than 0.45 m, and only it has crates.
+- A vehicle for work belongs to nobody in the table `vehicles` (owner 0). The row in `company_vehicles` says which company has it.
+- Who has the key: the owner of the company and everybody whose role has "Driving"; for a tractor also "Farming". It follows the role at once: no box any more, no key any more.
+- Rent: the first day is paid when it is taken, then every midnight with the rent of the building. After `rent_unpaid_days` unpaid days the vehicle goes back.
+- Selling back: what was paid, 1% less for every day (never under 30%), times 70%, minus the repair. So it is always less than was paid.
+- A company that closes or stops: rented vehicles go back, bought ones are sold for that same amount, which comes into the account before the last pay is settled. By hand a company can only stop when its vehicles are gone.
+- The dealer fetches a vehicle where it stands: nobody has to drive it back. It is refused while somebody sits in it, or while goods are in it (`VehicleBusy`).
+- A tractor is brought to the grass beside the yard in the polder, the others to a free place in the car park of the dealer. Is it full, then nothing is sold.
+- A tractor has an open seat: no belt, no doors, no windows, and nothing falls off it.
+
+**For SERVER.md**
+
+- Migration `025_company_vehicles.sql`: one new table, can run again. Going back: start the old server; the table may stay.
+- New numbers in the block `company` of `life.config.json`: `vehicles` (model, buy_cents, rent_cents), `most_vehicles`, `vehicle_loss_percent_per_day`, `vehicle_least_percent`, `vehicle_trade_percent`. Without them the built-in ones count.
+- The three models are added to an existing `vehicles.config.json` by the server itself.
+- `server/life.config.example.json` still has to be made again with the new numbers.
+
+#### Part 4: bakery and restaurant
+
+**For docs/DECISIONS.md**
+
+**Part 4: bakery and restaurant**
+
+- **Stations are fittings.** Worktop, oven, stove, fridge, table and mixer are bought at the locksmith like a shelf, put anywhere in the building and picked up again. Kitchen things are only for companies that cook, tables only for companies that serve; a fridge is for everybody.
+- **One bar per step.** Cut and mix at the worktop, bake in the oven, cook on the stove. The server starts the bar and judges by its own clock; the client only says "now", so a changed client cannot claim a good moment. Stopping in the first 40 percent of a step does nothing, so a double click never finishes one.
+- **Nothing is taken until the last step.** Ingredients go and the dish comes in one stored change. A crash, a lost connection or walking out in the middle costs nothing. If somebody else used the ingredients meanwhile, nothing comes out.
+- **Ingredients come from the crates and fridges first, then from the pockets of the cook, the best stars first.** The dish goes in the pockets of the cook, who puts it on a shelf: walking stays part of the work.
+- **Stars:** skill counts for two thirds, ingredients for one third. Basic ingredients can give two stars at most; three stars need better ingredients.
+- **A machine does one step.** The mixer does "mix", always good, never perfect.
+- **Recipes:** 7 basics that everybody knows and 6 to find. A combination that is no recipe costs one of each thing, otherwise clicking through everything would be free. A recipe can also be bought (75 euros, paid by the person). Somebody who found or bought one keeps it for themselves; a boss shares each of their own recipes with the people who may cook, or keeps it secret.
+- **Tables:** a guest orders a dish that lies on a shelf for a fair price, a worker takes the plate at the register, carries it to the table and only then the guest pays, once: the shelf price plus 20 percent. Guests only come when somebody is at work. They count in the same daily limits of the town as other customers.
+- **Orders by phone** come from town people, who can also ask for a dish that still has to be made and wait 15 minutes, and from players: in the Company app under "Order food by phone" they choose a dish that lies on a shelf. It is set apart at once, and paid by card and taken at the register. Whoever does not come loses nothing: the dish is for sale again. At most 3 orders per player at a time.
+- **Dirt** grows 3 percent per cooking and 1 percent per guest. Cleaning at any station takes away 20 percent per turn.
+- **The inspector** comes about once a day between 8:00 and 21:00, never twice within 4 hours. A fine for dirt (from 60 percent, 75 euros) and one for spoiled food (100 euros), from the company account, never more than is in it.
+- **A fridge** makes food last 4 times longer. The time that is left is converted at putting in and taking out and rounded down both ways, so going in and out never wins time.
+
+**For docs/SERVER.md**
+
+- Migration `027_kitchen.sql`: new tables `company_kitchens`, `company_recipes`, `person_recipes`. Nothing existing changes. Fittings with a new kind (4 to 9) stay in `company_fittings`; an older server does not show them.
+- `life.config.json` has a new block `kitchen` (prices of the fittings, seconds and margins of the bars, dirt, inspector, guests). Without the block the built-in numbers count.
+- New town setting in F10 and `townrules`: `food_inspections` (visits per kitchen per day, 0 = none).
+- Recipes are in `Assets/_Game/Resources/Kitchen/Recipes.json`; adding one there is enough, with items that exist.
+
+**Left out of part 4 (say so in the report)**
+
+- The market stall as a way of selling.
+- Guests at a table and the plate in the hand of the waiter are not drawn: they are lines on the pages of the register and the table, and messages.
+- No pictures were made of the new fittings; nobody has seen them in the game yet.
+
+#### Part 5: ordering and delivery
+
+Freight: crates, orders between companies, deliveries with a guarantee, and the harbour that buys
+
+#### Part 6: customers and offline
+
+**Part 6: customers, nobody online, and town workers**
+
+For DECISIONS.md:
+
+- **Prices and people.** How many town people come follows the price: at the town's value of a thing only a few, at half of it several times as many, above it nobody. Every star above the first makes goods 30 % more wanted (`npc_star_percent`), next to the higher value that stars already have. The same thing with other stars is not extra choice: only the best offer of it counts.
+- **Also out of sight.** Nothing changed there: near players the customer is seen walking in, elsewhere the same purchase happens at once, through the same code.
+- **Limits.** All town people together: €1500 a day, one shop €300, and new: all companies of one owner together €600 (`npc_owner_cents_per_day`), so a chain of shops does not multiply the money. Stopping a company and starting a new one does not begin the day again (until a restart of the server, which only knows the companies that still exist). The 10 % limit for the time that nobody is online is also only in memory; after a restart the normal limit of the shop is still there. These limits also hold for goods with stars.
+- **Nobody online.** When the owner and everybody who works there are offline, 10 % of the customers come (`offline_customers_percent`), and the shop's limit for a day is also 10 % for that time. Who stays away goes to the supermarket, not to another player's shop.
+- **Grace.** After the last one leaves it stays normal for 5 minutes (`offline_after_minutes`), but never longer than that person was really online (10 seconds at least). So a lost connection costs nothing, and logging in for a second gives some seconds. Nothing that was missed is made up later.
+- **Town workers.** One switch per company in the Company app (box "Manage"). They fill half-empty shelves from the storage crates and make a few plain goods from a table in the config (`company.workers.recipes`): 4 bread rolls or 1 loaf from 1 flour in 6 minutes, fries from 2 potatoes in 6, tomato soup from 2 tomatoes and 1 onion in 8. Always one star, also from better ingredients. No more than 40 of one thing in stock.
+- **What they cost.** 125 % of the best paid role, at least €90, for 8 hours of work; only time in which there was something to do counts. Paid at midnight after the own staff and the rent, to the outside world (their pay leaves the economy). When it cannot be paid they leave, the bill stays, and they only come back when it is paid.
+- **When they work.** While the shop is open by its sign and hours (a barn or warehouse needs no till for that), at half speed while nobody of the company is online. The time comes from the running server: while it is off nothing is made.
+- **A kitchen's workers never put ingredients on the shelf**; in a shop and a farm shop they also put goods from the crates on an empty place, for 90 % of the town's value. The boss can change the price.
+- **Off means off**: without the switch only players make things.
+
+For SERVER.md (F10 tab with the town's numbers, or `townrule <name> <number or file>`):
+
+- `town_spend_euros`, `town_spend_shop_euros`, `town_spend_owner_euros`: the most that town people spend on a day in all shops, one shop, and all companies of one owner.
+- `offline_customers_percent`: customers while nobody of the company is online. `town_workers`: 1 companies can hire them, 0 not (who works stays). `town_worker_euros`: what a day of them costs at least.
+- `companyworkers <company>`: what the town workers of a company do, cost and still have to get. Also a button in the F10 tab for companies, and allowed in the admin app.
+- Migration 029 adds the table `company_workers`. An older server leaves it alone; going back is in the file itself.
+
+For the merge:
+
+- Hook for the farm: `CompanyWorld.WorkersFarm` is a `Func<Company, float, bool>`: the company and the minutes they work in this step (already slower while nobody is online). Return true when there was something to do; only then the time is paid. Called every 10 seconds for farms with the switch on and an open building. **Nobody uses it yet** (the farm part was merged without it): until then town workers on a farm only fill shelves from the crates, and their page says that the work on the fields stays with the own people. It changes by itself when the hook is set.
+- For other ways of selling: `Attended(company)` says whether somebody of the company is online. `TownPays(company, basket)` counts for the limits of the shop, the owner and the town.
+- `server/life.config.example.json` needs the new numbers in the block `company` (npc_owner_cents_per_day, npc_star_percent, offline_customers_percent, offline_after_minutes, workers).
