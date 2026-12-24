@@ -431,11 +431,10 @@ This is game protocol 17 (build 8) with migrations `016_companies.sql` and `017_
 **Going back:** put the old server program and the old clients back; companies, shops and licences then wait in the database. On the old server "Return my cars" at the
 test lot also takes cars that were bought. Every file has the `DROP TABLE` line for when you want the tables gone, after a backup. Tried on a copy of the real database: the protocol 16 server runs on it.
 
-Live from 23 December 2026 until protocol 19 replaced it the same day. Rollback copies on the VM, since protocol 20:
-`/opt/cityserver.previous` is protocol 19 (build 11), `previous2` protocol 17 with the admin API, `previous3` protocol 17 without it, `previous4` 16, `previous5` 15. Older ones:
-`/opt/cityserver.kept-protocol14`, `kept-protocol13`, `kept-protocol12`, `kept-protocol11`, `kept-protocol10`, `kept-protocol8` and `kept-protocol7`. `kept-protocol17-admin-gameold` is the
-same as `previous2`, `kept-protocol17-gameold` as `previous3`, `kept-protocol16-gameold` as `previous4`, `kept-protocol15-gameold` as `previous5` and `kept-protocol14-gameold` as
-`kept-protocol14`. The backup from just before protocol 20 is `predeploy-build13-20261224-132449.sql.gz`, the one of the moment of the update `city-20261224-133700.sql.gz`, both in
+Live from 23 December 2026 until protocol 19 replaced it the same day. Rollback copies on the VM, since protocol 21:
+`/opt/cityserver.previous` is protocol 20 (build 13), `previous2` protocol 19, `previous3` protocol 17 with the admin API, `previous4` protocol 17 without it, `previous5` 16. Older ones:
+`/opt/cityserver.kept-protocol15`, `kept-protocol14`, `kept-protocol13`, `kept-protocol12`, `kept-protocol11`, `kept-protocol10`, `kept-protocol8` and `kept-protocol7`. The names with `-gameold` are second
+copies of the version in their name. The backup from just before protocol 21 is `predeploy-build14-20261224-203853.sql.gz`, the one of the moment of the update `city-20261224-204705.sql.gz`, both in
 `/var/backups/cityserver`. **Before every update:** `update-server.sh` throws `/opt/cityserver/game.old` away, so move that folder first if it has to stay.
 To go back: stop the service, move `/opt/cityserver/game` aside, copy `/opt/cityserver.previous` to `/opt/cityserver/game` with `cp -a`,
 and start the service. The database can stay as it is. Players then also need the old client.
@@ -522,6 +521,9 @@ They are also under F10, tab "Town", with the same rights and the same admin log
 a file without it works with the defaults. When the server or the players cannot keep up, lower `townpeople` and `towntraffic` first.
 
 This is game protocol 21 (build 14). There is no migration. Publish the client first, then deploy the server.
+
+Live since 24 December 2026. **On the VM the settings of the tab "Town" only count until the server restarts:** the service may not write in its own folder, where `town.settings.json` belongs. The answer to the
+command says so. Numbers that have to stay go in the block `town` of `life.config.json`.
 
 ### The private admin API
 

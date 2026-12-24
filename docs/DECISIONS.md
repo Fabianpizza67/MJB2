@@ -2770,3 +2770,15 @@ What was found: there is no moving computer traffic, so a bus never meets anothe
 - **Version 1.1** (code 2), signed with the same key, so it installs over 1.0 and the phone stays paired.
 - **Checked** on an emulator (Android 16) with a made up server: every kind of answer, server gone, phone offline, light and dark, large letters, four of the five shapes (not the low narrow one), old numbers, the look in the background (started by hand), an app update and a phone removed on the server.
   The signed release build was only tried unpaired. **Not checked:** a real phone, the live server, Android 11 (which has its own way to choose the shape) and other brands of home screens.
+
+## Build 14 published and nineteenth deployment: protocol 21 is live (decisions made while unattended)
+
+- **Published** on 24 December 2026 as release v14 with `tools\publish-update.cmd`, and **deployed** right after it, without a migration. Nobody was online; the server was away for about 7 seconds. No branch was pushed; firewall, nginx, router, Docker and the four settings files were left alone.
+- The script stopped at its last step again because GitHub's public "latest" address was slow; about 20 seconds after looking again it was right. Checked without logging in: build 14, protocol 21, size and sha256 of all three archives.
+- **The builds match the code** of commit 9c62b1e: no source file differs, except the domain in `ServerEndpoint.cs`. The packed Windows release client was started and reached the login screen without errors.
+- **Test on the VM first:** the Linux server ran on a copy of the live database, on ports the firewall does not let in. Two test clients stood on the busiest quay: about 70 people, 15 cars and 5 bikes, no exceptions, 0.9 to 1.6 ms per frame, 4 to 5 KB/s for both together, 6 % of the one processor core and 297 MB. A restart, the admin API with a made up owner and refusing protocol 20 worked too.
+- **Found:** the settings of the F10 tab "Town" cannot be stored on the VM, because the service may not write in its own folder. They work until the next restart and the command says so. Not changed now; it needs another place for that file in a next build.
+- **Rollback copies and backups:** see SERVER.md. `game.old` became `kept-protocol19-gameold`, `previous5` became `kept-protocol15`, and the oldest nightly was renamed to `kept-city-20261222-190000.sql.gz`. Nothing was deleted.
+- **Live checks:** protocol 21, /health ok also from outside, no restarts, no errors. All 76 tables have the same number of rows, except one more line in the admin log (the stop of the update). Money, accounts, characters, apartments, phones and bikes are identical; of the 9 cars only the save time changed. The admin API gives 401 without the key and the phone is still paired.
+- **Not tested:** logging in to the live server with build 14, so also the town with players on it there; the admin app itself against protocol 21; the Mac and Linux clients; the update from build 13 by the button.
+- The scratch database, its user and the working folder on the VM were removed by name.
