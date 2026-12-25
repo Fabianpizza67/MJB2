@@ -3073,3 +3073,9 @@ What was found: there is no moving computer traffic, so a bus never meets anothe
   opens it now.
 - **Not checked with real clients:** music, clothes, roommates' private closets, the alarm, painting by a tenant without permission (self-tests only); the Mac and Linux clients and the Linux server were built, not started; a weak laptop, a MacBook and a controller; a copy of the live database; and whether
   the prices feel right.
+
+### Prepared, not published
+
+- **Build 16 is ready in `Builds`** (server, three clients, `release-ready`), made from a clean copy of commit f43b6e5; only the domain in `ServerEndpoint.cs` differs. Nothing was published, deployed or pushed. Build 15 is in `Builds\Build-15-kept`, compared byte for byte
+  before its folders were replaced.
+- **The admin app** 1.2 compiles, but the signed package was not made, because that uses the private key.
