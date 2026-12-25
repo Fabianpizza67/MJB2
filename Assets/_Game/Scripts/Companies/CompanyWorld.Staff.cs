@@ -41,7 +41,7 @@ namespace CityGame.Companies
             page.Button(c.listed ? "On the job board: yes (change to no)" : "On the job board: no (change to yes)", "listed");
             if (c.May(player.owner, Rights.Manage))
             {
-                page.Button("Roles: what people may do and what they earn", "roles");
+                page.Button("Roles: rights and pay", "roles");
             }
             for (int i = 0; i < c.staff.Count; i++)
             {
@@ -399,7 +399,8 @@ namespace CityGame.Companies
             owed = false;
             Company c = OfDuty(duty);
             Staff s = c?.StaffOf(account);
-            long cents = s == null || s.state < StaffState.Works ? 0 : Math.Max(s.pay, s.dayPay);
+            // A day that is written down as owed never counts again, also when its hours are still open.
+            long cents = s == null || s.state < StaffState.Works || c.owed.Exists(o => o.account == account && o.day == day) ? 0 : Math.Max(s.pay, s.dayPay);
             if (cents <= 0)
             {
                 return 0;

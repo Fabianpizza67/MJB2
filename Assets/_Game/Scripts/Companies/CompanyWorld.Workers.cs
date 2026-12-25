@@ -121,14 +121,12 @@ namespace CityGame.Companies
             {
                 page.Line("Now: " + Doing(c));
             }
-            int things = 0;
             for (int i = 0; i < Workers.recipes.Length; i++)
             {
                 WorkerRecipe r = Workers.recipes[i];
                 ItemDef def = r.company == c.type.id ? Items.Find(r.product) : null;
                 if (def != null)
                 {
-                    things++;
                     page.Line(ItemService.Amount(r.product, r.amount) + ": from " + NeedText(r) + ", " + r.minutes.ToString("0.#") + " minutes");
                 }
             }
@@ -153,7 +151,8 @@ namespace CityGame.Companies
         private string Can(Company c)
         {
             return c.type.id == CompanyTypes.Delivery ? null : c.Can(Ability.Farms) && WorkersFarm != null ? "look after the fields and fill the shelves"
-                : c.Can(Ability.Farms) ? "fill the shelves from the storage crates; the work on the fields stays with your own people" : c.Can(Ability.Cooks) ? "make these things and fill the shelves" : "fill the shelves from the storage crates";
+                : c.Can(Ability.Farms) ? "fill the shelves from the storage crates; the work on the fields stays with your own people" : c.Can(Ability.Cooks) && Array.Exists(Workers.recipes, r => r.company == c.type.id)
+                ? "make these things and fill the shelves" : "fill the shelves from the storage crates";
         }
 
         private static string NeedText(WorkerRecipe r)

@@ -407,3 +407,20 @@ With eight clients on this one PC, High: middle 3.6 ms, 99 % under 27 ms and one
 | 6 to 8 players together | 1.0 ms | 9 % of one core | 12.8 KB/s in total, about 2 KB/s each |
 
 **Not measured on an i3 laptop with built-in graphics or on a MacBook Air M3.** The town adds about a fifth to a frame here; on a slow PC the 60 fps on High still has to be tried.
+
+## Companies (build 15, 25 December 2026)
+
+A real test client (development build, 1024 x 720, Low, no frame limit, at noon, 14 seconds per view) on a real test server on the same PC: Ryzen 7 7700X with RTX 4070.
+"Empty" is the same picture before anybody rented something. "Full" is the polder with all 15 fields in use, and the market with all 7 stalls rented, filled and with somebody behind them.
+
+| Low | Middle | 99 % under | Draw calls | Triangles |
+|---|---|---|---|---|
+| Polder, empty | 0.72 ms | 1.27 ms | 102 | 99k |
+| Polder, full | 0.74 ms | 1.30 ms | 104 | 115k |
+| Market, empty | 0.85 ms | 1.42 ms | 142 | 98k |
+| Market, full | 0.89 ms | 1.41 ms | 158 | 135k |
+
+In all four pictures 52 to 77 town people and 11 to 20 cars were near. The full market is just above the aim of 150 draw calls on Low.
+The longest frame (about 260 ms, once) is made by the measurement itself: it switches V-Sync off when it starts, and Windows waits for the last picture.
+
+**Not measured on an i3 laptop with built-in graphics or on a MacBook Air M3,** and not on Medium and High.

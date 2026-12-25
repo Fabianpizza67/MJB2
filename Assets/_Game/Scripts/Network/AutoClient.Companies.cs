@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using CityGame.Life;
 using CityGame.Papers;
+using CityGame.Phones.UI;
 using CityGame.Player;
 using Unity.Netcode;
 using UnityEngine;
@@ -16,7 +17,8 @@ namespace CityGame.Network
     /// signature seed (draws the own signature), offer title text (puts the open contract before the person in front), untilpaper (waits for a contract),
     /// sign seed [company], paper (what the open contract says), cards (the number of contracts in the pockets).
     /// For work: pick text (the first row with these words, '_' for a space), bar (presses "Now!" in the middle of a cooking step), hear word (until the
-    /// server says this word to everybody), crates (what this player sees of crates and what is in the own arms).
+    /// server says this word to everybody), crates (what this player sees of crates and what is in the own arms), app name (takes the phone in the hand
+    /// with this app open, so that the pages of dial can be seen; phoneaway puts it away).
     /// </summary>
     public partial class AutoClient
     {
@@ -61,7 +63,7 @@ namespace CityGame.Network
         private static IEnumerator CompanyStep(string[] words)
         {
             HearPages();
-            if (!Online && System.Array.IndexOf(new[] { "desk", "dial", "press", "pick", "bar", "hear" }, words[0]) >= 0)
+            if (!Online && System.Array.IndexOf(new[] { "desk", "dial", "app", "press", "pick", "bar", "hear" }, words[0]) >= 0)
             {
                 yield break;
             }
@@ -77,6 +79,20 @@ namespace CityGame.Network
                     yield return WaitFor(() => shownPage != null || !string.IsNullOrEmpty(lifeAnswer));
                     Say(words[0] + " " + words[1] + ": " + PageText());
                     break;
+                case "app":
+                {
+                    PhoneController phone = PhoneController.Local;
+                    phone.SetOpen(true);
+                    phone.SetFocus(true);
+                    yield return Free();
+                    shownPage = null;
+                    lifeAnswer = null;
+                    asked = true;
+                    bool open = phone.Window.Open(words[1]) != null;
+                    yield return WaitFor(() => !open || shownPage != null || !string.IsNullOrEmpty(lifeAnswer));
+                    Say("app " + words[1] + ": " + (open ? PageText() : "not on this phone"));
+                    break;
+                }
                 case "press":
                 {
                     MenuPage from = shownPage;

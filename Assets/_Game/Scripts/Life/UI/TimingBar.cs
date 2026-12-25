@@ -15,6 +15,7 @@ namespace CityGame.Life.UI
         private static readonly Color Good = new Color(0.86f, 0.68f, 0.22f, 1f);
         private static readonly Color Best = new Color(0.3f, 0.68f, 0.33f, 1f);
         private static readonly Color Needle = new Color(1f, 1f, 1f, 1f);
+        private static readonly Color Late = new Color(0.9f, 0.25f, 0.2f, 1f);
 
         private static int shown;
         private static float since;
@@ -26,6 +27,12 @@ namespace CityGame.Life.UI
                 shown = page.barId;
                 since = Time.unscaledTime;
             }
+        }
+
+        /// <summary>The needle is at the end and nobody pressed.</summary>
+        public static bool Over(MenuPage page)
+        {
+            return page.bar > 0f && Time.unscaledTime - since >= page.bar;
         }
 
         public static void Draw(MenuPage page)
@@ -44,7 +51,7 @@ namespace CityGame.Life.UI
             Around(r, page.barGood / page.bar, Good);
             Around(r, page.barBest / page.bar, Best);
             float at = Mathf.Clamp01((Time.unscaledTime - since) / page.bar);
-            Fill(new Rect(r.x + at * r.width - 2f, r.y - 3f, 4f, r.height + 6f), Needle);
+            Fill(new Rect(r.x + Mathf.Clamp(at * r.width - 2f, 0f, r.width - 4f), r.y - 3f, 4f, r.height + 6f), at < 1f ? Needle : Late);
         }
 
         private static void Around(Rect r, float half, Color colour)

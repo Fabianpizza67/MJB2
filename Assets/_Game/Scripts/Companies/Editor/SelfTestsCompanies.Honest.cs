@@ -58,6 +58,22 @@ namespace CityGame.Companies.EditorTools
             LifeDatabase.Same("pay goes first", rig);
         }
 
+        /// <summary>A day that is owed and in the stored rows also still open, as after a repair by hand: it counts once.</summary>
+        private static void OwedAndOpen()
+        {
+            LifeRig rig = Open(out _, out Company c);
+            Hire(rig, c, Bob, "Bob");
+            Work(rig, c, Bob, 16);
+            Midnight(rig);
+            Check(c.owed.Count == 1, "without money the day is owed");
+            rig.life.Store(new LifeChange().Write(LifeTables.Duty, 2L, c.Duty, c.owed[0].day, 960, false));
+            LifeRig next = new LifeRig(null, new StoreReplay(rig).data) { now = rig.now };
+            bool open = next.life.HasOpenDuty(2, c.Duty);
+            next.life.Tick(1f);
+            Company same = next.life.Companies.Find(c.id);
+            Check(open && same.owed.Count == 1 && same.owed[0].cents == c.owed[0].cents && !next.life.HasOpenDuty(2, c.Duty), "a day that is owed does not count a second time when its hours are still open");
+        }
+
         private static void OpenRent()
         {
             LifeRig rig = Open(out TestWalletService wallet, out Company c, 100000);

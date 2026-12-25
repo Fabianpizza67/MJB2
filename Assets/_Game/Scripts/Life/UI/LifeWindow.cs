@@ -256,7 +256,8 @@ namespace CityGame.Life.UI
             UiTheme.Panel(place, 14f);
             GUILayout.BeginArea(new Rect(place.x + 20f, place.y + 14f, place.width - 40f, place.height - 28f));
             GUILayout.Label(page.title, LifeUi.Title);
-            GUILayout.Label(LifeClient.Waiting ? "One moment..." : string.IsNullOrEmpty(page.answer) ? " " : page.answer, LifeUi.ButtonFocusText, GUILayout.Height(24f));
+            GUILayout.Label(LifeClient.Waiting ? "One moment..." : TimingBar.Over(page) ? "Too late! Press it to go on: nothing is lost, it only gets less good." : string.IsNullOrEmpty(page.answer) ? " " : page.answer,
+                LifeUi.ButtonFocusText, GUILayout.Height(24f));
             if (textTall > 0f)
             {
                 GUILayout.Label(page.text, LifeUi.Text);

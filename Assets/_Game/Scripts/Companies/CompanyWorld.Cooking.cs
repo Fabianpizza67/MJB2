@@ -299,8 +299,9 @@ namespace CityGame.Companies
             {
                 return "You still need " + missing + ".";
             }
+            // The page says what to do first.
             cooking[player.client] = new CookJob { company = c, recipe = r };
-            return GoText(r.steps[0]);
+            return null;
         }
 
         /// <summary>Free combining: it is a recipe, or one of each is wasted.</summary>
@@ -390,7 +391,7 @@ namespace CityGame.Companies
             {
                 job.points += points;
                 job.step++;
-                return how + GoText(job.recipe.steps[job.step]);
+                return how.TrimEnd();
             }
             return Finish(player, job, points, how);
         }

@@ -87,16 +87,20 @@ namespace CityGame.Network
                 + (PlayerController.LargestCorrection * 100f).ToString("F0", CultureInfo.InvariantCulture) + " cm");
         }
 
+        /// <summary>The nearest other player, or null.</summary>
         private static Transform FindOther()
         {
+            NetworkObject self = NetworkManager.Singleton.LocalClient.PlayerObject;
+            Transform nearest = null;
             foreach (NetworkObject spawned in NetworkManager.Singleton.SpawnManager.SpawnedObjectsList)
             {
-                if (spawned.IsPlayerObject && !spawned.IsOwner)
+                if (spawned.IsPlayerObject && !spawned.IsOwner && self != null
+                    && (nearest == null || (spawned.transform.position - self.transform.position).sqrMagnitude < (nearest.position - self.transform.position).sqrMagnitude))
                 {
-                    return spawned.transform;
+                    nearest = spawned.transform;
                 }
             }
-            return null;
+            return nearest;
         }
 
         /// <summary>Runs around with many changes of direction and speed, then stands still.</summary>

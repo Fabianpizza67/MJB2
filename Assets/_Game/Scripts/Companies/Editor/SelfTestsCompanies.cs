@@ -48,6 +48,7 @@ namespace CityGame.Companies.EditorTools
             Admins();
             WorkVehicles();
             PayOfToday();
+            OwedAndOpen();
             OpenRent();
             WhoMayWhat();
             TradersOfTheTown();
