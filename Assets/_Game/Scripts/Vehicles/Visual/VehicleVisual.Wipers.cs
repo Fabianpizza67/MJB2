@@ -146,7 +146,7 @@ namespace CityGame.Vehicles
             }
             bool raining = WeatherService.IsRaining;
             wetGlass = localInside ? Mathf.MoveTowards(wetGlass, raining ? 1f : 0f, Time.deltaTime / (raining ? 5f : 25f)) : 0f;
-            bool want = localInside && wetGlass > 0f && materials != null && materials.rain != null;
+            bool want = localInside && wetGlass > 0f && !WindscreenGone && materials != null && materials.rain != null;
             if (!want)
             {
                 if (rainRenderer != null && rainRenderer.enabled)

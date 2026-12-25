@@ -74,6 +74,10 @@ namespace CityGame.Vehicles.EditorTools
             Material m = Load(name, shader);
             m.SetColor("_Tint", new Color(0.1f, 0.13f, 0.15f, 0.42f));
             m.SetFloat("_Crack", crack);
+            if (crack > 0f)
+            {
+                m.EnableKeyword("_BROKEN");
+            }
             m.renderQueue = 3000;
             EditorUtility.SetDirty(m);
             return m;

@@ -11,15 +11,13 @@ namespace CityGame.Vehicles
         private static int outsideRadios;
         private bool radioCounted;
         private const int ShotPriority = 80;
-        /// <summary>From this window health down the glass is drawn broken.</summary>
-        private const byte GlassGone = 40;
         private const float DoorSeconds = 0.75f;
 
         private AudioSource shots;
         private AudioSource radio;
         private AudioLowPassFilter radioMuffle;
         private int lastHealth;
-        private byte lastWindows;
+        private int lastPanes;
         private int lastMissing;
         private bool lastLocked;
         private bool lastHandbrake;
@@ -40,7 +38,7 @@ namespace CityGame.Vehicles
         {
             known = true;
             lastHealth = Health(status);
-            lastWindows = status.Part(VehicleParts.Windows);
+            lastPanes = PanesGone(status);
             lastMissing = car.MissingParts;
             lastLocked = car.Locked;
             lastHandbrake = shown.Handbrake;
@@ -60,11 +58,22 @@ namespace CityGame.Vehicles
         private static int Health(in VehicleStatus status)
         {
             int health = 0;
-            for (int i = 0; i < VehicleParts.Count; i++)
+            // Without the glass: a window that is smashed is no crash.
+            for (int i = 0; i < VehicleParts.FirstWindow; i++)
             {
-                health += status.Part(i);
+                health += i != VehicleParts.Windows ? status.Part(i) : 0;
             }
             return health;
+        }
+
+        private static int PanesGone(in VehicleStatus status)
+        {
+            int gone = 0;
+            for (int i = VehicleParts.FirstWindow; i < VehicleParts.Count; i++)
+            {
+                gone += status.Part(i) == 0 ? 1 : 0;
+            }
+            return gone;
         }
 
         private void Events(in VehicleSnapshot shown, in VehicleStatus status, float other)
@@ -77,12 +86,12 @@ namespace CityGame.Vehicles
                 bool heavy = CarSoundRules.IsHeavy(lost);
                 Shot(!heavy ? CarSound.CrashLight : (lost & 1) == 0 ? CarSound.CrashHeavy : CarSound.CrashHeavyB, other * CarSoundRules.CrashVolume(lost));
             }
-            byte windows = status.Part(VehicleParts.Windows);
-            if (windows < GlassGone && lastWindows >= GlassGone || windows == 0 && lastWindows > 0)
+            int panes = PanesGone(status);
+            if (panes > lastPanes)
             {
                 Shot(CarSound.Glass, 0.8f * other);
             }
-            lastWindows = windows;
+            lastPanes = panes;
             int missing = car.MissingParts;
             if ((missing & ~lastMissing) != 0)
             {

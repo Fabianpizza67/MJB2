@@ -87,6 +87,7 @@ namespace CityGame.Vehicles
             swing.hinge.localRotation = Quaternion.identity;
             Set(swing.body, swing.bodyMesh, shape.mesh, shape.centre - hinge, bodyRenderer.sharedMaterial);
             Set(swing.glass, swing.glassMesh, WindowDown(at) < 0.05f ? meshes.DoorGlass(part) : null, -hinge, glassRenderer.sharedMaterial);
+            swing.glass.SetPropertyBlock(glassRenderer.HasPropertyBlock() ? paneBlock : null);
             Set(swing.inside, swing.insideMesh, interior != null && interiorRenderer.enabled ? interior.body.Door(part) : null, -hinge, interiorRenderer.sharedMaterial);
             int mirrorPart = part == VehicleLooseParts.DoorFrontLeft ? VehicleLooseParts.MirrorLeft : part == VehicleLooseParts.DoorFrontRight ? VehicleLooseParts.MirrorRight : -1;
             LoosePieceMesh mirror = mirrorPart >= 0 && !VehicleLooseParts.Has(shownMissing, mirrorPart) ? meshes.Loose(mirrorPart, bodyDetail) : null;

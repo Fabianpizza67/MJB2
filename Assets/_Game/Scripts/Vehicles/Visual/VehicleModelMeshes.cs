@@ -98,6 +98,7 @@ namespace CityGame.Vehicles
             m.glassTriangles = b.triangles.ToArray();
             m.glassVertices = b.vertices.ToArray();
             m.glass = b.ToMesh(model.id + " glass");
+            PanePlaces(m.glass, m.glassVertices);
 
             b.Clear();
             BuildMirrorGlass(b, s);
@@ -234,6 +235,36 @@ namespace CityGame.Vehicles
             b.SetPart(s.rearDoors ? VehicleLooseParts.DoorRearRight : -1);
             b.Quad(cutBottomRight, cutTopRight, rtr, rbr, white);
             b.SetPart(-1);
+        }
+
+        /// <summary>
+        /// For broken glass: where every corner is on its pane in metres (from the middle; x to the side, y up), the number of the pane, and how far it is from
+        /// the four edges (left, top, right, below).
+        /// </summary>
+        private static void PanePlaces(Mesh mesh, Vector3[] v)
+        {
+            Vector4[] place = new Vector4[v.Length];
+            Vector4[] edges = new Vector4[v.Length];
+            for (int pane = 0; pane * 4 + 3 < v.Length; pane++)
+            {
+                int f = pane * 4;
+                Vector3 centre = (v[f] + v[f + 1] + v[f + 2] + v[f + 3]) * 0.25f;
+                Vector3 side = (v[f + 3] - v[f]).normalized;
+                Vector3 up = Vector3.ProjectOnPlane(v[f + 1] + v[f + 2] - v[f] - v[f + 3], side).normalized;
+                for (int i = 0; i < 4; i++)
+                {
+                    Vector3 from = v[f + i] - centre;
+                    place[f + i] = new Vector4(Vector3.Dot(from, side), Vector3.Dot(from, up), pane, 0f);
+                    for (int e = 0; e < 4; e++)
+                    {
+                        Vector3 a = v[f + e];
+                        Vector3 along = (v[f + (e + 1) % 4] - a).normalized;
+                        edges[f + i][e] = Vector3.Cross(v[f + i] - a, along).magnitude;
+                    }
+                }
+            }
+            mesh.SetUVs(0, place);
+            mesh.SetUVs(1, edges);
         }
 
         /// <summary>The mirror faces in one mesh: interior mirror uses the middle of the picture, side mirrors its left and right parts.</summary>

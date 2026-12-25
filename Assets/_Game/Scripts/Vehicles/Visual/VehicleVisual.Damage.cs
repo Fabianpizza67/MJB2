@@ -75,10 +75,7 @@ namespace CityGame.Vehicles
             }
             appliedDamage = key;
             ShowMissing(missing, gone, shown);
-            if (materials != null)
-            {
-                glassRenderer.sharedMaterial = status.Part(VehicleParts.Windows) < 40 ? materials.glassBroken : materials.glass;
-            }
+            ShowPanes(status, gone, shown);
             ApplyDents(status);
             ForgetLamps();
             bool smoking = status.Part(VehicleParts.Engine) < VehicleConfigStore.Current.damage.smoke_below;
