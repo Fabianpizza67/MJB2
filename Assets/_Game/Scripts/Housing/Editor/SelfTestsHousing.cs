@@ -431,7 +431,10 @@ namespace CityGame.Housing.EditorTools
             Vector3 door = HousingWorld.Outside(row, out _);
             Check(HomeBook.At(door) == 0, "outside is outside");
             r.rig.places[Bob] = door;
+            int opened = 0;
+            r.World.DoorOpened += n => opened = n;
             r.rig.Choose(Bob, "home:" + row, "Look inside");
+            Check(opened == row, "the door goes open for a viewing");
             Check(r.homes.WhyShut(Bob, row) == null && r.homes.WhyShut(Cor, row) != null, "the agent of the town lets him in");
             HomeBook.ArrivalSpot(row, out Vector3 hall, out _);
             Check(HomeBook.At(hall) == row, "inside is inside");

@@ -28,6 +28,7 @@ namespace CityGame.Life
             life.Housing.Connect(HomeService.Current);
             life.Housing.HomeChanged += OnHome;
             life.Housing.PiecesChanged += OnPieces;
+            life.Housing.DoorOpened += OnDoor;
             life.Housing.PlacingWanted += OnPiecePlacing;
             foreach (Home h in life.Housing.All)
             {
@@ -44,6 +45,7 @@ namespace CityGame.Life
         {
             life.Housing.HomeChanged -= OnHome;
             life.Housing.PiecesChanged -= OnPieces;
+            life.Housing.DoorOpened -= OnDoor;
             life.Housing.PlacingWanted -= OnPiecePlacing;
             pieceVersions.Clear();
             changedPieces.Clear();
@@ -56,6 +58,15 @@ namespace CityGame.Life
         private void OnHome(int number)
         {
             changedHomes.Add(number);
+        }
+
+        private static void OnDoor(int number)
+        {
+            DoorSpec door = DoorPlan.Flat(number);
+            if (door != null)
+            {
+                CityDoorsNet.Instance?.ServerOpen(door);
+            }
         }
 
         private void OnPieces(int number)

@@ -30,6 +30,9 @@ namespace CityGame.Housing
         /// <summary>The furniture of a home is different.</summary>
         public event Action<int> PiecesChanged;
 
+        /// <summary>The front door of this home is opened for somebody who has no key. It shuts by itself, as always.</summary>
+        public event Action<int> DoorOpened;
+
         private HousingRules Rules => life.config.housing;
         private string Today => DutchTime.Day(life.Now());
 

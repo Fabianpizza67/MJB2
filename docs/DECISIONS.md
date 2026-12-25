@@ -3069,5 +3069,7 @@ What was found: there is no moving computer traffic, so a bus never meets anothe
   - unpaid rent until the home was lost, with the furniture in the storage and the rest of the deposit paid back; a paused player owed nothing.
 - **The nights** in that last test were made by moving a date in the scratch database while the server was off. A midnight on a running server was only done in the self-tests.
 - **Looked at:** rooms, a full house on Low and High, the showroom. Frame times are in docs/PERF.md.
-- **Not checked with real clients:** burglary, viewings, painting, cooking, showering and music (self-tests only); the Mac and Linux clients and the Linux server were built, not started; a weak laptop, a MacBook and a controller; a copy of the live database; and whether
+- **Also with real clients:** a viewing, painting, a shower, and a burglary: a new player was refused; an older account picked the lock, walked in, took one apple and left. This showed that the door was only unlocked while the text said it was open; the server
+  opens it now.
+- **Not checked with real clients:** music, clothes, roommates' private closets, the alarm, painting by a tenant without permission (self-tests only); the Mac and Linux clients and the Linux server were built, not started; a weak laptop, a MacBook and a controller; a copy of the live database; and whether
   the prices feel right.

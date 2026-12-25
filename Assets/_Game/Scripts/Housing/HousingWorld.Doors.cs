@@ -163,6 +163,10 @@ namespace CityGame.Housing
             passes.RemoveAll(p => p.account == account && p.number == number);
             DateTime from = life.Now().AddMinutes(after);
             passes.Add(new Pass { account = account, number = number, from = from, until = from.AddMinutes(minutes), visit = visit });
+            if (!visit)
+            {
+                DoorOpened?.Invoke(number);
+            }
         }
 
         /// <summary>The landlord wants to come in, as far as the agreement allows.</summary>
