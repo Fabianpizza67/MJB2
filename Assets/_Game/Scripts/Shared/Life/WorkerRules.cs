@@ -53,6 +53,15 @@ namespace CityGame.Life
         public int most_stock = 40;
         public float minutes_per_shelf = 1f;
 
+        /// <summary>On the fields of a farm: ploughing, sowing or harvesting one square of 4 by 4 metres, picking one tree, and feeding the animals of one field.</summary>
+        public float minutes_per_square = 0.3f;
+        public float minutes_per_tree = 2f;
+        public float minutes_per_feeding = 5f;
+
+        /// <summary>A farm without a building has no opening hours: these are the hours on its fields.</summary>
+        public int field_from_hour = 7;
+        public int field_until_hour = 19;
+
         public WorkerRecipe[] recipes =
         {
             new WorkerRecipe("bakery", "bread_roll", 4, 6f, new WorkerNeed { item = "flour", number = 1 }),
@@ -69,6 +78,11 @@ namespace CityGame.Life
             offline_speed_percent = Mathf.Clamp(offline_speed_percent, 0f, 100f);
             most_stock = Mathf.Clamp(most_stock, 1, 10000);
             minutes_per_shelf = Mathf.Clamp(minutes_per_shelf, 0.05f, 600f);
+            minutes_per_square = Mathf.Clamp(minutes_per_square, 0.02f, 600f);
+            minutes_per_tree = Mathf.Clamp(minutes_per_tree, 0.05f, 600f);
+            minutes_per_feeding = Mathf.Clamp(minutes_per_feeding, 0.05f, 600f);
+            field_from_hour = Mathf.Clamp(field_from_hour, 0, 23);
+            field_until_hour = Mathf.Clamp(field_until_hour, 0, 24);
             recipes = recipes ?? new WorkerRecipe[0];
             for (int i = 0; i < recipes.Length; i++)
             {

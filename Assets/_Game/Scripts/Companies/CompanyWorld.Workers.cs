@@ -47,10 +47,10 @@ namespace CityGame.Companies
         private float workIn = WorkStep;
 
         /// <summary>
-        /// Farm work by town workers: the company, and the minutes they work now. Says whether there was something to do; only then the time is paid. Set by the
-        /// farms.
+        /// Farm work by town workers: the company, and the minutes they have now. Returns in how many of them there was something to do; only those are paid.
+        /// Set by the farms.
         /// </summary>
-        public Func<Company, float, bool> WorkersFarm;
+        public Func<Company, float, float> WorkersFarm;
 
         private WorkerRules Workers => Rules.workers;
 
@@ -132,6 +132,10 @@ namespace CityGame.Companies
                     page.Line(ItemService.Amount(r.product, r.amount) + ": from " + NeedText(r) + ", " + r.minutes.ToString("0.#") + " minutes");
                 }
             }
+            if (c.Can(Ability.Farms) && WorkersFarm != null)
+            {
+                page.Line("On the fields they plough and sow where you bought seed, harvest and pick what is ripe (always plain, for the gate), and feed hungry animals from the account.");
+            }
             string can = Can(c);
             page.Line(can != null ? "They would " + can + "." : "There is nothing they can do for this kind of company.");
             if (w.hired)
@@ -171,7 +175,7 @@ namespace CityGame.Companies
         private string Doing(Company c)
         {
             TownWorkers w = c.workers;
-            return !WorkHours(c) ? "at home, the shop is closed." : w.recipe != null ? "making " + ItemService.Amount(w.recipe.product, w.recipe.amount) + "."
+            return !WorkHours(c) ? c.premises == null ? "at home, it is too early or too late for the fields." : "at home, " + c.name + " is closed." : w.recipe != null ? "making " + ItemService.Amount(w.recipe.product, w.recipe.amount) + "."
                 : string.IsNullOrEmpty(w.why) ? "nothing to do." : w.why;
         }
 
@@ -220,7 +224,8 @@ namespace CityGame.Companies
             life.Store(change);
             Refresh(c);
             LifeWorld.Log("Company " + c.id + " \"" + c.name + "\": town workers " + (on ? "hired" : "sent home") + " by " + life.NameOf(player.owner) + ".");
-            return on ? "Town workers are hired. They work while the shop is open." : "They went home." + (w.cents > 0d ? " What they did today is paid at midnight." : string.Empty);
+            return on ? c.premises != null ? "Town workers are hired. They work while " + c.name + " is open." : "Town workers are hired. They work on the fields from " + Workers.field_from_hour + " to "
+                + Workers.field_until_hour + " o'clock." : "They went home." + (w.cents > 0d ? " What they did today is paid at midnight." : string.Empty);
         }
 
         // ---------------------------------------------------------------- pay

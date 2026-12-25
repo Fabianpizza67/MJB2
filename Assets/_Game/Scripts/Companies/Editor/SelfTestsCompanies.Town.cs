@@ -223,20 +223,25 @@ namespace CityGame.Companies.EditorTools
             all.WorkersFarm = null;
             Check(!Says("look after the fields") && Says("stays with your own people"), "without farm work the page does not promise it");
             float minutes = 0f;
-            bool busy = true;
+            float part = 1f;
             all.WorkersFarm = (company, more) =>
             {
                 minutes += company == c ? more : 0f;
-                return busy;
+                return more * part;
             };
             Check(Says("look after the fields"), "and with it, it does");
             all.HireWorkers(rig.life.Player(Ann), c, true);
             all.WorkerStep(600f);
             long bill = c.workers.Bill;
             Check(Math.Abs(minutes - 10f) < 0.01f && Math.Abs(c.workers.seconds - 600d) < 0.5d && bill > 0, "ten minutes go to the fields and are paid: " + minutes + " for " + bill);
-            busy = false;
+            part = 0f;
             all.WorkerStep(600f);
             Check(Math.Abs(minutes - 20f) < 0.01f && c.workers.Bill == bill, "nothing to do there costs nothing: " + c.workers.Bill);
+            part = 0.5f;
+            all.WorkerStep(600f);
+            Check(Math.Abs(c.workers.seconds - 900d) < 0.5d, "and when it was done half way, half of the time is paid: " + c.workers.seconds);
+            part = 0f;
+            minutes -= 10f;
             rig.life.Leave(Ann);
             rig.clock += 1000d;
             all.WorkerStep(600f);

@@ -10,7 +10,7 @@ using UnityEngine;
 namespace CityGame.Farms.EditorTools
 {
     /// <summary>The fields: renting, growing, the tractor, trees, animals, the mill, rot, and that no money or goods appear or go missing.</summary>
-    public static class SelfTestsFarms
+    public static partial class SelfTestsFarms
     {
         private const ulong Ann = LifeRig.Ann;
         private const ulong Bob = LifeRig.Bob;
@@ -31,6 +31,8 @@ namespace CityGame.Farms.EditorTools
             Milling();
             Restart();
             Unpaid();
+            NothingTwice();
+            FieldHands();
         }
 
         private static LifeRig Open(out TestWalletService wallet, out Company c, out FarmWorld farms, string funds = "500")

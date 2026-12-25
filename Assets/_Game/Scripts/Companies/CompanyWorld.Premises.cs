@@ -378,8 +378,14 @@ namespace CityGame.Companies
 
         private bool WithinHours(Premises p)
         {
+            return Between(p.from, p.until);
+        }
+
+        /// <summary>Also over midnight; the same hour twice is the whole day.</summary>
+        private bool Between(int from, int until)
+        {
             float now = Hour();
-            return p.from == p.until || (p.from < p.until ? now >= p.from && now < p.until : now >= p.from || now < p.until);
+            return from == until || (from < until ? now >= from && now < until : now >= from || now < until);
         }
 
         public string SetOpen(LifePlayer player, Company c, bool open)

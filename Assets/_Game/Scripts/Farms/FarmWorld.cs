@@ -70,6 +70,7 @@ namespace CityGame.Farms
             }
             AddPages();
             life.Companies.StoreFinders.Add(StoreNear);
+            life.Companies.WorkersFarm = WorkFields;
         }
 
         private FarmRules Rules => life.config.farm;
@@ -341,6 +342,19 @@ namespace CityGame.Farms
                 {
                     life.TellOwner(c.owner, c.name + " could not pay the rent of " + PolderPlan.Name(i) + " (" + f.unpaid + " of " + Rules.rent_unpaid_days + " days).");
                 }
+            }
+        }
+
+        /// <summary>
+        /// Before somebody does something with a field: counts the time until now and stores what that gave at once. If it stayed in memory, a crash would let
+        /// the same milk and eggs come a second time.
+        /// </summary>
+        private void CatchUp(FarmField f)
+        {
+            LifeChange change = new LifeChange();
+            if (Grow(f, change) || !change.Empty)
+            {
+                Done(f, change);
             }
         }
 

@@ -6,10 +6,17 @@ namespace CityGame.Companies
     /// <summary>The work of the town workers: what they make next, one stored change per piece, and filling the shelves. What they cost is in CompanyWorld.Workers.cs.</summary>
     public sealed partial class CompanyWorld
     {
-        /// <summary>The sign is turned and it is within the hours. A barn or a warehouse needs no cash register for this.</summary>
+        /// <summary>
+        /// The sign is turned and it is within the hours. A barn or a warehouse needs no cash register for this, and a farm without a building has hours for its
+        /// fields.
+        /// </summary>
         private bool WorkHours(Company c)
         {
-            return c.premises != null && c.premises.open && !c.frozen && !c.closed && WithinHours(c.premises);
+            if (c.frozen || c.closed)
+            {
+                return false;
+            }
+            return c.premises != null ? c.premises.open && WithinHours(c.premises) : c.Can(Ability.Farms) && Between(Workers.field_from_hour, Workers.field_until_hour);
         }
 
         private void WorkersSecond()
@@ -57,9 +64,9 @@ namespace CityGame.Companies
             w.why = string.Empty;
             double worked = Make(c, time);
             worked = Math.Max(worked, Carry(c, time));
-            if (c.Can(Ability.Farms) && WorkersFarm != null && WorkersFarm(c, (float)(time / 60d)))
+            if (c.Can(Ability.Farms) && WorkersFarm != null)
             {
-                worked = time;
+                worked = Math.Max(worked, Math.Min(time, WorkersFarm(c, (float)(time / 60d)) * 60d));
             }
             if (worked <= 0d)
             {

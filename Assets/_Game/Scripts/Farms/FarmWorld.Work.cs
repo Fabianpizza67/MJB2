@@ -70,12 +70,14 @@ namespace CityGame.Farms
         private string Work(FarmField f, int cell, FarmTool tool)
         {
             CropEntry crop = Rules.Crop(f.crop);
-            LifeChange change = new LifeChange();
-            Grow(f, change);
             if (crop != null && crop.kind != "crop")
             {
                 return null;
             }
+            CatchUp(f);
+            // It may have rotted a moment ago.
+            crop = Rules.Crop(f.crop);
+            LifeChange change = new LifeChange();
             string done = null;
             switch (tool)
             {
@@ -87,28 +89,17 @@ namespace CityGame.Farms
                     }
                     break;
                 case FarmTool.Sow:
-                    // Later squares have to catch up: the whole field is as far as its average.
                     if (crop != null && f.cells[cell] == CellState.Ploughed && f.seeds > 0 && f.ripe == null)
                     {
-                        int sown = f.Count(CellState.Sown);
-                        f.grown = f.grown * sown / (sown + 1);
-                        f.cells[cell] = CellState.Sown;
-                        f.seeds--;
+                        SowOne(f, cell);
                         done = "sown";
                     }
                     break;
                 case FarmTool.Harvest:
                     if (crop != null && f.ripe.HasValue && f.cells[cell] == CellState.Sown && RoomIn(f) >= crop.yield)
                     {
-                        PutAway(change, f, Items.WithStars(crop.item, StarsOf(f, crop)), crop.yield);
-                        f.cells[cell] = CellState.Picked;
+                        HarvestOne(f, crop, cell, StarsOf(f, crop), change);
                         done = "harvested";
-                        if (f.Count(CellState.Sown) == 0)
-                        {
-                            f.crop = string.Empty;
-                            f.seeds = 0;
-                            Rest(f);
-                        }
                     }
                     break;
             }
@@ -117,6 +108,42 @@ namespace CityGame.Farms
                 Done(f, change);
             }
             return done;
+        }
+
+        /// <summary>Later squares have to catch up: the whole field is as far as its average.</summary>
+        private static void SowOne(FarmField f, int cell)
+        {
+            int sown = f.Count(CellState.Sown);
+            f.grown = f.grown * sown / (sown + 1);
+            f.cells[cell] = CellState.Sown;
+            f.seeds--;
+        }
+
+        /// <summary>One square goes to the gate. After the last one the field is free for something else. The caller has checked that it fits.</summary>
+        private void HarvestOne(FarmField f, CropEntry crop, int cell, int stars, LifeChange change)
+        {
+            PutAway(change, f, Items.WithStars(crop.item, stars), crop.yield);
+            f.cells[cell] = CellState.Picked;
+            if (f.Count(CellState.Sown) == 0)
+            {
+                f.crop = string.Empty;
+                f.seeds = 0;
+                Rest(f);
+            }
+        }
+
+        /// <summary>A tree is empty. After the last one the next fruit begins to grow.</summary>
+        private void PickedOne(FarmField f, int tree)
+        {
+            f.cells[tree] = CellState.Picked;
+            for (int i = 0; i < PolderPlan.Trees; i++)
+            {
+                if (f.cells[i] != CellState.Picked)
+                {
+                    return;
+                }
+            }
+            NextRound(f);
         }
 
         /// <summary>One star, one more for harvesting in time, and one more when the season and the rain were good to it.</summary>
@@ -129,14 +156,14 @@ namespace CityGame.Farms
 
         // ---------------------------------------------------------------- choosing what grows
 
-        private bool Pay(LifePlayer player, Company c, long cents, string what, LifeChange change)
+        private bool Pay(long who, Company c, long cents, string what, LifeChange change)
         {
             CompanyWorld.Ready(c.Account);
             if (!CompanyWorld.Move(c.Account, MoneyKind.Bank, WalletAccounts.External, MoneyKind.Bank, cents, "Farm: " + what, change))
             {
                 return false;
             }
-            life.Companies.Book(change, c, "farm", -cents, 0, player.owner, what);
+            life.Companies.Book(change, c, "farm", -cents, 0, who, what);
             return true;
         }
 
@@ -163,12 +190,9 @@ namespace CityGame.Farms
             {
                 return "There is no room for more: at most " + Rules.MostOf(crop) + " on one field.";
             }
+            CatchUp(f);
             LifeChange change = new LifeChange();
-            if (more)
-            {
-                Grow(f, change);
-            }
-            if (!Pay(player, c, crop.price_cents, crop.kind == "animal" ? "a " + crop.id : crop.kind == "tree" ? crop.id + " trees" : "seed, " + crop.id, change))
+            if (!Pay(player.owner, c, crop.price_cents, crop.kind == "animal" ? "a " + crop.id : crop.kind == "tree" ? crop.id + " trees" : "seed, " + crop.id, change))
             {
                 return Short(c, crop.price_cents);
             }
@@ -210,9 +234,9 @@ namespace CityGame.Farms
                 return "They have enough for now.";
             }
             long cents = (long)Rules.FeedOf(animal) * f.animals;
+            CatchUp(f);
             LifeChange change = new LifeChange();
-            Grow(f, change);
-            if (!Pay(player, c, cents, "feed for " + f.animals + " " + animal.id + (f.animals == 1 ? string.Empty : "s"), change))
+            if (!Pay(player.owner, c, cents, "feed for " + f.animals + " " + animal.id + (f.animals == 1 ? string.Empty : "s"), change))
             {
                 return Short(c, cents);
             }
@@ -245,8 +269,8 @@ namespace CityGame.Farms
             {
                 return "There is nothing to pick for you.";
             }
+            CatchUp(f);
             LifeChange change = new LifeChange();
-            Grow(f, change);
             if (!f.ripe.HasValue || f.cells[tree] != CellState.Sown)
             {
                 return f.cells[tree] == CellState.Picked ? "This tree is picked already." : "The fruit is not ripe yet.";
@@ -263,16 +287,7 @@ namespace CityGame.Farms
                 pack.Put(def, inPockets, change);
             }
             PutAway(change, f, def, crop.yield - inPockets);
-            f.cells[tree] = CellState.Picked;
-            bool all = true;
-            for (int i = 0; i < PolderPlan.Trees; i++)
-            {
-                all &= f.cells[i] == CellState.Picked;
-            }
-            if (all)
-            {
-                NextRound(f);
-            }
+            PickedOne(f, tree);
             Write(change, f);
             life.Items.Done(player.owner, change);
             Changed?.Invoke(f.index);
