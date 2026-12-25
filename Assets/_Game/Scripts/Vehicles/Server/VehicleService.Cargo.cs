@@ -172,7 +172,7 @@ namespace CityGame.Vehicles
             VehicleSeats cargo = net.Cargo;
             cargo[place] = VehicleSeats.Empty;
             net.ServerSetCargo(cargo);
-            return !force && kmh > CabinRules.NormalExitKmh ? JumpOut(clientId, kmh, velocity).Replace("the car", "the van") : null;
+            return !force && kmh > CabinRules.NormalExitKmh ? JumpOut(clientId, kmh, velocity)?.Replace("the car", "the van") : null;
         }
 
         private void EjectCargo(VehicleNet net)

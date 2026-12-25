@@ -3158,3 +3158,9 @@ Protocol 24. One new table (migration 034), nothing existing changes. Build 17 s
 - The music is a radio station that everybody near the boat hears; the own radio of a player goes first.
 - Three marked fishing spots do nothing yet, they say so.
 - **No sea in the hull:** an invisible lid across the hull is drawn just before the water. For that the water on Low and Medium is drawn after the other solid things (queue 2455 instead of 2000); it looks the same.
+
+### Bus: screens and dashboard
+- **Passenger screens:** two under the ceiling, one in the middle and one in front, with the line, the destination, the next stop and the minutes to the three stops after it. They use the numbers every computer already knew, so nothing extra is sent.
+- **Destination:** the line is a circle, so a sign that says where it goes needs two ends. Until Town hall the bus says "Town hall", after it "Market square"; also on the front and the side.
+- **Dashboard:** a speed dial, a dial for early and late, lamps for the doors and the sign, a screen with the timetable and the passengers, and a wheel that turns along. It is only drawn within 16 metres.
+- The bars to hold hang above the seats now, they were in front of the new screen.

@@ -13,6 +13,7 @@ namespace CityGame.Transit
     {
         private const float DoorSeconds = 1.1f;
         private const float NearMetres = 45f;
+        private const float ScreenMetres = 16f;
 
         private readonly Transform[] wheels = new Transform[4];
         private Transform frontDoor;
@@ -21,9 +22,9 @@ namespace CityGame.Transit
         private Light cabin;
         private TMPro.TextMeshPro front;
         private TMPro.TextMeshPro side;
-        private TMPro.TextMeshPro ceiling;
+        private BusScreens screens;
+        private BusDash dash;
         private int signFor = -1;
-        private int ceilingFor = -1;
         private float open;
         private bool wasOpen;
         private float turned;
@@ -47,8 +48,9 @@ namespace CityGame.Transit
             }
             front = WorldSign.Make(transform, string.Empty, transform.TransformPoint(new Vector3(0f, 2.62f, 4.63f)), transform.eulerAngles.y, 0.26f);
             side = WorldSign.Make(transform, string.Empty, transform.TransformPoint(new Vector3(1.22f, 2.58f, 1.9f)), transform.eulerAngles.y + 90f, 0.17f);
-            ceiling = WorldSign.Make(transform, string.Empty, transform.TransformPoint(new Vector3(0f, 2.5f, 2.6f)), transform.eulerAngles.y + 180f, 0.13f);
-            front.color = side.color = ceiling.color = new Color(1f, 0.72f, 0.16f);
+            screens = new BusScreens(transform);
+            dash = new BusDash(transform);
+            front.color = side.color = new Color(1f, 0.72f, 0.16f);
             open = doors.Value ? 1f : 0f;
             wasOpen = doors.Value;
             motor = new CarLoop(gameObject, 4f, 55f, 90);
@@ -100,6 +102,7 @@ namespace CityGame.Transit
                 wheels[0].localRotation = wheels[1].localRotation = steered;
                 wheels[2].localRotation = wheels[3].localRotation = roll;
             }
+            dash.Move(this, dt);
             motor.Play(BusSounds.Motor, (0.18f + 0.4f * Mathf.Clamp01(Mathf.Abs(speed) / 12f)) * GameAudio.Gain(SoundGroup.OtherEngines), 0.75f + Mathf.Abs(speed) * 0.07f);
             if ((slow -= dt) <= 0f)
             {
@@ -111,17 +114,11 @@ namespace CityGame.Transit
         /// <summary>A few times per second: the texts, the light in the cabin, and the inside only close by.</summary>
         private void Signs()
         {
-            int sign = off.Value ? 1 : 0;
+            int sign = off.Value ? -2 : BusLine.City.Destination(next.Value);
             if (sign != signFor)
             {
                 signFor = sign;
-                front.text = side.text = off.Value ? "Not in service" : BusLine.Name + "  Island line";
-            }
-            int say = stopped.Value >= 0 ? stopped.Value : 100 + next.Value;
-            if (say != ceilingFor)
-            {
-                ceilingFor = say;
-                ceiling.text = (stopped.Value >= 0 ? "This is " : "Next stop: ") + BusLine.City.stops[say % 100].name;
+                front.text = side.text = off.Value ? "Not in service" : BusLine.Name + "  " + BusLine.City.stops[sign].name;
             }
             bool mine = Local == this;
             Camera eye = Camera.main;
@@ -129,8 +126,12 @@ namespace CityGame.Transit
             if (inside.activeSelf != near)
             {
                 inside.SetActive(near);
-                ceiling.gameObject.SetActive(near);
             }
+            bool close = mine || near && (eye.transform.position - transform.position).sqrMagnitude < ScreenMetres * ScreenMetres;
+            screens.Show(close);
+            screens.Refresh(this);
+            dash.Show(close);
+            dash.Refresh(this);
             if (mine && cabin == null)
             {
                 GameObject go = new GameObject("Cabin");

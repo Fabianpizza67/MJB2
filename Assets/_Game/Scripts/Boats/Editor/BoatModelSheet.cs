@@ -70,8 +70,12 @@ namespace CityGame.Boats.EditorTools
                 {
                     IslandWorld.MeshObject(bus.transform, "Part", part, IslandWorld.Material, false);
                 }
+                BusDash dash = new BusDash(bus.transform);
+                BusScreens screens = new BusScreens(bus.transform);
+                dash.Sample();
+                screens.Sample();
                 Sheet(cam, "bus", new View(8f, 3f, 9f, 0f, 1.4f, 0f, 45f), new View(0f, 2f, -3.6f, 0f, 1.5f, 3f, 75f), new View(0f, 2f, 2f, 0f, 1.4f, -4f, 75f),
-                    new View(BusBody.Driver.x, BusBody.Driver.y + 1.2f, BusBody.Driver.z + 0.08f, BusBody.Driver.x, 1.4f, 6f, 75f), new View(0.6f, 2f, 3f, -0.6f, 1.3f, 4.2f, 70f), new View(8f, 2.5f, 0f, 0f, 1.4f, 0f, 45f));
+                    new View(BusBody.Driver.x, BusBody.Driver.y + 1.2f, BusBody.Driver.z + 0.08f, BusBody.Driver.x, 1.4f, 6f, 75f), new View(0.6f, 2f, 3f, -0.6f, 1.3f, 4.2f, 70f), new View(BusBody.Driver.x, BusBody.Driver.y + 1.2f, BusBody.Driver.z + 0.08f, -0.5f, 1.3f, 4.1f, 45f), new View(0f, 2f, 0.9f, 0f, 2.45f, 2.5f, 50f));
             }
             finally
             {

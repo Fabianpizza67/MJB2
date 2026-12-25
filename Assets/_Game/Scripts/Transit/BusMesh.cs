@@ -113,15 +113,8 @@ namespace CityGame.Transit
             Chair(m, d.x, d.y, d.z, Black);
             Box(m, -1.14f, -0.1f, BusBody.Floor, BusBody.Floor + 0.12f, 2.75f, 4.5f, FloorGrey);
             Box(m, -1.14f, -0.12f, BusBody.Floor, 1.5f, 2.62f, 2.68f, Wall);
-            // The dashboard, the wheel and the timetable screen.
-            Box(m, -1.14f, 0.9f, 0.6f, 1.16f, 4.1f, 4.52f, Black);
-            Box(m, -0.15f, 0.2f, 1.16f, 1.42f, 4.02f, 4.06f, new Color32(20, 60, 84, 0));
-            for (int i = 0; i < 10; i++)
-            {
-                float a0 = i * 36f * Mathf.Deg2Rad;
-                Vector3 c = new Vector3(d.x + Mathf.Sin(a0) * 0.22f, 1.2f + Mathf.Cos(a0) * 0.1f, 3.93f + Mathf.Cos(a0) * 0.19f);
-                m.Box(c - new Vector3(0.07f, 0.015f, 0.04f), c + new Vector3(0.07f, 0.015f, 0.04f), Black);
-            }
+            BusDash.Panel(m);
+            BusScreens.Cases(m);
             // Poles, bars and straps to hold.
             foreach (Vector2 at in BusDeck.Poles)
             {
@@ -134,8 +127,8 @@ namespace CityGame.Transit
                 float x = Mathf.Sign(seat.x) * (Mathf.Abs(seat.x) - BusBody.SeatHalf + 0.02f);
                 m.Post(new Vector3(x, BusBody.Floor + 1.1f, seat.z - 0.28f), 0.018f, BusBody.Roof - 1.17f - BusBody.Floor, Yellow, 6, false);
             }
-            Box(m, -0.24f, -0.21f, 2.2f, 2.23f, -4.2f, 2.4f, Yellow);
-            Box(m, 0.21f, 0.24f, 2.2f, 2.23f, -4.2f, 2.4f, Yellow);
+            Box(m, -0.56f, -0.53f, 2.2f, 2.23f, -4.2f, 2.4f, Yellow);
+            Box(m, 0.53f, 0.56f, 2.2f, 2.23f, -4.2f, 2.4f, Yellow);
             // Card readers at the doors.
             Box(m, 0.62f, 0.72f, 1.25f, 1.5f, 2.86f, 2.92f, Yellow);
             Box(m, -1.13f, -1.07f, 1.25f, 1.5f, 0.05f, 0.17f, Yellow);

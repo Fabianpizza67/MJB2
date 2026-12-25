@@ -44,6 +44,9 @@ namespace CityGame.Transit
     {
         public const string Name = "1";
 
+        /// <summary>The stop at the other end of the city (Town hall).</summary>
+        public const int FarEnd = 10;
+
         /// <summary>From the middle of the street to the middle of the bus.</summary>
         private const float Lane = 1.5f;
         private const float Step = 1f;
@@ -353,6 +356,12 @@ namespace CityGame.Transit
         public float TimeAt(float s)
         {
             return clock[Mathf.Min((int)(Wrap(s) / length * points.Length), points.Length - 1)];
+        }
+
+        /// <summary>Where a bus goes, for its signs: the line is a circle, so it is the far end of the half that it is on.</summary>
+        public int Destination(int next)
+        {
+            return next >= 1 && next <= FarEnd ? FarEnd : 0;
         }
 
         /// <summary>The first stop from here on.</summary>
