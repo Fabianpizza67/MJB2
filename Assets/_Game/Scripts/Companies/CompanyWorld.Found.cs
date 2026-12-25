@@ -107,7 +107,7 @@ namespace CityGame.Companies
         private string Welcome(Company made)
         {
             life.GoTo("cologo:" + made.id);
-            return made.name + " exists. Choose a logo, then rent a building.";
+            return made.name + " exists. Choose a logo, then " + (made.Can(Ability.Farms) ? "put money in its account with the Company app and rent a field in the polder." : "rent a building.");
         }
 
         private Company Chosen(string act, string verb)

@@ -36,6 +36,7 @@ namespace CityGame.Farms.EditorTools
             WholeLoad();
             Leaving();
             MoreCows();
+            Guide();
         }
 
         private static LifeRig Open(out TestWalletService wallet, out Company c, out FarmWorld farms, string funds = "500")

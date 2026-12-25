@@ -112,7 +112,7 @@ namespace CityGame.Companies
             bool money = c.May(player.owner, Accounts);
             MenuPage page = new MenuPage { title = c.name };
             page.text = c.type.name + (money ? ". Account: " + Money.Format(Funds(c)) : string.Empty) + "\nToday: " + Money.Format(day.npc + day.player) + " from " + day.sales + " sales (town people "
-                + Money.Format(day.npc) + ", players " + Money.Format(day.player) + "), tax " + Money.Format(day.tax) + "\n" + (p == null ? "No building. The town hall rents them out."
+                + Money.Format(day.npc) + ", players " + Money.Format(day.player) + "), tax " + Money.Format(day.tax) + "\n" + (p == null ? c.Can(Ability.Farms) ? "The Fields app says what to do next. A farm needs no building." : "No building. The town hall rents them out."
                 : ShopFloor.Address(p.building) + ": " + (IsOpen(c) ? "open now" : p.open && !c.frozen ? "closed until " + p.from + " o'clock" : "closed") + ", hours "
                 + (p.from == p.until ? "all day" : p.from + "-" + p.until) + "\nRent: " + Money.Format(Rules.rent_per_day_cents) + " at midnight" + (p.unpaidDays > 0 ? ". NOT PAID for " + p.unpaidDays + " day(s), at "
                 + Rules.rent_unpaid_days + " the building is gone" : string.Empty));

@@ -69,6 +69,7 @@ namespace CityGame.Farms
                 }
             }
             AddPages();
+            AddGuide();
             life.Companies.StoreFinders.Add(StoreNear);
             life.Companies.WorkersFarm = WorkFields;
         }
@@ -197,6 +198,7 @@ namespace CityGame.Farms
                 settledDay = today;
                 NewDay(today);
             }
+            GuideSecond(clock);
             if (clock < nextGrow)
             {
                 return;

@@ -122,6 +122,7 @@ namespace CityGame.Life
             WorkTask(player, view);
             LawTask(player, view);
             Companies.FillTask(player, view);
+            Farms.FillTask(player, view);
             WelcomeTask(player, view);
             Cars.FillTask(player, view);
             Freight.FillTask(player, view);

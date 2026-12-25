@@ -53,8 +53,7 @@ namespace CityGame.Farms
             }
             int sown = f.Count(CellState.Sown);
             string text = crop.kind == "tree" ? PolderPlan.Trees + " " + crop.id + " trees" : "The " + crop.id + " is sown on " + sown + " of " + PolderPlan.Cells + " squares";
-            double rate = Math.Max(0.01d, crop.Month(DutchTime.FromUtc(life.Now()).Month) * Weather());
-            return text + (sown == 0 ? "." : ", grown " + Math.Round(f.grown * 100d) + "%. Ripe in about " + Math.Max(1d, Math.Round((1d - f.grown) * crop.hours / rate)) + " hours.");
+            return text + (sown == 0 ? "." : ", grown " + Math.Round(f.grown * 100d) + "%. Ripe in about " + HoursLeft(f, crop) + " hours.");
         }
 
         private MenuPage GatePage(LifePlayer player, string arg)
@@ -78,6 +77,11 @@ namespace CityGame.Farms
             if (!c.May(player.owner, Rights.Farm | Rights.Restock))
             {
                 return page;
+            }
+            FarmStep? next = c.May(player.owner, Rights.Farm) && life.Where(player.client).HasValue ? StepOn(player, c, f, life.Where(player.client).Value, out _) : null;
+            if (next.HasValue)
+            {
+                page.text += "\nNext: " + next.Value.text;
             }
             foreach (KeyValuePair<string, FarmPile> pile in f.store)
             {
@@ -223,14 +227,24 @@ namespace CityGame.Farms
             {
                 free += fields[i].company == 0 ? 1 : 0;
             }
-            page.Line(free + " of " + fields.Length + " fields are for rent, " + Money.Format(Rules.rent_per_day_cents) + " a day.");
+            page.Line(free + " of " + fields.Length + " fields are for rent, " + Money.Format(Rules.rent_per_day_cents) + " a day. Rent one at the post of the field.");
+            if (!life.Companies.With(player.owner, Rights.Farm).Exists(c => c.Can(Ability.Farms)))
+            {
+                return page.Line("You need a farm to rent one. Start it at the company desk in the town hall.");
+            }
+            FarmStep? next = NextStep(player);
+            if (next.HasValue)
+            {
+                page.Line("Next: " + next.Value.text + (next.Value.place.HasValue ? " A column of light shows the place." : string.Empty));
+            }
             ToolRows(page, player);
+            QuietRow(page, player);
             return page;
         }
 
         private string ListAct(LifePlayer player, string act)
         {
-            return act.StartsWith("tool ", StringComparison.Ordinal) ? ToolAct(player, act) : null;
+            return act == "guide" ? SwitchGuide(player) : act.StartsWith("tool ", StringComparison.Ordinal) ? ToolAct(player, act) : null;
         }
 
         // ---------------------------------------------------------------- admins

@@ -53,18 +53,20 @@ namespace CityGame.Farms
         {
             LifePlayer player = life.Player(driver);
             FarmTool tool = player != null ? ToolOf(player.owner) : FarmTool.Up;
-            if (tool == FarmTool.Up || !(kmh >= Rules.work_slowest_kmh) || kmh > Rules.work_fastest_kmh)
+            if (tool == FarmTool.Up || !(kmh >= Rules.work_slowest_kmh))
             {
                 return null;
             }
             Vector3 place = at - Quaternion.Euler(0f, yaw, 0f) * Vector3.forward * Behind;
             FarmField f = Field(PolderPlan.At(place.x, place.z, out int cell));
             Company c = f != null ? CompanyOf(f) : null;
-            if (c == null || c.frozen || !c.May(player.owner, Rights.Farm))
+            string done = c == null || c.frozen || !c.May(player.owner, Rights.Farm) || kmh > Rules.work_fastest_kmh ? null : Work(f, cell, tool);
+            string say = f == null ? null : done != null ? AfterWork(f, tool) : WhyNothing(player, tool, f, cell, kmh);
+            if (say != null)
             {
-                return null;
+                Say(player, say, done != null);
             }
-            return Work(f, cell, tool);
+            return done;
         }
 
         private string Work(FarmField f, int cell, FarmTool tool)
