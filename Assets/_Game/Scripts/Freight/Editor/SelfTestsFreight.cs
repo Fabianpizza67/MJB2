@@ -32,6 +32,7 @@ namespace CityGame.Freight.EditorTools
             Vehicles();
             FirstDeal();
             Fetching();
+            BetterGoods();
             Refusing();
             Driving();
             Losing();

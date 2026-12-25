@@ -195,40 +195,6 @@ namespace CityGame.Freight
             return page.Button("Back", "back");
         }
 
-        private MenuPage PackPage(LifePlayer player)
-        {
-            IGoodsStore store = StoreFor(player);
-            MenuPage page = new MenuPage { title = "Pack a crate" };
-            if (store == null)
-            {
-                return page.Line("There is no storage near you.").Button("Back", "back");
-            }
-            page.text = "From " + (store.Main ? "the storage of " : string.Empty) + store.Name + ". A crate holds " + Rules.crate_items + ", or one box of furniture.";
-            foreach (FreightOrder f in orders.Values)
-            {
-                if (store.Main && f.seller == store.Company.id && Drives(player.owner, f) && f.Open > 0)
-                {
-                    page.Item("For " + NameOf(f.buyer) + ": " + ItemService.Amount(f.item, f.Open) + " to fetch", "fetch " + f.id, Items.Find(f.item));
-                }
-            }
-            if (store.Company.May(player.owner, Handles))
-            {
-                foreach (KeyValuePair<string, int> pair in store.Goods)
-                {
-                    page.Item("Pack " + ItemService.Amount(pair.Key, Math.Min(pair.Value, CrateMost(pair.Key))) + " (" + pair.Value + " there)", "pack " + pair.Key, Items.Find(pair.Key));
-                }
-            }
-            return page.Button("Back", "back");
-        }
-
-        private string PackAct(LifePlayer player, string act, string typed)
-        {
-            string answer = act.StartsWith("fetch ", StringComparison.Ordinal) ? Collect(player, Order(Number(act, 6)), StoreFor(player))
-                : act.StartsWith("pack ", StringComparison.Ordinal) ? Pack(player, StoreFor(player), act.Substring(5), int.MaxValue) : null;
-            life.GoTo("freight");
-            return answer;
-        }
-
         // ---------------------------------------------------------------- orders and offers of a company
 
         private string Line(FreightOrder f, bool buying)
@@ -328,6 +294,17 @@ namespace CityGame.Freight
                 if (seen.Add(pair.Key))
                 {
                     page.Item("New: " + Items.Find(pair.Key).name + " (worth " + Money.Format(Companies.WorthOf(pair.Key)) + ")", "typed offer " + pair.Key, Items.Find(pair.Key));
+                }
+            }
+            foreach (Farms.FarmField field in life.Farms.Of(c))
+            {
+                // What lies at the gates of a farm, also when it is better than plain.
+                foreach (string item in field.store.Keys)
+                {
+                    if (HarbourPrice(item) > 0 && seen.Add(item))
+                    {
+                        page.Item("New: " + Items.Find(item).name + " (worth " + Money.Format(Companies.WorthOf(item)) + ")", "typed offer " + item, Items.Find(item));
+                    }
                 }
             }
             for (int i = 0; i < Items.All.Length && c.Can(Ability.Farms); i++)

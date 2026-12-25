@@ -87,14 +87,15 @@ namespace CityGame.Freight
             {
                 return store.Company.frozen ? "The town froze this company." : TooMany;
             }
-            int number = Math.Min(Math.Min(f.Open, CrateMost(f.item)), AmountIn(store, f.item));
+            string item = GoodEnough(i => AmountIn(store, i), f.item, 1) ?? f.item;
+            int number = Math.Min(Math.Min(f.Open, CrateMost(item)), AmountIn(store, item));
             if (number <= 0)
             {
                 return f.Open == 0 ? "Everything is packed." : "The supplier has none of it here now.";
             }
             LifeChange change = new LifeChange();
             bool own = f.way == FreightWay.Fetch;
-            Crate c = Fill(player, store, f.item, number, f.buyer, own ? 0 : f.id, change);
+            Crate c = Fill(player, store, item, number, f.buyer, own ? 0 : f.id, change);
             if (c == null)
             {
                 return "The supplier has none of it here now.";

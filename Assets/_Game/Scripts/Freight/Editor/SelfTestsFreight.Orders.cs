@@ -39,6 +39,40 @@ namespace CityGame.Freight.EditorTools
             Check(Cents(t) == before && Escrow(t) == 0 && Waiting(t) == 0, "wrong numbers, wrong goods and wrong people order nothing");
         }
 
+        /// <summary>A farm harvests with stars: that is good enough for an order of the plain thing, never the other way round, and the least good goes first.</summary>
+        private static void BetterGoods()
+        {
+            Town t = Make();
+            Meet(t);
+            FreightOrder f = Order(t, 60, FreightWay.Fetch);
+            t.Freight.Accept(t.P(Ann), f);
+            LifeChange change = new LifeChange();
+            IGoodsStore mill = Store(t, t.mill);
+            foreach (KeyValuePair<string, int> pair in mill.Goods)
+            {
+                mill.Take(change, pair.Key, pair.Value, out _);
+            }
+            t.rig.life.Store(change);
+            Stand(t, Bob, t.mill);
+            Check(t.Freight.Collect(t.P(Bob), f, mill).Contains("none of it") && f.packed == 0, "nothing there, nothing fetched");
+            Stock(t, t.mill, Flour + ".3", 30);
+            Stock(t, t.mill, Flour + ".2", 40);
+            t.Freight.Collect(t.P(Bob), f, mill);
+            Check(t.Freight.CarriedBy(2) != null && t.Freight.CarriedBy(2).item == Flour + ".2" && f.packed == 40, "two stars go for an order of plain flour, before three stars");
+            Stand(t, Bob, t.bakery);
+            t.Freight.Empty(t.P(Bob), Store(t, t.bakery));
+            Stand(t, Bob, t.mill);
+            t.Freight.Collect(t.P(Bob), f, mill);
+            Check(t.Freight.Order(f.id) == null && Escrow(t) == 0 && Things(t, Flour + ".3") == 30 && Things(t, Flour + ".2") == 40, "the rest has three stars; nothing is lost or paid twice");
+            Stand(t, Bob, t.bakery);
+            t.Freight.Empty(t.P(Bob), Store(t, t.bakery));
+            f = Order(t, 10, FreightWay.Courier);
+            LifeChange away = new LifeChange();
+            Check(mill.Take(away, Flour, 10, out _), "the plain flour of this order is gone again");
+            t.rig.life.Store(away);
+            Check(t.Freight.Accept(t.P(Ann), f) == "Accepted." && f.item == Flour + ".3" && Things(t, Flour + ".3") == 30, "the courier takes the better ones too");
+        }
+
         private static void Fetching()
         {
             Town t = Make();
@@ -48,6 +82,7 @@ namespace CityGame.Freight.EditorTools
             long mill = CompanyWorld.Funds(t.mill);
             Stand(t, Bob, t.mill);
             Check(t.Freight.Collect(t.P(Bob), f, Store(t, t.mill)) != null && t.Freight.CarriedBy(2) == null, "not before the supplier accepts");
+            Check(t.rig.Read(Bob, "pack").Contains("accepts it"), "and the page says what it waits for");
             Check(t.Freight.Accept(t.P(Bob), f).Contains("cannot"), "the buyer cannot accept for the supplier");
             t.Freight.Accept(t.P(Ann), f);
             Check(t.Freight.Accept(t.P(Ann), f).Contains("cannot"), "once");

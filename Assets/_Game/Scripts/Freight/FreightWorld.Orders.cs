@@ -290,10 +290,13 @@ namespace CityGame.Freight
             Company buyer = Companies.Find(f.buyer);
             if (f.way == FreightWay.Courier)
             {
-                if (Companies.InCrates(seller, f.item) < f.amount)
+                string item = GoodEnough(i => Companies.InCrates(seller, i), f.item, f.amount);
+                if (item == null)
                 {
                     return "The courier takes everything at once: put " + ItemService.Amount(f.item, f.amount) + " in the storage crates of your building first.";
                 }
+                // Better goods for the same price: the buyer gets what really left.
+                f.item = item;
                 Companies.TakeStored(change, seller, f.item, f.amount, out int mark);
                 f.mark = mark;
                 f.packed = f.amount;
