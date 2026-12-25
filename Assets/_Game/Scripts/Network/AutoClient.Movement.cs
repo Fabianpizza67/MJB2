@@ -62,7 +62,10 @@ namespace CityGame.Network
             NetworkObject self = NetworkManager.Singleton.LocalClient.PlayerObject;
             PlayerView view = self.GetComponent<PlayerView>();
             bool toPlayer = words[1] == "player";
-            float until = Time.unscaledTime + Number(words, toPlayer ? 2 : 3);
+            // Without a number of seconds: until it is there, or cannot get any further.
+            bool arrives = !toPlayer && words.Length < 4;
+            float until = Time.unscaledTime + (arrives ? 12f : Number(words, toPlayer ? 2 : 3));
+            float left = 0f;
             while (Time.unscaledTime < until)
             {
                 Transform other = toPlayer ? FindOther() : null;
@@ -70,12 +73,17 @@ namespace CityGame.Network
                 Vector3 way = target - self.transform.position;
                 way.y = 0f;
                 Vector3 keys = Quaternion.Euler(0f, -view.Yaw, 0f) * way.normalized;
-                PlayerController.TestMove = way.magnitude > 0.1f ? new Vector2(keys.x, keys.z) : Vector2.zero;
+                left = way.magnitude;
+                if (arrives && left < 0.25f)
+                {
+                    break;
+                }
+                PlayerController.TestMove = left > 0.1f ? new Vector2(keys.x, keys.z) : Vector2.zero;
                 yield return null;
             }
             PlayerController.TestMove = Vector2.zero;
-            yield return new WaitForSecondsRealtime(1.5f);
-            Say("went to " + words[1] + ", " + (Corrections - corrections) + " corrections, largest "
+            yield return new WaitForSecondsRealtime(arrives ? 0.3f : 1.5f);
+            Say("went to " + words[1] + (left > 0.6f ? " BUT " + left.ToString("F1", CultureInfo.InvariantCulture) + " m short" : string.Empty) + ", " + (Corrections - corrections) + " corrections, largest "
                 + (PlayerController.LargestCorrection * 100f).ToString("F0", CultureInfo.InvariantCulture) + " cm");
         }
 

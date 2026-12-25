@@ -3,6 +3,7 @@ using System;
 using System.Collections;
 using CityGame.Health;
 using CityGame.Phones;
+using Unity.Netcode;
 using UnityEngine;
 
 namespace CityGame.Network
@@ -87,10 +88,13 @@ namespace CityGame.Network
             Say(what + (good ? " ok" : " refused: " + (PhoneClient.Result != null ? PhoneClient.Result.text : "no answer")));
         }
 
+        /// <summary>A server that is gone gives no answers.</summary>
+        private static bool Online => NetworkManager.Singleton != null && NetworkManager.Singleton.IsConnectedClient;
+
         private static IEnumerator WaitFor(Func<bool> condition)
         {
             float until = Time.unscaledTime + PhoneTimeout;
-            while (!condition() && Time.unscaledTime < until)
+            while (!condition() && Time.unscaledTime < until && Online)
             {
                 yield return null;
             }

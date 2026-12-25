@@ -7,8 +7,8 @@ namespace CityGame.Companies
     public sealed partial class CompanyWorld
     {
         /// <summary>
-        /// The sign is turned and it is within the hours. A barn or a warehouse needs no cash register for this, and a farm without a building has hours for its
-        /// fields.
+        /// The sign is turned and it is within the hours. A company that only keeps its goods in a building needs no cash register for this, and a farm without a
+        /// building has hours for its fields.
         /// </summary>
         private bool WorkHours(Company c)
         {

@@ -390,10 +390,24 @@ Live from 22 December 2026 until protocol 17 replaced it on 23 December. Rollbac
 | `givecompany`, `takecompany <number or name> <euros>` | money in or out of its account |
 | `closecompany <number or name>` | closes it now: building and people gone, its goods go to the auction for what it owes |
 | `auctions` | the lots at the auction with the highest bids |
+| `companyworkers <number or name>` | the town workers of a company: what they do, cost and still have to get |
+| `stalls`, `freestall <number>` | the stalls of the market; takes one back, its goods go to the storage at the town hall |
 | `townmoney [YYYY-MM-DD]` | one day in numbers: money from town people, wages, wholesale, rent and tax |
 | `townrules` | the numbers that the town can change while the server runs |
 | `townrule <name> <number or file>` | changes one, now and after a restart; `file` follows `life.config.json` again |
 | `salestax <percent>` | the same for the sales tax (0 to 60) |
+
+The same things are in F10: tabs "Companies", "Town rules", "Contracts", "Fields" and "Freight". The town rules are:
+
+| Rule | What it is |
+|---|---|
+| `sales_tax_percent` | sales tax in every sale |
+| `town_spend_euros`, `town_spend_shop_euros`, `town_spend_owner_euros` | the most that town people spend in a day: in all shops, in one, in all of one owner |
+| `offline_customers_percent` | customers while the owner and all staff are offline (10) |
+| `town_workers`, `town_worker_euros` | whether companies can hire town workers (1 or 0), and what a full day of them costs at least |
+| `food_inspections` | visits of the food inspector to a kitchen per day |
+| `courier_start` | what the courier of the town asks to start with, in cents |
+| `harbour_buys` | how much the harbour buys a day, in percent of the normal number |
 
 Rent and wages are paid at midnight Dutch time, also for the days a server was off (at most 31). Numbers in the block `company` of `life.config.json`:
 
@@ -412,6 +426,15 @@ Rent and wages are paid at midnight Dutch time, also for the days a server was o
 | `wage_unpaid_days` | 3 | days that pay may stay owed before the company closes |
 | `auction_hours`, `auction_lot_items` | 24, 60 | how long a lot can be bid on, things in one lot |
 | `auction_start_percent`, `auction_step_percent` | 25, 5 | first price as part of the shop price, least step of a next bid |
+| `npc_owner_cents_per_day`, `npc_star_percent` | 60000, 30 | the most that town people spend in all companies of one owner; how many more of them come for each extra star |
+| `offline_customers_percent`, `offline_after_minutes` | 10, 5 | customers in percent of normal when nobody of the company is online, and after how many minutes that starts |
+| `vehicles`, `most_vehicles` | see the file, 10 | tractor, van and truck with their price and their rent per day; vehicles per company |
+| `vehicle_loss_percent_per_day`, `vehicle_least_percent`, `vehicle_trade_percent` | 1, 30, 70 | value that a bought vehicle loses a day, the least it keeps, and the part of it that the dealer pays |
+| `workers` | see below | the town workers |
+
+**Town workers** (block `company.workers`) are people of the town who work for a company without a player: `day_cents` (9000, a full day costs at least this) and `over_best_role_percent` (125: always this much
+dearer than the best paid role), `day_hours` (8), `offline_speed_percent` (50), `most_stock` (40, then they stop making it), `minutes_per_shelf`, `minutes_per_square`, `minutes_per_tree`, `minutes_per_feeding`,
+`field_from_hour` and `field_until_hour`, and `recipes`: what they can make, from what, and in how many minutes. Only time in which there was something to do is paid.
 
 The names `max_per_player` and `sales_tax_percent` of before build 15 do not count any more, so an old file does not keep the old limit of 3 and the old 9 %.
 What `townrule` and `salestax` change is in the table `town_rules` and goes before the file.
@@ -432,6 +455,68 @@ paper copy at the town hall), `open_days` (7, then a contract that not everybody
 The block `goods` in `life.config.json` has one line per thing: `cents` (the most that town people pay for one star), `town` (they buy it in a shop), `import_percent` (what the harbour asks), `export_percent` and
 `export_per_day` (what it pays, and for how many). A thing that is not in your file has the number from the game, so an older file keeps working. `star2_percent` and `star3_percent` say how much more better food is worth, and
 `fridge_factor` how much longer food lasts in a fridge. The hours that food stays good are in `Resources/Life/Items.json` (`keeps`) and belong to the game, not to the server.
+
+### Farms
+
+| Command | What it does |
+|---|---|
+| `fields`, `field <number>` | all fifteen fields; one field with what lies at its gate |
+| `growfield <number>` | makes what grows there ripe now |
+| `freefield <number>` | gives it back to the town; the harvest goes to the storage of the company |
+
+Numbers in the block `farm` of `life.config.json`:
+
+| Setting | Default | What it is |
+|---|---|---|
+| `rent_per_day_cents`, `rent_unpaid_days`, `most_fields` | 500, 3, 6 | rent of a field, days until it goes back, fields per farm |
+| `crops` | see the file | one line per crop, tree and animal: price, hours until it is ripe, how much it gives, hours until it rots (`ripe_hours`) and how well it grows in each month (100 = normal) |
+| `rain_percent`, `storm_percent` | 125, 70 | how fast everything grows in the rain and in a storm |
+| `fresh_part`, `good_growth_percent` | 0.5, 85 | one star more when it is harvested in this first part of the ripe hours, and one more when it grew at least this well |
+| `store_most` | 400 | things at the gate of one field |
+| `work_slowest_kmh`, `work_fastest_kmh` | 0.5, 20 | a tool behind the tractor only works between these speeds |
+| `most_cows`, `most_chickens`, `cow_feed_cents`, `chicken_feed_cents`, `feed_hours` | 4, 12, 300, 25, 24 | animals on one field, and their feed for so many hours |
+| `mill_fee_cents` | 3 | what the windmill asks to make one flour |
+
+### Kitchens
+
+The block `kitchen`: prices of `worktop`, `oven`, `stove`, `fridge`, `table` and `mixer` (`..._cents`), the seconds of a step (`cut`, `mix`, `bake` and `cook_seconds`) and how close to the middle of the bar is perfect or
+good (`perfect_seconds` 0.45, `good_seconds` 1.2), `recipe_cents` (7500, a recipe at the kitchen), dirt (`dirt_per_cooking`, `dirt_per_guest`, `clean_per_turn`), the inspector (`dirty_from` 60, `inspections_per_day` 1,
+`fine_dirty_cents`, `fine_spoiled_cents`), guests (`table_extra_percent` 20, `guest_every_seconds`, `guest_waits_seconds`, `guest_eats_seconds`) and orders by phone (`phone_every_seconds`, `phone_waits_seconds`). Recipes
+are in `Resources/Kitchen/Recipes.json` and belong to the game.
+
+### Orders, crates and the harbour
+
+| Command | What it does |
+|---|---|
+| `freights` | orders between companies that are not finished |
+| `endfreight <number>` | ends one: all money goes back to where it belongs |
+| `crates` | crates with goods, and where they are |
+
+The money of an order and the guarantee of a driver wait in the account `shop:escrow` until the order is finished. Numbers in the block `freight`:
+
+| Setting | Default | What it is |
+|---|---|---|
+| `crate_items`, `car_litres_per_crate` | 40, 220 | things in a crate; an ordinary car takes one crate for every so many litres of boot |
+| `ground_hours` | 48 | a crate that nobody touches is cleared away |
+| `most_crates_company`, `most_crates` | 100, 2000 | crates of one company, of everybody |
+| `break_damage`, `break_percent` | 14, 35 | damage in one hit from which crates break, and the chance for each crate |
+| `most_offers`, `most_orders`, `most_order_items` | 30, 12, 400 | goods a company offers, orders that wait, things in one order |
+| `answer_hours`, `fetch_hours`, `ride_minutes` | 24, 72, 45 | time to answer an order, to fetch it yourself, and for a driver |
+| `unknown_worth_cents` | 1000 | the most of the guarantee for one thing without a known worth |
+| `most_start_cents`, `most_km_cents`, `most_posted_cents` | 20000, 20000, 50000 | the most that a delivery company can ask, and that a posted delivery can pay |
+| `courier_start_cents`, `courier_km_cents`, `courier_minutes`, `courier_minutes_per_km` | 3000, 1500, 30, 10 | price and time of the courier of the town |
+| `export_most_percent` | 70 | the harbour never pays more than this part of what the same thing costs by the crate |
+
+### The market
+
+Seven stalls on the Marktplein, in the block `market`: `rent_per_day_cents` (400), `most_per_company` (1), `most_per_owner` (2), `place_amount` (30 things in one place), `from_hour` and `until_hour` (8 and 18; the same number
+twice is all day), `seller_metres` (8, how near somebody of the company has to be) and `pull_percent` (80, how many customers come compared with a shop).
+
+### Going back to before build 15
+
+Migrations 021 to 030 only add tables and columns, so the server of build 14 runs on the same database. Every file says at its top how to take its tables away. Before you do that with `028_freight.sql`, let the open orders end or use
+`endfreight` for each: otherwise their money stays in `shop:escrow`. Fields, crates, stalls and recipes wait in the tables until the new server is back. Things in pockets and on shelves that the old server does not know (food
+with stars, new kinds of food, paper contracts) are not shown there and their place can be used for something else, so those can be gone afterwards. Make a backup first.
 
 ### Buying cars, stations and driving licences
 

@@ -115,12 +115,20 @@ namespace CityGame.Life
         partial void EndParts();
         partial void TickParts();
 
+        /// <summary>Every frame of the server, for what cannot wait for the next check.</summary>
+        partial void FrameParts();
+
         // ---------------------------------------------------------------- server: the clock and who is here
 
         private void Update()
         {
             TickTown();
-            if (life == null || Time.unscaledTime < nextCheck)
+            if (life == null)
+            {
+                return;
+            }
+            FrameParts();
+            if (Time.unscaledTime < nextCheck)
             {
                 return;
             }

@@ -159,6 +159,12 @@ namespace CityGame.Companies.EditorTools
         {
             LifeRig rig = Open(out _, out Company c, 500000);
             CompanyWorld all = rig.life.Companies;
+            Basket mixed = new Basket();
+            foreach (string item in new[] { "apple", "bread", "apple", "apple" })
+            {
+                mixed.lines.Add(new BasketLine { item = item, amount = 1 });
+            }
+            Check(mixed.Text() == ItemService.Amount("apple", 3) + ", " + ItemService.Amount("bread", 1), "the books add up the same things: " + mixed.Text());
             all.Found(rig.life.Player(Bob), "Naast", out Company next);
             Check(all.Rent(rig.life.Player(Bob), next, Shop + 1) == null, "the building next door");
             foreach (Company x in new[] { c, next })
@@ -181,6 +187,10 @@ namespace CityGame.Companies.EditorTools
                 }
             }
             Check(looked > 100 && wrong == 0, "every place in both shops belongs to the shop it is in: " + wrong + " of " + looked + " do not");
+            IslandBuilding own = ShopFloor.Of(c.premises.building);
+            bool Near(float x, float y, float z) => all.StoreNear(own.World(new Vector3(x, y, z)), 4.5f) != null;
+            Check(Near(0f, 0f, 4f) && Near(0f, 0f, -own.depth - 4f), "a crate can be handed over from four metres before the shop, and behind it");
+            Check(!Near(0f, 0f, 6f) && !Near(0f, 0f, -own.depth - 6f) && !Near(0f, own.floorHeight + 0.5f, -3f), "not from six metres away, and not through the ceiling");
         }
     }
 }

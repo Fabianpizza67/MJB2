@@ -243,6 +243,17 @@ namespace CityGame.Companies
             return Mathf.Abs(p.x) < b.width * 0.5f + extra && p.z < extra && p.z > -b.depth - extra && p.y > -1f && p.y < b.floorHeight;
         }
 
+        /// <summary>Metres over the ground from somebody to the walls of a building: 0 inside it. On another floor it is out of reach.</summary>
+        public static float Away(IslandBuilding b, Vector3 world)
+        {
+            Vector3 p = b.Local(world);
+            if (p.y < -1.5f || p.y > b.floorHeight)
+            {
+                return float.MaxValue;
+            }
+            return new Vector2(Mathf.Max(0f, Mathf.Abs(p.x) - b.width * 0.5f), Mathf.Max(0f, Mathf.Max(p.z, -b.depth - p.z))).magnitude;
+        }
+
         /// <summary>The way of a customer: from the street to the shelf, to the register and out again.</summary>
         public static Vector3[] Visit(IslandBuilding b, Fitting shelf, Fitting register, out Vector3[] leave)
         {

@@ -230,7 +230,7 @@ namespace CityGame.Companies
                 }
                 World.Island.IslandBuilding b = ShopFloor.Of(c.premises.building);
                 // Inside a building it is always that building, never the neighbour, also with the back against the wall between them.
-                float far = ShopFloor.Inside(b, at, 0f) ? float.MinValue : ShopFloor.Inside(b, at, 0.5f) ? -1000f : new Vector2(at.x - b.Origin.x, at.z - b.Origin.z).magnitude - ReachOf(b);
+                float far = ShopFloor.Inside(b, at, 0f) ? float.MinValue : ShopFloor.Inside(b, at, 0.5f) ? -1000f : ShopFloor.Away(b, at);
                 if (far <= metres && far < nearest)
                 {
                     nearest = far;
@@ -248,12 +248,6 @@ namespace CityGame.Companies
                 }
             }
             return best;
-        }
-
-        /// <summary>From the middle of a building to about its walls.</summary>
-        private static float ReachOf(World.Island.IslandBuilding b)
-        {
-            return Mathf.Max(b.width, b.depth) * 0.5f;
         }
     }
 }

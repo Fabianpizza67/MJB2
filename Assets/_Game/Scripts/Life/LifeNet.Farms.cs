@@ -32,7 +32,6 @@ namespace CityGame.Life
 
         private void TickFarms()
         {
-            life.Farms.Step(Time.deltaTime);
             if (Time.unscaledTime < nextFields)
             {
                 return;

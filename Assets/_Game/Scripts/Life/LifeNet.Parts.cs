@@ -50,6 +50,12 @@ namespace CityGame.Life
             toldCustomers.Clear();
         }
 
+        partial void FrameParts()
+        {
+            // A tractor crosses a square in less than a second.
+            life.Farms.Step(Time.deltaTime);
+        }
+
         partial void TickParts()
         {
             links.Tick();

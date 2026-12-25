@@ -46,9 +46,6 @@ namespace CityGame.Companies
         public string about;
         public Ability can;
 
-        /// <summary>The kinds of buildings it can rent, as they are called in ShopFloor.</summary>
-        public string[] buildings = { "Shop", "Office", "Warehouse" };
-
         /// <summary>The first one is for newcomers.</summary>
         public FirstRole[] roles;
     }
@@ -74,8 +71,7 @@ namespace CityGame.Companies
             },
             new CompanyType
             {
-                id = Farm, name = "Farm", about = "Rents fields in the polder from the town: wheat, vegetables, fruit trees, cows and chickens. A barn or another building is the store.", can = Ability.Farms,
-                buildings = new[] { "Barn", "Warehouse", "Shop", "Office" },
+                id = Farm, name = "Farm", about = "Rents fields in the polder from the town: wheat, vegetables, fruit trees, cows and chickens. A shop, an office or a warehouse can be its store.", can = Ability.Farms,
                 roles = new[] { new FirstRole("Farm hand", Rights.Farm | Rights.Restock | Rights.Drive, 100), new FirstRole("Shop assistant", Rights.Restock | Rights.Register, 100), new FirstRole("Manager", Rights.Manage, 150) }
             },
             new CompanyType
@@ -92,7 +88,6 @@ namespace CityGame.Companies
             new CompanyType
             {
                 id = Delivery, name = "Delivery company", about = "Brings crates from one company to another with vans and trucks, for a price it sets itself.", can = Ability.Delivers,
-                buildings = new[] { "Warehouse", "Office", "Shop" },
                 roles = new[] { new FirstRole("Driver", Rights.Drive | Rights.Restock, 100), new FirstRole("Manager", Rights.Manage, 150) }
             }
         };

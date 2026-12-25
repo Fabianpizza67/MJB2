@@ -89,3 +89,15 @@ get the Update button. Migration 020 runs by itself at the start of the server a
 Protocol 21 needs a new client **and** a new server: publish the clients first, then deploy the server straight after it (see above). Players with build 13
 get the Update button. There is no migration, so going back is only putting the old server and the old clients back. New in `life.config.json`: the block
 `town` (see SERVER.md); a file without it works with the defaults. New in the messages: the people, traffic and police of the town.
+
+## Build 15 (protocol 22)
+
+New client and new server: publish the clients first, then the server straight after it. The server runs migrations 021 to 030 by itself at its first start; they only add tables and columns.
+
+- Player companies: farm, bakery, restaurant, delivery and shop, with roles, daily pay, a job board, sales tax and an auction when a company stops.
+- Contracts that players write and sign, with a paper copy for everybody and one in the town hall.
+- Fields, animals and a windmill in the polder; tractors, vans and trucks for companies; kitchens, guests and a food inspector; orders between companies, crates, couriers and the harbour; stalls on the market.
+- New blocks in `life.config.json`: `papers`, `goods`, `kitchen`, `farm`, `freight`, `market`, and more in `company`. Without them the server uses the numbers of the game; `life.config.example.json` has them all.
+- Tractor, van and truck are new car models. A server that keeps its own `vehicles.config.json` gets them by itself.
+
+What to know when going back is in [SERVER.md](SERVER.md), "Going back to before build 15".

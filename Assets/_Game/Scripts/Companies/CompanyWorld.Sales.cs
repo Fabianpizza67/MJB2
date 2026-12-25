@@ -50,6 +50,27 @@ namespace CityGame.Companies
             }
         }
 
+        /// <summary>What is in it, like "2 x apple, 1 loaf of bread": the same things are added up, also from different places.</summary>
+        public string Text()
+        {
+            string text = string.Empty;
+            for (int i = 0; i < lines.Count; i++)
+            {
+                int n = 0;
+                bool first = true;
+                for (int k = 0; k < lines.Count; k++)
+                {
+                    if (lines[k].item == lines[i].item)
+                    {
+                        first &= k >= i;
+                        n += lines[k].amount;
+                    }
+                }
+                text += first ? (text.Length > 0 ? ", " : string.Empty) + ItemService.Amount(lines[i].item, n) : string.Empty;
+            }
+            return text;
+        }
+
         /// <summary>Something in it is from this place.</summary>
         public bool Has(Fitting fitting, int place)
         {
@@ -323,7 +344,7 @@ namespace CityGame.Companies
         /// </summary>
         private void Sold(LifeChange change, Company c, Basket basket, long fee, bool npc, long account, string who)
         {
-            string text = string.Empty;
+            string text = basket.Text();
             for (int i = 0; i < basket.lines.Count; i++)
             {
                 BasketLine l = basket.lines[i];
@@ -331,7 +352,6 @@ namespace CityGame.Companies
                 s.amount -= l.amount;
                 s.reserved -= l.amount;
                 WritePlace(change, l.fitting, l.place);
-                text += (i > 0 ? ", " : string.Empty) + ItemService.Amount(l.item, l.amount);
             }
             long total = basket.Total;
             long tax = CompanyRules.Part(total, SalesTax);

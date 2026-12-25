@@ -14,6 +14,9 @@ namespace CityGame.UI
             public string list;
             public string[] fields;
 
+            /// <summary>How wide the first column of the list is.</summary>
+            public float first = 150f;
+
             /// <summary>Text and command line; {0} to {2} are the fields.</summary>
             public string[][] buttons;
         }
@@ -50,7 +53,7 @@ namespace CityGame.UI
             },
             new LifeTab
             {
-                list = "companies", fields = new[] { "Company number or name", "Euros", "Day (YYYY-MM-DD)" },
+                list = "companies", first = 60f, fields = new[] { "Company number or name", "Euros", "Day (YYYY-MM-DD)" },
                 buttons = new[]
                 {
                     new[] { "Everything about it", "company {0}" }, new[] { "Freeze", "?freezecompany {0}" }, new[] { "End freeze", "unfreezecompany {0}" },
@@ -98,7 +101,7 @@ namespace CityGame.UI
             },
             new LifeTab
             {
-                list = "townrules", fields = new[] { "Rule (select one)", "New number", string.Empty },
+                list = "townrules", first = 205f, fields = new[] { "Rule (select one)", "New number", string.Empty },
                 buttons = new[]
                 {
                     new[] { "Set this number", "?townrule {0} {1}" }, new[] { "Back to the config file", "?townrule {0} file" }, new[] { "All rules", "townrules" }
@@ -106,7 +109,7 @@ namespace CityGame.UI
             },
             new LifeTab
             {
-                list = "contracts", fields = new[] { "Contract number or player", string.Empty, string.Empty },
+                list = "contracts", first = 60f, fields = new[] { "Contract number or player", string.Empty, string.Empty },
                 buttons = new[]
                 {
                     new[] { "Read (number)", "contract {0}" }, new[] { "Of this player", "contracts {0}" }, new[] { "Delete (number)", "?deletecontract {0}" }, new[] { "All contracts", "contracts" }
@@ -114,7 +117,7 @@ namespace CityGame.UI
             },
             new LifeTab
             {
-                list = "fields", fields = new[] { "Number of the field", string.Empty, string.Empty },
+                list = "fields", first = 60f, fields = new[] { "Number of the field", string.Empty, string.Empty },
                 buttons = new[]
                 {
                     new[] { "Look at it", "field {0}" }, new[] { "Make it ripe", "?growfield {0}" }, new[] { "Take it back", "?freefield {0}" }, new[] { "All fields", "fields" }
@@ -122,7 +125,7 @@ namespace CityGame.UI
             },
             new LifeTab
             {
-                list = "freights", fields = new[] { "Order number", string.Empty, string.Empty },
+                list = "freights", first = 60f, fields = new[] { "Order number", string.Empty, string.Empty },
                 buttons = new[]
                 {
                     new[] { "End this order (money back)", "?endfreight {0}" }, new[] { "All orders", "freights" }, new[] { "All crates", "crates" }
@@ -186,7 +189,7 @@ namespace CityGame.UI
                     }
                     else
                     {
-                        GUILayout.Label(parts[k], GUILayout.Width(k == 0 ? 150f : 130f));
+                        GUILayout.Label(parts[k], GUILayout.Width(k == 0 ? page.first : 130f));
                     }
                 }
                 GUILayout.EndHorizontal();

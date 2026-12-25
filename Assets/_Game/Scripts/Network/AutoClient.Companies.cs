@@ -61,6 +61,10 @@ namespace CityGame.Network
         private static IEnumerator CompanyStep(string[] words)
         {
             HearPages();
+            if (!Online && System.Array.IndexOf(new[] { "desk", "dial", "press", "pick", "bar", "hear" }, words[0]) >= 0)
+            {
+                yield break;
+            }
             switch (words[0])
             {
                 case "desk":
@@ -142,7 +146,7 @@ namespace CityGame.Network
                 {
                     float until = Time.unscaledTime + 120f;
                     bool heard = false;
-                    while (!heard && Time.unscaledTime < until)
+                    while (!heard && Time.unscaledTime < until && Online)
                     {
                         for (int i = 0; i < Core.GameMessages.Capacity; i++)
                         {
@@ -151,6 +155,7 @@ namespace CityGame.Network
                         yield return null;
                     }
                     Say("hear " + words[1] + (heard ? string.Empty : ": never"));
+                    shownPage = null;
                     break;
                 }
                 case "crates":

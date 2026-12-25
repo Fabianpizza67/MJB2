@@ -92,11 +92,26 @@ namespace CityGame.Network
             }
         }
 
+        /// <summary>The names of what stands close to the own car.</summary>
+        private static string Around(Transform car)
+        {
+            string text = string.Empty;
+            foreach (Collider c in Physics.OverlapBox(car.position + Vector3.up * 1.2f, new Vector3(1.6f, 1f, 2.9f), car.rotation))
+            {
+                if (!c.transform.IsChildOf(car))
+                {
+                    text += " [" + (c.transform.parent != null ? c.transform.parent.name + "/" : string.Empty) + c.name + " " + c.GetType().Name + "]";
+                }
+            }
+            return text.Length > 0 ? text : " nothing with a collider";
+        }
+
         private static IEnumerator Cruise(float kmh, float seconds, System.Func<Vector3> goal, string name)
         {
             float until = Time.unscaledTime + seconds;
             float top = 0f;
             float left = 0f;
+            float still = 0f;
             while (Time.unscaledTime < until && VehicleNet.LocalVehicle != null)
             {
                 VehicleNet car = VehicleNet.LocalVehicle;
@@ -109,6 +124,12 @@ namespace CityGame.Network
                 }
                 float speed = Mathf.Abs(car.Shown.speed) * 3.6f;
                 top = Mathf.Max(top, speed);
+                still = speed < 3f ? still + Time.unscaledDeltaTime : 0f;
+                if (still > 3f)
+                {
+                    still = -100f;
+                    Say(name + ": stuck at " + car.transform.position.ToString("F1") + " against" + Around(car.transform));
+                }
                 float angle = Vector3.SignedAngle(car.transform.forward, way, Vector3.up);
                 VehicleNet.TestSteer = Mathf.Clamp(angle / 25f, -1f, 1f);
                 // Slower before the end and while it still has to turn round.
