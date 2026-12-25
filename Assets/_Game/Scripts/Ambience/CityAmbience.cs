@@ -48,6 +48,7 @@ namespace CityGame.Ambience
         private float clockBefore = -1f;
         private float walls = 1f;
         private bool inside;
+        private int homeHere;
         private int flatHere;
         private DoorSpec rangAt;
         private bool rangKnock;
@@ -308,7 +309,9 @@ namespace CityGame.Ambience
             rangAt = at;
             rangKnock = knock;
             rangUntil = Time.unscaledTime + 1.5f;
-            if (flatHere != 0 && at.flat == flatHere)
+            Camera eye = Camera.main;
+            homeHere = eye != null ? HomeBook.At(eye.transform.position + Vector3.down) : 0;
+            if (homeHere != 0 && at.flat == homeHere)
             {
                 GameMessages.Show(knock ? "Somebody knocks on the door." : "The door bell rings.");
             }
@@ -320,7 +323,7 @@ namespace CityGame.Ambience
             {
                 return;
             }
-            bool here = flatHere == rangAt.flat;
+            bool here = homeHere == rangAt.flat;
             door.Place(rangAt.Middle);
             bool wall = here ? false : flatHere != 0;
             if (eye == null || Time.unscaledTime > rangUntil

@@ -38,7 +38,11 @@ namespace CityGame.World.Interiors
         BusDepot = 20,
 
         /// <summary>The town hall: the spares of signed contracts.</summary>
-        Archive = 21
+        Archive = 21,
+
+        /// <summary>In a home: the kitchen, and the shower (or the stairs to it).</summary>
+        HomeKitchen = 22,
+        HomeBath = 23
     }
 
     public struct DeskSpec
@@ -160,6 +164,9 @@ namespace CityGame.World.Interiors
                 case "units":
                     HomeRooms.UnitDoors(b, list);
                     break;
+                case "villa":
+                    HomeRooms.VillaDoors(b, list);
+                    break;
                 case "police":
                 case "prison":
                     LawRooms.Doors(b, list);
@@ -195,10 +202,13 @@ namespace CityGame.World.Interiors
                     break;
                 case "rowhome":
                 case "canalhome":
-                    HomeRooms.House(mesh, part.building);
+                    HomeRooms.House(mesh, part.building, desks);
                     break;
                 case "units":
-                    HomeRooms.Units(mesh, part.building);
+                    HomeRooms.Units(mesh, part.building, desks);
+                    break;
+                case "villa":
+                    HomeRooms.Villa(mesh, part.building, desks);
                     break;
                 case "police":
                 case "prison":

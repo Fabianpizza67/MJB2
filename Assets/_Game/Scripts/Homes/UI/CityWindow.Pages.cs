@@ -52,7 +52,7 @@ namespace CityGame.Homes.UI
                     Button("For your shop: shelves, registers, crates, a sign, keys", () => ServerPage("hardware"));
                     long fee = CharacterSettings.Current.fee_key_copy_cents;
                     Text("A copy of a key opens the same door. It costs " + Money.Format(fee) + ". Bring the key you want copied.");
-                    AddKeys("Copy the key of apartment ", HomeRequest.BuyCopy, true);
+                    AddKeys("Copy the key of ", HomeRequest.BuyCopy, true);
                     if (HomeClient.Keys.Length == 0)
                     {
                         Text("You have no keys with you.");
@@ -63,11 +63,11 @@ namespace CityGame.Homes.UI
                     break;
                 default:
                     title = "Your keys";
-                    Text(HomeClient.OwnFlat != 0 ? "You live at " + HomeService.Address(HomeClient.OwnFlat) + "." : "You have no apartment.");
-                    AddKeys("Give away a key of apartment ", HomeRequest.Give, true);
-                    AddKeys("Throw away a key of apartment ", HomeRequest.Drop, true);
-                    Text(HomeClient.Keys.Length == 0 ? "You carry no keys. The town hall can make a new one for your own apartment."
-                        : "Stand in front of somebody to give them a key. Do this at an apartment door for the lock and the bell.");
+                    Text(HomeClient.OwnFlat != 0 ? "You live at " + HomeService.Address(HomeClient.OwnFlat) + "." : "You have no home.");
+                    AddKeys("Give away a key of ", HomeRequest.Give, true);
+                    AddKeys("Throw away a key of ", HomeRequest.Drop, true);
+                    Text(HomeClient.Keys.Length == 0 ? "You carry no keys. The town hall can make a new one for your own home."
+                        : "Stand in front of somebody to give them a key. Do this at a front door for the lock and the bell.");
                     break;
             }
         }
@@ -95,17 +95,17 @@ namespace CityGame.Homes.UI
                 {
                     n += keys[k] == door ? 1 : 0;
                 }
-                Button(text + door + (counts && n > 1 ? " (you have " + n + ")" : string.Empty), () => Ask(what, door));
+                Button(text + HomeService.Name(door) + (counts && n > 1 ? " (you have " + n + ")" : string.Empty), () => Ask(what, door));
             }
         }
 
         private void MakeDoor()
         {
-            title = "Apartment " + number;
+            title = HomeService.Address(number);
             DoorSpec door = DoorPlan.Flat(number);
             bool locked = door != null && HomeClient.IsLocked(door);
             bool open = door != null && CityDoors.IsOpen(door);
-            Text(number == HomeClient.OwnFlat ? "This is your apartment. The door is " + (locked ? "locked." : "not locked.") : "The door is " + (locked ? "locked." : "not locked."));
+            Text(number == HomeClient.OwnFlat ? "This is your home. The door is " + (locked ? "locked." : "not locked.") : "The door is " + (locked ? "locked." : "not locked."));
             if (HomeClient.HasKey(number))
             {
                 Button(locked ? "Unlock (anybody can walk in)" : "Lock", () => Ask(HomeRequest.ToggleLock, number));
@@ -114,6 +114,10 @@ namespace CityGame.Homes.UI
             {
                 Button("Ring the bell", () => Ask(HomeRequest.Ring, number));
                 Button("Knock", () => Ask(HomeRequest.Knock, number));
+            }
+            if (!HomeBook.IsStarter(number))
+            {
+                Button("About this home", () => ServerPage("home:" + number));
             }
         }
 

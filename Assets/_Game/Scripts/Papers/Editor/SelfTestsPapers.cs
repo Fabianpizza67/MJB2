@@ -58,7 +58,7 @@ namespace CityGame.Papers.EditorTools
         }
 
         /// <summary>Something that looks like a name, another one for every seed.</summary>
-        private static string Scribble(int seed)
+        internal static string Scribble(int seed)
         {
             List<Vector2> line = new List<Vector2>();
             for (int i = 0; i <= 120; i++)

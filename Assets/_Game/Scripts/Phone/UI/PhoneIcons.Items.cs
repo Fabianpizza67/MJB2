@@ -167,6 +167,23 @@ namespace CityGame.Phones.UI
                     CutLine(22, 30, 34, 30, 1.8f);
                     Cut(40, 17, 5);
                     break;
+                case "house":
+                    for (int row = 0; row < 24; row++)
+                    {
+                        Box(32 - 26 + row, 34 + row, 32 + 26 - row, 35 + row, 0);
+                    }
+                    Box(13, 8, 51, 35, 1);
+                    CutBox(28, 8, 37, 25);
+                    CutBox(18, 21, 25, 29);
+                    CutBox(40, 21, 47, 29);
+                    break;
+                case "furniture":
+                    Box(14, 30, 50, 52, 5);
+                    Box(8, 18, 56, 32, 4);
+                    CutLine(12, 32, 52, 32, 1.4f);
+                    Box(12, 8, 18, 18, 1);
+                    Box(46, 8, 52, 18, 1);
+                    break;
                 case "shop":
                     Box(12, 8, 52, 36, 2);
                     Box(8, 38, 56, 52, 4);

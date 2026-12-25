@@ -130,8 +130,7 @@ namespace CityGame.Homes
 
         private void SendState(ulong clientId, long owner)
         {
-            SavedApartment home = homes.OfOwner(owner);
-            StateRpc(home != null ? home.number : 0, homes.KeysOf(owner), RpcTarget.Single(clientId, RpcTargetUse.Temp));
+            StateRpc(homes.HomeOf(owner), homes.KeysOf(owner), RpcTarget.Single(clientId, RpcTargetUse.Temp));
         }
 
         /// <summary>The keys button: at an apartment door it shows the lock and the bell, anywhere else the keys you carry.</summary>

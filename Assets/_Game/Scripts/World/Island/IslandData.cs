@@ -52,7 +52,7 @@ namespace CityGame.World.Island
     public class IslandBuilding
     {
         /// <summary>canal, row, flats, bank, cafe, keys, hall or church; in the big part also canalhome, rowhome, units, shop, market, office, warehouse,
-        /// barn, police, post, foodbank, harbour, ferry, prison and farm.</summary>
+        /// barn, police, post, foodbank, harbour, ferry, prison, farm and villa (a detached house).</summary>
         public string kind;
         public string name;
         public string street;
@@ -77,7 +77,7 @@ namespace CityGame.World.Island
         public bool CanEnter => kind != "canal" && kind != "row" && kind != "church" && kind != "farm";
 
         /// <summary>A home from a template: its rooms only have to be there when somebody is close.</summary>
-        public bool IsHome => kind == "canalhome" || kind == "rowhome" || kind == "units";
+        public bool IsHome => kind == "canalhome" || kind == "rowhome" || kind == "units" || kind == "villa";
 
         /// <summary>The floor of the ground floor: the town hall stands on a plinth.</summary>
         public float FloorY => kind == "hall" ? 0.75f : MapLayout.SidewalkTop;

@@ -23,6 +23,9 @@ namespace CityGame.World.Interiors
         /// <summary>Doors close again when nobody is this near; an apartment door closes behind you.</summary>
         public const float NobodyNear = 25f;
         public const float FlatDoorSeconds = 12f;
+
+        /// <summary>Time to drive in or out.</summary>
+        private const float GarageSeconds = 45f;
         private const float CheckSeconds = 1f;
 
         private readonly NetworkVariable<DoorBits> open = new NetworkVariable<DoorBits>();
@@ -104,7 +107,7 @@ namespace CityGame.World.Interiors
             {
                 return Close(door) ? null : "Somebody is standing in the doorway.";
             }
-            if (door.kind == DoorKind.Flat)
+            if (door.flat != 0)
             {
                 string shut = Locks != null ? Locks.WhyShut(clientId, door) : "This door is locked.";
                 if (shut != null)
@@ -199,7 +202,7 @@ namespace CityGame.World.Interiors
                     continue;
                 }
                 DoorSpec door = DoorPlan.All[i];
-                bool behindYou = (door.kind == DoorKind.Flat || door.kind == DoorKind.Cell || door.kind == DoorKind.Staff) && Time.unscaledTime - openedAt[i] > FlatDoorSeconds;
+                bool behindYou = (door.flat != 0 || door.kind == DoorKind.Cell || door.kind == DoorKind.Staff) && Time.unscaledTime - openedAt[i] > (door.IsGarage ? GarageSeconds : FlatDoorSeconds);
                 if (behindYou || !AnyoneNear(door.World, NobodyNear))
                 {
                     Close(door);

@@ -49,7 +49,7 @@ namespace CityGame.Homes
 
         public static bool IsLocked(DoorSpec door)
         {
-            return door.kind == DoorKind.Flat && Locked.Get(door.index);
+            return door.flat != 0 && Locked.Get(door.index);
         }
     }
 }

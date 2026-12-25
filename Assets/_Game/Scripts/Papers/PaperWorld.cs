@@ -136,6 +136,12 @@ namespace CityGame.Papers
             }
             for (int i = 0; late != null && i < late.Count; i++)
             {
+                if (IsDeal(late[i]))
+                {
+                    life.TellOwner(late[i].author, "Not everybody signed \"" + late[i].title + "\" in time. It is thrown away.");
+                    Cancel(late[i]);
+                    continue;
+                }
                 life.TellOwner(late[i].author, "Not everybody signed \"" + late[i].title + "\" in time. It is a draft again.");
                 BackToDraft(late[i], null);
             }
@@ -246,7 +252,7 @@ namespace CityGame.Papers
 
         private string Offer(LifePlayer player, Contract c, string title, string text)
         {
-            string no = NotYours(player, c) ?? (c.state == ContractState.Signed ? "This contract is signed already." : null);
+            string no = NotYours(player, c) ?? (c.state == ContractState.Signed ? "This contract is signed already." : IsDeal(c) ? "Nobody can be added to this paper." : null);
             if (no != null)
             {
                 return no;
@@ -324,12 +330,18 @@ namespace CityGame.Papers
             {
                 return "You cannot sign for that company.";
             }
-            string no = Strokes.Problem(strokes);
+            string no = Strokes.Problem(strokes) ?? (IsDeal(c) ? firm != null ? "A home is for a person. Sign for yourself." : Deals == null ? "Not now." : Deals.WhyNot(c, player) : null);
             if (no != null)
             {
                 return no;
             }
             LifeChange change = new LifeChange();
+            bool last = !c.signers.Exists(o => o != s && !o.at.HasValue);
+            no = last && IsDeal(c) ? Deals.Execute(c, change) : null;
+            if (no != null)
+            {
+                return no;
+            }
             s.company = firm != null ? firm.id : 0;
             s.name = life.NameOf(player.owner) + (firm != null ? ", for " + firm.name : string.Empty);
             s.strokes = strokes;
@@ -351,6 +363,10 @@ namespace CityGame.Papers
                         : "Your pockets are full: your paper copy waits at the archive in the town hall, for free."));
                 }
                 LifeWorld.Log("Contract " + c.id + " is signed by " + c.signers.Count + " people.");
+                if (IsDeal(c))
+                {
+                    Deals.Executed(c);
+                }
             }
             else
             {
@@ -402,6 +418,12 @@ namespace CityGame.Papers
             }
             string name = life.NameOf(player.owner);
             refusedUntil[(c.author, player.owner)] = life.Clock() + RefusedSeconds;
+            if (IsDeal(c))
+            {
+                life.TellOwner(c.author, name + " does not sign \"" + c.title + "\".");
+                Cancel(c);
+                return "You did not sign.";
+            }
             life.TellOwner(c.author, name + " does not sign \"" + c.title + "\". It is a draft again, so you can change it.");
             BackToDraft(c, player);
             return "You did not sign.";
@@ -415,6 +437,11 @@ namespace CityGame.Papers
                 return no;
             }
             TellOthers(c, player.owner, life.NameOf(player.owner) + " took back \"" + c.title + "\".");
+            if (IsDeal(c))
+            {
+                Cancel(c);
+                return "The paper is thrown away.";
+            }
             BackToDraft(c, player);
             return "It is a draft again. All signatures are gone.";
         }

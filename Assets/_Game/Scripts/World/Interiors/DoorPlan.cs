@@ -37,11 +37,14 @@ namespace CityGame.World.Interiors
         public float height;
         public bool twoLeaves;
 
-        /// <summary>The door number of an apartment (101...), else 0.</summary>
+        /// <summary>The number of the home behind it (101..., see HomeBook), else 0. Such a door has a lock and a bell.</summary>
         public int flat;
 
         /// <summary>The number of a cell, else 0.</summary>
         public int cell;
+
+        /// <summary>Wide enough for a car, in the front of a detached house.</summary>
+        public bool IsGarage => flat != 0 && twoLeaves;
 
         public Vector3 World => building.World(local);
         public float Yaw => building.yaw + turn;
@@ -72,20 +75,20 @@ namespace CityGame.World.Interiors
             }
         }
 
-        /// <summary>The door of an apartment, or null when there is no such number.</summary>
+        /// <summary>The front door of a home, or null when there is no such number.</summary>
         public static DoorSpec Flat(int number)
         {
             _ = All;
             return Flats.TryGetValue(number, out DoorSpec door) ? door : null;
         }
 
-        /// <summary>Apartment numbers in the order in which they are handed out.</summary>
+        /// <summary>The starter apartments, in the order in which they are handed out.</summary>
         public static List<int> FlatNumbers()
         {
             List<int> numbers = new List<int>();
             for (int i = 0; i < All.Count; i++)
             {
-                if (All[i].flat != 0)
+                if (HomeBook.IsStarter(All[i].flat))
                 {
                     numbers.Add(All[i].flat);
                 }
@@ -101,6 +104,7 @@ namespace CityGame.World.Interiors
                 case "hall": return 2.4f;
                 case "rowhome":
                 case "canalhome": return 1.0f;
+                case "villa": return 1.1f;
                 case "shop": return 1.2f;
                 case "office":
                 case "units": return 1.4f;
@@ -131,7 +135,7 @@ namespace CityGame.World.Interiors
                 list.Add(new DoorSpec
                 {
                     index = list.Count, kind = DoorKind.Entrance, building = b, local = new Vector3(b.door, 0f, -0.15f), width = width,
-                    height = EntranceTop(b), twoLeaves = width > 1.3f
+                    height = EntranceTop(b), twoLeaves = width > 1.3f, flat = b.IsHome && b.kind != "units" ? HomeBook.NumberOf(i, 0) : 0
                 });
                 InteriorPlans.Doors(b, list);
             }
@@ -142,7 +146,8 @@ namespace CityGame.World.Interiors
             for (int i = 0; i < list.Count; i++)
             {
                 list[i].index = i;
-                if (list[i].flat != 0)
+                // A detached house has a second door with the same lock, that of the garage.
+                if (list[i].flat != 0 && !Flats.ContainsKey(list[i].flat))
                 {
                     Flats[list[i].flat] = list[i];
                 }

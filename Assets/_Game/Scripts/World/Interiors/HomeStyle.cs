@@ -57,7 +57,29 @@ namespace CityGame.World.Interiors
         public static readonly Look Ceiling = new Look(248, 244, 234, RoomSkin.Plaster);
         public static readonly Look Tiles = new Look(236, 238, 234, RoomSkin.Tiles);
 
-        public HomeStyle(System.Random random)
+        /// <summary>What a player can choose: number 0 is what the house had, the others are these.</summary>
+        public static readonly string[] FloorNames = { "Oak parquet", "Light planks", "Dark planks", "Red-brown parquet", "Pale planks", "Grey stone tiles", "Soft carpet" };
+        public static readonly string[] PaintNames = { "Cream", "Pale green", "Peach", "Cool grey", "Warm white", "Sky blue", "Sage", "Terracotta", "Dark blue" };
+        public static readonly string[] PaperNames = { "Green flowers", "Sand stripes", "Blue flowers", "Pink flowers", "Olive stripes", "Bare brick", "No wallpaper" };
+
+        private static readonly Look[] MoreFloors = { new Look(178, 178, 174, RoomSkin.FloorTiles), new Look(150, 138, 128, RoomSkin.Carpet) };
+
+        private static readonly Look[] MorePaints =
+        {
+            new Look(190, 210, 226, RoomSkin.Plaster), new Look(172, 188, 160, RoomSkin.Plaster), new Look(204, 142, 112, RoomSkin.Plaster), new Look(92, 112, 142, RoomSkin.Plaster)
+        };
+
+        private static Look Pick(Look[] first, Look[] more, int choice, Look own)
+        {
+            int i = choice - 1;
+            return i < 0 ? own : i < first.Length ? first[i] : more != null && i - first.Length < more.Length ? more[i - first.Length] : own;
+        }
+
+        public HomeStyle(System.Random random) : this(random, HomeLook.Untouched)
+        {
+        }
+
+        public HomeStyle(System.Random random, HomeLook look)
         {
             floor = Floors[random.Next(Floors.Length)];
             wall = Walls[random.Next(Walls.Length)];
@@ -71,6 +93,9 @@ namespace CityGame.World.Interiors
             cloth = Cloths[random.Next(Cloths.Length)];
             rug = Sofas[(s + 1 + random.Next(4)) % Sofas.Length];
             shade = new[] { new Look(238, 226, 196), new Look(204, 96, 66), new Look(76, 112, 106), new Look(222, 176, 84) }[random.Next(4)];
+            floor = Pick(Floors, MoreFloors, look.floor, floor);
+            wall = Pick(Walls, MorePaints, look.wall, wall);
+            paper = look.paper == PaperNames.Length ? wall : Pick(Papers, null, look.paper, paper);
             bath = new[] { new Look(120, 156, 168, RoomSkin.Tiles), new Look(150, 176, 150, RoomSkin.Tiles), new Look(196, 172, 150, RoomSkin.Tiles) }[random.Next(3)];
         }
     }

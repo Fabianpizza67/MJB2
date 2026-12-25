@@ -35,15 +35,15 @@ namespace CityGame.Network.Server
             {
                 return player.position;
             }
-            SavedApartment home = HomeService.Current.Ensure(session.accountId, session.username);
-            return AtHome(player.position, player.lastSavedAt, DateTime.UtcNow, home != null ? home.number : 0, CharacterSettings.Current.stay_after_logout_minutes);
+            HomeService.Current.Ensure(session.accountId, session.username);
+            return AtHome(player.position, player.lastSavedAt, DateTime.UtcNow, HomeService.Current.HomeOf(session.accountId), CharacterSettings.Current.stay_after_logout_minutes);
         }
 
         /// <summary>The saved place, or the bed when the player was away longer than the body stays. Public for the self-tests.</summary>
         public static SavedPosition AtHome(SavedPosition saved, DateTime? savedAt, DateTime now, int flat, float stayMinutes)
         {
             bool away = saved.exists && savedAt.HasValue && (now - DateTime.SpecifyKind(savedAt.Value, DateTimeKind.Utc)).TotalMinutes >= stayMinutes;
-            if (!away || flat == 0 || !FlatRooms.BedSpot(flat, out Vector3 spot, out float yaw))
+            if (!away || flat == 0 || !HomeBook.ArrivalSpot(flat, out Vector3 spot, out float yaw))
             {
                 return saved;
             }

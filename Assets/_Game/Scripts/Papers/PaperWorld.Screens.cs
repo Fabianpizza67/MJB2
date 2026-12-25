@@ -85,7 +85,7 @@ namespace CityGame.Papers
             else if (c.state == ContractState.Open)
             {
                 can |= WaitsFor(c, account) ? author ? PaperCan.Sign : PaperCan.Sign | PaperCan.Refuse : PaperCan.Read;
-                can |= author ? PaperCan.Withdraw | (c.NobodySigned && c.signers.Count < Rules.most_signers ? PaperCan.Offer : PaperCan.Read) : PaperCan.Read;
+                can |= author ? PaperCan.Withdraw | (!IsDeal(c) && c.NobodySigned && c.signers.Count < Rules.most_signers ? PaperCan.Offer : PaperCan.Read) : PaperCan.Read;
             }
             v.can = (int)can;
             v.names = new string[c.signers.Count];

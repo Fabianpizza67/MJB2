@@ -142,6 +142,8 @@ namespace CityGame.Life
             Kitchens, SharedRecipes, PersonRecipes,
             FreightTables.Crates, FreightTables.Offers, FreightTables.Deals, FreightTables.Freights, FreightTables.Carriers, FreightTables.Harbour,
             MarketStalls,
+            HousingTables.Homes, HousingTables.Lets, HousingTables.Mates, HousingTables.Loans, HousingTables.People, HousingTables.Income, HousingTables.Pieces, HousingTables.Things,
+            HousingTables.Deals, HousingTables.Log
         };
     }
 

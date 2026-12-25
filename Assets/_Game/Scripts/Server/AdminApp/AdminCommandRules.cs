@@ -11,7 +11,7 @@ namespace CityGame.Server
         private static readonly string[] Harmless =
         {
             "help", "list", "save", "say", "reports", "report", "listinvites", "whoinvited", "makeinvite", "character", "phone", "voicemarks", "items", "inventory", "jobs", "fines",
-            "records", "detentions", "crimes", "companies", "company", "townmoney", "auctions", "companyworkers", "stalls", "fields", "field", "townrules", "contracts", "contract", "freights", "crates", "licences", "boughtcars", "caradverts", "carsales", "stations", "listcars", "apartments", "settime",
+            "records", "detentions", "crimes", "companies", "company", "townmoney", "auctions", "companyworkers", "stalls", "fields", "field", "townrules", "contracts", "contract", "homes", "homeinfo", "homemoney", "freights", "crates", "licences", "boughtcars", "caradverts", "carsales", "stations", "listcars", "apartments", "settime",
             "freezetime", "unfreezetime", "setweather", "testplan", "heal", "feed", "voiceunmute", "unlockphone", "reloadconfig"
         };
 

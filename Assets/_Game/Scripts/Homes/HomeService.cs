@@ -107,8 +107,13 @@ namespace CityGame.Homes
         /// <summary>"Wilgenkade 17-101" for apartment 101.</summary>
         public static string Address(int number)
         {
-            World.Island.IslandBuilding block = World.Island.IslandData.Current.Find("flats");
-            return block != null ? block.street + " " + block.number + "-" + number : "apartment " + number;
+            return HomeBook.Address(number);
+        }
+
+        /// <summary>For a sentence: "apartment 101" or "Tulpenstraat 12".</summary>
+        public static string Name(int number)
+        {
+            return HomeBook.IsStarter(number) ? "apartment " + number : HomeBook.Address(number);
         }
 
         private static bool StandsAtDoor(ulong clientId, int number)
@@ -119,7 +124,7 @@ namespace CityGame.Homes
 
         private static int FlatOf(ulong clientId)
         {
-            return ServerChecks.TryGetPlayer(clientId, out NetworkObject player) ? FlatRooms.At(player.transform.position) : 0;
+            return ServerChecks.TryGetPlayer(clientId, out NetworkObject player) ? HomeBook.At(player.transform.position) : 0;
         }
 
         // ---------------------------------------------------------------- lookups
@@ -186,13 +191,14 @@ namespace CityGame.Homes
         public DoorBits Locks()
         {
             DoorBits bits = default;
-            for (int i = 0; i < numbers.Count; i++)
+            IReadOnlyList<DoorSpec> doors = DoorPlan.All;
+            for (int i = 0; i < doors.Count; i++)
             {
-                SavedApartment home = At(numbers[i]);
-                DoorSpec door = DoorPlan.Flat(numbers[i]);
-                if (door != null)
+                int number = doors[i].flat;
+                if (number != 0)
                 {
-                    bits = bits.With(door.index, home == null || home.ownerAccountId == 0 || home.locked);
+                    SavedApartment home = At(number);
+                    bits = bits.With(i, home == null || HomeBook.IsStarter(number) && home.ownerAccountId == 0 || home.locked);
                 }
             }
             return bits;
@@ -208,7 +214,7 @@ namespace CityGame.Homes
                 return null;
             }
             SavedApartment home = OfOwner(owner);
-            if (home != null)
+            if (home != null || Houses != null && Houses.LivesElsewhere(owner))
             {
                 return home;
             }
@@ -297,7 +303,18 @@ namespace CityGame.Homes
                 return null;
             }
             SavedApartment home = At(number);
-            if (home == null || home.ownerAccountId == 0)
+            if (!HomeBook.IsStarter(number) && Houses != null)
+            {
+                if (Houses.MayEnter(clientId, number))
+                {
+                    return null;
+                }
+                if (home == null)
+                {
+                    return "Nobody lives here. Look in the Homes app on your phone.";
+                }
+            }
+            else if (home == null || home.ownerAccountId == 0)
             {
                 return "Nobody lives here yet.";
             }
@@ -320,7 +337,7 @@ namespace CityGame.Homes
             Replace(home);
             Commit(home, new HomeChange());
             LocksChanged?.Invoke();
-            return "Apartment " + number + (home.locked ? " is locked." : " is unlocked: anybody can open the door now.");
+            return Capital(Name(number)) + (home.locked ? " is locked." : " is unlocked: anybody can open the door now.");
         }
 
         private void Replace(SavedApartment home)
@@ -359,23 +376,23 @@ namespace CityGame.Homes
             }
             change.key = NewKey(home, holder);
             Commit(null, change);
-            Log("A copy of the key of apartment " + number + " was made for account " + holder + " (" + Money.Format(fee) + ").");
+            Log("A copy of the key of " + Name(number) + " was made for account " + holder + " (" + Money.Format(fee) + ").");
             KeysChanged?.Invoke(holder);
-            return "Here is your copy of the key of apartment " + number + ". " + Money.Format(fee) + " paid.";
+            return "Here is your copy of the key of " + Name(number) + ". " + Money.Format(fee) + " paid.";
         }
 
         /// <summary>A new lock and key for your own apartment, at the town hall. All old keys and copies stop working.</summary>
         public string ReplaceLost(ulong clientId)
         {
             long owner = OwnerOf(clientId);
-            SavedApartment old = OfOwner(owner);
+            SavedApartment old = OfOwner(owner) ?? At(Houses != null ? Houses.MainHome(owner) : 0);
             if (!CanReach(clientId, DeskKind.IdDesk))
             {
                 return "Walk up to the ID desk of the town hall first.";
             }
             if (old == null)
             {
-                return "You have no apartment.";
+                return "You have no home of your own.";
             }
             HomeChange change = new HomeChange();
             long fee = settings.fee_lost_key_cents;
@@ -387,8 +404,16 @@ namespace CityGame.Homes
             home.serial++;
             Replace(home);
             NewLock(home, change);
-            Log(home.ownerName + " got a new key for apartment " + home.number + " (" + Money.Format(fee) + ").");
-            return "Here is a new key for apartment " + home.number + ". " + Money.Format(fee) + " paid. The old keys and all copies no longer fit.";
+            if (home.ownerAccountId == 0)
+            {
+                List<long> people = Houses.People(home.number);
+                for (int i = 0; i < people.Count; i++)
+                {
+                    GiveKey(home.number, people[i]);
+                }
+            }
+            Log("Account " + owner + " got a new key for " + Name(home.number) + " (" + Money.Format(fee) + ").");
+            return "Here is a new key for " + Name(home.number) + ". " + Money.Format(fee) + " paid. The old keys and all copies no longer fit.";
         }
 
         /// <summary>Hands one key to the person in front of you.</summary>
@@ -407,11 +432,11 @@ namespace CityGame.Homes
             long from = key.holderAccountId;
             key.holderAccountId = OwnerOf(other);
             Commit(null, new HomeChange { key = key });
-            Log("Account " + from + " gave a key of apartment " + number + " to account " + key.holderAccountId + ".");
+            Log("Account " + from + " gave a key of " + Name(number) + " to account " + key.holderAccountId + ".");
             KeysChanged?.Invoke(from);
             KeysChanged?.Invoke(key.holderAccountId);
             Tell(other, "You got a key of " + Address(number) + ".");
-            return "You gave a key of apartment " + number + " away.";
+            return "You gave a key of " + Name(number) + " away.";
         }
 
         /// <summary>Throws one key away; it is gone.</summary>
@@ -426,8 +451,8 @@ namespace CityGame.Homes
             keys.Remove(key);
             Commit(null, new HomeChange { removeKeyId = key.id });
             KeysChanged?.Invoke(holder);
-            bool own = OfOwner(holder) != null && OfOwner(holder).number == number && !HasKey(holder, number);
-            return "You lost a key of apartment " + number + "." + (own ? " A new one costs " + Money.Format(settings.fee_lost_key_cents) + " at the town hall." : string.Empty);
+            bool own = !HasKey(holder, number) && (OfOwner(holder)?.number == number || Houses != null && Houses.MainHome(holder) == number);
+            return "You lost a key of " + Name(number) + "." + (own ? " A new one costs " + Money.Format(settings.fee_lost_key_cents) + " at the town hall." : string.Empty);
         }
     }
 }

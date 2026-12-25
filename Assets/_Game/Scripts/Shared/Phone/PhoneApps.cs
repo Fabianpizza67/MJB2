@@ -49,6 +49,7 @@ namespace CityGame.Phones
         public const string Tow = "tow";
         public const string Races = "races";
         public const string Papers = "papers";
+        public const string Homes = "homes";
         public const string Farm = "farm";
         public const string Freight = "freight";
         public const string NeedsCarText = "Needs a compatible car";
@@ -67,6 +68,7 @@ namespace CityGame.Phones
             Life(Police, "Police", "badge", 0x27476E, "Report a car. The tablet of an officer at work."),
             Life(Company, "Company", "shop", 0x2F8F86, "Run your company: sales, stock, prices, staff and money."),
             Life(Papers, "Contracts", "paper", 0x7A6A4F, "Write a contract with somebody, and sign what waits for you."),
+            Life(Homes, "Homes", "house", 0xB0643C, "Rent or buy a home, let people in, and see your loans."),
             Life(Farm, "Fields", "apple", 0x7A9A3F, "Your fields in the polder: what grows, when it is ripe, and the tool of your tractor."),
             Life(Freight, "Freight", "box", 0x8A6A3C, "Crates, orders between companies, and deliveries that you can take."),
             Life(CarMarket, "Used cars", "carmarket", 0x4B6F9E, "Buy a car from somebody else, or sell your own."),

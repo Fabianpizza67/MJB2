@@ -79,6 +79,10 @@ namespace CityGame.Papers
                 change.Delete(LifeTables.ContractSigners, c.id, c.signers[i].account);
             }
             change.Delete(LifeTables.Contracts, c.id);
+            if (IsDeal(c) && c.state != ContractState.Signed)
+            {
+                Deals?.Gone(c, change);
+            }
             life.Store(change);
             CloseWindows(c.id);
             life.LogAdmin(by, "deletecontract " + c.id + " " + TitleOf(c));

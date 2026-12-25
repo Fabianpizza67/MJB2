@@ -25,7 +25,7 @@ namespace CityGame.Phones.UI
 
         private static bool Special(IslandBuilding b)
         {
-            return b.kind != "canal" && b.kind != "row" && b.kind != "canalhome" && b.kind != "rowhome" && b.kind != "units" && b.kind != "farm";
+            return b.kind != "canal" && b.kind != "row" && b.kind != "canalhome" && b.kind != "rowhome" && b.kind != "units" && b.kind != "villa" && b.kind != "farm";
         }
 
         private static Color32 ColourOf(GroundKind kind, MapColours c)

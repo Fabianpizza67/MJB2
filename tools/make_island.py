@@ -240,6 +240,12 @@ streets += coast.streets()
 signs += coast.signs(signs, streets)
 trees.extend(coast.trees())
 lamps.extend(coast.lamps())
+
+# ---------------------------------------------------------------- the detached houses (island_villas.py): the very last buildings
+import island_villas as villas
+
+buildings += villas.houses_made
+trees = villas.without(trees)
 places = [("Town hall", -35, 80), ("Bank", 13, -19), ("Cafe", 231.5, 19.5), ("Apartment block", 276, -19.5), ("Locksmith", 255.5, 19.5), ("Church", 336, 64)] + far.places + [(k["name"], k["x"], k["z"] + 3 if k["number"] else k["z"]) for k in filling] + coast.places
 data = {
     "about": "Made by tools/make_island.py. Streets, districts, house numbers and places of the whole map, and the buildings of the new island.",

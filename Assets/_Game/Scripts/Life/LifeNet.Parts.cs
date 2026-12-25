@@ -34,6 +34,7 @@ namespace CityGame.Life
             BeginFarms();
             BeginFreight();
             BeginMarket();
+            BeginHomes();
         }
 
         partial void EndParts()
@@ -47,6 +48,7 @@ namespace CityGame.Life
             EndFarms();
             EndFreight();
             EndMarket();
+            EndHomes();
             toldCustomers.Clear();
         }
 
@@ -63,6 +65,7 @@ namespace CityGame.Life
             TickFarms();
             TickFreight();
             TickMarket();
+            TickHomes();
             byte now = 0;
             for (int i = 0; i < life.Players.Count; i++)
             {
@@ -120,6 +123,7 @@ namespace CityGame.Life
             Companies.Scene.ShopVisitors.Tick();
             Companies.Scene.ShopPeople.Tick();
             Companies.Scene.MarketScene.Tick();
+            Housing.Scene.HomeSigns.Tick();
             if (!IsClient || HeadlessMode.Active || Time.unscaledTime < nextLook && staffed.Value == shownStaff)
             {
                 return;

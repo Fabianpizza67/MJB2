@@ -130,6 +130,16 @@ namespace CityGame.UI
                 {
                     new[] { "End this order (money back)", "?endfreight {0}" }, new[] { "All orders", "freights" }, new[] { "All crates", "crates" }
                 }
+            },
+            new LifeTab
+            {
+                list = "homes", first = 60f, fields = new[] { "Home number or player", "Score (300-850)", string.Empty },
+                buttons = new[]
+                {
+                    new[] { "Homes of this player", "homes {0}" }, new[] { "Score and loans", "homemoney {0}" }, new[] { "Pause rent and loans", "?pausecosts {0}" },
+                    new[] { "End the pause", "?resumecosts {0}" }, new[] { "Set score", "?setscore {0} {1}" }, new[] { "About this home", "homeinfo {0}" },
+                    new[] { "Take this home (number)", "?takehome {0}" }, new[] { "All homes", "homes" }
+                }
             }
         };
 

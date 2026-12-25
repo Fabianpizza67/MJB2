@@ -108,6 +108,9 @@ namespace CityGame.World.Interiors
             new Color32(34, 84, 66, 0), new Color32(42, 66, 110, 0), new Color32(134, 40, 38, 0), new Color32(52, 52, 58, 0), new Color32(206, 160, 58, 0), new Color32(88, 128, 138, 0)
         };
 
+        /// <summary>The garage of a detached house.</summary>
+        public static readonly Color32 GarageColour = new Color32(214, 212, 204, 0);
+
         /// <summary>The colour of a front door.</summary>
         public static Color32 Colour(IslandBuilding b)
         {
@@ -117,6 +120,7 @@ namespace CityGame.World.Interiors
                 case "flats": return new Color32(92, 104, 98, 0);
                 case "rowhome":
                 case "canalhome":
+                case "villa":
                 case "shop": return HouseDoors[b.seed % HouseDoors.Length];
                 case "police": return new Color32(28, 58, 118, 0);
                 case "prison": return new Color32(88, 94, 100, 0);
@@ -162,9 +166,9 @@ namespace CityGame.World.Interiors
         {
             bool inside = door.kind != DoorKind.Entrance;
             bool steel = door.kind == DoorKind.Cell;
-            bool wide = door.building.kind == "warehouse" || door.building.kind == "barn";
+            bool wide = door.building.kind == "warehouse" || door.building.kind == "barn" || door.IsGarage;
             Color32 colour = steel ? new Color32(104, 114, 122, 0) : door.kind == DoorKind.Staff ? new Color32(70, 96, 130, 0) : door.kind == DoorKind.Flat ? new Color32(120, 96, 70, 0)
-                : inside ? new Color32(236, 230, 214, 0) : Colour(door.building);
+                : inside ? new Color32(236, 230, 214, 0) : door.IsGarage ? GarageColour : Colour(door.building);
             int key = (((int)door.kind * 2 + (side > 0f ? 1 : 0)) * 400 + Mathf.RoundToInt(width * 100f)) * 2003 + colour.r * 7 + colour.g * 3 + colour.b + Mathf.RoundToInt(door.height * 10f) * 5;
             if (Meshes.TryGetValue(key, out Mesh mesh) && mesh != null)
             {
@@ -227,7 +231,7 @@ namespace CityGame.World.Interiors
                 {
                     return "E: Close the door";
                 }
-                if (door.kind != DoorKind.Flat)
+                if (door.flat == 0)
                 {
                     return "E: Open the door";
                 }
@@ -249,7 +253,7 @@ namespace CityGame.World.Interiors
                 return false;
             }
             Camera eye = Camera.main;
-            return eye == null || FlatRooms.At(eye.transform.position + Vector3.down) != door.flat;
+            return eye == null || HomeBook.At(eye.transform.position + Vector3.down) != door.flat;
         }
 
         public override void Interact(bool repeat)

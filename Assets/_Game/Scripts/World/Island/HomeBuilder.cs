@@ -41,6 +41,7 @@ namespace CityGame.World.Island
                 case "flats":
                     return new Color32(158, 150, 136, 0);
                 case "rowhome":
+                case "villa":
                     return Bright[b.colour % Bright.Length];
                 case "canalhome":
                     return b.colour % 3 == 0 ? Bright[b.colour % Bright.Length] : Bricks[b.colour % Bricks.Length];
@@ -62,6 +63,9 @@ namespace CityGame.World.Island
                 case "row":
                 case "rowhome":
                     Row(m, b, random);
+                    break;
+                case "villa":
+                    VillaBuilder.Build(m, b, random);
                     break;
                 case "church":
                     Church(m, b);

@@ -9,11 +9,18 @@ namespace CityGame.World.Interiors
     {
         public static void UnitDoors(IslandBuilding b, List<DoorSpec> list)
         {
-            list.Add(InteriorPlans.Inner(b, new Vector3(-UnitHall, 0f, UnitDoorZ), 90f, 0.92f));
-            list.Add(InteriorPlans.Inner(b, new Vector3(UnitHall, 0f, UnitDoorZ), 270f, 0.92f));
+            list.Add(Front(b, -1, 90f));
+            list.Add(Front(b, 1, 270f));
         }
 
-        public static void Units(CityMesh m, IslandBuilding b)
+        private static DoorSpec Front(IslandBuilding b, int s, float turn)
+        {
+            DoorSpec door = InteriorPlans.Inner(b, new Vector3(s * UnitHall, 0f, UnitDoorZ), turn, 0.92f, DoorKind.Flat);
+            door.flat = HomeBook.NumberOf(b, s);
+            return door;
+        }
+
+        public static void Units(CityMesh m, IslandBuilding b, List<DeskSpec> desks)
         {
             System.Random random = new System.Random(b.seed * 5 + 1);
             RoomKit k = new RoomKit(m, b, 0.46f);
@@ -38,8 +45,10 @@ namespace CityGame.World.Interiors
             Lobby(k, m, b, random, top, back);
             for (int s = -1; s <= 1; s += 2)
             {
+                int number = HomeBook.NumberOf(b, s);
+                HomeLook look = HomeLooks.Of(number);
                 System.Random own = new System.Random(b.seed * 11 + s);
-                new HomeRooms(k, new HomeStyle(own), own, s, s * (UnitHall + 0.07f), top).Unit(h - UnitHall - 0.07f, back);
+                new HomeRooms(k, new HomeStyle(own, look), own, s, s * (UnitHall + 0.07f), top, look.lived, number, desks).Unit(h - UnitHall - 0.07f, back);
             }
         }
 
@@ -91,33 +100,34 @@ namespace CityGame.World.Interiors
             PaperZ(wall, -In, w, -1f);
             // The bathroom is next to the hall. The living room: sofas at the outer wall, the table at the street, the kitchen along the back wall.
             Sitting(w - 0.03f, -2.6f, 270f, 4.4f, 2.1f);
-            k.Armchair(X(w - 2.3f), 0f, -0.75f, 180f, style.pillow, style.sofa);
+            if (!bare) k.Armchair(X(w - 2.3f), 0f, -0.75f, 180f, style.pillow, style.sofa);
             Dining(1.9f, -1.9f, false);
-            k.Bookcase(X(0.02f), 0f, -2.4f, Turn(90f), 1.4f, 2.0f, 5, random.Next(999), style.wood);
-            k.Coats(X(0.01f), 0f, -5.4f, Turn(90f), 3, random.Next(99));
-            k.Shoes(X(0.3f), 0f, -5.3f, Turn(80f), RoomKit.Black);
+            if (!bare) k.Bookcase(X(0.02f), 0f, -2.4f, Turn(90f), 1.4f, 2.0f, 5, random.Next(999), style.wood);
+            if (!bare) k.Coats(X(0.01f), 0f, -5.4f, Turn(90f), 3, random.Next(99));
+            if (!bare) k.Shoes(X(0.3f), 0f, -5.3f, Turn(80f), RoomKit.Black);
             k.Kitchen(X(bath + 2.5f), 0f, wall + 0.05f, 0f, 2.4f, style.kitchen, style.top, HomeStyle.Tiles);
-            k.Fridge(X(bath + 4.05f), 0f, wall + 0.05f, 0f, RoomKit.White);
-            k.Plant(X(w - 0.45f), 0f, wall + 0.5f, 1.3f);
-            k.Plant(X(w - 0.45f), 0f, -0.75f, 1.0f);
+            Use(DeskKind.HomeKitchen, bath + 1.3f, bath + 3.7f, 1f, wall + 0.05f, wall + 0.71f);
+            if (!bare) k.Fridge(X(bath + 4.05f), 0f, wall + 0.05f, 0f, RoomKit.White);
+            if (!bare) k.Plant(X(w - 0.45f), 0f, wall + 0.5f, 1.3f);
+            if (!bare) k.Plant(X(w - 0.45f), 0f, -0.75f, 1.0f);
             for (int i = 0; i < 3; i++)
             {
                 k.Window(X(1.9f + i * 2.7f), 0.9f, -In, 1.4f, 1.35f, false, -1f, true, style.cloth);
                 k.Radiator(X(1.9f + i * 2.7f), 0f, -In, 180f, 1.1f);
             }
             // A study in the middle, the bedroom outside.
-            k.Shoes(X(0.3f), 0f, -5.65f, Turn(95f), style.pillow);
+            if (!bare) k.Shoes(X(0.3f), 0f, -5.65f, Turn(95f), style.pillow);
             float study = (bath + bed) * 0.5f;
-            k.Desk(X(study), 0f, back, 0f, 1.4f, style.wood);
-            k.OfficeChair(X(study), 0f, back + 1.05f, 180f, style.cloth);
-            k.Bookcase(X(bed - 0.05f), 0f, back + 1.6f, Turn(270f), 1.2f, 2.0f, 5, random.Next(999), style.wood);
-            k.Rug(X(study), 0f, back + 2.6f, 1.7f, 1.5f, style.rug, style.pillow);
-            k.Dresser(X(bath + 0.05f), 0f, back + 2.9f, Turn(90f), 1.0f, 0.9f, 3, style.wood);
+            if (!bare) k.Desk(X(study), 0f, back, 0f, 1.4f, style.wood);
+            if (!bare) k.OfficeChair(X(study), 0f, back + 1.05f, 180f, style.cloth);
+            if (!bare) k.Bookcase(X(bed - 0.05f), 0f, back + 1.6f, Turn(270f), 1.2f, 2.0f, 5, random.Next(999), style.wood);
+            if (!bare) k.Rug(X(study), 0f, back + 2.6f, 1.7f, 1.5f, style.rug, style.pillow);
+            if (!bare) k.Dresser(X(bath + 0.05f), 0f, back + 2.9f, Turn(90f), 1.0f, 0.9f, 3, style.wood);
             Lamp(study, back + 2.2f, 0);
-            Art(bath + 0.054f, 1.6f, back + 1.6f, 90f);
+            if (!bare) Art(bath + 0.054f, 1.6f, back + 1.6f, 90f);
             Sleeping(w - 0.02f, back + 1.7f, 270f, 1.5f, true);
-            k.Wardrobe(X(bed + 0.05f), 0f, back + 1.2f, Turn(90f), 1.6f, style.wood);
-            k.Rug(X(w - 1.9f), 0f, back + 3.4f, 1.8f, 1.1f, style.rug, style.pillow);
+            if (!bare) k.Wardrobe(X(bed + 0.05f), 0f, back + 1.2f, Turn(90f), 1.6f, style.wood);
+            if (!bare) k.Rug(X(w - 1.9f), 0f, back + 3.4f, 1.8f, 1.1f, style.rug, style.pillow);
             k.Window(X(w - 1.8f), 0.95f, back, 1.4f, 1.25f, false, 1f, true, style.cloth);
             Lamp(w - 1.8f, back + 2.4f, 0);
             Lamp(w - 2.4f, -3.2f, 0);
