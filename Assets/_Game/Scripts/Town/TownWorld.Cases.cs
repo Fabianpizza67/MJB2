@@ -33,8 +33,13 @@ namespace CityGame.Town
 
         private void ForgetCases()
         {
+            TownCase[] had = open.ToArray();
             open.Clear();
             cases.Clear();
+            foreach (TownCase c in had)
+            {
+                life.Notify(c.owner, LifeView.Task);
+            }
             casualties.Clear();
             visits.Clear();
         }
@@ -387,9 +392,10 @@ namespace CityGame.Town
 
         private void Close(TownCase c)
         {
-            life.Notify(c.owner, LifeView.Task);
             open.Remove(c);
             cases.Remove(c.client);
+            // After it is gone: the corner of the screen is filled in at once.
+            life.Notify(c.owner, LifeView.Task);
             for (int i = 0; i < c.officers.Count; i++)
             {
                 TownAgent o = c.officers[i];

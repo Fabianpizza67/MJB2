@@ -1,4 +1,5 @@
 using CityGame.Core.EditorTools;
+using CityGame.Life;
 using CityGame.Life.EditorTools;
 using UnityEngine;
 
@@ -19,7 +20,10 @@ namespace CityGame.Town.EditorTools
                     t.Town.Rules.people_percent = 0;
                     t.Town.Rules.traffic_percent = 0;
                     t.Town.LookForPlayers = list => list.Add(TownRig.Eye(LifeRig.Ann, t.rig.places[LifeRig.Ann], 0f, 16f / 9f));
+                    string corner = null;
+                    t.rig.life.Changed += (owner, view) => corner = owner == 1 && view == LifeView.Task ? t.rig.life.TaskOf(1).text : corner;
                     Searched(t);
+                    SelfTests.Check(corner != null && t.Town.CaseOf(LifeRig.Ann) == null && !corner.Contains("olice"), "search: when it is over the corner of the screen is told so: " + corner);
                 }
             }
         }
