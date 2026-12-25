@@ -447,3 +447,22 @@ A real test client (development build, 1024 x 720, no frame limit, noon) on a re
 People and cars of the town move, so two numbers differ a bit by themselves. All furniture of one home is one mesh with the shared material, made on another thread when somebody comes within 45 metres; that took about 14 ms there for the full house and nothing on the main thread.
 
 **Not measured on an i3 laptop with built-in graphics or on a MacBook Air M3.** 847 draw calls on High is for the whole street; on such a laptop use Low or Medium.
+
+## Vehicles one can walk in (build 18, 25 December 2026)
+
+A real test client (development build, 1280 x 720, no frame limit, noon) on a real test server on the same PC: Ryzen 7 7700X with RTX 4070, 2 to 4 seconds per view.
+
+| | Middle | 99 % under | Draw calls | Triangles |
+|---|---|---|---|---|
+| Low, Lindenkade, no bus | 0.75 ms | 1.61 ms | 148 | 255k |
+| Low, the bus beside one | 0.76 ms | 1.53 ms | 170 | 256k |
+| Low, in the bus | 0.74 ms | 1.51 ms | 146 | 255k |
+| High, Lindenkade, no bus | 1.23 ms | 2.57 ms | 1158 | 659k |
+| High, the bus beside one | 1.30 ms | 2.36 ms | 1241 | 696k |
+| High, in the bus | 1.19 ms | 2.18 ms | 1180 | 667k |
+| Low, on the deck of a moving yacht at sea | 1.38 ms | 3.03 ms | 37 | 17k |
+| High, on the deck of a moving yacht at sea | 1.80 ms | 3.42 ms | 52 | 33k |
+| High, in the motorboat in the marina | 2.21 ms | 3.91 ms | 240 | 112k |
+| High, in the rowing boat in the marina | 2.56 ms | 4.39 ms | 167 | 75k |
+
+**Not measured on an i3 laptop with built-in graphics or on a MacBook Air M3,** and not on Medium. The street on High has more draw calls than the one in the table of build 16, also without a bus; it is another street.
