@@ -98,7 +98,7 @@ namespace CityGame.Companies.EditorTools
             LifeRig.Money(0, 0);
             LifeData data = new LifeData();
             DateTime at = new DateTime(2026, 12, 1, 12, 0, 0, DateTimeKind.Utc);
-            data.Add(LifeTables.Companies, new object[] { 7L, 1L, "Oud", 0, 0, 9, at, false, false, false, "shop", 0L, false });
+            data.Add(LifeTables.Companies, new object[] { 7L, 1L, "Oud", 0, 0, 9, at, false, false, false, "shop", 0L, false, "" });
             data.Add(LifeTables.CompanyStaff, new object[] { 7L, 2L, 2, 8000L, 5, at, 0L, 0L });
             data.Add(LifeTables.CompanyStaff, new object[] { 7L, 3L, 2, 9500L, 8, at, 0L, 0L });
             data.Add(LifeTables.CompanyStaff, new object[] { 7L, 4L, 2, 8000L, 5, at, 0L, 0L });
@@ -111,6 +111,32 @@ namespace CityGame.Companies.EditorTools
             Check(new StoreReplay(rig).Count(LifeTables.CompanyRoles) == c.roles.Count && new StoreReplay(rig).Count(LifeTables.CompanyStaff) == 3, "and that is stored once, at the start");
             next.life.Tick(1f);
             Check(next.stored.Count == 0 || new StoreReplay(next).Count(LifeTables.CompanyRoles) == 0, "the next start has nothing to change");
+            OldDebt();
+        }
+
+        /// <summary>Pay that is owed since long, from before companies closed for it: three days from the first start, also when the server starts again in between.</summary>
+        private static void OldDebt()
+        {
+            LifeRig.Money(0, 0);
+            LifeData data = new LifeData();
+            DateTime at = new DateTime(2026, 12, 1, 12, 0, 0, DateTimeKind.Utc);
+            data.Add(LifeTables.Companies, new object[] { 7L, 1L, "Oud", 0, 0, 9, at, false, false, false, "shop", 0L, false, "" });
+            data.Add(LifeTables.CompanyStaff, new object[] { 7L, 2L, 2, 8000L, 5, at, 0L, 0L });
+            data.Add(LifeTables.Owed, new object[] { 7L, 2L, "2026-11-02", 8000L });
+            LifeRig rig = new LifeRig(null, data);
+            Company c = rig.life.Companies.Find(7);
+            rig.life.Tick(1f);
+            Check(!c.closed && c.owed.Count == 1 && c.owedFrom == DutchTime.Day(rig.now.AddDays(-1)), "an old debt does not close a company at the first start: " + c.owedFrom);
+            Midnight(rig);
+            LifeData later = new StoreReplay(rig).data;
+            later.Add(LifeTables.Owed, new object[] { 7L, 2L, "2026-11-02", 8000L });
+            rig = new LifeRig(null, later) { now = rig.now };
+            c = rig.life.Companies.Find(7);
+            rig.life.Tick(1f);
+            Midnight(rig);
+            Check(!c.closed && c.owed.Count == 1, "two days later it is still open");
+            Midnight(rig);
+            Check(c.closed && c.owed.Count == 1, "after three days it closes like any other");
         }
 
         private static void Auction()

@@ -201,6 +201,12 @@ namespace CityGame.Companies
         /// <summary>Lost its building, people and goods because pay stayed owed. Ends when all of it is paid.</summary>
         public bool closed;
 
+        /// <summary>Pay that is owed from before this day counts from this day on. Set once, for debts from before companies closed for them; empty for everybody else.</summary>
+        public string owedFrom = string.Empty;
+
+        /// <summary>Only between loading and the first look at what is owed: this company is from before companies closed for debts.</summary>
+        public bool oldDebt;
+
         /// <summary>The role of somebody who is hired.</summary>
         public long newcomer;
         public Premises premises;

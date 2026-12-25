@@ -56,7 +56,7 @@ namespace CityGame.Life
 
         // Migration 016.
         public static readonly LifeTable Companies = new LifeTable("companies", 1, false, 0,
-            "id", "owner_id", "name", "icon", "colour", "colour_b", "founded_at", "frozen", "listed", "box_paid", "kind", "newcomer_role", "closed");
+            "id", "owner_id", "name", "icon", "colour", "colour_b", "founded_at", "frozen", "listed", "box_paid", "kind", "newcomer_role", "closed", "owed_from");
         public static readonly LifeTable CompanyStaff = new LifeTable("company_staff", 2, false, 0,
             "company_id", "account_id", "state", "pay_cents", "rights", "since", "role_id", "day_cents");
         public static readonly LifeTable CompanyKeys = new LifeTable("company_keys", 2, false, 0, "company_id", "account_id", "amount");
@@ -96,7 +96,7 @@ namespace CityGame.Life
         public static readonly LifeTable Bikes = new LifeTable("bikes", 1, false, 0,
             "id", "owner_id", "model", "paint", "x", "y", "z", "yaw", "locked", "place", "price_cents", "bought_at", "stolen_at");
 
-        // Migration 022. It also gave companies and company_staff their last columns.
+        // Migration 022. It also gave companies and company_staff their last columns; owed_from came with 031.
         public static readonly LifeTable CompanyRoles = new LifeTable("company_roles", 2, false, 0, "company_id", "role_id", "name", "rights", "pay_cents");
         public static readonly LifeTable AuctionLots = new LifeTable("auction_lots", 1, false, 0,
             "id", "company_id", "item", "amount", "mark", "start_cents", "bid_cents", "bidder_id", "ends_at", "ended");

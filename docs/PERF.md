@@ -410,17 +410,21 @@ With eight clients on this one PC, High: middle 3.6 ms, 99 % under 27 ms and one
 
 ## Companies (build 15, 25 December 2026)
 
-A real test client (development build, 1024 x 720, Low, no frame limit, at noon, 14 seconds per view) on a real test server on the same PC: Ryzen 7 7700X with RTX 4070.
+A real test client (development build, 1024 x 720, no frame limit, at noon, 14 seconds per view) on a real test server on the same PC: Ryzen 7 7700X with RTX 4070.
 "Empty" is the same picture before anybody rented something. "Full" is the polder with all 15 fields in use, and the market with all 7 stalls rented, filled and with somebody behind them.
 
-| Low | Middle | 99 % under | Draw calls | Triangles |
+| | Middle | 99 % under | Draw calls | Triangles |
 |---|---|---|---|---|
-| Polder, empty | 0.72 ms | 1.27 ms | 102 | 99k |
-| Polder, full | 0.74 ms | 1.30 ms | 104 | 115k |
-| Market, empty | 0.85 ms | 1.42 ms | 142 | 98k |
-| Market, full | 0.89 ms | 1.41 ms | 158 | 135k |
+| Low, polder, empty | 0.72 ms | 1.27 ms | 102 | 99k |
+| Low, polder, full | 0.74 ms | 1.30 ms | 104 | 115k |
+| Low, market, empty | 0.85 ms | 1.42 ms | 142 | 98k |
+| Low, market, full | 0.89 ms | 1.41 ms | 158 | 135k |
+| High, polder, empty | 0.97 ms | 3.05 ms | 260 | 84k |
+| High, polder, full | 1.00 ms | 3.04 ms | 267 | 100k |
+| High, market, empty | 1.21 ms | 2.93 ms | 511 | 277k |
+| High, market, full | 1.22 ms | 2.83 ms | 476 | 303k |
 
-In all four pictures 52 to 77 town people and 11 to 20 cars were near. The full market is just above the aim of 150 draw calls on Low.
-The longest frame (about 260 ms, once) is made by the measurement itself: it switches V-Sync off when it starts, and Windows waits for the last picture.
+In all these pictures 52 to 77 town people and 11 to 21 cars were near; they move, so the numbers of two pictures differ a bit by themselves. The full market is just above the aim of 150 draw calls on Low.
+The longest frame (up to 265 ms, once) is made by the measurement itself: it switches V-Sync off when it starts, and Windows waits for the last picture.
 
-**Not measured on an i3 laptop with built-in graphics or on a MacBook Air M3,** and not on Medium and High.
+**Not measured on an i3 laptop with built-in graphics or on a MacBook Air M3,** and not on Medium.

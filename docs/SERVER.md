@@ -514,7 +514,7 @@ twice is all day), `seller_metres` (8, how near somebody of the company has to b
 
 ### Going back to before build 15
 
-Migrations 021 to 030 only add tables and columns, so the server of build 14 runs on the same database. Every file says at its top how to take its tables away. Before you do that with `028_freight.sql`, let the open orders end or use
+Migrations 021 to 031 only add tables and columns, so the server of build 14 runs on the same database. Every file says at its top how to take its tables away. Before you do that with `028_freight.sql`, let the open orders end or use
 `endfreight` for each: otherwise their money stays in `shop:escrow`. Fields, crates, stalls and recipes wait in the tables until the new server is back. Things in pockets and on shelves that the old server does not know (food
 with stars, new kinds of food, paper contracts) are not shown there and their place can be used for something else, so those can be gone afterwards. Make a backup first.
 

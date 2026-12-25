@@ -78,7 +78,7 @@ namespace CityGame.Companies
                 companies[r.Long(0)] = new Company
                 {
                     id = r.Long(0), owner = r.Long(1), name = r.Text(2), icon = r.Int(3), colour = r.Int(4), colourB = r.Int(5), founded = r.Time(6) ?? DateTime.UtcNow,
-                    frozen = r.Bool(7), listed = r.Bool(8), boxPaid = r.Bool(9), type = CompanyTypes.Find(r.Text(10)), newcomer = r.Long(11), closed = r.Bool(12)
+                    frozen = r.Bool(7), listed = r.Bool(8), boxPaid = r.Bool(9), type = CompanyTypes.Find(r.Text(10)), newcomer = r.Long(11), closed = r.Bool(12), owedFrom = r.Text(13)
                 };
                 nextCompany = Math.Max(nextCompany, r.Long(0) + 1);
             }

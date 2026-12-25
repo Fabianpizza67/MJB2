@@ -82,6 +82,15 @@ namespace CityGame.Companies
         /// <summary>Every midnight: pay that is owed for too long closes the company, but not while the town itself froze it.</summary>
         private void CheckOwed(Company c, string today)
         {
+            if (c.oldDebt)
+            {
+                // Until this version nothing happened when pay stayed owed. This boss gets the same days as somebody who could not pay last night.
+                c.oldDebt = false;
+                c.owedFrom = DutchTime.Day(life.Now().AddDays(-1));
+                LifeChange change = new LifeChange();
+                WriteCompany(change, c);
+                life.Store(change);
+            }
             if (c.closed)
             {
                 AuctionBoxes(c);
@@ -92,14 +101,15 @@ namespace CityGame.Companies
                 return;
             }
             // Owed from the midnight after the day that was worked.
-            int days = DaysBetween(c.owed[0].day, today) - 1;
+            bool old = string.CompareOrdinal(c.owedFrom, c.owed[0].day) > 0;
+            int days = DaysBetween(old ? c.owedFrom : c.owed[0].day, today) - 1;
             if (days >= Rules.wage_unpaid_days)
             {
                 CloseDown(c, "pay was not paid for " + days + " days");
             }
-            else if (days > 0)
+            else if (days > 0 || old)
             {
-                life.TellOwner(c.owner, c.name + " still owes pay to its people (" + days + " of " + Rules.wage_unpaid_days + " days). Put money in its account.");
+                life.TellOwner(c.owner, c.name + " still owes pay to its people (" + days + " of " + Rules.wage_unpaid_days + " days, then the company closes). Put money in its account.");
             }
         }
 

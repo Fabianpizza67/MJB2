@@ -110,7 +110,7 @@ namespace CityGame.Companies
 
         private static void WriteCompany(LifeChange change, Company c)
         {
-            change.Write(LifeTables.Companies, c.id, c.owner, c.name, c.icon, c.colour, c.colourB, c.founded, c.frozen, c.listed, c.boxPaid, c.type.id, c.newcomer, c.closed);
+            change.Write(LifeTables.Companies, c.id, c.owner, c.name, c.icon, c.colour, c.colourB, c.founded, c.frozen, c.listed, c.boxPaid, c.type.id, c.newcomer, c.closed, c.owedFrom);
         }
 
         private static void WriteRole(LifeChange change, Company c, CompanyRole r)

@@ -92,9 +92,10 @@ get the Update button. There is no migration, so going back is only putting the 
 
 ## Build 15 (protocol 22)
 
-New client and new server: publish the clients first, then the server straight after it. The server runs migrations 021 to 030 by itself at its first start; they only add tables and columns.
+New client and new server: publish the clients first, then the server straight after it. The server runs migrations 021 to 031 by itself at its first start; they only add tables and columns.
 
 - Player companies: farm, bakery, restaurant, delivery and shop, with roles, daily pay, a job board, sales tax and an auction when a company stops.
+- From now on a company closes when its pay stays owed for 3 days. Debts from before this build count from the first start of the new server, and the owner gets a message about it.
 - Contracts that players write and sign, with a paper copy for everybody and one in the town hall.
 - Fields, animals and a windmill in the polder; tractors, vans and trucks for companies; kitchens, guests and a food inspector; orders between companies, crates, couriers and the harbour; stalls on the market.
 - New blocks in `life.config.json`: `papers`, `goods`, `kitchen`, `farm`, `freight`, `market`, and more in `company`. Without them the server uses the numbers of the game; `life.config.example.json` has them all.

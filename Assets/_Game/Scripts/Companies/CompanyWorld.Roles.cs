@@ -42,6 +42,7 @@ namespace CityGame.Companies
             if (c.roles.Count == 0)
             {
                 FirstRoles(c, starting);
+                c.oldDebt = c.owed.Count > 0;
             }
             for (int i = 0; i < c.staff.Count; i++)
             {
