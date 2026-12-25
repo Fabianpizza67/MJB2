@@ -2996,3 +2996,17 @@ What was found: there is no moving computer traffic, so a bus never meets anothe
   also in an ultrawide window.
 - **Frame times** of the polder and the market, empty and full, are in docs/PERF.md: hardly any difference on this PC.
 - **Not checked:** real people playing (only scripted players), the Linux server and the Mac and Linux clients (built, not started), a copy of the live database, a weak laptop and the MacBook, drawing a signature with a controller, and prices: whether a farm or a bakery earns a fair amount has to be seen by playing.
+
+## Build 15 published and twentieth deployment: protocol 22 is live (decisions made while unattended)
+
+- **Published** on 25 December 2026 as release v15 with `tools\publish-update.cmd`, and **deployed** right after it with migrations 021 to 031. Nobody was online; the server was away for about 6 seconds. No branch was pushed; firewall, nginx, router, Docker and the four settings files were left alone.
+- The script stopped at its last step again because GitHub's public "latest" address was slow; seconds later it was right. Checked without logging in: build 15, protocol 22, size and sha256 of all three archives. No Discord webhook is set, so nothing was posted.
+- **The builds match the code** of commit 9bba9d5: no source is newer than the builds, only the domain in `ServerEndpoint.cs` differs among the code files, and the server built again from a copy of the project gives the same code files, apart from build times and ids.
+- **Copy test first,** with the Linux server on a copy of the live database, on ports the firewall does not let in: it ran 021 to 031 by itself and 75 of the 76 tables stayed the same, row by row (the other one is the list of migrations). Two test clients
+  made accounts there, started a company, rented a shop and put bread on the shelf; the other one bought a loaf, and price, tax, card fee and books were right. The server of build 14 then started on that same database and changed nothing.
+- **Admin API:** on a copy with a made up owner: pairing, all seven overviews, commands and the question before a restart. Live only that everything without the right key gets 401, and that the phone is still paired.
+- **The packed Windows client** reached the login screen; the saved settings of the real game were put back afterwards.
+- **Rollback copies and backups:** see SERVER.md. `game.old` became `kept-protocol20-gameold`, `previous5` became `kept-protocol16`, and the oldest nightly was renamed to `kept-city-20261223-092750.sql.gz`. Nothing was deleted.
+- **Live checks:** protocol 22, /health ok also from outside, no restarts, no errors, 1 % of the processor core and 296 MB. Money, accounts, characters, apartments, bikes, phones and companies are identical; of the 9 cars only the save time changed.
+- **Not tested:** logging in to the live server with build 15, farms, kitchens, contracts and freight on the Linux server, the Mac and Linux clients, and the update from build 14 by the button.
+- The scratch databases, their users and the working folder on the VM were removed by name.
