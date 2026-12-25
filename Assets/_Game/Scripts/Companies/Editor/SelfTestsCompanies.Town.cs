@@ -350,7 +350,8 @@ namespace CityGame.Companies.EditorTools
             all.HireWorkers(rig.life.Player(Ann), c, true);
             all.WorkerStep(1800f);
             bill = c.workers.Bill;
-            all.TakeOut(rig.life.Player(Ann), c, wallet.GetBank(c.Account));
+            Check(all.TakeOut(rig.life.Player(Ann), c, wallet.GetBank(c.Account)).Contains("pay of today"), "what the town workers earned today cannot be taken out");
+            Spend(wallet, c, wallet.GetBank(c.Account));
             Midnight(rig);
             Check(!c.workers.hired && c.workers.owed == bill && bill > 0 && wallet.GetBank(c.Account) == 0, "they leave when they are not paid: " + c.workers.owed);
             int pies = All(all, c, "apple_pie");

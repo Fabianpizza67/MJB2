@@ -142,6 +142,9 @@ namespace CityGame.Companies
         /// <summary>Whoever has one of these has something to do in the Company app.</summary>
         public const int Office = Manage | Hire | Money | Order | Prices;
 
+        /// <summary>Who may buy, rent and sell vehicles for the company.</summary>
+        public const int Spend = Manage | Money;
+
         public readonly struct Box
         {
             public readonly int right;

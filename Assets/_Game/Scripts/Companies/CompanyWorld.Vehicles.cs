@@ -133,16 +133,30 @@ namespace CityGame.Companies
             return Math.Max(0, whole - life.Cars.Cars().RepairCost(car));
         }
 
+        /// <summary>What still has to be paid at the end of a rent: open days, damage, and what is missing in the tank (less than a litre does not count).</summary>
+        public long RentBill(CompanyVehicle v)
+        {
+            VehicleService cars = life.Cars.Cars();
+            VehicleEntry car = cars?.FindId(v.car);
+            if (car == null || v.rent <= 0)
+            {
+                return 0;
+            }
+            VehicleEconomyConfig prices = VehicleConfigStore.Current.economy;
+            double energy = Math.Floor(VehicleService.Room(car, false)) * prices.fuel_cents_per_litre + Math.Floor(VehicleService.Room(car, true)) * prices.charge_cents_per_kwh;
+            return v.rent * v.unpaid + cars.RepairCost(car) + (long)Math.Ceiling(energy);
+        }
+
         // ---------------------------------------------------------------- at the dealer
 
         private MenuPage WorkCarsPage(LifePlayer player, string arg)
         {
             MenuPage page = new MenuPage { title = "Vans, trucks and tractors" };
             Company c = FromArg(arg);
-            if (c == null || !c.May(player.owner, Rights.Office))
+            if (c == null || !c.May(player.owner, Rights.Spend))
             {
                 page.text = "Only for companies. They are paid from the account of the company.";
-                foreach (Company mine in With(player.owner, Rights.Office))
+                foreach (Company mine in With(player.owner, Rights.Spend))
                 {
                     page.Button("For " + mine.name, "for " + mine.id);
                 }
@@ -178,7 +192,8 @@ namespace CityGame.Companies
                 string name = car.saved.plate + ", " + ModelOf(car).FullName;
                 if (v.rent > 0)
                 {
-                    page.Button("End the rent of " + name, "end " + v.car + " 0", true);
+                    long bill = RentBill(v);
+                    page.Button("End the rent of " + name + (bill > 0 ? ": " + Money.Format(bill) + " for damage, fuel and open days" : string.Empty), "end " + v.car + " " + bill, true);
                 }
                 else
                 {
@@ -216,7 +231,7 @@ namespace CityGame.Companies
             VehicleService cars = life.Cars.Cars();
             WorkVehiclePrice price = PriceOfVehicle(model);
             int index = VehicleConfigStore.Current.ModelIndex(model);
-            if (!c.May(player.owner, Rights.Office) || cars == null || price == null || index < 0)
+            if (!c.May(player.owner, Rights.Spend) || cars == null || price == null || index < 0)
             {
                 return "That is not for sale.";
             }
@@ -299,7 +314,7 @@ namespace CityGame.Companies
         public string GiveBack(LifePlayer player, Company c, long id, long seen)
         {
             VehicleEntry car = life.Cars.Cars()?.FindId(id);
-            if (!c.May(player.owner, Rights.Office) || car == null || !vehicles.TryGetValue(id, out CompanyVehicle v) || v.company != c.id)
+            if (!c.May(player.owner, Rights.Spend) || car == null || !vehicles.TryGetValue(id, out CompanyVehicle v) || v.company != c.id)
             {
                 return "That is not a vehicle of " + c.name + ".";
             }
@@ -313,13 +328,25 @@ namespace CityGame.Companies
                 return no;
             }
             long cents = VehicleValue(v);
-            if (cents != seen)
+            long bill = RentBill(v);
+            if (cents + bill != seen)
             {
-                return "What it is worth has changed. Have another look.";
+                return "What it costs or is worth has changed. Have another look.";
             }
             string plate = car.saved.plate;
+            if (bill > 0)
+            {
+                LifeChange change = new LifeChange();
+                if (c.frozen || !Move(c.Account, MoneyKind.Bank, WalletAccounts.External, MoneyKind.Bank, bill, "End of rent " + plate, change))
+                {
+                    return c.frozen ? "The town froze this company." : NotEnough(c, bill) + " It has to pay for the damage, the fuel and the open days.";
+                }
+                // Together with the change in End: what happens in one frame is stored together.
+                BookVehicle(change, c, "vehicle rent", -bill, player.owner, plate + ": open days, damage and fuel");
+                life.Store(change);
+            }
             End(c, v, car, "Given back by " + life.NameOf(player.owner));
-            return plate + (cents > 0 ? " is sold for " + Money.Format(cents) + "." : " is given back.");
+            return plate + (cents > 0 ? " is sold for " + Money.Format(cents) + "." : " is given back" + (bill > 0 ? ", for " + Money.Format(bill) + "." : "."));
         }
 
         /// <summary>The money for a bought one comes in and the vehicle goes, in one frame.</summary>
@@ -358,6 +385,24 @@ namespace CityGame.Companies
             }
         }
 
+        private string PlateOf(CompanyVehicle v)
+        {
+            VehicleEntry car = life.Cars.Cars()?.FindId(v.car);
+            return car != null ? car.saved.plate : "a vehicle";
+        }
+
+        /// <summary>Pays as many open days as there is money for, as part of a change.</summary>
+        private void PayVehicleRent(Company c, CompanyVehicle v, LifeChange change)
+        {
+            int days = v.rent > 0 ? (int)Math.Min(v.unpaid, Funds(c) / v.rent) : 0;
+            if (days > 0 && Move(c.Account, MoneyKind.Bank, WalletAccounts.External, MoneyKind.Bank, v.rent * days, "Rent of " + PlateOf(v), change))
+            {
+                v.unpaid -= days;
+                BookVehicle(change, c, "vehicle rent", -v.rent * days, 0, PlateOf(v) + (days > 1 ? ", " + days + " days" : string.Empty));
+            }
+            WriteVehicle(change, v);
+        }
+
         /// <summary>At midnight, with the rent of the building.</summary>
         private void VehicleRent(Company c, string today)
         {
@@ -374,17 +419,11 @@ namespace CityGame.Companies
                     VehicleGone(v.car);
                     continue;
                 }
-                string plate = car != null ? car.saved.plate : "a vehicle";
+                string plate = PlateOf(v);
                 LifeChange change = new LifeChange();
                 v.rentDay = today;
                 v.unpaid += Math.Min(due, MostRentDays);
-                int days = (int)Math.Min(v.unpaid, Funds(c) / v.rent);
-                if (days > 0 && Move(c.Account, MoneyKind.Bank, WalletAccounts.External, MoneyKind.Bank, v.rent * days, "Rent of " + plate, change))
-                {
-                    v.unpaid -= days;
-                    BookVehicle(change, c, "vehicle rent", -v.rent * days, 0, plate + (days > 1 ? ", " + days + " days" : string.Empty));
-                }
-                WriteVehicle(change, v);
+                PayVehicleRent(c, v, change);
                 life.Store(change);
                 if (v.unpaid >= Rules.rent_unpaid_days)
                 {
@@ -418,7 +457,7 @@ namespace CityGame.Companies
             {
                 page.Line("There are none yet. The car dealer rents and sells them.");
             }
-            else if (c.May(player.owner, Rights.Office))
+            else if (c.May(player.owner, Rights.Spend))
             {
                 GiveBackRows(c, page);
             }

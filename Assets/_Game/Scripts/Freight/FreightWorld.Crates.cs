@@ -10,6 +10,7 @@ namespace CityGame.Freight
     public sealed partial class FreightWorld
     {
         private const int Handles = Rights.Restock | Rights.Order | Rights.Farm | Rights.Drive;
+        private const string TooMany = "There are too many crates around already. Empty some first.";
 
         private void Show(LifePlayer player, bool carries)
         {
@@ -39,6 +40,10 @@ namespace CityGame.Freight
             if (!store.Company.May(player.owner, Handles))
             {
                 return "That is not yours to pack.";
+            }
+            if (crates.Count >= Rules.most_crates || CratesOf(store.Company.id) >= Rules.most_crates_company)
+            {
+                return TooMany;
             }
             number = Math.Min(number, Math.Min(Rules.crate_items, AmountIn(store, item)));
             if (number <= 0)
@@ -219,11 +224,22 @@ namespace CityGame.Freight
             }
             int part = Math.Min(c.amount, store.Room(c.item));
             LifeChange change = new LifeChange();
-            if (part <= 0 || !store.Put(change, c.item, part, c.mark))
+            if (part > 0 && !store.Put(change, c.item, part, c.mark))
+            {
+                part = 0;
+            }
+            string text = ItemService.Amount(c.item, part) + " in the storage of " + store.Company.name + ".";
+            if (delivery && part < c.amount)
+            {
+                // A full storage is not the problem of who brings it: the rest waits for the buyer at the wholesale desk.
+                text = (part > 0 ? text + " " : string.Empty) + ItemService.Amount(c.item, c.amount - part) + " did not fit, and wait" + (c.amount - part == 1 ? "s" : string.Empty) + " for them at the harbour.";
+                CompanyWorld.AddToBox(change, store.Company, 1, c.item, c.amount - part, c.mark);
+                part = c.amount;
+            }
+            if (part <= 0)
             {
                 return "There is no room for it here.";
             }
-            string text = ItemService.Amount(c.item, part) + " in the storage of " + store.Company.name + ".";
             Lessen(change, c, part);
             if (delivery)
             {
@@ -273,6 +289,7 @@ namespace CityGame.Freight
                 return "Your pockets are full.";
             }
             LifeChange change = new LifeChange();
+            FreightOrder f = Order(c.freight);
             pack.Put(def, part, change, c.mark);
             Lost(change, c, part);
             Lessen(change, c, part);
@@ -280,6 +297,10 @@ namespace CityGame.Freight
             if (Find(c.id) == null)
             {
                 Show(player, false);
+            }
+            if (f != null && f.Travelling == 0 && f.Open == 0)
+            {
+                Close(f, "ended");
             }
             return ItemService.Amount(def.id, part) + " in your pockets.";
         }
@@ -384,7 +405,7 @@ namespace CityGame.Freight
             LifeChange change = new LifeChange();
             foreach (Crate c in crates.Values)
             {
-                if (c.mark != 0 && c.mark <= now && c.item != Items.Spoiled)
+                if (Marks.Off(c.item, c.mark, now))
                 {
                     c.item = Items.Spoiled;
                     c.mark = 0;

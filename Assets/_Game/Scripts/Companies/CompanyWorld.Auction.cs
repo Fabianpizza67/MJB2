@@ -110,6 +110,7 @@ namespace CityGame.Companies
                 GiveUp(c, "Closed: " + why);
             }
             TakeVehicles(c, "The company closed");
+            life.Farms.LeaveAll(c, "The company is closed");
             for (int i = c.staff.Count - 1; i >= 0; i--)
             {
                 life.TellOwner(c.staff[i].account, c.name + " is closed. What it still owes you is paid from the auction of its goods.");
@@ -321,7 +322,7 @@ namespace CityGame.Companies
             Ready(Escrow);
             string to = c != null ? c.Account : WalletAccounts.Government;
             Ready(to);
-            long cents = l.bidder != 0 ? l.bid : l.start;
+            long cents = l.bidder != 0 ? l.bid : TradersPay(c, l.start);
             bool paid = Move(l.bidder != 0 ? Escrow : WalletAccounts.External, MoneyKind.Bank, to, MoneyKind.Bank, cents, "Auction: " + what, change);
             if (!paid)
             {
@@ -341,6 +342,13 @@ namespace CityGame.Companies
             if (c != null && paid)
             {
                 Book(change, c, "auction", cents, 0, l.bidder, what + (l.bidder != 0 ? " to " + life.NameOf(l.bidder) : " to the traders of the town"));
+                if (l.bidder == 0)
+                {
+                    TownSpends(c, cents);
+                    CompanyDay day = DayOf(c.id, Today);
+                    day.npc += cents;
+                    WriteDay(change, day);
+                }
                 PayOwed(c, change);
             }
             life.Store(change);
@@ -349,6 +357,13 @@ namespace CityGame.Companies
                 Refresh(c);
                 Reopen(c);
             }
+        }
+
+        /// <summary>The traders of the town are town people too: what they pay counts with the limits of the day, or closing would be a way around those.</summary>
+        private long TradersPay(Company c, long start)
+        {
+            long left = CityBudget - TownSpent(Today);
+            return Math.Max(0, Math.Min(start, c != null ? Math.Min(left, OwnerLeft(c)) : left));
         }
 
         public string TakeLot(LifePlayer player, AuctionLot l)

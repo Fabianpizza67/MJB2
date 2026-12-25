@@ -315,7 +315,7 @@ namespace CityGame.Companies
                     {
                         continue;
                     }
-                    AddToBox(change, c, 0, f.places[p].item, f.places[p].amount, MarkOut(f, f.places[p].mark));
+                    ToStorage(change, c, f.places[p].item, f.places[p].amount, MarkOut(f, f.places[p].mark));
                     f.places[p] = null;
                     WritePlace(change, f, p);
                 }
@@ -347,7 +347,12 @@ namespace CityGame.Companies
             string place = ShopFloor.Address(c.premises.building);
             LifeChange change = new LifeChange();
             PayRent(c, change);
+            WritePremises(change, c);
             life.Store(change);
+            if (c.premises.unpaidDays > 0)
+            {
+                return "First pay the rent that is still open: put " + Money.Format(Rules.rent_per_day_cents * (long)c.premises.unpaidDays) + " in the account of " + c.name + ".";
+            }
             GiveUp(c, "Gave up " + place);
             return "You gave back the keys of " + place + ". Goods that were left are in the storage at the town hall.";
         }

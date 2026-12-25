@@ -156,7 +156,7 @@ namespace CityGame.Life
             bool any = false;
             for (int i = 0; i < Most; i++)
             {
-                if (item[i] != null && mark[i] != 0 && mark[i] <= nowMinute && item[i] != Items.Spoiled && Items.Find(item[i]).keeps > 0f)
+                if (item[i] != null && Marks.Off(item[i], mark[i], nowMinute))
                 {
                     Set(i, Items.Spoiled, count[i], 0, change);
                     any = true;

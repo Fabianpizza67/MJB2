@@ -395,6 +395,8 @@ namespace CityGame.Companies
         public void Leave(LifePlayer player)
         {
             EmptyBasket(player.client, null);
+            trials.Remove(player.client);
+            nextClean.Remove(player.client);
         }
 
         /// <summary>The server stops: whoever is on the way to the till puts it back.</summary>

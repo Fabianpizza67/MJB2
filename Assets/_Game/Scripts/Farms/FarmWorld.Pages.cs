@@ -65,7 +65,7 @@ namespace CityGame.Farms
             if (c == null)
             {
                 page.text = "For rent from the town: " + Money.Format(Rules.rent_per_day_cents) + " a day.";
-                foreach (Company mine in life.Companies.With(player.owner, Rights.Office))
+                foreach (Company mine in life.Companies.With(player.owner, Rights.Manage))
                 {
                     if (mine.Can(Ability.Farms))
                     {
@@ -88,7 +88,7 @@ namespace CityGame.Farms
                 Choices(page, f);
             }
             ToolRows(page, player);
-            if (c.May(player.owner, Rights.Office))
+            if (c.May(player.owner, Rights.Manage))
             {
                 if (f.crop.Length > 0)
                 {
@@ -168,13 +168,7 @@ namespace CityGame.Farms
             {
                 case "feed": return Feed(player, f);
                 case "clear": return Clear(player, f);
-                case "leave":
-                    if (!c.May(player.owner, Rights.Office))
-                    {
-                        return "You may not do that.";
-                    }
-                    GiveUp(f, "Gave " + PolderPlan.Name(f.index) + " back");
-                    return "The field belongs to the town again. What lay at the gate is in the storage at the town hall.";
+                case "leave": return Leave(player, f);
                 default: return null;
             }
         }

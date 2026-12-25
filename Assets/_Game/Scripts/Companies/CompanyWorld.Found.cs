@@ -246,6 +246,14 @@ namespace CityGame.Companies
             {
                 return "It still has vehicles. Give them back first, on the phone or at the car dealer.";
             }
+            if (life.Freight.Busy(c.id))
+            {
+                return "It still has orders or deliveries. Cancel them, or let them end first.";
+            }
+            if (life.Farms.Of(c).Count > 0)
+            {
+                return "It still rents fields. Give them back at their gates first.";
+            }
             if (c.frozen)
             {
                 return "The town froze this company. Ask an admin.";
@@ -284,6 +292,8 @@ namespace CityGame.Companies
                 }
             }
             TakeVehicles(c, "The company stopped");
+            life.Farms.LeaveAll(c, "The company stopped");
+            life.Freight.EndAll(c.id, "ended: " + c.name + " has stopped");
             LifeChange change = new LifeChange();
             DropLots(c, change);
             PayOwed(c, change);
@@ -319,6 +329,17 @@ namespace CityGame.Companies
             for (int i = 0; i < c.roles.Count; i++)
             {
                 change.Delete(LifeTables.CompanyRoles, c.id, c.roles[i].id);
+            }
+            foreach (long holder in c.keys.Keys)
+            {
+                change.Delete(LifeTables.CompanyKeys, c.id, holder);
+            }
+            for (int box = 0; box < c.boxes.Length; box++)
+            {
+                foreach (string item in c.boxes[box].Keys)
+                {
+                    change.Delete(LifeTables.Boxes, c.id, box, item);
+                }
             }
             change.Delete(LifeTables.Workers, c.id);
             change.Delete(LifeTables.Companies, c.id);

@@ -243,6 +243,10 @@ namespace CityGame.Companies
                 {
                     return "Type an amount up to " + Money.Format(Rules.max_wage_cents) + ".";
                 }
+                if (cents > r.pay && !c.May(player.owner, Rights.Money))
+                {
+                    return "Only the owner, or somebody with the box for money, can raise the pay.";
+                }
                 r.pay = cents;
                 answer = "The pay is " + Money.Format(cents) + " a day now." + (cents == 0 ? " Nobody works for nothing for long." : string.Empty);
             }

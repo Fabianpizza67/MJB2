@@ -25,6 +25,16 @@ namespace CityGame.Companies
             }
         }
 
+        /// <summary>Money came in: pay that is still owed goes first.</summary>
+        internal void SettleOwed(LifeChange change, long company)
+        {
+            Company c = Find(company);
+            if (c != null && !c.frozen && c.owed.Count > 0)
+            {
+                PayOwed(c, change);
+            }
+        }
+
         internal void ShowGoods(long company)
         {
             Company c = Find(company);

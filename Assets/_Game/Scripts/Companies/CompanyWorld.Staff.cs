@@ -127,6 +127,11 @@ namespace CityGame.Companies
             {
                 return s.state == StaffState.Works ? "That person already works here." : "That person is already invited.";
             }
+            if (s != null && life.HasOpenDuty(who.id, c.Duty))
+            {
+                // Somebody who is invited is not paid at midnight: the day that was worked would be lost.
+                return "That person still gets the pay of today. Invite them again after midnight.";
+            }
             if (c.staff.Count >= MostStaff || c.closed)
             {
                 return c.closed ? ClosedText(c) : "You have enough people.";
@@ -361,6 +366,10 @@ namespace CityGame.Companies
             {
                 return "That is not possible now.";
             }
+            if (s != null && life.HasOpenDuty(player.owner, c.Duty))
+            {
+                return c.name + " still pays you for today. Ask again after midnight.";
+            }
             Join(c, player.owner, s, StaffState.Asked);
             life.TellOwner(c.owner, life.NameOf(player.owner) + " wants to work for " + c.name + ". Answer in the Company app.");
             return "You asked " + c.name + " for work. You hear from them.";
@@ -426,6 +435,26 @@ namespace CityGame.Companies
             total.wages += cents;
             WriteDay(change, total);
             return true;
+        }
+
+        /// <summary>What the people and the town workers of a company earned today: they get it at midnight.</summary>
+        private long EarnedToday(Company c)
+        {
+            long cents = c.workers.Bill;
+            for (int i = 0; i < c.staff.Count; i++)
+            {
+                Staff s = c.staff[i];
+                cents += s.state >= StaffState.Works && life.HasOpenDuty(s.account, c.Duty) ? Math.Max(s.pay, s.dayPay) : 0;
+            }
+            return cents;
+        }
+
+        /// <summary>Why this much cannot go to the owner now, or null: the pay of today stays in the account.</summary>
+        internal string KeptForPay(Company c, long cents)
+        {
+            long earned = EarnedToday(c);
+            long there = Funds(c);
+            return earned > 0 && there >= cents && there - cents < earned ? Money.Format(earned) + " has to stay in the account of " + c.name + ": that is the pay of today." : null;
         }
 
         /// <summary>Pays what is still owed, the oldest first, as far as there is money. Returns how many.</summary>

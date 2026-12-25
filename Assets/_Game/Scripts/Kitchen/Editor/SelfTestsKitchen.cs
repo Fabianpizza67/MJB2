@@ -10,7 +10,7 @@ using UnityEngine;
 namespace CityGame.Kitchen.EditorTools
 {
     /// <summary>Kitchens: recipes, cooking step by step, the fridge, guests at tables, orders by phone, dirt, the inspector, and everything after a restart.</summary>
-    public static class SelfTestsKitchen
+    public static partial class SelfTestsKitchen
     {
         private const ulong Ann = LifeRig.Ann;
         private const ulong Bob = LifeRig.Bob;
@@ -23,7 +23,7 @@ namespace CityGame.Kitchen.EditorTools
 
         public static void Run()
         {
-            foreach (Action part in new Action[] { RecipeList, Baking, Finding, Cold, Tables, Phoned, Inspecting, Again })
+            foreach (Action part in new Action[] { RecipeList, Baking, Finding, Cold, Tables, Phoned, Inspecting, LastMoney, OnlyCooked, WentOff, Again })
             {
                 try
                 {
@@ -354,6 +354,8 @@ namespace CityGame.Kitchen.EditorTools
             Check(wallet.GetBank(WalletAccounts.Government) - town == rules.fine_dirty_cents, "a dirty one pays: " + answer);
             answer = all.Inspect(c);
             Check(wallet.GetBank(c.Account) == 0 && wallet.GetBank(WalletAccounts.Government) - town == 12000, "never more than there is in the account: " + answer);
+            List<Fine> fines = rig.life.OpenFines(rig.life.OwnerOf(Ann));
+            Check(fines.Count == 1 && fines[0].cents == 2 * rules.fine_dirty_cents - 12000 && rig.told.Exists(t => t.StartsWith(Ann + ":") && t.Contains("food hygiene")), "the rest is a fine for the owner: an empty account makes nothing free");
             int before = all.KitchenOf(c).dirt;
             answer = At(rig, c, FittingKind.Worktop, "clean");
             Check(all.KitchenOf(c).dirt == before - Mathf.RoundToInt(rules.clean_per_turn), "cleaning helps: " + answer);

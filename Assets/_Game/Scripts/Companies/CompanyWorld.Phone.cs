@@ -259,7 +259,8 @@ namespace CityGame.Companies
 
         private MenuPage PricePage(LifePlayer player, string arg)
         {
-            string[] parts = arg.Split('.');
+            // Goods with stars have a dot in their name.
+            string[] parts = arg.Split(new[] { '.' }, 2);
             ItemDef def = Items.Find(parts.Length == 2 ? parts[1] : null);
             MenuPage page = new MenuPage { title = def != null ? def.name : "Price" };
             if (def != null)
@@ -273,7 +274,7 @@ namespace CityGame.Companies
 
         private string PriceAct(LifePlayer player, string arg, string act, string typed)
         {
-            string[] parts = arg.Split('.');
+            string[] parts = arg.Split(new[] { '.' }, 2);
             if (act == "typed price" && parts.Length == 2)
             {
                 return SetPrice(player, FromArg(parts[0]), parts[1], typed);
@@ -355,7 +356,18 @@ namespace CityGame.Companies
                 PayRent(c, change);
                 WritePremises(change, c);
             }
+            foreach (CompanyVehicle v in VehiclesOf(c))
+            {
+                if (v.unpaid > 0 && !c.frozen)
+                {
+                    PayVehicleRent(c, v, change);
+                }
+            }
             life.Store(change);
+            if (!c.frozen)
+            {
+                life.Farms.PayOpenRent(c);
+            }
             Refresh(c);
             Reopen(c);
             return Money.Format(cents) + " is in the account of " + c.name + "." + (paid > 0 ? " Pay that was owed is paid." : string.Empty);
@@ -367,9 +379,14 @@ namespace CityGame.Companies
             {
                 return c.frozen ? "The town froze this company." : "You may not take money out.";
             }
-            if (c.owed.Count > 0 || c.premises != null && c.premises.unpaidDays > 0)
+            if (c.owed.Count > 0 || c.premises != null && c.premises.unpaidDays > 0 || VehiclesOf(c).Exists(v => v.unpaid > 0) || life.Farms.OwesRent(c))
             {
                 return "First the rent and the pay that is still owed must be paid.";
+            }
+            string kept = KeptForPay(c, cents);
+            if (kept != null)
+            {
+                return kept;
             }
             LifeChange change = new LifeChange();
             Ready(c.Account);

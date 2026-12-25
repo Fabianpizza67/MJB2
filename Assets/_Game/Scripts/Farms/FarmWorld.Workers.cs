@@ -105,6 +105,11 @@ namespace CityGame.Farms
                 {
                     return FieldJob.None;
                 }
+                if (RoomIn(f) <= 0)
+                {
+                    wait = "waiting: the gate of " + PolderPlan.Name(f.index) + " is full.";
+                    return FieldJob.None;
+                }
                 if (c.frozen || CompanyWorld.Funds(c) < (long)Rules.FeedOf(crop) * f.animals)
                 {
                     wait = "waiting: there is no money for feed on " + PolderPlan.Name(f.index) + ".";

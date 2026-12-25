@@ -121,7 +121,7 @@ namespace CityGame.Companies
         /// <summary>A guest sits down or phones. Null when there is nothing for them, or the town spent enough for today.</summary>
         public GuestOrder GuestComes(Company c, Fitting table)
         {
-            long left = Math.Min(ShopLeft(c), Rules.npc_city_cents_per_day - TownSpent(Today));
+            long left = GuestMoney(c);
             string dish = null;
             if (table != null)
             {
@@ -160,6 +160,29 @@ namespace CityGame.Companies
             return g;
         }
 
+        /// <summary>What town people can still spend here today: the least of what is left for the shop, for its owner and for the whole town.</summary>
+        private long GuestMoney(Company c)
+        {
+            return Math.Min(Math.Min(ShopLeft(c), OwnerLeft(c)), CityBudget - TownSpent(Today));
+        }
+
+        private long PriceOf(GuestOrder g)
+        {
+            return g.basket != null ? g.basket.Total : g.table != null ? TablePrice(MarketPrice(g.dish)) : MarketPrice(g.dish);
+        }
+
+        /// <summary>What guests who wait now will still pay. The limits of a day count with it, or every table could spend the same last money.</summary>
+        private long Promised(Company shop, long owner)
+        {
+            long sum = 0;
+            for (int i = 0; i < guests.Count; i++)
+            {
+                GuestOrder g = guests[i];
+                sum += g.customer == 0 && (shop == null || g.company == shop) && (owner == 0 || g.company.owner == owner) ? PriceOf(g) : 0;
+            }
+            return sum;
+        }
+
         private void TellStaff(Company c, string text)
         {
             for (int i = 0; i < life.Players.Count; i++)
@@ -172,11 +195,11 @@ namespace CityGame.Companies
             }
         }
 
-        /// <summary>A place on a shelf with a dish (or this dish) that town people would pay for.</summary>
+        /// <summary>A place on a shelf with something that was cooked (or this dish) that town people would pay for.</summary>
         private bool Suits(StockPlace s, string dish)
         {
             ItemDef def = s != null && s.Free > 0 && s.price > 0 && s.price <= MarketPrice(s.item) ? Items.Find(s.item) : null;
-            return def != null && (dish == null ? def.use == "eat" : def.plain == dish);
+            return def != null && (dish == null ? Recipes.Find(def.plain) != null : def.plain == dish);
         }
 
         private long TablePrice(long price)
@@ -189,12 +212,13 @@ namespace CityGame.Companies
         {
             Fitting best = null;
             int place = 0;
+            long most = GuestMoney(g.company) + PriceOf(g);
             for (int i = 0; i < g.company.fittings.Count; i++)
             {
                 Fitting f = g.company.fittings[i];
                 for (int p = 0; f.kind == FittingKind.Shelf && f.placed && p < f.places.Length; p++)
                 {
-                    if (Suits(f.places[p], g.dish) && (best == null || Items.Find(f.places[p].item).star > Items.Find(best.places[place].item).star))
+                    if (Suits(f.places[p], g.dish) && (g.table != null ? TablePrice(f.places[p].price) : f.places[p].price) <= most && (best == null || Items.Find(f.places[p].item).star > Items.Find(best.places[place].item).star))
                     {
                         best = f;
                         place = p;

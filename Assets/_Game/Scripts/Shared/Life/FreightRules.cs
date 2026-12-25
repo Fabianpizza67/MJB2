@@ -16,6 +16,10 @@ namespace CityGame.Life
         /// <summary>A crate that nobody touches on the ground is cleared away after this long.</summary>
         public float ground_hours = 48f;
 
+        /// <summary>The most crates that exist at the same time, of one company and of everybody together.</summary>
+        public int most_crates_company = 100;
+        public int most_crates = 2000;
+
         /// <summary>Points of damage (all parts of a vehicle together) in one hit from which crates can break, and the chance for each crate.</summary>
         public float break_damage = 14f;
         public float break_percent = 35f;
@@ -32,6 +36,9 @@ namespace CityGame.Life
 
         /// <summary>Minutes that a driver has.</summary>
         public float ride_minutes = 45f;
+
+        /// <summary>The guarantee of a driver is what the goods are worth. For things without a known worth it is their price, up to this much for one.</summary>
+        public int unknown_worth_cents = 1000;
 
         /// <summary>The most that a delivery company can ask to start with and for a kilometre, and what a posted delivery can pay.</summary>
         public int most_start_cents = 20000;
@@ -52,6 +59,9 @@ namespace CityGame.Life
             crate_items = Mathf.Clamp(crate_items, 1, 200);
             car_litres_per_crate = Mathf.Clamp(car_litres_per_crate, 50f, 5000f);
             ground_hours = Mathf.Clamp(ground_hours, 0.1f, 720f);
+            most_crates_company = Mathf.Clamp(most_crates_company, 1, 10000);
+            most_crates = Mathf.Clamp(most_crates, 1, 20000);
+            unknown_worth_cents = Mathf.Clamp(unknown_worth_cents, 0, 1000000);
             break_damage = Mathf.Clamp(break_damage, 1f, 600f);
             break_percent = Mathf.Clamp(break_percent, 0f, 100f);
             most_offers = Mathf.Clamp(most_offers, 1, 100);

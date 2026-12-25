@@ -26,7 +26,7 @@
     { "id": "tomato", "name": "Tomato", "icon": "apple", "colour": "#D5402F", "stack": 20, "use": "eat", "hunger": 8, "thirst": 6, "keeps": 168, "stars": true },
     { "id": "pear", "name": "Pear", "icon": "apple", "colour": "#A9BE4A", "stack": 10, "use": "eat", "hunger": 12, "thirst": 6, "keeps": 240, "stars": true },
     { "id": "egg", "name": "Egg", "icon": "egg", "colour": "#EAD9C0", "stack": 12, "use": "", "hunger": 0, "thirst": 0, "keeps": 336, "stars": true },
-    { "id": "flour", "name": "Bag of flour", "icon": "sack", "colour": "#EFE9DC", "stack": 10, "use": "", "hunger": 0, "thirst": 0, "stars": true },
+    { "id": "flour", "name": "Bag of flour", "icon": "sack", "colour": "#EFE9DC", "stack": 20, "use": "", "hunger": 0, "thirst": 0, "stars": true },
     { "id": "sugar", "name": "Bag of sugar", "icon": "sack", "colour": "#F3F1EE", "stack": 10, "use": "", "hunger": 0, "thirst": 0 },
     { "id": "butter", "name": "Butter", "icon": "cheese", "colour": "#F0D980", "stack": 10, "use": "", "hunger": 0, "thirst": 0, "keeps": 480 },
     { "id": "ham", "name": "Ham", "icon": "cheese", "colour": "#D98A8A", "stack": 10, "use": "eat", "hunger": 20, "thirst": 0, "keeps": 168 },

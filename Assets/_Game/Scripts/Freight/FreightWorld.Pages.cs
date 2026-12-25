@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.Text;
 using CityGame.Companies;
 using CityGame.Economy;
 using CityGame.Life;
@@ -384,20 +383,25 @@ namespace CityGame.Freight
             page.text = "From " + seller.name + " for " + Money.Format(goods) + ", " + km.ToString("0.0", CultureInfo.InvariantCulture) + " km away. The money is set apart, and goes to them when the goods leave their storage.";
             page.input = "Number, or an amount like 12.50";
             page.Button("Change the number", "typed amount");
-            page.Button("Fetch it yourself: " + Money.Format(goods), "way 0 0", true);
+            // What is on the page goes along with the choice: nobody pays a price that they have not seen.
+            long unit = OffersOf(seller.id)[def.id];
+            page.Button("Fetch it yourself: " + Money.Format(goods), "way 0 0 " + unit + " 0", true);
             foreach (Company c in Companies.All)
             {
                 long fee = c.Can(Ability.Delivers) ? Fee(FreightWay.Carrier, c.id, 0, seller, buyer) : -1;
                 if (fee >= 0)
                 {
-                    page.Button("Brought by " + c.name + ": " + Money.Format(goods) + " + " + Money.Format(fee), "way 1 " + c.id, true);
+                    page.Button("Brought by " + c.name + ": " + Money.Format(goods) + " + " + Money.Format(fee), "way 1 " + c.id + " " + unit + " " + fee, true);
                 }
             }
-            page.Button("Post it for drivers, for the amount that you typed", "typed post", true);
+            page.Button("Post it for drivers, for the amount that you typed", "typed post " + unit, true);
             int minutes = Mathf.RoundToInt(Rules.courier_minutes + Rules.courier_minutes_per_km * km);
-            page.Button("Courier of the town, about " + minutes + " minutes: " + Money.Format(goods) + " + " + Money.Format(Fee(FreightWay.Courier, 0, 0, seller, buyer)), "way 3 0", true);
+            long courier = Fee(FreightWay.Courier, 0, 0, seller, buyer);
+            page.Button("Courier of the town, about " + minutes + " minutes: " + Money.Format(goods) + " + " + Money.Format(courier), "way 3 0 " + unit + " " + courier, true);
             return page.Button("Back", "back");
         }
+
+        private const string NewPrice = "The price has changed. Have another look.";
 
         private string OrderAct(LifePlayer player, string arg, string act, string typed)
         {
@@ -411,22 +415,32 @@ namespace CityGame.Freight
                     ? Go("coorder:" + buyer.id + "." + seller.id + "." + def.index + "." + n) : "Type a number from 1 to " + Rules.most_order_items + ".";
             }
             string answer;
-            if (act == "typed post")
+            string[] parts = act.Split(' ');
+            long unit = OffersOf(seller.id)[def.id];
+            if (parts.Length == 3 && parts[0] == "typed" && parts[1] == "post")
             {
                 if (!Money.TryParseEuros(typed, out long posted))
                 {
                     return "Type what a driver gets for it, like 12.50.";
                 }
+                if (Number(parts[2], 0) != unit)
+                {
+                    return NewPrice;
+                }
                 answer = Buy(player, buyer, seller, def.id, amount, FreightWay.Board, 0, posted);
             }
             else
             {
-                string[] parts = act.Split(' ');
-                if (parts.Length != 3 || parts[0] != "way" || !int.TryParse(parts[1], out int way) || way != 0 && way != 1 && way != 3)
+                if (parts.Length != 5 || parts[0] != "way" || !int.TryParse(parts[1], out int way) || way != 0 && way != 1 && way != 3)
                 {
                     return null;
                 }
-                answer = Buy(player, buyer, seller, def.id, amount, (FreightWay)way, Number(parts[2], 0), 0);
+                long carrier = Number(parts[2], 0);
+                if (Number(parts[3], 0) != unit || Number(parts[4], 0) != Fee((FreightWay)way, carrier, 0, seller, buyer))
+                {
+                    return NewPrice;
+                }
+                answer = Buy(player, buyer, seller, def.id, amount, (FreightWay)way, carrier, 0);
             }
             life.GoTo("cotrade:" + buyer.id);
             return answer;
@@ -451,7 +465,7 @@ namespace CityGame.Freight
                 }
                 else if (f.state == FreightState.Accepted && (f.way == FreightWay.Board || f.way == FreightWay.Carrier && Companies.Find(f.carrier) != null && Companies.Find(f.carrier).May(player.owner, Rights.Drive)))
                 {
-                    page.Button(text + ", guarantee " + Money.Format(f.unit * f.Open) + (f.way == FreightWay.Carrier ? " (for " + NameOf(f.carrier) + ")" : string.Empty), "ride " + f.id, true);
+                    page.Button(text + ", guarantee " + Money.Format(Each(f) * f.Open) + (f.way == FreightWay.Carrier ? " (for " + NameOf(f.carrier) + ")" : string.Empty), "ride " + f.id, true);
                 }
             }
             if (page.rows.Count == 0)
@@ -484,41 +498,6 @@ namespace CityGame.Freight
                 }
             }
             return page.Button("Back", "back");
-        }
-
-        // ---------------------------------------------------------------- admin
-
-        public static readonly string[] Commands = { "freights", "endfreight", "crates" };
-        public const string Help = "\nfreights - orders between companies that are not finished\nendfreight <number> - ends an order: all money goes back to where it belongs\ncrates - crates with goods, and where they are";
-
-        public string Admin(string by, string name, List<string> args)
-        {
-            StringBuilder text = new StringBuilder();
-            switch (name)
-            {
-                case "freights":
-                    foreach (FreightOrder f in orders.Values)
-                    {
-                        text.Append(text.Length > 0 ? "\n" : string.Empty).Append(f.id).Append('\t').Append(NameOf(f.seller)).Append(" to ").Append(NameOf(f.buyer)).Append('\t').Append(Line(f, false));
-                    }
-                    return text.Length > 0 ? text.ToString() : "No orders.";
-                case "crates":
-                    foreach (Crate c in crates.Values)
-                    {
-                        text.Append(text.Length > 0 ? "\n" : string.Empty).Append(c.id).Append('\t').Append(NameOf(c.company)).Append('\t').Append(ItemService.Amount(c.item, c.amount)).Append('\t')
-                            .Append(c.place == CratePlace.Vehicle ? "in vehicle " + c.holder : c.place == CratePlace.Carried ? "carried by " + life.NameOf(c.holder) : "at " + Math.Round(c.at.x) + ", " + Math.Round(c.at.z));
-                    }
-                    return text.Length > 0 ? text.ToString() : "No crates.";
-                case "endfreight":
-                    FreightOrder end = args.Count > 0 ? Order(Number(args[0], 0)) : null;
-                    if (end == null)
-                    {
-                        return "Usage: endfreight <number>. See freights.";
-                    }
-                    life.LogAdmin(by, "ended freight " + end.id);
-                    return Close(end, "ended by an admin");
-                default: return null;
-            }
         }
     }
 }

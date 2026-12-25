@@ -42,6 +42,10 @@ namespace CityGame.Life
     {
         private const float CheckSeconds = 0.25f;
         private const int LongestText = 120;
+
+        /// <summary>Characters of one page as it is sent, and the rows that always stay.</summary>
+        private const int LongestPage = 28000;
+        private const int ShortestList = 12;
         private const int MostSecondsAtOnce = 5;
 
         private readonly HashSet<ulong> here = new HashSet<ulong>();
@@ -367,7 +371,7 @@ namespace CityGame.Life
             RpcParams back = RpcTarget.Single(sender, RpcTargetUse.Temp);
             if (page != null)
             {
-                ShowRpc(phone, JsonUtility.ToJson(page), back);
+                ShowRpc(phone, Json(page), back);
             }
             else
             {
@@ -381,8 +385,26 @@ namespace CityGame.Life
             MenuPage page = life.Open(clientId, key, out _);
             if (page != null)
             {
-                ShowRpc(false, JsonUtility.ToJson(page), RpcTarget.Single(clientId, RpcTargetUse.Temp));
+                ShowRpc(false, Json(page), RpcTarget.Single(clientId, RpcTargetUse.Temp));
             }
+        }
+
+        /// <summary>
+        /// A message holds 64 KB and a character takes two bytes. A longer page would not arrive at all, so the end of a very long list is left out; the
+        /// last row stays, because that is the way back.
+        /// </summary>
+        internal static string Json(MenuPage page)
+        {
+            string json = JsonUtility.ToJson(page);
+            while (json.Length > LongestPage && page.rows.Count > ShortestList)
+            {
+                MenuRow last = page.rows[page.rows.Count - 1];
+                int keep = page.rows.Count * 3 / 4;
+                page.rows.RemoveRange(keep, page.rows.Count - keep);
+                page.Line("There is more than fits on this page.").rows.Add(last);
+                json = JsonUtility.ToJson(page);
+            }
+            return json;
         }
 
         // ---------------------------------------------------------------- client: hear

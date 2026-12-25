@@ -8,7 +8,7 @@ namespace CityGame.Companies
 {
     /// <summary>
     /// The food inspector: comes to kitchens at a random moment of the day, looks at dirt and spoiled food, and gives a fine for each of them. The fine goes
-    /// from the account of the company to the town, never more than there is.
+    /// from the account of the company to the town. What is not in it becomes a fine for the owner, so an empty account does not make dirt free.
     /// </summary>
     public sealed partial class CompanyWorld
     {
@@ -64,8 +64,12 @@ namespace CityGame.Companies
                 }
             }
             life.Store(change);
+            if (fine > paid)
+            {
+                life.GiveFine(c.owner, "food_hygiene", fine - paid, c.name, "Food inspector");
+            }
             Refresh(c);
-            string text = fine == 0 ? "The food inspector visited " + c.name + ": all is well." : "The food inspector visited " + c.name + " and found " + why + ". Fine: " + Money.Format(paid) + ". Clean up!";
+            string text = fine == 0 ? "The food inspector visited " + c.name + ": all is well." : "The food inspector visited " + c.name + " and found " + why + ". Fine: " + Money.Format(fine) + (paid < fine ? ", of which " + Money.Format(fine - paid) + " is for the owner" : string.Empty) + ". Clean up!";
             life.TellOwner(c.owner, text);
             TellStaff(c, text);
             return text;

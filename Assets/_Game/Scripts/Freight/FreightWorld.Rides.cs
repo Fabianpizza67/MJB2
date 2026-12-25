@@ -37,7 +37,7 @@ namespace CityGame.Freight
             {
                 return "That is for drivers of " + NameOf(f.carrier) + ".";
             }
-            long guarantee = f.unit * f.Open;
+            long guarantee = Each(f) * f.Open;
             LifeChange change = new LifeChange();
             string from = carrier != null ? AccountOf(carrier.id) : life.WalletOf(player.client);
             if (!CompanyWorld.Move(from, MoneyKind.Bank, CompanyWorld.Escrow, MoneyKind.Bank, guarantee, "Guarantee for a delivery", change))
@@ -82,6 +82,10 @@ namespace CityGame.Freight
             if (no != null || f == null || store == null || store.Company.id != f.seller || !Drives(player.owner, f))
             {
                 return no ?? "Stand at the storage of the supplier.";
+            }
+            if (store.Company.frozen || crates.Count >= Rules.most_crates)
+            {
+                return store.Company.frozen ? "The town froze this company." : TooMany;
             }
             int number = Math.Min(Math.Min(f.Open, Rules.crate_items), AmountIn(store, f.item));
             if (number <= 0)
@@ -173,9 +177,9 @@ namespace CityGame.Freight
             }
             long price = HarbourPrice(crate.item);
             int number = Math.Min(crate.amount, HarbourLeft(crate.item));
-            if (price <= 0 || number <= 0)
+            if (c.frozen || price <= 0 || number <= 0)
             {
-                return price <= 0 ? "The harbour does not buy that." : "The harbour has enough of that today. Tomorrow it buys again.";
+                return c.frozen ? "The town froze this company." : price <= 0 ? "The harbour does not buy that." : "The harbour has enough of that today. Tomorrow it buys again.";
             }
             string plain = Items.Find(crate.item).plain;
             string today = DutchTime.Day(life.Now());
@@ -190,6 +194,7 @@ namespace CityGame.Freight
             harbour[plain] = (today, had + number);
             change.Write(FreightTables.Harbour, plain, today, had + number);
             Companies.BookFreight(change, c.id, "harbour", cents, player.owner, what + " to the harbour");
+            Companies.SettleOwed(change, c.id);
             Lessen(change, crate, number);
             life.Store(change);
             Companies.ShowGoods(c.id);

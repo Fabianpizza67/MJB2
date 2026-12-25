@@ -14,6 +14,25 @@ namespace CityGame.Life.EditorTools
             LeavingInTheMiddle();
             WorkAfterReconnect();
             StolenCarGone();
+            LongPage();
+        }
+
+        /// <summary>A page with hundreds of rows is cut before it is sent: too long a message would not arrive at all.</summary>
+        private static void LongPage()
+        {
+            MenuPage page = new MenuPage { key = "test", title = "A very long list", text = "Everything in one page." };
+            for (int i = 0; i < 1500; i++)
+            {
+                page.Button("Row number " + i + " with a text that is about as long as most of them are", "choose " + i);
+            }
+            page.Button("Back", "back");
+            string json = LifeNet.Json(page);
+            MenuPage there = JsonUtility.FromJson<MenuPage>(json);
+            int n = there.rows.Count;
+            Check(json.Length * 2 < 60000 && n > 50 && there.rows[n - 1].act == "back" && there.rows[0].act == "choose 0" && there.rows[n - 2].text.Contains("more"), "a page of 1500 rows is cut to " + n + " rows, and the way back is still there");
+            MenuPage small = new MenuPage { title = "Short" };
+            small.Button("One", "one").Button("Back", "back");
+            Check(JsonUtility.FromJson<MenuPage>(LifeNet.Json(small)).rows.Count == 2, "a short page stays as it is");
         }
 
         private static void ClockKeepsTime()

@@ -217,6 +217,10 @@ namespace CityGame.Freight
             {
                 return "One of the two companies is closed or frozen now.";
             }
+            if (buyer.owed.Count > 0)
+            {
+                return "First the pay that is still owed must be paid.";
+            }
             int open = 0;
             foreach (FreightOrder o in orders.Values)
             {
@@ -239,6 +243,12 @@ namespace CityGame.Freight
             CompanyWorld.Ready(CompanyWorld.Escrow);
             long all = unit * amount + fee;
             string what = ItemService.Amount(item, amount);
+            // An order at the owner's other company is just another way to take money out.
+            string kept = seller.owner == buyer.owner ? Companies.KeptForPay(buyer, all) : null;
+            if (kept != null)
+            {
+                return kept;
+            }
             if (!CompanyWorld.Move(AccountOf(buyer.id), MoneyKind.Bank, CompanyWorld.Escrow, MoneyKind.Bank, all, "Order: " + what, change))
             {
                 return buyer.name + " does not have " + Money.Format(all) + " in its account.";
@@ -272,9 +282,9 @@ namespace CityGame.Freight
         public string Accept(LifePlayer player, FreightOrder f)
         {
             Company seller = f != null ? Companies.Find(f.seller) : null;
-            if (seller == null || f.state != FreightState.Asked || !seller.May(player.owner, Rights.Prices | Rights.Order))
+            if (seller == null || f.state != FreightState.Asked || seller.frozen || !seller.May(player.owner, Rights.Prices | Rights.Order))
             {
-                return "That cannot be accepted any more.";
+                return seller != null && seller.frozen ? "The town froze this company." : "That cannot be accepted any more.";
             }
             LifeChange change = new LifeChange();
             Company buyer = Companies.Find(f.buyer);
@@ -310,7 +320,7 @@ namespace CityGame.Freight
         public string Refuse(LifePlayer player, FreightOrder f)
         {
             Company seller = f != null ? Companies.Find(f.seller) : null;
-            return seller == null || f.packed > 0 || !seller.May(player.owner, Rights.Prices | Rights.Order) ? "That cannot be refused any more." : Close(f, "refused by the supplier");
+            return seller == null || f.packed > 0 || f.driver != 0 || !seller.May(player.owner, Rights.Prices | Rights.Order) ? "That cannot be refused any more." : Close(f, "refused by the supplier");
         }
 
         public string Cancel(LifePlayer player, FreightOrder f)
@@ -331,18 +341,7 @@ namespace CityGame.Freight
             CompanyWorld.Move(CompanyWorld.Escrow, MoneyKind.Bank, AccountOf(f.seller), MoneyKind.Bank, cents, "Supply: " + what, change);
             Companies.BookFreight(change, f.seller, "supply", cents, 0, what + " to " + NameOf(f.buyer));
             Companies.BookBuying(change, f.buyer, cents);
-        }
-
-        private void PayLoss(LifeChange change, FreightOrder f, int pieces)
-        {
-            long cents = Math.Min(f.guarantee, f.unit * pieces);
-            if (cents > 0)
-            {
-                CompanyWorld.Move(CompanyWorld.Escrow, MoneyKind.Bank, AccountOf(f.buyer), MoneyKind.Bank, cents, "Lost on the way", change);
-                f.guarantee -= cents;
-                Companies.BookFreight(change, f.buyer, "lost", cents, 0, ItemService.Amount(f.item, pieces) + " did not arrive: paid from the guarantee");
-                Companies.BookFreight(change, f.carrier, "lost", -cents, f.driver, ItemService.Amount(f.item, pieces) + " did not arrive");
-            }
+            Companies.SettleOwed(change, f.seller);
         }
 
         private string DriverAccount(FreightOrder f)
@@ -387,6 +386,7 @@ namespace CityGame.Freight
             {
                 CompanyWorld.Move(CompanyWorld.Escrow, MoneyKind.Bank, DriverAccount(f), MoneyKind.Bank, earned, "Delivery: " + what, change);
                 Companies.BookFreight(change, f.carrier, "delivery", earned, f.driver, what + " to " + NameOf(f.buyer));
+                Companies.SettleOwed(change, f.carrier);
             }
             if (f.guarantee > 0)
             {

@@ -33,6 +33,10 @@ namespace CityGame.Companies.EditorTools
             Staff bob = c.StaffOf(2);
             bob.rights = Rights.Restock;
             Check(rig.life.HasCarKey(2, bought) == false && rig.life.MayStart(2, bought) == false, "somebody at work without the box for driving has no key");
+            bob.rights = Rights.Order | Rights.Hire | Rights.Prices;
+            no = all.TakeVehicle(rig.life.Player(Bob), c, van.model, true, van.rent_cents, out none);
+            Check(none == null && all.GiveBack(rig.life.Player(Bob), c, bought.saved.id, all.VehicleValue(all.VehiclesOf(c)[0])).Contains("not a vehicle") && all.VehiclesOf(c).Count == 1,
+                "whoever orders goods does not buy or sell vans: " + no);
             bob.rights = Rights.Drive;
             Check(rig.life.HasCarKey(2, bought) == true && rig.life.MayStart(2, bought) == true, "with the box they have");
             VehicleEntry other = cars.Create(3, "x", 0, 0, new UnityEngine.Vector3(500f, 0f, 0f), 0f, true);
@@ -66,6 +70,32 @@ namespace CityGame.Companies.EditorTools
             Check(next.life.Companies.CompanyOfVehicle(rented.saved.id) != null && next.life.Companies.CompanyOfVehicle(bought.saved.id) == null, "after a restart the company still has the truck, and not the van");
             LifeDatabase.Same("company vehicles", rig);
 
+            // The end of a rent: what is broken, empty or not paid comes on the bill.
+            CompanyVehicle lent = all.VehiclesOf(c).Find(v => v.car == rented.saved.id);
+            Check(all.RentBill(lent) == 0, "a rented one that is as it was costs nothing at the end");
+            rented.saved.fuel = 0f;
+            rented.saved.engineBroken = true;
+            lent.unpaid = 1;
+            long bill = all.RentBill(lent);
+            Check(bill > truck.rent_cents + cars.RepairCost(rented) && cars.RepairCost(rented) > 0, "an empty tank, a broken engine and an open day: " + Money.Format(bill));
+            Check(all.TakeOut(ann, c, 100).Contains("rent"), "the owner takes no money out while rent is open");
+            Check(rig.Read(Ann, "covehicles:" + c.id).Contains(Money.Format(bill) + " for damage"), "the page says what it costs");
+            before = wallet.GetBank(c.Account);
+            no = all.GiveBack(ann, c, rented.saved.id, 0);
+            Check(all.VehiclesOf(c).Count == 1 && wallet.GetBank(c.Account) == before, "it cannot be given back as if nothing happened: " + no);
+            Spend(wallet, c, before - 1);
+            no = all.GiveBack(ann, c, rented.saved.id, bill);
+            Check(all.VehiclesOf(c).Count == 1 && no.Contains("damage"), "nor without the money for it: " + no);
+            wallet.TryTransfer(WalletAccounts.External, MoneyKind.Bank, c.Account, MoneyKind.Bank, before - 1, "test");
+            all.PutIn(ann, c, 1000);
+            Check(lent.unpaid == 0 && wallet.GetBank(c.Account) == before + 1000 - truck.rent_cents, "money that is put in pays the open day first");
+            bill = all.RentBill(lent);
+            before = wallet.GetBank(c.Account);
+            yes = all.GiveBack(ann, c, rented.saved.id, bill);
+            Check(all.VehiclesOf(c).Count == 0 && before - wallet.GetBank(c.Account) == bill && cars.FindId(rented.saved.id) == null, "with the bill paid it is over: " + yes);
+            LifeDatabase.Same("the end of a rent", rig);
+
+            all.TakeVehicle(ann, c, truck.model, true, truck.rent_cents, out rented);
             wallet.TryTransfer(c.Account, MoneyKind.Bank, WalletAccounts.External, MoneyKind.Bank, wallet.GetBank(c.Account), "test");
             all.Remove(c, "Tester");
             Check(all.CompanyOfVehicle(rented.saved.id) == null && cars.FindId(rented.saved.id) == null, "a company that stops has no vehicles any more");

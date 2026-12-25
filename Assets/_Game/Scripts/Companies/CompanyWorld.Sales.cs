@@ -46,6 +46,19 @@ namespace CityGame.Companies
                 return n;
             }
         }
+
+        /// <summary>Something in it is from this place.</summary>
+        public bool Has(Fitting fitting, int place)
+        {
+            for (int i = 0; i < lines.Count; i++)
+            {
+                if (lines[i].fitting == fitting && lines[i].place == place)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
     }
 
     /// <summary>
@@ -318,6 +331,7 @@ namespace CityGame.Companies
             day.sales++;
             day.tax += tax;
             WriteDay(change, day);
+            SettleOwed(change, c.id);
             Floored(c);
             life.Notify(c.owner, LifeView.Phone);
         }

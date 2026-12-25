@@ -62,7 +62,11 @@ namespace CityGame.Papers
                 ContractSigner s = c.signers[i];
                 rows.Add("Signer: " + life.Person(s.account).username + (s.at.HasValue ? ", signed as " + s.name + " on " + DutchTime.FromUtc(s.at.Value).ToString("d-M-yyyy H:mm") : ", not signed"));
             }
-            rows.AddRange(c.text.Split('\n'));
+            // What players wrote gets a line in front, so it can never look like a signature.
+            foreach (string line in c.text.Split('\n'))
+            {
+                rows.Add("| " + line);
+            }
             return string.Join("\n", rows);
         }
 

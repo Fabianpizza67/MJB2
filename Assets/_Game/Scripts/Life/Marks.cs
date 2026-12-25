@@ -23,6 +23,12 @@ namespace CityGame.Life
             return def != null && def.keeps > 0f ? Minute(now) + Mathf.CeilToInt(def.keeps * 60f) : 0;
         }
 
+        /// <summary>Food that is past its minute and is not called spoiled yet. The number of a paper means something else.</summary>
+        public static bool Off(string item, int mark, int nowMinute)
+        {
+            return mark != 0 && mark <= nowMinute && item != Items.Spoiled && Items.Find(item)?.keeps > 0f;
+        }
+
         /// <summary>The number of two piles together: the average, rounded down. Mixing old with new never makes anything fresher than it was.</summary>
         public static int Join(int a, int markA, int b, int markB)
         {

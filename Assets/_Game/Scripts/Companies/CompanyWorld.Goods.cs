@@ -104,10 +104,13 @@ namespace CityGame.Companies
                 for (int p = 0; p < f.places.Length; p++)
                 {
                     StockPlace s = f.places[p];
-                    // What is in somebody's basket waits until it is paid or put back.
-                    if (s == null || s.mark == 0 || s.mark > now || s.reserved > 0 || s.item == Items.Spoiled)
+                    if (s == null || !Marks.Off(s.item, s.mark, now))
                     {
                         continue;
+                    }
+                    if (s.reserved > 0)
+                    {
+                        LetGo(f, p);
                     }
                     if (s.amount == 0)
                     {
@@ -124,7 +127,7 @@ namespace CityGame.Companies
                 List<string> old = null;
                 foreach (KeyValuePair<string, Pile> pair in c.boxes[box])
                 {
-                    if (pair.Value.mark != 0 && pair.Value.mark <= now)
+                    if (Marks.Off(pair.Key, pair.Value.mark, now))
                     {
                         (old = old ?? new List<string>()).Add(pair.Key);
                     }
@@ -145,6 +148,51 @@ namespace CityGame.Companies
             life.Store(change);
             Floored(c);
             life.TellOwner(c.owner, gone + " things of " + c.name + " went off. Throw them away: spoiled food cannot be sold.");
+        }
+
+        /// <summary>
+        /// Something went off while it was set apart: customers turn around, plates go back and baskets are emptied. Food never stays good longer because
+        /// somebody has it in a basket or ordered it by phone.
+        /// </summary>
+        private void LetGo(Fitting f, int place)
+        {
+            for (int i = visits.Count - 1; i >= 0; i--)
+            {
+                ShopVisit v = visits[i];
+                if (v.basket.Has(f, place))
+                {
+                    visits.RemoveAt(i);
+                    Release(v.basket);
+                    VisitChanged?.Invoke(v, false);
+                }
+            }
+            for (int i = guests.Count - 1; i >= 0; i--)
+            {
+                GuestOrder g = guests[i];
+                if (g.basket == null || !g.basket.Has(f, place))
+                {
+                    continue;
+                }
+                if (g.customer == 0)
+                {
+                    PutBack(g);
+                    continue;
+                }
+                life.TellOwner(g.customer, "What you ordered at " + g.company.name + " went off. Order something else.");
+                SendAway(g, null);
+            }
+            leaving.Clear();
+            foreach (KeyValuePair<ulong, Basket> pair in baskets)
+            {
+                if (pair.Value.Has(f, place))
+                {
+                    leaving.Add(pair.Key);
+                }
+            }
+            for (int i = 0; i < leaving.Count; i++)
+            {
+                EmptyBasket(leaving[i], "Something in your basket just went off, so your things were put back.");
+            }
         }
 
         /// <summary>Only spoiled food goes in the bin like this, so a wrong click never costs good things.</summary>
@@ -181,7 +229,8 @@ namespace CityGame.Companies
                     continue;
                 }
                 World.Island.IslandBuilding b = ShopFloor.Of(c.premises.building);
-                float far = ShopFloor.Inside(b, at, 0.5f) ? 0f : new Vector2(at.x - b.Origin.x, at.z - b.Origin.z).magnitude - ReachOf(b);
+                // Inside a building it is always that building, never the neighbour, also with the back against the wall between them.
+                float far = ShopFloor.Inside(b, at, 0f) ? float.MinValue : ShopFloor.Inside(b, at, 0.5f) ? -1000f : new Vector2(at.x - b.Origin.x, at.z - b.Origin.z).magnitude - ReachOf(b);
                 if (far <= metres && far < nearest)
                 {
                     nearest = far;

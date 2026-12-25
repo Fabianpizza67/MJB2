@@ -203,6 +203,11 @@ namespace CityGame.Farms
             }
             if (crop.kind == "animal")
             {
+                if (more && f.fed.HasValue && f.fed.Value > life.Now())
+                {
+                    // The feed that is there is shared with the new one, so nobody feeds one and then buys the others.
+                    f.fed = life.Now().AddHours((f.fed.Value - life.Now()).TotalHours * f.animals / (f.animals + 1));
+                }
                 f.animals++;
                 Done(f, change);
                 return "There " + (f.animals == 1 ? "is one " + crop.id : "are " + f.animals + " " + crop.id + "s") + " on the field now. They only give something while they are fed.";
@@ -249,7 +254,7 @@ namespace CityGame.Farms
         public string Clear(LifePlayer player, FarmField f)
         {
             Company c = CompanyOf(f);
-            if (c == null || !c.May(player.owner, Rights.Office))
+            if (c == null || !c.May(player.owner, Rights.Manage))
             {
                 return "You may not do that.";
             }
@@ -343,7 +348,7 @@ namespace CityGame.Farms
                 if (n > 0)
                 {
                     pack.Take(wheat, n, change);
-                    // Flour takes the room of the wheat: they stack the same.
+                    // Flour takes the room of the wheat: they stack the same (see the self-test).
                     pack.Put(Items.WithStars("flour", star), n, change);
                 }
             }

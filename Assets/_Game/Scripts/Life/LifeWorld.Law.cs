@@ -84,7 +84,7 @@ namespace CityGame.Life
         private string OffenceName(string id)
         {
             OffenceEntry offence = config.Offence(id);
-            return offence != null ? offence.name : id;
+            return offence != null ? offence.name : id.Replace('_', ' ');
         }
 
         // ---------------------------------------------------------------- fines

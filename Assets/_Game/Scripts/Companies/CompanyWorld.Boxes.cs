@@ -55,9 +55,25 @@ namespace CityGame.Companies
             return c.owner != player.owner ? "That is not yours." : EmptyBox(player, c, 0, act.StartsWith("send ", StringComparison.Ordinal));
         }
 
+        /// <summary>Goods that have to leave a place go to the storage at the town hall. Emptying it costs the fee again, also when it was paid for older goods.</summary>
+        internal static void ToStorage(LifeChange change, Company c, string item, int amount, int mark)
+        {
+            AddToBox(change, c, 0, item, amount, mark);
+            if (c.boxPaid && amount > 0)
+            {
+                c.boxPaid = false;
+                WriteCompany(change, c);
+            }
+        }
+
         /// <summary>Goods from the town hall or the harbour into the pockets of somebody, or into the crates of the shop.</summary>
         public string EmptyBox(LifePlayer player, Company c, int box, bool toShop)
         {
+            if (c.closed)
+            {
+                // What it has is for the people that it still owes.
+                return ClosedText(c);
+            }
             if (c.boxes[box].Count == 0)
             {
                 return "There is nothing left.";

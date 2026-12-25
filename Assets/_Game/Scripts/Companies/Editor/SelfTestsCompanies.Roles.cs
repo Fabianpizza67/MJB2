@@ -9,6 +9,12 @@ namespace CityGame.Companies.EditorTools
     /// <summary>Roles with tick boxes, people from before there were roles, and what happens when pay stays owed: closing and the auction.</summary>
     public static partial class SelfTestsCompanies
     {
+        /// <summary>Money leaves the account of a company in a way that no player can use.</summary>
+        private static void Spend(TestWalletService wallet, Company c, long cents)
+        {
+            wallet.TryTransfer(c.Account, MoneyKind.Bank, WalletAccounts.External, MoneyKind.Bank, cents, "test");
+        }
+
         private static void Work(LifeRig rig, Company c, ulong who, int minutes)
         {
             rig.life.BeginDuty(rig.life.Player(who), c.Duty, 0);
@@ -122,7 +128,7 @@ namespace CityGame.Companies.EditorTools
             all.SetOpen(rig.life.Player(Ann), c, false);
             Work(rig, c, Bob, 16);
             // Every midnight costs 20 euros of rent; the pay of 60 euros comes first and does not fit after the first rent.
-            all.TakeOut(rig.life.Player(Ann), c, 1);
+            Spend(wallet, c, 1);
             Midnight(rig);
             Check(c.owed.Count == 1 && !c.closed && wallet.GetBank(c.Account) == 3999, "the pay is owed: " + wallet.GetBank(c.Account));
             Midnight(rig);

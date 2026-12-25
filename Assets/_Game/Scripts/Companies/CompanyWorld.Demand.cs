@@ -169,6 +169,8 @@ namespace CityGame.Companies
                     if (c != null)
                     {
                         ownerSpent[c.owner] = (ownerSpent.TryGetValue(c.owner, out long before) ? before : 0) + d.npc;
+                        // What came while nobody was there is not written down apart: after a restart all of it counts, never less.
+                        aloneSpent[c.id] = d.npc;
                     }
                 }
             }
@@ -182,7 +184,13 @@ namespace CityGame.Companies
             {
                 left -= visits[i].company.owner == c.owner ? visits[i].basket.Total : 0;
             }
-            return left;
+            return left - Promised(null, c.owner);
+        }
+
+        private void TownSpends(Company c, long cents)
+        {
+            Dictionary<long, long> owners = OwnersToday();
+            owners[c.owner] = (owners.TryGetValue(c.owner, out long spent) ? spent : 0) + cents;
         }
 
         /// <summary>While nobody of the company is here also the most of a day is only that small part.</summary>
@@ -242,7 +250,7 @@ namespace CityGame.Companies
             {
                 sum += visits[i].basket.Total;
             }
-            return sum;
+            return day == Today ? sum + Promised(null, 0) : sum;
         }
 
         private long ShopLeft(Company c)
@@ -252,7 +260,7 @@ namespace CityGame.Companies
             {
                 left -= visits[i].company == c ? visits[i].basket.Total : 0;
             }
-            return left;
+            return left - Promised(c, 0);
         }
 
         /// <summary>
@@ -415,8 +423,7 @@ namespace CityGame.Companies
                 Floored(c);
                 return;
             }
-            Dictionary<long, long> owners = OwnersToday();
-            owners[c.owner] = (owners.TryGetValue(c.owner, out long spent) ? spent : 0) + basket.Total;
+            TownSpends(c, basket.Total);
             Sold(change, c, basket, 0, true, 0, "a customer");
             life.Store(change);
         }

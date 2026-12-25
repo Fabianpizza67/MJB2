@@ -81,6 +81,7 @@ namespace CityGame.Freight
             }
             life.TownRules.Add(CourierRule, "What the courier of the town asks to start with, in cents", 0d, 1000000d, () => Rules.courier_start_cents);
             life.TownRules.Add(HarbourRule, "How much the harbour buys a day, in percent of the normal number", 0d, 1000d, () => 100d);
+            MoreTime();
             LoadTrade(data);
             AddCrateMenus();
             AddOrderMenus();
