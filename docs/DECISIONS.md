@@ -3100,3 +3100,15 @@ Build 17 is build 16 after a hunt for bugs. Nothing new was added. The protocol 
 - **Fittings may stand right in front of each other,** so a cash register can be walled in. It still works from 3 metres, and the owner can move the fittings.
 - **A client that joins while a bus is passing something** sees that bus as solid until it is past.
 - **The piers of the marina** do not count as part of the map for `moveplayer`; walking there is fine.
+
+### Checked, and what not (25 December)
+
+- **Real clients against the built test server** with a real MariaDB, up to three players: a new farm from the town hall to 128 wheat; jobs; a bakery and a restaurant from worktop to paid at the register; staff; a supply deal, fetched and with a posted driver; the harbour; a tractor rented,
+  bought and sold with crates in it; the car market; the bus with checking out; a boat; contracts; a home with rent, a sale and a loan, roommates, eviction and storage; a burglary; a furniture company with an order and a refund.
+- **Attacked:** up to 20 clicks at once on buying, renting, paying, hiring and signing; two players at the same car, bread, crate, delivery and house; the server killed while a crate was put down, with crates in a tractor, during a car sale, at sea, after an order and after a signature; a
+  driver whose game was killed with a crate in the arms; five nights with everybody offline, made by moving dates in the scratch database. The money in all accounts and the number of goods were right every time.
+- **F10 Town settings** came back after a normal stop and after a kill.
+- **Server load** with three players and about 200 people of the town: 9 percent of one core, 308 MB, 1.3 ms per frame.
+- **Police with real clients:** a signal, driving on, a chase, an arrest and the cell. The search and the escape were only shown in the self-tests, because the test player drives too badly to get away.
+- **Not checked:** people instead of test players, a midnight on a running server, more than three players, a controller, a Mac, a weak laptop, the packed build 17 itself (the test build has the same code), the Linux server, and a copy of the live database.
+- **Build 17 is ready in `Builds`** (server, three clients, `release-ready`), from a clean copy of commit d4a1406 with only the domain in `ServerEndpoint.cs` different. Not published, deployed or pushed. Build 16 is in `Builds\Build-16-kept`, compared byte for byte.
