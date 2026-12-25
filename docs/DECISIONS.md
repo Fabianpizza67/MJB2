@@ -3113,3 +3113,18 @@ Build 17 is build 16 after a hunt for bugs. Nothing new was added. The protocol 
   73 seconds; near the town hall another patrol saw them and arrested them. Outrunning them by driving was not shown.
 - **Not checked:** people instead of test players, a midnight on a running server, more than three players, a controller, a Mac, a weak laptop, the packed build 17 itself (the test build has the same code), the Linux server, and a copy of the live database.
 - **Build 17 is ready in `Builds`** (server, three clients, `release-ready`), from a clean copy of commit d4a1406 with only the domain in `ServerEndpoint.cs` different. Not published, deployed or pushed. Build 16 is in `Builds\Build-16-kept`, compared byte for byte.
+
+## Build 17 published and twenty-first deployment: protocol 23 is live (decisions made while unattended)
+
+- **Published** on 25 December 2026 as release v17 with `tools\publish-update.cmd`, and **deployed** right after it with migrations 032 and 033. Nobody was online; the server was away for about 7 seconds. No branch was pushed; firewall, nginx, router, Docker and the four settings files were left alone.
+- The script stopped at its last step again because GitHub's public "latest" address was slow; 42 seconds later it was right. Checked without logging in: build 17, protocol 23, size and sha256 of all three archives. No Discord webhook is set, so nothing was posted.
+- **The builds match the code** of commit d4a1406: they are the same files as the ones built from a clean copy of it, and only the domain in `ServerEndpoint.cs` differs.
+- **Copy test first,** with the Linux server on a copy of the live database, on ports the firewall does not let in: it ran 032 and 033 by itself and 95 of the 97 tables stayed the same, row by row (the others are the list of migrations and the marker of the last write). Two test clients made accounts there; one rented a
+  home and signed the contract, the other started a farm and rented a field, and the money was right. The server of build 15 then started on that same database and changed nothing.
+- **Admin API:** on a copy with a made up owner: pairing, all seven overviews, commands and the question before a restart. Live only that everything without the right key gets 401, and that the phone is still paired.
+- **The packed Windows client** reached the login screen; the saved settings of the real game are the same as before.
+- **Rollback copies and backups:** see SERVER.md. `game.old` became `kept-protocol21-gameold`, `previous5` became `kept-protocol17`, and the oldest nightly was renamed to `kept-city-20261223-104432.sql.gz`. Nothing was deleted.
+- **Live checks:** protocol 23, /health ok also from outside, protocol 22 is told to update, no restarts, no errors, 1 % of the processor core and 296 MB. 91 of the 97 tables are identical, money included; in the others only the migrations, one line of the admin log, times of saving and the resting height of cars (less than a millimetre) changed.
+- **Admin app 1.2** (code 3) was built and signed with the same key as 1.1, in `Builds/Admin/CityAdmin.apk`; 1.1 is kept next to it. It was not installed on a phone.
+- **Not tested:** logging in to the live server with build 17, the Mac and Linux clients, and the update from build 15 by the button.
+- The scratch databases, their users and the working folder on the VM were removed by name.
