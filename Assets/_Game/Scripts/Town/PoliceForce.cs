@@ -16,6 +16,7 @@ namespace CityGame.Town
                 case "hit_person":
                 case "assault": return 3;
                 case "car_theft":
+                case "car_alarm":
                 case "burglary":
                 case "bike_theft":
                 case "pickpocket":

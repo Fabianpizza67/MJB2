@@ -24,6 +24,8 @@ namespace CityGame.Life
             VehicleService.KeyRule = life.HasCarKey;
             VehicleService.StartRule = life.MayStart;
             VehicleService.HandsRule = Hands;
+            VehicleService.NoKeyRule = life.Cars.Theft.NoKey;
+            VehicleService.AwayRule = car => life.Cars.Theft.IsAway(car.saved.id);
             PhoneService.HandsRule = PhoneHands;
             VehicleService.Removed += OnCarGone;
             life.Cars.Begin();
@@ -38,6 +40,8 @@ namespace CityGame.Life
             VehicleService.KeyRule = null;
             VehicleService.StartRule = null;
             VehicleService.HandsRule = null;
+            VehicleService.NoKeyRule = null;
+            VehicleService.AwayRule = null;
             PhoneService.HandsRule = null;
             VehicleService.Removed -= OnCarGone;
             life.Cars.End();

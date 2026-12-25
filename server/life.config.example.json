@@ -204,7 +204,6 @@
         "pickpocket_most_cents": 5000,
         "pickpocket_poor_below_cents": 2000,
         "pickpocket_notice_seconds": 6.0,
-        "car_break_wait_minutes": 2.0,
         "robbery_seconds": 20.0,
         "robbery_least_cents": 8000,
         "robbery_most_cents": 20000,
@@ -891,6 +890,36 @@
         "test_minor_faults": 4,
         "police_requires_licence": true
     },
+    "theft": {
+        "start_most_percent": 75.0,
+        "start_least_percent": 25.0,
+        "immobiliser_percent": 20.0,
+        "wire_seconds": 25.0,
+        "wire_mistakes": 2,
+        "retry_seconds": 12.0,
+        "retry_immobiliser_seconds": 25.0,
+        "alarm_factory_percent": 65.0,
+        "alarm_bought_percent": 90.0,
+        "alarm_none_percent": 5.0,
+        "alarm_more_percent": 15.0,
+        "notice_seconds": 150.0,
+        "owner_wait_hours": 3.0,
+        "away_wait_hours": 72.0,
+        "away_percent": 20.0,
+        "busy_minutes": 30.0,
+        "alarm_cents": 35000,
+        "immobiliser_cents": 30000,
+        "tracker_cents": 20000,
+        "chop_percent": 12.0,
+        "chop_most_cents": 90000,
+        "chop_wait_hours": 20.0,
+        "chop_cars_per_day": 4,
+        "back_percent": 15.0,
+        "back_least_cents": 2500,
+        "back_most_cents": 120000,
+        "back_minutes": 10.0,
+        "back_driven_minutes": 30.0
+    },
     "water": {
         "tow_cents": 7500,
         "boats": [
@@ -1103,6 +1132,13 @@
         "arrest_most_minutes": 12.0,
         "ambulance_seconds": 14.0,
         "officer_metres": 300.0,
-        "officer_seconds": 45.0
+        "officer_seconds": 45.0,
+        "chase_cars_most": 6,
+        "chase_cars_total": 18,
+        "road_blocks": 1,
+        "spike_strips": 1,
+        "police_dogs": 1,
+        "helicopter": 1,
+        "police_appear_metres": 70.0
     }
 }

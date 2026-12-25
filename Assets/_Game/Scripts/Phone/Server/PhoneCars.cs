@@ -25,7 +25,7 @@ namespace CityGame.Phones
                         continue;
                     }
                     VehicleModelConfig model = VehicleConfigStore.Current.Model(car.modelIndex);
-                    if (!HasTracker(model))
+                    if (Life.LifeWorld.Exists && Life.LifeWorld.Current.Cars.Theft.IsAway(car.saved.id) || !HasTracker(car))
                     {
                         untracked++;
                         continue;
@@ -35,6 +35,12 @@ namespace CityGame.Phones
                 }
             }
             return new PhoneCarsView { cars = cars.ToArray(), untracked = untracked };
+        }
+
+        /// <summary>From the factory, or built in by the garage.</summary>
+        public static bool HasTracker(VehicleEntry car)
+        {
+            return HasTracker(VehicleConfigStore.Current.Model(car.modelIndex)) || Life.LifeWorld.Exists && Life.LifeWorld.Current.Cars.Theft.HasTracker(car.saved.id);
         }
 
         public static bool HasTracker(VehicleModelConfig model)

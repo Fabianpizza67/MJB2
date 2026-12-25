@@ -15,6 +15,7 @@ namespace CityGame.Life
         private readonly List<Detention> detentions = new List<Detention>();
         private readonly List<Crime> crimes = new List<Crime>();
         private readonly Dictionary<long, long> stolen = new Dictionary<long, long>();
+        private readonly Dictionary<long, DateTime> stolenSince = new Dictionary<long, DateTime>();
         private readonly Dictionary<long, double> cameraAgain = new Dictionary<long, double>();
         private long nextLawId = 1;
         private float saveFinesIn = 60f;
@@ -55,6 +56,7 @@ namespace CityGame.Life
             foreach (LifeRow r in data.Rows(LifeTables.Stolen))
             {
                 stolen[r.Long(0)] = r.Long(2);
+                stolenSince[r.Long(0)] = r.Time(1) ?? DateTime.UtcNow;
             }
         }
 

@@ -83,6 +83,11 @@ namespace CityGame.Life
         public static readonly LifeTable Stations = new LifeTable("filling_stations", 1, false, 0, "station_id", "owner_id", "litres", "kwh", "earned_cents");
         public static readonly LifeTable DrivingTests = new LifeTable("driving_tests", 1, false, 0, "vehicle_id", "account_id", "paid_cents", "started_at");
 
+        // Migration 036.
+        public static readonly LifeTable CarGuards = new LifeTable("car_guards", 1, false, 0,
+            "vehicle_id", "alarm", "immobiliser", "tracker", "last_at", "last_by", "taken_by", "taken_at", "held", "fee_cents");
+        public static readonly LifeTable CarThefts = new LifeTable("car_thefts", 1, true, 1000, "id", "at", "kind", "vehicle_id", "owner_id", "thief_id", "amount_cents");
+
         // Migration 019.
         public static readonly LifeTable Boats = new LifeTable("boats", 1, false, 0,
             "id", "owner_id", "model", "paint", "fuel", "x", "z", "yaw", "locked", "sunk", "price_cents", "bought_at");
@@ -135,7 +140,7 @@ namespace CityGame.Life
         {
             Citizens, Slots, Drops, Jobs, Duty, Pay, Fines, Records, Detentions, Crimes, Stolen, Gear, FirstHour,
             Companies, CompanyStaff, CompanyKeys, Premises, Fittings, Stock, Boxes, Orders, Bought, CompanyDays, Owed, CompanyLedger, TownLedger,
-            CarPapers, CarAdverts, CarSales, Licences, Stations, DrivingTests,
+            CarPapers, CarAdverts, CarSales, Licences, Stations, DrivingTests, CarGuards, CarThefts,
             Boats, BoatKeys, BoatRentals, BoatBeds, RaceStakes, RaceRecords, RaceLog,
             Bikes, FarmFields, FarmStore,
             CompanyRoles, AuctionLots, TownRules,

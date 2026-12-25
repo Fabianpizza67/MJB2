@@ -219,9 +219,9 @@ namespace CityGame.Life
                     page.Button("Look up " + car.saved.plate, "plate " + car.saved.plate);
                     page.Button("Let somebody in handcuffs get out", "out " + car.saved.plate);
                 }
-                else if (CanBreak(player, car) == null)
+                else
                 {
-                    page.Button("Break open the lock", "break " + car.saved.plate);
+                    Cars.Theft.Rows(player, car, page);
                 }
             }
             if (police && player.radar != null && Clock() - player.radar.at < RadarFresh)
@@ -245,19 +245,8 @@ namespace CityGame.Life
             {
                 case "rescue":
                     return Rescue(player, rest);
-                case "break":
-                    VehicleEntry car = CarNear(player.client);
-                    if (car == null || car.saved.plate != rest)
-                    {
-                        return "The car is too far away.";
-                    }
-                    string no = CanBreak(player, car);
-                    if (no != null)
-                    {
-                        return no;
-                    }
-                    goTo = "lock:" + car.saved.id;
-                    return null;
+                case "smash":
+                    return Cars.Theft.Smash(player, rest);
                 case "steal":
                     LifePlayer victim = Close(player, rest);
                     if (victim == null)

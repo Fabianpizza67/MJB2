@@ -127,7 +127,6 @@ namespace CityGame.Life
         public long pickpocket_most_cents = 5000;
         public long pickpocket_poor_below_cents = 2000;
         public float pickpocket_notice_seconds = 6f;
-        public float car_break_wait_minutes = 2f;
         public float robbery_seconds = 20f;
         public long robbery_least_cents = 8000;
         public long robbery_most_cents = 20000;
@@ -161,6 +160,7 @@ namespace CityGame.Life
         public PaperRules papers = new PaperRules();
         public FarmRules farm = new FarmRules();
         public CarTradeRules cars = new CarTradeRules();
+        public TheftRules theft = new TheftRules();
         public WaterRules water = new WaterRules();
         public FreightRules freight = new FreightRules();
         public HousingRules housing = new HousingRules();
@@ -243,6 +243,7 @@ namespace CityGame.Life
             papers.Limit();
             farm.Limit();
             cars.Limit();
+            theft.Limit();
             water.Limit();
             freight.Limit();
             housing.Limit();

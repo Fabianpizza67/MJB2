@@ -71,6 +71,9 @@ namespace CityGame.Life
         public Action<ulong, Vector3, float> Place = DefaultPlace;
         public Func<DateTime> Now = () => DateTime.UtcNow;
 
+        /// <summary>Shows somebody a page without being asked (connection, key of the page).</summary>
+        public Action<ulong, string> ShowPage = (client, key) => LifeNet.Instance?.ServerShow(client, key);
+
         public LifeWorld(ILifePersistence persistence, LifeData data, LifeConfig config = null)
         {
             this.persistence = persistence;

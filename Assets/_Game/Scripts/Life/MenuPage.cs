@@ -45,6 +45,9 @@ namespace CityGame.Life
         /// <summary>Another number is another bar: it starts from the beginning.</summary>
         public int barId;
 
+        /// <summary>The wires of a car, drawn above the choices. No left side: nothing to draw.</summary>
+        public WireView wires = new WireView();
+
         public MenuPage Line(string line)
         {
             rows.Add(new MenuRow { text = line });
@@ -62,6 +65,16 @@ namespace CityGame.Life
             rows.Add(new MenuRow { text = line, act = act, icon = item.icon, colour = item.colour });
             return this;
         }
+    }
+
+    /// <summary>Loose wires on the left and contacts on the right (numbers of <see cref="WireBook"/>), how many are joined, and the seconds that are left.</summary>
+    [Serializable]
+    public sealed class WireView
+    {
+        public int[] left = new int[0];
+        public int[] right = new int[0];
+        public int at;
+        public float seconds;
     }
 
     [Serializable]

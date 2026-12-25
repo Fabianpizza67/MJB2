@@ -9,7 +9,9 @@ namespace CityGame.Vehicles
         /// <summary>The owner looks for the car: the lights flash and the horn sounds once.</summary>
         Find = 0,
         /// <summary>The car warms up: a little white vapour at the back.</summary>
-        Heat = 1
+        Heat = 1,
+        /// <summary>Somebody broke in: the horn and the lights, over and over.</summary>
+        Alarm = 2
     }
 
     /// <summary>Short effects the server sends to everybody. They do not change the lamps the driver chose.</summary>
@@ -17,10 +19,12 @@ namespace CityGame.Vehicles
     {
         private const float FindSeconds = 3f;
         private const float HonkSeconds = 0.35f;
+        public const float AlarmSeconds = 24f;
         private const float FlashSeconds = 0.3f;
         private const float VapourSeconds = 6f;
 
         private float findStart = float.NegativeInfinity;
+        private float alarmStart = float.NegativeInfinity;
         private ParticleSystem vapour;
         private float vapourUntil;
 
@@ -29,6 +33,13 @@ namespace CityGame.Vehicles
         {
             get
             {
+                float rings = Time.unscaledTime - alarmStart;
+                if (rings <= AlarmSeconds)
+                {
+                    bool on = Mathf.Repeat(rings, 1f) < 0.5f;
+                    int all = VehicleLamps.IndicatorLeft | VehicleLamps.IndicatorRight | (on ? VehicleLamps.Headlights | VehicleLamps.Horn : 0);
+                    return (ushort)(lamps.Value & ~(VehicleLamps.Headlights | VehicleLamps.HighBeam) | all);
+                }
                 float since = Time.unscaledTime - findStart;
                 if (since > FindSeconds)
                 {
@@ -40,7 +51,7 @@ namespace CityGame.Vehicles
             }
         }
 
-        public bool IsSignalling => Time.unscaledTime - findStart <= FindSeconds;
+        public bool IsSignalling => Time.unscaledTime - findStart <= FindSeconds || Time.unscaledTime - alarmStart <= AlarmSeconds;
 
         public bool HasVapour => Time.unscaledTime < vapourUntil;
 
@@ -58,6 +69,11 @@ namespace CityGame.Vehicles
             if (signal == VehicleSignal.Find)
             {
                 findStart = Time.unscaledTime;
+                return;
+            }
+            if (signal == VehicleSignal.Alarm)
+            {
+                alarmStart = Time.unscaledTime;
                 return;
             }
             vapourUntil = Time.unscaledTime + VapourSeconds;

@@ -68,6 +68,9 @@ namespace CityGame.Life.EditorTools
             return true;
         }
 
+        /// <summary>035: the only column that changed, from 64 to 160 characters. Nothing that is stored gets another value.</summary>
+        private const string WiderDamage = "ALTER TABLE VEHICLES MODIFY DAMAGE VARCHAR(160) NOT NULL DEFAULT ''";
+
         /// <summary>The new files only add tables and columns, and every table the code uses has its columns in one of them.</summary>
         private static void Migrations12()
         {
@@ -84,7 +87,7 @@ namespace CityGame.Life.EditorTools
                 foreach (string statement in all[i].statements)
                 {
                     string upper = statement.ToUpperInvariant().Replace("ON DELETE ", string.Empty);
-                    adds &= (upper.StartsWith("CREATE TABLE IF NOT EXISTS ", StringComparison.Ordinal) || AddsColumns(statement, added)) && !upper.Contains("DROP ") && !upper.Contains("DELETE ")
+                    adds &= (upper.StartsWith("CREATE TABLE IF NOT EXISTS ", StringComparison.Ordinal) || AddsColumns(statement, added) || upper.Trim() == WiderDamage) && !upper.Contains("DROP ") && !upper.Contains("DELETE ")
                         && !upper.Contains("UPDATE ");
                     sql += statement + "\n;";
                 }

@@ -55,6 +55,11 @@ namespace CityGame.Town
             if (VehicleService.Exists && VehicleService.Current.SeatOf(c.client, out VehicleEntry car) >= 0 && car.net != null)
             {
                 VehicleService.Current.TryExit(car.net, c.client, true);
+                if (car.saved.ownerAccountId != c.owner)
+                {
+                    // A stolen car goes back to its owner.
+                    life.Cars.Theft.Found(car);
+                }
             }
             life.GetOff(c.client);
             Eyed e = Of(c.owner);

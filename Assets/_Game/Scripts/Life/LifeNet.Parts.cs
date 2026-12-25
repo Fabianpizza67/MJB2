@@ -132,6 +132,7 @@ namespace CityGame.Life
             // Also now and then: the rooms come and go.
             nextLook = Time.unscaledTime + 1f;
             CarTrade.Scene.StationPosts.Make();
+            CarTrade.Scene.ChopYardView.Make();
             Farms.Scene.PolderScenery.Make();
             Companies.Scene.MarketScene.Make();
             Boats.BoatPlaces.MakeUses();

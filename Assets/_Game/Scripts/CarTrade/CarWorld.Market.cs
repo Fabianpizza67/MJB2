@@ -194,7 +194,7 @@ namespace CityGame.CarTrade
         {
             VehicleEntry car = Cars()?.FindId(id);
             // Somebody may sit in it: selling is only stopped when it is really sold.
-            string no = car == null ? "it is gone" : car.saved.ownerAccountId != player.owner ? "it is not your car" : !IsBought(car) ? "it is lent by the test lot" : life.IsStolen(id) ? "it is reported stolen" : null;
+            string no = car == null ? "it is gone" : car.saved.ownerAccountId != player.owner ? "it is not your car" : !IsBought(car) ? "it is lent by the test lot" : life.IsStolen(id) || Theft.IsAway(id) || Theft.IsTaken(id) ? "it is reported stolen" : null;
             if (no != null)
             {
                 return "You cannot sell it: " + no + ".";

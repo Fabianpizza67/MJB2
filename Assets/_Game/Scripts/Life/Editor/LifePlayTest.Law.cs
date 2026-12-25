@@ -84,38 +84,12 @@ namespace CityGame.Life.EditorTools
             await Task.Delay(800);
             await GoTo(new Vector3(726.4f, 0.3f, -50f), 90f);
             await Open("person");
-            await Choose("Break open");
-            await Until(() => LifeWindow.Page != null && LifeWindow.Page.key.StartsWith("lock:"), "the lock");
-            await Picture("lock");
-            string[] places = { "Far left", "Left", "Middle", "Right", "Far right" };
-            int low = 0, high = 4, tries = 0;
-            while (LifeWindow.Page != null && tries++ < 12)
-            {
-                int at = (low + high) / 2;
-                string before = LifeWindow.Page.title;
-                LifeNet.Instance.Choose(false, LifeWindow.Page, "try " + at, string.Empty);
-                await Until(() => !LifeClient.Waiting, "an answer from the lock");
-                await Frames(3);
-                if (LifeWindow.Page == null || LifeWindow.Page.title != before)
-                {
-                    low = 0;
-                    high = 4;
-                }
-                else if (LifeWindow.Page.text.Contains("to the left"))
-                {
-                    high = at - 1;
-                }
-                else
-                {
-                    low = at + 1;
-                }
-            }
-            Check(!other.saved.locked == Life.IsStolen(other.saved.id), "crime: open and stolen go together");
+            await Choose("Smash the window");
+            await Until(() => !other.saved.locked, "the door open");
+            Check(VehicleService.IsBroken(other, VehicleParts.WindowFrontLeft) || VehicleService.IsBroken(other, VehicleParts.WindowFrontRight)
+                || VehicleService.IsBroken(other, VehicleParts.WindowRearLeft) || VehicleService.IsBroken(other, VehicleParts.WindowRearRight), "crime: a window is broken");
             Check(Life.Crimes.Count > 0 && Life.Crimes[Life.Crimes.Count - 1].kind == "car_theft", "crime: it is in the crime log");
-            if (Life.IsStolen(other.saved.id))
-            {
-                Check(VehicleService.Current.CanStart(Mine.owner, other), "crime: and the thief can start it");
-            }
+            await Picture("window");
 
             // A cell.
             Life.Detain(Mine.owner, "play test", 30f, "test", true);

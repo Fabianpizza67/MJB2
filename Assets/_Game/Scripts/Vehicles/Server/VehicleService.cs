@@ -137,6 +137,10 @@ namespace CityGame.Vehicles
             List<VehicleEntry> all = new List<VehicleEntry>(byId.Values);
             for (int i = 0; i < all.Count; i++)
             {
+                if (AwayRule != null && AwayRule(all[i]))
+                {
+                    continue;
+                }
                 MoveToSafety(all[i]);
                 Spawn(all[i]);
             }

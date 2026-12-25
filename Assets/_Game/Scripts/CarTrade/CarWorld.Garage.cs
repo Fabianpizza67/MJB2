@@ -26,7 +26,7 @@ namespace CityGame.CarTrade
             {
                 foreach (VehicleEntry car in cars.Entries)
                 {
-                    if (cars.HasKey(player.owner, car.saved.id) && !IsTestCar(car) && Flat(CarAt(car), Front(CityPlaces.Garage)) <= GarageReach)
+                    if (!Theft.IsAway(car.saved.id) && cars.HasKey(player.owner, car.saved.id) && !IsTestCar(car) && Flat(CarAt(car), Front(CityPlaces.Garage)) <= GarageReach)
                     {
                         found.Add(car);
                     }
@@ -60,6 +60,7 @@ namespace CityGame.CarTrade
                 {
                     page.Line(About(here[i]) + ": nothing is broken.");
                 }
+                SecurityRows(here[i], page);
             }
             if (here.Count == 0)
             {
@@ -87,7 +88,11 @@ namespace CityGame.CarTrade
                 return cars.TryMechanic(player.client) ?? "None of your cars has a broken engine.";
             }
             string[] parts = act.Split(' ');
-            return parts.Length == 3 && parts[0] == "fix" && NumberOf(parts[1], out long id) && NumberOf(parts[2], out long seen) ? Fix(player, id, seen) : null;
+            if (parts.Length != 3 || !NumberOf(parts[1], out long id) || !NumberOf(parts[2], out long seen))
+            {
+                return null;
+            }
+            return parts[0] == "fix" ? Fix(player, id, seen) : BuySecurity(player, parts[0], id, seen);
         }
 
         public string Fix(LifePlayer player, long id, long seen)

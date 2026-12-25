@@ -96,6 +96,7 @@ namespace CityGame.CarTrade
             AddPumpMenus();
             AddGarageMenus();
             AddSchoolMenus();
+            Theft = new CarTheft(life, data);
         }
 
         private CarTradeRules Rules => life.config.cars;
@@ -104,6 +105,7 @@ namespace CityGame.CarTrade
         {
             PumpSecond();
             TestSecond();
+            Theft.Second();
         }
 
         public void Leave(LifePlayer player)
@@ -171,6 +173,7 @@ namespace CityGame.CarTrade
         /// <summary>A car that does not exist any more has no papers and no advert.</summary>
         public void CarGone(long car)
         {
+            Theft.CarGone(car);
             LifeChange change = new LifeChange();
             if (papers.Remove(car))
             {
@@ -191,7 +194,7 @@ namespace CityGame.CarTrade
         }
 
         /// <summary>Somebody pays the town. Null when paid.</summary>
-        private string PayTown(LifePlayer player, long cents, string kind, string reason, LifeChange change)
+        internal string PayTown(LifePlayer player, long cents, string kind, string reason, LifeChange change)
         {
             string no = life.Companies.PlayerPays(player, cents, player.payCash, WalletAccounts.Government, reason, change, out _);
             if (no == null)

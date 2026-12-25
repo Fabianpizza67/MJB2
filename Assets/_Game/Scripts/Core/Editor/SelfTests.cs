@@ -54,6 +54,7 @@ namespace CityGame.Core.EditorTools
             Run("Housing", CityGame.Housing.EditorTools.SelfTestsHousing.Run);
             Run("Freight", CityGame.Freight.EditorTools.SelfTestsFreight.Run);
             Run("Cars", CityGame.CarTrade.EditorTools.SelfTestsCars.Run);
+            Run("Theft", CityGame.CarTrade.EditorTools.SelfTestsTheft.Run);
             Run("Homes", CityGame.Homes.EditorTools.SelfTestsHomes.Run);
             Run("Quality", CityGame.World.EditorTools.SelfTestsQuality.Run);
             Run("Weather", CityGame.World.EditorTools.SelfTestsWeather.Run);

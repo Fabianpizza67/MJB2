@@ -54,7 +54,7 @@ namespace CityGame.Network
             switch (words[0])
             {
                 default:
-                    Say("unknown step " + words[0]);
+                    yield return TheftStep(words);
                     yield break;
             }
         }

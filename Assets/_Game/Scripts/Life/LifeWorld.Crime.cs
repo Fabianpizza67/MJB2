@@ -11,27 +11,11 @@ namespace CityGame.Life
     public sealed partial class LifeWorld
     {
         private const float StealReach = 2f;
-        private const int Pins = 3;
-        private const int WrongPins = 4;
 
         private readonly Dictionary<string, DateTime> robbedAgain = new Dictionary<string, DateTime>();
         private readonly Dictionary<long, DateTime> robberAgain = new Dictionary<long, DateTime>();
         private readonly Dictionary<long, double> stealAgain = new Dictionary<long, double>();
-        private readonly Dictionary<long, double> breakAgain = new Dictionary<long, double>();
-        private readonly Dictionary<ulong, LockGame> locks = new Dictionary<ulong, LockGame>();
         private readonly List<Notice> notices = new List<Notice>();
-
-        /// <summary>Who may drive a car without its key, because they broke it open. Gone when the owner drives it again.</summary>
-        private readonly Dictionary<long, long> hotwired = new Dictionary<long, long>();
-
-        private sealed class LockGame
-        {
-            public long car;
-            public readonly int[] pin = new int[Pins];
-            public int at;
-            public int wrong;
-            public string hint = "Feel where the first pin gives way.";
-        }
 
         private struct Notice
         {
@@ -202,99 +186,10 @@ namespace CityGame.Life
 
         // ---------------------------------------------------------------- cars
 
-        private string CanBreak(LifePlayer player, VehicleEntry car)
+        /// <summary>Something about a car of somebody else, for the crime log and for whoever sees it.</summary>
+        public void CarCrime(Vector3? where, long thief, long owner, string detail)
         {
-            long owner = car.saved.ownerAccountId;
-            if (!car.saved.locked || owner == 0 || owner == player.owner || VehicleService.Current.HasKey(player.owner, car.saved.id))
-            {
-                return "This car is not locked for you.";
-            }
-            if (player.duty.Length > 0)
-            {
-                return "Not while you are at work.";
-            }
-            return IsNew(player.owner) ? "You are new here. Look around first." : IsNew(owner) ? "The owner is new here. Leave it alone." : null;
-        }
-
-        private void AddLockMenu()
-        {
-            AddMenu("lock", CheckLock, LockPage, LockAct);
-        }
-
-        private string CheckLock(LifePlayer player, string arg)
-        {
-            VehicleEntry car = CarNear(player.client);
-            if (car == null || car.saved.id.ToString() != arg)
-            {
-                locks.Remove(player.client);
-                return "The car is too far away.";
-            }
-            if (breakAgain.TryGetValue(player.owner, out double again) && Clock() < again)
-            {
-                return "Your tools are bent. Wait a moment.";
-            }
-            return CanBreak(player, car) ?? Blocked(player.client);
-        }
-
-        private MenuPage LockPage(LifePlayer player, string arg)
-        {
-            if (!locks.TryGetValue(player.client, out LockGame game) || game.car.ToString() != arg)
-            {
-                game = new LockGame { car = long.Parse(arg) };
-                for (int i = 0; i < Pins; i++)
-                {
-                    game.pin[i] = random.Next(5);
-                }
-                locks[player.client] = game;
-            }
-            MenuPage page = new MenuPage { title = "The lock: pin " + (game.at + 1) + " of " + Pins, text = game.hint + "\nMistakes: " + game.wrong + " of " + WrongPins + "." };
-            string[] places = { "Far left", "Left", "Middle", "Right", "Far right" };
-            for (int i = 0; i < places.Length; i++)
-            {
-                page.Button(places[i], "try " + i);
-            }
-            return page;
-        }
-
-        private string LockAct(LifePlayer player, string arg, string act, string typed)
-        {
-            if (!locks.TryGetValue(player.client, out LockGame game) || game.car.ToString() != arg || !act.StartsWith("try ", StringComparison.Ordinal) || !int.TryParse(act.Substring(4), out int at))
-            {
-                return null;
-            }
-            VehicleEntry car = VehicleService.Current.FindId(game.car);
-            if (at != game.pin[game.at])
-            {
-                game.wrong++;
-                game.hint = game.pin[game.at] < at ? "It gives a little more to the left." : "It gives a little more to the right.";
-                if (game.wrong < WrongPins)
-                {
-                    return null;
-                }
-                locks.Remove(player.client);
-                breakAgain[player.owner] = Clock() + config.law.car_break_wait_minutes * 60f;
-                TellOwner(car.saved.ownerAccountId, "Car alarm: somebody is trying to break into " + car.saved.plate + "!");
-                VehicleService.Current.TryFind(car);
-                WriteCrime("car_theft", Where(player.client), player.owner, car.saved.ownerAccountId, car.saved.plate + ", tried");
-                goTo = string.Empty;
-                return "The alarm goes off!";
-            }
-            game.at++;
-            game.hint = "Click! On to the next pin.";
-            if (game.at < Pins)
-            {
-                return null;
-            }
-            locks.Remove(player.client);
-            breakAgain[player.owner] = Clock() + config.law.car_break_wait_minutes * 60f;
-            hotwired[car.saved.id] = player.owner;
-            VehicleService.Current.SetLocked(car, false);
-            SetStolen(car.saved.id, true, player.owner);
-            WriteCrime("car_theft", Where(player.client), player.owner, car.saved.ownerAccountId, car.saved.plate);
-            TellOwner(car.saved.ownerAccountId, "Somebody broke open your car " + car.saved.plate + "! The police know it.");
-            AlertPolice("Car stolen: " + car.saved.plate + ", " + PlaceName(Where(player.client)) + ".");
-            goTo = string.Empty;
-            return "The car is open. You can start it.";
+            WriteCrime("car_theft", where, thief, owner, detail);
         }
 
         public bool IsStolen(long car)
@@ -302,15 +197,23 @@ namespace CityGame.Life
             return stolen.ContainsKey(car);
         }
 
+        /// <summary>When a car was reported, or null when nobody did.</summary>
+        public DateTime? StolenSince(long car)
+        {
+            return stolenSince.TryGetValue(car, out DateTime at) ? at : (DateTime?)null;
+        }
+
+        /// <summary>Only the report. Whether somebody drives the car without its key is in <see cref="CarTrade.CarTheft"/>.</summary>
         public void SetStolen(long car, bool on, long thief)
         {
             if (on)
             {
                 stolen[car] = thief;
+                stolenSince[car] = Now();
                 Store(new LifeChange().Write(LifeTables.Stolen, car, Now(), thief));
                 return;
             }
-            hotwired.Remove(car);
+            stolenSince.Remove(car);
             if (stolen.Remove(car))
             {
                 Store(new LifeChange().Delete(LifeTables.Stolen, car));
@@ -328,7 +231,7 @@ namespace CityGame.Life
         /// <summary>For the car service: may somebody start this car without its key? Null = the normal rule.</summary>
         public bool? MayStart(long person, VehicleEntry car)
         {
-            if (hotwired.TryGetValue(car.saved.id, out long thief) && thief == person)
+            if (Cars.Theft.MayDrive(person, car.saved.id))
             {
                 return true;
             }
@@ -338,10 +241,11 @@ namespace CityGame.Life
         /// <summary>The owner drives the car again: it is back.</summary>
         public void OwnerDrives(long person, VehicleEntry car)
         {
-            if (car.saved.ownerAccountId == person && person != 0 && stolen.ContainsKey(car.saved.id))
+            if (car.saved.ownerAccountId == person && person != 0 && (stolen.ContainsKey(car.saved.id) || Cars.Theft.IsTaken(car.saved.id)))
             {
                 SetStolen(car.saved.id, false, 0);
-                TellOwner(person, "Your car " + car.saved.plate + " is back. The report is closed.");
+                Cars.Theft.Ended(car.saved.id);
+                TellOwner(person, "Your car " + car.saved.plate + " is back.");
             }
         }
 

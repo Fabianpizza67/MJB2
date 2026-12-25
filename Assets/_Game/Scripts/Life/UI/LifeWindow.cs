@@ -94,6 +94,7 @@ namespace CityGame.Life.UI
             int before = other ? 0 : page.rows.Count;
             page = next;
             TimingBar.Came(next);
+            WireBoard.Came(next);
             sureOf = -1;
             if (other)
             {
@@ -251,7 +252,7 @@ namespace CityGame.Life.UI
             {
                 inner += RowHeight(page.rows[i]);
             }
-            float tall = Mathf.Min(most, 156f + textTall + inner + (page.input.Length > 0 ? 40f : 0f) + (page.bar > 0f ? TimingBar.Height : 0f));
+            float tall = Mathf.Min(most, 156f + textTall + inner + (page.input.Length > 0 ? 40f : 0f) + (page.bar > 0f ? TimingBar.Height : 0f) + WireBoard.HeightOf(page));
             Rect place = new Rect((Screen.width / scale - Width) * 0.5f, (Screen.height / scale - tall) * 0.5f, Width, tall);
             UiTheme.Panel(place, 14f);
             GUILayout.BeginArea(new Rect(place.x + 20f, place.y + 14f, place.width - 40f, place.height - 28f));
@@ -263,6 +264,7 @@ namespace CityGame.Life.UI
                 GUILayout.Label(page.text, LifeUi.Text);
             }
             TimingBar.Draw(page);
+            WireBoard.Draw(page);
             int chosen = -1;
             scroll = GUILayout.BeginScrollView(scroll);
             for (int i = 0; i < page.rows.Count; i++)

@@ -29,6 +29,10 @@ namespace CityGame.Vehicles
             string refused = CabinRules.Apply(ref cabin, action, value, seat, FactsOf(entry, clientId));
             if (refused != null)
             {
+                if (action == CabinAction.Engine && seat == 0 && NoKeyRule != null && !CanStart(OwnerIdOf(clientId), entry))
+                {
+                    return NoKeyRule(clientId, entry) ?? refused;
+                }
                 return refused;
             }
             switch (action)

@@ -49,9 +49,17 @@ namespace CityGame.Life
                     goTo = "file:" + car.saved.ownerAccountId;
                     return null;
                 case "stolen":
-                    bool was = stolen.ContainsKey(car.saved.id);
-                    SetStolen(car.saved.id, !was, 0);
-                    TellOwner(car.saved.ownerAccountId, was ? "The police found your car " + car.saved.plate + "." : "The police reported your car " + car.saved.plate + " as stolen.");
+                    if (Cars.Theft.IsAway(car.saved.id))
+                    {
+                        return "Nobody knows where it is. The owner can have it traced for a fee.";
+                    }
+                    if (stolen.ContainsKey(car.saved.id))
+                    {
+                        Cars.Theft.Found(car);
+                        return "The report is closed and the owner knows where it is.";
+                    }
+                    SetStolen(car.saved.id, true, 0);
+                    TellOwner(car.saved.ownerAccountId, "The police reported your car " + car.saved.plate + " as stolen.");
                     return null;
                 default: return null;
             }
@@ -143,7 +151,11 @@ namespace CityGame.Life
                 if (car.saved.ownerAccountId == player.owner)
                 {
                     bool gone = stolen.ContainsKey(car.saved.id);
-                    page.Button(car.saved.plate + (gone ? ": I have it back" : ": report stolen"), "own " + car.saved.id, !gone);
+                    if (!Cars.Theft.IsAway(car.saved.id))
+                    {
+                        page.Button(car.saved.plate + (gone ? ": I have it back" : ": report stolen"), "own " + car.saved.id, !gone);
+                    }
+                    Cars.Theft.OwnRow(player, car, page);
                 }
             }
             return page.rows.Count == 0 ? page.Line("You have no car and no bike.") : page;
@@ -151,6 +163,10 @@ namespace CityGame.Life
 
         private string TabletAct(LifePlayer player, string arg, string act, string typed)
         {
+            if (act.StartsWith("back ", StringComparison.Ordinal))
+            {
+                return Cars.Theft.BringBack(player, act.Substring(5));
+            }
             if (act.StartsWith("own ", StringComparison.Ordinal))
             {
                 VehicleEntry car = VehicleService.Exists && long.TryParse(act.Substring(4), out long id) ? VehicleService.Current.FindId(id) : null;
@@ -159,7 +175,15 @@ namespace CityGame.Life
                     return null;
                 }
                 bool was = stolen.ContainsKey(car.saved.id);
+                if (was && Cars.Theft.IsTaken(car.saved.id) && !Cars.Theft.IsBeside(player, car))
+                {
+                    return "Somebody else drives it. Go to your car first, or have it brought back.";
+                }
                 SetStolen(car.saved.id, !was, 0);
+                if (was)
+                {
+                    Cars.Theft.Ended(car.saved.id);
+                }
                 if (!was)
                 {
                     AlertPolice("Car reported stolen: " + car.saved.plate + ".");

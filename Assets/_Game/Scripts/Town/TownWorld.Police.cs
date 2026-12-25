@@ -88,6 +88,7 @@ namespace CityGame.Town
                 WatchTraffic(now);
                 WatchPeople(now);
                 WatchCargo(now);
+                WatchParked(now);
             }
             for (int i = open.Count - 1; i >= 0; i--)
             {
@@ -304,6 +305,7 @@ namespace CityGame.Town
                 case "shots":
                 case "weapon": return "weapon";
                 case "pickpocket": return "pickpocketing";
+                case "car_alarm": return "car_theft";
                 case "hit_person":
                 case "crash": return "reckless";
                 default: return kind;
