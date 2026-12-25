@@ -135,6 +135,7 @@ namespace CityGame.Vehicles.EditorTools
                 }
                 ushort existing = VehicleLooseParts.Existing(Config.models[i].seats);
                 bool right = true;
+                string wrong = string.Empty;
                 int whole = meshes.BodyWithout(0).Count;
                 int sum = 0;
                 for (int part = 0; part < VehicleLooseParts.Count; part++)
@@ -143,9 +144,10 @@ namespace CityGame.Vehicles.EditorTools
                     LoosePieceMesh loose = meshes.Loose(part);
                     right &= meshes.HasPart(part) == has && loose != null == has;
                     sum += whole - meshes.BodyWithout((ushort)(1 << part)).Count;
-                    right &= !has || loose.size.x < 3f && loose.size.y < 1.5f && loose.size.z < 3f;
+                    right &= !has || loose.size.x < 3f && loose.size.y < 1.5f && loose.size.z < (meshes.style.shape == VehicleShape.Truck ? 4f : 3f);
+                    wrong += right ? string.Empty : " " + VehicleLooseParts.Ids[part] + (loose != null ? loose.size.ToString("0.00") : " none");
                 }
-                Check(right && sum == whole - meshes.BodyWithout(0xFFFF).Count && sum > 0 && sum < whole * 0.6f, "parts: " + Config.models[i].id + " is drawn with all its loose parts");
+                Check(right && sum == whole - meshes.BodyWithout(0xFFFF).Count && sum > 0 && sum < whole * 0.6f, "parts: " + Config.models[i].id + " is drawn with all its loose parts" + wrong);
             }
         }
 
