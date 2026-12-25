@@ -3186,3 +3186,4 @@ Protocol 24. One new table (migration 034), nothing existing changes. Build 17 s
   one adds 83 draw calls on High and 22 on Low to the street, and sitting in it about nothing; numbers in PERF.md.
 - **Database:** migration 034 on a scratch database, the server of build 17 on that same database, and build 18 again. Nothing was lost.
 - **Not checked:** a real steering wheel or controller in a boat or bus, how it sounds to a person, a weak laptop, a Mac, more than two people on board, a storm, the stop of a driver whose passenger is fined, and a copy of the live database.
+- **Build 18 is ready in `Builds`** (server, three clients, `release-ready`), from a clean copy of commit 33a3f11 with only the domain in `ServerEndpoint.cs` different. Not published, deployed or pushed. The packed clients themselves were not started; the test build has the same code.
