@@ -15,6 +15,9 @@ namespace CityGame.Health
 
         private readonly NetworkVariable<long> cents = new NetworkVariable<long>();
 
+        /// <summary>Server: the amount until it is spawned.</summary>
+        private long dropped;
+
         private Collider box;
         private float goneAt;
         private string prompt;
@@ -42,7 +45,7 @@ namespace CityGame.Health
                 position = hit.point;
             }
             CashPickup pickup = Instantiate(prefab, position, Quaternion.identity).GetComponent<CashPickup>();
-            pickup.cents.Value = amount;
+            pickup.dropped = amount;
             pickup.goneAt = Time.unscaledTime + PlayerConfigStore.Current.health.cash_pickup_seconds;
             pickup.NetworkObject.Spawn(true);
             return true;
@@ -50,6 +53,10 @@ namespace CityGame.Health
 
         public override void OnNetworkSpawn()
         {
+            if (IsServer)
+            {
+                cents.Value = dropped;
+            }
             box = GetComponent<Collider>();
             prompt = "Pick up " + Money.Format(cents.Value);
         }

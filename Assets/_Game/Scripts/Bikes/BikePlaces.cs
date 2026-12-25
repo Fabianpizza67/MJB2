@@ -62,7 +62,7 @@ namespace CityGame.Bikes
 
         public static readonly BikeShed[] Sheds =
         {
-            new BikeShed { name = "Town hall square", at = new Vector3(-26f, 0.15f, 65f) }, new BikeShed { name = "Zonnekade", at = new Vector3(540f, 0f, 24f), yaw = 180f },
+            new BikeShed { name = "Town hall square", at = new Vector3(-26f, 0.15f, 66.1f) }, new BikeShed { name = "Zonnekade", at = new Vector3(540f, 0f, 24f), yaw = 180f },
             new BikeShed { name = "Harbour", at = new Vector3(805.5f, 0.15f, 97f), yaw = 180f }, new BikeShed { name = "Parkweg", at = new Vector3(120f, 0f, -86f), yaw = 180f }
         };
 

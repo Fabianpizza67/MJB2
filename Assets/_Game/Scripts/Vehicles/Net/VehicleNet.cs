@@ -128,16 +128,22 @@ namespace CityGame.Vehicles
             }
         }
 
-        /// <summary>Server: sets what the car is before it is spawned.</summary>
+        /// <summary>What <see cref="ServerSetup"/> was given, until the car is spawned.</summary>
+        private System.Action setup;
+
+        /// <summary>Server: sets what the car is before it is spawned. The values are written at the spawn: a network variable only knows its car from then on.</summary>
         public void ServerSetup(int modelIndex, int paintIndex, string plateText, bool isLocked, VehicleStatus startStatus, ushort partsGone, CarInterior inside)
         {
-            interior.Value = inside.Pack();
-            missingParts.Value = partsGone;
-            model.Value = (byte)Mathf.Clamp(modelIndex, 0, 255);
-            paint.Value = (byte)Mathf.Clamp(paintIndex, 0, 255);
-            plate.Value = new FixedString32Bytes(plateText ?? string.Empty);
-            locked.Value = isLocked;
-            status.Value = startStatus;
+            setup = () =>
+            {
+                interior.Value = inside.Pack();
+                missingParts.Value = partsGone;
+                model.Value = (byte)Mathf.Clamp(modelIndex, 0, 255);
+                paint.Value = (byte)Mathf.Clamp(paintIndex, 0, 255);
+                plate.Value = new FixedString32Bytes(plateText ?? string.Empty);
+                locked.Value = isLocked;
+                status.Value = startStatus;
+            };
         }
 
         /// <summary>Server: parts came off or were put back.</summary>
@@ -165,6 +171,8 @@ namespace CityGame.Vehicles
 
         public override void OnNetworkSpawn()
         {
+            setup?.Invoke();
+            setup = null;
             All.Add(this);
             VehicleModelConfig config = Model;
             layout = new VehicleLayout(config);
