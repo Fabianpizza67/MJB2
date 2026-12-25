@@ -260,7 +260,7 @@ namespace CityGame.Network
             }
             if (!(found is BikeInteractable || found is BusInteractable))
             {
-                Say("mount " + kind + ": FAILED, cannot be aimed at (" + (found != null ? found.name : "nothing") + "), from " + Self.position + " to " + ride.transform.position);
+                Say("mount " + kind + ": FAILED, cannot be aimed at (" + (found != null ? found.name : "nothing") + "), from " + Self.position + " to " + ride.transform.position + InTheWay(view, ride));
                 yield break;
             }
             string prompt = found.Prompt;

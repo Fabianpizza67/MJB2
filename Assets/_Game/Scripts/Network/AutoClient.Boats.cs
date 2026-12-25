@@ -236,7 +236,7 @@ namespace CityGame.Network
         }
 
         /// <summary>Everything on the line of sight, for when it goes wrong.</summary>
-        private static string InTheWay(PlayerView view, BoatNet boat)
+        private static string InTheWay(PlayerView view, Component boat)
         {
             Transform eye = view.TestEye;
             string text = " eye " + eye.position + " looks " + eye.forward + ", hull " + boat.GetComponent<Collider>().bounds + ", in the way:";

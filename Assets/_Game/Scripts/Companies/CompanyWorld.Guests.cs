@@ -385,7 +385,7 @@ namespace CityGame.Companies
             GuestOrder g = At(f);
             if (g == null)
             {
-                return page.Line(f.kind != FittingKind.Table ? "This is not a table." : f.served ? "Somebody is eating here." : "Nobody sits here.");
+                return page.Line(f.kind != FittingKind.Table ? "This is not a table." : f.served ? "Somebody is eating here." : Runs(player, c) ? "Nobody sits here. Guests come by themselves while the shop is open and there is food on a shelf." : "Nobody sits here. To eat something: take it from a shelf and pay at the cash register.");
             }
             page.text = "The guest would like " + ItemService.Amount(g.dish, 1) + ".";
             if (PlateFor(player.client, g) != null)

@@ -226,7 +226,7 @@ namespace CityGame.Freight
             bool own = c.company == store.Company.id || OwnerOf(c) == player.owner;
             if (!delivery && (f != null || !own || !store.Company.May(player.owner, Handles)))
             {
-                return f != null ? "This crate has to go to " + NameOf(f.buyer) + "." : "This crate does not belong here.";
+                return f != null ? "This crate has to go to " + NameOf(f.buyer) + "." : c.company == store.Company.id ? "Only people who work with the goods of " + store.Name + " can empty a crate here. Put it down for them." : "This crate does not belong here.";
             }
             if (delivery && !store.Main)
             {
