@@ -13,6 +13,9 @@ namespace CityGame.Companies
         /// <summary>Where somebody or a vehicle has to be near.</summary>
         Vector3 Place { get; }
 
+        /// <summary>Orders arrive here and are fetched here. False for a stall of the market, where only crates of the company itself are used.</summary>
+        bool Main { get; }
+
         /// <summary>What is there now.</summary>
         List<KeyValuePair<string, int>> Goods { get; }
 
@@ -45,6 +48,8 @@ namespace CityGame.Companies
         public string Name => Company.name;
 
         public Vector3 Place => Company.premises != null ? ShopFloor.Of(Company.premises.building).Origin : Vector3.zero;
+
+        public bool Main => true;
 
         public List<KeyValuePair<string, int>> Goods
         {

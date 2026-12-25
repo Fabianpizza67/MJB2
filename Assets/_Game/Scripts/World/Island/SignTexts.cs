@@ -48,6 +48,17 @@ namespace CityGame.World.Island
             return writer;
         }
 
+        /// <summary>
+        /// The letters are drawn with the numbers of a colour as they are, which makes every colour but white come out too light: dark ink looks grey. This is the
+        /// colour to give to a text that must really look like <paramref name="c"/>.
+        /// </summary>
+        public static Color32 Ink(Color32 c)
+        {
+            Color lin = ((Color)c).linear;
+            lin.a = c.a / 255f;
+            return lin;
+        }
+
         /// <summary>Lays out at most <paramref name="count"/> more texts.</summary>
         public void Step(int count)
         {

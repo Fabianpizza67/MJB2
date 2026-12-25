@@ -148,15 +148,17 @@ namespace CityGame.Life
         {
             string held = player.heldSlot >= 0 ? Items.PackOf(player.owner).ItemAt(player.heldSlot) : null;
             ItemDef def = Life.Items.Find(held);
+            ItemDef plate = Life.Items.Find(Companies.PlateOf(player.client));
             byte flags = 0;
             flags |= player.handsUp ? LifeStatus.HandsUpFlag : (byte)0;
             flags |= player.cuffed ? LifeStatus.CuffedFlag : (byte)0;
             flags |= player.downUntil > Clock() ? LifeStatus.DownFlag : (byte)0;
             flags |= player.crate ? LifeStatus.CrateFlag : (byte)0;
             flags |= player.parcel ? LifeStatus.ParcelFlag : (byte)0;
+            flags |= plate != null ? LifeStatus.PlateFlag : (byte)0;
             return new LifeStatus
             {
-                item = def != null && flags == 0 ? (byte)(def.index + 1) : (byte)0, flags = flags, uniform = player.uniform, action = player.action,
+                item = plate != null ? (byte)(plate.index + 1) : def != null && flags == 0 ? (byte)(def.index + 1) : (byte)0, flags = flags, uniform = player.uniform, action = player.action,
                 escortPlusOne = player.Led ? player.escortedBy + 1 : 0
             };
         }

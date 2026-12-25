@@ -15,6 +15,8 @@ namespace CityGame.Network
     /// the phone), press act [typed_text] (a choice on that page), rows (what is on it), lookother (turns to the nearest other player),
     /// signature seed (draws the own signature), offer title text (puts the open contract before the person in front), untilpaper (waits for a contract),
     /// sign seed [company], paper (what the open contract says), cards (the number of contracts in the pockets).
+    /// For work: pick text (the first row with these words, '_' for a space), bar (presses "Now!" in the middle of a cooking step), hear word (until the
+    /// server says this word to everybody), crates (what this player sees of crates and what is in the own arms).
     /// </summary>
     public partial class AutoClient
     {
@@ -109,6 +111,52 @@ namespace CityGame.Network
                         yield return CompanyStep(new[] { "press", yes.Replace(' ', '+') });
                     }
                     Say("untilinvited: " + (yes ?? "nobody asked"));
+                    break;
+                }
+                case "pick":
+                {
+                    string words1 = words[1].Replace('_', ' ');
+                    MenuRow row = shownPage != null ? shownPage.rows.Find(r => !string.IsNullOrEmpty(r.act) && r.text.Contains(words1)) : null;
+                    if (row == null)
+                    {
+                        Say("pick '" + words1 + "': no such row");
+                        break;
+                    }
+                    yield return CompanyStep(words.Length > 2 ? new[] { "press", row.act.Replace(' ', '+'), words[2] } : new[] { "press", row.act.Replace(' ', '+') });
+                    break;
+                }
+                case "bar":
+                {
+                    MenuRow now = shownPage != null && shownPage.bar > 0f ? shownPage.rows.Find(r => r.text == "Now!") : null;
+                    if (now == null)
+                    {
+                        Say("bar: no bar is running");
+                        break;
+                    }
+                    // The answer to "go" is a moment old by now: the step before waited 0.3 seconds, and this press waits 0.4.
+                    yield return new WaitForSecondsRealtime(Mathf.Max(0f, shownPage.bar * 0.5f - 0.75f));
+                    yield return CompanyStep(new[] { "press", now.act.Replace(' ', '+') });
+                    break;
+                }
+                case "hear":
+                {
+                    float until = Time.unscaledTime + 120f;
+                    bool heard = false;
+                    while (!heard && Time.unscaledTime < until)
+                    {
+                        for (int i = 0; i < Core.GameMessages.Capacity; i++)
+                        {
+                            heard |= Core.GameMessages.Get(i)?.Contains(words[1]) == true;
+                        }
+                        yield return null;
+                    }
+                    Say("hear " + words[1] + (heard ? string.Empty : ": never"));
+                    break;
+                }
+                case "crates":
+                {
+                    LifeStatus me = NetworkManager.Singleton.LocalClient.PlayerObject.GetComponent<PlayerLife>().Status;
+                    Say("crates: " + Freight.Scene.CrateScene.Count + " on the ground" + (me.Has(LifeStatus.CrateFlag) ? ", one in the arms" : string.Empty));
                     break;
                 }
                 case "rows":

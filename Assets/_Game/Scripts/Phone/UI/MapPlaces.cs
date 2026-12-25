@@ -41,7 +41,7 @@ namespace CityGame.Phones.UI
         private static readonly string[] First =
         {
             "Town hall", "Marina", "Racetrack", "Police station", "Ferry terminal", "Prison island", "Supermarket", "Supermarket Marktstraat", "Car dealer", "Garage", "Bank",
-            "West beach", "South beach", "North beach", "Beach", "Park", "Post office", "Driving school", "Harbour office", "Church", "Cafe"
+            "West beach", "South beach", "North beach", "Beach", "Park", "Market", "Post office", "Driving school", "Harbour office", "Church", "Cafe"
         };
 
         private static List<MapPlace> places;
@@ -99,6 +99,7 @@ namespace CityGame.Phones.UI
             {
                 Add(found, "Bike shed", new Vector2(shed.at.x, shed.at.z));
             }
+            Add(found, "Market", Companies.MarketPlan.Middle);
             Add(found, "Car park Schippersstraat", new Vector2(427f, -88f));
             Add(found, "Car park supermarket", new Vector2(500f, -137f));
             Add(found, "Sign to the test area", new Vector2(VehicleTestAreaLayout.CitySign.x, VehicleTestAreaLayout.CitySign.z));

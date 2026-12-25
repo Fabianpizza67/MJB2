@@ -81,6 +81,9 @@ namespace CityGame.Vehicles
 
         public bool IsWork => !string.IsNullOrEmpty(kind);
 
+        /// <summary>A seat in the open air: no glass, no doors, no wipers and no belt.</summary>
+        public bool OpenSeat => kind == "tractor";
+
         /// <summary>none, small (clock, radio and speed), centre (tiles) or big (the same, larger). Empty: what fits the tier.</summary>
         public string screen = string.Empty;
         /// <summary>A digital display behind the steering wheel instead of round dials.</summary>

@@ -27,7 +27,13 @@ namespace CityGame.Companies
 
         private string AtFitting(LifePlayer player, string arg)
         {
-            if (!Read(arg, out Company c, out Fitting f, out _) || !f.placed || c.premises == null)
+            bool known = Read(arg, out Company c, out Fitting f, out _);
+            if (known && f.kind == FittingKind.Stall)
+            {
+                MarketStall s = StallOf(f);
+                return s == null ? "That is not here any more." : AtStall(player.client, s.index, MarketPlan.Reach) ? life.Blocked(player.client) : "Walk up to the stall first.";
+            }
+            if (!known || !f.placed || c.premises == null)
             {
                 return "That is not here any more.";
             }
@@ -69,12 +75,12 @@ namespace CityGame.Companies
             {
                 return page.Line("Only for people who work here.");
             }
-            page.text = f.kind == FittingKind.Shelf ? "Choose a place to fill it or to set the price." : f.kind == FittingKind.Fridge ? "Food keeps longer in here. Shelves can be filled from it." : "Goods for later. Shelves can be filled from here.";
+            page.text = Sells(f.kind) ? "Choose a place to fill it or to set the price." : f.kind == FittingKind.Fridge ? "Food keeps longer in here. Shelves can be filled from it." : "Goods for later. Shelves can be filled from here.";
             for (int i = 0; i < f.places.Length; i++)
             {
                 StockPlace s = f.places[i];
                 ItemDef def = s != null ? Items.Find(s.item) : null;
-                string text = i + 1 + ".  " + (def == null ? "empty" : def.name + "   " + s.amount + (f.kind == FittingKind.Shelf ? "   " + Money.Format(s.price) : string.Empty));
+                string text = i + 1 + ".  " + (def == null ? "empty" : def.name + "   " + s.amount + (Sells(f.kind) ? "   " + Money.Format(s.price) : string.Empty));
                 if (def == null)
                 {
                     page.Button(text, "place " + i);
@@ -88,6 +94,10 @@ namespace CityGame.Companies
             {
                 page.Button("Buy something from this shelf", "buy");
             }
+            if (f.kind == FittingKind.Stall)
+            {
+                page.Button("Back to the front of the stall", "stall");
+            }
             return page;
         }
 
@@ -100,7 +110,11 @@ namespace CityGame.Companies
             }
             if (act == "number")
             {
-                player.buyCount = player.buyCount == 1 ? 2 : player.buyCount == 2 ? 5 : 1;
+                NextCount(player);
+            }
+            else if (act == "stall")
+            {
+                BackToStall(f);
             }
             else if (act.StartsWith("place ", StringComparison.Ordinal))
             {
@@ -121,7 +135,7 @@ namespace CityGame.Companies
 
         private int MostAt(Fitting f)
         {
-            return f.kind == FittingKind.Shelf ? Rules.shelf_place_amount : Rules.crate_place_amount;
+            return f.kind == FittingKind.Shelf ? Rules.shelf_place_amount : f.kind == FittingKind.Stall ? Market.place_amount : Rules.crate_place_amount;
         }
 
         private MenuPage PlacePage(LifePlayer player, string arg)
@@ -130,13 +144,14 @@ namespace CityGame.Companies
             int place = int.Parse(more);
             StockPlace s = f.places[place];
             bool shelf = f.kind == FittingKind.Shelf;
+            bool sells = Sells(f.kind);
             MenuPage page = new MenuPage { title = "Place " + (place + 1) };
             Pack pack = life.Items.PackOf(player.owner);
             if (s != null)
             {
                 ItemDef def = Items.Find(s.item);
                 page.text = def.name + ": " + s.amount + " of at most " + MostAt(f) + (s.reserved > 0 ? ", " + s.reserved + " in a basket" : string.Empty) + "."
-                    + (shelf ? "\nPrice: " + Money.Format(s.price) + ". " + Hint(s.item) : string.Empty);
+                    + (sells ? "\nPrice: " + Money.Format(s.price) + ". " + Hint(s.item) : string.Empty);
                 if (pack.Count(s.item) > 0)
                 {
                     page.Item("Put here from your pockets (you have " + pack.Count(s.item) + ")", "put " + s.item, def);
@@ -158,10 +173,10 @@ namespace CityGame.Companies
                 {
                     page.Button("Use this place for something else", "clear");
                 }
-                if (shelf && c.May(player.owner, Rights.Prices))
+                if (sells && c.May(player.owner, Rights.Prices))
                 {
                     page.input = "New price, like 1.25";
-                    page.Button("Set this price for " + def.name.ToLowerInvariant() + " in the whole shop", "typed price");
+                    page.Button("Set this price for " + def.name.ToLowerInvariant() + (HasStall(c) ? " in the shop and on the market" : " in the whole shop"), "typed price");
                 }
                 return page.Button("Back", "back");
             }
@@ -269,7 +284,7 @@ namespace CityGame.Companies
             WritePlace(change, f, place);
             life.Items.Done(player.owner, change);
             Floored(c);
-            return ItemService.Amount(item, part) + (f.kind == FittingKind.Shelf ? " on the shelf for " + Money.Format(f.places[place].price) + " each." : f.kind == FittingKind.Fridge ? " in the fridge." : " in the crate.");
+            return ItemService.Amount(item, part) + (Sells(f.kind) ? (f.kind == FittingKind.Stall ? " on the stall for " : " on the shelf for ") + Money.Format(f.places[place].price) + " each." : f.kind == FittingKind.Fridge ? " in the fridge." : " in the crate.");
         }
 
         /// <summary>Puts goods on a place. The mark is the one they have outside a fridge.</summary>
@@ -278,7 +293,7 @@ namespace CityGame.Companies
             StockPlace s = f.places[place];
             if (s == null)
             {
-                f.places[place] = s = new StockPlace { item = item, price = f.kind == FittingKind.Shelf ? FirstPrice(c, item) : 0 };
+                f.places[place] = s = new StockPlace { item = item, price = Sells(f.kind) ? FirstPrice(c, item) : 0 };
             }
             s.mark = Marks.Join(s.amount, s.mark, amount, MarkIn(f, mark));
             s.amount += amount;
@@ -289,7 +304,7 @@ namespace CityGame.Companies
         {
             for (int i = 0; i < c.fittings.Count; i++)
             {
-                for (int p = 0; c.fittings[i].kind == FittingKind.Shelf && p < c.fittings[i].places.Length; p++)
+                for (int p = 0; Sells(c.fittings[i].kind) && p < c.fittings[i].places.Length; p++)
                 {
                     StockPlace s = c.fittings[i].places[p];
                     if (s != null && s.item == item && s.price > 0)
@@ -355,7 +370,7 @@ namespace CityGame.Companies
             for (int i = 0; i < c.fittings.Count; i++)
             {
                 Fitting f = c.fittings[i];
-                for (int p = 0; f.kind == FittingKind.Shelf && p < f.places.Length; p++)
+                for (int p = 0; Sells(f.kind) && p < f.places.Length; p++)
                 {
                     if (f.places[p] != null && f.places[p].item == item)
                     {

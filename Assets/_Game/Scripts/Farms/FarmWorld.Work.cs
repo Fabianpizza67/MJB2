@@ -366,6 +366,7 @@ namespace CityGame.Farms
             public Company Company => farm.CompanyOf(field);
             public string Name => PolderPlan.Name(field.index);
             public Vector3 Place => PolderPlan.Sign(field.index);
+            public bool Main => true;
 
             public List<KeyValuePair<string, int>> Goods
             {

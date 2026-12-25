@@ -154,6 +154,84 @@ namespace CityGame.Freight.EditorTools
             LifeDatabase.Same("freight, companies that stop", t.rig);
         }
 
+        /// <summary>Own goods go to the market and back in crates, but nobody has a delivery brought there.</summary>
+        private static void AtTheMarket()
+        {
+            Town t = Make();
+            CompanyWorld all = t.rig.life.Companies;
+            Meet(t);
+            t.rig.places[Ann] = MarketPlan.Front(0, 0.6f);
+            t.rig.places[Bob] = MarketPlan.Front(1, 0.6f);
+            t.rig.Choose(Ann, "stall:0", "Rent it for");
+            t.rig.Choose(Bob, "stall:1", "Rent it for");
+            MarketStall mill = all.Stall(0);
+            MarketStall bakery = all.Stall(1);
+            Check(mill != null && bakery != null, "both have a stall");
+            Stock(t, t.mill, Flour, 40);
+            Stand(t, Ann, t.mill);
+            t.Freight.Pack(t.P(Ann), Store(t, t.mill), Flour, 40);
+            t.rig.places[Ann] = MarketPlan.Front(0, 0.6f);
+            IGoodsStore near = all.StoreNear(t.rig.places[Ann], 4f);
+            Check(near != null && near.Company == t.mill && !near.Main, "in front of the stall, the stall is the store that is near");
+            Check(t.rig.Read(Ann, "freight").Contains("Put what is in it on the stall of Molen Noord"), "and the page says so");
+            string answer = t.Freight.Empty(t.P(Ann), near);
+            int there = 0;
+            foreach (StockPlace s in mill.table.places)
+            {
+                there += s != null && s.item == Flour ? s.amount : 0;
+            }
+            Check(t.Freight.CarriedBy(1) == null && there == 40, "a crate is emptied on the stall: " + answer);
+            all.SetPrice(t.P(Ann), t.mill, Flour, "0.40");
+            t.rig.places[Bob] = MarketPlan.Front(0, 0.6f);
+            t.rig.Choose(Bob, "stall:0", "flour");
+            Check(mill.table.places[0].reserved == 1, "Bob has one in the basket");
+            answer = t.Freight.Pack(t.P(Ann), near, Flour, 40);
+            Crate c = t.Freight.CarriedBy(1);
+            Check(c != null && c.amount == 39 && mill.table.places[0].amount == 1 && mill.table.places[0].reserved == 1, "and packed again, without what is in the basket of a customer: " + answer);
+            t.rig.Choose(Bob, "stall:0", "Put everything back");
+            t.Freight.Empty(t.P(Ann), near);
+
+            // Somebody else's stall, and a delivery.
+            t.rig.places[Ann] = MarketPlan.Front(1, 0.6f);
+            t.Freight.Pack(t.P(Ann), near, Flour, 10);
+            Check(t.Freight.Empty(t.P(Ann), all.StoreNear(t.rig.places[Ann], 4f)).Contains("does not belong here"), "not on the stall of somebody else");
+            t.rig.places[Ann] = MarketPlan.Front(0, 0.6f);
+            t.Freight.Empty(t.P(Ann), near);
+            FreightOrder f = Order(t, 20, FreightWay.Fetch);
+            t.Freight.Accept(t.P(Ann), f);
+            t.rig.places[Bob] = MarketPlan.Front(0, 0.6f);
+            Check(!t.rig.Read(Bob, "pack").Contains("to fetch") && t.Freight.Collect(t.P(Bob), f, near) != null && t.Freight.CarriedBy(2) == null, "an order is fetched at the storage, not at the stall");
+            Stand(t, Bob, t.mill);
+            t.Freight.Collect(t.P(Bob), f, Store(t, t.mill));
+            Check(t.Freight.CarriedBy(2) != null, "there it can be fetched");
+            t.rig.places[Bob] = MarketPlan.Front(1, 0.6f);
+            answer = t.Freight.Empty(t.P(Bob), all.StoreNear(t.rig.places[Bob], 4f));
+            Check(t.Freight.CarriedBy(2) == null && bakery.table.places[0].item == Flour && bakery.table.places[0].amount == 20, "what Bob fetched is Bob's, and may go to the own stall at once: " + answer);
+
+            // Somebody else brings it: they have to go to the building.
+            f = Order(t, 15, FreightWay.Board, 0, 500);
+            t.Freight.Accept(t.P(Ann), f);
+            t.Freight.TakeRide(t.P(Cor), f);
+            Stand(t, Cor, t.mill);
+            t.Freight.Collect(t.P(Cor), f, Store(t, t.mill));
+            t.rig.places[Cor] = MarketPlan.Front(1, 0.6f);
+            answer = t.Freight.Empty(t.P(Cor), all.StoreNear(t.rig.places[Cor], 4f));
+            Check(answer.Contains("not to the market") && t.Freight.CarriedBy(3) != null, "a delivery is not brought to a stall: " + answer);
+            Stand(t, Cor, t.bakery);
+            t.Freight.Empty(t.P(Cor), Store(t, t.bakery));
+            Check(all.InCrates(t.bakery, Flour) == 15 && t.Freight.CarriedBy(3) == null, "but to the bakery");
+            int flour = 0;
+            foreach (MarketStall stall in new[] { mill, bakery })
+            {
+                foreach (StockPlace s in stall.table.places)
+                {
+                    flour += s != null && s.item == Flour ? s.amount : 0;
+                }
+            }
+            Check(Things(t, Flour) + flour == 75 && Escrow(t) == 0, "and all flour is still there: " + (Things(t, Flour) + flour));
+            LifeDatabase.Same("freight at the market", t.rig);
+        }
+
         /// <summary>Crates cost nothing to make, so there is an end to them.</summary>
         private static void Limits()
         {

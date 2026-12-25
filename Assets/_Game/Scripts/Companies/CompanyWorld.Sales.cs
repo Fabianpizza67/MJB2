@@ -18,6 +18,9 @@ namespace CityGame.Companies
     public sealed class Basket
     {
         public Company company;
+
+        /// <summary>The stall on the market that all of it is from, or null for the shop.</summary>
+        public MarketStall stall;
         public readonly List<BasketLine> lines = new List<BasketLine>();
         public double since;
 
@@ -86,6 +89,17 @@ namespace CityGame.Companies
             MenuPage page = new MenuPage { title = c.name };
             Basket basket = BasketOf(player.client);
             page.text = basket != null && basket.company == c ? "In your basket: " + basket.Things + " things, " + Money.Format(basket.Total) + ". Pay at the cash register." : "Take what you want and pay at the cash register.";
+            GoodsRows(page, player, f);
+            if (Runs(player, c))
+            {
+                page.Button("Back to filling the shelf", "back");
+            }
+            return page;
+        }
+
+        /// <summary>What can be bought from a shelf or a stall.</summary>
+        private static void GoodsRows(MenuPage page, LifePlayer player, Fitting f)
+        {
             int count = 0;
             for (int i = 0; i < f.places.Length; i++)
             {
@@ -98,27 +112,28 @@ namespace CityGame.Companies
             }
             if (count == 0)
             {
-                page.Line("This shelf is empty.");
+                page.Line(f.kind == FittingKind.Stall ? "There is nothing on the stall now." : "This shelf is empty.");
             }
             page.Button("How many at a time: " + player.buyCount, "number");
-            if (Runs(player, c))
-            {
-                page.Button("Back to filling the shelf", "back");
-            }
-            return page;
+        }
+
+        private static void NextCount(LifePlayer player)
+        {
+            player.buyCount = player.buyCount == 1 ? 2 : player.buyCount == 2 ? 5 : 1;
         }
 
         public string TakeGoods(LifePlayer player, Company c, Fitting f, int place, int number)
         {
             StockPlace s = place >= 0 && place < f.places.Length ? f.places[place] : null;
-            if (f.kind != FittingKind.Shelf || !IsOpen(c) && !Runs(player, c))
+            MarketStall stall = StallOf(f);
+            if (stall == null && f.kind != FittingKind.Shelf || !(stall != null ? StallOpen(stall) : IsOpen(c)) && !Runs(player, c))
             {
-                return "The shop is closed.";
+                return stall != null ? "The market is closed." : "The shop is closed.";
             }
             Basket basket = BasketOf(player.client);
-            if (basket != null && basket.company != c)
+            if (basket != null && (basket.company != c || basket.stall != stall))
             {
-                return "Pay in the other shop first.";
+                return "Pay for what is in your basket first.";
             }
             if (s == null || s.Free <= 0 || s.price <= 0)
             {
@@ -126,7 +141,7 @@ namespace CityGame.Companies
             }
             ItemDef def = Items.Find(s.item);
             number = Math.Max(1, Math.Min(Math.Min(number, s.Free), def.stack == 1 ? 1 : 10));
-            basket = basket ?? new Basket { company = c };
+            basket = basket ?? new Basket { company = c, stall = stall };
             BasketLine line = basket.lines.Find(l => l.fitting == f && l.place == place && l.price == s.price);
             BasketLine trial = new BasketLine { fitting = f, place = place, item = s.item, amount = number, price = s.price };
             basket.lines.Add(trial);
@@ -369,12 +384,12 @@ namespace CityGame.Companies
             }
         }
 
-        private void EmptyBaskets(Company c, string why)
+        private void EmptyBaskets(Predicate<Basket> which, string why)
         {
             List<ulong> all = new List<ulong>();
             foreach (KeyValuePair<ulong, Basket> pair in baskets)
             {
-                if (pair.Value.company == c)
+                if (which(pair.Value))
                 {
                     all.Add(pair.Key);
                 }
@@ -392,7 +407,8 @@ namespace CityGame.Companies
             leaving.Clear();
             foreach (KeyValuePair<ulong, Basket> pair in baskets)
             {
-                if (!InShop(pair.Key, pair.Value.company, 1f) || life.Blocked(pair.Key) != null || life.Clock() - pair.Value.since > BasketSeconds)
+                bool near = pair.Value.stall != null ? AtStall(pair.Key, pair.Value.stall.index, MarketPlan.Reach + 2f) : InShop(pair.Key, pair.Value.company, 1f);
+                if (!near || life.Blocked(pair.Key) != null || life.Clock() - pair.Value.since > BasketSeconds)
                 {
                     leaving.Add(pair.Key);
                 }

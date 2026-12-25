@@ -18,6 +18,8 @@ namespace CityGame.Companies
             + "  closecompany <number or name>        closes it now and auctions its goods for the people it owes\n"
             + "  auctions                             the lots at the auction\n"
             + "  companyworkers <number or name>      the town workers of a company: what they do, cost and still have to get\n"
+            + "  stalls                               the stalls on the market: who rents them, what is on them and who sells\n"
+            + "  freestall <number>                   takes a stall back; its goods go to the storage at the town hall\n"
             + "  townmoney [YYYY-MM-DD]               money in from town people, out for wages, wholesale, rent and tax on a day\n"
             + "  townrules                            the numbers that the town can change, like the sales tax\n"
             + "  townrule <name> <number or file>     changes one now and for later; \"file\" follows life.config.json again\n"
@@ -26,7 +28,7 @@ namespace CityGame.Companies
         public static readonly string[] Commands =
         {
             "companies", "company", "freezecompany", "unfreezecompany", "deletecompany", "givecompany", "takecompany", "townmoney", "closecompany", "auctions", "townrules", "townrule", "salestax",
-            "companyworkers"
+            "companyworkers", "stalls", "freestall"
         };
 
         /// <summary>Null when it is not one of these commands.</summary>
@@ -44,6 +46,8 @@ namespace CityGame.Companies
             {
                 case "townmoney": return TownMoney(args.Count > 0 ? args[0] : Today);
                 case "auctions": return AllLots();
+                case "stalls": return AllStalls();
+                case "freestall": return FreeStall(by, args.Count == 1 ? args[0] : null);
                 case "townrules": return life.TownRules.List();
                 case "salestax": return args.Count == 1 ? life.TownRules.Set(by, TownRuleBook.SalesTax, args[0]) : "The sales tax is " + TaxText + "%. Use: salestax <percent>";
                 case "townrule": return args.Count == 2 ? life.TownRules.Set(by, args[0], args[1]) : "Use: townrule <name> <number or file>. townrules shows them.";
@@ -101,7 +105,7 @@ namespace CityGame.Companies
             List<string> rows = new List<string>
             {
                 c.id + "  " + c.name + ", " + c.type.id + (c.frozen ? " (FROZEN)" : c.closed ? " (CLOSED: owes pay)" : string.Empty) + ", owner " + life.Person(c.owner).username + ", since " + c.founded.ToString("yyyy-MM-dd"),
-                "Account: " + Money.Format(Funds(c)) + ". Building: " + (c.premises != null ? ShopFloor.Address(c.premises.building) + ", unpaid days: " + c.premises.unpaidDays : "none"),
+                "Account: " + Money.Format(Funds(c)) + ". Building: " + (c.premises != null ? ShopFloor.Address(c.premises.building) + ", unpaid days: " + c.premises.unpaidDays : "none") + (HasStall(c) ? ". It has a stall on the market" : string.Empty),
                 "Today: town people " + Money.Format(day.npc) + ", players " + Money.Format(day.player) + ", tax " + Money.Format(day.tax) + ", wages " + Money.Format(day.wages) + ", wholesale "
                     + Money.Format(day.wholesale) + ", rent " + Money.Format(day.rent)
             };
@@ -146,8 +150,8 @@ namespace CityGame.Companies
             c.frozen = frozen;
             if (frozen)
             {
-                EndVisits(c);
-                EmptyBaskets(c, "The town closed this shop.");
+                EndVisits(v => v.company == c);
+                EmptyBaskets(b => b.company == c, "The town closed this shop.");
             }
             LifeChange change = new LifeChange();
             WriteCompany(change, c);

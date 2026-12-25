@@ -133,6 +133,7 @@ namespace CityGame.Companies
                 }
                 page.Line("Pay that is still owed: " + Money.Format(sum) + ". It is paid as soon as there is money." + (c.closed ? string.Empty : " After " + Rules.wage_unpaid_days + " days the company closes and its goods are auctioned."));
             }
+            StallRows(page, c);
             if (p != null && c.May(player.owner, Rights.Register))
             {
                 page.Button(p.open ? "Close the shop" : "Open the shop", "sign");
@@ -144,8 +145,8 @@ namespace CityGame.Companies
             if (c.May(player.owner, Rights.Hire))
             {
                 page.Button("Staff and roles", "staff");
-                page.Button("Vehicles", "vehicles");
             }
+            page.Button("Vehicles", "vehicles");
             if (money)
             {
                 page.Button("Money: put in, take out", "money");
@@ -207,9 +208,9 @@ namespace CityGame.Companies
                     {
                         continue;
                     }
-                    Dictionary<string, int> into = f.kind == FittingKind.Shelf ? shelves : crates;
+                    Dictionary<string, int> into = Sells(f.kind) ? shelves : crates;
                     into[s.item] = (into.TryGetValue(s.item, out int n) ? n : 0) + s.amount;
-                    if (f.kind == FittingKind.Shelf)
+                    if (Sells(f.kind))
                     {
                         prices[s.item] = s.price;
                     }
@@ -218,7 +219,7 @@ namespace CityGame.Companies
             foreach (KeyValuePair<string, int> pair in shelves)
             {
                 ItemDef def = Items.Find(pair.Key);
-                page.Item(def.name + "   " + Money.Format(prices[pair.Key]) + "   " + pair.Value + " on the shelves" + (crates.TryGetValue(pair.Key, out int back) ? ", " + back + " in the back" : string.Empty),
+                page.Item(def.name + "   " + Money.Format(prices[pair.Key]) + "   " + pair.Value + (HasStall(c) ? " on the shelves and the stall" : " on the shelves") + (crates.TryGetValue(pair.Key, out int back) ? ", " + back + " in the back" : string.Empty),
                     "price " + pair.Key, def);
             }
             foreach (KeyValuePair<string, int> pair in crates)

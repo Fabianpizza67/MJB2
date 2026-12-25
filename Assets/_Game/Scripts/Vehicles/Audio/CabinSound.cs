@@ -64,7 +64,7 @@ namespace CityGame.Vehicles
         private void Remind(VehicleNet car)
         {
             int seat = car != null ? car.Seats.SeatOf(car.NetworkManager.LocalClientId) : -1;
-            bool remind = seat >= 0 && VehicleClientSettings.BeltChime && !car.Cabin.Belted(seat) && Mathf.Abs(car.Shown.speed) * 3.6f > ChimeFromKmh;
+            bool remind = seat >= 0 && VehicleClientSettings.BeltChime && !car.Model.OpenSeat && !car.Cabin.Belted(seat) && Mathf.Abs(car.Shown.speed) * 3.6f > ChimeFromKmh;
             if (!remind)
             {
                 chimes = 0;

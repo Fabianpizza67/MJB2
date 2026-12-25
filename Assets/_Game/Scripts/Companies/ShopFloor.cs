@@ -72,7 +72,7 @@ namespace CityGame.Companies
 
         public static int PlacesOf(FittingKind kind)
         {
-            return kind == FittingKind.Shelf ? ShelfPlaces : kind == FittingKind.Crate ? CratePlaces : kind == FittingKind.Fridge ? FridgePlaces : 0;
+            return kind == FittingKind.Shelf ? ShelfPlaces : kind == FittingKind.Crate ? CratePlaces : kind == FittingKind.Fridge ? FridgePlaces : kind == FittingKind.Stall ? MarketPlan.Places : 0;
         }
 
         public static string NameOf(FittingKind kind)
@@ -88,8 +88,15 @@ namespace CityGame.Companies
                 case FittingKind.Fridge: return "Fridge";
                 case FittingKind.Table: return "Table";
                 case FittingKind.Mixer: return "Mixer";
+                case FittingKind.Stall: return "Market stall";
                 default: return "Shop sign";
             }
+        }
+
+        /// <summary>It takes a place on the floor of a building: a sign hangs outside, and a stall is on the market.</summary>
+        public static bool Stands(FittingKind kind)
+        {
+            return kind != FittingKind.Sign && kind != FittingKind.Stall;
         }
 
         /// <summary>Width and depth on the floor.</summary>
@@ -239,11 +246,32 @@ namespace CityGame.Companies
         /// <summary>The way of a customer: from the street to the shelf, to the register and out again.</summary>
         public static Vector3[] Visit(IslandBuilding b, Fitting shelf, Fitting register, out Vector3[] leave)
         {
+            Vector3[] way = WayIn(b, World(b, shelf, 0.85f), out leave);
+            leave = new[] { leave[1], leave[2], leave[3] };
+            return new[] { way[0], way[1], way[2], way[3], World(b, register, 0.8f) };
+        }
+
+        /// <summary>From the street through the door to a point inside, and the same way out again.</summary>
+        public static Vector3[] WayIn(IslandBuilding b, Vector3 to, out Vector3[] leave)
+        {
             Vector3 street = b.World(new Vector3(b.door + 1.5f, 0f, 5.5f));
             Vector3 before = b.World(new Vector3(b.door, 0f, 1.2f));
             Vector3 inside = b.World(new Vector3(b.door, 0f, -1.5f));
-            leave = new[] { inside, before, street };
-            return new[] { street, before, inside, World(b, shelf, 0.85f), World(b, register, 0.8f) };
+            leave = new[] { to, inside, before, street };
+            return new[] { street, before, inside, to };
+        }
+
+        /// <summary>What is left of a way from the point that is nearest, for somebody who turns around halfway.</summary>
+        public static Vector3[] Rest(Vector3[] way, Vector3 at)
+        {
+            int nearest = 0;
+            for (int i = 1; i < way.Length; i++)
+            {
+                nearest = (way[i] - at).sqrMagnitude < (way[nearest] - at).sqrMagnitude ? i : nearest;
+            }
+            Vector3[] rest = new Vector3[way.Length - nearest];
+            Array.Copy(way, nearest, rest, 0, rest.Length);
+            return rest;
         }
 
         public static float Length(Vector3[] way)

@@ -33,6 +33,7 @@ namespace CityGame.Life
             BeginPapers();
             BeginFarms();
             BeginFreight();
+            BeginMarket();
         }
 
         partial void EndParts()
@@ -45,6 +46,7 @@ namespace CityGame.Life
             EndPapers();
             EndFarms();
             EndFreight();
+            EndMarket();
             toldCustomers.Clear();
         }
 
@@ -54,6 +56,7 @@ namespace CityGame.Life
             TickShops();
             TickFarms();
             TickFreight();
+            TickMarket();
             byte now = 0;
             for (int i = 0; i < life.Players.Count; i++)
             {
@@ -109,6 +112,8 @@ namespace CityGame.Life
             }
             Companies.Scene.ShopScene.Tick();
             Companies.Scene.ShopVisitors.Tick();
+            Companies.Scene.ShopPeople.Tick();
+            Companies.Scene.MarketScene.Tick();
             if (!IsClient || HeadlessMode.Active || Time.unscaledTime < nextLook && staffed.Value == shownStaff)
             {
                 return;
@@ -117,6 +122,7 @@ namespace CityGame.Life
             nextLook = Time.unscaledTime + 1f;
             CarTrade.Scene.StationPosts.Make();
             Farms.Scene.PolderScenery.Make();
+            Companies.Scene.MarketScene.Make();
             Boats.BoatPlaces.MakeUses();
             Bikes.BikePlaces.MakeUses();
             Transit.BusPlaces.MakeUses();

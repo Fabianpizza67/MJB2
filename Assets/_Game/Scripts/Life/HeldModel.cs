@@ -20,6 +20,9 @@ namespace CityGame.Life
         private MeshRenderer hand;
         private MeshFilter shape;
         private MeshRenderer load;
+        private MeshFilter loadShape;
+        private MeshRenderer dish;
+        private MeshFilter dishShape;
         private float kick;
         private string item;
         private AudioSource sound;
@@ -51,6 +54,8 @@ namespace CityGame.Life
                 return;
             }
             ItemDef def = status.item == 0 ? null : Items.At(status.item - 1);
+            ItemDef served = status.Has(LifeStatus.PlateFlag) ? def : null;
+            def = served != null ? null : def;
             item = def != null ? def.id : null;
             if (hand == null && def != null)
             {
@@ -76,19 +81,40 @@ namespace CityGame.Life
                     shape.sharedMesh = MeshOf(def);
                 }
             }
-            bool carries = status.Has(LifeStatus.CrateFlag) || status.Has(LifeStatus.ParcelFlag);
+            bool carries = status.Has(LifeStatus.CrateFlag) || status.Has(LifeStatus.ParcelFlag) || served != null;
             if (carries && load == null)
             {
                 Camera eye = owner.IsOwner ? owner.GetComponentInChildren<Camera>(true) : null;
-                load = Make("Load", eye != null ? eye.transform : character.Model.transform, out MeshFilter filter);
-                filter.sharedMesh = Crate();
+                load = Make("Load", eye != null ? eye.transform : character.Model.transform, out loadShape);
             }
             if (load != null)
             {
                 load.enabled = carries;
-                bool parcel = status.Has(LifeStatus.ParcelFlag);
+                loadShape.sharedMesh = served != null ? Plate() : Crate();
+                bool parcel = served == null && status.Has(LifeStatus.ParcelFlag);
                 load.transform.localScale = parcel ? new Vector3(0.62f, 0.55f, 0.62f) : Vector3.one;
-                load.transform.localPosition = owner.IsOwner ? new Vector3(0f, -0.46f, 0.72f) : new Vector3(0f, 1.05f, 0.44f);
+                load.transform.localPosition = owner.IsOwner ? new Vector3(0f, served != null ? -0.3f : -0.46f, served != null ? 0.6f : 0.72f) : new Vector3(0f, served != null ? 1.12f : 1.05f, 0.44f);
+            }
+            ShowDish(served);
+        }
+
+        /// <summary>What lies on the plate, a part of it.</summary>
+        private void ShowDish(ItemDef served)
+        {
+            if (served != null && dish == null)
+            {
+                dish = Make("Dish", load.transform, out dishShape);
+            }
+            if (dish == null)
+            {
+                return;
+            }
+            dish.enabled = served != null;
+            if (served != null)
+            {
+                Mesh shape = MeshOf(served);
+                dishShape.sharedMesh = shape;
+                dish.transform.localPosition = new Vector3(0f, 0.012f - shape.bounds.min.y, 0f);
             }
         }
 
@@ -140,6 +166,20 @@ namespace CityGame.Life
                 }
                 mesh = kit.ToMesh("Crate");
                 Meshes["crate"] = mesh;
+            }
+            return mesh;
+        }
+
+        private static Mesh Plate()
+        {
+            if (!Meshes.TryGetValue("plate", out Mesh mesh) || mesh == null)
+            {
+                BodyMeshKit kit = new BodyMeshKit();
+                Color32 white = new Color32(240, 238, 232, 255);
+                kit.Ball(Vector3.zero, new Vector3(0.13f, 0.012f, 0.13f), 18, 6, white);
+                kit.Ball(new Vector3(0f, 0.002f, 0f), new Vector3(0.088f, 0.012f, 0.088f), 18, 6, new Color32(222, 220, 214, 255));
+                mesh = kit.ToMesh("Plate");
+                Meshes["plate"] = mesh;
             }
             return mesh;
         }
@@ -216,6 +256,14 @@ namespace CityGame.Life
                     break;
                 case "egg":
                     kit.Box(Vector3.zero, new Vector3(0.045f, 0.06f, 0.045f), c);
+                    break;
+                case "pie":
+                    kit.Tapered(new Vector3(0f, -0.018f, 0f), Vector2.one * 0.066f, new Vector3(0f, 0.012f, 0f), Vector2.one * 0.08f, dark);
+                    kit.Tapered(new Vector3(0f, 0.012f, 0f), Vector2.one * 0.076f, new Vector3(0f, 0.024f, 0f), Vector2.one * 0.05f, c);
+                    break;
+                case "cheese":
+                    kit.Box(Vector3.zero, new Vector3(0.09f, 0.055f, 0.12f), c);
+                    kit.Box(new Vector3(0f, 0.029f, 0f), new Vector3(0.092f, 0.005f, 0.122f), light);
                     break;
                 case "cuffs":
                     kit.Box(new Vector3(-0.045f, 0f, 0f), new Vector3(0.07f, 0.07f, 0.012f), c);

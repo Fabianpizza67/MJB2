@@ -7,11 +7,14 @@ using UnityEngine;
 
 namespace CityGame.Companies
 {
-    /// <summary>A town person who walks through a shop where players are near. Its basket is set apart like that of a player.</summary>
+    /// <summary>A town person who walks through a shop, or up to a stall, where players are near. Its basket is set apart like that of a player.</summary>
     public sealed class ShopVisit
     {
         public int id;
         public Company company;
+
+        /// <summary>The stall on the market, or null for the shop. There is no register then.</summary>
+        public MarketStall stall;
         public Fitting shelf;
         public Fitting register;
         public int seed;
@@ -36,27 +39,38 @@ namespace CityGame.Companies
         /// <summary>How busy the hours of the day are.</summary>
         private static readonly float[] Busy = { 0f, 0f, 0f, 0f, 0f, 0f, 0.2f, 0.6f, 1f, 1.5f, 2f, 2.2f, 2.4f, 2f, 1.8f, 1.8f, 2.2f, 2.4f, 1.6f, 1f, 0.7f, 0.4f, 0.2f, 0f };
 
+        /// <summary>A shop or a stall where town people can buy now.</summary>
+        private struct Seller
+        {
+            public Company company;
+
+            /// <summary>Null for the shop itself.</summary>
+            public MarketStall stall;
+            public float pull;
+
+            /// <summary>Somebody of the company is online.</summary>
+            public bool here;
+        }
+
         private readonly List<ShopVisit> visits = new List<ShopVisit>();
-        private readonly List<Company> open = new List<Company>();
-        private readonly List<float> pulls = new List<float>();
-        private readonly List<bool> manned = new List<bool>();
+        private readonly List<Seller> sellers = new List<Seller>();
         private float demandIn = StepSeconds;
         private int nextVisit = 1;
 
         /// <summary>Somebody walks into a shop (true), or turns around because it closed (false).</summary>
         public event Action<ShopVisit, bool> VisitChanged;
 
-        /// <summary>Players are near a shop. Replaceable for the self-tests.</summary>
-        public Func<IslandBuilding, bool> Watched;
+        /// <summary>Players are near a shop or a stall at this place. Replaceable for the self-tests.</summary>
+        public Func<Vector3, bool> Watched;
 
         public IReadOnlyList<ShopVisit> Visits => visits;
 
-        private bool PlayersNear(IslandBuilding b)
+        private bool PlayersNear(Vector3 place)
         {
             for (int i = 0; i < life.Players.Count; i++)
             {
                 Vector3? at = life.Where(life.Players[i].client);
-                if (at.HasValue && (at.Value - b.Origin).sqrMagnitude < SeenFrom * SeenFrom)
+                if (at.HasValue && (at.Value - place).sqrMagnitude < SeenFrom * SeenFrom)
                 {
                     return true;
                 }
@@ -265,16 +279,16 @@ namespace CityGame.Companies
 
         /// <summary>
         /// How much people like to go to a shop: 1 is as much as the supermarket. Low prices, choice and stars count; what is dearer than the town finds it worth
-        /// counts for nothing.
+        /// counts for nothing. Of the shelves in the shop, or only of <paramref name="stall"/>.
         /// </summary>
-        public float Pull(Company c)
+        public float Pull(Company c, Fitting stall = null)
         {
             float sum = 0f;
             Dictionary<string, float> seen = new Dictionary<string, float>();
             for (int i = 0; i < c.fittings.Count; i++)
             {
                 Fitting f = c.fittings[i];
-                for (int p = 0; f.kind == FittingKind.Shelf && f.placed && p < f.places.Length; p++)
+                for (int p = 0; Shown(f, stall) && p < f.places.Length; p++)
                 {
                     StockPlace s = f.places[p];
                     long market = s != null && s.Free > 0 && s.price > 0 ? MarketPrice(s.item) : 0;
@@ -296,7 +310,26 @@ namespace CityGame.Companies
             return Mathf.Min(sum, 2f);
         }
 
-        /// <summary>The wishes that belong to a piece of the day, shared by the shops that are open.</summary>
+        /// <summary>Customers of the shop see its shelves; those of a stall only what is on it.</summary>
+        private static bool Shown(Fitting f, Fitting stall)
+        {
+            return stall != null ? f == stall : f.kind == FittingKind.Shelf && f.placed;
+        }
+
+        /// <summary>Adds who sells now. Returns its share in the wishes of the town.</summary>
+        private float AddSeller(Company c, MarketStall stall, float pull, float alone)
+        {
+            if (pull <= 0f)
+            {
+                return 0f;
+            }
+            // Who does not come because nobody is there goes to the supermarket, not to another shop.
+            bool here = Attended(c);
+            sellers.Add(new Seller { company = c, stall = stall, pull = here ? pull : pull * alone, here = here });
+            return pull;
+        }
+
+        /// <summary>The wishes that belong to a piece of the day, shared by the shops that are open and the stalls where somebody sells.</summary>
         public void DemandStep(float seconds)
         {
             float all = 0f;
@@ -308,46 +341,50 @@ namespace CityGame.Companies
             long city = CityBudget;
             double budget = city * (double)seconds / 86400d * busy;
             float alone = life.TownRules.Number(OfflinePercent) / 100f;
-            open.Clear();
-            pulls.Clear();
-            manned.Clear();
+            sellers.Clear();
             float sum = 1f;
             foreach (Company c in companies.Values)
             {
-                float pull = IsOpen(c) ? Pull(c) : 0f;
-                if (pull > 0f)
-                {
-                    open.Add(c);
-                    // Who does not come because nobody is there goes to the supermarket, not to another shop.
-                    bool here = Attended(c);
-                    pulls.Add(here ? pull : pull * alone);
-                    manned.Add(here);
-                    sum += pull;
-                }
+                sum += AddSeller(c, null, IsOpen(c) ? Pull(c) : 0f, alone);
             }
-            if (open.Count == 0 || budget <= 0d)
+            for (int i = 0; i < stalls.Length; i++)
+            {
+                MarketStall s = stalls[i];
+                sum += s != null && Tended(s) ? AddSeller(s.company, s, Pull(s.company, s.table) * Market.pull_percent / 100f, alone) : 0f;
+            }
+            if (sellers.Count == 0 || budget <= 0d)
             {
                 return;
             }
             long cityLeft = city - TownSpent(Today);
-            for (int i = 0; i < open.Count; i++)
+            for (int i = 0; i < sellers.Count; i++)
             {
-                Company c = open[i];
-                c.appetite = Math.Min(MostAppetite, c.appetite + budget * pulls[i] / sum);
-                long most = Math.Min(Math.Min((long)c.appetite, OwnerLeft(c)), Math.Min(manned[i] ? ShopLeft(c) : Math.Min(ShopLeft(c), AloneLeft(c)), cityLeft));
-                Basket basket = most > 0 ? Wish(c, most) : null;
+                Company c = sellers[i].company;
+                MarketStall stall = sellers[i].stall;
+                double wants = Math.Min(MostAppetite, (stall != null ? stall.appetite : c.appetite) + budget * sellers[i].pull / sum);
+                // A shop and a stall of one company share the limits of a day.
+                long most = Math.Min(Math.Min((long)wants, OwnerLeft(c)), Math.Min(sellers[i].here ? ShopLeft(c) : Math.Min(ShopLeft(c), AloneLeft(c)), cityLeft));
+                Basket basket = most > 0 ? Wish(c, most, stall) : null;
+                wants -= basket != null ? basket.Total : 0;
+                if (stall != null)
+                {
+                    stall.appetite = wants;
+                }
+                else
+                {
+                    c.appetite = wants;
+                }
                 if (basket == null)
                 {
                     continue;
                 }
-                c.appetite -= basket.Total;
                 cityLeft -= basket.Total;
-                if (!manned[i])
+                if (!sellers[i].here)
                 {
                     aloneSpent[c.id] = (aloneSpent.TryGetValue(c.id, out long spent) ? spent : 0) + basket.Total;
                 }
-                IslandBuilding b = ShopFloor.Of(c.premises.building);
-                if (visits.Count >= MostVisits || !(Watched != null ? Watched(b) : PlayersNear(b)) || !Send(c, b, basket))
+                Vector3 place = stall != null ? MarketPlan.At(stall.index) : ShopFloor.Of(c.premises.building).Origin;
+                if (visits.Count >= MostVisits || !(Watched != null ? Watched(place) : PlayersNear(place)) || !Send(c, stall, basket))
                 {
                     TownPays(c, basket);
                 }
@@ -355,7 +392,7 @@ namespace CityGame.Companies
         }
 
         /// <summary>One to three things that fit in the budget and are not dearer than in the supermarket, set apart. Null when nothing suits.</summary>
-        private Basket Wish(Company c, long most)
+        private Basket Wish(Company c, long most, MarketStall stall)
         {
             Basket basket = null;
             int wants = 1 + life.random.Next(3);
@@ -367,7 +404,7 @@ namespace CityGame.Companies
                 for (int i = 0; i < c.fittings.Count; i++)
                 {
                     Fitting f = c.fittings[i];
-                    for (int p = 0; f.kind == FittingKind.Shelf && f.placed && p < f.places.Length; p++)
+                    for (int p = 0; Shown(f, stall?.table) && p < f.places.Length; p++)
                     {
                         StockPlace s = f.places[p];
                         long market = s != null && s.Free > 0 && s.price > 0 && s.price <= most ? MarketPrice(s.item) : 0;
@@ -389,7 +426,7 @@ namespace CityGame.Companies
                     break;
                 }
                 StockPlace taken = shelf.places[place];
-                basket = basket ?? new Basket { company = c };
+                basket = basket ?? new Basket { company = c, stall = stall };
                 basket.lines.Add(new BasketLine { fitting = shelf, place = place, item = taken.item, amount = 1, price = taken.price });
                 taken.reserved++;
                 most -= taken.price;
@@ -397,43 +434,46 @@ namespace CityGame.Companies
             return basket;
         }
 
-        private bool Send(Company c, IslandBuilding b, Basket basket)
+        private bool Send(Company c, MarketStall stall, Basket basket)
         {
-            Fitting register = c.fittings.Find(f => f.kind == FittingKind.Register && f.placed);
-            if (register == null)
+            Fitting register = stall == null ? c.fittings.Find(f => f.kind == FittingKind.Register && f.placed) : null;
+            if (stall == null && register == null)
             {
                 return false;
             }
-            ShopVisit v = new ShopVisit { id = nextVisit++, company = c, shelf = basket.lines[0].fitting, register = register, seed = life.random.Next(30000), basket = basket };
-            v.paysAt = life.Clock() + ShopFloor.Length(ShopFloor.Visit(b, v.shelf, v.register, out _)) / 1.3f + 5d;
+            ShopVisit v = new ShopVisit { id = nextVisit++, company = c, stall = stall, shelf = basket.lines[0].fitting, register = register, seed = life.random.Next(30000), basket = basket };
+            Vector3[] way = stall != null ? MarketPlan.Way(stall.index, v.seed, out _) : ShopFloor.Visit(ShopFloor.Of(c.premises.building), v.shelf, v.register, out _);
+            v.paysAt = life.Clock() + ShopFloor.Length(way) / 1.3f + 5d;
             visits.Add(v);
             Floored(c);
             VisitChanged?.Invoke(v, true);
             return true;
         }
 
-        /// <summary>A town person pays for what was set apart. When the shop was frozen in the meantime everything goes back.</summary>
+        /// <summary>A town person pays for what was set apart. When the shop was frozen or the stall given back in the meantime everything goes back.</summary>
         private void TownPays(Company c, Basket basket)
         {
             LifeChange change = new LifeChange();
             Ready(c.Account);
-            if (c.frozen || c.premises == null || !Move(WalletAccounts.External, MoneyKind.Bank, c.Account, MoneyKind.Bank, basket.Total, "Shop: town people", change))
+            bool market = basket.stall != null;
+            bool gone = market ? Stall(basket.stall.index) != basket.stall : c.premises == null;
+            if (c.frozen || gone || !Move(WalletAccounts.External, MoneyKind.Bank, c.Account, MoneyKind.Bank, basket.Total, market ? "Market: town people" : "Shop: town people", change))
             {
                 Release(basket);
                 Floored(c);
                 return;
             }
             TownSpends(c, basket.Total);
-            Sold(change, c, basket, 0, true, 0, "a customer");
+            Sold(change, c, basket, 0, true, 0, market ? "a customer on the market" : "a customer");
             life.Store(change);
         }
 
-        /// <summary>Whoever is in a shop turns around and puts everything back. Null for all shops.</summary>
-        private void EndVisits(Company c)
+        /// <summary>Whoever is in a shop or at a stall turns around and puts everything back.</summary>
+        private void EndVisits(Predicate<ShopVisit> which)
         {
             for (int i = visits.Count - 1; i >= 0; i--)
             {
-                if (c == null || visits[i].company == c)
+                if (which(visits[i]))
                 {
                     ShopVisit v = visits[i];
                     visits.RemoveAt(i);

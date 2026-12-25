@@ -254,6 +254,10 @@ namespace CityGame.Companies
             {
                 return "It still rents fields. Give them back at their gates first.";
             }
+            if (HasStall(c))
+            {
+                return "It still has a stall on the market. Give it back there first.";
+            }
             if (c.frozen)
             {
                 return "The town froze this company. Ask an admin.";
@@ -282,8 +286,9 @@ namespace CityGame.Companies
         /// <summary>Takes a company away with all it has. The money goes to its owner, also when they are not here; goods in the shop are gone.</summary>
         public long Remove(Company c, string by)
         {
-            EndVisits(c);
-            EmptyBaskets(c, "This shop has closed for good.");
+            EndVisits(v => v.company == c);
+            EmptyBaskets(b => b.company == c, "This shop has closed for good.");
+            LeaveMarket(c, "The company stopped");
             for (int i = 0; i < life.Players.Count; i++)
             {
                 if (life.Players[i].duty == c.Duty)

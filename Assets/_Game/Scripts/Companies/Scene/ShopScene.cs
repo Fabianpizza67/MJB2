@@ -20,6 +20,7 @@ namespace CityGame.Companies.Scene
         {
             public long company;
             public List<Fitting> fittings;
+            public bool workers;
             public Transform room;
             public GameObject solid;
             public GameObject seen;
@@ -53,6 +54,7 @@ namespace CityGame.Companies.Scene
                 if (f != null)
                 {
                     DropSeen(f);
+                    ShopPeople.Drop(building);
                     f.room = null;
                     f.solid = null;
                 }
@@ -64,11 +66,12 @@ namespace CityGame.Companies.Scene
                 f.room = room.transform;
                 f.moved = f.changed = true;
                 Build(building, f);
+                ShopPeople.Show(building, null, f.fittings, f.workers);
             }
         }
 
-        /// <summary>The fittings of a shop as they are now.</summary>
-        public static void Set(int building, long company, List<Fitting> fittings)
+        /// <summary>The fittings of a shop as they are now, and whether town workers stand behind the register.</summary>
+        public static void Set(int building, long company, List<Fitting> fittings, bool workers)
         {
             if (!Floors.TryGetValue(building, out Floor f))
             {
@@ -76,9 +79,15 @@ namespace CityGame.Companies.Scene
             }
             f.moved |= f.company != company || !SamePlaces(f.fittings, fittings);
             f.changed = true;
+            List<Fitting> before = f.company == company ? f.fittings : null;
             f.company = company;
             f.fittings = fittings;
+            f.workers = workers;
             f.room = Rooms.TryGetValue(building, out Transform room) ? room : null;
+            if (f.room != null)
+            {
+                ShopPeople.Show(building, before, fittings, workers);
+            }
         }
 
         private static bool SamePlaces(List<Fitting> a, List<Fitting> b)
@@ -113,6 +122,7 @@ namespace CityGame.Companies.Scene
             {
                 Floors.Remove(building);
                 DropSeen(f);
+                ShopPeople.Drop(building);
                 if (f.solid != null)
                 {
                     Object.Destroy(f.solid);
@@ -188,7 +198,7 @@ namespace CityGame.Companies.Scene
                 go.AddComponent<BoxCollider>().size = new Vector3(size.x, height, size.y);
                 if (!HeadlessMode.Active)
                 {
-                    go.AddComponent<ShopFittingUse>().Set(f.company, t);
+                    go.AddComponent<ShopFittingUse>().Set(f.company, CityPlaces.NumberOf(b), t);
                 }
             }
             Physics.SyncTransforms();
@@ -201,11 +211,42 @@ namespace CityGame.Companies.Scene
     {
         private string key;
         private string prompt;
+        private int building;
 
-        public override string Prompt => UI.ShopPlacing.Active ? null : prompt;
+        /// <summary>The number of a table: what it says changes with who sits there. 0 for everything else.</summary>
+        private long table;
+        private IReadOnlyList<Fitting> read;
 
-        public void Set(long company, Fitting f)
+        public override string Prompt
         {
+            get
+            {
+                IReadOnlyList<Fitting> now = table != 0 ? ShopScene.FittingsOf(building) : null;
+                if (now != null && !ReferenceEquals(now, read))
+                {
+                    read = now;
+                    ReadTable(now);
+                }
+                return UI.ShopPlacing.Active ? null : prompt;
+            }
+        }
+
+        private void ReadTable(IReadOnlyList<Fitting> now)
+        {
+            for (int i = 0; i < now.Count; i++)
+            {
+                Fitting t = now[i];
+                if (t.id == table)
+                {
+                    prompt = "E: " + (t.guest == 0 ? ShopFloor.NameOf(t.kind) : t.served ? "Table, somebody is eating" : "Guest, would like " + ItemService.Amount(t.dish, 1));
+                }
+            }
+        }
+
+        public void Set(long company, int number, Fitting f)
+        {
+            building = number;
+            table = f.kind == FittingKind.Table ? f.id : 0;
             string page = f.kind == FittingKind.Register ? "till:" : f.kind == FittingKind.Table ? "table:" : f.places.Length > 0 ? "shelf:" : "station:";
             key = page + company + "." + f.id;
             prompt = "E: " + ShopFloor.NameOf(f.kind);

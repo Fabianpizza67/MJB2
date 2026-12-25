@@ -21,6 +21,12 @@ namespace CityGame.Companies
         public short[] amounts;
         public int[] prices;
 
+        /// <summary>For every table, one after the other: who sits there (15 bits), whether the plate is before them (1 bit) and the dish plus one (the rest).</summary>
+        public int[] tables;
+
+        /// <summary>Town workers stand behind the register.</summary>
+        public bool workers;
+
         public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
         {
             serializer.SerializeValue(ref company);
@@ -32,9 +38,11 @@ namespace CityGame.Companies
             serializer.SerializeValue(ref items);
             serializer.SerializeValue(ref amounts);
             serializer.SerializeValue(ref prices);
+            serializer.SerializeValue(ref tables);
+            serializer.SerializeValue(ref workers);
         }
 
-        public static FloorView Of(Company c)
+        public static FloorView Of(Company c, bool open)
         {
             List<Fitting> placed = c.fittings.FindAll(f => f.placed && f.kind != FittingKind.Sign);
             int places = 0;
@@ -46,9 +54,11 @@ namespace CityGame.Companies
             FloorView view = new FloorView
             {
                 company = c.id, ids = new long[n], kinds = new byte[n], x = new short[n], z = new short[n], turns = new byte[n],
-                items = new short[places], amounts = new short[places], prices = new int[places]
+                items = new short[places], amounts = new short[places], prices = new int[places], workers = open && c.workers.hired,
+                tables = new int[placed.FindAll(f => f.kind == FittingKind.Table).Count]
             };
             int at = 0;
+            int table = 0;
             for (int i = 0; i < n; i++)
             {
                 Fitting f = placed[i];
@@ -57,6 +67,11 @@ namespace CityGame.Companies
                 view.x[i] = Steps(f.x);
                 view.z[i] = Steps(f.z);
                 view.turns[i] = (byte)(f.turn / 90);
+                if (f.kind == FittingKind.Table)
+                {
+                    ItemDef dish = Items.Find(f.dish);
+                    view.tables[table++] = f.guest | (f.served ? 1 << 15 : 0) | (dish != null ? dish.index + 1 << 16 : 0);
+                }
                 for (int p = 0; p < f.places.Length; p++, at++)
                 {
                     StockPlace s = f.places[p];
@@ -80,12 +95,21 @@ namespace CityGame.Companies
         {
             List<Fitting> list = new List<Fitting>();
             int at = 0;
+            int table = 0;
             for (int i = 0; i < ids.Length; i++)
             {
                 Fitting f = new Fitting
                 {
                     id = ids[i], kind = (FittingKind)kinds[i], x = x[i] * ShopFloor.Grid, z = z[i] * ShopFloor.Grid, turn = turns[i] * 90, placed = true
                 };
+                if (f.kind == FittingKind.Table)
+                {
+                    int sits = tables[table++];
+                    ItemDef dish = Items.At((sits >> 16) - 1);
+                    f.guest = sits & 0x7fff;
+                    f.served = (sits & 0x8000) != 0;
+                    f.dish = dish != null ? dish.id : null;
+                }
                 f.places = new StockPlace[ShopFloor.PlacesOf(f.kind)];
                 for (int p = 0; p < f.places.Length; p++, at++)
                 {

@@ -69,7 +69,7 @@ namespace CityGame.Life.EditorTools
                 await Until(() => CharacterService.Current.Find(Me) != null && CharacterService.Current.Find(Me).inWorld && Mine != null, "own character in the world");
                 // LIFE_PARTS=harbour,law runs only those parts.
                 string parts = Environment.GetEnvironmentVariable("LIFE_PARTS");
-                foreach ((string name, Func<Task> part) in new (string, Func<Task>)[] { ("pockets", Pockets), ("shops", Shops), ("work", Work), ("law", Law), ("harbour", Harbours), ("company", Company), ("papers", Contracts), ("farm", Farm), ("cars", Cars), ("phone", Phone) })
+                foreach ((string name, Func<Task> part) in new (string, Func<Task>)[] { ("pockets", Pockets), ("shops", Shops), ("work", Work), ("law", Law), ("harbour", Harbours), ("company", Company), ("kitchen", Kitchen), ("market", Market), ("crates", Crates), ("papers", Contracts), ("farm", Farm), ("cars", Cars), ("phone", Phone) })
                 {
                     if (string.IsNullOrEmpty(parts) || parts.Contains(name))
                     {

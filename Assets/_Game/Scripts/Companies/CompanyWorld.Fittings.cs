@@ -219,7 +219,7 @@ namespace CityGame.Companies
             for (int i = 0; i < c.fittings.Count; i++)
             {
                 Fitting f = c.fittings[i];
-                if (f.kind == FittingKind.Sign)
+                if (!ShopFloor.Stands(f.kind))
                 {
                     continue;
                 }
@@ -244,7 +244,7 @@ namespace CityGame.Companies
         {
             Company c = FromArg(arg);
             Fitting f = Chosen(c, act, "place ") ?? Chosen(c, act, "up ");
-            if (f == null || f.kind == FittingKind.Sign)
+            if (f == null || !ShopFloor.Stands(f.kind))
             {
                 return null;
             }
@@ -277,7 +277,7 @@ namespace CityGame.Companies
                     break;
                 }
             }
-            if (player == null || f == null || c.premises == null || f.kind == FittingKind.Sign)
+            if (player == null || f == null || c.premises == null || !ShopFloor.Stands(f.kind))
             {
                 return "That is not possible here.";
             }
@@ -329,7 +329,7 @@ namespace CityGame.Companies
             {
                 return "Empty it first.";
             }
-            EndVisits(c);
+            EndVisits(v => v.company == c && v.stall == null);
             f.placed = false;
             LifeChange change = new LifeChange();
             for (int i = 0; i < f.places.Length; i++)

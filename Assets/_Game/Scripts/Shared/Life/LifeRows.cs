@@ -120,6 +120,9 @@ namespace CityGame.Life
         // Migration 025.
         public static readonly LifeTable CompanyVehicles = new LifeTable("company_vehicles", 1, false, 0, "vehicle_id", "company_id", "paid_cents", "rent_cents", "since", "rent_day", "unpaid_days");
 
+        /// <summary>Migration 030.</summary>
+        public static readonly LifeTable MarketStalls = new LifeTable("market_stalls", 1, false, 0, "stall", "company_id", "fitting_id", "rent_day");
+
         // Migration 027.
         public static readonly LifeTable Kitchens = new LifeTable("company_kitchens", 1, false, 0, "company_id", "dirt", "ways", "inspected_at");
         public static readonly LifeTable SharedRecipes = new LifeTable("company_recipes", 2, false, 0, "company_id", "recipe");
@@ -138,6 +141,7 @@ namespace CityGame.Life
             CompanyVehicles,
             Kitchens, SharedRecipes, PersonRecipes,
             FreightTables.Crates, FreightTables.Offers, FreightTables.Deals, FreightTables.Freights, FreightTables.Carriers, FreightTables.Harbour,
+            MarketStalls,
         };
     }
 

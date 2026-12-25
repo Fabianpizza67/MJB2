@@ -85,7 +85,7 @@ namespace CityGame.Freight
                 }
                 if (store != null)
                 {
-                    page.Button("Empty it into the storage of " + store.Name, "empty");
+                    page.Button((store.Main ? "Empty it into the storage of " : "Put what is in it on ") + store.Name, "empty");
                 }
                 page.Button("Put it down", "down");
                 page.Button("Break it open and fill your pockets", "open", true);
@@ -107,7 +107,7 @@ namespace CityGame.Freight
                 }
                 if (store != null)
                 {
-                    page.Button("Pack a crate from the storage of " + store.Name, "pack");
+                    page.Button((store.Main ? "Pack a crate from the storage of " : "Pack a crate from ") + store.Name, "pack");
                 }
             }
             if (asked.TryGetValue(player.owner, out (long company, long account, double until) ask) && life.Clock() <= ask.until)
@@ -195,10 +195,10 @@ namespace CityGame.Freight
             {
                 return page.Line("There is no storage near you.").Button("Back", "back");
             }
-            page.text = "Storage of " + store.Name + ". A crate holds " + Rules.crate_items + ".";
+            page.text = "From " + (store.Main ? "the storage of " : string.Empty) + store.Name + ". A crate holds " + Rules.crate_items + ".";
             foreach (FreightOrder f in orders.Values)
             {
-                if (f.seller == store.Company.id && Drives(player.owner, f) && f.Open > 0)
+                if (store.Main && f.seller == store.Company.id && Drives(player.owner, f) && f.Open > 0)
                 {
                     page.Item("For " + NameOf(f.buyer) + ": " + ItemService.Amount(f.item, f.Open) + " to fetch", "fetch " + f.id, Items.Find(f.item));
                 }

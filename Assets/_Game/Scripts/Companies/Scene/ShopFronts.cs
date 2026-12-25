@@ -103,7 +103,7 @@ namespace CityGame.Companies.Scene
             Color32 ink = front.sign ? CompanyLogos.Colour(front.colourB) : new Color32(52, 54, 62, 255);
             m.Box(new Vector3(middle - w, y, 0.02f), new Vector3(middle + w, y + BoardHeight, 0.2f), board, false, Faces.Back);
             // Somebody who looks at the front has the high x at the left hand.
-            m.Text(front.name, new Vector3(middle - logo * 0.5f, y + BoardHeight * 0.5f, 0.215f), 0f, new Vector2(2f * w - 0.3f - logo, 0.42f), ink);
+            m.Text(front.name, new Vector3(middle - logo * 0.5f, y + BoardHeight * 0.5f, 0.215f), 0f, new Vector2(2f * w - 0.3f - logo, 0.42f), SignTexts.Ink(ink));
             if (front.sign)
             {
                 Logo(m, new Vector3(middle + w - 0.4f, y + BoardHeight * 0.5f, 0.21f), 0.23f, front.icon, Matt(CompanyLogos.Colour(front.colourB)));
@@ -126,12 +126,12 @@ namespace CityGame.Companies.Scene
             return root;
         }
 
-        private static Color32 Matt(Color32 c)
+        internal static Color32 Matt(Color32 c)
         {
             return new Color32(c.r, c.g, c.b, 0);
         }
 
-        private static void Logo(CityMesh m, Vector3 at, float size, int icon, Color32 colour)
+        internal static void Logo(CityMesh m, Vector3 at, float size, int icon, Color32 colour)
         {
             Vector2[] shape = CompanyLogos.Shape(icon);
             for (int i = 0; i < shape.Length; i++)

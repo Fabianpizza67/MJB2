@@ -93,6 +93,7 @@ namespace CityGame.Companies
                     PutBack(g);
                 }
             }
+            EatersSecond();
             foreach (Company c in companies.Values)
             {
                 int ways = kitchens.TryGetValue(c.id, out CompanyKitchen k) ? k.ways : 0;
@@ -105,7 +106,7 @@ namespace CityGame.Companies
                     for (int i = 0; i < c.fittings.Count; i++)
                     {
                         Fitting t = c.fittings[i];
-                        if (t.kind == FittingKind.Table && t.placed && At(t) == null && life.random.NextDouble() < 1d / Kitchens.guest_every_seconds)
+                        if (t.kind == FittingKind.Table && t.placed && !Taken(t) && life.random.NextDouble() < 1d / Kitchens.guest_every_seconds)
                         {
                             GuestComes(c, t);
                         }
@@ -155,6 +156,10 @@ namespace CityGame.Companies
             GuestOrder g = new GuestOrder { id = nextGuest++, company = c, table = table, dish = dish, since = life.Clock() };
             g.until = g.since + (table != null ? Kitchens.guest_waits_seconds : Kitchens.phone_waits_seconds);
             guests.Add(g);
+            if (table != null)
+            {
+                SitDown(g);
+            }
             TellStaff(c, (table != null ? "A guest at a table would like " : "Order by phone: ") + ItemService.Amount(dish, 1) + (table != null ? ". Take the plate at the register." : ". Hand it over at the register when it lies on a shelf."));
             Floored(c);
             return g;
@@ -242,8 +247,10 @@ namespace CityGame.Companies
             {
                 Release(g.basket);
             }
+            ulong hands = g.carrier;
             g.basket = null;
             g.carrier = ulong.MaxValue;
+            ShowHands(hands);
             Floored(g.company);
         }
 
@@ -251,6 +258,10 @@ namespace CityGame.Companies
         {
             PutBack(g);
             guests.Remove(g);
+            if (g.table != null)
+            {
+                GetUp(g.company, g.table);
+            }
             if (why != null)
             {
                 TellStaff(g.company, why);
@@ -267,6 +278,7 @@ namespace CityGame.Companies
                     SendAway(guests[i], null);
                 }
             }
+            EndEaters(c);
         }
 
         // ---------------------------------------------------------------- at the register and at the table
@@ -326,6 +338,10 @@ namespace CityGame.Companies
             {
                 return "You already carry a plate. Bring it to its table first.";
             }
+            if (g.table != null && (player.crate || player.parcel))
+            {
+                return "Your hands are full.";
+            }
             if (!SetApart(g))
             {
                 return "There is no " + Items.Find(g.dish).name.ToLowerInvariant() + " on the shelves for a fair price.";
@@ -335,8 +351,9 @@ namespace CityGame.Companies
                 return PayGuest(g);
             }
             g.carrier = player.client;
+            ShowHands(player.client);
             Floored(c);
-            return "You have the plate. Bring it to the table.";
+            return "You have the plate. Bring it to the guest who would like " + ItemService.Amount(g.dish, 1) + ".";
         }
 
         /// <summary>The guest is gone from the list before the money moves, so nobody can pay twice.</summary>
@@ -344,10 +361,20 @@ namespace CityGame.Companies
         {
             guests.Remove(g);
             long total = g.basket.Total;
+            string item = g.basket.lines[0].item;
             TownPays(g.company, g.basket);
+            ShowHands(g.carrier);
             LifeChange change = new LifeChange();
             Soil(change, g.company, Kitchens.dirt_per_guest);
             life.Store(change);
+            if (g.table != null && g.company.frozen)
+            {
+                GetUp(g.company, g.table);
+            }
+            else if (g.table != null)
+            {
+                Eats(g.company, g.table, item);
+            }
             return g.company.frozen ? "The town froze this company: nothing can be sold now." : "The guest pays " + Money.Format(total) + ". Thank you!";
         }
 
@@ -358,10 +385,10 @@ namespace CityGame.Companies
             GuestOrder g = At(f);
             if (g == null)
             {
-                return page.Line(f.kind == FittingKind.Table ? "Nobody sits here." : "This is not a table.");
+                return page.Line(f.kind != FittingKind.Table ? "This is not a table." : f.served ? "Somebody is eating here." : "Nobody sits here.");
             }
             page.text = "The guest would like " + ItemService.Amount(g.dish, 1) + ".";
-            if (g.carrier == player.client)
+            if (PlateFor(player.client, g) != null)
             {
                 page.Button("Put the plate on the table", "serve");
             }
@@ -376,7 +403,13 @@ namespace CityGame.Companies
         {
             Read(arg, out _, out Fitting f, out _);
             GuestOrder g = At(f);
-            return act == "serve" && g != null && g.carrier == player.client && g.basket != null ? PayGuest(g) : null;
+            GuestOrder mine = act == "serve" && g != null ? PlateFor(player.client, g) : null;
+            if (mine == null)
+            {
+                return null;
+            }
+            GiveTo(mine, g);
+            return PayGuest(g);
         }
     }
 }

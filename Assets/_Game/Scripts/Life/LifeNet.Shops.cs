@@ -50,6 +50,7 @@ namespace CityGame.Life
             w.FrontChanged += OnFront;
             w.FloorChanged += OnFloor;
             w.VisitChanged += OnVisit;
+            w.GuestMoved += OnGuest;
             w.PlacingWanted += OnPlacing;
             CityDoorsNet.ShopLocks = new ShopLocks { companies = w };
             foreach (Company c in w.All)
@@ -67,6 +68,7 @@ namespace CityGame.Life
             w.FrontChanged -= OnFront;
             w.FloorChanged -= OnFloor;
             w.VisitChanged -= OnVisit;
+            w.GuestMoved -= OnGuest;
             w.PlacingWanted -= OnPlacing;
             CityDoorsNet.ShopLocks = null;
             toldOpen.Clear();
@@ -81,6 +83,7 @@ namespace CityGame.Life
         private static void ForgetShops()
         {
             ShopVisitors.Clear();
+            ShopPeople.Clear();
             ShopFronts.Clear();
             CarTrade.Scene.StationPosts.Clear();
             Boats.BoatPlaces.ClearUses();
@@ -88,6 +91,7 @@ namespace CityGame.Life
             Bikes.BikePlaces.ClearUses();
             Transit.BusPlaces.ClearUses();
             Races.RaceScene.Clear();
+            MarketScene.Clear();
         }
 
         // ---------------------------------------------------------------- server
@@ -142,6 +146,11 @@ namespace CityGame.Life
 
         private void OnVisit(ShopVisit visit, bool comes)
         {
+            if (visit.stall != null)
+            {
+                // See LifeNet.Market.cs.
+                return;
+            }
             int building = visit.company.premises != null ? visit.company.premises.building : -1;
             VisitRpc(visit.id, (short)building, visit.shelf.id, visit.register.id, (short)visit.seed, comes);
             if (building >= 0)
@@ -152,6 +161,17 @@ namespace CityGame.Life
                 {
                     doorCalls.Add(new DoorCall { at = Time.unscaledTimeAsDouble + System.Math.Max(4d, visit.paysAt - life.Clock() + 0.5d), building = building });
                 }
+            }
+        }
+
+        /// <summary>Somebody holds the door for a guest too, when they come in and when they have walked back to it.</summary>
+        private void OnGuest(Company c, Fitting table, bool comes)
+        {
+            if (c.premises != null)
+            {
+                IslandBuilding b = ShopFloor.Of(c.premises.building);
+                float far = new Vector2(table.x - b.door, table.z).magnitude;
+                doorCalls.Add(new DoorCall { at = Time.unscaledTimeAsDouble + (comes ? 2d : System.Math.Max(0.5d, far / 1.3d - 1d)), building = c.premises.building });
             }
         }
 
@@ -171,8 +191,8 @@ namespace CityGame.Life
                 Company c = w.At(building);
                 if (c != null)
                 {
-                    FloorView view = FloorView.Of(c);
-                    ShopScene.Set(building, c.id, view.Fittings());
+                    FloorView view = FloorView.Of(c, w.IsOpen(c));
+                    ShopScene.Set(building, c.id, view.Fittings(), view.workers);
                 }
             }
             changedFloors.Clear();
@@ -232,7 +252,8 @@ namespace CityGame.Life
                     continue;
                 }
                 toldFloors[(id, building)] = now;
-                FloorRpc((short)building, FloorView.Of(life.Companies.At(building)), RpcTarget.Single(id, RpcTargetUse.Temp));
+                Company c = life.Companies.At(building);
+                FloorRpc((short)building, FloorView.Of(c, life.Companies.IsOpen(c)), RpcTarget.Single(id, RpcTargetUse.Temp));
                 return;
             }
         }
@@ -297,7 +318,7 @@ namespace CityGame.Life
         [Rpc(SendTo.SpecifiedInParams)]
         private void FloorRpc(short building, FloorView view, RpcParams rpcParams)
         {
-            ShopScene.Set(building, view.company, view.Fittings());
+            ShopScene.Set(building, view.company, view.Fittings(), view.workers);
         }
 
         [Rpc(SendTo.ClientsAndHost)]

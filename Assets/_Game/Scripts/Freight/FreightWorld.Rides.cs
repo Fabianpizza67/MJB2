@@ -79,7 +79,7 @@ namespace CityGame.Freight
         public string Collect(LifePlayer player, FreightOrder f, IGoodsStore store)
         {
             string no = Free(player);
-            if (no != null || f == null || store == null || store.Company.id != f.seller || !Drives(player.owner, f))
+            if (no != null || f == null || store == null || !store.Main || store.Company.id != f.seller || !Drives(player.owner, f))
             {
                 return no ?? "Stand at the storage of the supplier.";
             }

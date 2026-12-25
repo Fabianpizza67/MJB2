@@ -54,6 +54,10 @@ namespace CityGame.Vehicles.Screens
             }
             CarWarning on = CarWarnings.Of(car.Cabin, status, car.MissingParts, car.ShownLamps, car.Locked, model.UsesFuel, model.UsesBattery, 0,
                 VehicleLamps.BlinkOn(car.NetworkManager.ServerTime.Time));
+            if (model.OpenSeat)
+            {
+                on &= ~CarWarning.Seatbelt;
+            }
             bool display = model.driver_display;
             CarWarnings.Draw(ui, new Rect(display ? 4f : 30f, Height - 19f, display ? 156f : Width - 60f, 16f), on);
         }

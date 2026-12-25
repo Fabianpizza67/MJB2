@@ -37,7 +37,7 @@ namespace CityGame.Vehicles
         /// <summary>Changes which parts are gone, for everybody. Parts the model does not have are left out. True when something changed.</summary>
         public bool SetMissing(VehicleEntry entry, ushort missing)
         {
-            if (VehicleConfigStore.Current.Model(entry.modelIndex).kind == "tractor")
+            if (VehicleConfigStore.Current.Model(entry.modelIndex).OpenSeat)
             {
                 // An open body in one piece: nothing falls off.
                 return false;

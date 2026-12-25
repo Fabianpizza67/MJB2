@@ -9,7 +9,10 @@ namespace CityGame.Freight
     public sealed partial class FreightWorld
     {
         public static readonly string[] Commands = { "freights", "endfreight", "crates" };
-        public const string Help = "\nfreights - orders between companies that are not finished\nendfreight <number> - ends an order: all money goes back to where it belongs\ncrates - crates with goods, and where they are";
+        public const string Help =
+              "  freights                             orders between companies that are not finished\n"
+            + "  endfreight <number>                  ends an order: all money goes back to where it belongs\n"
+            + "  crates                               crates with goods, and where they are\n";
 
         public string Admin(string by, string name, List<string> args)
         {

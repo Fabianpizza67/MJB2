@@ -27,10 +27,16 @@ namespace CityGame.Life.Scene
         private bool registered;
         private IPlayerMount seat;
         private readonly SeatPose fit = new SeatPose();
+        private bool sits;
+        private Vector3 chair;
+        private float chairYaw;
 
         public Transform Anchor => transform;
         public bool IsLocal => false;
         public CharacterModel Model { get; private set; }
+
+        /// <summary>Still on the way.</summary>
+        public bool Walking => way != null;
 
         public static TownPerson Create(Transform parent, Vector3 place, float yaw, int seed, byte uniform)
         {
@@ -56,6 +62,16 @@ namespace CityGame.Life.Scene
             step = 0;
             yaw = endYaw;
             leaves = disappear;
+            sits = false;
+        }
+
+        /// <summary>Sits down on a chair (its place on the floor) until the next walk.</summary>
+        public void SitOn(Vector3 place, float turned)
+        {
+            way = null;
+            sits = true;
+            chair = place;
+            chairYaw = turned;
         }
 
         /// <summary>Sits down in a car and stays there. The figure has to be a part of that car.</summary>
@@ -82,7 +98,7 @@ namespace CityGame.Life.Scene
         private void Update()
         {
             velocity = Vector2.zero;
-            if (seat != null)
+            if (seat != null || sits)
             {
                 return;
             }
@@ -139,6 +155,12 @@ namespace CityGame.Life.Scene
                 inputs.seatYaw = seat.SeatYaw;
                 inputs.seatTurn = seat.Vehicle.rotation;
                 inputs.fit = fit;
+            }
+            else
+            {
+                inputs.seated = sits;
+                inputs.seatPosition = chair;
+                inputs.seatYaw = chairYaw;
             }
             inputs.emote = emote;
             inputs.emoteSerial = emoteSerial;

@@ -53,6 +53,7 @@ namespace CityGame.Companies.EditorTools
             TradersOfTheTown();
             AloneAgain();
             InWhichShop();
+            Market();
             WholeDay();
         }
 

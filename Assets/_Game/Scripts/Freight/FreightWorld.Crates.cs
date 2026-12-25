@@ -26,7 +26,8 @@ namespace CityGame.Freight
 
         private string Free(LifePlayer player)
         {
-            return life.Blocked(player.client) ?? (player.crate || CarriedBy(player.owner) != null ? "Your hands are full: put the crate down first." : null);
+            return life.Blocked(player.client) ?? (player.crate || CarriedBy(player.owner) != null ? "Your hands are full: put the crate down first."
+                : Companies.PlateOf(player.client) != null ? "Your hands are full: bring the plate to its table first." : null);
         }
 
         /// <summary>A new crate in the arms of somebody, filled from a store.</summary>
@@ -222,13 +223,17 @@ namespace CityGame.Freight
             {
                 return f != null ? "This crate has to go to " + NameOf(f.buyer) + "." : "This crate does not belong here.";
             }
+            if (delivery && !store.Main)
+            {
+                return "Bring this to the building or the field of " + store.Company.name + ", not to the market.";
+            }
             int part = Math.Min(c.amount, store.Room(c.item));
             LifeChange change = new LifeChange();
             if (part > 0 && !store.Put(change, c.item, part, c.mark))
             {
                 part = 0;
             }
-            string text = ItemService.Amount(c.item, part) + " in the storage of " + store.Company.name + ".";
+            string text = ItemService.Amount(c.item, part) + (store.Main ? " in the storage of " : " on the stall of ") + store.Company.name + ".";
             if (delivery && part < c.amount)
             {
                 // A full storage is not the problem of who brings it: the rest waits for the buyer at the wholesale desk.

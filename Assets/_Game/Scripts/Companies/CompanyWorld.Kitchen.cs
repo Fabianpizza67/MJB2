@@ -243,7 +243,7 @@ namespace CityGame.Companies
             int n = 0;
             for (int i = 0; i < c.fittings.Count; i++)
             {
-                for (int p = 0; c.fittings[i].placed && p < c.fittings[i].places.Length; p++)
+                for (int p = 0; (c.fittings[i].placed || c.fittings[i].kind == FittingKind.Stall) && p < c.fittings[i].places.Length; p++)
                 {
                     StockPlace s = c.fittings[i].places[p];
                     n += s != null && s.item == Items.Spoiled ? s.amount : 0;

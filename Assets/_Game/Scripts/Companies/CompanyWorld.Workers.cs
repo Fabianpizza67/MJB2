@@ -175,6 +175,10 @@ namespace CityGame.Companies
         private string Doing(Company c)
         {
             TownWorkers w = c.workers;
+            if (Helps(c))
+            {
+                return "selling on the market" + (WorkHours(c) && w.recipe != null ? " and making " + ItemService.Amount(w.recipe.product, w.recipe.amount) : string.Empty) + ".";
+            }
             return !WorkHours(c) ? c.premises == null ? "at home, it is too early or too late for the fields." : "at home, " + c.name + " is closed." : w.recipe != null ? "making " + ItemService.Amount(w.recipe.product, w.recipe.amount) + "."
                 : string.IsNullOrEmpty(w.why) ? "nothing to do." : w.why;
         }
@@ -223,6 +227,7 @@ namespace CityGame.Companies
             Book(change, c, "workers", 0, 0, player.owner, on ? "Town workers hired by " + life.NameOf(player.owner) : "Town workers sent home by " + life.NameOf(player.owner));
             life.Store(change);
             Refresh(c);
+            Floored(c);
             LifeWorld.Log("Company " + c.id + " \"" + c.name + "\": town workers " + (on ? "hired" : "sent home") + " by " + life.NameOf(player.owner) + ".");
             return on ? c.premises != null ? "Town workers are hired. They work while " + c.name + " is open." : "Town workers are hired. They work on the fields from " + Workers.field_from_hour + " to "
                 + Workers.field_until_hour + " o'clock." : "They went home." + (w.cents > 0d ? " What they did today is paid at midnight." : string.Empty);

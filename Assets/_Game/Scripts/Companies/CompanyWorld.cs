@@ -56,6 +56,7 @@ namespace CityGame.Companies
             AddPhoneMenus();
             AddWorkerMenus();
             AddKitchen(data);
+            AddMarket(data);
         }
 
         private CompanyRules Rules => life.config.company;
@@ -135,7 +136,7 @@ namespace CityGame.Companies
                     FittingKind kind = (FittingKind)r.Int(2);
                     Fitting f = new Fitting
                     {
-                        id = r.Long(0), kind = kind, x = r.Float(3), z = r.Float(4), turn = r.Int(5), placed = r.Bool(6) && c.premises != null, places = new StockPlace[ShopFloor.PlacesOf(kind)]
+                        id = r.Long(0), kind = kind, x = r.Float(3), z = r.Float(4), turn = r.Int(5), placed = r.Bool(6) && c.premises != null && kind != FittingKind.Stall, places = new StockPlace[ShopFloor.PlacesOf(kind)]
                     };
                     c.fittings.Add(f);
                     all[f.id] = f;
@@ -337,6 +338,13 @@ namespace CityGame.Companies
             {
                 FloorChanged?.Invoke(c.premises.building);
             }
+            for (int i = 0; i < stalls.Length; i++)
+            {
+                if (stalls[i] != null && stalls[i].company == c)
+                {
+                    StallChanged?.Invoke(i);
+                }
+            }
         }
 
         internal void ShowFloor(Company c)
@@ -402,7 +410,7 @@ namespace CityGame.Companies
         /// <summary>The server stops: whoever is on the way to the till puts it back.</summary>
         public void Stop()
         {
-            EndVisits(null);
+            EndVisits(v => true);
         }
     }
 }

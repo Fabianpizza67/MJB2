@@ -56,7 +56,7 @@ namespace CityGame.UI
                     new[] { "Everything about it", "company {0}" }, new[] { "Freeze", "?freezecompany {0}" }, new[] { "End freeze", "unfreezecompany {0}" },
                     new[] { "Delete", "?deletecompany {0}" }, new[] { "Give money", "?givecompany {0} {1}" }, new[] { "Take money", "?takecompany {0} {1}" },
                     new[] { "Close and auction", "?closecompany {0}" }, new[] { "Auctions", "auctions" }, new[] { "Money today", "townmoney" }, new[] { "Money of a day", "townmoney {2}" },
-                    new[] { "Town workers", "companyworkers {0}" }, new[] { "All companies", "companies" }
+                    new[] { "Town workers", "companyworkers {0}" }, new[] { "Market stalls", "stalls" }, new[] { "Free a stall (number)", "?freestall {0}" }, new[] { "All companies", "companies" }
                 }
             },
             new LifeTab

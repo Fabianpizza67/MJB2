@@ -13,6 +13,9 @@ namespace CityGame.Life
         public const byte CrateFlag = 8;
         public const byte ParcelFlag = 16;
 
+        /// <summary>A plate for a guest in both hands; <see cref="item"/> is what lies on it.</summary>
+        public const byte PlateFlag = 32;
+
         /// <summary>0 nobody.</summary>
         public ulong escortPlusOne;
 
@@ -40,7 +43,7 @@ namespace CityGame.Life
                 {
                     return Stance.Cuffed;
                 }
-                if (Has(CrateFlag) || Has(ParcelFlag))
+                if (Has(CrateFlag) || Has(ParcelFlag) || Has(PlateFlag))
                 {
                     return Stance.Carry;
                 }

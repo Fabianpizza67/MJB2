@@ -51,7 +51,10 @@ namespace CityGame.Companies
         Stove = 6,
         Fridge = 7,
         Table = 8,
-        Mixer = 9
+        Mixer = 9,
+
+        /// <summary>What lies on a stall of the market. It stands in no building, so it is never "placed".</summary>
+        Stall = 10
     }
 
     /// <summary>A place on a shelf or in a crate. It keeps its item and price when it is empty.</summary>
@@ -95,6 +98,11 @@ namespace CityGame.Companies
         public int turn;
         public bool placed;
         public StockPlace[] places = new StockPlace[0];
+
+        /// <summary>A table: who sits there (0 is nobody, else a number for how they look), what they would like, and whether it stands before them. Only in memory.</summary>
+        public int guest;
+        public string dish;
+        public bool served;
 
         public bool Empty
         {

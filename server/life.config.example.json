@@ -236,6 +236,11 @@
             "offline_speed_percent": 50.0,
             "most_stock": 40,
             "minutes_per_shelf": 1.0,
+            "minutes_per_square": 0.30000001192092898,
+            "minutes_per_tree": 2.0,
+            "minutes_per_feeding": 5.0,
+            "field_from_hour": 7,
+            "field_until_hour": 19,
             "recipes": [
                 {
                     "company": "bakery",
@@ -345,6 +350,7 @@
         "table_extra_percent": 20.0,
         "guest_every_seconds": 60.0,
         "guest_waits_seconds": 240.0,
+        "guest_eats_seconds": 25.0,
         "phone_every_seconds": 180.0,
         "phone_waits_seconds": 900.0
     },
@@ -889,6 +895,8 @@
         "crate_items": 40,
         "car_litres_per_crate": 220.0,
         "ground_hours": 48.0,
+        "most_crates_company": 100,
+        "most_crates": 2000,
         "break_damage": 14.0,
         "break_percent": 35.0,
         "most_offers": 30,
@@ -897,6 +905,7 @@
         "answer_hours": 24.0,
         "fetch_hours": 72.0,
         "ride_minutes": 45.0,
+        "unknown_worth_cents": 1000,
         "most_start_cents": 20000,
         "most_km_cents": 20000,
         "most_posted_cents": 50000,
@@ -905,6 +914,16 @@
         "courier_minutes": 30.0,
         "courier_minutes_per_km": 10.0,
         "export_most_percent": 70.0
+    },
+    "market": {
+        "rent_per_day_cents": 400,
+        "most_per_company": 1,
+        "most_per_owner": 2,
+        "place_amount": 30,
+        "from_hour": 8,
+        "until_hour": 18,
+        "seller_metres": 8.0,
+        "pull_percent": 80.0
     },
     "races": {
         "max_fee_cents": 50000,

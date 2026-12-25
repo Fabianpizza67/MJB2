@@ -232,6 +232,7 @@ namespace CityGame.Companies
                 {
                     RentDay(c, today);
                 }
+                StallRent(c, today);
                 PayWorkers(c, today);
                 VehicleRent(c, today);
                 CheckOwed(c, today);
@@ -301,14 +302,19 @@ namespace CityGame.Companies
         /// <summary>The owner ends the rent, or lost the building: goods go to the town hall, fittings are kept for a next building.</summary>
         public void GiveUp(Company c, string why)
         {
-            EndVisits(c);
+            EndVisits(v => v.company == c && v.stall == null);
             EndGuests(c);
-            EmptyBaskets(c, "This shop is closed now.");
+            EmptyBaskets(b => b.company == c && b.stall == null, "This shop is closed now.");
             int building = c.premises.building;
             LifeChange change = new LifeChange();
             for (int i = 0; i < c.fittings.Count; i++)
             {
                 Fitting f = c.fittings[i];
+                if (f.kind == FittingKind.Stall)
+                {
+                    // The stall on the market has nothing to do with the building.
+                    continue;
+                }
                 for (int p = 0; p < f.places.Length; p++)
                 {
                     if (f.places[p] == null)

@@ -90,6 +90,8 @@ namespace CityGame.Life.UI
                 close.Enable();
             }
             bool other = page == null || page.key != next.key;
+            string was = !other && focus < page.rows.Count ? page.rows[focus].act : string.Empty;
+            int before = other ? 0 : page.rows.Count;
             page = next;
             TimingBar.Came(next);
             sureOf = -1;
@@ -98,6 +100,14 @@ namespace CityGame.Life.UI
                 focus = 0;
                 scroll = Vector2.zero;
                 typed = string.Empty;
+            }
+            else if (page.bar > 0f)
+            {
+                focus = 0;
+            }
+            else
+            {
+                Follow(was, before);
             }
             focus = Mathf.Clamp(focus, 0, page.rows.Count);
             if (!CanChoose(focus))
@@ -113,6 +123,27 @@ namespace CityGame.Life.UI
                 instance.open = false;
                 instance.page = null;
                 UiFocus.Close();
+            }
+        }
+
+        /// <summary>
+        /// The same page with other rows: the choice that had the focus keeps it. When that one is gone and the list is another one, the first row has it, so that
+        /// pressing the same button twice never does something that nobody looked at.
+        /// </summary>
+        private void Follow(string was, int before)
+        {
+            if (was.Length > 0 && focus < page.rows.Count && page.rows[focus].act == was)
+            {
+                return;
+            }
+            int same = was.Length > 0 ? page.rows.FindIndex(r => r.act == was) : -1;
+            if (same >= 0)
+            {
+                focus = same;
+            }
+            else if (page.rows.Count != before && focus < before)
+            {
+                focus = 0;
             }
         }
 

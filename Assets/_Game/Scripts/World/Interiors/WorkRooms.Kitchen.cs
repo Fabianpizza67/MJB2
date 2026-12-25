@@ -10,6 +10,10 @@ namespace CityGame.World.Interiors
     public static partial class WorkRooms
     {
         private const float FridgeTop = 1.75f;
+        private const float TableTop = 0.74f;
+
+        /// <summary>The chair of a table that guests take, from the middle of the table.</summary>
+        public static readonly Vector3 GuestChair = new Vector3(-0.35f, 0f, 0.36f);
 
         private static void KitchenFitting(RoomKit k, Fitting f)
         {
@@ -56,11 +60,16 @@ namespace CityGame.World.Interiors
                     k.Round(0f, 0.72f, 0.05f, 0.015f, 0.015f, 0.3f, RoomKit.Chrome, 6);
                     break;
                 default:
-                    k.Box(-0.7f, 0.7f, 0.7f, 0.74f, -0.22f, 0.22f, RoomKit.Oak);
+                    k.Box(-0.7f, 0.7f, 0.7f, TableTop, -0.22f, 0.22f, RoomKit.Oak);
                     k.Box(-0.05f, 0.05f, 0f, 0.7f, -0.05f, 0.05f, dark, false, Faces.Bottom | Faces.Top);
                     k.Box(-0.3f, 0.3f, 0f, 0.03f, -0.18f, 0.18f, dark, false, Faces.Bottom);
-                    k.ChairAt(-0.35f, 0f, 0.36f, 180f, RoomKit.Pine, false);
-                    k.ChairAt(0.35f, 0f, -0.36f, 0f, RoomKit.Pine, false);
+                    k.ChairAt(GuestChair.x, 0f, GuestChair.z, 180f, RoomKit.Pine, false);
+                    k.ChairAt(-GuestChair.x, 0f, -GuestChair.z, 0f, RoomKit.Pine, false);
+                    if (f.served && Items.Find(f.dish) != null)
+                    {
+                        k.Round(GuestChair.x, TableTop, 0.09f, 0.06f, 0.105f, 0.014f, RoomKit.White, 14);
+                        Good(k, Items.Find(f.dish), GuestChair.x, TableTop + 0.014f, 0.09f);
+                    }
                     break;
             }
         }

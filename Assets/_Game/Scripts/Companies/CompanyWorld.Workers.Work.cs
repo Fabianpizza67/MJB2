@@ -37,7 +37,7 @@ namespace CityGame.Companies
         {
             foreach (Company c in companies.Values)
             {
-                if (c.workers.hired && WorkHours(c))
+                if (c.workers.hired && (WorkHours(c) || Helps(c)))
                 {
                     double time = seconds * (Attended(c) ? 1d : Workers.offline_speed_percent / 100d);
                     if (time > 0d)
@@ -62,11 +62,16 @@ namespace CityGame.Companies
                 w.day = today;
             }
             w.why = string.Empty;
-            double worked = Make(c, time);
-            worked = Math.Max(worked, Carry(c, time));
-            if (c.Can(Ability.Farms) && WorkersFarm != null)
+            // Selling at the stall of the market is work too, also while the building is closed.
+            double worked = Helps(c) ? time : 0d;
+            if (WorkHours(c))
             {
-                worked = Math.Max(worked, Math.Min(time, WorkersFarm(c, (float)(time / 60d)) * 60d));
+                worked = Math.Max(worked, Make(c, time));
+                worked = Math.Max(worked, Carry(c, time));
+                if (c.Can(Ability.Farms) && WorkersFarm != null)
+                {
+                    worked = Math.Max(worked, Math.Min(time, WorkersFarm(c, (float)(time / 60d)) * 60d));
+                }
             }
             if (worked <= 0d)
             {

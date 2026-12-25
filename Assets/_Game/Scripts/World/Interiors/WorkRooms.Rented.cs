@@ -99,8 +99,8 @@ namespace CityGame.World.Interiors
                     }
                     ItemDef def = Items.Find(s.item);
                     k.Box(x - wide * 0.47f, x + wide * 0.47f, y - 0.075f, y + 0.012f, 0.22f, 0.228f, new Look(244, 238, 214), false, Faces.Back);
-                    Tag(k, def.name, new Vector3(x, y - 0.012f, 0.231f), new Vector2(wide * 0.86f, 0.03f), TagInk);
-                    Tag(k, CityGame.Economy.Money.Format(s.price), new Vector3(x, y - 0.049f, 0.231f), new Vector2(wide * 0.86f, 0.042f), s.Free > 0 ? new Color32(150, 40, 34, 255) : TagInk);
+                    Tag(k, def.name, new Vector3(x, y - 0.012f, 0.231f), new Vector2(wide * 0.86f, 0.03f), SignTexts.Ink(TagInk));
+                    Tag(k, CityGame.Economy.Money.Format(s.price), new Vector3(x, y - 0.049f, 0.231f), new Vector2(wide * 0.86f, 0.042f), SignTexts.Ink(s.Free > 0 ? new Color32(150, 40, 34, 255) : TagInk));
                     int seen = Mathf.Min(s.Free, 6);
                     for (int n = 0; n < seen; n++)
                     {

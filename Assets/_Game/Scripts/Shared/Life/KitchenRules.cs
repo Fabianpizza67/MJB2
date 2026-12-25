@@ -44,6 +44,9 @@ namespace CityGame.Life
         /// <summary>About how long a table stays empty, how long a guest waits for the plate, and how long an order by phone waits.</summary>
         public float guest_every_seconds = 60f;
         public float guest_waits_seconds = 240f;
+
+        /// <summary>So long somebody eats after the plate came; then the table is free again.</summary>
+        public float guest_eats_seconds = 25f;
         public float phone_every_seconds = 180f;
         public float phone_waits_seconds = 900f;
 
@@ -72,6 +75,7 @@ namespace CityGame.Life
             table_extra_percent = Mathf.Clamp(table_extra_percent, 0f, 200f);
             guest_every_seconds = Mathf.Clamp(guest_every_seconds, 5f, 86400f);
             guest_waits_seconds = Mathf.Clamp(guest_waits_seconds, 30f, 3600f);
+            guest_eats_seconds = Mathf.Clamp(guest_eats_seconds, 0f, 3600f);
             phone_every_seconds = Mathf.Clamp(phone_every_seconds, 5f, 86400f);
             phone_waits_seconds = Mathf.Clamp(phone_waits_seconds, 30f, 7200f);
         }

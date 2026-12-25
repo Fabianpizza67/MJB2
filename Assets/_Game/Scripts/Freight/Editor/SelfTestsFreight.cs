@@ -46,6 +46,7 @@ namespace CityGame.Freight.EditorTools
             NewPrices();
             Stopping();
             Limits();
+            AtTheMarket();
             AnyDay();
         }
 

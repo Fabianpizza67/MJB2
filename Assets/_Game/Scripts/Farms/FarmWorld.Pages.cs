@@ -235,8 +235,8 @@ namespace CityGame.Farms
 
         // ---------------------------------------------------------------- admins
 
-        public const string Help = "\nFields:\n"
-            + "  fields                               all fields: who rents them and what grows\n"
+        public const string Help =
+              "  fields                               all fields: who rents them and what grows\n"
             + "  field <number>                       one field, with what lies at its gate\n"
             + "  growfield <number>                   makes it ripe now\n"
             + "  freefield <number>                   back to the town; the harvest goes to the storage of the company\n";

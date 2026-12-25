@@ -23,7 +23,7 @@ namespace CityGame.Kitchen.EditorTools
 
         public static void Run()
         {
-            foreach (Action part in new Action[] { RecipeList, Baking, Finding, Cold, Tables, Phoned, Inspecting, LastMoney, OnlyCooked, WentOff, Again })
+            foreach (Action part in new Action[] { RecipeList, Baking, Finding, Cold, Tables, Phoned, Inspecting, LastMoney, OnlyCooked, WentOff, SeenGuests, SeenWorkers, Again })
             {
                 try
                 {
