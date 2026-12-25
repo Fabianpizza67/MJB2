@@ -46,6 +46,7 @@ namespace CityGame.Housing.EditorTools
                 Admins();
                 Restart();
                 Living();
+                FurnitureTrade();
             }
             finally
             {

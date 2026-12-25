@@ -76,7 +76,7 @@ namespace CityGame.Companies
                 {
                     StockPlace s = f.places[p];
                     // What is in the crates is only for the people of the company: the others see that there is something.
-                    bool shelf = f.kind == FittingKind.Shelf;
+                    bool shelf = f.kind == FittingKind.Shelf || f.kind == FittingKind.Showroom;
                     view.items[at] = s != null ? (short)(shelf ? Items.Find(s.item).index + 1 : 1) : (short)0;
                     view.amounts[at] = s != null ? (short)(shelf ? s.Free : 1) : (short)0;
                     view.prices[at] = s != null && shelf ? (int)s.price : 0;

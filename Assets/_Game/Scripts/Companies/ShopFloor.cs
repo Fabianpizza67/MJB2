@@ -19,7 +19,7 @@ namespace CityGame.Companies
         public const int FridgePlaces = 10;
 
         /// <summary>The last kind of fitting that can be bought.</summary>
-        public const FittingKind Last = FittingKind.Mixer;
+        public const FittingKind Last = FittingKind.Showroom;
 
         private const float DoorDeep = 1.7f;
 
@@ -72,7 +72,7 @@ namespace CityGame.Companies
 
         public static int PlacesOf(FittingKind kind)
         {
-            return kind == FittingKind.Shelf ? ShelfPlaces : kind == FittingKind.Crate ? CratePlaces : kind == FittingKind.Fridge ? FridgePlaces : kind == FittingKind.Stall ? MarketPlan.Places : 0;
+            return kind == FittingKind.Shelf ? ShelfPlaces : kind == FittingKind.Crate ? CratePlaces : kind == FittingKind.Fridge ? FridgePlaces : kind == FittingKind.Stall ? MarketPlan.Places : kind == FittingKind.Showroom ? 1 : 0;
         }
 
         public static string NameOf(FittingKind kind)
@@ -89,6 +89,8 @@ namespace CityGame.Companies
                 case FittingKind.Table: return "Table";
                 case FittingKind.Mixer: return "Mixer";
                 case FittingKind.Stall: return "Market stall";
+                case FittingKind.Workbench: return "Workbench";
+                case FittingKind.Showroom: return "Showroom place";
                 default: return "Shop sign";
             }
         }
@@ -112,6 +114,8 @@ namespace CityGame.Companies
                 case FittingKind.Fridge: return new Vector2(0.75f, 0.75f);
                 case FittingKind.Table: return new Vector2(1.5f, 1f);
                 case FittingKind.Mixer: return new Vector2(0.5f, 0.5f);
+                case FittingKind.Workbench: return new Vector2(2f, 0.75f);
+                case FittingKind.Showroom: return new Vector2(2.25f, 2.25f);
                 default: return new Vector2(1f, 0.5f);
             }
         }
@@ -257,7 +261,7 @@ namespace CityGame.Companies
         /// <summary>The way of a customer: from the street to the shelf, to the register and out again.</summary>
         public static Vector3[] Visit(IslandBuilding b, Fitting shelf, Fitting register, out Vector3[] leave)
         {
-            Vector3[] way = WayIn(b, World(b, shelf, 0.85f), out leave);
+            Vector3[] way = WayIn(b, World(b, shelf, Size(shelf.kind).y * 0.5f + 0.6f), out leave);
             leave = new[] { leave[1], leave[2], leave[3] };
             return new[] { way[0], way[1], way[2], way[3], World(b, register, 0.8f) };
         }

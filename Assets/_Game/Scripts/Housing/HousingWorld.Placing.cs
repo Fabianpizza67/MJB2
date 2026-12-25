@@ -21,6 +21,7 @@ namespace CityGame.Housing
             life.AddMenu("furnish", MayFurnish, (p, a) => FurnishPage(p, Look(NumberIn(a))), (p, a, act, t) => FurnishAct(p, Look(NumberIn(a)), act));
             AddKitchenMenus();
             AddBreakMenu();
+            AddBoxMenus();
         }
 
         private string MayFurnish(LifePlayer player, string arg)
@@ -34,6 +35,10 @@ namespace CityGame.Housing
             MenuPage page = new MenuPage { title = "Furniture at " + h.Address };
             int most = TypeOf(h).most_pieces;
             page.text = h.pieces.Count + " of at most " + most + " pieces. Furniture is sold by furniture companies and at the harbour.";
+            if (CanUnpack(player) == null)
+            {
+                page.Button("Unpack the " + FurnitureBook.NameOf(life.Freight.CarriedBy(player.owner).item).ToLowerInvariant() + " that you carry", "unpack");
+            }
             for (int pass = 0; pass < 2; pass++)
             {
                 for (int i = 0; i < h.pieces.Count; i++)
@@ -65,7 +70,7 @@ namespace CityGame.Housing
 
         private string FurnishAct(LifePlayer player, Home h, string act)
         {
-            return Go(act);
+            return act == "unpack" ? Unpack(player) : Go(act);
         }
 
         // ---------------------------------------------------------------- one piece: "own:<id>"
@@ -84,6 +89,7 @@ namespace CityGame.Housing
             {
                 page.Button("Pack it in its box", "pack");
             }
+            BoxRows(player, p, page);
             return page.Button("Back", "go furnish:" + p.number);
         }
 
@@ -96,7 +102,7 @@ namespace CityGame.Housing
                     PlacingWanted?.Invoke(player.client, p);
                     return "Choose a place on the floor.";
                 case "pack": return PackIn(player, p);
-                default: return Go(act);
+                default: return BoxAct(player, p, act) ?? Go(act);
             }
         }
 

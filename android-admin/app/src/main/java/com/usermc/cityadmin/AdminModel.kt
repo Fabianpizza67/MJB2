@@ -185,6 +185,9 @@ class AdminModel(application: Application) : AndroidViewModel(application) {
 
     fun ban(name: String, duration: String, reason: String) = act("ban", JSONObject().put("name", name).put("duration", duration).put("reason", reason))
 
+    /** Rent and loans of one player: "homemoney" looks, "pausecosts" stops them, "resumecosts" lets them go on. The server asks first when something changes. */
+    fun homeCosts(command: String, name: String) = act("console", JSONObject().put("command", command + " " + name.trim()), "Rent and loans")
+
     fun unban(name: String) = act("unban", JSONObject().put("name", name.trim()))
 
     fun makeInvite(uses: String, days: String, noteText: String) {

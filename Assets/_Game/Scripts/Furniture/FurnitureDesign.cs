@@ -37,6 +37,9 @@ namespace CityGame.Furniture
         /// <summary>What is done at the workbench: "saw", "weld" or "assemble".</summary>
         public string[] steps = new string[0];
 
+        /// <summary>The harbour sells it too, plain and dear.</summary>
+        public bool basic;
+
         [NonSerialized] public int index;
 
         /// <summary>Things can be put in it by who lives there.</summary>

@@ -54,7 +54,13 @@ namespace CityGame.Companies
         Mixer = 9,
 
         /// <summary>What lies on a stall of the market. It stands in no building, so it is never "placed".</summary>
-        Stall = 10
+        Stall = 10,
+
+        // For furniture companies.
+        Workbench = 11,
+
+        /// <summary>A platform with one design on it, for sale and to order.</summary>
+        Showroom = 12
     }
 
     /// <summary>A place on a shelf or in a crate. It keeps its item and price when it is empty.</summary>

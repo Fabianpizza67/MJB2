@@ -152,7 +152,7 @@ namespace CityGame.Companies
         {
             return c.type.id == CompanyTypes.Delivery ? null : c.Can(Ability.Farms) && WorkersFarm != null ? "look after the fields and fill the shelves"
                 : c.Can(Ability.Farms) ? "fill the shelves from the storage crates; the work on the fields stays with your own people" : c.Can(Ability.Cooks) && Array.Exists(Workers.recipes, r => r.company == c.type.id)
-                ? "make these things and fill the shelves" : "fill the shelves from the storage crates";
+                ? "make these things and fill the shelves" : c.Can(Ability.Builds) ? "fill the showroom from the storage crates; the workbench stays with your own people" : "fill the shelves from the storage crates";
         }
 
         private static string NeedText(WorkerRecipe r)

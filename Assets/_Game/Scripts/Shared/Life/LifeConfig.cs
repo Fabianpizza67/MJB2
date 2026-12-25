@@ -160,6 +160,7 @@ namespace CityGame.Life
         public WaterRules water = new WaterRules();
         public FreightRules freight = new FreightRules();
         public HousingRules housing = new HousingRules();
+        public FurnitureRules furniture = new FurnitureRules();
         public MarketRules market = new MarketRules();
         public RaceRules races = new RaceRules();
         public BikeRules bikes = new BikeRules();
@@ -241,6 +242,7 @@ namespace CityGame.Life
             water.Limit();
             freight.Limit();
             housing.Limit();
+            furniture.Limit();
             market.Limit();
             races.Limit();
             bikes.Limit();

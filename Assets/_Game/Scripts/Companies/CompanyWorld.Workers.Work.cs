@@ -99,7 +99,7 @@ namespace CityGame.Companies
             int n = 0;
             for (int i = 0; i < c.fittings.Count; i++)
             {
-                for (int p = 0; c.fittings[i].kind == FittingKind.Shelf && p < c.fittings[i].places.Length; p++)
+                for (int p = 0; Displays(c.fittings[i].kind) && p < c.fittings[i].places.Length; p++)
                 {
                     StockPlace s = c.fittings[i].places[p];
                     n += s != null && s.item == item ? s.amount : 0;
@@ -230,20 +230,13 @@ namespace CityGame.Companies
             shelf = null;
             place = 0;
             item = null;
-            Fitting free = null;
-            int freePlace = 0;
             for (int i = 0; i < c.fittings.Count; i++)
             {
                 Fitting f = c.fittings[i];
-                for (int p = 0; f.kind == FittingKind.Shelf && f.placed && p < f.places.Length; p++)
+                for (int p = 0; Displays(f.kind) && f.placed && p < f.places.Length; p++)
                 {
                     StockPlace s = f.places[p];
-                    if (s == null)
-                    {
-                        freePlace = free == null ? p : freePlace;
-                        free = free ?? f;
-                    }
-                    else if (s.price > 0 && s.amount * 2 <= MostAt(f) && InCrates(c, s.item) > 0)
+                    if (s != null && s.price > 0 && s.amount * 2 <= MostAt(f, s.item) && InCrates(c, s.item) > 0)
                     {
                         shelf = f;
                         place = p;
@@ -252,21 +245,43 @@ namespace CityGame.Companies
                     }
                 }
             }
-            for (int i = 0; free != null && i < c.fittings.Count; i++)
+            for (int i = 0; i < c.fittings.Count; i++)
             {
                 Fitting f = c.fittings[i];
                 for (int p = 0; Stores(f.kind) && f.placed && p < f.places.Length; p++)
                 {
                     StockPlace s = f.places[p];
-                    if (s != null && s.amount > 0 && ForShelf(c, s.item) && !HasShelf(c, s.item))
+                    if (s != null && s.amount > 0 && ForShelf(c, s.item) && !HasShelf(c, s.item) && FreePlace(c, s.item, out shelf, out place))
                     {
-                        shelf = free;
-                        place = freePlace;
                         item = s.item;
                         return true;
                     }
                 }
             }
+            return false;
+        }
+
+        /// <summary>Things that customers see: shelves, and the places of a showroom.</summary>
+        private static bool Displays(FittingKind kind)
+        {
+            return kind == FittingKind.Shelf || kind == FittingKind.Showroom;
+        }
+
+        private static bool FreePlace(Company c, string item, out Fitting shelf, out int place)
+        {
+            for (int i = 0; i < c.fittings.Count; i++)
+            {
+                shelf = c.fittings[i];
+                for (place = 0; Displays(shelf.kind) && shelf.placed && Suits(shelf.kind, item) && place < shelf.places.Length; place++)
+                {
+                    if (shelf.places[place] == null)
+                    {
+                        return true;
+                    }
+                }
+            }
+            shelf = null;
+            place = 0;
             return false;
         }
 
@@ -291,7 +306,7 @@ namespace CityGame.Companies
         {
             for (int i = 0; i < c.fittings.Count; i++)
             {
-                for (int p = 0; c.fittings[i].kind == FittingKind.Shelf && c.fittings[i].placed && p < c.fittings[i].places.Length; p++)
+                for (int p = 0; Displays(c.fittings[i].kind) && c.fittings[i].placed && p < c.fittings[i].places.Length; p++)
                 {
                     if (c.fittings[i].places[p] != null && c.fittings[i].places[p].item == item)
                     {

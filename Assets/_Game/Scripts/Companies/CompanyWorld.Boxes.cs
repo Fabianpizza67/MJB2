@@ -91,7 +91,7 @@ namespace CityGame.Companies
             }
             if (could == 0)
             {
-                return toShop ? "The storage crates are full." : "Your pockets are full.";
+                return toShop ? "The storage crates are full." : items.Exists(i => Items.Find(i).big) ? "What is left is too big for your pockets: it goes in a crate, or to the storage of your building." : "Your pockets are full.";
             }
             LifeChange change = new LifeChange();
             if (box == 0 && !c.boxPaid)

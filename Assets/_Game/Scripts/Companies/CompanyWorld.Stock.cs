@@ -66,6 +66,10 @@ namespace CityGame.Companies
         private MenuPage ShelfPage(LifePlayer player, string arg)
         {
             Read(arg, out Company c, out Fitting f, out string more);
+            if (f.kind == FittingKind.Showroom)
+            {
+                return ShowroomPage(player, c, f, more == "b");
+            }
             if (f.kind == FittingKind.Shelf && (more == "b" || !Runs(player, c)))
             {
                 return GoodsPage(player, c, f);
@@ -103,7 +107,11 @@ namespace CityGame.Companies
 
         private string ShelfAct(LifePlayer player, string arg, string act, string typed)
         {
-            Read(arg, out Company c, out Fitting f, out _);
+            Read(arg, out Company c, out Fitting f, out string more);
+            if (f.kind == FittingKind.Showroom)
+            {
+                return ShowroomAct(player, c, f, more == "b", act);
+            }
             if (act.StartsWith("take ", StringComparison.Ordinal) && int.TryParse(act.Substring(5), out int place))
             {
                 return TakeGoods(player, c, f, place, player.buyCount);
@@ -133,9 +141,9 @@ namespace CityGame.Companies
 
         // ---------------------------------------------------------------- one place
 
-        private int MostAt(Fitting f)
+        private int MostAt(Fitting f, string item)
         {
-            return f.kind == FittingKind.Shelf ? Rules.shelf_place_amount : f.kind == FittingKind.Stall ? Market.place_amount : Rules.crate_place_amount;
+            return f.kind == FittingKind.Showroom ? Furnish.showroom_amount : Stores(f.kind) ? CrateMost(item) : f.kind == FittingKind.Shelf ? Rules.shelf_place_amount : f.kind == FittingKind.Stall ? Market.place_amount : Rules.crate_place_amount;
         }
 
         private MenuPage PlacePage(LifePlayer player, string arg)
@@ -143,14 +151,14 @@ namespace CityGame.Companies
             Read(arg, out Company c, out Fitting f, out string more);
             int place = int.Parse(more);
             StockPlace s = f.places[place];
-            bool shelf = f.kind == FittingKind.Shelf;
+            bool shelf = f.kind == FittingKind.Shelf || f.kind == FittingKind.Showroom;
             bool sells = Sells(f.kind);
             MenuPage page = new MenuPage { title = "Place " + (place + 1) };
             Pack pack = life.Items.PackOf(player.owner);
             if (s != null)
             {
                 ItemDef def = Items.Find(s.item);
-                page.text = def.name + ": " + s.amount + " of at most " + MostAt(f) + (s.reserved > 0 ? ", " + s.reserved + " in a basket" : string.Empty) + "."
+                page.text = def.name + ": " + s.amount + " of at most " + MostAt(f, s.item) + (s.reserved > 0 ? ", " + s.reserved + " in a basket" : string.Empty) + "."
                     + (sells ? "\nPrice: " + Money.Format(s.price) + ". " + Hint(s.item) : string.Empty);
                 if (pack.Count(s.item) > 0)
                 {
@@ -160,7 +168,11 @@ namespace CityGame.Companies
                 {
                     page.Item("Fill up from the storage crates (" + InCrates(c, s.item) + " there)", "fill " + s.item, def);
                 }
-                if (s.Free > 0)
+                if (s.Free > 0 && def.big)
+                {
+                    page.Line("To move this, pack it in a crate with the Freight app" + (f.kind == FittingKind.Showroom ? ", after you put it back in the storage" : string.Empty) + ".");
+                }
+                else if (s.Free > 0)
                 {
                     page.Item("Take 1 in your pockets", "one", def);
                     page.Item("Take as many as fit in your pockets", "all", def);
@@ -168,6 +180,10 @@ namespace CityGame.Companies
                 if (s.item == Items.Spoiled && s.Free > 0)
                 {
                     page.Button("Throw it all away", "bin");
+                }
+                if (f.kind == FittingKind.Showroom && s.Free > 0)
+                {
+                    page.Button("Put all of it back in the storage", "store");
                 }
                 if (s.amount == 0)
                 {
@@ -196,11 +212,15 @@ namespace CityGame.Companies
                 for (int p = 0; Stores(c.fittings[i].kind) && c.fittings[i].placed && p < c.fittings[i].places.Length; p++)
                 {
                     StockPlace o = c.fittings[i].places[p];
-                    if (o != null && o.amount > 0 && seen.Add(o.item))
+                    if (o != null && o.amount > 0 && Suits(f.kind, o.item) && seen.Add(o.item))
                     {
                         page.Item("From the storage crates: " + ItemService.Amount(o.item, InCrates(c, o.item)), "fill " + o.item, Items.Find(o.item));
                     }
                 }
+            }
+            if (f.kind == FittingKind.Showroom)
+            {
+                return ModelRows(page).Button("Back", "back");
             }
             if (page.rows.Count == 0)
             {
@@ -238,6 +258,10 @@ namespace CityGame.Companies
             {
                 return PutGoods(player, c, f, place, act.Substring(4), int.MaxValue);
             }
+            if (act.StartsWith("model ", StringComparison.Ordinal))
+            {
+                return ShowModel(c, f, place, act.Substring(6));
+            }
             if (act.StartsWith("fill ", StringComparison.Ordinal))
             {
                 return FillFromCrates(c, f, place, act.Substring(5));
@@ -245,6 +269,10 @@ namespace CityGame.Companies
             if (act == "bin")
             {
                 return ThrowAway(c, f, place);
+            }
+            if (act == "store")
+            {
+                return BackInCrates(c, f, place);
             }
             if (act == "clear" && f.places[place] != null && f.places[place].amount == 0)
             {
@@ -264,13 +292,13 @@ namespace CityGame.Companies
             ItemDef def = Items.Find(item);
             Pack pack = life.Items.PackOf(player.owner);
             StockPlace s = f.places[place];
-            if (def == null || pack.Count(item) == 0 || s != null && s.item != item)
+            if (def == null || pack.Count(item) == 0 || !Suits(f.kind, item) || s != null && s.item != item)
             {
                 return "That does not go here.";
             }
             // The number of a paper says which one it is: on a pile with others it would become another paper.
             string no = def.police || def.use == "read" ? "That cannot be sold." : life.Items.Keep(player.client, def);
-            int part = Math.Min(Math.Min(pack.Count(item), most), MostAt(f) - (s != null ? s.amount : 0));
+            int part = Math.Min(Math.Min(pack.Count(item), most), MostAt(f, item) - (s != null ? s.amount : 0));
             if (no != null || part <= 0)
             {
                 return no ?? "This place is full.";
@@ -320,14 +348,14 @@ namespace CityGame.Companies
         private string FillFromCrates(Company c, Fitting f, int place, string item)
         {
             StockPlace s = f.places[place];
-            if (f.kind != FittingKind.Shelf || s != null && s.item != item)
+            if (f.kind != FittingKind.Shelf && f.kind != FittingKind.Showroom || !Suits(f.kind, item) || s != null && s.item != item)
             {
                 return null;
             }
-            int part = Math.Min(InCrates(c, item), MostAt(f) - (s != null ? s.amount : 0));
+            int part = Math.Min(InCrates(c, item), MostAt(f, item) - (s != null ? s.amount : 0));
             if (part <= 0)
             {
-                return s != null && s.amount >= MostAt(f) ? "This place is full." : "The crates have none left.";
+                return s != null && s.amount >= MostAt(f, item) ? "This place is full." : "The crates have none left.";
             }
             LifeChange change = new LifeChange();
             TakeFromCrates(change, c, item, part, out int mark);
@@ -335,7 +363,7 @@ namespace CityGame.Companies
             WritePlace(change, f, place);
             life.Store(change);
             Floored(c);
-            return ItemService.Amount(item, part) + " on the shelf.";
+            return ItemService.Amount(item, part) + (f.kind == FittingKind.Showroom ? " ready to sell." : " on the shelf.");
         }
 
         public string TakeBack(LifePlayer player, Company c, Fitting f, int place, int most)
@@ -413,7 +441,7 @@ namespace CityGame.Companies
                 for (int p = 0; Stores(c.fittings[i].kind) && c.fittings[i].placed && p < c.fittings[i].places.Length; p++)
                 {
                     StockPlace s = c.fittings[i].places[p];
-                    room += s == null ? Rules.crate_place_amount : s.item == item ? Math.Max(0, Rules.crate_place_amount - s.amount) : 0;
+                    room += s == null ? CrateMost(item) : s.item == item ? Math.Max(0, CrateMost(item) - s.amount) : 0;
                 }
             }
             return room;
@@ -434,7 +462,7 @@ namespace CityGame.Companies
                         {
                             continue;
                         }
-                        int part = Math.Min(amount, Rules.crate_place_amount - (s != null ? s.amount : 0));
+                        int part = Math.Min(amount, CrateMost(item) - (s != null ? s.amount : 0));
                         if (part > 0)
                         {
                             AddTo(c, f, p, item, part, mark);

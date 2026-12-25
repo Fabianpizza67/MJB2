@@ -40,6 +40,7 @@ namespace CityGame.Companies
         public CompanyWorld(LifeWorld life, LifeData data)
         {
             this.life = life;
+            GoodsRules.Others = FurnitureGoods;
             life.TownRules.Add(TownRuleBook.SalesTax, "Sales tax in percent of what customers pay", 0d, CompanyRules.MostTax, () => Rules.tax_percent);
             AddTownRules();
             Load(data);
@@ -57,6 +58,7 @@ namespace CityGame.Companies
             AddWorkerMenus();
             AddKitchen(data);
             AddMarket(data);
+            AddWorkshop(data);
         }
 
         private CompanyRules Rules => life.config.company;
@@ -397,6 +399,7 @@ namespace CityGame.Companies
             DemandSecond();
             WorkersSecond();
             KitchenSecond();
+            FurnitureSecond();
             SpoilSecond();
         }
 

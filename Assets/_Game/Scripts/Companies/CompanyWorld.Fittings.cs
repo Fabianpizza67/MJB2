@@ -37,6 +37,8 @@ namespace CityGame.Companies
                 case FittingKind.Fridge: return Kitchens.fridge_cents;
                 case FittingKind.Table: return Kitchens.table_cents;
                 case FittingKind.Mixer: return Kitchens.mixer_cents;
+                case FittingKind.Workbench: return Furnish.workbench_cents;
+                case FittingKind.Showroom: return Furnish.showroom_cents;
                 default: return Rules.sign_cents;
             }
         }
@@ -102,10 +104,11 @@ namespace CityGame.Companies
                 ? BuyFitting(player, c, (FittingKind)kind) : null;
         }
 
-        /// <summary>Kitchen things are for companies that cook, tables for those that serve. A fridge is for everybody.</summary>
+        /// <summary>Kitchen things are for companies that cook, tables for those that serve, workbenches for those that make furniture. A fridge is for everybody.</summary>
         private static bool FitsType(Company c, FittingKind kind)
         {
-            return kind <= FittingKind.Sign || kind == FittingKind.Fridge || c.Can(kind == FittingKind.Table ? Ability.Serves : Ability.Cooks);
+            return kind <= FittingKind.Sign || kind == FittingKind.Fridge || kind != FittingKind.Stall && c.Can(kind == FittingKind.Workbench || kind == FittingKind.Showroom ? Ability.Builds
+                : kind == FittingKind.Table ? Ability.Serves : Ability.Cooks);
         }
 
         public string BuyFitting(LifePlayer player, Company c, FittingKind kind)

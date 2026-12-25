@@ -225,7 +225,7 @@ namespace CityGame.Freight
             broken.Clear();
             foreach (Crate c in crates.Values)
             {
-                if (c.place == CratePlace.Vehicle && c.holder == vehicle && life.random.NextDouble() * 100d < Rules.break_percent)
+                if (c.place == CratePlace.Vehicle && c.holder == vehicle && OwnerOf(c) == 0 && life.random.NextDouble() * 100d < Rules.break_percent)
                 {
                     broken.Add(c);
                 }

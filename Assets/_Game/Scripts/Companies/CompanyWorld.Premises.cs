@@ -173,7 +173,7 @@ namespace CityGame.Companies
             WritePremises(change, c);
             c.keys[c.owner] = 1;
             change.Write(LifeTables.CompanyKeys, c.id, c.owner, 1);
-            StartKit(c, FittingKind.Shelf, change);
+            StartKit(c, c.Can(Ability.Builds) ? FittingKind.Showroom : FittingKind.Shelf, change);
             StartKit(c, FittingKind.Register, change);
             Book(change, c, "rent", company ? -Rules.rent_per_day_cents : 0, 0, player.owner, "Rented " + ShopFloor.Address(building) + (company ? string.Empty : ", first day paid by the owner"));
             BookTown(change, "rent", Rules.rent_per_day_cents, c.id, ShopFloor.Address(building));

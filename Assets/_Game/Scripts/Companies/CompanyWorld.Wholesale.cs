@@ -32,13 +32,14 @@ namespace CityGame.Companies
             Company c = FromArg(parts[0]);
             if (c == null || !c.May(player.owner, Rights.Order))
             {
-                page.text = "Goods by the crate, only for companies.";
+                page.text = "Goods by the crate are only for companies. Plain furniture is for everybody.";
                 page.Button("Sell a crate to the harbour", "export");
+                page.Button("Furniture for your home", "go harbourhome");
                 foreach (Company mine in With(player.owner, Rights.Order))
                 {
                     page.Button("Order for " + mine.name, "for " + mine.id);
                 }
-                return page.rows.Count > 1 ? page : page.Line("You do not order for a company. You can start one at the town hall.");
+                return page.rows.Count > 2 ? page : page.Line("You do not order for a company. You can start one at the town hall.");
             }
             bool bring = parts.Length > 1;
             page.title = "Wholesale for " + c.name;
@@ -57,6 +58,13 @@ namespace CityGame.Companies
             {
                 page.Line("Ready for you: " + BoxText(c, 1));
                 page.Button("Take what fits in your pockets", "take");
+                foreach (KeyValuePair<string, Pile> pair in c.boxes[1])
+                {
+                    if (Items.Find(pair.Key).big)
+                    {
+                        page.Item("Take a crate of " + Items.Find(pair.Key).name.ToLowerInvariant() + " (" + pair.Value.amount + " here)", "crate " + pair.Key, Items.Find(pair.Key));
+                    }
+                }
             }
             for (int i = 0; i < c.orders.Count; i++)
             {
@@ -84,6 +92,11 @@ namespace CityGame.Companies
                 life.GoTo("wholesale:" + act.Substring(4));
                 return null;
             }
+            if (act == "go harbourhome")
+            {
+                life.GoTo("harbourhome");
+                return null;
+            }
             string[] parts = arg.Split('.');
             Company c = FromArg(parts[0]);
             if (c == null || act == "back")
@@ -101,7 +114,7 @@ namespace CityGame.Companies
             {
                 return null;
             }
-            return act == "take" ? EmptyBox(player, c, 1, false) : act.StartsWith("buy ", StringComparison.Ordinal) ? BuyCrate(player, c, act.Substring(4), bring) : null;
+            return act == "take" ? EmptyBox(player, c, 1, false) : act.StartsWith("crate ", StringComparison.Ordinal) ? life.Freight.PackBox(player, c, act.Substring(6)) : act.StartsWith("buy ", StringComparison.Ordinal) ? BuyCrate(player, c, act.Substring(4), bring) : null;
         }
 
         public string BuyCrate(LifePlayer player, Company c, string item, bool bring)
@@ -154,7 +167,7 @@ namespace CityGame.Companies
             WriteDay(change, day);
             life.Store(change);
             Refresh(c);
-            return bring ? "Ordered. It comes to your shop in about " + Math.Max(1, (int)Math.Round(Rules.delivery_minutes)) + " minutes." : "Your crate is ready. Take what fits in your pockets; the rest waits here.";
+            return bring ? "Ordered. It comes to your shop in about " + Math.Max(1, (int)Math.Round(Rules.delivery_minutes)) + " minutes." : def.big ? "It is ready. Take it along in a crate." : "Your crate is ready. Take what fits in your pockets; the rest waits here.";
         }
 
         private readonly List<CompanyOrder> arrived = new List<CompanyOrder>();

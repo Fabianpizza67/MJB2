@@ -110,11 +110,6 @@ namespace CityGame.Life
         public int burglary_away_most_things = 1;
         public float burglary_minutes = 4f;
 
-        /// <summary>Furniture of the harbour for people: the percentage on top of what companies pay for it.</summary>
-        public int harbour_percent = 160;
-        public int delivery_cents = 1500;
-        public float delivery_minutes = 10f;
-
         public HomeTypeRules Of(int type)
         {
             return type == 0 ? flat : type == 1 ? row_house : detached;
@@ -167,9 +162,6 @@ namespace CityGame.Life
             burglary_most_things = Mathf.Clamp(burglary_most_things, 0, 50);
             burglary_away_most_things = Mathf.Clamp(burglary_away_most_things, 0, 50);
             burglary_minutes = Mathf.Clamp(burglary_minutes, 0.5f, 60f);
-            harbour_percent = Mathf.Clamp(harbour_percent, 100, 1000);
-            delivery_cents = Mathf.Clamp(delivery_cents, 0, 10000000);
-            delivery_minutes = Mathf.Clamp(delivery_minutes, 0.1f, 1440f);
         }
     }
 

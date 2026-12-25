@@ -96,6 +96,10 @@ namespace CityGame.Housing
                 page.text = "The town takes your starter apartment back at " + DutchTime.FromUtc(person.starterUntil.Value).ToString("d-M H:mm") + ".";
             }
             page.Button("Find a home", "go homefind");
+            if (life.Companies.OrdersOf(player.owner).Count > 0)
+            {
+                page.Button("Furniture that you ordered", "go myfurniture");
+            }
             page.Button("Loans and your score (" + person.score + ")", "go homebank");
             List<HomePiece> stored = StoredBy(player.owner);
             if (stored.Count > 0)

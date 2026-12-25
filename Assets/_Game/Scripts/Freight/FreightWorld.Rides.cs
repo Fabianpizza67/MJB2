@@ -87,7 +87,7 @@ namespace CityGame.Freight
             {
                 return store.Company.frozen ? "The town froze this company." : TooMany;
             }
-            int number = Math.Min(Math.Min(f.Open, Rules.crate_items), AmountIn(store, f.item));
+            int number = Math.Min(Math.Min(f.Open, CrateMost(f.item)), AmountIn(store, f.item));
             if (number <= 0)
             {
                 return f.Open == 0 ? "Everything is packed." : "The supplier has none of it here now.";

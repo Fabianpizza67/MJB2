@@ -46,7 +46,7 @@ namespace CityGame.Freight
             {
                 return TooMany;
             }
-            number = Math.Min(number, Math.Min(Rules.crate_items, AmountIn(store, item)));
+            number = Math.Min(number, Math.Min(CrateMost(item), AmountIn(store, item)));
             if (number <= 0)
             {
                 return "There is none of that here.";
@@ -119,15 +119,19 @@ namespace CityGame.Freight
         {
             Company owner = Companies.Find(c.company);
             FreightOrder f = Order(c.freight);
+            if (OwnerOf(c) != 0)
+            {
+                return !Helps(player, OwnerOf(c));
+            }
             return owner != null && !owner.May(player.owner, Handles) && !owner.Works(player.owner) && (f == null || !Drives(player.owner, f));
         }
 
         private void Stolen(LifePlayer player, Crate c)
         {
-            Company owner = Companies.Find(c.company);
-            string what = ItemService.Amount(c.item, c.amount) + " of " + owner.name;
-            life.CrateStolen(player, owner.owner, what);
-            life.TellOwner(owner.owner, "Somebody carries off a crate with " + what + "!");
+            string what = ItemService.Amount(c.item, c.amount) + " of " + Whose(c);
+            long owner = OwnerOf(c) != 0 ? OwnerOf(c) : Companies.Find(c.company).owner;
+            life.CrateStolen(player, owner, what);
+            life.TellOwner(owner, "Somebody carries off a crate with " + what + "!");
         }
 
         public string PickUp(LifePlayer player, long id)
@@ -219,7 +223,8 @@ namespace CityGame.Freight
             }
             FreightOrder f = Order(c.freight);
             bool delivery = f != null && f.buyer == store.Company.id;
-            if (!delivery && (f != null || c.company != store.Company.id || !store.Company.May(player.owner, Handles)))
+            bool own = c.company == store.Company.id || OwnerOf(c) == player.owner;
+            if (!delivery && (f != null || !own || !store.Company.May(player.owner, Handles)))
             {
                 return f != null ? "This crate has to go to " + NameOf(f.buyer) + "." : "This crate does not belong here.";
             }
@@ -291,7 +296,7 @@ namespace CityGame.Freight
             int part = Math.Min(c.amount, pack.Room(def));
             if (part <= 0)
             {
-                return "Your pockets are full.";
+                return def.big ? "That is too big for your pockets." : "Your pockets are full.";
             }
             LifeChange change = new LifeChange();
             FreightOrder f = Order(c.freight);
@@ -326,6 +331,10 @@ namespace CityGame.Freight
         private void Break(Crate c)
         {
             LifeChange change = new LifeChange();
+            if (OwnerOf(c) != 0 && Keep(c, change))
+            {
+                return;
+            }
             Lost(change, c, c.amount);
             Company owner = Companies.Find(c.company);
             FreightOrder f = Order(c.freight);

@@ -63,7 +63,7 @@ namespace CityGame.Life
                 new GoodsEntry("cheese", 240, true), new GoodsEntry("bread_roll", 60, true), new GoodsEntry("bread", 260, true, 0f, 30f, 40), new GoodsEntry("croissant", 160, true, 0f, 30f, 40),
                 new GoodsEntry("pancake", 240, true), new GoodsEntry("apple_pie", 380, true, 0f, 30f, 30), new GoodsEntry("pear_tart", 420, true, 0f, 30f, 30),
                 new GoodsEntry("carrot_cake", 420, true, 0f, 30f, 30), new GoodsEntry("sandwich", 260, true), new GoodsEntry("tomato_soup", 520, true), new GoodsEntry("vegetable_soup", 560, true),
-                new GoodsEntry("omelette", 620, true), new GoodsEntry("fries", 380, true), new GoodsEntry("hutspot", 880, true)
+                new GoodsEntry("wood", 400, false, 130f), new GoodsEntry("metal", 700, false, 130f), new GoodsEntry("omelette", 620, true), new GoodsEntry("fries", 380, true), new GoodsEntry("hutspot", 880, true)
             };
         }
 
@@ -95,8 +95,11 @@ namespace CityGame.Life
         public GoodsEntry Of(string item)
         {
             string plain = Plain(item, out _);
-            return In(list, plain) ?? In(BuiltIn, plain);
+            return In(list, plain) ?? In(BuiltIn, plain) ?? Others?.Invoke(plain);
         }
+
+        /// <summary>Goods that are written down somewhere else: the designs of furniture. Null for what it does not know.</summary>
+        public static Func<string, GoodsEntry> Others;
 
         public float StarPercent(int star)
         {

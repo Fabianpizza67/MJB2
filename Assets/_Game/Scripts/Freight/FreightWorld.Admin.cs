@@ -28,7 +28,7 @@ namespace CityGame.Freight
                 case "crates":
                     foreach (Crate c in crates.Values)
                     {
-                        text.Append(text.Length > 0 ? "\n" : string.Empty).Append(c.id).Append('\t').Append(NameOf(c.company)).Append('\t').Append(ItemService.Amount(c.item, c.amount)).Append('\t')
+                        text.Append(text.Length > 0 ? "\n" : string.Empty).Append(c.id).Append('\t').Append(Whose(c)).Append('\t').Append(ItemService.Amount(c.item, c.amount)).Append('\t')
                             .Append(c.place == CratePlace.Vehicle ? "in vehicle " + c.holder : c.place == CratePlace.Carried ? "carried by " + life.NameOf(c.holder) : "at " + Math.Round(c.at.x) + ", " + Math.Round(c.at.z));
                     }
                     return text.Length > 0 ? text.ToString() : "No crates.";

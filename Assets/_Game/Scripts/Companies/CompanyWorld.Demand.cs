@@ -36,6 +36,9 @@ namespace CityGame.Companies
         private const double MostAppetite = 3000d;
         private const int MostVisits = 3;
 
+        /// <summary>For furniture people save longer: about one dear piece. The limits of a day stay the same.</summary>
+        private const double MostForFurniture = 30000d;
+
         /// <summary>How busy the hours of the day are.</summary>
         private static readonly float[] Busy = { 0f, 0f, 0f, 0f, 0f, 0f, 0.2f, 0.6f, 1f, 1.5f, 2f, 2.2f, 2.4f, 2f, 1.8f, 1.8f, 2.2f, 2.4f, 1.6f, 1f, 0.7f, 0.4f, 0.2f, 0f };
 
@@ -297,7 +300,7 @@ namespace CityGame.Companies
                         continue;
                     }
                     // The same thing with other stars is not more choice: only the best offer of it counts.
-                    float likes = (0.12f + (market - s.price) / (float)market) * StarPull(s.item);
+                    float likes = (0.12f + (market - s.price) / (float)market) * StarPull(s.item) * Wanted(s.item);
                     string plain = WithoutStars(s.item);
                     float before = seen.TryGetValue(plain, out float had) ? had : 0f;
                     if (likes > before)
@@ -313,7 +316,7 @@ namespace CityGame.Companies
         /// <summary>Customers of the shop see its shelves; those of a stall only what is on it.</summary>
         private static bool Shown(Fitting f, Fitting stall)
         {
-            return stall != null ? f == stall : f.kind == FittingKind.Shelf && f.placed;
+            return stall != null ? f == stall : Displays(f.kind) && f.placed;
         }
 
         /// <summary>Adds who sells now. Returns its share in the wishes of the town.</summary>
@@ -361,10 +364,11 @@ namespace CityGame.Companies
             {
                 Company c = sellers[i].company;
                 MarketStall stall = sellers[i].stall;
-                double wants = Math.Min(MostAppetite, (stall != null ? stall.appetite : c.appetite) + budget * sellers[i].pull / sum);
+                double wants = Math.Min(c.Can(Ability.Builds) ? MostForFurniture : MostAppetite, (stall != null ? stall.appetite : c.appetite) + budget * sellers[i].pull / sum);
                 // A shop and a stall of one company share the limits of a day.
-                long most = Math.Min(Math.Min((long)wants, OwnerLeft(c)), Math.Min(sellers[i].here ? ShopLeft(c) : Math.Min(ShopLeft(c), AloneLeft(c)), cityLeft));
-                Basket basket = most > 0 ? Wish(c, most, stall) : null;
+                long today = Math.Min(OwnerLeft(c), Math.Min(sellers[i].here ? ShopLeft(c) : Math.Min(ShopLeft(c), AloneLeft(c)), cityLeft));
+                long most = Math.Min((long)wants, today);
+                Basket basket = most <= 0 ? null : stall == null && c.Can(Ability.Builds) ? WishPiece(c, most, today) : Wish(c, most, stall);
                 wants -= basket != null ? basket.Total : 0;
                 if (stall != null)
                 {

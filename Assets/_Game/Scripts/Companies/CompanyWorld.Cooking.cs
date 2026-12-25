@@ -46,28 +46,32 @@ namespace CityGame.Companies
             {
                 return no;
             }
-            Read(arg, out Company c, out _, out _);
+            Read(arg, out Company c, out Fitting f, out _);
+            if (f.kind == FittingKind.Workbench)
+            {
+                return c.May(player.owner, Rights.Build) ? null : "Only for people who make furniture at " + c.name + ".";
+            }
             return c.May(player.owner, Rights.Cook) ? null : "Only for the cooks of " + c.name + ".";
         }
 
         private static FittingKind StationOf(string step)
         {
-            return step == "bake" ? FittingKind.Oven : step == "cook" ? FittingKind.Stove : FittingKind.Worktop;
+            return AtBench(step) ? FittingKind.Workbench : step == "bake" ? FittingKind.Oven : step == "cook" ? FittingKind.Stove : FittingKind.Worktop;
         }
 
         private double SecondsOf(string step)
         {
-            return step == "bake" ? Kitchens.bake_seconds : step == "cook" ? Kitchens.cook_seconds : step == "mix" ? Kitchens.mix_seconds : Kitchens.cut_seconds;
+            return AtBench(step) ? BenchSeconds(step) : step == "bake" ? Kitchens.bake_seconds : step == "cook" ? Kitchens.cook_seconds : step == "mix" ? Kitchens.mix_seconds : Kitchens.cut_seconds;
         }
 
         private static string DoingText(string step)
         {
-            return step == "bake" ? "in the oven" : step == "cook" ? "on the stove" : step == "mix" ? "mixing" : "cutting";
+            return AtBench(step) ? BenchDoing(step) : step == "bake" ? "in the oven" : step == "cook" ? "on the stove" : step == "mix" ? "mixing" : "cutting";
         }
 
         private static string GoText(string step)
         {
-            return step == "bake" ? "Now it goes in the oven." : step == "cook" ? "Now it goes on the stove." : step == "mix" ? "Now it has to be mixed: at the worktop, or in a mixer." : "Now it has to be cut at the worktop.";
+            return AtBench(step) ? BenchGo(step) : step == "bake" ? "Now it goes in the oven." : step == "cook" ? "Now it goes on the stove." : step == "mix" ? "Now it has to be mixed: at the worktop, or in a mixer." : "Now it has to be cut at the worktop.";
         }
 
         // ---------------------------------------------------------------- the pages
@@ -107,6 +111,10 @@ namespace CityGame.Companies
                     page.text += GoText(step);
                 }
                 return page.Button("Stop making this (nothing is lost)", "drop");
+            }
+            if (f.kind == FittingKind.Workbench)
+            {
+                return BenchPage(player, c, page);
             }
             page.text = "Dirt in the kitchen: " + k.dirt + "%." + (k.dirt >= Kitchens.dirty_from ? " The food inspector gives a fine for this!" : string.Empty);
             if (f.kind == FittingKind.Worktop)
@@ -155,7 +163,7 @@ namespace CityGame.Companies
                 case "drop":
                     cooking.Remove(player.client);
                     return "You put everything back.";
-                case "make": return parts.Length == 2 && f.kind == FittingKind.Worktop ? Make(player, c, Recipes.Find(parts[1])) : null;
+                case "make": return parts.Length != 2 ? null : f.kind == FittingKind.Workbench ? Make(player, c, PlanOf(parts[1])) : f.kind == FittingKind.Worktop ? Make(player, c, Recipes.Find(parts[1])) : null;
                 case "go": return StartStep(player, c, f);
                 case "stop": return parts.Length == 2 && int.TryParse(parts[1], out int bar) ? StopStep(player, c, bar) : null;
                 default: return null;
@@ -406,6 +414,10 @@ namespace CityGame.Companies
             {
                 cooking.Remove(player.client);
                 return "Somebody used the ingredients: there is no " + missing + " any more.";
+            }
+            if (Furniture.FurnitureBook.Of(r.id) != null)
+            {
+                return FinishPiece(player, job, points, how);
             }
             Pack pack = life.Items.PackOf(player.owner);
             float skill = (job.points + points) / (float)r.steps.Length;

@@ -389,13 +389,21 @@ namespace CityGame.Companies
             }
             ItemDef def = Items.Find(l.item);
             Pack pack = life.Items.PackOf(player.owner);
-            int part = Math.Min(l.amount, pack.Room(def));
-            if (part <= 0)
+            string no = def.big ? life.Freight.WhyNoBox(player) : null;
+            int part = Math.Min(l.amount, def.big ? life.Freight.CrateMost(l.item) : pack.Room(def));
+            if (no != null || part <= 0)
             {
-                return "Your pockets are full.";
+                return no ?? "Your pockets are full.";
             }
             LifeChange change = new LifeChange();
-            pack.Put(def, part, change, l.mark);
+            if (def.big)
+            {
+                life.Freight.GiveBox(player, l.item, part, l.mark, change);
+            }
+            else
+            {
+                pack.Put(def, part, change, l.mark);
+            }
             l.amount -= part;
             if (l.amount > 0)
             {
@@ -407,7 +415,7 @@ namespace CityGame.Companies
                 change.Delete(LifeTables.AuctionLots, l.id);
             }
             life.Items.Done(player.owner, change);
-            return ItemService.Amount(l.item, part) + " in your pockets." + (l.amount > 0 ? " The rest waits here." : string.Empty);
+            return ItemService.Amount(l.item, part) + (def.big ? " in a crate in your arms." : " in your pockets.") + (l.amount > 0 ? " The rest waits here." : string.Empty);
         }
 
         /// <summary>A company is taken away by an admin: bids go back, the goods are gone.</summary>

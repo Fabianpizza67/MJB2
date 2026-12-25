@@ -344,7 +344,7 @@ namespace CityGame.Companies
         /// </summary>
         private void Sold(LifeChange change, Company c, Basket basket, long fee, bool npc, long account, string who)
         {
-            string text = basket.Text();
+            string text = basket.Text() + " to " + who;
             for (int i = 0; i < basket.lines.Count; i++)
             {
                 BasketLine l = basket.lines[i];
@@ -353,12 +353,17 @@ namespace CityGame.Companies
                 s.reserved -= l.amount;
                 WritePlace(change, l.fitting, l.place);
             }
-            long total = basket.Total;
+            Earned(change, c, basket.Total, fee, npc, account, text);
+        }
+
+        /// <summary>The books of a sale: the card fee and the tax go off, and pay that is still owed goes first. The money is already in the account.</summary>
+        private void Earned(LifeChange change, Company c, long total, long fee, bool npc, long account, string text)
+        {
             long tax = CompanyRules.Part(total, SalesTax);
             Ready(WalletAccounts.Government);
             Move(c.Account, MoneyKind.Bank, WalletAccounts.External, MoneyKind.Bank, fee, "Card fee", change);
             Move(c.Account, MoneyKind.Bank, WalletAccounts.Government, MoneyKind.Bank, tax, "Sales tax " + c.name, change);
-            Book(change, c, npc ? "sale-town" : "sale", total - fee - tax, tax, account, text + " to " + who + (fee > 0 ? ", card fee " + Money.Format(fee) : string.Empty));
+            Book(change, c, npc ? "sale-town" : "sale", total - fee - tax, tax, account, text + (fee > 0 ? ", card fee " + Money.Format(fee) : string.Empty));
             BookTown(change, "sales tax", tax, c.id, c.name);
             CompanyDay day = DayOf(c.id, Today);
             day.npc += npc ? total : 0;

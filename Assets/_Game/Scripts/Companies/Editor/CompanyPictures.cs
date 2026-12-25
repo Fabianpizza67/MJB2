@@ -78,6 +78,11 @@ namespace CityGame.Companies.EditorTools
                 FittingKind.Register, FittingKind.Shelf, FittingKind.Worktop, FittingKind.Oven, FittingKind.Stove, FittingKind.Fridge, FittingKind.Mixer, FittingKind.Crate, FittingKind.Table, FittingKind.Table, FittingKind.Table
             };
             Room(eye, "restaurant", 290, kitchen, new[] { "tomato_soup", "omelette", "apple_pie", "fries", "bread", "coffee", "soda", "pancake" });
+            FittingKind[] hall =
+            {
+                FittingKind.Register, FittingKind.Showroom, FittingKind.Showroom, FittingKind.Showroom, FittingKind.Workbench, FittingKind.Crate
+            };
+            Room(eye, "furniture", 290, hall, new[] { "f_lamp", "f_sofa", "f_bed.3", "f_wardrobe.2" });
         }
 
         private static void Room(Camera eye, string name, int building, FittingKind[] kinds, string[] goods)
@@ -117,7 +122,7 @@ namespace CityGame.Companies.EditorTools
                 Fitting f = new Fitting { id = i + 1, kind = kinds[i], x = x, z = z, placed = true, places = new StockPlace[ShopFloor.PlacesOf(kinds[i])] };
                 for (int p = 0; p < f.places.Length; p++)
                 {
-                    f.places[p] = new StockPlace { item = goods[p % goods.Length], amount = 2 + p, price = 150 + p * 35 };
+                    f.places[p] = new StockPlace { item = goods[(p + (kinds[i] == FittingKind.Showroom ? i : 0)) % goods.Length], amount = 2 + p, price = 150 + p * 35 };
                 }
                 f.guest = table ? 1 : 0;
                 f.served = table;
@@ -129,7 +134,10 @@ namespace CityGame.Companies.EditorTools
             Draw(root.transform, mesh);
             Shot(eye, name, b.World(new Vector3(b.door, 1.75f, -0.8f)), b.World(new Vector3(0f, 0.8f, -6f)), 70f);
             Fitting first = fittings.Find(f => f.kind == FittingKind.Table);
-            Shot(eye, name + "-table", b.World(new Vector3(first.x - 0.9f, 1.6f, first.z + 1.3f)), b.World(new Vector3(first.x - 0.1f, 0.7f, first.z)), 60f);
+            if (first != null)
+            {
+                Shot(eye, name + "-table", b.World(new Vector3(first.x - 0.9f, 1.6f, first.z + 1.3f)), b.World(new Vector3(first.x - 0.1f, 0.7f, first.z)), 60f);
+            }
             Object.DestroyImmediate(root);
             RentedRooms.Set(b, false);
         }

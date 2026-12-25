@@ -78,7 +78,7 @@ namespace CityGame.Freight
             IGoodsStore store = StoreFor(player);
             if (mine != null)
             {
-                page.text = "You carry a crate with " + ItemService.Amount(mine.item, mine.amount) + " of " + NameOf(mine.company) + ".";
+                page.text = "You carry a crate with " + ItemService.Amount(mine.item, mine.amount) + " of " + Whose(mine) + ".";
                 if (space.HasValue)
                 {
                     page.Button("Load it into " + space.Value.name + " (" + InVehicle(space.Value.vehicle) + " of " + space.Value.room + ")", "load");
@@ -88,7 +88,14 @@ namespace CityGame.Freight
                     page.Button((store.Main ? "Empty it into the storage of " : "Put what is in it on ") + store.Name, "empty");
                 }
                 page.Button("Put it down", "down");
-                page.Button("Break it open and fill your pockets", "open", true);
+                if (life.Housing.CanUnpack(player) == null)
+                {
+                    page.Button("Unpack it here", "unpack");
+                }
+                if (!Items.Find(mine.item).big)
+                {
+                    page.Button("Break it open and fill your pockets", "open", true);
+                }
             }
             else
             {
@@ -98,7 +105,7 @@ namespace CityGame.Freight
                 {
                     if (here.HasValue && c.place == CratePlace.Ground && (c.at - here.Value).sqrMagnitude < ItemService.DropReach * ItemService.DropReach)
                     {
-                        page.Item("Pick up: " + ItemService.Amount(c.item, c.amount) + " of " + NameOf(c.company), "pick " + c.id, Items.Find(c.item));
+                        page.Item("Pick up: " + ItemService.Amount(c.item, c.amount) + " of " + Whose(c), "pick " + c.id, Items.Find(c.item));
                     }
                 }
                 if (space.HasValue)
@@ -146,6 +153,7 @@ namespace CityGame.Freight
                 case "empty": return Empty(player, StoreFor(player));
                 case "down": return PutDown(player);
                 case "open": return OpenUp(player);
+                case "unpack": return life.Housing.Unpack(player);
                 case "cargo":
                 case "pack":
                 case "rides": return Go(act);
@@ -164,7 +172,7 @@ namespace CityGame.Freight
             {
                 return page.Line("It is gone.");
             }
-            page.text = ItemService.Amount(c.item, c.amount) + " of " + NameOf(c.company) + ".";
+            page.text = ItemService.Amount(c.item, c.amount) + " of " + Whose(c) + ".";
             return page.Item("Pick it up", "pick", Items.Find(c.item)).Button("Leave it", "leave");
         }
 
@@ -181,7 +189,7 @@ namespace CityGame.Freight
             {
                 if (c.place == CratePlace.Vehicle && c.holder == space.Value.vehicle)
                 {
-                    page.Item("Take out: " + ItemService.Amount(c.item, c.amount) + " of " + NameOf(c.company), "take " + c.id, Items.Find(c.item));
+                    page.Item("Take out: " + ItemService.Amount(c.item, c.amount) + " of " + Whose(c), "take " + c.id, Items.Find(c.item));
                 }
             }
             return page.Button("Back", "back");
@@ -195,7 +203,7 @@ namespace CityGame.Freight
             {
                 return page.Line("There is no storage near you.").Button("Back", "back");
             }
-            page.text = "From " + (store.Main ? "the storage of " : string.Empty) + store.Name + ". A crate holds " + Rules.crate_items + ".";
+            page.text = "From " + (store.Main ? "the storage of " : string.Empty) + store.Name + ". A crate holds " + Rules.crate_items + ", or one box of furniture.";
             foreach (FreightOrder f in orders.Values)
             {
                 if (store.Main && f.seller == store.Company.id && Drives(player.owner, f) && f.Open > 0)
@@ -207,7 +215,7 @@ namespace CityGame.Freight
             {
                 foreach (KeyValuePair<string, int> pair in store.Goods)
                 {
-                    page.Item("Pack " + ItemService.Amount(pair.Key, Math.Min(pair.Value, Rules.crate_items)) + " (" + pair.Value + " there)", "pack " + pair.Key, Items.Find(pair.Key));
+                    page.Item("Pack " + ItemService.Amount(pair.Key, Math.Min(pair.Value, CrateMost(pair.Key))) + " (" + pair.Value + " there)", "pack " + pair.Key, Items.Find(pair.Key));
                 }
             }
             return page.Button("Back", "back");
@@ -216,7 +224,7 @@ namespace CityGame.Freight
         private string PackAct(LifePlayer player, string act, string typed)
         {
             string answer = act.StartsWith("fetch ", StringComparison.Ordinal) ? Collect(player, Order(Number(act, 6)), StoreFor(player))
-                : act.StartsWith("pack ", StringComparison.Ordinal) ? Pack(player, StoreFor(player), act.Substring(5), Rules.crate_items) : null;
+                : act.StartsWith("pack ", StringComparison.Ordinal) ? Pack(player, StoreFor(player), act.Substring(5), int.MaxValue) : null;
             life.GoTo("freight");
             return answer;
         }
@@ -357,7 +365,7 @@ namespace CityGame.Freight
         private string SupplyAct(LifePlayer player, string arg, string act, string typed)
         {
             string[] parts = arg.Split('.');
-            return act.StartsWith("item ", StringComparison.Ordinal) && parts.Length > 1 ? Go("coorder:" + parts[0] + "." + parts[1] + "." + act.Substring(5) + "." + Rules.crate_items) : Go("cotrade:" + parts[0]);
+            return act.StartsWith("item ", StringComparison.Ordinal) && parts.Length > 1 ? Go("coorder:" + parts[0] + "." + parts[1] + "." + act.Substring(5) + "." + CrateMost(Items.At((int)Number(act, 5))?.id)) : Go("cotrade:" + parts[0]);
         }
 
         private bool ReadOrder(string arg, out Company buyer, out Company seller, out ItemDef def, out int amount)

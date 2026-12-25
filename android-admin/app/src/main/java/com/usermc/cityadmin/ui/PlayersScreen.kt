@@ -28,10 +28,12 @@ import com.usermc.cityadmin.duration
 import com.usermc.cityadmin.localTime
 import com.usermc.cityadmin.rows
 
-private enum class Form { None, Kick, Ban, Unban, Invite }
+private enum class Form { None, Kick, Ban, Unban, Invite, Costs }
 
 /** What the server understands, and how it reads. */
 private val banTimes = listOf("1h" to "1 hour", "1d" to "1 day", "7d" to "1 week", "30d" to "30 days", "perm" to "For good")
+
+private val costCommands = listOf("homemoney" to "Look", "pausecosts" to "Pause", "resumecosts" to "Go on")
 
 @Composable
 fun PlayersScreen(model: AdminModel) {
@@ -63,6 +65,10 @@ fun PlayersScreen(model: AdminModel) {
                                 target = name
                                 form = Form.Ban
                             }
+                            SideButton("Rent and loans") {
+                                target = name
+                                form = Form.Costs
+                            }
                         }
                     }
                 }
@@ -79,6 +85,17 @@ fun PlayersScreen(model: AdminModel) {
                     SideButton("Lift a ban") {
                         target = ""
                         form = Form.Unban
+                    }
+                }
+            }
+        }
+        item {
+            Panel("Rent and loans") {
+                Quiet("Stop the costs of somebody who is away for a while. The days in between are free, and nobody loses a home.")
+                Buttons {
+                    SideButton("Pause or go on") {
+                        target = ""
+                        form = Form.Costs
                     }
                 }
             }
@@ -108,6 +125,7 @@ fun PlayersScreen(model: AdminModel) {
         Form.Kick -> KickForm(target, close) { model.kick(target, it) }
         Form.Ban -> BanForm(target, close) { name, time, reason -> model.ban(name, time, reason) }
         Form.Unban -> UnbanForm(close) { model.unban(it) }
+        Form.Costs -> CostsForm(target, close) { command, name -> model.homeCosts(command, name) }
         Form.Invite -> InviteForm(close) { uses, days, note -> model.makeInvite(uses, days, note) }
     }
     model.newInvite?.let { NewInvite(it) { model.newInvite = null } }
@@ -150,6 +168,18 @@ private fun BanForm(target: String, close: () -> Unit, done: (String, String, St
         confirmButton = { MainButton("Next", name.isNotBlank() && reason.isNotBlank()) { sure = true } },
         dismissButton = { TextButton(close) { Text("Cancel") } }
     )
+}
+
+@Composable
+private fun CostsForm(target: String, close: () -> Unit, done: (String, String) -> Unit) {
+    var name by remember { mutableStateOf(target) }
+    var command by remember { mutableStateOf("homemoney") }
+    FormDialog("Rent and loans", "Do it", name.isNotBlank(), close, { done(command, name) }) {
+        if (target.isEmpty()) Field(name, "Username") { name = it } else Text(target, style = MaterialTheme.typography.titleMedium)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            costCommands.forEach { (value, label) -> FilterChip(command == value, { command = value }, { Text(label) }) }
+        }
+    }
 }
 
 @Composable

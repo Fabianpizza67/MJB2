@@ -36,7 +36,7 @@ namespace CityGame.Life
                     {
                         if (c.place == CratePlace.Ground)
                         {
-                            CrateRpc(c.id, true, c.at, c.yaw, RpcTarget.Single(id, RpcTargetUse.Temp));
+                            CrateRpc(c.id, true, c.at, c.yaw, FreightWorld.IsFurniture(c.item), RpcTarget.Single(id, RpcTargetUse.Temp));
                         }
                     }
                 }
@@ -47,13 +47,13 @@ namespace CityGame.Life
         private void OnCrate(long id, Crate c)
         {
             bool stands = c != null && c.place == CratePlace.Ground;
-            CrateRpc(id, stands, stands ? c.at : Vector3.zero, stands ? c.yaw : 0f, RpcTarget.ClientsAndHost);
+            CrateRpc(id, stands, stands ? c.at : Vector3.zero, stands ? c.yaw : 0f, stands && FreightWorld.IsFurniture(c.item), RpcTarget.ClientsAndHost);
         }
 
         [Rpc(SendTo.SpecifiedInParams)]
-        private void CrateRpc(long id, bool stands, Vector3 at, float yaw, RpcParams to)
+        private void CrateRpc(long id, bool stands, Vector3 at, float yaw, bool flat, RpcParams to)
         {
-            CrateScene.Set(id, stands, at, yaw);
+            CrateScene.Set(id, stands, at, yaw, flat);
         }
     }
 }

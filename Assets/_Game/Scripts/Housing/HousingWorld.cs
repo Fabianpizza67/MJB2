@@ -366,6 +366,7 @@ namespace CityGame.Housing
             {
                 slow = 0;
                 CollectDebts();
+                DeliveriesSecond();
                 StartersBack();
             }
         }

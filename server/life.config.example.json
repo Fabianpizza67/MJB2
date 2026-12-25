@@ -158,6 +158,12 @@
                 "serious": true
             },
             {
+                "id": "burglary",
+                "name": "Burglary",
+                "cents": 22500,
+                "serious": true
+            },
+            {
                 "id": "weapon",
                 "name": "Carrying a weapon",
                 "cents": 20000,
@@ -549,6 +555,22 @@
                 "export_per_day": 0
             },
             {
+                "item": "wood",
+                "cents": 400,
+                "town": false,
+                "import_percent": 130.0,
+                "export_percent": 0.0,
+                "export_per_day": 0
+            },
+            {
+                "item": "metal",
+                "cents": 700,
+                "town": false,
+                "import_percent": 130.0,
+                "export_percent": 0.0,
+                "export_per_day": 0
+            },
+            {
                 "item": "omelette",
                 "cents": 620,
                 "town": true,
@@ -914,6 +936,86 @@
         "courier_minutes": 30.0,
         "courier_minutes_per_km": 10.0,
         "export_most_percent": 70.0
+    },
+    "housing": {
+        "flat": {
+            "rent_cents": 500,
+            "price_cents": 150000,
+            "most_pieces": 25
+        },
+        "row_house": {
+            "rent_cents": 1000,
+            "price_cents": 350000,
+            "most_pieces": 40
+        },
+        "detached": {
+            "rent_cents": 2500,
+            "price_cents": 900000,
+            "most_pieces": 60
+        },
+        "deposit_days": 7,
+        "sale_fee_percent": 5.0,
+        "most_owned": 4,
+        "most_rented_out": 3,
+        "most_mates": 3,
+        "most_price_percent": 1000,
+        "notice_days": 3,
+        "viewing_minutes": 5.0,
+        "visit_after_minutes": 60.0,
+        "visit_minutes": 30.0,
+        "starter_hours": 24.0,
+        "dirt_per_day": 6.0,
+        "good_shape_dirt": 35.0,
+        "dirt_deposit_percent": 60.0,
+        "loan_down_percent": 10.0,
+        "loan_interest_percent": 5.0,
+        "loan_days": 180,
+        "loan_base_cents": 150000,
+        "loan_income_days": 60,
+        "score_start": 600,
+        "score_day": 2,
+        "score_late": 25,
+        "score_seized": 120,
+        "unpaid_days": 2,
+        "buy_back_percent": 70.0,
+        "storage_fee_cents": 1500,
+        "paint_cents": 4000,
+        "paper_cents": 6000,
+        "floor_cents": 9000,
+        "lock2_cents": 15000,
+        "lock3_cents": 45000,
+        "alarm_cents": 30000,
+        "home_cook_stars": 1,
+        "shower_percent": 25.0,
+        "shower_minutes": 45.0,
+        "fridge_times": 3.0,
+        "burglary_wait_hours": 20.0,
+        "burglary_away_percent": 12.0,
+        "burglary_away_wait_hours": 72.0,
+        "burglary_most_things": 4,
+        "burglary_away_most_things": 1,
+        "burglary_minutes": 4.0
+    },
+    "furniture": {
+        "workbench_cents": 18000,
+        "showroom_cents": 8000,
+        "saw_seconds": 3.5,
+        "weld_seconds": 5.0,
+        "assemble_seconds": 6.0,
+        "star2_points": 2.0,
+        "star3_points": 2.700000047683716,
+        "showroom_amount": 3,
+        "crate_pieces": 4,
+        "crate_material": 40,
+        "material_items": 20,
+        "most_orders_company": 20,
+        "most_orders_customer": 5,
+        "order_hours": 72.0,
+        "pickup_hours": 168.0,
+        "most_boxes": 12,
+        "harbour_percent": 160.0,
+        "delivery_cents": 1500,
+        "delivery_minutes": 10.0
     },
     "market": {
         "rent_per_day_cents": 400,
