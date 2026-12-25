@@ -3176,3 +3176,12 @@ Protocol 24. One new table (migration 034), nothing existing changes. Build 17 s
 - **Water:** foam behind the propeller (not on Low), splashes of the oars, the bow, bumps and the anchor, on Low with half the drops. All sounds are made from numbers, like those of the bus.
 - What the person at the helm does (push, turn, fuel in percent) is now sent to everybody near, in steps of a tenth, because the oars, the engine and the sound need it.
 - **The anchor** also has a key at the helm: the one of the handbrake.
+
+### Checked, and what not (25 December)
+
+- **Two real clients on the built test server:** the walking numbers above; the yacht once more with the new boats at 120 ms and 3 % loss (0.00 cm off, no corrections); the anchor by its key, the music, down the swim ladder and back on board from the water; both small boats from the marina, away from
+  the pier and back; a police fine of 75 euros for a rider in an open van on the first drive past an officer.
+- **Pictures from the game,** High and Low: the bus with its screens, the yacht inside and outside with its wake, the helm at night, the motorboat, and the rowing boat with moving oars and splashes.
+- **Frames on this computer** (much faster than the target laptop): yacht at sea 52 draw calls on High and 37 on Low, small boats in the marina about 240 on High. The bus street is as heavy as it was, about 1260 on High and 160 on Low; the bus itself adds little.
+- **Database:** migration 034 on a scratch database, the server of build 17 on that same database, and build 18 again. Nothing was lost.
+- **Not checked:** a real steering wheel or controller in a boat or bus, how it sounds to a person, a weak laptop, a Mac, more than two people on board, a storm, the stop of a driver whose passenger is fined, and a copy of the live database.

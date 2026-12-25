@@ -45,6 +45,13 @@ namespace CityGame.Network
                 case "helm":
                     yield return Helm(Number(words, 1), Number(words, 2), Number(words, 3));
                     break;
+                case "anchor":
+                    // By the key at the helm.
+                    InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+                    Cursor.lockState = CursorLockMode.Locked;
+                    yield return PressEnter(Key.Space);
+                    Say("anchor down " + BoatNet.Local?.Anchored + ", '" + GameMessages.Last + "'");
+                    break;
                 case "leaveboat":
                 {
                     BoatNet boat = BoatNet.Local;
@@ -295,11 +302,11 @@ namespace CityGame.Network
                 + ", '" + GameMessages.Last + "'");
         }
 
-        private static IEnumerator PressEnter()
+        private static IEnumerator PressEnter(Key key = Key.F)
         {
             // Its own keyboard: Windows switches the real one off for a window in the background.
             Keyboard keys = InputSystem.AddDevice<Keyboard>();
-            InputSystem.QueueStateEvent(keys, new KeyboardState(Key.F));
+            InputSystem.QueueStateEvent(keys, new KeyboardState(key));
             yield return null;
             yield return null;
             InputSystem.QueueStateEvent(keys, new KeyboardState());

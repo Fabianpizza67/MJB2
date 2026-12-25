@@ -1,12 +1,9 @@
-- Rent or buy a real home: a flat, a row house or a detached house with a garden and a garage. Find one in the Homes app and look inside first
-- Every rent and sale is a contract that you sign. Sell or rent out your own homes to other players
-- Buy with a loan of the bank. Pay on time: after two unpaid days you lose the home. Your things then wait safely in the storage
-- Live together: roommates get a key, share the rent and have a closet of their own
-- Put your furniture exactly where you want it, and choose paint, wallpaper and floors
-- Cook, shower, change your clothes, play music and have friends over
-- Watch out for burglars: better locks, an alarm and a safe help
-- Start a furniture company: make tables, beds and sofas from wood and metal, show them in your showroom and take orders
-- Furniture comes in a flat box. Carry it, drive it home or have it brought
-- You keep your starter apartment until you have another home
-- The police search longer when you get away, with help. Good driving and hiding still work
-- Farmers see in the corner of the screen what to do next
+- Walk around in a bus while it drives. Take a seat with E and watch the new screens with the next stops
+- Bus drivers have a real dashboard with the timetable
+- Ride in the back of a delivery van when there is room. There are no seats, it is dangerous and the police fine it when they see you
+- The yacht is new inside: walk over the decks, sit in the lounge, look in the kitchen, take the helm, and sleep in your own cabin
+- Drop the anchor, go for a swim and climb back up the ladder, with the radio on
+- All boats look better, lean into turns, throw up water and sound like boats
+- The motorboat and the yacht have a dashboard with speed, heading, depth and fuel
+- The rowing boat has oars that really row. Turn on the spot by steering without rowing
+- Steering wheels now also work in boats and in the bus

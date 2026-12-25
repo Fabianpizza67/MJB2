@@ -549,6 +549,11 @@ Numbers in the block `furniture`: `workbench_cents` (18000), `showroom_cents` (8
 
 `town.escape_seconds` (25) and `town.hunt_seconds` (50) in `life.config.json`: somebody has escaped when no officer has seen them for the two together, 75 seconds. For serious crimes the second one counts one and a half times, so 100 seconds. Lower `hunt_seconds` for shorter chases; 0 is about as short as in build 15.
 
+### Going back to before build 18
+
+Build 18 is protocol 24, so players need build 17 again after going back. Migration 034 only adds the table `boat_beds`, and the server of build 17 runs on the same database. Who logged out in the cabin of a yacht stands next to where the boat was, or at the nearest safe
+place. When the server of build 18 returns, they wake up on board again if they did not log in meanwhile. Make a backup first.
+
 ### Going back to before build 16
 
 Build 17 (protocol 23) is live since 25 December 2026; build 16 itself was never published.

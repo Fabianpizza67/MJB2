@@ -26,7 +26,7 @@ namespace CityGame.Network
             switch (words[0])
             {
                 case "deckwalk":
-                    yield return DeckWalk(Number(words, 1), true);
+                    yield return DeckWalk(Number(words, 1), true, words.Length > 2 ? Number(words, 2) : -99f);
                     break;
                 case "deckstand":
                     yield return DeckWalk(Number(words, 1), false);
@@ -85,7 +85,7 @@ namespace CityGame.Network
             return best;
         }
 
-        private static IEnumerator DeckWalk(float seconds, bool walks)
+        private static IEnumerator DeckWalk(float seconds, bool walks, float back = -99f)
         {
             DeckMount deck = Deck;
             if (deck == null)
@@ -119,6 +119,12 @@ namespace CityGame.Network
                     PlayerController.TestSprint = Random.value < 0.4f;
                     PlayerController.TestJump = Random.value < 0.15f;
                 }
+                if (deck.Local.z < back)
+                {
+                    // Away from the open stern.
+                    float yaw = deck.Yaw * Mathf.Deg2Rad;
+                    keys = new Vector2(-Mathf.Sin(yaw), Mathf.Cos(yaw));
+                }
                 PlayerController.TestMove = walks ? keys : Vector2.zero;
                 yield return new WaitForEndOfFrame();
                 frames++;
@@ -137,7 +143,7 @@ namespace CityGame.Network
             PlayerController.TestMove = Vector2.zero;
             PlayerController.TestSprint = false;
             Say((walks ? "deckwalk " : "deckstand ") + F(inside) + " m on board over " + F(outside) + " m of road, " + frames + " frames, body off by " + Cm(body) + (walks ? string.Empty : ", eyes moved " + Cm(shake))
-                + ", outside " + wrong + ", corrections " + (PlayerController.LocalPredictor.Corrections - corrections) + " largest " + Cm(PlayerController.LargestCorrection) + ", " + (Deck == deck ? "still aboard" : "NO LONGER aboard"));
+                + ", outside " + wrong + ", corrections " + (PlayerController.LocalPredictor.Corrections - corrections) + " largest " + Cm(PlayerController.LargestCorrection) + ", " + (Deck == deck ? "still aboard" : "NO LONGER aboard, last at " + last.ToString("F2")));
         }
 
         /// <summary>The others: how far off the vehicle they are drawn, and the largest step between two frames that is more than running.</summary>

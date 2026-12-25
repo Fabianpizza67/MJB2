@@ -124,3 +124,11 @@ Build 17 is build 16 with repairs. Build 16 was never published, so this goes st
 - Farms: an order for plain goods can be filled with goods that have stars.
 
 Do not run clients of build 16 against this server for long: they can log in (same protocol), but have not been tried with it.
+
+## Build 18 (protocol 24)
+
+Buses, delivery vans and boats that one can walk in. The protocol went from 23 to 24, so **publish the clients first and deploy the server straight after it**. Players with build 17 then get the update window without "Later".
+
+- One new migration, `034_boat_beds.sql`: a table for who sleeps on board of which boat. It runs by itself at the start of the server and changes nothing that exists.
+- No settings have to change. The fine for riding in the back of a van is `cargo_ride`; a server without it in `life.config.json` uses 75 euros.
+- Going back: see "Going back to before build 18" in [SERVER.md](SERVER.md).
