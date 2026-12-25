@@ -3109,6 +3109,7 @@ Build 17 is build 16 after a hunt for bugs. Nothing new was added. The protocol 
   driver whose game was killed with a crate in the arms; five nights with everybody offline, made by moving dates in the scratch database. The money in all accounts and the number of goods were right every time.
 - **F10 Town settings** came back after a normal stop and after a kill.
 - **Server load** with three players and about 200 people of the town: 9 percent of one core, 308 MB, 1.3 ms per frame.
-- **Police with real clients:** a signal, driving on, a chase, an arrest and the cell. The search and the escape were only shown in the self-tests, because the test player drives too badly to get away.
+- **Police with real clients:** a signal, driving on, a chase, an arrest and the cell. Then with a player who was moved far away by an admin command in the middle of it, because the test player drives too badly to get away: at a quiet field the police searched and the player had escaped after
+  73 seconds; near the town hall another patrol saw them and arrested them. Outrunning them by driving was not shown.
 - **Not checked:** people instead of test players, a midnight on a running server, more than three players, a controller, a Mac, a weak laptop, the packed build 17 itself (the test build has the same code), the Linux server, and a copy of the live database.
 - **Build 17 is ready in `Builds`** (server, three clients, `release-ready`), from a clean copy of commit d4a1406 with only the domain in `ServerEndpoint.cs` different. Not published, deployed or pushed. Build 16 is in `Builds\Build-16-kept`, compared byte for byte.
