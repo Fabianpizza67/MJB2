@@ -3079,3 +3079,24 @@ What was found: there is no moving computer traffic, so a bus never meets anothe
 - **Build 16 is ready in `Builds`** (server, three clients, `release-ready`), made from a clean copy of commit f43b6e5; only the domain in `ServerEndpoint.cs` differs. Nothing was published, deployed or pushed. Build 15 is in `Builds\Build-15-kept`, compared byte for byte
   before its folders were replaced.
 - **The admin app** 1.2 compiles, but the signed package was not made, because that uses the private key.
+
+## Build 17: repairs before new features (decisions made while unattended)
+
+Build 17 is build 16 after a hunt for bugs. Nothing new was added. The protocol stays 23, because no message changed and build 16 was never published. No new migrations.
+
+### Choices
+
+- **The farm says what comes next** in the corner of the screen, with a marker: money, a field, a tractor, a tool, plough, sow, wait or water, harvest, sell. It can be switched off in the Fields app. A tool that does nothing says why.
+- **Police:** out of sight for 25 seconds was enough to escape. Now they guess the way for 3 seconds, then search around the place where they last saw somebody, further away as time passes, with at most 4 units. After 75 seconds without being seen (100 for serious crimes) the player has
+  escaped. They only know what an officer saw. Whoever closes the game during a chase is still searched for when they come back.
+- **An order can be filled with better goods.** Harvests nearly always have stars, but a farm could only offer the plain thing, so an accepted order could never be fetched. Now goods with the same or more stars count, the fewest stars first, for the agreed price. A farm can also offer what lies
+  at its fields as it is, for its own price.
+- **A bus at a stop is always solid,** also when it was just passing something, because nobody can get on a bus that cannot be aimed at.
+
+### Larger things that were left as they are
+
+- **Cash on the ground** (from somebody who collapsed) is only in the memory of the server. It goes away after a few minutes anyway, and also when the server stops.
+- **Seeds that are left** on a field are gone when it is harvested early.
+- **Fittings may stand right in front of each other,** so a cash register can be walled in. It still works from 3 metres, and the owner can move the fittings.
+- **A client that joins while a bus is passing something** sees that bus as solid until it is past.
+- **The piers of the marina** do not count as part of the map for `moveplayer`; walking there is fine.

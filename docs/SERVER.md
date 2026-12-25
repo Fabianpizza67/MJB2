@@ -545,6 +545,10 @@ Numbers in the block `furniture`: `workbench_cents` (18000), `showroom_cents` (8
 `material_items` (20 pieces of wood or metal in one crate), `most_orders_company` and `most_orders_customer` (20, 5), `order_hours` (72, then the money goes back), `pickup_hours` (168, then it goes to the storage), `most_boxes` (12 boxes of one person outside),
 `harbour_percent` (160), `delivery_cents` (1500) and `delivery_minutes` (10). What wood and metal cost is in the block `goods`. The designs are in `Resources/Furniture/Designs.json` and belong to the game.
 
+### Police of the town: how long a chase lasts
+
+`town.escape_seconds` (25) and `town.hunt_seconds` (50) in `life.config.json`: somebody has escaped when no officer has seen them for the two together, 75 seconds. For serious crimes the second one counts one and a half times, so 100 seconds. Lower `hunt_seconds` for shorter chases; 0 is about as short as in build 15.
+
 ### Going back to before build 16
 
 Migrations 032 and 033 only add tables, so the server of build 15 runs on the same database; the clients then have to be build 15 again. Homes, furniture and orders wait until the new server is back, and a furniture company looks like a shop in the meantime. Nobody loses a

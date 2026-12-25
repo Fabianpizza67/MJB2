@@ -115,3 +115,12 @@ New client and new server: publish the clients first, then the server straight a
 - The admin app has version 1.2 with buttons for pausing rent and loans. The old one keeps working.
 
 What to know when going back is in [SERVER.md](SERVER.md), "Going back to before build 16".
+
+## Build 17 (protocol 23)
+
+Build 17 is build 16 with repairs. Build 16 was never published, so this goes straight over build 15: publish the clients first, then the server straight after it. Everything under "Build 16" above counts for it too. There are no new migrations.
+
+- Chases by the police of the town last longer. `town.escape_seconds` is still 25; new is `town.hunt_seconds` (50), the search after that. A server without it in `life.config.json` uses 50.
+- Farms: an order for plain goods can be filled with goods that have stars.
+
+Do not run clients of build 16 against this server for long: they can log in (same protocol), but have not been tried with it.
