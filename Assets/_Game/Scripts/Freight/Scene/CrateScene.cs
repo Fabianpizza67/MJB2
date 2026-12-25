@@ -86,6 +86,9 @@ namespace CityGame.Freight.Scene
             return flatMesh;
         }
 
+        /// <summary>One crate, standing on the origin.</summary>
+        public static Mesh CrateMesh => Shape();
+
         private static Mesh Shape()
         {
             if (mesh != null)

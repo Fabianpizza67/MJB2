@@ -29,6 +29,7 @@ namespace CityGame.Town
             public float dark;
             public double warnedAt = -1000d;
             public double quietUntil;
+            public double cargoUntil;
             public float hitKmh;
             public double searchedUntil;
             public string searchedFor;
@@ -83,6 +84,7 @@ namespace CityGame.Town
                 eyesIn = EyeSeconds;
                 WatchTraffic(now);
                 WatchPeople(now);
+                WatchCargo(now);
             }
             for (int i = open.Count - 1; i >= 0; i--)
             {

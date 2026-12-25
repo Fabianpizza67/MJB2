@@ -272,7 +272,7 @@ namespace CityGame.Freight
             return new CargoSpace
             {
                 vehicle = best.saved.id, name = model.FullName + " " + best.saved.plate, open = key || !best.saved.locked, hasKey = key,
-                room = model.crates > 0 ? model.crates : Mathf.FloorToInt(model.boot_litres / Rules.car_litres_per_crate)
+                room = model.crates > 0 ? model.crates - best.net.Cargo.Count * VanCargo.CratesPerPerson : Mathf.FloorToInt(model.boot_litres / Rules.car_litres_per_crate)
             };
         }
     }

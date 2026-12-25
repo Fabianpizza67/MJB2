@@ -82,6 +82,9 @@ namespace CityGame.Life
     [Serializable]
     public sealed class LawRules
     {
+        /// <summary>People in the back of a van.</summary>
+        public const string CargoRide = "cargo_ride";
+
         public OffenceEntry[] offences =
         {
             new OffenceEntry { id = "speeding", name = "Speeding", cents = 6000 },
@@ -90,6 +93,7 @@ namespace CityGame.Life
             new OffenceEntry { id = "wrong_side", name = "Driving on the wrong side", cents = 6000 },
             new OffenceEntry { id = "no_licence", name = "Driving without a licence", cents = 15000 },
             new OffenceEntry { id = "no_lights", name = "Driving without lights", cents = 3000 },
+            new OffenceEntry { id = CargoRide, name = "Riding in the cargo space of a van", cents = 7500 },
             new OffenceEntry { id = "nuisance", name = "Causing a nuisance", cents = 4000 },
             new OffenceEntry { id = "disobeying", name = "Not following orders", cents = 7500 },
             new OffenceEntry { id = "pickpocketing", name = "Pickpocketing", cents = 10000, serious = true },

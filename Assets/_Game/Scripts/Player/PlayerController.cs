@@ -1,5 +1,6 @@
 using CityGame.Characters;
 using CityGame.Network;
+using CityGame.Player.Deck;
 using CityGame.Player.Movement;
 using Unity.Netcode;
 using UnityEngine;
@@ -56,6 +57,8 @@ namespace CityGame.Player
         private CharacterController characterController;
         private WalkSimulator simulator;
         private IPlayerMount mount;
+        private DeckMount deck;
+        private DeckSimulator deckSimulator;
         private bool awaitingPlacement;
         private float awaitingSince;
         private InputAction moveAction;
@@ -66,6 +69,7 @@ namespace CityGame.Player
         {
             characterController = GetComponent<CharacterController>();
             simulator = new WalkSimulator(characterController, walkSpeed, sprintSpeed, jumpHeight, gravity) { Water = World.MapLayout.WaterLevel };
+            deckSimulator = new DeckSimulator(walkSpeed, sprintSpeed, jumpHeight, gravity);
         }
 
         public override void OnNetworkSpawn()
@@ -106,8 +110,15 @@ namespace CityGame.Player
         public float Pace
         {
             get => simulator.Pace;
-            set => simulator.Pace = value;
+            set
+            {
+                simulator.Pace = value;
+                deckSimulator.Pace = value;
+            }
         }
+
+        /// <summary>The vehicle this player walks around in, or null.</summary>
+        public DeckMount OnDeck => deck;
 
         /// <summary>The vehicle seat this player rides in, or null while walking (set on every computer from the vehicle's seats).</summary>
         public IPlayerMount Mount => mount;
@@ -123,6 +134,7 @@ namespace CityGame.Player
             {
                 return;
             }
+            DeckMount wasDeck = deck;
             bool leaving = mount != null && value == null;
             Vector3 exit = leaving ? mount.ExitSpot : Vector3.zero;
             mount = value;
@@ -133,6 +145,8 @@ namespace CityGame.Player
                 awaitingSince = Time.unscaledTime;
                 transform.position = exit;
             }
+            deck = value as DeckMount;
+            ChangeDeck(wasDeck);
         }
 
         public override void OnNetworkDespawn()

@@ -23,6 +23,10 @@ namespace CityGame.Boats
                 Made[key] = Build(spec, BoatPaints.Colours[key % 8]).ToMesh("Boat_" + spec.id);
             }
             IslandWorld.MeshObject(root, "Hull", Made[key], IslandWorld.Material, true);
+            if (spec.walkers > 0)
+            {
+                BoatLid.Make(root, "Lid", z => YachtPlan.HalfAt(z) * 0.93f - 0.02f, YachtPlan.Stern + 0.02f, 5.4f, 0.4f);
+            }
         }
 
         public static CityMesh Build(BoatSpec spec, Color32 paint)
@@ -61,8 +65,7 @@ namespace CityGame.Boats
                     m.Box(new Vector3(-0.08f, -0.6f, -l - 0.22f), new Vector3(0.08f, 0.3f, -l - 0.02f), Metal);
                     break;
                 default:
-                    Yacht(m, spec, w, l, paint);
-                    break;
+                    return YachtMesh.Outside(paint);
             }
             return m;
         }
@@ -123,7 +126,7 @@ namespace CityGame.Boats
             m.Box(feet + new Vector3(-half, 0.47f, -0.48f), feet + new Vector3(half, 1.0f, -0.38f), Seat);
         }
 
-        private static void Beam(CityMesh m, Vector3 a, Vector3 b, float half, Color32 colour)
+        public static void Beam(CityMesh m, Vector3 a, Vector3 b, float half, Color32 colour)
         {
             Vector3 up = Vector3.up * half;
             Vector3 side = Vector3.Cross((b - a).normalized, Vector3.up).normalized * half;
@@ -131,54 +134,6 @@ namespace CityGame.Boats
             m.Face(a - up - side, b - up - side, b - up + side, a - up + side, Vector3.down, colour);
             m.Face(a - up + side, b - up + side, b + up + side, a + up + side, side, colour);
             m.Face(a - up - side, b - up - side, b + up - side, a + up - side, -side, colour);
-        }
-
-        private static void Yacht(CityMesh m, BoatSpec spec, float w, float l, Color32 paint)
-        {
-            const float deck = 0.75f;
-            Hull(m, w, l, -0.55f, 1.15f, deck, 0.16f, 0.24f, paint, White, 3.4f);
-            // The deck of the bow.
-            m.Box(new Vector3(-w * 0.62f, deck, 2.6f), new Vector3(w * 0.62f, 1.2f, 3.6f), White);
-            // The cabin: posts, a low wall, windows all around and a roof; open at the back.
-            const float z0 = -1.7f;
-            const float z1 = 2.6f;
-            const float roof = 2.95f;
-            float x = w * 0.78f;
-            for (int s = -1; s <= 1; s += 2)
-            {
-                m.Box(new Vector3(s * x - 0.05f, deck, z0), new Vector3(s * x + 0.05f, 1.62f, z1), White);
-                m.Box(new Vector3(s * x - 0.05f, 2.6f, z0), new Vector3(s * x + 0.05f, roof, z1), White);
-                for (int i = 0; i < 4; i++)
-                {
-                    float z = Mathf.Lerp(z0, z1 - 0.1f, i / 3f);
-                    m.Box(new Vector3(s * x - 0.05f, 1.62f, z), new Vector3(s * x + 0.05f, 2.6f, z + 0.1f), White);
-                }
-                m.Box(new Vector3(s * 0.55f - (s > 0 ? 0f : x - 0.6f), deck, z0), new Vector3(s * 0.55f + (s > 0 ? x - 0.6f : 0f), roof, z0 + 0.08f), White);
-                // A rail along the deck.
-                m.Box(new Vector3(s * w * 0.93f - 0.02f, 1.75f, -l + 0.3f), new Vector3(s * w * 0.93f + 0.02f, 1.79f, z0), Metal);
-                for (int i = 0; i < 4; i++)
-                {
-                    float z = Mathf.Lerp(-l + 0.3f, z0, i / 3f);
-                    m.Box(new Vector3(s * w * 0.93f - 0.02f, 1.15f, z - 0.02f), new Vector3(s * w * 0.93f + 0.02f, 1.75f, z + 0.02f), Metal);
-                }
-            }
-            m.Box(new Vector3(-x, deck, z1 - 0.06f), new Vector3(x, 1.62f, z1 + 0.04f), White);
-            for (int i = -1; i <= 1; i++)
-            {
-                m.Box(new Vector3(i * x - 0.04f, 1.62f, z1 - 0.05f), new Vector3(i * x + 0.04f, 2.6f, z1 + 0.03f), White);
-            }
-            m.Box(new Vector3(-x - 0.15f, roof, z0 - 0.5f), new Vector3(x + 0.15f, roof + 0.1f, z1 + 0.25f), White);
-            m.Box(new Vector3(-0.06f, roof + 0.1f, 0f), new Vector3(0.06f, roof + 1.3f, 0.12f), Metal);
-            // The helm, a table and the chairs.
-            m.Box(new Vector3(-1.35f, deck, 1.85f), new Vector3(-0.25f, 1.6f, 2.4f), Dark);
-            m.Box(new Vector3(-0.98f, 1.48f, 1.76f), new Vector3(-0.62f, 1.74f, 1.8f), Metal);
-            m.Box(new Vector3(-0.35f, 1.4f, -1.0f), new Vector3(0.35f, 1.47f, 0.2f), Wood);
-            m.Box(new Vector3(-0.05f, deck, -0.45f), new Vector3(0.05f, 1.4f, -0.35f), Metal);
-            for (int i = 0; i < 4; i++)
-            {
-                Chair(m, spec.seats[i], 0.3f);
-            }
-            m.Box(new Vector3(-1.2f, deck, -4.75f), new Vector3(1.2f, 1.2f, -4.2f), Seat);
         }
     }
 }

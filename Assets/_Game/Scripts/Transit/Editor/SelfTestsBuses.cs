@@ -437,9 +437,9 @@ namespace CityGame.Transit.EditorTools
             Check(corners > 1000 && corners < 9000, "the bus has " + corners + " corners, " + BusMesh.Inside.vertexCount + " of them inside");
             HashSet<Vector3> spots = new HashSet<Vector3>();
             bool room = true;
-            for (int i = 0; i < BusBody.Places; i++)
+            for (int i = 0; i < BusBody.FirstStanding; i++)
             {
-                Vector3 p = i == 0 ? BusBody.Driver : i < BusBody.FirstStanding ? BusBody.Seats[i - 1] : BusBody.Standing[i - BusBody.FirstStanding];
+                Vector3 p = i == 0 ? BusBody.Driver : BusBody.Seats[i - 1];
                 foreach (Vector3 other in spots)
                 {
                     room &= Vector2.Distance(new Vector2(p.x, p.z), new Vector2(other.x, other.z)) > 0.4f;
@@ -447,7 +447,7 @@ namespace CityGame.Transit.EditorTools
                 spots.Add(p);
                 room &= Mathf.Abs(p.x) < 1f && p.z < 3.6f && p.z > -4f;
             }
-            Check(room && BusBody.Places == 31, "all " + BusBody.Places + " places are inside and apart");
+            Check(room && BusBody.FirstStanding == 23, "all " + BusBody.FirstStanding + " seats are inside and apart");
         }
 
         // ---------------------------------------------------------------- the real city

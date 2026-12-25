@@ -148,6 +148,10 @@ namespace CityGame.Life
             }
             World.Interiors.InteriorStreamer.Instance?.EnsureSolid(position);
             player.GetComponent<PlayerLife>()?.ServerFree();
+            if (VehicleService.Exists)
+            {
+                VehicleService.Current.LeaveCargo(clientId);
+            }
             if (VehicleService.Exists && VehicleService.Current.SeatOf(clientId, out VehicleEntry car) >= 0)
             {
                 VehicleService.Current.TryExit(car.net, clientId, true);

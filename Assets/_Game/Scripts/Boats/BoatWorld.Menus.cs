@@ -53,7 +53,7 @@ namespace CityGame.Boats
                 if (price != null)
                 {
                     long cents = (long)price.rent_cents_per_minute * Rules.rent_first_minutes;
-                    page.Button(BoatSpec.All[i].name + ", " + BoatSpec.All[i].seats.Length + " places   " + Money.Format(cents) + ", then " + Money.Format(price.rent_cents_per_minute) + " a minute", "rent " + i + " " + cents, true);
+                    page.Button(BoatSpec.All[i].name + ", " + BoatSpec.All[i].Places + " places   " + Money.Format(cents) + ", then " + Money.Format(price.rent_cents_per_minute) + " a minute", "rent " + i + " " + cents, true);
                 }
             }
             return page.Button(PayWith(player), "with");
@@ -77,7 +77,7 @@ namespace CityGame.Boats
             {
                 long cents = Rules.PriceOf(spec.id);
                 page.title = spec.name;
-                page.text = Money.Format(cents) + ". " + spec.seats.Length + " places, " + spec.length.ToString("0.0", CultureInfo.InvariantCulture) + " m long, " + Mathf.RoundToInt(spec.topSpeed * 3.6f) + " km/h"
+                page.text = Money.Format(cents) + ". " + spec.Places + " places, " + spec.length.ToString("0.0", CultureInfo.InvariantCulture) + " m long, " + Mathf.RoundToInt(spec.topSpeed * 3.6f) + " km/h"
                     + (spec.UsesFuel ? ", a tank of " + spec.fuelLitres.ToString("0") + " L." : ". No petrol needed.") + (spec.capsizes ? " Not made for storms." : string.Empty);
                 page.Button(PayWith(player), "with");
                 for (int i = 0; i < BoatPaints.Names.Length; i++)

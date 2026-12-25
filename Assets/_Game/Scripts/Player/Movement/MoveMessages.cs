@@ -14,6 +14,8 @@ namespace CityGame.Player.Movement
         private static readonly MoveCommand[] Shared = new MoveCommand[MaxCommands];
 
         public int count;
+        /// <summary>The vehicle these commands walk in, 0 for the street.</summary>
+        public byte deck;
         public bool broken;
         /// <summary>Where the player looks up or down (degrees, positive = down). Only shown to others, never simulated.</summary>
         public sbyte pitch;
@@ -21,13 +23,13 @@ namespace CityGame.Player.Movement
         public MoveCommand this[int index] => Shared[index];
 
         /// <summary>Collects commands first..last of the predictor, at most the newest MaxCommands.</summary>
-        public static MoveBatch Collect(MovePredictor predictor, uint first, uint last, float pitch)
+        public static MoveBatch Collect(MovePredictor predictor, uint first, uint last, float pitch, byte deck = 0)
         {
             if (last - first >= MaxCommands)
             {
                 first = last - MaxCommands + 1;
             }
-            MoveBatch batch = new MoveBatch { count = (int)(last - first + 1), pitch = AnimPack.PackPitch(pitch) };
+            MoveBatch batch = new MoveBatch { count = (int)(last - first + 1), pitch = AnimPack.PackPitch(pitch), deck = deck };
             for (int i = 0; i < batch.count; i++)
             {
                 Shared[i] = predictor.Get(first + (uint)i);
@@ -42,6 +44,7 @@ namespace CityGame.Player.Movement
             serializer.SerializeValue(ref size);
             serializer.SerializeValue(ref first);
             serializer.SerializeValue(ref pitch);
+            serializer.SerializeValue(ref deck);
             if (serializer.IsReader)
             {
                 FastBufferReader reader = serializer.GetFastBufferReader();
@@ -68,6 +71,8 @@ namespace CityGame.Player.Movement
         /// <summary>Changes when the server put the player somewhere else.</summary>
         public byte placement;
         public byte serverFrameRate;
+        /// <summary>The vehicle the place is in, 0 for the world.</summary>
+        public byte deck;
 
         public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
         {
@@ -78,6 +83,7 @@ namespace CityGame.Player.Movement
             serializer.SerializeValue(ref state.grounded);
             serializer.SerializeValue(ref placement);
             serializer.SerializeValue(ref serverFrameRate);
+            serializer.SerializeValue(ref deck);
         }
     }
 
@@ -92,9 +98,12 @@ namespace CityGame.Player.Movement
         public byte placement;
         public bool resting;
         public AnimPack anim;
+        /// <summary>The vehicle the place is in, 0 for the world.</summary>
+        public byte deck;
 
-        public OtherState(double moveTime, Vector3 position, float yaw, byte placement, bool resting, AnimPack anim)
+        public OtherState(double moveTime, Vector3 position, float yaw, byte placement, bool resting, AnimPack anim, byte deck = 0)
         {
+            this.deck = deck;
             this.anim = anim;
             time = (uint)(moveTime * TimeScale);
             this.yaw = MoveCommand.PackYaw(yaw);
@@ -117,6 +126,7 @@ namespace CityGame.Player.Movement
             serializer.SerializeValue(ref anim.side);
             serializer.SerializeValue(ref anim.flags);
             serializer.SerializeValue(ref anim.pitch);
+            serializer.SerializeValue(ref deck);
         }
     }
 }

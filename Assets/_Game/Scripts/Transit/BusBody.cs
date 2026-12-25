@@ -23,17 +23,16 @@ namespace CityGame.Transit
 
         public static readonly Vector3[] Seats = MakeSeats();
 
-        /// <summary>In the open space across the middle door and in the aisle, each at a pole.</summary>
-        public static readonly Vector3[] Standing =
-        {
-            new Vector3(-0.85f, Floor, 0.35f), new Vector3(-0.85f, Floor, -0.45f), new Vector3(-0.3f, Floor, 0.6f), new Vector3(-0.3f, Floor, -0.35f), new Vector3(0f, Floor, 1.5f), new Vector3(0f, Floor, 2.3f),
-            new Vector3(0f, Floor, -1.6f), new Vector3(0f, Floor, -2.6f)
-        };
+        /// <summary>How many people may walk around at once.</summary>
+        public const int Walkers = 14;
+
+        /// <summary>Half the width of a seat.</summary>
+        public const float SeatHalf = 0.2f;
 
         /// <summary>The first place for passengers; 0 is the driver.</summary>
         public const int FirstSeat = 1;
         public static readonly int FirstStanding = 1 + Seats.Length;
-        public static readonly int Places = 1 + Seats.Length + Standing.Length;
+        public static readonly int Places = 1 + Seats.Length + Walkers;
 
         /// <summary>The openings of the two doors, along the right side.</summary>
         public static readonly Vector2 FrontDoor = new Vector2(3f, 4.05f);
@@ -48,13 +47,13 @@ namespace CityGame.Transit
             int n = 0;
             for (int i = 0; i < LeftRows.Length; i++)
             {
-                made[n++] = new Vector3(-0.92f, Floor, LeftRows[i]);
-                made[n++] = new Vector3(-0.47f, Floor, LeftRows[i]);
+                made[n++] = new Vector3(-0.93f, Floor, LeftRows[i]);
+                made[n++] = new Vector3(-0.53f, Floor, LeftRows[i]);
             }
             for (int i = 0; i < RightRows.Length; i++)
             {
-                made[n++] = new Vector3(0.92f, Floor, RightRows[i]);
-                made[n++] = new Vector3(0.47f, Floor, RightRows[i]);
+                made[n++] = new Vector3(0.93f, Floor, RightRows[i]);
+                made[n++] = new Vector3(0.53f, Floor, RightRows[i]);
             }
             return made;
         }

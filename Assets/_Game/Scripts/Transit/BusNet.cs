@@ -2,6 +2,7 @@ using CityGame.Core;
 using CityGame.Life;
 using CityGame.Network;
 using CityGame.Player;
+using CityGame.Player.Deck;
 using CityGame.Rides;
 using Unity.Netcode;
 using UnityEngine;
@@ -13,7 +14,7 @@ namespace CityGame.Transit
     /// This file: who may do what, and what every computer knows. BusNet.View.cs: how it looks and sounds.
     /// </summary>
     [DefaultExecutionOrder(-50)]
-    public sealed partial class BusNet : RideNet
+    public sealed partial class BusNet : RideNet, IDeck
     {
         public const string PrefabResource = "Life/Bus";
 
@@ -28,6 +29,7 @@ namespace CityGame.Transit
         private readonly NetworkVariable<short> late = new NetworkVariable<short>();
 
         private BusEntry entry;
+        private BusMount mountOfDriver;
         private float solidIn;
 
         public override RideSpec Spec => BusBody.Spec;
@@ -67,14 +69,21 @@ namespace CityGame.Transit
         protected override IPlayerMount[] MakeMounts()
         {
             IPlayerMount[] made = new IPlayerMount[BusBody.Places];
-            made[0] = new BusMount(this, BusBody.Driver, false);
+            made[0] = mountOfDriver = new BusMount(this, BusBody.Driver);
             for (int i = 0; i < BusBody.Seats.Length; i++)
             {
-                made[BusBody.FirstSeat + i] = new BusMount(this, BusBody.Seats[i], false);
+                made[BusBody.FirstSeat + i] = new BusMount(this, BusBody.Seats[i]);
             }
-            for (int i = 0; i < BusBody.Standing.Length; i++)
+            Shape = BusDeck.Make();
+            Uses = new DeckUse[BusBody.Seats.Length];
+            for (int i = 0; i < Uses.Length; i++)
             {
-                made[BusBody.FirstStanding + i] = new BusMount(this, BusBody.Standing[i], true);
+                int seat = BusBody.FirstSeat + i;
+                Uses[i] = new DeckUse(seat, BusBody.Seats[i] + new Vector3(0f, 0.62f, -0.05f), new Vector3(0.42f, 1.05f, 0.56f), () => Rider(seat) == Nobody ? "E: Sit down" : null);
+            }
+            for (int i = 0; i < BusBody.Walkers; i++)
+            {
+                made[BusBody.FirstStanding + i] = new DeckMount(this, BusDeck.Start(Vector3.zero, false), 0f);
             }
             return made;
         }
@@ -99,6 +108,59 @@ namespace CityGame.Transit
         {
             All.Remove(this);
             base.OnNetworkDespawn();
+        }
+
+        // ---------------------------------------------------------------- walking around inside
+
+        public Transform DeckRoot => transform;
+        public DeckShape Shape { get; private set; }
+        public byte DeckId => (byte)(1 + NetworkObjectId % 255);
+        public DeckUse[] Uses { get; private set; }
+        public Vector3 DeckExit => mountOfDriver.ExitSpot;
+
+        /// <summary>Somebody starts to walk: inside the door they stood at, or beside the seat they leave.</summary>
+        protected override void Placing(PlayerController rider, int place)
+        {
+            if (place < BusBody.FirstStanding || rider.OnDeck != null && rider.OnDeck.Deck == (IDeck)this)
+            {
+                return;
+            }
+            DeckMount mount = (DeckMount)MountAt(place);
+            bool seated = rider.Mount != null && rider.Mount.Vehicle == transform;
+            mount.Start = BusDeck.Start(transform.InverseTransformPoint(seated ? rider.Mount.SeatPosition : rider.transform.position), seated);
+            mount.StartYaw = seated ? Mathf.DeltaAngle(0f, rider.transform.eulerAngles.y - transform.eulerAngles.y) : -90f;
+        }
+
+        public void LocalUse(int id)
+        {
+            SitRpc((byte)id);
+        }
+
+        [Rpc(SendTo.Server)]
+        private void SitRpc(byte seat, RpcParams rpcParams = default)
+        {
+            ulong sender = rpcParams.Receive.SenderClientId;
+            PlayerController player = ControllerOf(sender);
+            DeckUse use = DeckMount.Find(this, seat);
+            if (!RpcGuard.Allow(sender, RpcGuard.Kind.Action) || !LifeWorld.Exists || use == null || PlaceOf(sender) < BusBody.FirstStanding || player == null
+                || use.Distance(player.DeckState.position + Vector3.up) > 2.4f)
+            {
+                return;
+            }
+            Tell(sender, LifeWorld.Current.Transit.Sit(sender, seat));
+        }
+
+        /// <summary>Out of an open door.</summary>
+        public void ServerOverboard(ulong client, Vector3 local)
+        {
+            Tell(client, LifeWorld.Exists ? LifeWorld.Current.Transit.Exit(client, !doors.Value) : null);
+        }
+
+        /// <summary>Server: how far to the front somebody walks now, or null.</summary>
+        public float? WalksAt(ulong client)
+        {
+            PlayerController player = ControllerOf(client);
+            return player != null && player.OnDeck != null ? player.DeckState.position.z : (float?)null;
         }
 
         // ---------------------------------------------------------------- server
@@ -135,6 +197,7 @@ namespace CityGame.Transit
         protected override void ServerFrame()
         {
             Share();
+            BusDeck.Doors(Shape, doors.Value);
             // While it passes what is in the way it is not solid, and becomes so again when nobody is inside it.
             bool solid = entry.pilot.Solid || Driver != Nobody;
             if (Box.enabled != solid && (solidIn -= Time.deltaTime) <= 0f)

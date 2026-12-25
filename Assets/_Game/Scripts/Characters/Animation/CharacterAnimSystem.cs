@@ -249,6 +249,7 @@ namespace CityGame.Characters.Animation
                 position = Vector3.Lerp(position, animator.Inputs.seatPosition, w);
             }
             Quaternion turn = Quaternion.Euler(0f, animator.BodyYaw, 0f);
+            turn = animator.Inputs.carried ? animator.Inputs.carryTilt * turn : turn;
             Vector3 size = model.BaseScale;
             SeatPose fit = animator.Inputs.fit;
             if (sit > 0f && fit != null)

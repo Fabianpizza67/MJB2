@@ -42,6 +42,7 @@ namespace CityGame.Vehicles
         private InputAction seatDown;
         private float enteredAt;
         private VehicleNet lastCar;
+        private VehicleNet lastBack;
 
         public static void Ensure(InputActionAsset controls)
         {
@@ -102,6 +103,12 @@ namespace CityGame.Vehicles
         private void Update()
         {
             VehicleNet car = VehicleNet.LocalVehicle;
+            VehicleNet back = VehicleNet.LocalCargo;
+            if (back != lastBack)
+            {
+                lastBack = back;
+                enteredAt = Time.unscaledTime;
+            }
             if (car != lastCar)
             {
                 lastCar = car;
@@ -115,6 +122,10 @@ namespace CityGame.Vehicles
             if (car != null && enterExit.WasPressedThisFrame() && Time.unscaledTime - enteredAt > StaySeconds)
             {
                 car.RequestExit();
+            }
+            if (back != null && enterExit.WasPressedThisFrame() && Time.unscaledTime - enteredAt > StaySeconds)
+            {
+                back.RequestLeaveCargo();
             }
             if (repairKitAction.WasPressedThisFrame())
             {

@@ -71,7 +71,7 @@ namespace CityGame.Boats
             {
                 return "The boat is not in the marina.";
             }
-            if (r.boat.seats.Count > 0)
+            if (r.boat.crew.Count > 0)
             {
                 return "Somebody is still on board.";
             }

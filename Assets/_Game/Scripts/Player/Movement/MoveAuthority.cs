@@ -56,6 +56,20 @@ namespace CityGame.Player.Movement
         /// <summary>Commands refused because the time budget was used up.</summary>
         public int Refused { get; private set; }
 
+        /// <summary>Goes on after the commands another authority handled (stepping on board, or back on the street).</summary>
+        public void Follow(uint handled)
+        {
+            Handled = handled > Handled ? handled : Handled;
+        }
+
+        /// <summary>Moves the player a little without a new start: a jolt of the vehicle.</summary>
+        public void Shove(Vector3 to)
+        {
+            MoveState state = State;
+            state.position = to;
+            State = state;
+        }
+
         /// <summary>The server put the player somewhere else.</summary>
         public void Place(Vector3 position, float yaw)
         {

@@ -22,7 +22,11 @@ namespace CityGame.Vehicles
                 return;
             }
             new CarBodyBuilder(b, c, detail, paint).Build();
-            if (c.s.boxTop > 0f)
+            if (c.s.boxTop > 0f && c.s.shape == VehicleShape.Van)
+            {
+                VanBox.Build(b, c.s, detail, paint);
+            }
+            else if (c.s.boxTop > 0f)
             {
                 LoadBox(b, c, detail, paint);
             }

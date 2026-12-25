@@ -86,7 +86,7 @@ namespace CityGame.Player
             }
             if (authority != null)
             {
-                state = authority.State;
+                state = Walking.State;
                 return true;
             }
             return false;
@@ -149,6 +149,11 @@ namespace CityGame.Player
             {
                 return;
             }
+            if (deck != null)
+            {
+                UpdateDeck();
+                return;
+            }
             if (mount != null)
             {
                 // Riding: the vehicle moves the player; nothing to simulate or play back.
@@ -186,10 +191,12 @@ namespace CityGame.Player
         private void LateUpdate()
         {
             // On a host other players really move in small steps, whenever their input arrives: only the body glides.
-            if (IsSpawned && IsServer && mount == null && playback != null && visual != null
+            if (IsSpawned && IsServer && (mount == null || deck != null) && playback != null && visual != null
                 && playback.Read(Time.unscaledTimeAsDouble, Time.unscaledDeltaTime, out Vector3 position, out float yaw))
             {
-                visual.SetPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f));
+                Transform root = deck?.Vehicle;
+                Quaternion turn = Quaternion.Euler(0f, yaw, 0f);
+                visual.SetPositionAndRotation(root != null ? root.TransformPoint(position) : position, root != null ? root.rotation * turn : turn);
             }
         }
 
@@ -201,13 +208,16 @@ namespace CityGame.Player
             lookPitch = Mathf.Clamp(view.Pitch, -Look.MaxPitch, Look.MaxPitch);
             float seconds = Time.deltaTime;
             float yaw = view.Yaw;
-            transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+            if (deck == null)
+            {
+                transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+            }
 
             if (IsServer)
             {
                 for (float left = seconds; left > 0f; left -= MoveCommand.MaxSeconds)
                 {
-                    authority.RunOwn(new MoveCommand(0, Mathf.Min(left, MoveCommand.MaxSeconds), move, yaw, jump, sprint));
+                    Walking.RunOwn(new MoveCommand(0, Mathf.Min(left, MoveCommand.MaxSeconds), move, yaw, jump, sprint));
                     jump = false;
                 }
             }
@@ -226,7 +236,7 @@ namespace CityGame.Player
                 predictor.Advance(seconds, move, yaw, jump, sprint);
                 glide *= Mathf.Exp(-Time.unscaledDeltaTime / GlideSeconds);
             }
-            MoveDelayMeter.Local.Sample(wantsToMove, transform.position, Time.frameCount, Time.unscaledTime, Time.unscaledDeltaTime);
+            MoveDelayMeter.Local.Sample(wantsToMove && deck == null, transform.position, Time.frameCount, Time.unscaledTime, Time.unscaledDeltaTime);
         }
 
         /// <summary>Own player, every network tick: the new commands and, against packet loss, those of the last two messages.</summary>
@@ -244,7 +254,7 @@ namespace CityGame.Player
             }
             sentUpTo[0] = newest;
             ping.Sent(newest, Time.unscaledTime);
-            CommandsRpc(MoveBatch.Collect(predictor, first, newest, view.Pitch));
+            CommandsRpc(MoveBatch.Collect(predictor, first, newest, view.Pitch, DeckNow));
         }
 
         [Rpc(SendTo.Server, Delivery = RpcDelivery.Unreliable)]
@@ -262,58 +272,62 @@ namespace CityGame.Player
                 return;
             }
             lookPitch = Mathf.Clamp(batch.pitch, -Look.MaxPitch, Look.MaxPitch);
-            if (mount != null)
+            if (mount != null && deck == null || batch.deck != DeckNow)
             {
-                // Seated: walking commands that were still on their way are ignored (the walking body is switched off).
+                // Commands for another place, or seated: walking commands that were still on their way are ignored (the walking body is switched off).
                 return;
             }
             for (int i = 0; i < batch.count; i++)
             {
-                authority.Handle(batch[i]);
+                Walking.Handle(batch[i]);
             }
-            transform.rotation = Quaternion.Euler(0f, authority.Yaw, 0f);
+            if (deck == null)
+            {
+                transform.rotation = Quaternion.Euler(0f, authority.Yaw, 0f);
+            }
         }
 
         /// <summary>Server, every network tick: the true place to the owner and, while it changes, to everybody else.</summary>
         private void SendStates()
         {
-            if (mount != null)
+            if (mount != null && deck == null)
             {
                 // Everybody follows the seat of the vehicle; the vehicle sends its own states.
                 return;
             }
+            MoveAuthority walking = Walking;
             if (!IsOwner)
             {
                 OwnerStateRpc(new OwnerState
                 {
-                    tick = NetworkManager.NetworkTickSystem.ServerTime.Tick, handled = authority.Handled, state = authority.State, placement = placement,
+                    tick = NetworkManager.NetworkTickSystem.ServerTime.Tick, handled = walking.Handled, state = walking.State, placement = placement, deck = DeckNow,
                     serverFrameRate = (byte)Mathf.Clamp(Mathf.RoundToInt(1f / Mathf.Max(Time.smoothDeltaTime, 0.004f)), 1, 250)
                 });
             }
-            if (authority.MoveTime == sentMoveTime && placement == sentPlacement)
+            if (walking.MoveTime == sentMoveTime && placement == sentPlacement)
             {
                 // No input arrived since the last tick, so there is nothing new to show.
                 return;
             }
-            Vector3 position = authority.State.position;
+            Vector3 position = walking.State.position;
             sbyte pitch = AnimPack.PackPitch(lookPitch);
-            bool moved = (position - sentPosition).sqrMagnitude > 0.000001f || Mathf.Abs(Mathf.DeltaAngle(authority.Yaw, sentYaw)) > 0.05f
+            bool moved = (position - sentPosition).sqrMagnitude > 0.000001f || Mathf.Abs(Mathf.DeltaAngle(walking.Yaw, sentYaw)) > 0.05f
                 || placement != sentPlacement || Mathf.Abs(pitch - sentPitch) >= 2;
             restCount = moved ? 0 : restCount + 1;
             if (restCount > RestMessages && restCount % (int)NetworkManager.NetworkTickSystem.TickRate != 0)
             {
                 return;
             }
-            AnimPack anim = AnimPack.From(ServerVelocity(position), authority.State.verticalVelocity, authority.State.grounded, authority.Sprinting, lookPitch);
-            OtherState state = new OtherState(authority.MoveTime, position, authority.Yaw, placement, !moved, anim);
+            AnimPack anim = AnimPack.From(ServerVelocity(position), walking.State.verticalVelocity, walking.State.grounded, walking.Sprinting, lookPitch);
+            OtherState state = new OtherState(walking.MoveTime, position, walking.Yaw, placement, !moved, anim, DeckNow);
             if (playback != null)
             {
-                playback.Add(state.Time, position, authority.Yaw, !moved, placement != sentPlacement, Time.unscaledTimeAsDouble, anim.ToUInt());
+                playback.Add(state.Time, position, walking.Yaw, !moved, placement != sentPlacement, Time.unscaledTimeAsDouble, anim.ToUInt());
             }
             sentPitch = pitch;
-            sentMoveTime = authority.MoveTime;
+            sentMoveTime = walking.MoveTime;
             sentPosition = position;
-            sentYaw = authority.Yaw;
+            sentYaw = walking.Yaw;
             sentPlacement = placement;
             OtherStateRpc(state);
         }
@@ -330,12 +344,13 @@ namespace CityGame.Player
             ping.Answered(message.handled, Time.unscaledTime);
             Ping = ping.Milliseconds;
             ServerFrameRate = message.serverFrameRate;
-            if (mount != null)
+            if (mount != null && deck == null || message.deck != DeckNow)
             {
                 // Riding: the placement that takes the player out of the seat is checked once the seat is free here too.
                 return;
             }
-            bool placed = message.placement != seenPlacement;
+            bool placed = message.placement != seenPlacement || !deckKnown;
+            deckKnown = true;
             seenPlacement = message.placement;
             if (awaitingPlacement && !placed)
             {
@@ -357,7 +372,7 @@ namespace CityGame.Player
         [Rpc(SendTo.NotOwner, Delivery = RpcDelivery.Unreliable)]
         private void OtherStateRpc(OtherState message)
         {
-            if (IsServer || playback == null || mount != null)
+            if (IsServer || playback == null || mount != null && deck == null || message.deck != DeckNow)
             {
                 return;
             }
@@ -373,14 +388,14 @@ namespace CityGame.Player
         /// <summary>Server: horizontal speed since the last sent state, along the movement clock, in the look direction (x right, y forward).</summary>
         private Vector2 ServerVelocity(Vector3 position)
         {
-            double seconds = authority.MoveTime - sentMoveTime;
+            double seconds = Walking.MoveTime - sentMoveTime;
             if (sentMoveTime < 0d || seconds <= 0.0001d || placement != sentPlacement)
             {
                 return Vector2.zero;
             }
             Vector3 world = (position - sentPosition) / (float)seconds;
             world.y = 0f;
-            Vector3 local = Quaternion.Euler(0f, -authority.Yaw, 0f) * world;
+            Vector3 local = Quaternion.Euler(0f, -Walking.Yaw, 0f) * world;
             return new Vector2(local.x, local.z);
         }
     }

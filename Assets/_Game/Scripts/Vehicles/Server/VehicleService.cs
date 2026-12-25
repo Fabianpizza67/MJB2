@@ -20,6 +20,10 @@ namespace CityGame.Vehicles
         public readonly VehicleService.RollNotes roll = new VehicleService.RollNotes();
         public float idleSeconds;
         public float beltSeconds;
+
+        /// <summary>For people in the back: the speed a moment ago, and the time until the next jolt.</summary>
+        public float cargoSpeed = float.NaN;
+        public float cargoWait;
         /// <summary>Power of the screens and the radio.</summary>
         public CarPower power;
 
@@ -554,6 +558,7 @@ namespace CityGame.Vehicles
 
         private void EjectAll(VehicleNet net)
         {
+            EjectCargo(net);
             VehicleSeats seats = net.Seats;
             for (int i = 0; i < VehicleSeats.Max; i++)
             {
@@ -586,6 +591,7 @@ namespace CityGame.Vehicles
         /// <summary>A player logs out or loses the connection while in a car: out of the seat at once, and the car is saved.</summary>
         public void PlayerLeft(ulong clientId)
         {
+            LeaveCargo(clientId);
             int seat = SeatOf(clientId, out VehicleEntry entry);
             if (seat < 0)
             {

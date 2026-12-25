@@ -3,6 +3,7 @@ using CityGame.Characters.Animation;
 using CityGame.Characters.Seats;
 using CityGame.Core;
 using CityGame.Player;
+using CityGame.Player.Deck;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -33,6 +34,7 @@ namespace CityGame.Characters
         private InputAction moveAction;
         private Vector3 lastPosition;
         private bool hasLastPosition;
+        private DeckMount lastBoard;
         private bool standingUp;
         private float nextEmoteAllowed;
 
@@ -183,7 +185,10 @@ namespace CityGame.Characters
             inputs.lookYaw = visuals.eulerAngles.y;
             if (IsOwner && controller != null && controller.TryGetOwnMotion(out Player.Movement.MoveState state, out bool sprint))
             {
-                Vector3 position = transform.position;
+                DeckMount board = controller.OnDeck;
+                Vector3 position = controller.MotionPlace;
+                hasLastPosition &= board == lastBoard;
+                lastBoard = board;
                 Vector3 world = Vector3.zero;
                 float dt = Time.deltaTime;
                 if (hasLastPosition && dt > 0f)
@@ -193,7 +198,7 @@ namespace CityGame.Characters
                 }
                 lastPosition = position;
                 hasLastPosition = true;
-                Vector3 local = Quaternion.Euler(0f, -inputs.lookYaw, 0f) * world;
+                Vector3 local = Quaternion.Euler(0f, board != null ? -board.Yaw : -inputs.lookYaw, 0f) * world;
                 inputs.velocity = new Vector2(local.x, local.z);
                 inputs.verticalVelocity = state.verticalVelocity;
                 inputs.grounded = state.grounded;
@@ -207,6 +212,7 @@ namespace CityGame.Characters
 
             // The seat position stays after standing up, so the body can slide back from it.
             inputs.seated = false;
+            inputs.carried = false;
             IPlayerMount mount = controller != null ? controller.Mount : null;
             if (mount is Life.EscortMount escort)
             {
@@ -216,6 +222,14 @@ namespace CityGame.Characters
                 inputs.verticalVelocity = 0f;
                 inputs.grounded = true;
                 inputs.sprint = false;
+            }
+            else if (mount is DeckMount deck)
+            {
+                Quaternion carrier = deck.Vehicle.rotation;
+                inputs.carried = true;
+                inputs.carryYaw = carrier.eulerAngles.y;
+                inputs.carryTilt = carrier * Quaternion.Euler(0f, -inputs.carryYaw, 0f);
+                inputs.lookYaw = inputs.carryYaw + deck.Yaw;
             }
             else if (mount != null)
             {
@@ -244,7 +258,11 @@ namespace CityGame.Characters
             Life.PlayerLife life = character != null ? character.Life : null;
             inputs.holding = character != null && character.Holding || life != null && life.Status.item != 0;
             inputs.stance = life != null ? life.Status.Stance : Stance.None;
-            if (inputs.stance == Stance.None && !inputs.seated && Player.Movement.SwimRules.Swimming(transform.position.y, CityGame.World.MapLayout.WaterLevel))
+            if (inputs.stance == Stance.None && controller.OnDeck != null && controller.OnDeck.Deck.Shape.height < 1.6f)
+            {
+                inputs.stance = Stance.Stoop;
+            }
+            if (inputs.stance == Stance.None && !inputs.seated && !inputs.carried && Player.Movement.SwimRules.Swimming(transform.position.y, CityGame.World.MapLayout.WaterLevel))
             {
                 inputs.stance = Stance.Swim;
                 Vector3 way = new Vector3(inputs.velocity.x, 0f, inputs.velocity.y);

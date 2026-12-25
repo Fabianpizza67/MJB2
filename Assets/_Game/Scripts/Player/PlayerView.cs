@@ -1,4 +1,5 @@
 using CityGame.Core;
+using CityGame.Player.Deck;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -54,6 +55,19 @@ namespace CityGame.Player
         private float slideFov;
         private IPlayerMount lastMount;
 
+        /// <summary>The slide runs in the space of this vehicle, so it is the same standing still and at full speed. Null for the world.</summary>
+        private Transform slideRoot;
+        private float deckHeight;
+
+        /// <summary>The way the camera looks in the world, also when <see cref="Yaw"/> is measured in a vehicle.</summary>
+        public float WorldYaw => controller.Mount != null ? playerCamera.transform.eulerAngles.y : yaw;
+
+        /// <summary>Stepping on board to walk around there: from now on the look is measured in the vehicle, and goes on where it was.</summary>
+        public void ToDeck(Transform root)
+        {
+            yaw = Mathf.Repeat(playerCamera.transform.eulerAngles.y - root.eulerAngles.y, 360f);
+        }
+
         /// <summary>The view is on its way into or out of a seat.</summary>
         public bool IsSliding => slide < SlideSeconds;
 
@@ -71,6 +85,7 @@ namespace CityGame.Player
         public void TestLookAt(Vector3 point)
         {
             Vector3 way = point - playerCamera.transform.position;
+            way = controller.OnDeck != null ? controller.OnDeck.Vehicle.InverseTransformDirection(way) : way;
             yaw = Mathf.Repeat(Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg, 360f);
             pitch = Mathf.Clamp(-Mathf.Atan2(way.y, new Vector2(way.x, way.z).magnitude) * Mathf.Rad2Deg, minPitch, maxPitch);
         }
@@ -189,7 +204,7 @@ namespace CityGame.Player
             bool isPointerDelta = activeControl != null && activeControl.device is Pointer;
             float scale = isPointerDelta ? mouseSensitivity : stickSensitivity * Time.deltaTime;
 
-            if (controller.Mount != null)
+            if (controller.Mount != null && controller.OnDeck == null)
             {
                 // In a vehicle the look is relative to the vehicle and cannot turn all the way round.
                 mountYaw = Mathf.Clamp(mountYaw + look.x * scale, -MaxMountYaw, MaxMountYaw);
@@ -198,7 +213,7 @@ namespace CityGame.Player
             {
                 yaw = Mathf.Repeat(yaw + look.x * scale, 360f);
             }
-            bool seated = controller.Mount != null;
+            bool seated = controller.Mount != null && controller.OnDeck == null;
             pitch = Mathf.Clamp(pitch - look.y * scale, seated ? controller.Mount.LookUp : minPitch, seated ? controller.Mount.LookDown : maxPitch);
         }
 
@@ -210,16 +225,35 @@ namespace CityGame.Player
             }
 
             IPlayerMount mount = controller.Mount;
+            if (mount is DeckMount deck)
+            {
+                if (lastMount != mount)
+                {
+                    StartSlide(mount, deck.Vehicle);
+                    wasMounted = true;
+                    lastMount = mount;
+                    deckHeight = deck.Local.y;
+                }
+                ShowDeck(deck);
+                return;
+            }
             if (mount != null)
             {
-                if (!wasMounted)
+                if (lastMount is DeckMount)
                 {
-                    // Getting in: look straight ahead through the windscreen.
-                    wasMounted = true;
+                    // From their feet onto a seat on board.
                     mountYaw = 0f;
                     pitch = 6f;
-                    StartSlide(mount);
+                    StartSlide(mount, mount.Vehicle);
                 }
+                else if (!wasMounted)
+                {
+                    // Getting in: look straight ahead through the windscreen.
+                    mountYaw = 0f;
+                    pitch = 6f;
+                    StartSlide(mount, null);
+                }
+                wasMounted = true;
                 lastMount = mount;
                 Transform eye = mount.EyeAnchor;
                 Show(eye.position, eye.rotation * Quaternion.Euler(pitch, mountYaw, 0f), mount.FieldOfView);
@@ -231,7 +265,7 @@ namespace CityGame.Player
                 wasMounted = false;
                 yaw = Mathf.Repeat(playerCamera.transform.eulerAngles.y, 360f);
                 pitch = 0f;
-                StartSlide(lastMount);
+                StartSlide(lastMount, null);
                 lastMount = null;
             }
 
@@ -239,8 +273,20 @@ namespace CityGame.Player
             Show(transform.TransformPoint(eyePosition) + controller.Glide, Quaternion.Euler(pitch, yaw, 0f), walkingFov);
         }
 
-        private void StartSlide(IPlayerMount through)
+        /// <summary>On board: the eyes above the feet, turned with the vehicle. Steps of a stair are smoothed.</summary>
+        private void ShowDeck(DeckMount deck)
         {
+            Transform root = deck.Vehicle;
+            Vector3 local = deck.Local + controller.Glide;
+            deckHeight = Mathf.Abs(local.y - deckHeight) > 1f ? local.y : Mathf.Lerp(deckHeight, local.y, 1f - Mathf.Exp(-14f * Time.deltaTime));
+            local.y = deckHeight + deck.Deck.Shape.eye;
+            Quaternion turn = Vehicles.VehicleClientSettings.ReduceShake ? Quaternion.Euler(0f, root.eulerAngles.y, 0f) : root.rotation;
+            Show(root.TransformPoint(local), turn * Quaternion.Euler(pitch, yaw, 0f), walkingFov);
+        }
+
+        private void StartSlide(IPlayerMount through, Transform root)
+        {
+            slideRoot = root;
             slideFrom = playerCamera.transform.position;
             slideTurn = playerCamera.transform.rotation;
             slideFov = playerCamera.fieldOfView;
@@ -248,6 +294,12 @@ namespace CityGame.Player
             bool there = through != null && through.EyeAnchor != null;
             slideDoor = there ? through.DoorPoint : slideFrom;
             slide = there ? 0f : SlideSeconds;
+            if (root != null)
+            {
+                slideDoor = root.InverseTransformPoint(slideDoor);
+                slideFrom = root.InverseTransformPoint(slideFrom);
+                slideTurn = Quaternion.Inverse(root.rotation) * slideTurn;
+            }
         }
 
         /// <summary>Puts the camera where it belongs, or somewhere on the way there while sliding through a door.</summary>
@@ -256,6 +308,10 @@ namespace CityGame.Player
             if (slide < SlideSeconds)
             {
                 slide += Time.deltaTime;
+                bool inside = slideRoot != null;
+                Vector3 slideFrom = inside ? slideRoot.TransformPoint(this.slideFrom) : this.slideFrom;
+                Vector3 slideDoor = inside ? slideRoot.TransformPoint(this.slideDoor) : this.slideDoor;
+                Quaternion slideTurn = inside ? slideRoot.rotation * this.slideTurn : this.slideTurn;
                 if ((position - slideFrom).sqrMagnitude > LongestSlide * LongestSlide)
                 {
                     // Put somewhere else by the server: no sliding through half the city.

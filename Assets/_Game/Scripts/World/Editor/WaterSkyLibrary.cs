@@ -124,7 +124,8 @@ namespace CityGame.World.EditorTools
                 material.SetFloat("_DstBlend", (float)BlendMode.Zero);
                 material.SetFloat("_ZWrite", 1f);
                 material.SetOverrideTag("RenderType", "Opaque");
-                material.renderQueue = (int)RenderQueue.Geometry;
+                // After the lids in boats (WaterLid), which keep the water out of their insides.
+                material.renderQueue = Boats.BoatLid.Queue + 5;
             }
             material.enableInstancing = true;
             EditorUtility.SetDirty(material);

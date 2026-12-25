@@ -123,10 +123,16 @@ namespace CityGame.Transit
                 m.Box(c - new Vector3(0.07f, 0.015f, 0.04f), c + new Vector3(0.07f, 0.015f, 0.04f), Black);
             }
             // Poles, bars and straps to hold.
-            foreach (Vector3 at in BusBody.Standing)
+            foreach (Vector2 at in BusDeck.Poles)
             {
-                float x = at.x < -0.6f ? -1.05f : at.x < -0.1f ? -0.1f : 0.22f;
-                m.Post(new Vector3(x, BusBody.Floor, at.z + 0.2f), 0.018f, BusBody.Roof - 0.07f - BusBody.Floor, Yellow, 5, false);
+                m.Post(new Vector3(at.x, BusBody.Floor, at.y), 0.018f, BusBody.Roof - 0.07f - BusBody.Floor, Yellow, 6, false);
+            }
+            // At every second row a pole on the corner of the seat, beside the aisle.
+            for (int i = 1; i < BusBody.Seats.Length; i += 4)
+            {
+                Vector3 seat = BusBody.Seats[i];
+                float x = Mathf.Sign(seat.x) * (Mathf.Abs(seat.x) - BusBody.SeatHalf + 0.02f);
+                m.Post(new Vector3(x, BusBody.Floor + 1.1f, seat.z - 0.28f), 0.018f, BusBody.Roof - 1.17f - BusBody.Floor, Yellow, 6, false);
             }
             Box(m, -0.24f, -0.21f, 2.2f, 2.23f, -4.2f, 2.4f, Yellow);
             Box(m, 0.21f, 0.24f, 2.2f, 2.23f, -4.2f, 2.4f, Yellow);
@@ -139,8 +145,8 @@ namespace CityGame.Transit
         private static void Chair(CityMesh m, float x, float y, float z, Color32 cloth)
         {
             // The seat top is 0.48 above the feet, like every seat in the game.
-            Box(m, x - 0.21f, x + 0.21f, y + 0.36f, y + 0.47f, z - 0.24f, z + 0.2f, cloth);
-            Box(m, x - 0.21f, x + 0.21f, y + 0.47f, y + 1.12f, z - 0.32f, z - 0.24f, cloth);
+            Box(m, x - BusBody.SeatHalf, x + BusBody.SeatHalf, y + 0.36f, y + 0.47f, z - 0.24f, z + 0.2f, cloth);
+            Box(m, x - BusBody.SeatHalf, x + BusBody.SeatHalf, y + 0.47f, y + 1.12f, z - 0.32f, z - 0.24f, cloth);
             Box(m, x - 0.05f, x + 0.05f, y, y + 0.36f, z - 0.1f, z, Metal);
         }
 

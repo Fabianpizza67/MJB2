@@ -60,7 +60,7 @@ namespace CityGame.Network
                 case "boats":
                     foreach (BoatNet b in Object.FindObjectsByType<BoatNet>(FindObjectsSortMode.None))
                     {
-                        Say("boat " + b.Spec.id + " locked " + b.Locked + " aboard " + b.Seats.Count + " at " + b.transform.position);
+                        Say("boat " + b.Spec.id + " locked " + b.Locked + " aboard " + b.Crew.Count + " at " + b.transform.position);
                     }
                     break;
                 case "open":
@@ -84,7 +84,7 @@ namespace CityGame.Network
                     yield return new WaitForSecondsRealtime(1f);
                     break;
                 default:
-                    yield return RideStep(words);
+                    yield return DeckStep(words);
                     break;
             }
         }
@@ -170,7 +170,7 @@ namespace CityGame.Network
                     before = Self.position;
                     look = Time.unscaledTime + 0.7f;
                 }
-                Vector3 keys = Quaternion.Euler(0f, -view.Yaw, 0f) * new Vector3(at.x - Self.position.x, 0f, at.y - Self.position.z).normalized;
+                Vector3 keys = Quaternion.Euler(0f, -view.WorldYaw, 0f) * new Vector3(at.x - Self.position.x, 0f, at.y - Self.position.z).normalized;
                 PlayerController.TestMove = new Vector2(keys.x, keys.z);
                 yield return null;
             }
@@ -290,8 +290,8 @@ namespace CityGame.Network
                 yield return null;
             }
             yield return new WaitForSecondsRealtime(1f);
-            bool sits = BoatNet.Local == boat && Self.GetComponent<PlayerController>().Mount is BoatMount;
-            Say("board " + kind + ": " + (sits ? "on board, seat " + boat.Seats.SeatOf(NetworkManager.Singleton.LocalClientId) : "refused") + ", prompt '" + prompt + "', " + how + ", by " + by
+            bool sits = BoatNet.Local == boat && Self.GetComponent<PlayerController>().Mount != null;
+            Say("board " + kind + ": " + (sits ? "on board, seat " + boat.Crew.SeatOf(NetworkManager.Singleton.LocalClientId) : "refused") + ", prompt '" + prompt + "', " + how + ", by " + by
                 + ", '" + GameMessages.Last + "'");
         }
 

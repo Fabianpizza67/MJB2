@@ -49,6 +49,11 @@ namespace CityGame.Rides
 
         protected abstract IPlayerMount[] MakeMounts();
 
+        protected IPlayerMount MountAt(int place)
+        {
+            return mounts[place];
+        }
+
         /// <summary>Lets somebody on or off (server). Null when there is nothing to say.</summary>
         protected abstract string ServerEnter(ulong client, int place);
         protected abstract string ServerExit(ulong client);
@@ -76,6 +81,11 @@ namespace CityGame.Rides
         protected virtual void Pose(float dt)
         {
             transform.SetPositionAndRotation(shown.Position, shown.Rotation);
+        }
+
+        /// <summary>Somebody is put on a place now, on every computer.</summary>
+        protected virtual void Placing(PlayerController rider, int place)
+        {
         }
 
         /// <summary>The local player got on just now.</summary>
@@ -221,6 +231,7 @@ namespace CityGame.Rides
                 PlayerController rider = applied[i] != Nobody ? ControllerOf(applied[i]) : null;
                 if (rider != null && !ReferenceEquals(rider.Mount, mounts[i]))
                 {
+                    Placing(rider, i);
                     rider.SetMount(mounts[i]);
                 }
             }
@@ -248,7 +259,7 @@ namespace CityGame.Rides
             }
         }
 
-        private static PlayerController ControllerOf(ulong client)
+        protected static PlayerController ControllerOf(ulong client)
         {
             NetworkObject player = PlayerRegistry.Get(client);
             return player != null ? player.GetComponent<PlayerController>() : null;

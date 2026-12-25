@@ -100,7 +100,9 @@ namespace CityGame.Transit
             {
                 return "Your card needs at least " + Money.Format(Rules.most_cents) + " to check in.";
             }
-            int place = FreePlace(b, BusBody.FirstSeat, BusBody.Places);
+            // Walking in; straight to a seat only when the aisle is full.
+            int place = FreePlace(b, BusBody.FirstStanding, BusBody.Places);
+            place = place < 0 ? FreePlace(b, BusBody.FirstSeat, BusBody.FirstStanding) : place;
             if (place < 0)
             {
                 return "The bus is full. The next one comes soon.";
@@ -108,7 +110,7 @@ namespace CityGame.Transit
             trips.Add(new Trip { client = client, bus = b });
             Seat(b, place, client);
             b.net?.ServerBeep();
-            return "Checked in. You pay when you get off." + (place >= BusBody.FirstStanding ? " All seats are taken: hold on!" : string.Empty);
+            return "Checked in. You pay when you get off." + (FreePlace(b, BusBody.FirstSeat, BusBody.FirstStanding) < 0 ? " All seats are taken: hold on!" : string.Empty);
         }
 
         public string Exit(ulong client, bool force)
@@ -173,6 +175,17 @@ namespace CityGame.Transit
         private void Beside(BusEntry b, ulong client, bool here)
         {
             Quaternion turn = Quaternion.Euler(0f, b.yaw, 0f);
+            float? near = b.net != null ? b.net.WalksAt(client) : null;
+            if (here && near.HasValue)
+            {
+                // Somebody who walks gets off at the door beside them.
+                Vector2 door = near.Value > 1.9f ? BusBody.FrontDoor : BusBody.MiddleDoor;
+                if (StandSpots.Stand(b.at + turn * new Vector3(1.8f, 0f, Mathf.Clamp(near.Value, door.x + 0.2f, door.y - 0.2f)), out Vector3 beside))
+                {
+                    life.PutBeside(client, beside);
+                    return;
+                }
+            }
             for (int side = 1; here && side >= -1; side -= 2)
             {
                 for (int i = 0; i < BusBody.Out.Length; i++)
@@ -204,7 +217,46 @@ namespace CityGame.Transit
             }
         }
 
-        /// <summary>From a seat to a standing place or back.</summary>
+        /// <summary>From the aisle onto the seat somebody points at. The caller has checked that it is close.</summary>
+        public string Sit(ulong client, int seat)
+        {
+            BusEntry b = BusOf(client, out int place);
+            if (b == null || place < BusBody.FirstStanding || seat < BusBody.FirstSeat || seat >= BusBody.FirstStanding)
+            {
+                return null;
+            }
+            if (b.riders[seat] != RideNet.Nobody)
+            {
+                return "This seat is taken.";
+            }
+            Move(b, place, seat, client);
+            return null;
+        }
+
+        /// <summary>First out of the old place, so nobody is on two at once.</summary>
+        private static void Move(BusEntry b, int from, int to, ulong client)
+        {
+            Seat(b, to, client);
+            Seat(b, from, RideNet.Nobody);
+        }
+
+        /// <summary>The free seat nearest to where somebody walks.</summary>
+        private static int NearSeat(BusEntry b, ulong client)
+        {
+            float? at = b.net != null ? b.net.WalksAt(client) : null;
+            int best = -1;
+            for (int i = BusBody.FirstSeat; i < BusBody.FirstStanding; i++)
+            {
+                if (b.riders[i] == RideNet.Nobody && (best < 0 || at.HasValue
+                    && Mathf.Abs(BusBody.Seats[i - 1].z - at.Value) < Mathf.Abs(BusBody.Seats[best - 1].z - at.Value)))
+                {
+                    best = i;
+                }
+            }
+            return best;
+        }
+
+        /// <summary>Stands up, or sits down on the nearest free seat.</summary>
         public string Swap(ulong client)
         {
             BusEntry b = BusOf(client, out int place);
@@ -213,13 +265,12 @@ namespace CityGame.Transit
                 return null;
             }
             bool sits = place < BusBody.FirstStanding;
-            int to = sits ? FreePlace(b, BusBody.FirstStanding, BusBody.Places) : FreePlace(b, BusBody.FirstSeat, BusBody.FirstStanding);
+            int to = sits ? FreePlace(b, BusBody.FirstStanding, BusBody.Places) : NearSeat(b, client);
             if (to < 0)
             {
                 return sits ? "There is no room to stand." : "All seats are taken.";
             }
-            Seat(b, to, client);
-            Seat(b, place, RideNet.Nobody);
+            Move(b, place, to, client);
             return null;
         }
 

@@ -69,6 +69,8 @@ namespace CityGame.Characters.Animation
         private float walkWeight;
         private float sprintWeight;
         private float hipsYaw;
+        private bool wasCarried;
+        private float lastCarry;
 
         public CharacterAnimator(float heightScale)
         {
@@ -143,6 +145,14 @@ namespace CityGame.Characters.Animation
             {
                 Snap();
             }
+            if (Inputs.carried && wasCarried)
+            {
+                float carried = Mathf.DeltaAngle(lastCarry, Inputs.carryYaw);
+                BodyYaw += carried;
+                lookYaw += carried;
+            }
+            wasCarried = Inputs.carried;
+            lastCarry = Inputs.carryYaw;
             float follow = 1f - Mathf.Exp(-dt / VelocitySmoothing);
             velocity = Vector2.Lerp(velocity, Inputs.velocity, follow);
             speed = velocity.magnitude;

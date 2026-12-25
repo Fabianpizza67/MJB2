@@ -74,6 +74,7 @@ namespace CityGame.Life
             LawJoin(player);
             WelcomeJoin(player);
             Papers.Join(player);
+            Boats.Join(player);
         }
 
         partial void OnLeave(LifePlayer player)

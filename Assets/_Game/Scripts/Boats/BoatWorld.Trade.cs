@@ -51,7 +51,7 @@ namespace CityGame.Boats
 
         private string WhyNotSell(LifePlayer player, BoatEntry b)
         {
-            return b == null || b.Rented || b.owner != player.owner ? "That is not your boat." : b.sunk ? "It lies on the bottom." : b.seats.Count > 0 ? "Somebody is on board." : !AtMarina(b) ? "It is not in the marina." : null;
+            return b == null || b.Rented || b.owner != player.owner ? "That is not your boat." : b.sunk ? "It lies on the bottom." : b.crew.Count > 0 ? "Somebody is on board." : !AtMarina(b) ? "It is not in the marina." : null;
         }
 
         public string Sell(LifePlayer player, long id, long seen)
@@ -220,7 +220,7 @@ namespace CityGame.Boats
         /// <summary>Why a boat needs no help, or null.</summary>
         private static string WhyNotRecover(BoatEntry b)
         {
-            return b.sunk ? null : b.seats.Count > 0 ? "Somebody is on board." : Moored(b) ? "It lies safely at a dock." : null;
+            return b.sunk ? null : b.crew.Count > 0 ? "Somebody is on board." : Moored(b) ? "It lies safely at a dock." : null;
         }
 
         public string Recover(LifePlayer player, long id, long seen)

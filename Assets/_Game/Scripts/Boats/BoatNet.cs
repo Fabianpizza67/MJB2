@@ -3,6 +3,7 @@ using CityGame.Core;
 using CityGame.Life;
 using CityGame.Network;
 using CityGame.Player;
+using CityGame.Player.Deck;
 using CityGame.Vehicles;
 using CityGame.World;
 using CityGame.World.Coast;
@@ -16,7 +17,8 @@ namespace CityGame.Boats
     /// One boat in the world. The one at the helm only sends how they steer; the server moves the boat and says who sits where. How it lies on the waves
     /// is worked out on every computer from the same waves.
     /// </summary>
-    public sealed class BoatNet : NetworkBehaviour
+    [DefaultExecutionOrder(-50)]
+    public sealed partial class BoatNet : NetworkBehaviour
     {
         public const string PrefabResource = "Life/Boat";
         private const float EnterReach = 4f;
@@ -31,7 +33,7 @@ namespace CityGame.Boats
         private readonly NetworkVariable<byte> paint = new NetworkVariable<byte>();
         private readonly NetworkVariable<bool> locked = new NetworkVariable<bool>();
         private readonly NetworkVariable<bool> capsized = new NetworkVariable<bool>();
-        private readonly NetworkVariable<VehicleSeats> seats = new NetworkVariable<VehicleSeats>(VehicleSeats.None);
+        private readonly NetworkVariable<BoatCrew> crew = new NetworkVariable<BoatCrew>(BoatCrew.None);
         private readonly NetworkVariable<BoatPose> pose = new NetworkVariable<BoatPose>();
 
         private BoatEntry entry;
@@ -39,7 +41,8 @@ namespace CityGame.Boats
         private BoatPose shown;
         private BoatPose smoothing;
         private BoatMount[] mounts;
-        private VehicleSeats applied = VehicleSeats.None;
+        private BoatCrew applied = BoatCrew.None;
+        private BoatCrew before = BoatCrew.None;
         private BoxCollider box;
         private Func<BoatPose, bool> free;
         private float roll;
@@ -49,7 +52,7 @@ namespace CityGame.Boats
         private float nextSend;
 
         public BoatSpec Spec => BoatSpec.All[Mathf.Min(model.Value, BoatSpec.All.Length - 1)];
-        public VehicleSeats Seats => seats.Value;
+        public BoatCrew Crew => crew.Value;
         public bool Locked => locked.Value;
         public bool Capsized => capsized.Value;
 
@@ -75,6 +78,7 @@ namespace CityGame.Boats
                 model.Value = (byte)BoatSpec.IndexOf(entry.model);
                 paint.Value = (byte)entry.paint;
                 locked.Value = entry.locked;
+                anchored.Value = entry.anchored;
                 pose.Value = now;
                 free = Fits;
             }
@@ -86,20 +90,21 @@ namespace CityGame.Boats
             mounts = new BoatMount[spec.seats.Length];
             for (int i = 0; i < mounts.Length; i++)
             {
-                mounts[i] = new BoatMount(transform, spec.seats[i]);
+                mounts[i] = new BoatMount(transform, spec.seats[i], spec.yaws != null ? spec.yaws[i] : 0f);
             }
+            BeginDeck();
             if (!HeadlessMode.Active)
             {
-                BoatMesh.Show(transform, spec, paint.Value);
+                BeginView();
             }
-            seats.OnValueChanged += OnSeats;
-            ApplySeats(seats.Value);
+            crew.OnValueChanged += OnCrew;
+            ApplyCrew(crew.Value);
         }
 
         public override void OnNetworkDespawn()
         {
-            seats.OnValueChanged -= OnSeats;
-            ApplySeats(VehicleSeats.None);
+            crew.OnValueChanged -= OnCrew;
+            ApplyCrew(BoatCrew.None);
             if (Local == this)
             {
                 Local = null;
@@ -108,14 +113,14 @@ namespace CityGame.Boats
 
         // ---------------------------------------------------------------- server
 
-        public void ServerSeats(VehicleSeats value)
+        public void ServerCrew(BoatCrew value)
         {
-            if (value.Driver != seats.Value.Driver)
+            if (value.Driver != crew.Value.Driver)
             {
                 throttle = 0f;
                 steer = 0f;
             }
-            seats.Value = value;
+            crew.Value = value;
         }
 
         public void ServerLock(bool value)
@@ -157,10 +162,16 @@ namespace CityGame.Boats
                 throttle = 0f;
                 steer = 0f;
             }
-            if (capsized.Value || seats.Value.Driver == VehicleSeats.Empty && now.speed == 0f)
+            if (capsized.Value || crew.Value.Driver == BoatCrew.Empty && now.speed == 0f)
             {
                 now.speed = 0f;
                 now.turning = 0f;
+            }
+            else if (entry.anchored)
+            {
+                // It swings to a stop on its chain.
+                now.speed = Mathf.MoveTowards(now.speed, 0f, dt);
+                BoatMotion.Step(ref now, Spec, 0f, 0f, true, dt, free);
             }
             else
             {
@@ -177,7 +188,7 @@ namespace CityGame.Boats
         private void HelmRpc(float push, float turn, RpcParams rpcParams = default)
         {
             ulong sender = rpcParams.Receive.SenderClientId;
-            if (sender != seats.Value.Driver || !RpcGuard.Allow(sender, RpcGuard.Kind.Input))
+            if (sender != crew.Value.Driver || !RpcGuard.Allow(sender, RpcGuard.Kind.Input))
             {
                 return;
             }
@@ -259,6 +270,10 @@ namespace CityGame.Boats
             {
                 LocalHelm();
             }
+            if (!HeadlessMode.Active)
+            {
+                UpdateView();
+            }
         }
 
         private void Follow(in BoatPose at, float dt)
@@ -299,7 +314,7 @@ namespace CityGame.Boats
         private void LocalHelm()
         {
             BoatControls.Ensure(controls);
-            if (seats.Value.Driver != NetworkManager.LocalClientId || Time.unscaledTime < nextSend)
+            if (crew.Value.Driver != NetworkManager.LocalClientId || Time.unscaledTime < nextSend)
             {
                 return;
             }
@@ -313,22 +328,23 @@ namespace CityGame.Boats
             ExitRpc();
         }
 
-        private void OnSeats(VehicleSeats before, VehicleSeats after)
+        private void OnCrew(BoatCrew before, BoatCrew after)
         {
-            ApplySeats(after);
+            ApplyCrew(after);
         }
 
-        private void ApplySeats(VehicleSeats value)
+        private void ApplyCrew(BoatCrew value)
         {
-            for (int i = 0; i < VehicleSeats.Max; i++)
+            for (int i = 0; i < BoatCrew.Max; i++)
             {
                 ulong was = applied[i];
-                PlayerController leaving = was != VehicleSeats.Empty && value.SeatOf(was) < 0 ? ControllerOf(was) : null;
-                if (leaving != null && leaving.Mount is BoatMount m && m.Vehicle == transform)
+                PlayerController leaving = was != BoatCrew.Empty && value.SeatOf(was) < 0 ? ControllerOf(was) : null;
+                if (leaving != null && leaving.Mount != null && leaving.Mount.Vehicle == transform)
                 {
                     leaving.SetMount(null);
                 }
             }
+            before = applied;
             applied = value;
             Local = IsClient && value.SeatOf(NetworkManager.LocalClientId) >= 0 ? this : Local == this ? null : Local;
             Sit();
@@ -345,14 +361,24 @@ namespace CityGame.Boats
 
         private void Sit()
         {
-            for (int i = 0; i < mounts.Length; i++)
+            for (int i = 0; i < mounts.Length + walkers.Length; i++)
             {
                 ulong id = applied[i];
-                PlayerController rider = id != VehicleSeats.Empty ? ControllerOf(id) : null;
-                if (rider != null && !ReferenceEquals(rider.Mount, mounts[i]))
+                PlayerController rider = id != BoatCrew.Empty ? ControllerOf(id) : null;
+                IPlayerMount mount = i < mounts.Length ? mounts[i] : walkers[i - mounts.Length];
+                if (rider == null || ReferenceEquals(rider.Mount, mount))
                 {
-                    rider.SetMount(mounts[i]);
+                    if (rider != null && IsServer && i >= mounts.Length)
+                    {
+                        walked[i - mounts.Length] = rider.DeckState.position;
+                    }
+                    continue;
                 }
+                if (mount is DeckMount walk)
+                {
+                    PlaceWalker(rider, walk, before.SeatOf(id));
+                }
+                rider.SetMount(mount);
             }
         }
 

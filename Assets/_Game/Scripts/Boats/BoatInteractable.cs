@@ -34,7 +34,7 @@ namespace CityGame.Boats
                     enter = key + "  Get on board";
                     closed = "Locked  (" + key + " with the key)";
                 }
-                return net.Seats.Count >= net.Spec.seats.Length ? "No free place" : net.Locked ? closed : enter;
+                return net.Crew.Count >= net.Spec.Places ? "No free place" : net.Locked ? closed : enter;
             }
         }
 

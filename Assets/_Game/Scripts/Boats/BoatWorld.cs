@@ -26,8 +26,11 @@ namespace CityGame.Boats
         public long cents;
         public DateTime bought;
         public readonly HashSet<long> keys = new HashSet<long>();
-        public VehicleSeats seats = VehicleSeats.None;
+        public BoatCrew crew = BoatCrew.None;
         public BoatNet net;
+
+        /// <summary>Only a boat with an anchor of its own: it does not move until somebody raises it.</summary>
+        public bool anchored;
         public BoatPose storedPose;
         public float storedFuel;
         public float stormSeconds;
@@ -106,6 +109,7 @@ namespace CityGame.Boats
                 // The server stopped during a rental: what was paid for the time after it goes back.
                 refunds.Add(new BoatRental { owner = r.Long(0), model = r.Text(1), minuteCents = r.Long(2), paidUntil = r.Time(3) ?? DateTime.UtcNow });
             }
+            LoadBeds(data);
             AddMenus();
         }
 
@@ -296,7 +300,7 @@ namespace CityGame.Boats
         /// <summary>Small boats on the open sea in a storm: a warning, a minute to get away, and then every second a chance to go over.</summary>
         private void InStorm(BoatEntry b, float storm)
         {
-            bool danger = b.Spec.capsizes && storm > 0.6f && b.seats.Count > 0 && !Moored(b) && SeaWaves.Room(b.pose.x, b.pose.z) > 0.7f && CoastData.SeaDepth(b.pose.x, b.pose.z) > 2f;
+            bool danger = b.Spec.capsizes && storm > 0.6f && b.crew.Count > 0 && !Moored(b) && SeaWaves.Room(b.pose.x, b.pose.z) > 0.7f && CoastData.SeaDepth(b.pose.x, b.pose.z) > 2f;
             if (!danger)
             {
                 b.stormSeconds = 0f;
@@ -338,11 +342,11 @@ namespace CityGame.Boats
 
         private void TellAboard(BoatEntry b, string text)
         {
-            for (int i = 0; i < VehicleSeats.Max; i++)
+            for (int i = 0; i < BoatCrew.Max; i++)
             {
-                if (b.seats[i] != VehicleSeats.Empty)
+                if (b.crew[i] != BoatCrew.Empty)
                 {
-                    life.Tell(b.seats[i], text);
+                    life.Tell(b.crew[i], text);
                 }
             }
         }
@@ -365,6 +369,7 @@ namespace CityGame.Boats
 
         public void Leave(LifePlayer player)
         {
+            KeepBed(player);
             Exit(player.client, true);
         }
 

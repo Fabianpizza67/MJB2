@@ -71,6 +71,12 @@ namespace CityGame.World.EditorTools
                 await Picture("boat-" + spec.id);
                 string no = life.Boats.Enter(Me, b);
                 await Task.Delay(500);
+                if (spec.walkers > 0)
+                {
+                    await Picture("boat-" + spec.id + "-deck");
+                    no = life.Boats.Use(Me, b, YachtPlan.Helm);
+                    await Task.Delay(500);
+                }
                 Check(Player.Mount is BoatMount && BoatNet.Local == b.net, "boats: sits at the helm of " + spec.id + ": " + no);
                 await Picture("boat-" + spec.id + "-aboard");
                 Vector3 from = b.At;
@@ -89,9 +95,9 @@ namespace CityGame.World.EditorTools
                 b.pose.speed = 0f;
                 b.net.ServerPlace(berth);
                 await Task.Delay(300);
-                b.seats = b.net.Seats;
+                b.crew = b.net.Crew;
                 life.PutBeside(Me, BoatWorld.OutSpot(b));
-                b.net.ServerSeats(Vehicles.VehicleSeats.None);
+                b.net.ServerCrew(BoatCrew.None);
                 await Task.Delay(700);
                 Check(Player.Mount == null && Player.transform.position.y > MapLayout.WaterLevel - 0.1f, "boats: stands on the pier again: " + Player.transform.position);
                 if (spec.id == "rowboat")

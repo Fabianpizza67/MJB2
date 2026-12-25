@@ -18,7 +18,7 @@ namespace CityGame.Boats
         {
             foreach (BoatEntry b in boats.Values)
             {
-                seat = b.seats.SeatOf(client);
+                seat = b.crew.SeatOf(client);
                 if (seat >= 0)
                 {
                     return b;
@@ -28,12 +28,12 @@ namespace CityGame.Boats
             return null;
         }
 
-        private static void Seats(BoatEntry b, VehicleSeats seats)
+        private static void Crew(BoatEntry b, BoatCrew crew)
         {
-            b.seats = seats;
+            b.crew = crew;
             if (b.net != null)
             {
-                b.net.ServerSeats(seats);
+                b.net.ServerCrew(crew);
             }
         }
 
@@ -55,18 +55,30 @@ namespace CityGame.Boats
             {
                 return "The boat is locked.";
             }
+            if (b.Spec.walkers > 0)
+            {
+                int place = FreeWalker(b);
+                if (place < 0)
+                {
+                    return "It is full on board.";
+                }
+                BoatCrew crew = b.crew;
+                crew[place] = client;
+                Crew(b, crew);
+                return key ? "Welcome on board. The helm is inside, the bed is down the stairs." : "Welcome on board.";
+            }
             for (int i = 0; i < b.Spec.seats.Length; i++)
             {
-                if (b.seats[i] == VehicleSeats.Empty && (i > 0 || key))
+                if (b.crew[i] == BoatCrew.Empty && (i > 0 || key))
                 {
-                    VehicleSeats seats = b.seats;
-                    seats[i] = client;
-                    Seats(b, seats);
+                    BoatCrew crew = b.crew;
+                    crew[i] = client;
+                    Crew(b, crew);
                     life.Notify(player.owner, LifeView.Task);
                     return i == 0 ? "You are at the helm. Steer it like a car." : null;
                 }
             }
-            return key || b.seats[0] != VehicleSeats.Empty ? "There is no free place." : "There is no free place. Only somebody with a key can take the helm.";
+            return key || b.crew[0] != BoatCrew.Empty ? "There is no free place." : "There is no free place. Only somebody with a key can take the helm.";
         }
 
         public string Exit(ulong client, bool force)
@@ -76,20 +88,31 @@ namespace CityGame.Boats
             {
                 return null;
             }
+            if (!force && StandUp(client, b, seat))
+            {
+                return null;
+            }
             if (!force && Mathf.Abs(b.pose.speed) > 3f)
             {
                 return "Slow down first.";
             }
-            VehicleSeats seats = b.seats;
-            seats[seat] = VehicleSeats.Empty;
-            bool empty = seats.Count == 0;
+            Off(client, b, seat, null);
+            return null;
+        }
+
+        /// <summary>Off the boat, to a spot or to the nearest place to stand.</summary>
+        private void Off(ulong client, BoatEntry b, int seat, Vector3? spot)
+        {
+            BoatCrew crew = b.crew;
+            crew[seat] = BoatCrew.Empty;
+            bool empty = crew.Count == 0;
             if (empty)
             {
                 Moor(b);
             }
             // Moved out first, then the seat is free: nobody ever stands inside the hull.
-            life.PutBeside(client, OutSpot(b));
-            Seats(b, seats);
+            life.PutBeside(client, spot ?? OutSpot(b));
+            Crew(b, crew);
             LifePlayer player = life.Player(client);
             if (player != null)
             {
@@ -99,7 +122,6 @@ namespace CityGame.Boats
             {
                 Store(b);
             }
-            return null;
         }
 
         /// <summary>The last one leaves: next to a dock it is tied up, elsewhere the anchor goes down.</summary>
@@ -114,6 +136,7 @@ namespace CityGame.Boats
                 at = DockPose(dock);
             }
             Put(b, at);
+            SetAnchor(b, dock < 0);
         }
 
         private static void Put(BoatEntry b, BoatPose at)
@@ -127,11 +150,11 @@ namespace CityGame.Boats
 
         public void EmptyBoat(BoatEntry b, bool force)
         {
-            for (int i = 0; i < VehicleSeats.Max; i++)
+            for (int i = 0; i < BoatCrew.Max; i++)
             {
-                if (b.seats[i] != VehicleSeats.Empty)
+                if (b.crew[i] != BoatCrew.Empty)
                 {
-                    Exit(b.seats[i], force);
+                    Exit(b.crew[i], force);
                 }
             }
         }

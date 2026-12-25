@@ -30,6 +30,13 @@ namespace CityGame.Boats
         /// <summary>Where the feet are; the first is the helm.</summary>
         public Vector3[] seats;
 
+        /// <summary>Which way the seats look, null when all look ahead.</summary>
+        public float[] yaws;
+
+        /// <summary>How many people can walk around on board, 0 for a boat one only sits in.</summary>
+        public int walkers;
+
+        public int Places => seats.Length + walkers;
         public bool UsesFuel => fuelLitres > 0f;
 
         public static readonly BoatSpec[] All =
@@ -47,9 +54,8 @@ namespace CityGame.Boats
             },
             new BoatSpec
             {
-                id = "yacht", name = "Yacht with a cabin", length = 12.4f, width = 3.8f, height = 3.4f, draft = 0.55f, topSpeed = 9f, acceleration = 1.1f, turn = 20f, fuelLitres = 300f,
-                litresPerMinute = 4f,
-                seats = new[] { new Vector3(-0.8f, 0.75f, 1.2f), new Vector3(0.8f, 0.75f, 1.2f), new Vector3(-1.0f, 0.75f, -0.7f), new Vector3(1.0f, 0.75f, -0.7f), new Vector3(0f, 0.75f, -4.4f) }
+                id = "yacht", name = "Yacht with a cabin", length = 12.9f, width = 4f, height = 3.4f, draft = 0.55f, topSpeed = 9f, acceleration = 1.1f, turn = 20f, fuelLitres = 300f,
+                litresPerMinute = 4f, seats = YachtPlan.Seats, yaws = YachtPlan.Yaws, walkers = 12
             }
         };
 

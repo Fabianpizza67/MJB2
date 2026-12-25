@@ -72,7 +72,7 @@ namespace CityGame.Network
                 Vector3 target = other != null ? other.position : toPlayer ? self.transform.position : new Vector3(Number(words, 1), 0f, Number(words, 2));
                 Vector3 way = target - self.transform.position;
                 way.y = 0f;
-                Vector3 keys = Quaternion.Euler(0f, -view.Yaw, 0f) * way.normalized;
+                Vector3 keys = Quaternion.Euler(0f, -view.WorldYaw, 0f) * way.normalized;
                 left = way.magnitude;
                 if (arrives && left < 0.25f)
                 {

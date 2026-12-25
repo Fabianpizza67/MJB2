@@ -122,6 +122,12 @@
                 "serious": false
             },
             {
+                "id": "cargo_ride",
+                "name": "Riding in the cargo space of a van",
+                "cents": 7500,
+                "serious": false
+            },
+            {
                 "id": "nuisance",
                 "name": "Causing a nuisance",
                 "cents": 4000,

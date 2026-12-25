@@ -73,6 +73,7 @@ namespace CityGame.Transit
         protected override void Pose(float dt)
         {
             base.Pose(dt);
+            BusDeck.Doors(Shape, doors.Value);
             if (frontDoor == null)
             {
                 return;

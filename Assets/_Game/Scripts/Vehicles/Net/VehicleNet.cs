@@ -195,6 +195,7 @@ namespace CityGame.Vehicles
                 visual.Build(this);
                 BuildSound();
             }
+            BeginCargo();
             if (IsClient)
             {
                 VehicleLocalControls.Ensure(controls);
@@ -223,6 +224,7 @@ namespace CityGame.Vehicles
                 hostPlayback = new VehiclePlayback(othersDelay);
             }
             ApplySeats(seats.Value);
+            ApplyCargo(cargo.Value);
         }
 
         public override void OnNetworkDespawn()
@@ -243,6 +245,7 @@ namespace CityGame.Vehicles
             }
             // Nobody stays mounted on a car that is gone.
             ApplySeats(VehicleSeats.None);
+            EndCargo();
             VehiclePhysicsWorld.UnregisterVehicle(box);
             EndDriving();
         }
@@ -313,6 +316,7 @@ namespace CityGame.Vehicles
             {
                 ShowOnServer();
             }
+            UpdateCargo();
         }
 
         /// <summary>Puts the car (collider) and its picture where they belong this frame.</summary>
@@ -406,6 +410,7 @@ namespace CityGame.Vehicles
             {
                 return;
             }
+            ApplyCargo(cargo.Value);
             VehicleSeats now = seats.Value;
             for (int i = 0; i < mounts.Length; i++)
             {

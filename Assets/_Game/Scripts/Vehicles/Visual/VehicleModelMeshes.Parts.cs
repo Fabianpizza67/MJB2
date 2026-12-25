@@ -43,6 +43,41 @@ namespace CityGame.Vehicles
             return window == 0 ? 8 : window == 1 ? 16 : window == 2 ? 12 : 20;
         }
 
+        private readonly Mesh[] backDoors = new Mesh[2 * Details];
+
+        /// <summary>One of the two back doors of a van (0 left, 1 right), seen from both sides, with its hinge at the origin.</summary>
+        public Mesh BackDoor(int leaf, CarDetail detail)
+        {
+            int at = (int)detail * 2 + leaf;
+            if (backDoors[at] == null)
+            {
+                LoosePieceMesh both = Loose(VehicleLooseParts.Boot, detail);
+                Vector3[] corners = both.mesh.vertices;
+                int[] all = both.mesh.triangles;
+                List<int> own = new List<int>(all.Length / 2);
+                for (int i = 0; i < all.Length; i += 3)
+                {
+                    if (corners[all[i]].x + corners[all[i + 1]].x + corners[all[i + 2]].x + both.centre.x * 3f < 0f == (leaf == 0))
+                    {
+                        own.Add(all[i]);
+                        own.Add(all[i + 1]);
+                        own.Add(all[i + 2]);
+                    }
+                }
+                Vector3 hinge = new Vector3(leaf == 0 ? -VanCargo.DoorHalf : VanCargo.DoorHalf, 0f, -style.halfLength + 0.03f);
+                for (int i = 0; i < corners.Length; i++)
+                {
+                    corners[i] += both.centre - hinge;
+                }
+                Mesh mesh = Object.Instantiate(both.mesh);
+                mesh.name = both.mesh.name + " " + leaf;
+                mesh.SetVertices(corners);
+                mesh.SetTriangles(own, 0, true);
+                backDoors[at] = mesh;
+            }
+            return backDoors[at];
+        }
+
         /// <summary>Only the window of one door, for while it swings open.</summary>
         public Mesh DoorGlass(int part)
         {

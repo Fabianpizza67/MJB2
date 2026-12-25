@@ -18,7 +18,10 @@ namespace CityGame.Characters.Animation
         Aim = 5,
 
         /// <summary>In deep water. Follows from the height, it is never sent.</summary>
-        Swim = 6
+        Swim = 6,
+
+        /// <summary>Bent under a low roof. Follows from the place, it is never sent.</summary>
+        Stoop = 7
     }
 
     /// <summary>Hands up, handcuffs, lying down, carrying and aiming.</summary>
@@ -91,6 +94,17 @@ namespace CityGame.Characters.Animation
                     layer.Set(Bone.ShinRight, 18f, 0f, 0f);
                     layer.Add(Bone.Head, -40f * flat, 0f, 0f);
                     layer.hipsOffset = new Vector3(0f, 0.3f * flat, 0f);
+                    break;
+                case Stance.Stoop:
+                    // The legs keep walking; the knees stay bent and a hand holds the wall.
+                    layer.Add(Bone.Spine, 34f, 0f, 0f);
+                    layer.Add(Bone.Head, -26f, 0f, 0f);
+                    layer.Add(Bone.ThighLeft, -30f, 0f, -4f);
+                    layer.Add(Bone.ThighRight, -30f, 0f, 4f);
+                    layer.Add(Bone.ShinLeft, 48f, 0f, 0f);
+                    layer.Add(Bone.ShinRight, 48f, 0f, 0f);
+                    layer.Set(Bone.UpperArmRight, -70f, 0f, 38f);
+                    layer.hipsOffset += new Vector3(0f, -0.13f, 0f);
                     break;
                 case Stance.Aim:
                     layer.Set(Bone.UpperArmRight, -82f + Mathf.Clamp(lookPitch, -40f, 40f), 0f, -6f);

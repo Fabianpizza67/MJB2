@@ -30,6 +30,13 @@ namespace CityGame.Vehicles
             new[] { 0.3f, 0.6f, 0.85f, 1f },
             new[] { 0f, 0.15f, 0.3f, 0.42f, 0.54f, 0.66f, 0.76f, 0.85f, 0.93f, 1f }
         };
+        /// <summary>The same with a cut in the middle and at the edge of the back doors.</summary>
+        private static readonly float[][] VanAcross =
+        {
+            new[] { 0f, 0.3f, 0.6f, 1f },
+            new[] { 0f, 0.3f, 0.6f, 0.85f, 1f },
+            new[] { 0f, 0.15f, 0.3f, 0.45f, 0.6f, 0.68f, 0.76f, 0.85f, 0.93f, 1f }
+        };
         private static readonly int[] ArchPieces = { 4, 6, 14 };
         private static readonly float[] LongestPiece = { 2f, 0.5f, 0.16f };
         private const float LidEdge = 0.85f;
@@ -57,6 +64,8 @@ namespace CityGame.Vehicles
         private readonly float[] rows;
         private readonly float[] across;
         private readonly float hoodRear;
+        /// <summary>A van has two doors at the back instead of a boot lid, and an inside of its own.</summary>
+        private readonly bool van;
         private readonly float rearFront;
         private readonly List<float> cuts;
 
@@ -68,7 +77,8 @@ namespace CityGame.Vehicles
             this.detail = detail;
             this.paint = paint;
             rows = Rows[(int)detail];
-            across = Mirrored(Across[(int)detail]);
+            van = s.shape == VehicleShape.Van && s.boxTop > 0f;
+            across = Mirrored(van ? VanAcross[(int)detail] : Across[(int)detail]);
             // The same numbers the interior cuts its doors with.
             hoodRear = s.windshieldBottomZ - 0.04f;
             rearFront = Mathf.Max(s.rearGlassBottomZ, -s.halfLength + 0.24f);
@@ -242,6 +252,10 @@ namespace CityGame.Vehicles
 
         private void TopOf(int dir)
         {
+            if (van && dir < 0)
+            {
+                return;
+            }
             float from = dir > 0 ? s.windshieldBottomZ : c.tailTopZ;
             float to = dir > 0 ? c.noseTopZ : s.rearGlassBottomZ;
             int lid = dir > 0 ? VehicleLooseParts.Hood : VehicleLooseParts.Boot;
@@ -279,13 +293,13 @@ namespace CityGame.Vehicles
             b.SetPart(-1);
         }
 
-        private static int EndPart(int dir, float f, float v)
+        private int EndPart(int dir, float f, float v)
         {
             if (v < BumperTop)
             {
                 return dir > 0 ? VehicleLooseParts.FrontBumper : VehicleLooseParts.RearBumper;
             }
-            return dir < 0 && Mathf.Abs(f) < LidEdge ? VehicleLooseParts.Boot : -1;
+            return dir < 0 && Mathf.Abs(f) < (van ? 0.6f : LidEdge) ? VehicleLooseParts.Boot : -1;
         }
 
         // ---------------------------------------------------------------- what is behind the skin
@@ -320,7 +334,7 @@ namespace CityGame.Vehicles
                 // The wall and the steel beam behind a bumper.
                 float z = dir > 0 ? s.frontAxleZ + c.archRadius + 0.02f : s.rearAxleZ - c.archRadius - 0.02f;
                 float x = c.HalfWidth(0.5f, z) - 0.03f;
-                float top = Mathf.Min(c.Base(z), c.EndTop(dir)) - 0.06f;
+                float top = van && dir < 0 ? VanCargo.Floor - 0.02f : Mathf.Min(c.Base(z), c.EndTop(dir)) - 0.06f;
                 b.Face(new Vector3(-x, s.bottomY, z), new Vector3(-x, top, z), new Vector3(x, top, z), new Vector3(x, s.bottomY, z), new Vector3(0f, 0f, dir), Well);
                 float a = dir * (s.halfLength - 0.17f);
                 float e = dir * (s.halfLength - 0.09f);
@@ -428,6 +442,10 @@ namespace CityGame.Vehicles
 
         private void BootSpace()
         {
+            if (van)
+            {
+                return;
+            }
             b.Region = 2;
             float wide = s.halfWidth - RearWellDepth;
             float back = -s.halfLength + 0.22f;

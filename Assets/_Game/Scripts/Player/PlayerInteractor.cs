@@ -41,7 +41,7 @@ namespace CityGame.Player
                 {
                     controller = GetComponent<PlayerController>();
                 }
-                return controller != null && controller.Mount != null;
+                return controller != null && controller.Mount != null && controller.OnDeck == null;
             }
         }
 
@@ -123,8 +123,19 @@ namespace CityGame.Player
             return nearest;
         }
 
+        private Deck.DeckTarget onBoard;
+
         private Interactable FindTarget()
         {
+            if (controller.OnDeck != null)
+            {
+                if (onBoard == null)
+                {
+                    onBoard = new GameObject("DeckTarget").AddComponent<Deck.DeckTarget>();
+                    onBoard.transform.SetParent(transform, false);
+                }
+                return onBoard.Look(controller.OnDeck, playerCamera.transform);
+            }
             Collider seen = Seen(playerCamera.transform, transform);
             if (seen == null)
             {

@@ -54,6 +54,7 @@ namespace CityGame.Vehicles
                 }
             }
             WatchRollover(entry, impact, dt);
+            WatchCargo(entry, dt);
             WatchWater(entry);
             VehicleStatus wanted = StatusOf(entry, net.Status.level);
             net.ServerSetStatus(wanted);
@@ -178,6 +179,7 @@ namespace CityGame.Vehicles
             {
                 return;
             }
+            HurtCargo(net, kmh, damage);
             VehicleSeats seats = net.Seats;
             VehicleCabin belts = net.Cabin;
             float factor = VehicleConfigStore.Current.damage.seatbelt_injury_factor;

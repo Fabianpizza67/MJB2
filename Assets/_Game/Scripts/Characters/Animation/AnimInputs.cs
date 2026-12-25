@@ -25,6 +25,10 @@ namespace CityGame.Characters.Animation
         public SeatPose fit;
         /// <summary>With <see cref="fit"/>: how the seat itself is turned, so people tilt with their car.</summary>
         public Quaternion seatTurn;
+        /// <summary>On their feet in a vehicle: they turn and tilt with it, without steps of their own.</summary>
+        public bool carried;
+        public float carryYaw;
+        public Quaternion carryTilt;
         /// <summary>0 = none (see <see cref="Emotes"/>).</summary>
         public byte emote;
         /// <summary>Changes every time an emote starts, so the same emote twice plays twice.</summary>

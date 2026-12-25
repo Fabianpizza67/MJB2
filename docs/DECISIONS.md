@@ -3128,3 +3128,33 @@ Build 17 is build 16 after a hunt for bugs. Nothing new was added. The protocol 
 - **Admin app 1.2** (code 3) was built and signed with the same key as 1.1, in `Builds/Admin/CityAdmin.apk`; 1.1 is kept next to it. It was not installed on a phone.
 - **Not tested:** logging in to the live server with build 17, the Mac and Linux clients, and the update from build 15 by the button.
 - The scratch databases, their users and the working folder on the VM were removed by name.
+
+## Build 18: better vehicles (decisions made while unattended)
+
+Protocol 24. One new table (migration 034), nothing existing changes. Build 17 stays in `Builds/Build-17-kept`.
+
+### Walking inside what moves
+- **On board is a room of its own.** Whoever walks in a bus, the back of a van or on the yacht is worked out in the space of that vehicle, against plain boxes (`DeckShape`), by the server and by the player itself with the same steps. How fast the vehicle goes or turns does not come into it, so nobody can slide,
+  fall through the floor or shake. The body is drawn after the vehicle has moved in the same frame.
+- **Measured with two real clients** and a real server: bus at about 10 m/s, van at 65 to 72 km/h and yacht at 8 to 9 m/s in sharp turns, walking, standing and watching the other one walk. The body was 0.00 cm off its place in all of them, the server never had to correct anybody, nobody was outside, also with
+  120 ms and 3 % loss on the van. No vehicle had to be kept seated or locked.
+- **In the van a hard brake does throw you** (0.6 m forward and some damage). That is the only time the server moves somebody on board.
+- Rides (bus, van, yacht) do not push people around in curves: that would only feel like lag.
+
+### Bus, inside
+- Get in with F as before, now on foot: walk to a seat and press E, or press the swap key for the nearest one. The doors let you walk out at a stop; while driving the openings are closed.
+- Buses only let as many people stand as before.
+
+### The back of a delivery van
+- E at the back doors opens and shuts them, F at the open doors climbs in, F inside gets out. Every three crates take the room of one person, at most four people, and what is loaded also takes floor to walk on.
+- No seats: one stands bent over. Hard braking and falling cost health, a crash too, a van that rolls over throws everybody out, and with open doors one can walk or be thrown out while it drives.
+- **The police only fine it when they can see it:** doors open, faster than walking, and an officer behind the van. 75 euros for everybody in the back and the driver is stopped for the same offence. New players get a warning first. The fine is in `life.config.json` as `cargo_ride`; an older file gets it by itself.
+
+### Yacht
+- It is a little longer and wider than before (12.9 by 4 metres) to have room to walk. It still fits the berths of the marina; yachts that lie somewhere keep their place.
+- Everybody comes on board on foot. The helm is a seat like the others and needs a key. F at a seat stands up, F while walking gets off.
+- **Sleeping on board:** who logs out below, in the cabin, and has a key wakes up there again, wherever the boat is by then. Not on a rented one. When the boat was sold or sank meanwhile one comes back at the usual place. Kept in the new table `boat_beds`; the bed counts once.
+- The anchor can only go down below 2 m/s. With the anchor down the boat does not sail.
+- The music is a radio station that everybody near the boat hears; the own radio of a player goes first.
+- Three marked fishing spots do nothing yet, they say so.
+- **No sea in the hull:** an invisible lid across the hull is drawn just before the water. For that the water on Low and Medium is drawn after the other solid things (queue 2455 instead of 2000); it looks the same.

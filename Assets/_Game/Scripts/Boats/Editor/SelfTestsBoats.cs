@@ -94,7 +94,7 @@ namespace CityGame.Boats.EditorTools
                     BoatMotion.Step(ref s, spec, 0f, 0f, true, 1f / 60f, p => true);
                 }
                 Check(s.speed == 0f, spec.id + " comes to rest");
-                Check(spec.seats.Length <= Vehicles.VehicleSeats.Max && Resources.Load<GameObject>(BoatNet.PrefabResource) != null, spec.id + " has seats and a prefab");
+                Check(spec.Places <= BoatCrew.Max && Resources.Load<GameObject>(BoatNet.PrefabResource) != null, spec.id + " has seats and a prefab");
                 Check(BoatMesh.Build(spec, BoatPaints.Colours[1]).ToMesh("t").vertexCount > 100, spec.id + " has a model");
             }
             BoatPose dry = default;
@@ -181,15 +181,15 @@ namespace CityGame.Boats.EditorTools
             Check(boats.ToggleLock(rig.life.Player(Bob), b.id).Contains("not your"), "others cannot unlock it");
             boats.ToggleLock(rig.life.Player(Ann), b.id);
             boats.Enter(Bob, b);
-            Check(b.seats.SeatOf(Bob) == 1, "a passenger never gets the helm");
+            Check(b.crew.SeatOf(Bob) == 1, "a passenger never gets the helm");
             boats.Enter(Ann, b);
-            Check(b.seats.Driver == Ann && b.seats.Count == 2, "the owner steers");
+            Check(b.crew.Driver == Ann && b.crew.Count == 2, "the owner steers");
             b.pose.speed = 8f;
-            Check(boats.Exit(Bob, false).Contains("Slow down") && b.seats.Count == 2, "not off a fast boat");
+            Check(boats.Exit(Bob, false).Contains("Slow down") && b.crew.Count == 2, "not off a fast boat");
             b.pose.speed = 0f;
             boats.Exit(Ann, false);
             boats.Exit(Bob, false);
-            Check(b.seats.Count == 0, "both are off");
+            Check(b.crew.Count == 0, "both are off");
             rig.inFront = Bob;
             long bank = Bank(wallet, Ann);
             boats.GiveKey(rig.life.Player(Ann), b.id, 1000);
@@ -197,7 +197,7 @@ namespace CityGame.Boats.EditorTools
             Check(boats.GiveKey(rig.life.Player(Ann), b.id, 1000).Contains("already") && bank - Bank(wallet, Ann) == 1000, "not twice");
             Check(new BoatWorld(rig.life, new StoreReplay(rig).data).Find(b.id).keys.Contains(2), "the key is stored");
             boats.Enter(Bob, b);
-            Check(b.seats.Driver == Bob, "with a key one steers");
+            Check(b.crew.Driver == Bob, "with a key one steers");
             Check(boats.Sell(rig.life.Player(Bob), b.id, boats.TradeIn(b)).Contains("not your boat"), "but a key is no ownership");
             boats.Exit(Bob, true);
             boats.TakeKeys(rig.life.Player(Ann), b.id);
@@ -243,7 +243,7 @@ namespace CityGame.Boats.EditorTools
             rig.Pass(605f);
             Check(boats.RentalOf(1) != null && Bank(wallet, Ann) == 0, "the 11th minute is paid by itself");
             rig.Pass(60f);
-            Check(boats.RentalOf(1) == null && Bank(wallet, Ann) == 0 && b.seats.Count == 0 && boats.Find(b.id) == null, "without money the rental ends and nobody is left on a boat that is gone");
+            Check(boats.RentalOf(1) == null && Bank(wallet, Ann) == 0 && b.crew.Count == 0 && boats.Find(b.id) == null, "without money the rental ends and nobody is left on a boat that is gone");
 
             // The server stops: the next one pays back, once.
             rig = Open(out wallet, out boats, 100000);
@@ -262,7 +262,7 @@ namespace CityGame.Boats.EditorTools
             BoatEntry row = boats.RentalOf(2).boat;
             boats.Enter(Bob, row);
             rig.life.Leave(Bob);
-            Check(row.seats.Count == 0, "who disconnects is off the boat");
+            Check(row.crew.Count == 0, "who disconnects is off the boat");
             rig.Pass(310f);
             Check(boats.RentalOf(2) == null && Bank(wallet, Bob) == 100000 - 250 + 4 * 25, "after five minutes away it ends, the rest is paid back: " + Bank(wallet, Bob));
 
@@ -306,7 +306,7 @@ namespace CityGame.Boats.EditorTools
             {
                 rig.Pass(60f);
             }
-            Check(b.sunk && b.seats.Count == 0, "then it goes over and everybody is in the water");
+            Check(b.sunk && b.crew.Count == 0, "then it goes over and everybody is in the water");
             Check(boats.Enter(Ann, b) != null && boats.Sell(ann, b.id, boats.TradeIn(b)).Contains("bottom"), "a wreck is not sailed or sold");
             boats.Storm = () => 0f;
             long cents = rig.life.config.water.RecoveryOf("motorboat");
@@ -331,7 +331,7 @@ namespace CityGame.Boats.EditorTools
             BoatEntry rented = boats.RentalOf(3).boat;
             boats.Enter(Cor, rented);
             boats.Capsize(rented);
-            Check(boats.RentalOf(3) == null && rented.seats.Count == 0 && new StoreReplay(rig).Count(LifeTables.BoatRentals) == 0, "a rented boat that goes over ends the rental");
+            Check(boats.RentalOf(3) == null && rented.crew.Count == 0 && new StoreReplay(rig).Count(LifeTables.BoatRentals) == 0, "a rented boat that goes over ends the rental");
             rig.Pass(30f);
             Check(boats.Find(rented.id) == null, "and the wreck goes away");
         }

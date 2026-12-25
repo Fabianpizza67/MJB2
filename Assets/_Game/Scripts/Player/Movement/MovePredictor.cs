@@ -18,7 +18,7 @@ namespace CityGame.Player.Movement
         /// <summary>Smaller differences with the server are rounding and are left alone.</summary>
         public const float Tolerance = 0.01f;
 
-        private readonly IMoveSimulator simulator;
+        private IMoveSimulator simulator;
         private readonly MoveCommand[] commands = new MoveCommand[Capacity];
         private readonly MoveState[] states = new MoveState[Capacity];
 
@@ -27,6 +27,7 @@ namespace CityGame.Player.Movement
         private float openSeconds;
         private bool openJump;
         private bool hasOpen;
+        private uint switchedAt;
 
         public MovePredictor(IMoveSimulator simulator, MoveState start)
         {
@@ -50,6 +51,18 @@ namespace CityGame.Player.Movement
         public MoveCommand Get(uint sequence)
         {
             return commands[sequence % Capacity];
+        }
+
+        /// <summary>
+        /// Goes on in another space (on board of something, or back on the street). Commands from before it are never run again: they were meant for the
+        /// other space.
+        /// </summary>
+        public void Switch(IMoveSimulator next, in MoveState start)
+        {
+            simulator = next;
+            switchedAt = Newest;
+            Answered = Newest;
+            Reset(start);
         }
 
         private void Reset(in MoveState start)
@@ -107,6 +120,14 @@ namespace CityGame.Player.Movement
             if (sequence > Newest || (sequence < Answered && !force))
             {
                 return Vector3.zero;
+            }
+            if (sequence < switchedAt)
+            {
+                if (!force)
+                {
+                    return Vector3.zero;
+                }
+                sequence = switchedAt;
             }
             Vector3 before = Current.position;
             if (Newest - sequence >= Capacity)

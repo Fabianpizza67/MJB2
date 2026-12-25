@@ -216,6 +216,10 @@ namespace CityGame.Health
 
         private void Collapse(string cause)
         {
+            if (VehicleService.Exists)
+            {
+                VehicleService.Current.LeaveCargo(OwnerClientId);
+            }
             if (VehicleService.Exists && VehicleService.Current.SeatOf(OwnerClientId, out VehicleEntry car) >= 0)
             {
                 VehicleService.Current.TryExit(car.net, OwnerClientId, true);
