@@ -11,8 +11,12 @@ namespace CityGame.Town
     {
         private const float RunSpeed = 6.1f;
         private const float GrabMetres = 1.9f;
-        private const float MostUnits = 3;
-        private const double GuessSeconds = 7d;
+        private const float MostUnits = 4;
+        private const double GuessSeconds = 3d;
+
+        /// <summary>From how far they keep an eye on somebody they are after: a car with its lamps on is seen from further.</summary>
+        private const float SeesDriver = 140f;
+        private const float SeesWalker = 95f;
         private const string Name = "Town police";
 
         private TownCase Begin(LifePlayer p, string offence, long cents, bool serious, double now)
@@ -23,6 +27,7 @@ namespace CityGame.Town
             c.cents.Add(cents);
             cases[p.client] = c;
             open.Add(c);
+            life.Notify(c.owner, LifeView.Task);
             return c;
         }
 
@@ -72,6 +77,7 @@ namespace CityGame.Town
             c.step = CaseStep.Chase;
             c.stepSince = now;
             c.caught = 0f;
+            life.Notify(c.owner, LifeView.Task);
             for (int i = 0; i < c.officers.Count; i++)
             {
                 c.officers[i].now.pose = TownPose.Free;
@@ -86,7 +92,11 @@ namespace CityGame.Town
             Vector3? where = p != null ? life.Where(c.client) : null;
             if (!where.HasValue || Exempt(p))
             {
-                // Gone home, in a cell already or taken over by a player officer.
+                // Gone home, in a cell already or taken over by a player officer. Whoever leaves the game in the middle of a chase is still searched for later.
+                if (p == null && c.step == CaseStep.Chase)
+                {
+                    Search(c.owner, c.offences[0], now);
+                }
                 Close(c);
                 return;
             }
@@ -105,14 +115,15 @@ namespace CityGame.Town
             float speed = velocity.magnitude;
             c.units.RemoveAll(IsGone);
             c.officers.RemoveAll(IsGone);
-            if (SeesAnyone(c, at))
+            if (SeesAnyone(c, at, drives) || SeenByOthers(c, at))
             {
                 c.seenAt = now;
+                c.lastWay = velocity;
                 c.lastPlace = at + velocity * 0.4f;
             }
-            else if (now - c.seenAt < GuessSeconds)
+            else if (now - c.seenAt < GuessSeconds && Flat(at, c.lastPlace) < 80f * 80f)
             {
-                // They guess for a moment where somebody went round a corner.
+                // They guess for a moment where somebody went round a corner. Somebody who is suddenly far away (a hospital, a cell) is not followed.
                 c.lastPlace = at;
             }
             c.stands = speed < 1f ? c.stands + dt : 0f;
@@ -126,12 +137,13 @@ namespace CityGame.Town
 
         private static readonly System.Predicate<TownAgent> IsGone = a => a.gone;
 
-        private bool SeesAnyone(TownCase c, Vector3 at)
+        private static bool SeesAnyone(TownCase c, Vector3 at, bool drives)
         {
+            float metres = drives ? SeesDriver : SeesWalker;
             for (int i = 0; i < c.units.Count + c.officers.Count; i++)
             {
                 TownAgent a = i < c.units.Count ? c.units[i] : c.officers[i - c.units.Count];
-                if (Flat(a.now.at, at) < 95f * 95f && LineOfSight(a.now.at, at))
+                if (Flat(a.now.at, at) < metres * metres && LineOfSight(a.now.at, at))
                 {
                     return true;
                 }
@@ -262,15 +274,16 @@ namespace CityGame.Town
         private void Chase(TownCase c, LifePlayer p, Vector3 at, float speed, bool drives, float dt, double now)
         {
             bool slow = speed < 1.5f;
-            Effort(c, 1f, slow ? 4.5f : 3f);
+            SearchStep(c, p, now);
+            Effort(c, c.searching ? 0.7f : 1f, slow ? 4.5f : 3f);
             // An officer on foot has nothing to follow with: a car is called at once.
             bool onFoot = c.units.Count == 0 && now - c.stepSince > 2d;
-            if ((now > c.backupAt || onFoot) && c.units.Count < MostUnits && now - c.seenAt < GuessSeconds)
+            if ((now > c.backupAt || onFoot) && c.units.Count < MostUnits)
             {
                 c.backupAt = now + (c.serious ? 8d : 15d);
-                AddUnit(c, TakeUnit(at));
+                AddUnit(c, TakeUnit(c.lastPlace));
             }
-            if (now - c.seenAt > Rules.escape_seconds)
+            if (now - c.seenAt > EscapeSeconds(c))
             {
                 life.Tell(p.client, "The police lost you.");
                 if (c.serious)
@@ -282,7 +295,7 @@ namespace CityGame.Town
                 return;
             }
             // On foot, or the car stands still: officers get out and run.
-            if (!drives || slow)
+            if (!c.searching && (!drives || slow))
             {
                 TownAgent car = c.officers.Count < 2 ? Arrived(c, at, 15f) : null;
                 TownAgent made = car != null && c.officers.Count < c.units.Count ? StepOut(car, TownKind.Officer) : null;
@@ -374,6 +387,7 @@ namespace CityGame.Town
 
         private void Close(TownCase c)
         {
+            life.Notify(c.owner, LifeView.Task);
             open.Remove(c);
             cases.Remove(c.client);
             for (int i = 0; i < c.officers.Count; i++)
@@ -400,6 +414,7 @@ namespace CityGame.Town
                 if (u.chase != null)
                 {
                     u.chase.work = null;
+                    u.chase.look = null;
                     u.chase.returns = i >= c.officers.Count;
                 }
             }

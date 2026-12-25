@@ -107,7 +107,11 @@ namespace CityGame.Town.EditorTools
             t.rig.life.TownCrime("pickpocket", beside, 1, "test");
             bool chased = town.CaseOf(LifeRig.Ann) != null;
             t.rig.places[LifeRig.Ann] = new Vector3(820f, 0.15f, -330f);
-            Pass(t, 60f, () => town.OpenCases == 0);
+            Pass(t, 4f);
+            t.rig.places[LifeRig.Ann] = new Vector3(-1500f, 0.15f, -1500f);
+            Pass(t, 41f);
+            SelfTests.Check(town.OpenCases == 1 && town.CaseOf(LifeRig.Ann).searching && t.rig.life.TaskOf(1).text.Contains("search for you"), "police: after 45 seconds out of sight they still search, and the screen says so");
+            Pass(t, 90f, () => town.OpenCases == 0);
             SelfTests.Check(chased && town.OpenCases == 0 && !t.rig.life.IsDetained(1) && t.rig.told.Exists(s => s.Contains("lost you")), "police: out of sight for long enough is an escape");
             t.Town.Clear();
             // Nobody of the police near: only a witness could tell.

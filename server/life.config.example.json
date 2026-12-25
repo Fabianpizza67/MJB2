@@ -1090,6 +1090,7 @@
         "people_most": 220,
         "traffic_most": 60,
         "escape_seconds": 25.0,
+        "hunt_seconds": 50.0,
         "search_minutes": 10.0,
         "stop_seconds": 16.0,
         "arrest_minutes": 4.0,

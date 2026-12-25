@@ -159,6 +159,7 @@ namespace CityGame.Life
             Detention d = DetentionOf(player.owner);
             string more = d != null ? "Detained: " + UnityEngine.Mathf.CeilToInt((float)(d.until - Now()).TotalMinutes) + " minutes left"
                 : player.doing == null ? string.Empty : player.doing.kind == "steal" ? "Picking a pocket. Stay behind them." : "Robbery: stay at the counter with the gun in your hand.";
+            more = more.Length > 0 ? more : Town.CaseText(player.client);
             view.text += (view.text.Length > 0 && more.Length > 0 ? "\n" : string.Empty) + more;
         }
     }

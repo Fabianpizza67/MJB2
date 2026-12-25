@@ -32,6 +32,10 @@ namespace CityGame.Town
         public float effort = 1f;
         public bool returns;
         public TownCase work;
+
+        /// <summary>While they search: where this car has a look now, and until when.</summary>
+        public Vector3? look;
+        public double lookUntil;
     }
 
     public enum CaseStep : byte
@@ -53,6 +57,12 @@ namespace CityGame.Town
         public double stepSince;
         public double seenAt;
         public Vector3 lastPlace;
+
+        /// <summary>How they moved when they were last seen.</summary>
+        public Vector3 lastWay;
+
+        /// <summary>Nobody sees them: the cars search around <see cref="lastPlace"/>.</summary>
+        public bool searching;
         public Vector3 stoppedAt;
         public bool serious;
         public double talksSince;

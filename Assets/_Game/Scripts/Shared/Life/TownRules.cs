@@ -26,8 +26,11 @@ namespace CityGame.Life
         public int people_most = 220;
         public int traffic_most = 60;
 
-        /// <summary>How long the police search before somebody has escaped, and how long they are remembered for something serious.</summary>
+        /// <summary>How long nobody of the police may see somebody before they escaped: this, and then the search of the area. One and a half times that search for something serious.</summary>
         public float escape_seconds = 25f;
+        public float hunt_seconds = 50f;
+
+        /// <summary>How long they are remembered for something serious.</summary>
         public float search_minutes = 10f;
         /// <summary>How long a driver has to pull over.</summary>
         public float stop_seconds = 16f;
@@ -52,6 +55,7 @@ namespace CityGame.Life
             people_most = Mathf.Clamp(people_most, 0, 300);
             traffic_most = Mathf.Clamp(traffic_most, 0, 100);
             escape_seconds = Mathf.Clamp(escape_seconds, 5f, 600f);
+            hunt_seconds = Mathf.Clamp(hunt_seconds, 0f, 600f);
             search_minutes = Mathf.Clamp(search_minutes, 0f, 120f);
             stop_seconds = Mathf.Clamp(stop_seconds, 5f, 120f);
             arrest_minutes = Mathf.Clamp(arrest_minutes, 0.5f, 60f);

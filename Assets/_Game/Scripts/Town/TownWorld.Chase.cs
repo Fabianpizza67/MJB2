@@ -18,6 +18,7 @@ namespace CityGame.Town
                 a.chase = new ChaseBrain { state = new RideState { x = a.now.at.x, y = a.now.at.y, z = a.now.at.z, yaw = a.now.yaw, speed = a.drive.speed }, world = new RideWorld(a.drive.body) { peopleStop = true } };
             }
             a.chase.work = c;
+            a.chase.look = null;
             a.chase.returns = false;
             a.drive.holds = null;
             a.drive.ghost = false;
@@ -32,7 +33,7 @@ namespace CityGame.Town
                 return;
             }
             bool parked = b.work == null && !b.returns;
-            Vector3 goal = parked ? a.now.at : b.returns ? LaneAhead(a) : b.work.lastPlace;
+            Vector3 goal = parked ? a.now.at : b.returns ? LaneAhead(a) : b.look ?? b.work.lastPlace;
             if ((b.thinkIn -= dt) <= 0f)
             {
                 b.thinkIn = ThinkSeconds;
@@ -143,7 +144,7 @@ namespace CityGame.Town
         /// <summary>How fast the one in front drives: there is no need to stop behind somebody who does not.</summary>
         private float TargetSpeed(ChaseBrain b)
         {
-            for (int i = 0; b.work != null && i < movers.Count; i++)
+            for (int i = 0; b.work != null && !b.look.HasValue && i < movers.Count; i++)
             {
                 if (movers[i].driver == b.work.client)
                 {
