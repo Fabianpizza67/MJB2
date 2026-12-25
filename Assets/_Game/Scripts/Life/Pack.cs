@@ -89,7 +89,7 @@ namespace CityGame.Life
         public int Room(ItemDef def)
         {
             int room = 0;
-            for (int i = 0; i < Size; i++)
+            for (int i = 0; i < Size && !def.big; i++)
             {
                 room += item[i] == null ? def.stack : item[i] == def.id ? def.stack - count[i] : 0;
             }

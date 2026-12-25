@@ -1,0 +1,301 @@
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using CityGame.Core;
+using CityGame.Furniture;
+using CityGame.World.Interiors;
+using CityGame.World.Island;
+using UnityEngine;
+
+namespace CityGame.Housing.Scene
+{
+    /// <summary>
+    /// The furniture in homes: boxes to bump into and to aim at (server and clients), and one mesh for a whole home, made beside the game. It comes and
+    /// goes with the room, so a home far away costs nothing.
+    /// </summary>
+    public static class HomeScene
+    {
+        private sealed class Floor
+        {
+            public HomeSpot spot;
+            public List<HomePiece> pieces = new List<HomePiece>();
+            public Transform room;
+            public GameObject solid;
+            public GameObject seen;
+            public Task<CityMesh> work;
+            public bool moved;
+            public bool changed;
+            public int triangles;
+        }
+
+        private static readonly Dictionary<int, Floor> Floors = new Dictionary<int, Floor>();
+        private static readonly Dictionary<int, Transform> Rooms = new Dictionary<int, Transform>();
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        private static void Listen()
+        {
+            Floors.Clear();
+            Rooms.Clear();
+            InteriorStreamer.Changed += OnRoom;
+        }
+
+        private static void OnRoom(InteriorPart part, GameObject room, bool there)
+        {
+            if (part.number != 0 || part.building.kind != "units" && !part.building.IsHome)
+            {
+                return;
+            }
+            int first = HomeBook.NumberOf(part.building, 0);
+            for (int number = first; number < first + 2; number++)
+            {
+                if (HomeBook.Of(number) == null)
+                {
+                    continue;
+                }
+                Floors.TryGetValue(number, out Floor f);
+                if (!there)
+                {
+                    Rooms.Remove(number);
+                    if (f != null)
+                    {
+                        Drop(f);
+                    }
+                    continue;
+                }
+                Rooms[number] = room.transform;
+                if (f != null)
+                {
+                    f.room = room.transform;
+                    f.moved = f.changed = true;
+                    Build(f);
+                }
+            }
+        }
+
+        /// <summary>The furniture of a home as it is now.</summary>
+        public static void Set(int number, List<HomePiece> pieces)
+        {
+            if (!Floors.TryGetValue(number, out Floor f))
+            {
+                HomeSpot spot = HomeBook.Of(number);
+                if (pieces.Count == 0 || spot == null)
+                {
+                    return;
+                }
+                Floors.Add(number, f = new Floor { spot = spot });
+            }
+            bool moved = !SamePlaces(f.pieces, pieces);
+            f.moved |= moved;
+            f.changed = true;
+            f.pieces = pieces;
+            f.room = Rooms.TryGetValue(number, out Transform room) ? room : null;
+            if (moved)
+            {
+                HomeSeats.Set(number, pieces);
+            }
+        }
+
+        private static bool SamePlaces(List<HomePiece> a, List<HomePiece> b)
+        {
+            bool same = a.Count == b.Count;
+            for (int i = 0; same && i < a.Count; i++)
+            {
+                same = a[i].id == b[i].id && a[i].x == b[i].x && a[i].z == b[i].z && a[i].turn == b[i].turn;
+            }
+            return same;
+        }
+
+        /// <summary>Null when nothing is known of that home.</summary>
+        public static IReadOnlyList<HomePiece> PiecesOf(int number)
+        {
+            return Floors.TryGetValue(number, out Floor f) ? f.pieces : null;
+        }
+
+        /// <summary>How many triangles the furniture that is shown now has, for measuring.</summary>
+        public static int Triangles
+        {
+            get
+            {
+                int sum = 0;
+                foreach (Floor f in Floors.Values)
+                {
+                    sum += f.seen != null ? f.triangles : 0;
+                }
+                return sum;
+            }
+        }
+
+        public static void Clear()
+        {
+            foreach (Floor f in Floors.Values)
+            {
+                Drop(f);
+            }
+            Floors.Clear();
+            HomeSeats.Clear();
+        }
+
+        /// <summary>Every frame: makes what changed, one home at a time.</summary>
+        public static void Tick()
+        {
+            foreach (Floor f in Floors.Values)
+            {
+                if (f.room == null)
+                {
+                    continue;
+                }
+                if (f.work != null && f.work.IsCompleted)
+                {
+                    Show(f);
+                    return;
+                }
+                if (f.moved || f.changed && f.work == null)
+                {
+                    Build(f);
+                    return;
+                }
+            }
+        }
+
+        private static void Build(Floor f)
+        {
+            if (f.moved)
+            {
+                if (f.solid != null)
+                {
+                    Object.Destroy(f.solid);
+                }
+                f.solid = Solids(f);
+            }
+            f.moved = false;
+            if (HeadlessMode.Active || f.work != null)
+            {
+                // What is being drawn now is old already: it is drawn again when it is ready.
+                f.changed &= !HeadlessMode.Active;
+                return;
+            }
+            f.changed = false;
+            HomePiece[] pieces = f.pieces.ToArray();
+            IslandBuilding b = f.spot.building;
+            Vector3[] lamps = new List<Vector3>(HomeFloor.LampsOf(f.spot)).ToArray();
+            f.work = Task.Run(() =>
+            {
+                CityMesh mesh = new CityMesh();
+                FurnitureLooks.Home(mesh, pieces, b, lamps);
+                return mesh;
+            });
+        }
+
+        private static void Show(Floor f)
+        {
+            Task<CityMesh> work = f.work;
+            f.work = null;
+            Hide(f);
+            if (work.IsFaulted)
+            {
+                Debug.LogException(work.Exception);
+                return;
+            }
+            CityMesh mesh = work.Result;
+            if (!mesh.Empty)
+            {
+                f.triangles = mesh.triangles.Count / 3;
+                f.seen = IslandWorld.MeshObject(f.room, "Furniture", mesh.ToMesh("Furniture"), IslandWorld.Material, false);
+            }
+        }
+
+        private static void Hide(Floor f)
+        {
+            if (f.seen != null)
+            {
+                IslandWorld.Free(f.seen);
+                f.seen = null;
+            }
+        }
+
+        private static void Drop(Floor f)
+        {
+            Hide(f);
+            if (f.solid != null)
+            {
+                Object.Destroy(f.solid);
+            }
+            f.solid = null;
+            f.room = null;
+            f.work = null;
+        }
+
+        private static GameObject Solids(Floor f)
+        {
+            GameObject root = new GameObject("FurnitureBoxes");
+            root.transform.SetParent(f.room, false);
+            IslandBuilding b = f.spot.building;
+            for (int i = 0; i < f.pieces.Count; i++)
+            {
+                HomePiece p = f.pieces[i];
+                FurnitureDesign d = FurnitureBook.Of(p.item);
+                GameObject go = new GameObject(d.id);
+                go.transform.SetParent(root.transform, false);
+                go.transform.SetPositionAndRotation(b.World(new Vector3(p.x, d.height * 0.5f, p.z)), Quaternion.Euler(0f, b.yaw + p.turn, 0f));
+                go.AddComponent<BoxCollider>().size = new Vector3(d.width, d.height, d.depth);
+                if (!HeadlessMode.Active)
+                {
+                    go.AddComponent<HomePieceUse>().Set(p, d);
+                }
+            }
+            Physics.SyncTransforms();
+            return root;
+        }
+
+        // ---------------------------------------------------------------- lamps and music
+
+        /// <summary>The floor lamps in the home that somebody is in now.</summary>
+        public static void LampsAt(Vector3 eye, List<Vector3> into)
+        {
+            into.Clear();
+            foreach (Floor f in Floors.Values)
+            {
+                if (f.seen == null || !HomeBook.Inside(f.spot, eye + Vector3.down * 0.3f))
+                {
+                    continue;
+                }
+                for (int i = 0; i < f.pieces.Count; i++)
+                {
+                    if (FurnitureBook.Of(f.pieces[i].item).kind == "lamp")
+                    {
+                        into.Add(f.spot.building.World(new Vector3(f.pieces[i].x, 1.55f, f.pieces[i].z)));
+                    }
+                }
+                return;
+            }
+        }
+
+        /// <summary>The nearest music player that is on, within some metres. <paramref name="same"/>: in the same home as the ear.</summary>
+        public static bool NearestMusic(Vector3 ear, float metres, out Vector3 at, out int tune, out bool same)
+        {
+            float best = metres * metres;
+            at = default;
+            tune = 0;
+            same = false;
+            foreach (Floor f in Floors.Values)
+            {
+                for (int i = 0; f.room != null && i < f.pieces.Count; i++)
+                {
+                    if (f.pieces[i].tune == 0)
+                    {
+                        continue;
+                    }
+                    Vector3 place = HousingWorld.PlaceOf(f.pieces[i]) + Vector3.up * 0.7f;
+                    float far = (place - ear).sqrMagnitude;
+                    if (far < best)
+                    {
+                        best = far;
+                        at = place;
+                        tune = f.pieces[i].tune;
+                        same = HomeBook.Inside(f.spot, ear + Vector3.down * 0.3f);
+                    }
+                }
+            }
+            return tune > 0;
+        }
+    }
+}

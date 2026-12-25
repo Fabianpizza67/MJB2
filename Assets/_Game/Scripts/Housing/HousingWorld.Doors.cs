@@ -23,6 +23,9 @@ namespace CityGame.Housing
             public DateTime from;
             public DateTime until;
             public bool visit;
+
+            /// <summary>What somebody hears who is still inside when the time is over; null for the normal words.</summary>
+            public string over;
         }
 
         private sealed class Request
@@ -203,7 +206,7 @@ namespace CityGame.Housing
                 if (player != null && h != null && !h.Lives(p.account) && IsInside(player, p.number))
                 {
                     StepOut(player.client, p.number);
-                    life.Tell(player.client, p.visit ? "Your visit is over." : "The viewing is over. Rent or buy the home with the Homes app on your phone.");
+                    life.Tell(player.client, p.over ?? (p.visit ? "Your visit is over." : "The viewing is over. Rent or buy the home with the Homes app on your phone."));
                 }
             }
             viewers.RemoveAll(v => v.until <= now);
@@ -234,6 +237,8 @@ namespace CityGame.Housing
         {
             ways.Remove(player.owner);
             cleanUntil.Remove(player.owner);
+            cooks.Remove(player.owner);
+            picks.Remove(player.owner);
             viewers.RemoveAll(v => v.account == player.owner);
         }
 

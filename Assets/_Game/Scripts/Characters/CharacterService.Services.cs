@@ -160,6 +160,28 @@ namespace CityGame.Characters
             return null;
         }
 
+        /// <summary>What somebody looks like now, or null without a character.</summary>
+        public CharacterLooks? LooksOf(ulong clientId)
+        {
+            CharacterEntry entry = Find(clientId);
+            return entry != null && entry.inWorld ? entry.record.looks : (CharacterLooks?)null;
+        }
+
+        /// <summary>Other clothes from the closet at home; the caller has checked that. Below zero: keep what it is. Null when it was done.</summary>
+        public string ChangeClothes(ulong clientId, int top, int bottom)
+        {
+            CharacterEntry entry = Find(clientId);
+            if (entry == null || entry.Mode != CharacterMode.Playing || !entry.inWorld || top >= CharacterCatalog.TopNames.Length || bottom >= CharacterCatalog.BottomNames.Length)
+            {
+                return "You cannot do that now.";
+            }
+            CharacterRecord next = entry.record.Copy();
+            next.looks.top = top >= 0 ? (byte)top : next.looks.top;
+            next.looks.bottom = bottom >= 0 ? (byte)bottom : next.looks.bottom;
+            Commit(entry, next, new CharacterChange { state = next });
+            return null;
+        }
+
         /// <summary>Takes the card out of the pocket or puts it away. Only a valid card can be held.</summary>
         public bool Hold(ulong clientId, bool hold)
         {

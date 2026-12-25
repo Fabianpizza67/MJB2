@@ -48,6 +48,16 @@ namespace CityGame.Life
             return Of(owner).onlineSeconds < config.law.new_player_minutes * 60f;
         }
 
+        /// <summary>Somebody broke into a home, or tried to. With an alarm the police hear it at once.</summary>
+        public void BurglaryCrime(int number, LifePlayer burglar, long victim, string detail, bool alarm)
+        {
+            WriteCrime("burglary", Where(burglar.client), burglar.owner, victim, detail);
+            if (alarm)
+            {
+                AlertPolice("Alarm: burglary at " + World.Interiors.HomeBook.Address(number) + ".");
+            }
+        }
+
         // ---------------------------------------------------------------- pockets
 
         public string StartStealing(LifePlayer thief, LifePlayer victim)

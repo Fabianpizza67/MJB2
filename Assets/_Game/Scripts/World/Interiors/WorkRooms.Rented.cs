@@ -111,7 +111,7 @@ namespace CityGame.World.Interiors
         }
 
         /// <summary>One thing on a shelf, in the colour of the item.</summary>
-        private static void Good(RoomKit k, ItemDef def, float x, float y, float z)
+        internal static void Good(RoomKit k, ItemDef def, float x, float y, float z)
         {
             Color parsed = ColorUtility.TryParseHtmlString(def.colour, out Color c) ? c : Color.grey;
             Color32 colour = parsed;

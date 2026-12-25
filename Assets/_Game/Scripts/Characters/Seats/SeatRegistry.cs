@@ -27,6 +27,25 @@ namespace CityGame.Characters.Seats
         private static readonly List<SeatInfo> Seats = new List<SeatInfo>(256);
         private static int builtForScene = -1;
 
+        /// <summary>Seats that come and go: furniture in homes. Their numbers are far above those of the benches.</summary>
+        private static readonly Dictionary<int, SeatInfo> Made = new Dictionary<int, SeatInfo>();
+
+        /// <summary>False when that number is in use already.</summary>
+        public static bool AddMade(int id, SeatInfo seat)
+        {
+            if (Made.ContainsKey(id))
+            {
+                return false;
+            }
+            Made.Add(id, seat);
+            return true;
+        }
+
+        public static void RemoveMade(int id)
+        {
+            Made.Remove(id);
+        }
+
         public static int Count
         {
             get
@@ -44,8 +63,7 @@ namespace CityGame.Characters.Seats
                 seat = Seats[id];
                 return true;
             }
-            seat = default;
-            return false;
+            return Made.TryGetValue(id, out seat);
         }
 
         /// <summary>Finds the benches once per loaded scene (cheap after the first call).</summary>

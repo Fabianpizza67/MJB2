@@ -39,7 +39,7 @@ namespace CityGame.Housing
         private string WhyClosed(LifePlayer player, HomePiece p)
         {
             FurnitureDesign d = FurnitureBook.Of(p?.item);
-            if (d == null || !d.Stores)
+            if (d == null)
             {
                 return "There is nothing to open.";
             }
@@ -52,7 +52,11 @@ namespace CityGame.Housing
             {
                 return "Stand next to it first.";
             }
-            if (HomeBook.IsStarter(p.number) || d.kind == "table")
+            if (HomeBook.IsStarter(p.number) || d.kind == "table" || !d.Stores)
+            {
+                return null;
+            }
+            if (MaySteal(player, p, d))
             {
                 return null;
             }
@@ -105,8 +109,16 @@ namespace CityGame.Housing
         private MenuPage ThingsPage(LifePlayer player, string arg)
         {
             HomePiece p = PieceIn(player, arg);
-            Spoil(p);
             FurnitureDesign d = FurnitureBook.Of(p.item);
+            if (!d.Stores)
+            {
+                return PlainPage(player, p, d);
+            }
+            Spoil(p);
+            if (MaySteal(player, p, d))
+            {
+                return StealPage(player, p);
+            }
             int used = 0;
             for (int i = 0; i < p.things.Length; i++)
             {
@@ -141,12 +153,28 @@ namespace CityGame.Housing
                     page.Button("Only I can open it", "only");
                 }
             }
-            return page;
+            if (d.kind == "closet" && p.number >= HomeBook.First && HomeAt(p.number).Lives(player.owner))
+            {
+                page.Button("Change your clothes", "go clothes:" + p.number);
+            }
+            return OwnRow(player, p, page);
         }
 
         private string ThingsAct(LifePlayer player, string arg, string act)
         {
             HomePiece p = PieceIn(player, arg);
+            if (act.StartsWith("go ", StringComparison.Ordinal))
+            {
+                return Go(act);
+            }
+            if (NumberAfter(act, "tune") >= 0)
+            {
+                return Play(p, NumberAfter(act, "tune"));
+            }
+            if (MaySteal(player, p, FurnitureBook.Of(p.item)))
+            {
+                return Steal(player, p, act);
+            }
             Spoil(p);
             if (act == "share" || act == "only")
             {

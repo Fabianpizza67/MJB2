@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using CityGame.Furniture;
 using UnityEngine;
 
 namespace CityGame.Life
@@ -25,6 +26,9 @@ namespace CityGame.Life
 
         /// <summary>Comes in one, two and three stars. The better ones are items of their own with the name "tomato.2".</summary>
         public bool stars;
+
+        /// <summary>Too big for a pocket or a backpack: it only goes in boxes, from hand to hand and in cars.</summary>
+        public bool big;
 
         [NonSerialized] public int index;
 
@@ -85,6 +89,12 @@ namespace CityGame.Life
             }
             TextAsset text = Resources.Load<TextAsset>("Life/Items");
             List<ItemDef> made = new List<ItemDef>(JsonUtility.FromJson<File>(text.text).items);
+            // Every design of furniture is an item too: its flat-pack box.
+            FurnitureDesign[] designs = FurnitureBook.All;
+            for (int i = 0; i < designs.Length; i++)
+            {
+                made.Add(new ItemDef { id = designs[i].id, name = designs[i].name, icon = designs[i].icon, colour = designs[i].colour, stack = 2, big = true, stars = FurnitureBook.Made(designs[i]) });
+            }
             int plain = made.Count;
             for (int star = 2; star <= MostStars; star++)
             {
@@ -112,7 +122,7 @@ namespace CityGame.Life
             return new ItemDef
             {
                 id = d.id + "." + star, plain = d.id, star = star, stars = true, name = d.name + " (" + star + " stars)", icon = d.icon, colour = d.colour, stack = d.stack, use = d.use,
-                hunger = Mathf.Round(d.hunger * more), thirst = Mathf.Round(d.thirst * more), keeps = d.keeps
+                hunger = Mathf.Round(d.hunger * more), thirst = Mathf.Round(d.thirst * more), keeps = d.keeps, big = d.big
             };
         }
 

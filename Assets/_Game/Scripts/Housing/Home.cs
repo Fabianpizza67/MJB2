@@ -139,6 +139,9 @@ namespace CityGame.Housing
         /// <summary>Only this person opens it. 0 = everybody who lives there.</summary>
         public long only;
         public DateTime? due;
+
+        /// <summary>What a music player plays, 0 is nothing. Not stored: after a restart it is quiet.</summary>
+        public int tune;
         public Companies.StockPlace[] things = new Companies.StockPlace[0];
 
         public bool HasThings => Array.Exists(things, t => t != null);

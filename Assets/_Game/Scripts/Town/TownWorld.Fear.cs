@@ -23,6 +23,7 @@ namespace CityGame.Town
                 case "hit_person": return 24f;
                 case "car_theft": notice = 0.7f; return 16f;
                 case "bike_theft": notice = 0.5f; return 12f;
+                case "burglary": notice = 0.4f; return 14f;
                 case "pickpocket": notice = 0.35f; return 9f;
                 default: return 0f;
             }

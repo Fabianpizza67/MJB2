@@ -23,6 +23,7 @@ namespace CityGame.Housing
             {
                 page.text += "\nFurniture: " + h.pieces.Count + " of " + TypeOf(h).most_pieces + ". Lock level " + h.lockLevel + (h.alarm ? ", with alarm" : ", no alarm") + ". "
                     + (h.dirt < 1.0 ? "Clean." : Math.Round(h.dirt) + "% dirty.") + (h.let != null && DamageOf(h) > 0 ? " Clean it before you leave: it would cost " + Money.Format(DamageOf(h)) + " of the deposit now." : string.Empty);
+                page.Button("Furniture: put it down, move it or pack it (inside)", "go furnish:" + h.number);
                 if (h.dirt >= 1.0)
                 {
                     page.Button("Clean up", "clean");

@@ -103,6 +103,12 @@ namespace CityGame.Companies
             return recipe.known || RecipesOf(account).Contains(recipe.id) || c.May(account, Rights.Cook) && KitchenOf(c).shared.Contains(recipe.id);
         }
 
+        /// <summary>Basics, and what somebody found or bought, without a company.</summary>
+        public bool KnowsAlone(long account, Recipe recipe)
+        {
+            return recipe.known || RecipesOf(account).Contains(recipe.id);
+        }
+
         private void Learn(LifeChange change, long account, Recipe recipe)
         {
             if (RecipesOf(account).Add(recipe.id))

@@ -93,6 +93,11 @@ namespace CityGame.Characters.Body
         {
             Kit.Clear();
             Dress(looks.uniform);
+            if (looks.uniform == 0)
+            {
+                Shirt = Shirts[looks.top % Shirts.Length];
+                Trousers = Bottoms[looks.bottom % Bottoms.Length];
+            }
             Build b = Builds[Mathf.Min(looks.bodyType, (byte)(Builds.Length - 1))];
             Color32 skin = CharacterCatalog.SkinTones[Mathf.Min(looks.skinTone, (byte)(CharacterCatalog.SkinTones.Length - 1))];
             Color32 hair = CharacterCatalog.HairColors[Mathf.Min(looks.hairColor, (byte)(CharacterCatalog.HairColors.Length - 1))];

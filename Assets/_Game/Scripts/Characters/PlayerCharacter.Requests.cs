@@ -111,6 +111,8 @@ namespace CityGame.Characters
                 return;
             }
             CharacterLooks chosen = CharacterLooks.Unpack(body, outfit, 0, width);
+            // Clothes are changed at the closet at home; here the server keeps what somebody wears.
+            chosen.top = chosen.bottom = 0;
             string problem;
             switch ((CharacterRequest)kind)
             {

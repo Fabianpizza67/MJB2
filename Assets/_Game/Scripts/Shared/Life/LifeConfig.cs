@@ -96,6 +96,7 @@ namespace CityGame.Life
             new OffenceEntry { id = "car_theft", name = "Car theft", cents = 20000, serious = true },
             new OffenceEntry { id = "bike_theft", name = "Bike theft", cents = 5000 },
             new OffenceEntry { id = "robbery", name = "Robbery", cents = 25000, serious = true },
+            new OffenceEntry { id = "burglary", name = "Burglary", cents = 22500, serious = true },
             new OffenceEntry { id = "weapon", name = "Carrying a weapon", cents = 20000, serious = true },
             new OffenceEntry { id = "assault", name = "Assault", cents = 15000, serious = true },
             new OffenceEntry { id = "unpaid_fine", name = "Not paying a fine", cents = 0, serious = true }

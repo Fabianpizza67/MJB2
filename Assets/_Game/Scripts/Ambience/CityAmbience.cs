@@ -40,6 +40,11 @@ namespace CityGame.Ambience
         private AmbientSource traffic;
         private AmbientSource rattle;
         private AmbientSource door;
+
+        /// <summary>The nearest music player in a home of somebody.</summary>
+        private const float HomeMusicMetres = 18f;
+        private AmbientSource homeMusic;
+        private int homeTune = 1;
         private float nextLook;
         private float nextGull;
         private float nextRattle;
@@ -97,6 +102,7 @@ namespace CityGame.Ambience
             }
             AddRoom("cafe", AmbienceClips.CafeMusic);
             AddRoom("keys", AmbienceClips.ShopMusic);
+            homeMusic = new AmbientSource(transform, "Music at home", SoundGroup.ShopMusic, 3f, HomeMusicMetres);
             CityServicesNet.Rang += OnRang;
         }
 
@@ -148,6 +154,7 @@ namespace CityGame.Ambience
             {
                 rooms[i].source.Step(dt, rooms[i].music, clock);
             }
+            homeMusic.Step(dt, homeTune == 2 ? AmbienceClips.ShopMusic : AmbienceClips.CafeMusic, clock);
             RingDoor(eye);
         }
 
@@ -159,6 +166,7 @@ namespace CityGame.Ambience
             {
                 rooms[i].source.Want(0f, Clear);
             }
+            homeMusic.Want(0f, Clear);
             strokesLeft = 0;
             clockBefore = -1f;
             rangAt = null;
@@ -208,6 +216,14 @@ namespace CityGame.Ambience
                 room.source.Direction(here ? 0.3f : 1f);
                 room.source.Want(volume, cutoff);
             }
+            if (!CityGame.Housing.Scene.HomeScene.NearestMusic(ear, HomeMusicMetres, out Vector3 at, out int tune, out bool same))
+            {
+                homeMusic.Want(0f, Clear);
+                return;
+            }
+            homeTune = tune;
+            homeMusic.Place(at);
+            homeMusic.Want(same ? 0.55f : 0.16f, same ? Clear : ThroughWalls);
         }
 
         private void Water(Vector3 ear)

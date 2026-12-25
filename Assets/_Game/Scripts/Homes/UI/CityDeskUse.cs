@@ -33,7 +33,9 @@ namespace CityGame.Homes.UI
                     case DeskKind.CarDealer: return "E: Car dealer";
                     case DeskKind.Garage: return "E: Garage";
                     case DeskKind.DrivingSchool: return "E: Driving school";
-                    case DeskKind.FlatInside: return Desk.flat == HomeClient.OwnFlat ? "Your bed: you wake up here when you were away for a while" : null;
+                    case DeskKind.FlatInside: return Desk.flat == HomeClient.OwnFlat ? "E: Your storage box. You wake up in this bed when you were away for a while" : null;
+                    case DeskKind.HomeKitchen: return "E: Kitchen";
+                    case DeskKind.HomeBath: return "E: Bathroom";
                     default: return null;
                 }
             }
@@ -74,6 +76,16 @@ namespace CityGame.Homes.UI
                     break;
                 case DeskKind.KeyCounter:
                     CityWindow.Open(CityPage.Locksmith, 0);
+                    break;
+                case DeskKind.FlatInside:
+                    if (Desk.flat == HomeClient.OwnFlat)
+                    {
+                        CityGame.Life.LifeNet.Instance?.OpenPage("piece:box");
+                    }
+                    break;
+                case DeskKind.HomeKitchen:
+                case DeskKind.HomeBath:
+                    CityGame.Life.LifeNet.Instance?.OpenPage((Desk.kind == DeskKind.HomeKitchen ? "homecook:" : "homebath:") + Desk.flat);
                     break;
                 default:
                     string page = PageOf(Desk.kind);

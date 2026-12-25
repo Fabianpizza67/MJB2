@@ -22,6 +22,8 @@ namespace CityGame.Housing
             life.AddMenu("homepaint", (p, a) => Look(NumberIn(a)) != null && MayPaint(Look(NumberIn(a)), p.owner) ? null : "You need permission of the landlord for that.", PaintPage, PaintAct);
             life.AddMenu("homebank", null, (p, a) => BankPage(p), BankAct);
             life.AddMenu("piece", (p, a) => WhyClosed(p, PieceIn(p, a)), ThingsPage, (p, a, act, t) => ThingsAct(p, a, act));
+            life.AddMenu("own", (p, a) => MayMove(p, PieceIn(p, a)), (p, a) => OwnPage(p, PieceIn(p, a)), (p, a, act, t) => OwnAct(p, PieceIn(p, a), act));
+            AddLivingMenus();
         }
 
         private string Mine(LifePlayer player, string arg)
@@ -262,6 +264,10 @@ namespace CityGame.Housing
                     page.Line("You are the agent of this home: you can let people look inside.");
                 }
             }
+            if (AtDoor(player, h.number) && WhyNoBreak(player, h) == null)
+            {
+                page.Button("Pick the lock", "break", true);
+            }
             return page.Button("Show me the way", "way");
         }
 
@@ -282,6 +288,9 @@ namespace CityGame.Housing
                     }
                     return no;
                 case "view": return AskViewing(player, h);
+                case "break":
+                    life.GoTo("break:" + h.number);
+                    return null;
                 case "way":
                     ways[player.owner] = h.number;
                     life.Notify(player.owner, LifeView.Task);

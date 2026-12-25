@@ -79,6 +79,10 @@ namespace CityGame.Ambience
                 }
                 return;
             }
+            if (source.isPlaying && made.Get() is AudioClip other && source.clip != other)
+            {
+                source.Stop();
+            }
             if (!source.isPlaying)
             {
                 AudioClip clip = made.Get();

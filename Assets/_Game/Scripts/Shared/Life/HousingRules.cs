@@ -94,6 +94,10 @@ namespace CityGame.Life
         /// <summary>Home cooking gets at most this many stars.</summary>
         public int home_cook_stars = 1;
 
+        /// <summary>After a shower somebody gets hungry and thirsty this much slower, for so many minutes.</summary>
+        public float shower_percent = 25f;
+        public float shower_minutes = 45f;
+
         /// <summary>Food in a fridge goes off this many times slower.</summary>
         public float fridge_times = 3f;
 
@@ -154,6 +158,8 @@ namespace CityGame.Life
             lock3_cents = Mathf.Clamp(lock3_cents, 0, 10000000);
             alarm_cents = Mathf.Clamp(alarm_cents, 0, 10000000);
             home_cook_stars = Mathf.Clamp(home_cook_stars, 1, 3);
+            shower_percent = Mathf.Clamp(shower_percent, 0f, 90f);
+            shower_minutes = Mathf.Clamp(shower_minutes, 0f, 1440f);
             fridge_times = Mathf.Clamp(fridge_times, 1f, 20f);
             burglary_wait_hours = Mathf.Clamp(burglary_wait_hours, 0f, 1000f);
             burglary_away_percent = Mathf.Clamp(burglary_away_percent, 0f, 100f);

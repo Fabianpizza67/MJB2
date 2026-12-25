@@ -1,7 +1,10 @@
 using System.Collections.Generic;
+using CityGame.Furniture;
 using CityGame.Homes;
 using CityGame.Housing;
 using CityGame.Housing.Scene;
+using CityGame.Housing.UI;
+using CityGame.Player;
 using CityGame.World.Interiors;
 using Unity.Netcode;
 using UnityEngine;
@@ -13,6 +16,10 @@ namespace CityGame.Life
     {
         private readonly HashSet<ulong> toldHomes = new HashSet<ulong>();
         private readonly HashSet<int> changedHomes = new HashSet<int>();
+        private readonly Dictionary<int, int> pieceVersions = new Dictionary<int, int>();
+        private readonly HashSet<int> changedPieces = new HashSet<int>();
+        private readonly Dictionary<(ulong, int), int> toldPieces = new Dictionary<(ulong, int), int>();
+        private readonly List<(ulong, int)> gonePieces = new List<(ulong, int)>();
         private float nextHomes;
         private CityGame.Economy.IWalletService homeWallets;
 
@@ -20,6 +27,15 @@ namespace CityGame.Life
         {
             life.Housing.Connect(HomeService.Current);
             life.Housing.HomeChanged += OnHome;
+            life.Housing.PiecesChanged += OnPieces;
+            life.Housing.PlacingWanted += OnPiecePlacing;
+            foreach (Home h in life.Housing.All)
+            {
+                if (h.Spot != null && h.pieces.Count > 0)
+                {
+                    OnPieces(h.number);
+                }
+            }
             homeWallets = CityGame.Economy.Wallets.Service;
             homeWallets.Moved += life.Housing.OnMoney;
         }
@@ -27,6 +43,11 @@ namespace CityGame.Life
         private void EndHomes()
         {
             life.Housing.HomeChanged -= OnHome;
+            life.Housing.PiecesChanged -= OnPieces;
+            life.Housing.PlacingWanted -= OnPiecePlacing;
+            pieceVersions.Clear();
+            changedPieces.Clear();
+            toldPieces.Clear();
             homeWallets.Moved -= life.Housing.OnMoney;
             toldHomes.Clear();
             changedHomes.Clear();
@@ -37,13 +58,66 @@ namespace CityGame.Life
             changedHomes.Add(number);
         }
 
+        private void OnPieces(int number)
+        {
+            pieceVersions[number] = (pieceVersions.TryGetValue(number, out int v) ? v : 0) + 1;
+            changedPieces.Add(number);
+        }
+
+        private void OnPiecePlacing(ulong client, HomePiece p)
+        {
+            HomePlacingRpc(p.number, p.id, (byte)FurnitureBook.Of(p.item).index, (short)p.turn, RpcTarget.Single(client, RpcTargetUse.Temp));
+        }
+
+        /// <summary>The boxes on the server itself, and one home for every player who is near and has not seen it as it is now.</summary>
+        private void TickPieces()
+        {
+            foreach (int number in changedPieces)
+            {
+                HomeScene.Set(number, HomePieces.Of(life.Housing.HomeAt(number)).Pieces(number));
+            }
+            changedPieces.Clear();
+            foreach (ulong id in here)
+            {
+                NetworkObject body = id == NetworkManager.LocalClientId && IsHost ? null : PlayerRegistry.Get(id);
+                if (body == null)
+                {
+                    continue;
+                }
+                Vector3 at = body.transform.position;
+                foreach (KeyValuePair<int, int> home in pieceVersions)
+                {
+                    if (toldPieces.TryGetValue((id, home.Key), out int told) && told == home.Value || (HomeBook.Of(home.Key).building.Origin - at).sqrMagnitude > FloorFrom * FloorFrom)
+                    {
+                        continue;
+                    }
+                    toldPieces[(id, home.Key)] = home.Value;
+                    HomePiecesRpc(home.Key, HomePieces.Of(life.Housing.HomeAt(home.Key)), RpcTarget.Single(id, RpcTargetUse.Temp));
+                    break;
+                }
+            }
+            foreach ((ulong, int) key in toldPieces.Keys)
+            {
+                if (!here.Contains(key.Item1))
+                {
+                    gonePieces.Add(key);
+                }
+            }
+            for (int i = 0; i < gonePieces.Count; i++)
+            {
+                toldPieces.Remove(gonePieces[i]);
+            }
+            gonePieces.Clear();
+        }
+
         private void TickHomes()
         {
             if (Time.unscaledTime < nextHomes)
             {
                 return;
             }
-            nextHomes = Time.unscaledTime + 0.5f;
+            nextHomes = Time.unscaledTime + 0.25f;
+            TickPieces();
             if (changedHomes.Count > 0)
             {
                 HomeStatesRpc(life.Housing.StatesOf(changedHomes, false), RpcTarget.ClientsAndHost);
@@ -81,6 +155,18 @@ namespace CityGame.Life
                 HomeLooks.Set(states.numbers[i], HomeLook.Unpack(states.looks[i]));
                 HomeSigns.Set(states.numbers[i], states.rents[i], states.prices[i]);
             }
+        }
+
+        [Rpc(SendTo.SpecifiedInParams)]
+        private void HomePiecesRpc(int number, HomePieces pieces, RpcParams rpcParams)
+        {
+            HomeScene.Set(number, pieces.Pieces(number));
+        }
+
+        [Rpc(SendTo.SpecifiedInParams)]
+        private void HomePlacingRpc(int number, long piece, byte design, short turn, RpcParams rpcParams)
+        {
+            HomePlacing.Begin(number, piece, design, turn);
         }
     }
 }

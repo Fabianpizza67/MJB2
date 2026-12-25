@@ -31,7 +31,10 @@ namespace CityGame.Life
         Arrived = 11,
 
         /// <summary>A shelf, crate or register on the floor of the own shop: a = its number, b = steps along the front, c = steps inwards times 4 plus the quarter turns.</summary>
-        PlaceFitting = 12
+        PlaceFitting = 12,
+
+        /// <summary>A piece of furniture, its place in steps, and its turn.</summary>
+        PlacePiece = 13
     }
 
     /// <summary>
@@ -352,6 +355,7 @@ namespace CityGame.Life
                 case LifeAsk.Spot: return life.UseSpot(sender, (int)a);
                 case LifeAsk.Arrived: return life.Arrived(sender);
                 case LifeAsk.PlaceFitting: return life.Companies.Place(sender, a, b * Companies.ShopFloor.Grid, (c >> 2) * Companies.ShopFloor.Grid, (c & 3) * 90);
+                case LifeAsk.PlacePiece: return life.Housing.Place(sender, a, b * Housing.HomeFloor.Step, (c >> 5) * Housing.HomeFloor.Step, (c & 31) * Housing.HomeFloor.TurnStep);
                 default:
                     RpcGuard.Invalid(sender, "daily life request");
                     return null;

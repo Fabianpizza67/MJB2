@@ -264,33 +264,40 @@ namespace CityGame.World.Interiors
             int count = 0;
             for (int i = 0; i < slots.Count; i++)
             {
-                Slot s = slots[i];
-                if (s.lamps.Count == 0 || s.distance > 0.5f)
+                if (slots[i].lamps.Count > 0 && slots[i].distance <= 0.5f)
+                {
+                    Near(slots[i].lamps, eye, lights, ref count);
+                }
+            }
+            CityGame.Housing.Scene.HomeScene.LampsAt(eye, homeLamps);
+            Near(homeLamps, eye, lights, ref count);
+            return count;
+        }
+
+        private readonly List<Vector3> homeLamps = new List<Vector3>();
+
+        private static void Near(List<Vector3> lamps, Vector3 eye, Light[] lights, ref int count)
+        {
+            for (int l = 0; l < lamps.Count; l++)
+            {
+                float d = (lamps[l] - eye).sqrMagnitude;
+                if (d > 81f)
                 {
                     continue;
                 }
-                for (int l = 0; l < s.lamps.Count; l++)
+                int at = count < lights.Length ? count : lights.Length - 1;
+                if (count == lights.Length && d >= (lights[at].transform.position - eye).sqrMagnitude)
                 {
-                    float d = (s.lamps[l] - eye).sqrMagnitude;
-                    if (d > 81f)
-                    {
-                        continue;
-                    }
-                    int at = count < lights.Length ? count : lights.Length - 1;
-                    if (count == lights.Length && d >= (lights[at].transform.position - eye).sqrMagnitude)
-                    {
-                        continue;
-                    }
-                    while (at > 0 && (lights[at - 1].transform.position - eye).sqrMagnitude > d)
-                    {
-                        lights[at].transform.position = lights[at - 1].transform.position;
-                        at--;
-                    }
-                    lights[at].transform.position = s.lamps[l];
-                    count = Mathf.Min(count + 1, lights.Length);
+                    continue;
                 }
+                while (at > 0 && (lights[at - 1].transform.position - eye).sqrMagnitude > d)
+                {
+                    lights[at].transform.position = lights[at - 1].transform.position;
+                    at--;
+                }
+                lights[at].transform.position = lamps[l];
+                count = Mathf.Min(count + 1, lights.Length);
             }
-            return count;
         }
     }
 }

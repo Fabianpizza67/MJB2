@@ -120,6 +120,7 @@ namespace CityGame.Life
                 Races.RaceScene.Show((byte)(raceLights.Value >> 8), (byte)raceLights.Value, boardText);
             }
             Companies.Scene.ShopScene.Tick();
+            Housing.Scene.HomeScene.Tick();
             Companies.Scene.ShopVisitors.Tick();
             Companies.Scene.ShopPeople.Tick();
             Companies.Scene.MarketScene.Tick();

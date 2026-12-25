@@ -70,6 +70,14 @@ namespace CityGame.Characters
         public const float ColliderMetres = 1.8f;
 
         /// <summary>Clothing, accessories and uniforms that exist today: only the basic outfit (0).</summary>
+        /// <summary>What somebody can wear out of the closet at home, in the order of the colours in CharacterMeshBuilder.Town.</summary>
+        public static readonly string[] TopNames =
+        {
+            "Blue-grey shirt", "Red shirt", "Cream shirt", "Dark green shirt", "Black shirt", "Yellow shirt", "Blue shirt", "Pink-grey shirt", "Olive shirt", "White shirt", "Purple shirt", "Orange shirt"
+        };
+
+        public static readonly string[] BottomNames = { "Dark blue trousers", "Black trousers", "Brown trousers", "Jeans", "Grey trousers", "Dark brown trousers" };
+
         public const int TopCount = 1;
         public const int BottomCount = 1;
         public const int ShoesCount = 1;

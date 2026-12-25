@@ -40,6 +40,8 @@
     { "id": "omelette", "name": "Omelette", "icon": "pie", "colour": "#E8C24C", "stack": 3, "use": "eat", "hunger": 42, "thirst": 0, "keeps": 12, "stars": true },
     { "id": "fries", "name": "Fries", "icon": "box", "colour": "#E5B84A", "stack": 3, "use": "eat", "hunger": 35, "thirst": 0, "keeps": 8, "stars": true },
     { "id": "hutspot", "name": "Hotchpotch", "icon": "box", "colour": "#D88F3A", "stack": 3, "use": "eat", "hunger": 55, "thirst": 0, "keeps": 24, "stars": true },
+    { "id": "wood", "name": "Planks of wood", "icon": "wood", "colour": "#B5895A", "stack": 20, "use": "", "hunger": 0, "thirst": 0, "big": true },
+    { "id": "metal", "name": "Metal tubes and sheets", "icon": "metal", "colour": "#8E979E", "stack": 20, "use": "", "hunger": 0, "thirst": 0, "big": true },
     { "id": "spoiled", "name": "Spoiled food", "icon": "sack", "colour": "#6B6F4A", "stack": 60, "use": "", "hunger": 0, "thirst": 0 }
   ]
 }

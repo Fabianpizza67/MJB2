@@ -256,10 +256,11 @@ namespace CityGame.Life
                 c.hunger = Mathf.Max(c.hunger, 20f);
                 c.thirst = Mathf.Max(c.thirst, 20f);
             }
+            float speed = seconds * Housing.NeedsSpeed(player.owner);
             float warn = config.needs.warn_below;
             bool fine = c.hunger > warn && c.thirst > warn;
-            c.hunger = Mathf.Max(0f, c.hunger - seconds * 100f / (config.needs.hunger_minutes * 60f));
-            c.thirst = Mathf.Max(0f, c.thirst - seconds * 100f / (config.needs.thirst_minutes * 60f));
+            c.hunger = Mathf.Max(0f, c.hunger - speed * 100f / (config.needs.hunger_minutes * 60f));
+            c.thirst = Mathf.Max(0f, c.thirst - speed * 100f / (config.needs.thirst_minutes * 60f));
             if (fine && (c.hunger <= warn || c.thirst <= warn))
             {
                 Tell(player.client, c.hunger <= warn ? "You are getting hungry. Eat something soon." : "You are getting thirsty. Drink something soon.");

@@ -68,6 +68,10 @@ namespace CityGame.Housing
             foreach (LifeRow r in data.Rows(HousingTables.Log))
             {
                 nextLog = Math.Max(nextLog, r.Long(0) + 1);
+                if (r.Text(3) == "burglary" && r.Time(1).HasValue && (!robbed.TryGetValue(r.Int(2), out DateTime before) || before < r.Time(1).Value))
+                {
+                    robbed[r.Int(2)] = r.Time(1).Value;
+                }
                 Remember(new Note { at = r.Time(1) ?? DateTime.UtcNow, number = r.Int(2), kind = r.Text(3), account = r.Long(4), cents = r.Long(5), text = r.Text(6) });
             }
             LoadLoans(data);
@@ -328,7 +332,7 @@ namespace CityGame.Housing
         }
 
         /// <summary>A line in the history of somebody (also one who is not here), and in the log of the server.</summary>
-        private void Say(LifeChange change, long account, int number, string kind, long cents, string text)
+        private void Say(LifeChange change, long account, int number, string kind, long cents, string text, bool quiet = false)
         {
             if (account == 0)
             {
@@ -338,7 +342,10 @@ namespace CityGame.Housing
             Note n = new Note { at = life.Now(), number = number, kind = kind, account = account, cents = cents, text = text };
             change.Write(HousingTables.Log, nextLog++, n.at, number, kind, account, cents, text);
             Remember(n);
-            life.TellOwner(account, text);
+            if (!quiet)
+            {
+                life.TellOwner(account, text);
+            }
             LifeWorld.Log("Homes: account " + account + ", home " + number + ", " + kind + ": " + text);
         }
 
@@ -354,6 +361,7 @@ namespace CityGame.Housing
                 NewDay(today);
             }
             VisitsSecond();
+            BurglarySecond();
             if (++slow >= 5)
             {
                 slow = 0;

@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using System.IO;
+using CityGame.Furniture;
+using CityGame.Housing;
 using CityGame.World.Interiors;
 using CityGame.World.Island;
 using UnityEditor;
@@ -105,8 +107,69 @@ namespace CityGame.World.EditorTools
             {
                 One(Shots[i], camera, target, picture, folder, sizes);
             }
+            Furnished(camera, target, picture, folder, sizes);
             File.WriteAllLines(Path.Combine(folder, "sizes.txt"), sizes);
             Debug.Log("[Rooms] Pictures are in " + folder);
+        }
+
+        /// <summary>Every design in a row house that somebody rents, twice: plain, and with three stars. Also what a full detached house costs to draw.</summary>
+        private static void Furnished(Camera camera, RenderTexture target, Texture2D picture, string folder, List<string> sizes)
+        {
+            HomeSpot villa = null;
+            for (int i = 0; i < HomeBook.All.Count && villa == null; i++)
+            {
+                villa = HomeBook.All[i].type == HomeType.Detached ? HomeBook.All[i] : null;
+            }
+            HomeLooks.Set(villa.number, new HomeLook(true, 0, 0, 0));
+            InteriorPart part = new List<InteriorPart>(InteriorPlans.Parts).Find(p => p.building == villa.building);
+            CityMesh bare = InteriorPlans.Build(part, new List<DeskSpec>(), false);
+            FurnitureDesign[] designs = FurnitureBook.All;
+            for (int star = 1; star <= 3; star += 2)
+            {
+                List<HomePiece> pieces = new List<HomePiece>();
+                for (int round = 0; round < 4; round++)
+                {
+                    for (int i = 0; i < designs.Length - 1 && pieces.Count < 60; i++)
+                    {
+                        if (HomeFloor.Find(villa, pieces, designs[i], 0, out float x, out float z))
+                        {
+                            HomePiece piece = new HomePiece { id = pieces.Count + 1, item = CityGame.Life.Items.WithStars(designs[i].id, star).id, x = x, z = z, state = PieceState.Placed, tune = 1 };
+                            piece.things = new CityGame.Companies.StockPlace[designs[i].SlotsFor(star)];
+                            for (int t = 0; t < piece.things.Length; t++)
+                            {
+                                piece.things[t] = new CityGame.Companies.StockPlace { item = t % 2 == 0 ? "water" : "apple_pie", amount = 2 };
+                            }
+                            pieces.Add(piece);
+                        }
+                    }
+                }
+                System.Diagnostics.Stopwatch watch = System.Diagnostics.Stopwatch.StartNew();
+                CityMesh mesh = new CityMesh();
+                FurnitureLooks.Home(mesh, pieces.ToArray(), villa.building, new List<Vector3>(HomeFloor.LampsOf(villa)).ToArray());
+                long made = watch.ElapsedMilliseconds;
+                watch.Restart();
+                Mesh shown = mesh.ToMesh("Furniture");
+                sizes.Add("furnished" + star + ": " + pieces.Count + " pieces, " + mesh.vertices.Count + " corners, " + mesh.triangles.Count / 3 + " triangles, made in " + made + " ms beside the game and " + watch.ElapsedMilliseconds
+                    + " ms in it; the bare house has " + bare.triangles.Count / 3 + " triangles");
+                GameObject root = new GameObject("Home");
+                IslandWorld.MeshObject(root.transform, "Room", bare.ToMesh("Room"), IslandWorld.Material, false);
+                IslandWorld.MeshObject(root.transform, "Furniture", shown, IslandWorld.Material, false);
+                for (int view = 0; view < 4; view++)
+                {
+                    Bounds inside = villa.inside;
+                    Vector3 corner = new Vector3(view % 2 == 0 ? inside.min.x + 0.4f : inside.max.x - 0.4f, 2.1f, view < 2 ? inside.max.z - 0.4f : inside.min.z + 0.4f);
+                    Vector3 way = new Vector3(inside.center.x, 0.5f, inside.center.z) - corner;
+                    camera.transform.SetPositionAndRotation(villa.building.World(corner), Quaternion.Euler(0f, villa.building.yaw, 0f) * Quaternion.LookRotation(way));
+                    camera.Render();
+                    RenderTexture.active = target;
+                    picture.ReadPixels(new Rect(0, 0, 960, 540), 0, 0);
+                    picture.Apply();
+                    File.WriteAllBytes(Path.Combine(folder, "furnished" + star + "_" + view + ".png"), picture.EncodeToPNG());
+                    RenderTexture.active = null;
+                }
+                Object.DestroyImmediate(root);
+            }
+            HomeLooks.Clear();
         }
 
         private static void One(Shot shot, Camera camera, RenderTexture target, Texture2D picture, string folder, List<string> sizes)

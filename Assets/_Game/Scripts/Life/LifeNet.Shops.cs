@@ -92,6 +92,9 @@ namespace CityGame.Life
             Transit.BusPlaces.ClearUses();
             Races.RaceScene.Clear();
             MarketScene.Clear();
+            CityGame.Housing.Scene.HomeScene.Clear();
+            CityGame.Housing.Scene.HomeSigns.Clear();
+            HomeLooks.Clear();
         }
 
         // ---------------------------------------------------------------- server
