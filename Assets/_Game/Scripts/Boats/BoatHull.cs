@@ -98,8 +98,8 @@ namespace CityGame.Boats
             }
         }
 
-        /// <summary>The edge on top with some thickness, and the inner side down to a height.</summary>
-        public void Edge(CityMesh m, float thick, Func<float, float> floor, Color32 edge, Color32 inner)
+        /// <summary>The edge on top with some thickness, and the inner side down to a height, where it is "foot" times as wide.</summary>
+        public void Edge(CityMesh m, float thick, Func<float, float> floor, Color32 edge, Color32 inner, float foot = 1f)
         {
             for (int i = 0; i < slices; i++)
             {
@@ -115,7 +115,7 @@ namespace CityGame.Boats
                     float fb = floor(ib.z);
                     if (fa < ia.y || fb < ib.y)
                     {
-                        m.Face(Vector3.Scale(ia, s), Vector3.Scale(ib, s), new Vector3(ib.x * side, fb, ib.z), new Vector3(ia.x * side, fa, ia.z), new Vector3(-side, 0f, -0.2f), inner);
+                        m.Face(Vector3.Scale(ia, s), Vector3.Scale(ib, s), new Vector3(ib.x * foot * side, fb, ib.z), new Vector3(ia.x * foot * side, fa, ia.z), new Vector3(-side, 0f, -0.2f), inner);
                     }
                 }
             }

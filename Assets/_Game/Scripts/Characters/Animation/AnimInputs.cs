@@ -36,6 +36,8 @@ namespace CityGame.Characters.Animation
         public bool holding;
         /// <summary>What the arms (or the whole body) do instead of swinging along, see <see cref="Stance"/>.</summary>
         public Stance stance;
+        /// <summary>With an oar or a wheel in the hands: where these are now.</summary>
+        public float arms;
     }
 
     /// <summary>

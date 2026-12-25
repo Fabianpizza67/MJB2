@@ -25,6 +25,7 @@ namespace CityGame.Boats
         private const float InputSeconds = 0.6f;
         private const float SmoothSeconds = 0.14f;
         private const float CapsizeSpeed = 70f;
+        private const float PowerPerSecond = 1.8f;
         private static readonly Collider[] Hits = new Collider[32];
 
         [SerializeField] private InputActionAsset controls;
@@ -35,6 +36,7 @@ namespace CityGame.Boats
         private readonly NetworkVariable<bool> capsized = new NetworkVariable<bool>();
         private readonly NetworkVariable<BoatCrew> crew = new NetworkVariable<BoatCrew>(BoatCrew.None);
         private readonly NetworkVariable<BoatPose> pose = new NetworkVariable<BoatPose>();
+        private readonly NetworkVariable<BoatHelm> helm = new NetworkVariable<BoatHelm>();
 
         private BoatEntry entry;
         private BoatPose now;
@@ -45,8 +47,8 @@ namespace CityGame.Boats
         private BoatCrew before = BoatCrew.None;
         private BoxCollider box;
         private Func<BoatPose, bool> free;
-        private float roll;
         private float throttle;
+        private float power;
         private float steer;
         private float heardAt = float.NegativeInfinity;
         private float nextSend;
@@ -55,6 +57,7 @@ namespace CityGame.Boats
         public BoatCrew Crew => crew.Value;
         public bool Locked => locked.Value;
         public bool Capsized => capsized.Value;
+        public BoatHelm Helm => helm.Value;
 
         /// <summary>Server: the true place.</summary>
         public BoatPose Now => now;
@@ -90,7 +93,7 @@ namespace CityGame.Boats
             mounts = new BoatMount[spec.seats.Length];
             for (int i = 0; i < mounts.Length; i++)
             {
-                mounts[i] = new BoatMount(transform, spec.seats[i], spec.yaws != null ? spec.yaws[i] : 0f);
+                mounts[i] = new BoatMount(this, spec.seats[i], spec.yaws != null ? spec.yaws[i] : 0f, i == 0);
             }
             BeginDeck();
             if (!HeadlessMode.Active)
@@ -162,10 +165,14 @@ namespace CityGame.Boats
                 throttle = 0f;
                 steer = 0f;
             }
+            // An engine and a rudder need a moment.
+            power = Mathf.MoveTowards(power, throttle, PowerPerSecond * dt);
             if (capsized.Value || crew.Value.Driver == BoatCrew.Empty && now.speed == 0f)
             {
                 now.speed = 0f;
                 now.turning = 0f;
+                now.slip = 0f;
+                power = 0f;
             }
             else if (entry.anchored)
             {
@@ -175,9 +182,14 @@ namespace CityGame.Boats
             }
             else
             {
-                entry.fuel = Mathf.Max(0f, entry.fuel - BoatMotion.Step(ref now, Spec, throttle, steer, entry.fuel > 0f, dt, free));
+                entry.fuel = Mathf.Max(0f, entry.fuel - BoatMotion.Step(ref now, Spec, power, steer, entry.fuel > 0f, dt, free));
             }
             entry.pose = now;
+            BoatHelm does = BoatHelm.Of(power, steer, Spec.UsesFuel ? entry.fuel / Spec.fuelLitres : 0f);
+            if (!helm.Value.Equals(does))
+            {
+                helm.Value = does;
+            }
             if (!pose.Value.Equals(now))
             {
                 pose.Value = now;
@@ -260,55 +272,14 @@ namespace CityGame.Boats
                 Follow(pose.Value, dt);
             }
             Float(dt);
-            if (shown.speed != 0f && !HeadlessMode.Active)
-            {
-                BoatSpec spec = Spec;
-                Vector3 way = shown.Forward * shown.speed;
-                WaterEffects.Touch(GetInstanceID(), WaterThing.Boat, new Vector3(shown.x, 0f, shown.z) + way.normalized * (spec.length * 0.36f), way, spec.width, 0f);
-            }
             if (Local == this)
             {
                 LocalHelm();
             }
             if (!HeadlessMode.Active)
             {
-                UpdateView();
+                UpdateView(dt);
             }
-        }
-
-        private void Follow(in BoatPose at, float dt)
-        {
-            Vector3 lead = at.Forward * (at.speed * SmoothSeconds);
-            if (Mathf.Abs(shown.x - at.x) + Mathf.Abs(shown.z - at.z) > 12f)
-            {
-                shown = at;
-                smoothing = default;
-                return;
-            }
-            shown.x = Mathf.SmoothDamp(shown.x, at.x + lead.x, ref smoothing.x, SmoothSeconds, 100f, dt);
-            shown.z = Mathf.SmoothDamp(shown.z, at.z + lead.z, ref smoothing.z, SmoothSeconds, 100f, dt);
-            shown.yaw = Mathf.SmoothDampAngle(shown.yaw, at.yaw, ref smoothing.yaw, SmoothSeconds, 400f, dt);
-            shown.speed = at.speed;
-            shown.turning = at.turning;
-        }
-
-        /// <summary>On the waves: the height in the middle, the slope from bow to stern and from side to side.</summary>
-        private void Float(float dt)
-        {
-            BoatSpec spec = Spec;
-            float clock = SeaWaves.Clock;
-            Vector3 f = shown.Forward * (spec.length * 0.4f);
-            Vector3 r = new Vector3(shown.Forward.z, 0f, -shown.Forward.x) * (spec.width * 0.8f);
-            float bow = SeaWaves.At(shown.x + f.x, shown.z + f.z, clock);
-            float stern = SeaWaves.At(shown.x - f.x, shown.z - f.z, clock);
-            float right = SeaWaves.At(shown.x + r.x, shown.z + r.z, clock);
-            float left = SeaWaves.At(shown.x - r.x, shown.z - r.z, clock);
-            float pitch = Mathf.Atan2(stern - bow, spec.length * 0.8f) * Mathf.Rad2Deg;
-            float bank = Mathf.Atan2(right - left, spec.width * 1.6f) * Mathf.Rad2Deg - shown.turning * Mathf.Clamp01(shown.speed / spec.topSpeed) * 0.25f;
-            float lift = spec.UsesFuel && !spec.capsizes ? 1f : 3.5f;
-            pitch -= Mathf.Clamp01(shown.speed / spec.topSpeed) * lift;
-            roll = capsized.Value ? Mathf.MoveTowards(roll, 172f, CapsizeSpeed * dt) : bank;
-            transform.SetPositionAndRotation(new Vector3(shown.x, MapLayout.WaterLevel + (bow + stern) * 0.5f, shown.z), Quaternion.Euler(pitch, shown.yaw, roll));
         }
 
         private void LocalHelm()

@@ -22,6 +22,18 @@ namespace CityGame.Boats
         /// <summary>Degrees per second at a good speed.</summary>
         public float turn;
 
+        /// <summary>How well it holds its line in a turn, per second: a deep hull slides less.</summary>
+        public float keel;
+
+        /// <summary>The speed at which it climbs onto its own wave and starts to plane, 0 for a boat that never does.</summary>
+        public float climbs;
+
+        /// <summary>Degrees it leans into a turn for every degree per second at full speed. Below 0 it leans outwards, like a heavy boat.</summary>
+        public float lean;
+
+        /// <summary>How quickly it follows the waves, per second.</summary>
+        public float lively;
+
         /// <summary>0 = rowed.</summary>
         public float fuelLitres;
         public float litresPerMinute;
@@ -43,18 +55,18 @@ namespace CityGame.Boats
         {
             new BoatSpec
             {
-                id = "rowboat", name = "Rowing boat", length = 3.6f, width = 1.4f, height = 0.8f, draft = 0.2f, topSpeed = 2.4f, acceleration = 1.1f, turn = 45f, capsizes = true,
+                id = "rowboat", name = "Rowing boat", length = 3.6f, width = 1.4f, height = 0.8f, draft = 0.2f, topSpeed = 2.4f, acceleration = 1.1f, turn = 45f, keel = 2.2f, lean = 0.08f, lively = 7f, capsizes = true,
                 seats = new[] { new Vector3(0f, -0.12f, 0.05f), new Vector3(0f, -0.12f, -1.05f), new Vector3(0f, -0.12f, 1.0f) }
             },
             new BoatSpec
             {
-                id = "motorboat", name = "Small motorboat", length = 5.6f, width = 2.1f, height = 1.3f, draft = 0.35f, topSpeed = 11f, acceleration = 2.4f, turn = 38f, fuelLitres = 60f,
+                id = "motorboat", name = "Small motorboat", length = 5.6f, width = 2.1f, height = 1.3f, draft = 0.35f, topSpeed = 11f, acceleration = 3f, turn = 42f, keel = 3.2f, climbs = 4.5f, lean = 0.42f, lively = 8f, fuelLitres = 60f,
                 litresPerMinute = 1.5f, capsizes = true,
                 seats = new[] { new Vector3(-0.45f, 0f, 0.1f), new Vector3(0.45f, 0f, 0.1f), new Vector3(-0.45f, 0f, -1.35f), new Vector3(0.45f, 0f, -1.35f) }
             },
             new BoatSpec
             {
-                id = "yacht", name = "Yacht with a cabin", length = 12.9f, width = 4f, height = 3.4f, draft = 0.55f, topSpeed = 9f, acceleration = 1.1f, turn = 20f, fuelLitres = 300f,
+                id = "yacht", name = "Yacht with a cabin", length = 12.9f, width = 4f, height = 3.4f, draft = 0.55f, topSpeed = 9f, acceleration = 1.1f, turn = 20f, keel = 2.6f, lean = -0.16f, lively = 2.6f, fuelLitres = 300f,
                 litresPerMinute = 4f, seats = YachtPlan.Seats, yaws = YachtPlan.Yaws, walkers = 12
             }
         };

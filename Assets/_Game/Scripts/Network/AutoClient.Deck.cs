@@ -37,6 +37,15 @@ namespace CityGame.Network
                 case "deckto":
                     yield return DeckTo(new Vector2(Number(words, 1), Number(words, 2)));
                     break;
+                case "decklook":
+                    // decklook x y z: a point in the space of the vehicle one is in.
+                    Transform root = Self.GetComponent<PlayerController>().Mount?.Vehicle;
+                    if (root != null)
+                    {
+                        Self.GetComponent<PlayerView>().TestLookAt(root.TransformPoint(new Vector3(Number(words, 1), Number(words, 2), Number(words, 3))));
+                    }
+                    yield return new WaitForSecondsRealtime(0.4f);
+                    break;
                 case "deckuse":
                     yield return DeckUseStep((int)Number(words, 1));
                     break;

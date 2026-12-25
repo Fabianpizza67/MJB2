@@ -262,6 +262,11 @@ namespace CityGame.Characters
             {
                 inputs.stance = Stance.Stoop;
             }
+            if (inputs.stance == Stance.None && mount is Boats.BoatMount boat)
+            {
+                inputs.stance = boat.Stance;
+                inputs.arms = boat.Arms;
+            }
             if (inputs.stance == Stance.None && !inputs.seated && !inputs.carried && Player.Movement.SwimRules.Swimming(transform.position.y, CityGame.World.MapLayout.WaterLevel))
             {
                 inputs.stance = Stance.Swim;

@@ -129,6 +129,15 @@ namespace CityGame.Vehicles
         /// <summary>The last forces worked out (shown in the raw input view so they can be checked without a wheel).</summary>
         public static WheelForces Last { get; private set; }
 
+        /// <summary>The forces of something else with a wheel (a boat), told every frame while somebody steers it.</summary>
+        public static void Tell(in WheelForceSituation now)
+        {
+            other = now;
+            otherFrame = Time.frameCount;
+        }
+
+        private static WheelForceSituation other;
+        private static int otherFrame = -10;
         private static VehicleForceFeedback instance;
         private static bool? on;
         private static bool? inverted;
@@ -217,19 +226,20 @@ namespace CityGame.Vehicles
             {
                 CloseBackend(false);
             }
-            if (car == null || !car.IsLocalDriver || car.Simulator == null || strength <= 0f || !Application.isFocused || Core.UiFocus.IsOpen)
+            bool elsewhere = Time.frameCount - otherFrame <= 1;
+            bool drives = car != null && car.IsLocalDriver && car.Simulator != null;
+            if (!drives && !elsewhere || strength <= 0f || !Application.isFocused || Core.UiFocus.IsOpen)
             {
                 Release();
                 return;
             }
             OpenBackend();
             fade = Mathf.MoveTowards(fade, 1f, Time.unscaledDeltaTime / FadeInSeconds);
-            VehicleSnapshot shown = car.Shown;
-            Send(WheelForceModel.Compute(Situation(car, shown), new WheelForceStrengths
+            Send(WheelForceModel.Compute(drives ? Situation(car, car.Shown) : other, new WheelForceStrengths
             {
                 overall = strength * fade, spring = SpringStrength, tyres = TyreStrength, road = RoadStrength, jolts = JoltStrength
             }));
-            Rumble(Mathf.Clamp01(Mathf.Max(Last.vibration, Mathf.Clamp01(shown.slip - 0.3f) * SlideRumble * strength)));
+            Rumble(Mathf.Clamp01(Mathf.Max(Last.vibration, drives ? Mathf.Clamp01(car.Shown.slip - 0.3f) * SlideRumble * strength : 0f)));
         }
 
         private void RunTest()

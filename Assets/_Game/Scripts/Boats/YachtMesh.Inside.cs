@@ -141,9 +141,13 @@ namespace CityGame.Boats
                 float a = at[i * 2];
                 float b = at[i * 2 + 1];
                 float x = half[i * 2];
-                m.Kind = SurfaceKind.Wood;
-                m.Face(new Vector3(-x, y0, a), new Vector3(-x, y0, b), new Vector3(x, y0, b), new Vector3(x, y0, a), Vector3.up, Oak);
-                m.Kind = SurfaceKind.Plain;
+                if (i < 2)
+                {
+                    // Under the head of the bed there is nothing to see.
+                    m.Kind = SurfaceKind.Wood;
+                    m.Face(new Vector3(-x, y0, a), new Vector3(-x, y0, b), new Vector3(x, y0, b), new Vector3(x, y0, a), Vector3.up, Oak);
+                    m.Kind = SurfaceKind.Plain;
+                }
                 m.Face(new Vector3(-x, y1, a), new Vector3(-x, y1, b), new Vector3(x, y1, b), new Vector3(x, y1, a), Vector3.down, White);
                 for (int s = -1; s <= 1; s += 2)
                 {

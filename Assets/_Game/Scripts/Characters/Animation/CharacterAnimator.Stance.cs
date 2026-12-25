@@ -21,7 +21,13 @@ namespace CityGame.Characters.Animation
         Swim = 6,
 
         /// <summary>Bent under a low roof. Follows from the place, it is never sent.</summary>
-        Stoop = 7
+        Stoop = 7,
+
+        /// <summary>Sitting with a steering wheel in the hands. Follows from the seat, it is never sent.</summary>
+        Helm = 8,
+
+        /// <summary>Sitting with an oar in each hand. Follows from the seat, it is never sent.</summary>
+        Row = 9
     }
 
     /// <summary>Hands up, handcuffs, lying down, carrying and aiming.</summary>
@@ -105,6 +111,23 @@ namespace CityGame.Characters.Animation
                     layer.Add(Bone.ShinRight, 48f, 0f, 0f);
                     layer.Set(Bone.UpperArmRight, -70f, 0f, 38f);
                     layer.hipsOffset += new Vector3(0f, -0.13f, 0f);
+                    break;
+                case Stance.Helm:
+                    layer.Set(Bone.UpperArmLeft, -48f + Inputs.arms * 9f, 0f, 4f);
+                    layer.Set(Bone.UpperArmRight, -48f - Inputs.arms * 9f, 0f, -4f);
+                    layer.Set(Bone.ForearmLeft, -36f, 0f, 8f);
+                    layer.Set(Bone.ForearmRight, -36f, 0f, -8f);
+                    break;
+                case Stance.Row:
+                    // The hands go against the blades: in front of the chest while these are behind.
+                    float reach = -Mathf.Cos(Inputs.arms * 2f * Mathf.PI);
+                    float lift = Mathf.Sin(Inputs.arms * 2f * Mathf.PI) * 7f;
+                    layer.Set(Bone.UpperArmLeft, -34f - reach * 22f - lift, 0f, -8f);
+                    layer.Set(Bone.UpperArmRight, -34f - reach * 22f - lift, 0f, 8f);
+                    layer.Set(Bone.ForearmLeft, -58f + reach * 26f, 0f, 0f);
+                    layer.Set(Bone.ForearmRight, -58f + reach * 26f, 0f, 0f);
+                    layer.Add(Bone.Spine, 6f + reach * 11f, 0f, 0f);
+                    layer.Add(Bone.Head, -reach * 8f, 0f, 0f);
                     break;
                 case Stance.Aim:
                     layer.Set(Bone.UpperArmRight, -82f + Mathf.Clamp(lookPitch, -40f, 40f), 0f, -6f);

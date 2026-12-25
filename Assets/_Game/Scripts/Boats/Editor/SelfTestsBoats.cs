@@ -97,12 +97,42 @@ namespace CityGame.Boats.EditorTools
                 Check(spec.Places <= BoatCrew.Max && Resources.Load<GameObject>(BoatNet.PrefabResource) != null, spec.id + " has seats and a prefab");
                 Check(BoatMesh.Build(spec, BoatPaints.Colours[1]).ToMesh("t").vertexCount > 100, spec.id + " has a model");
             }
+            foreach (BoatSpec spec in BoatSpec.All)
+            {
+                // Along a pier on the right, with a post of it just in front of the bow, and steering away.
+                Func<BoatPose, bool> pier = p => ClearOfPier(p, spec);
+                BoatPose s = new BoatPose { x = -spec.width * 0.5f - spec.length * 0.045f, yaw = 4f };
+                Check(pier(s), spec.id + " starts next to the pier");
+                bool inside = false;
+                for (int i = 0; i < 60 * 25; i++)
+                {
+                    BoatMotion.Step(ref s, spec, 1f, s.yaw < 90f || s.yaw > 320f ? -1f : 0f, true, 1f / 60f, pier);
+                    inside |= !pier(s);
+                }
+                Check(!inside && s.x < -spec.width * 2f && s.z > spec.length, spec.id + " gets away from a pier: " + s.x + ", " + s.z);
+            }
             BoatPose dry = default;
             for (int i = 0; i < 60 * 30; i++)
             {
                 BoatMotion.Step(ref dry, BoatSpec.Of("motorboat"), 1f, 0f, false, 1f / 60f, p => true);
             }
             Check(dry.speed > 0.8f && dry.speed < 2f, "without petrol one can still paddle: " + dry.speed);
+        }
+
+        private static bool ClearOfPier(BoatPose p, BoatSpec spec)
+        {
+            Vector3 ahead = p.Forward;
+            Vector3 right = new Vector3(ahead.z, 0f, -ahead.x);
+            for (int i = 0; i < 4; i++)
+            {
+                Vector3 corner = new Vector3(p.x, 0f, p.z) + ahead * (spec.length * (i < 2 ? 0.5f : -0.5f)) + right * (spec.width * (i % 2 == 0 ? 0.5f : -0.5f));
+                if (corner.x > 0f)
+                {
+                    return false;
+                }
+            }
+            Vector3 post = new Vector3(-0.2f - p.x, 0f, spec.length * 0.5f + 0.3f - p.z);
+            return Mathf.Abs(Vector3.Dot(post, ahead)) > spec.length * 0.5f || Mathf.Abs(Vector3.Dot(post, right)) > spec.width * 0.5f;
         }
 
         private static void Places()

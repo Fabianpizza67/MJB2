@@ -200,6 +200,22 @@ namespace CityGame.Vehicles
             return null;
         }
 
+        /// <summary>What the wheel said last in something that is not a car.</summary>
+        public static WheelReading LastMix { get; private set; }
+
+        /// <summary>For a boat or a bus: the pedals and the wheel count together with the keys, whichever does more.</summary>
+        public static void Mix(ref float push, ref float turn)
+        {
+            if (!Instance.TryRead(Time.deltaTime, out WheelReading wheel))
+            {
+                return;
+            }
+            LastMix = wheel;
+            float pedals = wheel.throttle - wheel.brake;
+            push = Mathf.Abs(pedals) > Mathf.Abs(push) ? pedals : push;
+            turn = Mathf.Abs(wheel.steer) > Mathf.Abs(turn) ? Mathf.Clamp(wheel.steer, -1f, 1f) : turn;
+        }
+
         public bool TryRead(float deltaTime, out WheelReading reading)
         {
             reading = default;

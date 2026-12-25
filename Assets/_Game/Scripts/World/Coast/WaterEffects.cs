@@ -11,7 +11,10 @@ namespace CityGame.World.Coast
     {
         Person = 0,
         Car = 1,
-        Boat = 2
+        Boat = 2,
+
+        /// <summary>The water behind a propeller: a narrow track without drops.</summary>
+        Propeller = 3
     }
 
     /// <summary>
@@ -160,6 +163,17 @@ namespace CityGame.World.Coast
             }
         }
 
+        /// <summary>One splash: an oar, a bow that comes down, an anchor. Half as many drops on Low.</summary>
+        public static void Splash(Vector3 at, int count, float round, float up, float size)
+        {
+            Camera eye = instance != null ? Camera.main : null;
+            if (eye != null && (eye.transform.position - at).sqrMagnitude < Reach * Reach * 0.25f)
+            {
+                at.y = Surface(at);
+                instance.Burst(at, QualityTier.Current == GraphicsPreset.Low ? (count + 1) / 2 : count, round, up, size);
+            }
+        }
+
         private void Touched(int id, WaterThing thing, Vector3 at, Vector3 way, float width, float fall)
         {
             Camera eye = Camera.main;
@@ -189,9 +203,9 @@ namespace CityGame.World.Coast
                 t.first = 0;
                 t.owed = 0f;
                 tracks.Add(t);
-                if (thing != WaterThing.Boat && fall > 0.8f)
+                if (thing != WaterThing.Boat && thing != WaterThing.Propeller && fall > 0.8f)
                 {
-                    Splash(at, Mathf.RoundToInt((thing == WaterThing.Car ? 26f : 9f) * Mathf.Clamp(fall * 0.35f, 0.6f, 2.2f)), width * 0.5f, Mathf.Clamp(fall * 0.6f, 1.6f, 5f), thing == WaterThing.Car ? 0.34f : 0.16f);
+                    Burst(at, Mathf.RoundToInt((thing == WaterThing.Car ? 26f : 9f) * Mathf.Clamp(fall * 0.35f, 0.6f, 2.2f)), width * 0.5f, Mathf.Clamp(fall * 0.6f, 1.6f, 5f), thing == WaterThing.Car ? 0.34f : 0.16f);
                 }
             }
             t.thing = thing;
@@ -208,7 +222,7 @@ namespace CityGame.World.Coast
             return MapLayout.WaterLevel + SeaWaves.At(p.x, p.z, SeaWaves.Clock);
         }
 
-        private void Splash(Vector3 at, int count, float round, float up, float size)
+        private void Burst(Vector3 at, int count, float round, float up, float size)
         {
             ParticleSystem.EmitParams e = new ParticleSystem.EmitParams();
             for (int i = 0; i < count; i++)
@@ -224,7 +238,7 @@ namespace CityGame.World.Coast
 
         private static float Life(WaterThing thing)
         {
-            return thing == WaterThing.Boat ? 7f : thing == WaterThing.Car ? 3.5f : 2.2f;
+            return thing == WaterThing.Boat ? 7f : thing == WaterThing.Propeller ? 4f : thing == WaterThing.Car ? 3.5f : 2.2f;
         }
 
         private void LateUpdate()
@@ -285,10 +299,10 @@ namespace CityGame.World.Coast
                 t.places[next] = t.at;
                 t.sides[next] = new Vector3(t.way.z, 0f, -t.way.x);
                 t.born[next] = Time.time;
-                t.strength[next] = Mathf.Clamp01(t.speed / (t.thing == WaterThing.Boat ? 5f : 2f));
+                t.strength[next] = Mathf.Clamp01(t.speed / (t.thing == WaterThing.Boat ? 5f : t.thing == WaterThing.Propeller ? 4f : 2f));
                 t.count++;
             }
-            float rate = t.thing == WaterThing.Boat ? Mathf.Max(0f, t.speed - 3f) * 7f : t.thing == WaterThing.Car ? t.speed * 8f : t.speed * 3.5f;
+            float rate = t.thing == WaterThing.Propeller ? 0f : t.thing == WaterThing.Boat ? Mathf.Max(0f, t.speed - 3f) * 7f : t.thing == WaterThing.Car ? t.speed * 8f : t.speed * 3.5f;
             t.owed += rate * dt;
             ParticleSystem.EmitParams e = new ParticleSystem.EmitParams();
             while (t.owed >= 1f)
@@ -367,7 +381,7 @@ namespace CityGame.World.Coast
                     continue;
                 }
                 float life = Life(t.thing);
-                float spread = t.thing == WaterThing.Boat ? 0.75f : 0.4f;
+                float spread = t.thing == WaterThing.Boat ? 0.75f : t.thing == WaterThing.Propeller ? 0.2f : 0.4f;
                 bool moving = Time.time - t.touched < 0.25f;
                 int rows = t.count + (moving ? 1 : 0);
                 float along = 0f;

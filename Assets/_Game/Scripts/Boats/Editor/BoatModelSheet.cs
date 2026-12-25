@@ -49,18 +49,26 @@ namespace CityGame.Boats.EditorTools
                 GameObject yacht = Root(scene, "Yacht");
                 BoatMesh.Show(yacht.transform, BoatSpec.Of("yacht"), 0);
                 IslandWorld.MeshObject(yacht.transform, "Inside", YachtMesh.Inside().ToMesh("Inside"), IslandWorld.Material, false);
+                new BoatDash(yacht.transform, BoatSpec.Of("yacht")).Sample();
                 Sheet(cam, "yacht", new View(11f, 4.5f, 9f, 0f, 0.9f, 0f, 45f), new View(-9f, 4f, -11f, 0f, 0.9f, 0f, 45f), new View(12f, 1.2f, 0f, 0f, 1f, 0f, 55f),
                     new View(0.4f, 2.4f, -4.6f, 0f, 1.6f, 0f), new View(0.1f, 2.45f, -2.3f, -0.4f, 1.5f, 1.5f, 75f), new View(0.1f, 2.45f, 0.8f, 0.5f, 1.6f, -2.5f, 75f),
-                    new View(-0.75f, 2.18f, 0.94f, -0.75f, 1.75f, 3f, 75f), new View(0.85f, 1.9f, 1f, 0.6f, 0.3f, 3f, 75f), new View(0.6f, 1.2f, 2.4f, -0.3f, 0.1f, 4.6f, 80f));
+                    new View(-0.75f, 2.18f, 0.94f, -0.75f, 1.75f, 3f, 75f), new View(0.85f, 1.9f, 1f, 0.6f, 0.3f, 3f, 75f), new View(0.6f, 1.2f, 2.4f, -0.3f, 0.1f, 4.6f, 80f), new View(-0.75f, 2.18f, 0.94f, -0.75f, 1.8f, 1.84f, 55f));
                 Object.DestroyImmediate(yacht);
 
                 GameObject small = Root(scene, "Small");
                 GameObject row = Root(scene, "Row");
                 BoatMesh.Show(small.transform, BoatSpec.Of("motorboat"), 1);
                 BoatMesh.Show(row.transform, BoatSpec.Of("rowboat"), 0);
+                new BoatDash(small.transform, BoatSpec.Of("motorboat")).Sample();
+                IslandWorld.MeshObject(small.transform, "Engine", SmallBoatMesh.Outboard().ToMesh("Outboard"), IslandWorld.Material, false).transform.localPosition = SmallBoatMesh.Engine;
+                BoatOars oars = new BoatOars(row.transform);
+                for (int i = 0; i < 30; i++)
+                {
+                    oars.Move(row.transform, 1f, 0f, 0.02f);
+                }
                 row.transform.position = new Vector3(60f, 0f, 0f);
                 Sheet(cam, "boats", new View(5f, 2.4f, 5f, 0f, 0.3f, 0f, 45f), new View(-4.5f, 2.6f, -5f, 0f, 0.3f, 0f, 45f), new View(-0.45f, 1.2f, 0.18f, -0.45f, 0.75f, 2f),
-                    new View(63.5f, 1.8f, 3.2f, 60f, 0.1f, 0f, 45f), new View(57f, 2f, -3f, 60f, 0.1f, 0f, 45f), new View(60f, 1.08f, 0.13f, 60f, 0.4f, 2f));
+                    new View(63.5f, 1.8f, 3.2f, 60f, 0.1f, 0f, 45f), new View(57f, 2f, -3f, 60f, 0.1f, 0f, 45f), new View(60f, 1.08f, 0.13f, 60f, 0.4f, 2f), new View(-0.45f, 1.2f, 0.18f, -0.42f, 0.8f, 0.78f, 55f));
                 Object.DestroyImmediate(small);
                 Object.DestroyImmediate(row);
 

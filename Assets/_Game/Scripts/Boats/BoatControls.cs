@@ -1,4 +1,5 @@
 using CityGame.Core;
+using CityGame.Vehicles;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -8,6 +9,7 @@ namespace CityGame.Boats
     public sealed class BoatControls : MonoBehaviour
     {
         private const float StaySeconds = 0.4f;
+        private const string AnchorAction = "Vehicle/Handbrake";
         private static BoatControls instance;
 
         /// <summary>Push and turn of a play test, instead of the keys.</summary>
@@ -17,8 +19,10 @@ namespace CityGame.Boats
         private InputAction back;
         private InputAction steer;
         private InputAction enterExit;
+        private InputAction anchor;
         private BoatNet last;
         private float enteredAt;
+        private bool steered;
 
         public static void Ensure(InputActionAsset controls)
         {
@@ -33,6 +37,7 @@ namespace CityGame.Boats
             instance.back = Find(controls, "Vehicle/Brake");
             instance.steer = Find(controls, "Vehicle/Steer");
             instance.enterExit = Find(controls, "Player/EnterExit");
+            instance.anchor = Find(controls, AnchorAction);
         }
 
         private static InputAction Find(InputActionAsset controls, string name)
@@ -57,6 +62,7 @@ namespace CityGame.Boats
             {
                 push = Mathf.Clamp(instance.forward.ReadValue<float>() - instance.back.ReadValue<float>(), -1f, 1f);
                 turn = Mathf.Clamp(instance.steer.ReadValue<float>(), -1f, 1f);
+                VehicleWheelInput.Mix(ref push, ref turn);
             }
         }
 
@@ -73,7 +79,23 @@ namespace CityGame.Boats
                     forward.Enable();
                     back.Enable();
                     steer.Enable();
+                    anchor.Enable();
                 }
+            }
+            bool steers = boat != null && boat.IsSpawned && boat.Crew.Driver == boat.NetworkManager.LocalClientId;
+            if (steers && !steered && boat.Walkable)
+            {
+                GameMessages.Show("You are at the helm.  " + InputLabels.Key(AnchorAction) + ": anchor   " + InputLabels.Key("Player/EnterExit") + ": stand up");
+            }
+            steered = steers;
+            if (steers && boat.Spec.UsesFuel && VehicleWheelInput.Instance.Device != null)
+            {
+                WheelReading wheel = VehicleWheelInput.LastMix;
+                VehicleForceFeedback.Tell(boat.Feels(wheel.angle, wheel.lockAngle));
+            }
+            if (steers && boat.Walkable && Listens && anchor.WasPressedThisFrame())
+            {
+                boat.RequestAnchor();
             }
             if (boat != null && Listens && enterExit.WasPressedThisFrame() && Time.unscaledTime - enteredAt > StaySeconds)
             {

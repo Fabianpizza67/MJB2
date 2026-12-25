@@ -3164,3 +3164,15 @@ Protocol 24. One new table (migration 034), nothing existing changes. Build 17 s
 - **Destination:** the line is a circle, so a sign that says where it goes needs two ends. Until Town hall the bus says "Town hall", after it "Market square"; also on the front and the side.
 - **Dashboard:** a speed dial, a dial for early and late, lamps for the doors and the sign, a screen with the timetable and the passengers, and a wheel that turns along. It is only drawn within 16 metres.
 - The bars to hold hang above the seats now, they were in front of the new screen.
+
+### All boats
+- **Handling:** a boat slides outwards in a turn and loses some speed there; the small motorboat first pushes a wave in front of it and then planes, so it hangs back a little around 16 km/h and lifts its bow. It leans into a turn, the heavy yacht leans a little outwards. Engine power comes up in about half a second.
+  Top speeds, prices and fuel are the same as before.
+- **At a pier:** a boat that is held by a pier or a post while somebody pushes the throttle is pushed off sideways, half a metre per second, to the side with room. Before this one could lie against a post at full
+  throttle and not get away without reversing.
+- **Rowing:** two oars that really row, each side for itself. Steering without rowing turns the boat on the spot, one oar forward and one back. No engine sound, no dashboard and no speedometer. The person rows facing forward, so one can see where the boat goes.
+- **Dashboards** of the motorboat and the yacht: speed in km/h, engine speed, heading, depth (red when it gets shallow), fuel, and on the yacht the anchor. They are made of the same parts as the one of the bus and are only drawn within 9 metres.
+- **Steering wheels** work in boats and in the bus with the setup that was made for cars, together with the pedals. In a boat the wheel gets heavier with speed and shakes with the waves and with bumps. This was not tried with a real wheel.
+- **Water:** foam behind the propeller (not on Low), splashes of the oars, the bow, bumps and the anchor, on Low with half the drops. All sounds are made from numbers, like those of the bus.
+- What the person at the helm does (push, turn, fuel in percent) is now sent to everybody near, in steps of a tenth, because the oars, the engine and the sound need it.
+- **The anchor** also has a key at the helm: the one of the handbrake.

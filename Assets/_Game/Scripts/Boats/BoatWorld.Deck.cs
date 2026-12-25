@@ -60,7 +60,7 @@ namespace CityGame.Boats
             crew[place] = client;
             Crew(b, crew);
             life.Notify(player.owner, LifeView.Task);
-            return place > 0 ? null : b.anchored ? "You are at the helm. The anchor is down." : "You are at the helm. Steer it like a car.";
+            return place == 0 && b.anchored ? "You are at the helm. The anchor is down." : null;
         }
 
         /// <summary>Up from a seat of a boat with room to walk. Null also when nobody can walk there.</summary>

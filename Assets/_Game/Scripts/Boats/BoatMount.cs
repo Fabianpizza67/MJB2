@@ -12,10 +12,15 @@ namespace CityGame.Boats
         private const float EyeHeight = 1.2f;
         private readonly Vector3 feet;
         private readonly float yaw;
+        private readonly BoatNet boat;
+        private readonly bool helm;
 
-        public BoatMount(Transform root, Vector3 feet, float yaw = 0f)
+        public BoatMount(BoatNet boat, Vector3 feet, float yaw, bool helm)
         {
+            Transform root = boat.transform;
             Vehicle = root;
+            this.boat = boat;
+            this.helm = helm;
             this.feet = feet;
             this.yaw = yaw;
             Transform eye = new GameObject("Eye").transform;
@@ -24,6 +29,12 @@ namespace CityGame.Boats
             eye.localRotation = Quaternion.Euler(0f, yaw, 0f);
             EyeAnchor = eye;
         }
+
+        /// <summary>What the arms do here: hold the oars, hold the wheel, or nothing.</summary>
+        public Stance Stance => !helm || boat.Capsized ? Stance.None : boat.Spec.UsesFuel ? Stance.Helm : Stance.Row;
+
+        /// <summary>For the arms: where the stroke is (0 to 1), or how far the wheel is turned (-1 to 1).</summary>
+        public float Arms => boat.Spec.UsesFuel ? boat.Helm.Turn : boat.Stroke;
 
         public Transform Vehicle { get; }
         public Vector3 SeatPosition => Vehicle.TransformPoint(feet);

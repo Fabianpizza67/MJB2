@@ -80,10 +80,15 @@ namespace CityGame.Rides
             {
                 return default;
             }
+            float push = Mathf.Clamp(instance.forward.ReadValue<float>() - instance.back.ReadValue<float>(), -1f, 1f);
+            float turn = Mathf.Clamp(instance.steer.ReadValue<float>(), -1f, 1f);
+            if (instance.last is Transit.BusNet)
+            {
+                Vehicles.VehicleWheelInput.Mix(ref push, ref turn);
+            }
             return new RideCommand
             {
-                push = Mathf.Clamp(instance.forward.ReadValue<float>() - instance.back.ReadValue<float>(), -1f, 1f),
-                turn = Mathf.Clamp(instance.steer.ReadValue<float>(), -1f, 1f), brake = instance.keys[(int)RideKey.Swap].IsPressed()
+                push = push, turn = turn, brake = instance.keys[(int)RideKey.Swap].IsPressed()
             };
         }
 

@@ -36,7 +36,7 @@ namespace CityGame.Boats
             bool light = paint.r > 180;
             BoatHull hull = new BoatHull
             {
-                half = YachtPlan.HalfAt, rim = RimAt, back = YachtPlan.Stern, front = YachtPlan.Bow, bottom = -0.75f, rake = 1.5f, waist = 0.88f, slices = 30, paint = paint,
+                half = YachtPlan.HalfAt, rim = RimAt, back = YachtPlan.Stern, front = YachtPlan.Bow, bottom = -0.95f, rake = 0.85f, waist = 0.94f, slices = 30, paint = paint,
                 stripe = light ? new Color32(34, 62, 96, 0) : White
             };
             hull.Build(m);

@@ -85,7 +85,7 @@ namespace CityGame.Player
         public void TestLookAt(Vector3 point)
         {
             Vector3 way = point - playerCamera.transform.position;
-            way = controller.OnDeck != null ? controller.OnDeck.Vehicle.InverseTransformDirection(way) : way;
+            way = controller.OnDeck != null ? controller.OnDeck.Vehicle.InverseTransformDirection(way) : controller.Mount?.EyeAnchor != null ? controller.Mount.EyeAnchor.InverseTransformDirection(way) : way;
             yaw = Mathf.Repeat(Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg, 360f);
             pitch = Mathf.Clamp(-Mathf.Atan2(way.y, new Vector2(way.x, way.z).magnitude) * Mathf.Rad2Deg, minPitch, maxPitch);
         }

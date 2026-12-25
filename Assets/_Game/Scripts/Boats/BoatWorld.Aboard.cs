@@ -131,6 +131,7 @@ namespace CityGame.Boats
             BoatPose at = b.pose;
             at.speed = 0f;
             at.turning = 0f;
+            at.slip = 0f;
             if (dock >= 0 && Mathf.Abs(b.pose.speed) < 3f && World.Coast.CoastData.Current.docks[dock + 3] >= b.Spec.length && DockFree(dock, b))
             {
                 at = DockPose(dock);

@@ -64,7 +64,8 @@ namespace CityGame.UI
                 if (!string.IsNullOrEmpty(prompt))
                 {
                     GUIContent text = GuiText.Of(prompt);
-                    float wide = Mathf.Min(promptStyle.CalcSize(text).x, 620f);
+                    // A little wider than it says: on some window sizes the last word went to a line of its own.
+                    float wide = Mathf.Min(Mathf.Ceil(promptStyle.CalcSize(text).x) + 4f, 620f);
                     float tall = promptStyle.CalcHeight(text, wide);
                     GUI.Label(new Rect((width - wide) * 0.5f, height * 0.5f + 22f, wide, tall), text, promptStyle);
                     DrawProgress(interactor.Target.Progress, width * 0.5f, height * 0.5f + 34f + tall);
