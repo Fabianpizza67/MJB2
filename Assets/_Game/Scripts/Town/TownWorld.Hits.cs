@@ -390,7 +390,7 @@ namespace CityGame.Town
                 Vector2 p = roads.lanes[lane].At(s);
                 Vector3 at = new Vector3(p.x, 0f, p.y);
                 float far = Flat(at, near);
-                if (far > from * from && far < to * to && Hidden(at, false) && !Crowded(at, 10f))
+                if (far > from * from && far < to * to && (kind != TownKind.PoliceCar || PoliceMayAppear(at)) && Hidden(at, false) && !Crowded(at, 10f))
                 {
                     TownAgent a = AddVehicle(kind, roads, lane, s);
                     if (a != null)

@@ -78,6 +78,9 @@ namespace CityGame.Town
         public float hurry;
         public float faceYaw;
         public bool there;
+
+        /// <summary>Finds the way round houses to the goal. Null: straight on.</summary>
+        public FootRoute route;
     }
 
     /// <summary>Something that happened in the street and that people and police of the town react to.</summary>

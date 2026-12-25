@@ -15,7 +15,7 @@ namespace CityGame.Network
     /// <summary>
     /// Town steps of the test client: town (what is shown), townlook Kind [metres] (turns to the nearest one within so many metres, waits at most 20 s for it),
     /// frames seconds name (frame times and draw calls), cruise kmh seconds x z (drives the car it sits in to a point at a speed),
-    /// ram Kind seconds (drives the car it sits in at the nearest one), admintab number (opens F10 there, for admins).
+    /// ram Kind seconds (drives the car it sits in at the nearest one), townshow Kind metres turned [speed] (puts one there, only on this screen), admintab number (opens F10 there, for admins).
     /// </summary>
     public partial class AutoClient
     {
@@ -46,6 +46,27 @@ namespace CityGame.Network
                         yield return null;
                     }
                     Say("townlook " + words[1] + (found ? " at " + Vector3.Distance(at, self.position).ToString("F0", CultureInfo.InvariantCulture) + " m" : ": none"));
+                    break;
+                }
+                case "townshow":
+                {
+                    TownKind kind = (TownKind)System.Enum.Parse(typeof(TownKind), words[1]);
+                    Vector3 ahead = self.position + self.forward * Number(words, 2);
+                    float turned = self.eulerAngles.y + Number(words, 3);
+                    float speed = words.Length > 4 ? Number(words, 4) : 0f;
+                    for (int i = 0; i < 12; i++)
+                    {
+                        TownMove move = new TownMove { at = ahead + Quaternion.Euler(0f, turned, 0f) * Vector3.forward * (speed * i * 0.1f), yaw = turned, speed = speed };
+                        if (i == 0)
+                        {
+                            TownScene.Came(new TownLook { id = (ushort)(500 + (int)kind), kind = kind }, move);
+                        }
+                        else
+                        {
+                            TownScene.Moved((ushort)(500 + (int)kind), move, i);
+                        }
+                        yield return new WaitForSecondsRealtime(0.1f);
+                    }
                     break;
                 }
                 case "admintab":

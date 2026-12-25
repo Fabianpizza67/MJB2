@@ -17,7 +17,7 @@ namespace CityGame.Town
         /// <summary>How long nobody may see them before they have escaped.</summary>
         private double EscapeSeconds(TownCase c)
         {
-            return Rules.escape_seconds + Rules.hunt_seconds * (c.serious ? 1.5d : 1d);
+            return (Rules.escape_seconds + Rules.hunt_seconds * PoliceForce.Patience(c.level)) * (c.disguised ? DisguiseHelps : 1f);
         }
 
         /// <summary>Another patrol that happens to see somebody who is searched for joins in.</summary>
@@ -28,11 +28,12 @@ namespace CityGame.Town
                 return false;
             }
             TownAgent by = Witness(at);
-            if (by == null)
+            float metres = by != null ? SightOf(c, Drives(c.client), Clock()) : 0f;
+            if (by == null || Flat(by.now.at, at) > metres * metres)
             {
                 return false;
             }
-            if (by.look.kind == TownKind.PoliceCar && !by.busy && c.units.Count < MostUnits)
+            if (by.look.kind == TownKind.PoliceCar && !by.busy && c.units.Count < Rules.chase_cars_most)
             {
                 AddUnit(c, by);
             }
@@ -66,8 +67,10 @@ namespace CityGame.Town
                 }
                 else if (!b.look.HasValue || now > b.lookUntil || Flat(c.units[i].now.at, b.look.Value) < 14f * 14f)
                 {
-                    b.look = SearchSpot(c, now, i);
-                    b.lookUntil = now + SpotSeconds;
+                    // First to where they were seen, from there on around it.
+                    bool first = !b.look.HasValue && Flat(c.units[i].now.at, c.lastPlace) > SearchFrom * SearchFrom;
+                    b.look = first ? c.lastPlace : SearchSpot(c, now, i);
+                    b.lookUntil = now + (first ? SpotSeconds * 1.6d : SpotSeconds);
                     b.thinkIn = 0f;
                 }
             }
@@ -92,7 +95,11 @@ namespace CityGame.Town
         public string CaseText(ulong client)
         {
             TownCase c = CaseOf(client);
-            return c == null ? string.Empty : c.step != CaseStep.Chase ? "The police want to talk to you: stop and wait." : c.searching ? "The police search for you. Stay out of sight." : "The police are after you. Get out of their sight, or stop.";
+            if (c == null || c.step != CaseStep.Chase)
+            {
+                return c == null ? string.Empty : "The police want to talk to you: stop and wait.";
+            }
+            return c.searching ? "The police search for you. Stay out of sight; another car or other clothes help." : "The police are after you. Get out of their sight, or stop.";
         }
     }
 }

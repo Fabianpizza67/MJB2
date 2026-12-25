@@ -223,7 +223,7 @@ namespace CityGame.Town
         }
 
         /// <summary>Somebody of the town sees something: nothing solid in between.</summary>
-        private static bool LineOfSight(Vector3 from, Vector3 to)
+        public static bool LineOfSight(Vector3 from, Vector3 to)
         {
             return !Blocked(from + Vector3.up * 1.6f, to + Vector3.up * 1.2f);
         }

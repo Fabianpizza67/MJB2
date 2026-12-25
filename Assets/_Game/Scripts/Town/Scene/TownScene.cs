@@ -105,7 +105,17 @@ namespace CityGame.Town.Scene
                 cars += look.IsCar ? 1 : 0;
                 bikes += look.kind == TownKind.Bike ? 1 : 0;
             }
-            return "town: " + people + " people, " + cars + " cars, " + bikes + " bikes";
+            int officers = 0;
+            int police = 0;
+            string more = string.Empty;
+            for (int i = 0; i < instance.list.Count; i++)
+            {
+                TownKind kind = instance.list[i].Look.kind;
+                officers += kind == TownKind.Officer ? 1 : 0;
+                police += kind == TownKind.PoliceCar ? 1 : 0;
+                more += kind > TownKind.Bike ? ", " + kind : string.Empty;
+            }
+            return "town: " + people + " people, " + cars + " cars, " + bikes + " bikes; police: " + police + " cars, " + officers + " officers" + more;
         }
 
         /// <summary>The nearest of a kind that is shown, for the test client. False when there is none.</summary>
@@ -132,13 +142,20 @@ namespace CityGame.Town.Scene
             {
                 Went(look.id);
             }
-            TownView view = look.IsPerson ? Take(spareFigures) : look.IsCar ? (TownView)Take(spareCars) : Take(spareBikes);
+            TownView view = look.IsPerson ? Take(spareFigures) : look.IsCar ? (TownView)Take(spareCars) : look.kind == TownKind.Bike ? Take(spareBikes) : Special(look.kind);
             view.transform.SetParent(transform, false);
             view.gameObject.SetActive(true);
             view.Begin(look, move);
             Shadows(view);
             shown[look.id] = view;
             list.Add(view);
+        }
+
+        /// <summary>What is only there in a big chase is made when it is needed.</summary>
+        private static TownView Special(TownKind kind)
+        {
+            GameObject go = new GameObject(kind.ToString());
+            return kind == TownKind.Dog ? go.AddComponent<TownDog>() : kind == TownKind.Helicopter ? (TownView)go.AddComponent<TownHelicopter>() : go.AddComponent<TownSpikes>();
         }
 
         private void Shadows(TownView view)
@@ -202,7 +219,7 @@ namespace CityGame.Town.Scene
             {
                 TownView v = list[i];
                 v.Frame(eye, dt);
-                if (low && v.Distance < spots)
+                if (low && v.Distance < spots && v.Footprint.x > 0f)
                 {
                     TownBlobs.Add(v.transform.position, v.transform.eulerAngles.y, v.Footprint.x, v.Footprint.y);
                 }

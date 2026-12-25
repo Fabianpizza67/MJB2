@@ -33,6 +33,9 @@ namespace CityGame.Town
             public float hitKmh;
             public double searchedUntil;
             public string searchedFor;
+            public int searchedLevel;
+            public long searchedCar;
+            public int searchedClothes;
         }
 
         private readonly Dictionary<long, Eyed> eyed = new Dictionary<long, Eyed>();
@@ -90,6 +93,10 @@ namespace CityGame.Town
             {
                 Step(open[i], dt, now);
             }
+            Fly(dt, now);
+            WatchBlocks(now);
+            WatchStrays(now);
+            VictimsCall(now);
         }
 
         /// <summary>Officers on foot, and police cars that came for something and are not needed any more.</summary>
@@ -115,15 +122,15 @@ namespace CityGame.Town
             TownWatcher w = watchers[random.Next(watchers.Count)];
             if (officers < WantedPatrols())
             {
-                int place = HiddenPlace(w, PeopleFrom, PeopleTo);
-                if (place >= 0)
+                int place = HiddenPlace(w, Mathf.Min(Rules.police_appear_metres, PeopleTo - 12f), PeopleTo);
+                if (place >= 0 && PoliceMayAppear(walks.places[place]))
                 {
                     AddPerson(TownKind.Officer, walks.places[place], place);
                 }
             }
             if (cars < WantedPatrols())
             {
-                TownAgent car = Appear(TownKind.PoliceCar, w.at, 60f, CarsTo);
+                TownAgent car = Appear(TownKind.PoliceCar, w.at, Rules.police_appear_metres, CarsTo);
                 if (car != null)
                 {
                     car.busy = false;
@@ -203,7 +210,11 @@ namespace CityGame.Town
                 }
                 if (searched)
                 {
-                    Notice(p, by, e.searchedFor, 0L, true, now);
+                    if (!Remembers(e, p.client, true) && Flat(by.now.at, m.at) > FaceMetres * FaceMetres)
+                    {
+                        continue;
+                    }
+                    Notice(p, by, e.searchedFor, 0L, true, now, e.searchedLevel);
                 }
                 else if (stolen)
                 {
@@ -260,9 +271,10 @@ namespace CityGame.Town
                 }
                 TownAgent by = Witness(w.at);
                 // A face is only known from close by.
-                if (by != null && Flat(by.now.at, w.at) < 26f * 26f)
+                float known = searched && !Remembers(e, p.client, false) ? FaceMetres * 0.6f : 26f;
+                if (by != null && Flat(by.now.at, w.at) < known * known)
                 {
-                    Notice(p, by, searched ? e.searchedFor : "unpaid_fine", 0L, true, now);
+                    Notice(p, by, searched ? e.searchedFor : "unpaid_fine", 0L, true, now, searched ? e.searchedLevel : 0);
                 }
             }
         }
@@ -314,8 +326,8 @@ namespace CityGame.Town
             incident.reported = true;
             string offence = OffenceOf(incident.kind);
             bool serious = incident.kind != "crash" && incident.kind != "bike_theft" && incident.kind != "hit_person";
-            Notice(p, by, offence, life.OffenceCents(offence), serious, Clock());
-            if (incident.kind == "hit_person")
+            Notice(p, by, offence, life.OffenceCents(offence), serious, Clock(), PoliceForce.Level(incident.kind));
+            if (incident.kind == "hit_person" && !cases.ContainsKey(incident.client))
             {
                 CallPolice(incident);
             }
@@ -333,23 +345,32 @@ namespace CityGame.Town
             if (p != null && !Exempt(p) && !life.IsNewHere(p.owner) && incident.kind != "bike_theft" && !cases.ContainsKey(incident.client))
             {
                 Vector3? at = life.Where(incident.client);
+                string offence = OffenceOf(incident.kind);
+                int level = PoliceForce.Level(incident.kind);
                 bool stayed = incident.kind == "hit_person" && at.HasValue && Flat(at.Value, incident.at) < 45f * 45f;
-                if (!stayed)
+                if (OfficerNear(p, incident.at) != null || level < 3 || !at.HasValue)
                 {
-                    Search(p.owner, OffenceOf(incident.kind), now);
+                    // For a player officer who is close, or not worth a big search: whoever of the police sees them knows it.
+                    Search(p.owner, offence, level, now);
+                }
+                else if (stayed)
+                {
+                    // Whoever stays only gets a talk, unless they drove like mad.
+                    TownCase c = Begin(p, offence, life.OffenceCents(offence), Of(p.owner).hitKmh > 60f, level, now);
+                    c.step = CaseStep.Talk;
+                    c.stoppedAt = at.Value;
+                    return;
                 }
                 else
                 {
-                    // Whoever stays only gets a talk, unless they drove like mad.
-                    TownAgent unit = TakeUnit(incident.at);
-                    if (unit != null)
-                    {
-                        TownCase c = Begin(p, "reckless", life.OffenceCents("reckless"), Of(p.owner).hitKmh > 60f, now);
-                        c.step = CaseStep.Talk;
-                        c.stoppedAt = at.Value;
-                        AddUnit(c, unit);
-                        return;
-                    }
+                    // They come to where it happened and search from there. They do not know where somebody is now.
+                    TownCase c = Begin(p, offence, life.OffenceCents(offence), true, level, now);
+                    Hunt(c, now);
+                    c.lastPlace = incident.at;
+                    c.lastWay = (at.Value - incident.at) * 0.2f;
+                    c.seenAt = now - GuessSeconds;
+                    life.Tell(p.client, "Somebody called the police about you. They are on their way.");
+                    return;
                 }
             }
             TownAgent car = TakeUnit(incident.at);
@@ -364,16 +385,20 @@ namespace CityGame.Town
         /// <summary>Cars that go and have a look.</summary>
         private readonly List<KeyValuePair<TownAgent, double>> visits = new List<KeyValuePair<TownAgent, double>>();
 
-        private void Search(long owner, string offence, double now)
+        private void Search(long owner, string offence, int level, double now, TownCase c = null)
         {
             Eyed e = Of(owner);
+            e.searchedLevel = level;
+            e.searchedCar = c != null ? c.carSeen : CarOf(life.ClientOf(owner));
+            e.searchedClothes = c != null ? c.clothesSeen : ClothesOf(life.ClientOf(owner));
             e.searchedUntil = now + Rules.search_minutes * 60d;
             e.searchedFor = offence;
         }
 
         /// <summary>One of them noticed something. Warn, leave it to a player officer, or act.</summary>
-        private void Notice(LifePlayer p, TownAgent by, string offence, long cents, bool serious, double now)
+        private void Notice(LifePlayer p, TownAgent by, string offence, long cents, bool serious, double now, int level = 0)
         {
+            level = level > 0 ? level : PoliceForce.Level(offence);
             Eyed e = Of(p.owner);
             string name = life.OffenceTitle(offence);
             if (cases.TryGetValue(p.client, out TownCase had))
@@ -383,6 +408,7 @@ namespace CityGame.Town
                     had.offences.Add(offence);
                     had.cents.Add(cents);
                     had.serious |= serious;
+                    had.level = Mathf.Max(had.level, level);
                     if (serious && had.step != CaseStep.Chase)
                     {
                         Hunt(had, now);
@@ -415,17 +441,14 @@ namespace CityGame.Town
                 return;
             }
             TownAgent unit = by.look.kind == TownKind.PoliceCar && !by.busy ? by : TakeUnit(by.now.at);
-            if (unit == null && by.look.kind != TownKind.Officer)
-            {
-                return;
-            }
-            TownCase c = Begin(p, offence, cents, serious, now);
+            TownCase c = Begin(p, offence, cents, serious, level, now);
             if (by.look.kind == TownKind.Officer && !by.busy)
             {
                 by.busy = true;
                 by.walk.state = WalkState.Orders;
                 by.walk.goal = by.now.at;
                 by.walk.hurry = 3f;
+                by.walk.route = new FootRoute();
                 by.Emote(Emotes.Point);
                 c.officers.Add(by);
             }

@@ -124,6 +124,7 @@ namespace CityGame.Vehicles
             Hurt(parts, VehicleParts.Left, points);
             Hurt(parts, VehicleParts.Right, points);
             Hurt(parts, VehicleParts.Windows, points);
+            HurtWindows(parts, points, true, true, true, true);
             entry.saved.engineBroken |= breaks;
             AfterRepair(entry);
             return breaks;

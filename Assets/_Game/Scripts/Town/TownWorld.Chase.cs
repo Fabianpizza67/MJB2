@@ -32,8 +32,8 @@ namespace CityGame.Town
             {
                 return;
             }
-            bool parked = b.work == null && !b.returns;
-            Vector3 goal = parked ? a.now.at : b.returns ? LaneAhead(a) : b.look ?? b.work.lastPlace;
+            bool parked = b.blocks || b.work == null && !b.returns || now < b.waitsUntil && !b.returns;
+            Vector3 goal = parked || b.work == null && !b.returns ? a.now.at : b.returns ? LaneAhead(a) : b.look ?? b.work.lastPlace;
             if ((b.thinkIn -= dt) <= 0f)
             {
                 b.thinkIn = ThinkSeconds;
@@ -112,35 +112,6 @@ namespace CityGame.Town
             return v > top + 1.5f ? new RideCommand { turn = turn, push = -0.9f } : v > top ? new RideCommand { turn = turn } : new RideCommand { turn = turn, push = Mathf.Clamp01((top - v) / 4f + 0.25f) };
         }
 
-        /// <summary>Somebody drives away from officers on foot: they get in again, or go back to their round when there is no car. Nobody runs in front of a police car.</summary>
-        private void BackIn(TownCase c, Vector3 at)
-        {
-            for (int i = c.officers.Count - 1; i >= 0; i--)
-            {
-                TownAgent o = c.officers[i];
-                if (Flat(o.now.at, at) < 30f * 30f)
-                {
-                    continue;
-                }
-                bool near = false;
-                for (int k = 0; k < c.units.Count; k++)
-                {
-                    near |= Flat(c.units[k].now.at, o.now.at) < 12f * 12f;
-                }
-                c.officers.RemoveAt(i);
-                o.now.pose = TownPose.Free;
-                if (near)
-                {
-                    Remove(o);
-                }
-                else
-                {
-                    o.busy = false;
-                    Leave(o, o.walk);
-                }
-            }
-        }
-
         /// <summary>How fast the one in front drives: there is no need to stop behind somebody who does not.</summary>
         private float TargetSpeed(ChaseBrain b)
         {
@@ -163,7 +134,7 @@ namespace CityGame.Town
             for (int i = 0; i < agents.Count + watchers.Count; i++)
             {
                 bool npc = i < agents.Count;
-                if (npc && !agents[i].look.IsPerson || !npc && watchers[i - agents.Count].rides)
+                if (npc && !agents[i].look.IsPerson && agents[i].look.kind != TownKind.Dog || !npc && watchers[i - agents.Count].rides)
                 {
                     continue;
                 }

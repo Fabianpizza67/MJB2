@@ -18,6 +18,7 @@ namespace CityGame.Vehicles
         private const float IdlePerHour = 0.6f;
         private const float HybridElectricBelow = 50f / 3.6f;
         private const float RestSaveSeconds = 1f;
+        private const float FlatTyreSpeed = 0.4f;
 
         private readonly Dictionary<long, float> pedestrianHits = new Dictionary<long, float>();
 
@@ -79,7 +80,8 @@ namespace CityGame.Vehicles
             }
             int worstWheel = Mathf.Min(Mathf.Min(parts[VehicleParts.WheelFrontLeft], parts[VehicleParts.WheelFrontRight]),
                 Mathf.Min(parts[VehicleParts.WheelRearLeft], parts[VehicleParts.WheelRearRight]));
-            float top = 0.5f + 0.5f * worstWheel / 100f;
+            // On a rim it still rolls, but not fast.
+            float top = worstWheel == 0 ? FlatTyreSpeed : 0.5f + 0.5f * worstWheel / 100f;
             VehicleCondition condition = new VehicleCondition { power = hasEnergy ? enginePower : 0f, pull = Mathf.Clamp(pull, -1f, 1f), topSpeed = top };
             float fuel = model.UsesFuel && model.fuel_litres > 0f ? v.fuel / model.fuel_litres : 0f;
             float charge = model.UsesBattery && model.battery_kwh > 0f ? v.charge / model.battery_kwh : 0f;
@@ -241,6 +243,7 @@ namespace CityGame.Vehicles
             if (kmh >= d.glass_breaks_kmh)
             {
                 Hurt(parts, VehicleParts.Windows, points * 1.2f);
+                HurtWindows(parts, points, front, rear, left, right);
             }
             entry.dirty = true;
             LoseParts(entry, kmh, front || (!rear && !left && !right), rear, left, right);

@@ -418,7 +418,8 @@ namespace CityGame.Town
         /// <summary>For police and medics: straight to a goal and face something there.</summary>
         private void Follow(TownAgent a, WalkBrain b, float dt)
         {
-            b.there = Go(a, b, b.goal, b.hurry, dt) || Flat(a.now.at, b.goal) < 0.3f;
+            Vector3 step = b.route != null ? RouteStep(a, b, dt) : b.goal;
+            b.there = Go(a, b, step, b.hurry, dt) && step == b.goal || Flat(a.now.at, b.goal) < 0.3f;
             if (b.there)
             {
                 Turn(a, b.faceYaw, dt);

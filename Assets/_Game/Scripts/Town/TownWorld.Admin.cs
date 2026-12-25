@@ -9,7 +9,7 @@ namespace CityGame.Town
     /// <summary>Numbers of people, traffic and police for admins; they are kept in the database.</summary>
     public sealed partial class TownWorld
     {
-        public static readonly string[] Commands = { "town", "townpeople", "towntraffic", "townpolice", "townpause", "towngo", "townclear" };
+        public static readonly string[] Commands = { "town", "townpeople", "towntraffic", "townpolice", "townpause", "towngo", "townclear", "townchases", "townchase" };
 
         public const string Help =
               "  town                                 how many people, cars and police the computer plays now\n"
@@ -17,7 +17,9 @@ namespace CityGame.Town
             + "  towntraffic <percent>                cars and bikes\n"
             + "  townpolice <percent>                 police of the town\n"
             + "  townpause, towngo                    everything stands still, and goes on\n"
-            + "  townclear                            takes all of them away now; they come back slowly\n";
+            + "  townclear                            takes all of them away now; they come back slowly\n"
+            + "  townchases                           who the police of the town are after now\n"
+            + "  townchase <player> <offence>         they go after a player: speeding, car_theft, hit_person or robbery\n";
 
         /// <summary>Set by the server: stores everything that was changed until now. Null in host mode, where nothing is kept.</summary>
         public static Action<SavedTown> Keep { get; set; }
@@ -49,6 +51,10 @@ namespace CityGame.Town
             {
                 case "town":
                     return Summary();
+                case "townchases":
+                    return Chases();
+                case "townchase":
+                    return StartOne(by, args);
                 case "townpause":
                 case "towngo":
                     Rules.paused = name == "townpause";
@@ -92,7 +98,7 @@ namespace CityGame.Town
 
         private string Summary()
         {
-            int[] n = new int[7];
+            int[] n = new int[(int)TownKind.Spikes + 1];
             for (int i = 0; i < agents.Count; i++)
             {
                 n[(int)agents[i].look.kind]++;
@@ -101,7 +107,7 @@ namespace CityGame.Town
                 + "\nPeople\t" + n[(int)TownKind.Person] + " (around each player: " + Wanted(true) + ")"
                 + "\nCars\t" + n[(int)TownKind.Car]
                 + "\nBikes\t" + n[(int)TownKind.Bike]
-                + "\nPolice\t" + n[(int)TownKind.PoliceCar] + " cars, " + n[(int)TownKind.Officer] + " officers, busy with " + open.Count + " player(s)"
+                + "\nPolice\t" + n[(int)TownKind.PoliceCar] + " cars, " + n[(int)TownKind.Officer] + " officers, busy with " + open.Count + " player(s), " + n[(int)TownKind.Dog] + " dogs, " + n[(int)TownKind.Helicopter] + " helicopters, " + n[(int)TownKind.Spikes] + " spike strips"
                 + "\nAmbulance\t" + n[(int)TownKind.Ambulance] + ", " + casualties.Count + " hurt"
                 + "\nServer\t" + Milliseconds.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + " ms per frame, " + (Sender != null ? Sender.KilobytesPerSecond : 0f).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " KB/s to "
                 + watchers.Count + " player(s)";

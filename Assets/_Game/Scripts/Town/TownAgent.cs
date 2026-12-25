@@ -10,7 +10,12 @@ namespace CityGame.Town
         Car = 3,
         PoliceCar = 4,
         Ambulance = 5,
-        Bike = 6
+        Bike = 6,
+        /// <summary>A police dog, with somebody who follows it.</summary>
+        Dog = 7,
+        Helicopter = 8,
+        /// <summary>A strip of nails across a lane.</summary>
+        Spikes = 9
     }
 
     /// <summary>What a figure does with its body. Four bits on the wire.</summary>
@@ -89,6 +94,11 @@ namespace CityGame.Town
         /// <summary>It may be taken away or is needed for something: a victim, an officer in a chase, an ambulance.</summary>
         public bool busy;
         public double bornAt;
+
+        /// <summary>The police car an officer or a dog belongs to, and whether they run back to it now.</summary>
+        public TownAgent home;
+        public bool boards;
+        public double boardsSince;
 
         public Vector3 Forward => Quaternion.Euler(0f, now.yaw, 0f) * Vector3.forward;
 

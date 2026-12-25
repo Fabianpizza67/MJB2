@@ -104,7 +104,7 @@ namespace CityGame.Town
                 {
                     continue;
                 }
-                return AddVehicle(bike ? TownKind.Bike : PatrolWanted() ? TownKind.PoliceCar : TownKind.Car, net, lane, s) != null ? 1 : 0;
+                return AddVehicle(bike ? TownKind.Bike : PatrolWanted() && PoliceMayAppear(at) ? TownKind.PoliceCar : TownKind.Car, net, lane, s) != null ? 1 : 0;
             }
             return 0;
         }

@@ -36,6 +36,19 @@ namespace CityGame.Town
         /// <summary>While they search: where this car has a look now, and until when.</summary>
         public Vector3? look;
         public double lookUntil;
+
+        /// <summary>Officers in the car besides the driver, who always stays behind the wheel.</summary>
+        public int crew = Crew;
+        public const int Crew = 2;
+
+        /// <summary>The next one may get out from here on.</summary>
+        public double outAt;
+
+        /// <summary>It waits this long for officers who run back to it.</summary>
+        public double waitsUntil;
+
+        /// <summary>It stands across a road.</summary>
+        public bool blocks;
     }
 
     public enum CaseStep : byte
@@ -60,11 +73,41 @@ namespace CityGame.Town
 
         /// <summary>How they moved when they were last seen.</summary>
         public Vector3 lastWay;
+        /// <summary>Where they were a frame ago, to know how fast somebody on foot goes.</summary>
+        public Vector3 before;
+        public Vector3 pace;
 
         /// <summary>Nobody sees them: the cars search around <see cref="lastPlace"/>.</summary>
         public bool searching;
         public Vector3 stoppedAt;
         public bool serious;
+
+        /// <summary>See <see cref="PoliceForce.Level"/>, and how many seconds they have been running.</summary>
+        public int level = 1;
+        public float ran;
+
+        // How they looked when somebody last saw them: another car or other clothes help when nobody was looking.
+        public long carSeen;
+        public int clothesSeen;
+        public bool disguised;
+
+        // Getting somebody out of a car that stands still.
+        public int door;
+        public double doorAt;
+
+        // The dog, and where somebody walked.
+        public TownAgent dog;
+        public double dogAgain;
+        public readonly System.Collections.Generic.List<Vector3> trail = new System.Collections.Generic.List<Vector3>(64);
+        public int trailFrom;
+        public double trailAt;
+
+        public TownAgent helicopter;
+        public double helicopterUntil;
+        public double helicopterAgain;
+        public double blockAgain;
+        public int blocks;
+        public double joinAt;
         public double talksSince;
         public float stands;
         public float caught;

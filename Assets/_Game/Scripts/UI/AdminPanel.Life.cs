@@ -96,7 +96,7 @@ namespace CityGame.UI
                 buttons = new[]
                 {
                     new[] { "People: set percent", "townpeople {0}" }, new[] { "Traffic: set percent", "towntraffic {0}" }, new[] { "Police: set percent", "townpolice {0}" },
-                    new[] { "Pause all", "townpause" }, new[] { "Go on", "towngo" }, new[] { "Clear all now", "?townclear" }, new[] { "Show numbers", "town" }
+                    new[] { "Pause all", "townpause" }, new[] { "Go on", "towngo" }, new[] { "Clear all now", "?townclear" }, new[] { "Show numbers", "town" }, new[] { "Chases now", "townchases" }
                 }
             },
             new LifeTab

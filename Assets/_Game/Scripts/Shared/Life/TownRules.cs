@@ -42,6 +42,17 @@ namespace CityGame.Life
         public float officer_metres = 300f;
         public float officer_seconds = 45f;
 
+        /// <summary>Most police cars after one player, and after all players together.</summary>
+        public int chase_cars_most = 6;
+        public int chase_cars_total = 18;
+        /// <summary>What big chases bring: 1 = yes, 0 = no.</summary>
+        public int road_blocks = 1;
+        public int spike_strips = 1;
+        public int police_dogs = 1;
+        public int helicopter = 1;
+        /// <summary>Never nearer to any player than this when a police car or officer appears.</summary>
+        public float police_appear_metres = 70f;
+
         public void Limit()
         {
             people_percent = Mathf.Clamp(people_percent, 0, 300);
@@ -63,6 +74,9 @@ namespace CityGame.Life
             ambulance_seconds = Mathf.Clamp(ambulance_seconds, 2f, 120f);
             officer_metres = Mathf.Clamp(officer_metres, 0f, 2000f);
             officer_seconds = Mathf.Clamp(officer_seconds, 0f, 600f);
+            chase_cars_most = Mathf.Clamp(chase_cars_most, 1, 10);
+            chase_cars_total = Mathf.Clamp(chase_cars_total, chase_cars_most, 40);
+            police_appear_metres = Mathf.Clamp(police_appear_metres, 40f, 200f);
         }
 
         /// <summary>How many belong around each player with so many online.</summary>

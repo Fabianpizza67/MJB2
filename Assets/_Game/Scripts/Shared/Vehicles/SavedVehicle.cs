@@ -63,12 +63,23 @@ namespace CityGame.Vehicles
         public const int WheelRearRight = 8;
         public const int Lights = 9;
         public const int Windows = 10;
-        public const int Count = 11;
+
+        /// <summary>Every window by itself: 100 is whole, below that it has cracks, 0 is a hole with some splinters in the frame.</summary>
+        public const int WindowFront = 11;
+        public const int WindowRear = 12;
+        public const int WindowFrontLeft = 13;
+        public const int WindowFrontRight = 14;
+        public const int WindowRearLeft = 15;
+        public const int WindowRearRight = 16;
+        public const int FirstWindow = WindowFront;
+        public const int Count = 17;
+        /// <summary>The number of groups before every window had its own.</summary>
+        private const int CountBefore19 = 11;
 
         public static readonly string[] Names =
         {
             "engine", "front", "rear", "left side", "right side", "front left wheel", "front right wheel", "rear left wheel", "rear right wheel",
-            "lights", "windows"
+            "lights", "windows", "windscreen", "rear window", "front left window", "front right window", "rear left window", "rear right window"
         };
 
         public static byte[] Full()
@@ -111,6 +122,11 @@ namespace CityGame.Vehicles
                 {
                     parts[i] = (byte)Math.Max(0, Math.Min(100, value));
                 }
+            }
+            if (items.Length <= CountBefore19)
+            {
+                // Stored before every window had its own number.
+                parts[WindowFront] = parts[WindowRear] = parts[Windows];
             }
             return parts;
         }

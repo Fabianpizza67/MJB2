@@ -3212,3 +3212,17 @@ Protocol 24. One new table (migration 034), nothing existing changes. Build 17 s
 - **Lower resolution by itself:** on Low only, on by default, never above what the player chose, never below 60 %. It looks at the time the graphics card needs; a computer that does not tell that keeps its resolution.
 - **AMD graphics built into the processor start on Low** the first time, like Intel ones did already. Somebody who already has settings keeps them.
 - More draw calls and fewer triangles was the better deal: the merged blocks of the city are cut in tiles of 64 metres on Low.
+
+### Police chases
+
+- **How much comes** is in one small file, `PoliceForce`: level 1 (speeding, red light) one car and up to three when they keep running; level 2 (theft, unpaid fine) two; level 3 (somebody hurt) three, then four and five; level 4 (robbery, shots) four, then up to six. It is the same on foot and in a car. At most 18 police cars chase in the whole city at the same time (`chase_cars_total`).
+- **Hitting somebody and staying** gives a talk and a fine as before (three cars come); driving on, or hitting on purpose, is a chase. Without a witness the victim calls after nine seconds. Then the police go to the place where it happened and search from there: they do not know where the driver is.
+- **Police never appear near a player:** at least 70 metres away (`police_appear_metres`) and behind houses, or farther than anybody can see. Officers only step out of cars that drove there. Road blocks follow the same rule, so they stand round a corner or more than 330 metres ahead.
+- **On foot** up to two officers per car jump out, one after another; the driver always stays in, so one car can always follow. When somebody drives off the officers run back. The nearest car waits at most a second and a half for them, the others four and a half. Whoever cannot get back walks their round again.
+- **Getting away** still means: out of sight long enough. For small things that is shorter (62 seconds), for serious ones longer (up to 100). Another car or other clothes, changed while nobody looks, make it 40 percent shorter and they then only know you from 18 metres. A parked car with everything off is noticed from 35 metres instead of 140.
+- **Road blocks** always leave a way past; a **spike strip** covers one half of the road and only works on the car that is chased, never on somebody else. Flat tyres limit the car to 40 percent of its top speed; every garage repairs them.
+- **Dogs** (level 2 and up) follow the way somebody walked; a vehicle or water ends the trail. **The helicopter** (level 3 after 80 seconds, level 4 after 35) sees nobody under a roof, and flies home after 75 seconds; it needs 100 seconds before it is back.
+- **A car that stands still:** a warning first, then after two and a half seconds the door or, when it is locked, the window, and one and three quarter seconds later the driver is out. Driving off in between still works, and hands up skips all of it.
+- A player officer who is there keeps the arrest, as before. New players only get warnings, as before.
+- For admins: `townchases` shows who is chased by how many, `townchase <player> <offence>` starts a chase to try things out. In `life.config.json` under `town`: `chase_cars_most`, `chase_cars_total`, `road_blocks`, `spike_strips`, `police_dogs`, `helicopter`, `police_appear_metres`.
+- **Database:** every window has its own condition now, so the text with the damage of a car got longer than its column. Migration 035 makes the column wider and changes nothing else.

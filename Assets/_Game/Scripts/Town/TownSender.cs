@@ -16,6 +16,8 @@ namespace CityGame.Town
         private const float PeopleOut = 104f;
         private const float CarsIn = 318f;
         private const float CarsOut = 334f;
+        /// <summary>A helicopter is seen from far; the server makes it appear farther away than this.</summary>
+        private const float FlyingIn = 620f;
         private const int StillBeats = 20;
 
         private sealed class Viewer
@@ -121,7 +123,7 @@ namespace CityGame.Town
                 {
                     float x = a.now.at.x - w.at.x;
                     float z = a.now.at.z - w.at.z;
-                    float reach = a.look.IsPerson ? knew == a.look.id ? PeopleOut : PeopleIn : knew == a.look.id ? CarsOut : CarsIn;
+                    float reach = a.look.kind == TownKind.Helicopter ? FlyingIn : a.look.IsPerson || a.look.kind == TownKind.Dog ? knew == a.look.id ? PeopleOut : PeopleIn : knew == a.look.id ? CarsOut : CarsIn;
                     near = x * x + z * z < reach * reach;
                 }
                 if (knew != 0 && (!near || a.look.id != knew))

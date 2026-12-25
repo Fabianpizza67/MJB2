@@ -41,7 +41,7 @@ namespace CityGame.Town
             TownLook look = default;
             r.ReadValueSafe(out look.id);
             r.ReadValueSafe(out byte kind);
-            look.kind = (TownKind)Mathf.Min(kind, (byte)TownKind.Bike);
+            look.kind = (TownKind)Mathf.Min(kind, (byte)TownKind.Spikes);
             r.ReadValueSafe(out look.seed);
             r.ReadValueSafe(out look.variant);
             r.ReadValueSafe(out look.paint);

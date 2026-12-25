@@ -59,6 +59,32 @@ namespace CityGame.Town
                 b.until = Clock() + (calm ? CallSeconds : Rand(6f, 12f));
             }
             PoliceSee(incident);
+            if (!incident.reported && (kind == "hit_person" || kind == "assault"))
+            {
+                // Whoever got hurt calls as well, once they have their phone in their hand.
+                later.Add(incident);
+            }
+        }
+
+        private const double VictimCallsAfter = 9d;
+        private readonly System.Collections.Generic.List<TownIncident> later = new System.Collections.Generic.List<TownIncident>();
+
+        private void VictimsCall(double now)
+        {
+            for (int i = later.Count - 1; i >= 0; i--)
+            {
+                TownIncident incident = later[i];
+                if (!incident.reported && now - incident.time < VictimCallsAfter)
+                {
+                    continue;
+                }
+                later.RemoveAt(i);
+                if (!incident.reported)
+                {
+                    incident.reported = true;
+                    Reported(incident);
+                }
+            }
         }
 
         private void Fear(TownAgent a, WalkBrain b, float dt, double now)
@@ -151,7 +177,7 @@ namespace CityGame.Town
         {
             string what = incident.kind == "shots" ? "shots" : incident.kind == "robbery" ? "a robbery" : incident.kind == "assault" ? "somebody being attacked" : incident.kind == "hit_person" ? "somebody hit by a car"
                 : incident.kind == "car_theft" ? "a car being broken open" : incident.kind == "bike_theft" ? "a bike being stolen" : incident.kind == "weapon" ? "somebody with a gun" : "a pickpocket";
-            life.TownRadio("A witness saw " + what + ", " + LifeWorld.PlaceName(incident.at) + Describe(incident.client) + ".");
+            life.TownRadio("Somebody called about " + what + ", " + LifeWorld.PlaceName(incident.at) + Describe(incident.client) + ".");
             CallPolice(incident);
         }
 
