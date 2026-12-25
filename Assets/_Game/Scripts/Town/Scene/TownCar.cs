@@ -13,7 +13,8 @@ namespace CityGame.Town.Scene
     /// <summary>A car of the town on screen: the meshes and lamps of the cars of players, without the parts that only matter to who sits inside.</summary>
     public sealed class TownCar : TownView
     {
-        private const float InsideMetres = 38f;
+        /// <summary>From how close the seats and the driver are drawn: Low, Medium, High.</summary>
+        private static readonly float[] InsideMetres = { 13f, 38f, 38f };
         private const float Bit = 0.0001f;
 
         private MeshFilter body;
@@ -34,6 +35,7 @@ namespace CityGame.Town.Scene
         private EngineKind sound;
         private CarDetail detail;
         private bool van;
+        private Vector2 size;
         private float wheelRadius;
         private float spun;
         private float steer;
@@ -43,6 +45,13 @@ namespace CityGame.Town.Scene
 
         public override bool MakesSound => Distance < CarSoundRules.MaxDistance && Now.pose != TownPose.Down;
         protected override float Follow => 11f;
+        protected override float IdleFrom => (Settings.GraphicsSettings.Instance != null ? Settings.GraphicsSettings.Instance.ViewDistance : 600f) + 25f;
+        public override Vector2 Footprint => size;
+
+        public void Shadows(bool on)
+        {
+            hull.GetChild(0).GetComponent<MeshRenderer>().shadowCastingMode = on ? ShadowCastingMode.On : ShadowCastingMode.Off;
+        }
 
         private MeshRenderer Part(string name, Transform parent, bool shadows)
         {
@@ -104,12 +113,13 @@ namespace CityGame.Town.Scene
             meshes = van ? null : VehicleModelMeshes.Get(Look.variant, Look.paint);
             VehicleModelConfig model = VehicleConfigStore.Current.Model(Look.variant);
             sound = van ? EngineKind.SmoothPetrol : EngineVoices.KindOf(model);
-            Vector3 size = van ? new Vector3(2f, 2.5f, 5.6f) : new Vector3(model.width, model.height, model.length);
+            Vector3 box3 = van ? new Vector3(2f, 2.5f, 5.6f) : new Vector3(model.width, model.height, model.length);
+            size = new Vector2(box3.x + 0.3f, box3.z + 0.3f);
             wheelRadius = van ? AmbulanceMesh.WheelRadius : meshes.style.wheelRadius;
             if (box != null)
             {
-                box.center = new Vector3(0f, VehicleTuning.Clearance + (size.y - VehicleTuning.Clearance) * 0.5f, 0f);
-                box.size = new Vector3(size.x - 0.04f, size.y - VehicleTuning.Clearance, size.z - 0.04f);
+                box.center = new Vector3(0f, VehicleTuning.Clearance + (box3.y - VehicleTuning.Clearance) * 0.5f, 0f);
+                box.size = new Vector3(box3.x - 0.04f, box3.y - VehicleTuning.Clearance, box3.z - 0.04f);
                 VehiclePhysicsWorld.RegisterVehicle(box, 0);
             }
             body.GetComponent<MeshRenderer>().sharedMaterial = van ? IslandWorld.Material : materials.body;
@@ -130,7 +140,7 @@ namespace CityGame.Town.Scene
                 lamps[g].sharedMaterial = LampMaterial((LampGroup)g);
                 lamps[g].enabled = glows[g].enabled = false;
             }
-            road.transform.localPosition = new Vector3(0f, 0f, size.z * 0.5f);
+            road.transform.localPosition = new Vector3(0f, 0f, box3.z * 0.5f);
             road.enabled = false;
             pitch = steer = 0f;
             yawBefore = Look.IsCar ? Now.yaw : 0f;
@@ -194,7 +204,7 @@ namespace CityGame.Town.Scene
             {
                 Wheels(speed, turn, dt);
             }
-            bool near = Distance < InsideMetres && !van;
+            bool near = Distance < InsideMetres[(int)QualityTier.Current] && !van;
             if (inside.enabled != near)
             {
                 inside.enabled = driver.enabled = near;

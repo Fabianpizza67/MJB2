@@ -466,3 +466,23 @@ A real test client (development build, 1280 x 720, no frame limit, noon) on a re
 | High, in the rowing boat in the marina | 2.56 ms | 4.39 ms | 167 | 75k |
 
 **Not measured on an i3 laptop with built-in graphics or on a MacBook Air M3,** and not on Medium. The street on High has more draw calls than the one in the table of build 16, also without a bus; it is another street.
+
+## The busy street on Low (build 19, 25 December 2026)
+
+Build 18 and build 19 with the same test client steps on the same PC, 1920 x 1080, no frame limit, 4 seconds per view, 74 to 87 people, 10 to 21 cars and 3 to 12 bikes around. The graphics are the ones **built into the processor** of this PC (AMD Radeon with 2 units), which come closest to a laptop.
+
+| Low, built-in graphics | Build 18: middle / 99 % under | Draw calls, triangles | Build 19: middle / 99 % under | Draw calls, triangles |
+|---|---|---|---|---|
+| Quay, noon | 4.49 / 5.96 ms | 143, 272k | 3.21 / 4.47 ms | 152, 153k |
+| Spawn street, noon | 4.64 / 8.17 ms | 204, 310k | 3.36 / 4.30 ms | 244, 217k |
+| Square, noon | 4.22 / 4.63 ms | 123, 297k | 2.60 / 3.72 ms | 126, 147k |
+| Quay, 22:00 and rain | 6.48 / 7.99 ms | 103, 156k | 6.21 / 7.48 ms | 118, 103k |
+| Spawn street, 22:00 and rain | 5.27 / 10.78 ms | 205, 226k | 3.92 / 4.84 ms | 226, 181k |
+
+What the processor needs is about the same as before: with the RTX 4070 and only 4 threads the middle is 1.0 to 1.1 ms in both builds. There are a few more draw calls because the blocks of the city are cut in tiles; that saves more triangles than it costs.
+
+High with the RTX 4070 did not change: 1.40 to 1.76 ms before, 1.52 to 1.88 ms after, with other people and cars on the picture, and the pictures of the two builds are the same.
+
+What Low has now: a simpler light calculation for the city, a dark spot under people and cars of the town instead of a shadow of their own, tiles of 64 instead of 160 metres, seats and drivers only within 13 metres, and people that nobody sees move only now and then. When the graphics card needs more than 15 ms per frame the game lowers the resolution by itself, in steps down to 60 %; menus stay sharp and it can be switched off in the settings.
+
+**Not measured on a real i3 laptop.** From these numbers such a laptop should need roughly 7 to 15 ms per frame (45 frames per second is 22 ms). That is an estimate.

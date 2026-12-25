@@ -74,6 +74,12 @@ namespace CityGame.Core.EditorTools
             SelfTests.Check(GraphicsSettings.DetectPreset("Intel(R) Arc(TM) A770", 16384) == GraphicsPreset.Low, "any Intel GPU detects Low");
             SelfTests.Check(GraphicsSettings.DetectPreset("AMD Radeon R5", 1024) == GraphicsPreset.Low, "under 2 GB detects Low");
             SelfTests.Check(GraphicsSettings.DetectPreset("NVIDIA GeForce RTX 3060", 12288) == GraphicsPreset.High, "discrete GPU detects High");
+            SelfTests.Check(GraphicsSettings.DetectPreset("AMD Radeon(TM) Graphics", 15924) == GraphicsPreset.Low, "AMD built into the processor detects Low");
+            SelfTests.Check(GraphicsSettings.DetectPreset("AMD Radeon RX 6700 XT", 12272) == GraphicsPreset.High, "a card of AMD detects High");
+            SelfTests.Check(Mathf.Approximately(AutoResolution.Next(1f, 1f, 18f), 0.9f) && Mathf.Approximately(AutoResolution.Next(1f, 1f, 40f), 0.8f), "a slow graphics card gets a smaller picture");
+            SelfTests.Check(Mathf.Approximately(AutoResolution.Next(0.6f, 1f, 40f), AutoResolution.Least), "the picture never gets smaller than the least");
+            SelfTests.Check(Mathf.Approximately(AutoResolution.Next(0.7f, 1f, 5f), 0.8f) && Mathf.Approximately(AutoResolution.Next(0.7f, 1f, 11f), 0.7f), "it only grows when the bigger picture fits");
+            SelfTests.Check(Mathf.Approximately(AutoResolution.Next(0.7f, 0.7f, 2f), 0.7f), "it never gets bigger than the player chose");
             SelfTests.Check(GraphicsSettings.DetectPreset("Apple M3", 5461) == GraphicsPreset.High, "Apple M3 detects High");
             SelfTests.Check(GraphicsSettings.ViewDistances[0] == 150f && GraphicsSettings.ViewDistances[1] == 300f &&
                             GraphicsSettings.ViewDistances[2] == 600f, "view distances 150 / 300 / 600 m");

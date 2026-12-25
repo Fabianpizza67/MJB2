@@ -47,8 +47,12 @@ Shader "CityGame/Island"
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #pragma multi_compile_fog
+            // Low: the sums that hardly change over a surface are done per corner. See QualityMaterials.
+            #pragma multi_compile _ _CITY_LIGHT
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+
+            #include "CityLight.hlsl"
 
             TEXTURE2D_ARRAY(_Skins);
             SAMPLER(sampler_Skins);
@@ -72,6 +76,10 @@ Shader "CityGame/Island"
                 half3 normalWS : TEXCOORD1;
                 half4 color : TEXCOORD2;
                 half2 uv : TEXCOORD3;
+                #if defined(_CITY_LIGHT)
+                half3 ambient : TEXCOORD4;
+                float depth : TEXCOORD5;
+                #endif
             };
 
             Varyings Vert(Attributes input)
@@ -86,6 +94,10 @@ Shader "CityGame/Island"
                 #endif
                 output.color = half4(c.rgb * _Tint.rgb * (1.0h - 0.14h * c.a * _CityWetness), 1.0h);
                 output.uv = input.uv;
+                #if defined(_CITY_LIGHT)
+                output.ambient = CityAmbient(output.normalWS);
+                output.depth = output.positionCS.w;
+                #endif
                 return output;
             }
 
@@ -110,7 +122,11 @@ Shader "CityGame/Island"
                 int skin = code >> 5;
                 half3 viewDir = normalize(GetWorldSpaceViewDir(input.positionWS));
                 half facing = saturate(dot(n, viewDir));
+                #if defined(_CITY_LIGHT)
+                half fog = ComputeFogFactor(input.positionCS.z * input.depth);
+                #else
                 half fog = ComputeFogFactor(TransformWorldToHClip(input.positionWS).z);
+                #endif
 
                 // Interiors: lamp light from the vertices, no sun. 10 a room, 11 a room with a tired lamp, 12 a window seen from inside.
                 if (kind >= 10)
@@ -198,6 +214,11 @@ Shader "CityGame/Island"
                     emission = base * 0.55h;
                 }
 
+                #if defined(_CITY_LIGHT)
+                half3 plain = base * CityLight(input.positionWS, n, input.ambient, input.depth);
+                plain += max(input.ambient * CITY_HAZE, CITY_NIGHT) + max(input.ambient, CITY_NIGHT * 5.0h) * gloss * (0.6h + 0.4h * (1.0h - facing));
+                return half4(CityFog(plain + emission, input.depth), 1.0h);
+                #else
                 float4 shadowCoord = TransformWorldToShadowCoord(input.positionWS);
                 Light sun = GetMainLight(shadowCoord);
                 half3 light = SampleSH(n) + sun.color * (saturate(dot(n, sun.direction)) * sun.shadowAttenuation);
@@ -217,6 +238,7 @@ Shader "CityGame/Island"
                 color += GlossyEnvironmentReflection(reflect(-viewDir, n), gloss > 0 ? 0.25h : 0.9h, 1.0h) * (0.04h + gloss + (0.1h + gloss) * fresnel);
                 color = MixFog(color + emission, fog);
                 return half4(color, 1.0h);
+                #endif
             }
             ENDHLSL
         }

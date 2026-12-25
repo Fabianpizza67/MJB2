@@ -20,6 +20,8 @@ namespace CityGame.Town.Scene
         public CharacterModel Model { get; private set; }
         public override bool MakesSound => Now.pose == TownPose.Talk && Distance < TownSounds.MurmurMetres;
         protected override float Follow => 9f;
+        protected override float IdleFrom => AnimDistanceSettings.Far + 6f;
+        public override Vector2 Footprint => Now.pose == TownPose.Down ? new Vector2(0.9f, 1.9f) : new Vector2(0.85f, 0.75f);
 
         /// <summary>Not every face in the city is different: the same few dozen bodies in other clothes keep the memory small.</summary>
         public static CharacterLooks LooksOf(in TownLook look)
@@ -50,6 +52,11 @@ namespace CityGame.Town.Scene
             }
             waits = true;
             Model.gameObject.SetActive(false);
+        }
+
+        public void Shadows(bool on)
+        {
+            Model.SetShadows(on);
         }
 
         protected override void Show(float dt)

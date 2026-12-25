@@ -11,6 +11,8 @@ namespace CityGame.Town.Scene
         private float sentAt;
         private float yawSpeed;
         private int lastBeat;
+        private float waited;
+        private const int IdleFrames = 8;
 
         public TownLook Look { get; private set; }
         public TownMove Now { get; private set; }
@@ -65,8 +67,21 @@ namespace CityGame.Town.Scene
             sentAt = Time.time;
         }
 
+        /// <summary>From here on it is not drawn: only now and then it is put in its place.</summary>
+        protected abstract float IdleFrom { get; }
+
+        /// <summary>The spot under it on Low: width and length in metres.</summary>
+        public abstract Vector2 Footprint { get; }
+
         public void Frame(Vector3 eye, float dt)
         {
+            waited += dt;
+            if (Distance > IdleFrom && Distance < 999f && (Time.frameCount + Look.id) % IdleFrames != 0)
+            {
+                return;
+            }
+            dt = waited;
+            waited = 0f;
             float ahead = Mathf.Min(Time.time - sentAt, MostAhead);
             float yaw = Now.yaw + yawSpeed * ahead * 0.8f;
             Vector3 goal = Now.at + Quaternion.Euler(0f, Now.yaw + yawSpeed * ahead * 0.4f, 0f) * Vector3.forward * (Now.speed * ahead);

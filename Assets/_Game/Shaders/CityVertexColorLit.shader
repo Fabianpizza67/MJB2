@@ -34,8 +34,11 @@ Shader "CityGame/VertexColorLit"
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #pragma multi_compile_fog
+            // Low: the sums that hardly change over a surface are done per corner. See QualityMaterials.
+            #pragma multi_compile _ _CITY_LIGHT
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "CityLight.hlsl"
 
             struct Attributes
             {
@@ -50,6 +53,10 @@ Shader "CityGame/VertexColorLit"
                 float3 positionWS : TEXCOORD0;
                 half3 normalWS : TEXCOORD1;
                 half4 color : TEXCOORD2;
+                #if defined(_CITY_LIGHT)
+                half3 ambient : TEXCOORD3;
+                float depth : TEXCOORD4;
+                #endif
             };
 
             Varyings Vert(Attributes input)
@@ -66,11 +73,18 @@ Shader "CityGame/VertexColorLit"
                 // Vertex alpha marks roads and pavements: they darken slightly with the global wetness.
                 half wet = c.a * _CityWetness;
                 output.color = half4(c.rgb * _Tint.rgb * (1.0h - 0.14h * wet), 1.0h);
+                #if defined(_CITY_LIGHT)
+                output.ambient = CityAmbient(output.normalWS);
+                output.depth = output.positionCS.w;
+                #endif
                 return output;
             }
 
             half4 Frag(Varyings input) : SV_Target
             {
+                #if defined(_CITY_LIGHT)
+                return half4(CityFog(input.color.rgb * CityLight(input.positionWS, input.normalWS, input.ambient, input.depth) + max(input.ambient * CITY_HAZE, CITY_NIGHT), input.depth), 1.0h);
+                #else
                 half3 n = normalize(input.normalWS);
                 float4 shadowCoord = TransformWorldToShadowCoord(input.positionWS);
                 Light sun = GetMainLight(shadowCoord);
@@ -98,6 +112,7 @@ Shader "CityGame/VertexColorLit"
                 // into the foreground.
                 color = MixFog(color, ComputeFogFactor(TransformWorldToHClip(input.positionWS).z));
                 return half4(color, 1.0h);
+                #endif
             }
             ENDHLSL
         }

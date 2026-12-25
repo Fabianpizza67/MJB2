@@ -22,7 +22,7 @@ namespace CityGame.World
 
         private struct Pair
         {
-            public MeshRenderer combined;
+            public MeshRenderer[] combined;
             public MeshRenderer[] sources;
         }
 
@@ -135,28 +135,26 @@ namespace CityGame.World
                 // The vertex-colour shader needs only positions, normals and colours.
                 combined.tangents = null;
                 combined.uv = null;
-                if (combined.vertexCount < 65000)
+                List<Mesh> tiles = LowTiles.Cut(combined);
+                MeshRenderer[] drawn = new MeshRenderer[tiles.Count];
+                for (int t = 0; t < tiles.Count; t++)
                 {
-                    int[] triangles = combined.triangles;
-                    combined.indexFormat = IndexFormat.UInt16;
-                    combined.SetTriangles(triangles, 0);
+                    if (!keepReadable)
+                    {
+                        tiles[t].UploadMeshData(true);
+                    }
+                    GameObject go = new GameObject(tiles[t].name);
+                    go.layer = group.Key.layer;
+                    go.transform.SetParent(output, false);
+                    go.AddComponent<MeshFilter>().sharedMesh = tiles[t];
+                    OwnedMesh.Attach(go, tiles[t]);
+                    MeshRenderer renderer = go.AddComponent<MeshRenderer>();
+                    renderer.sharedMaterial = material;
+                    renderer.shadowCastingMode = group.Key.casts ? ShadowCastingMode.On : ShadowCastingMode.Off;
+                    renderer.receiveShadows = group.Key.receives;
+                    drawn[t] = renderer;
                 }
-                combined.RecalculateBounds();
-                if (!keepReadable)
-                {
-                    combined.UploadMeshData(true);
-                }
-
-                GameObject go = new GameObject(combined.name);
-                go.layer = group.Key.layer;
-                go.transform.SetParent(output, false);
-                go.AddComponent<MeshFilter>().sharedMesh = combined;
-                OwnedMesh.Attach(go, combined);
-                MeshRenderer renderer = go.AddComponent<MeshRenderer>();
-                renderer.sharedMaterial = material;
-                renderer.shadowCastingMode = group.Key.casts ? ShadowCastingMode.On : ShadowCastingMode.Off;
-                renderer.receiveShadows = group.Key.receives;
-                pairs.Add(new Pair { combined = renderer, sources = sources });
+                pairs.Add(new Pair { combined = drawn, sources = sources });
                 made++;
             }
             Apply(QualityTier.Current);
@@ -171,11 +169,14 @@ namespace CityGame.World
             for (int i = 0; i < pairs.Count; i++)
             {
                 Pair pair = pairs[i];
-                if (pair.combined == null)
+                if (pair.combined.Length == 0 || pair.combined[0] == null)
                 {
                     continue;
                 }
-                pair.combined.enabled = low;
+                for (int t = 0; t < pair.combined.Length; t++)
+                {
+                    pair.combined[t].enabled = low;
+                }
                 for (int s = 0; s < pair.sources.Length; s++)
                 {
                     if (pair.sources[s] != null)

@@ -48,11 +48,21 @@ namespace CityGame.Settings
         public float ViewDistance => ViewDistances[viewDistanceIndex];
         public bool WasAutoDetected { get; private set; }
 
-        /// <summary>First-start rule: Intel graphics or less than 2 GB of graphics memory get Low, the rest High.</summary>
+        /// <summary>First-start rule: graphics that are built into the processor or less than 2 GB of graphics memory get Low, the rest High.</summary>
         public static GraphicsPreset DetectPreset(string graphicsDeviceName, int graphicsMemoryMegabytes)
         {
-            bool intel = graphicsDeviceName != null && graphicsDeviceName.IndexOf("intel", StringComparison.OrdinalIgnoreCase) >= 0;
-            return intel || graphicsMemoryMegabytes < LowMemoryMegabytes ? GraphicsPreset.Low : GraphicsPreset.High;
+            return BuiltIn(graphicsDeviceName) || graphicsMemoryMegabytes < LowMemoryMegabytes ? GraphicsPreset.Low : GraphicsPreset.High;
+        }
+
+        /// <summary>Intel without a number of a card, and AMD that only calls itself "Radeon Graphics" or "Vega 8": they share the memory of the computer, so that says nothing.</summary>
+        private static bool BuiltIn(string name)
+        {
+            if (string.IsNullOrEmpty(name))
+            {
+                return false;
+            }
+            string plain = name.ToLowerInvariant().Replace("(tm)", string.Empty).Replace("(r)", string.Empty);
+            return plain.Contains("intel") || plain.Contains("radeon graphics") || plain.Contains("radeon vega") && !plain.Contains("frontier") || plain.Contains("microsoft basic");
         }
 
         /// <summary>Default view distance for a preset: Low 150 m, Medium 300 m, High 600 m.</summary>
@@ -107,6 +117,7 @@ namespace CityGame.Settings
 #endif
             Load();
             Apply();
+            gameObject.AddComponent<AutoResolution>();
         }
 
         private void OnDestroy()

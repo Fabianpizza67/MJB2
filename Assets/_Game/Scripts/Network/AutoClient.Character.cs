@@ -146,6 +146,12 @@ namespace CityGame.Network
                 case "ram":
                     yield return TownStep(words);
                     break;
+                case "profile":
+                case "resolution":
+                case "without":
+                case "drawn":
+                    yield return PerfStep(words);
+                    break;
                 case "untilcard":
                 {
                     float until = Time.unscaledTime + 60f;

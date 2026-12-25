@@ -317,7 +317,7 @@ namespace CityGame.Characters.EditorTools
             using (FastBufferWriter writer = new FastBufferWriter(64, Allocator.Temp))
             {
                 writer.WriteNetworkSerializable(state);
-                Check.Check(writer.Length == 24, "network: a state message is 24 bytes (" + writer.Length + "), 4 of them animation");
+                Check.Check(writer.Length == 25, "network: a state message is 25 bytes (" + writer.Length + "), 4 of them animation and 1 for the vehicle one walks in");
                 using (FastBufferReader reader = new FastBufferReader(writer, Allocator.Temp))
                 {
                     reader.ReadNetworkSerializable(out OtherState received);

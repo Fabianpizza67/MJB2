@@ -3202,3 +3202,13 @@ Protocol 24. One new table (migration 034), nothing existing changes. Build 17 s
 - **Rollback copies and backups:** see SERVER.md. `game.old` became `kept-protocol22-gameold`, `previous5` became `kept-protocol17-admin`, and the oldest nightly was renamed to `kept-city-20261223-155928.sql.gz`. Nothing else was moved; only the scratch things of this deployment were deleted.
 - **Live checks:** protocol 24, /health ok also from outside, protocol 23 is told to update, no restarts, no errors, 1 % of the processor core and 298 MB. 102 of the 108 tables are identical and the money is the same; in the others only the migration, one line of the admin log and times of saving changed.
 - **Not tested:** logging in to the live server with build 18, the Mac and Linux clients, the van on the Linux server, and the update from build 17 by the button.
+
+## Build 19: performance, police chases, glass, car theft (25 December 2026)
+
+### Performance
+
+- **Only Low changes.** Medium and High keep their shaders, shadows and distances. The one thing all levels share: people that no camera sees get a new pose four times a second.
+- **People and cars of the town throw no real shadow on Low,** they have a dark spot under them (one draw call for all). Players, their cars and the houses keep their shadow within 20 metres.
+- **Lower resolution by itself:** on Low only, on by default, never above what the player chose, never below 60 %. It looks at the time the graphics card needs; a computer that does not tell that keeps its resolution.
+- **AMD graphics built into the processor start on Low** the first time, like Intel ones did already. Somebody who already has settings keeps them.
+- More draw calls and fewer triangles was the better deal: the merged blocks of the city are cut in tiles of 64 metres on Low.

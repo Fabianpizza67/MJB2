@@ -26,6 +26,10 @@ namespace CityGame.Town.Scene
         private readonly List<TownBike> spareBikes = new List<TownBike>();
         private float chooseIn;
 
+        /// <summary>Low has spots instead of shadows, see TownBlobs.</summary>
+        private bool realShadows = true;
+        private bool shadowsKnown;
+
         public static int Count => instance != null ? instance.list.Count : 0;
 
         public static TownScene Current
@@ -132,8 +136,25 @@ namespace CityGame.Town.Scene
             view.transform.SetParent(transform, false);
             view.gameObject.SetActive(true);
             view.Begin(look, move);
+            Shadows(view);
             shown[look.id] = view;
             list.Add(view);
+        }
+
+        private void Shadows(TownView view)
+        {
+            if (view is TownFigure figure)
+            {
+                figure.Shadows(realShadows);
+            }
+            else if (view is TownCar car)
+            {
+                car.Shadows(realShadows);
+            }
+            else if (view is TownBike bike)
+            {
+                bike.Shadows(realShadows);
+            }
         }
 
         private static T Take<T>(List<T> spare) where T : TownView
@@ -174,9 +195,27 @@ namespace CityGame.Town.Scene
             Camera view = CharacterAnimSystem.ViewCamera != null ? CharacterAnimSystem.ViewCamera : Camera.main;
             Vector3 eye = view != null ? view.transform.position : Vector3.zero;
             float dt = Time.deltaTime;
+            bool low = QualityTier.Current == GraphicsPreset.Low;
+            float spots = low ? AnimDistanceSettings.Far : 0f;
+            TownBlobs.Begin();
             for (int i = 0; i < list.Count; i++)
             {
-                list[i].Frame(eye, dt);
+                TownView v = list[i];
+                v.Frame(eye, dt);
+                if (low && v.Distance < spots)
+                {
+                    TownBlobs.Add(v.transform.position, v.transform.eulerAngles.y, v.Footprint.x, v.Footprint.y);
+                }
+            }
+            TownBlobs.Draw();
+            if (!shadowsKnown || low == realShadows)
+            {
+                shadowsKnown = true;
+                realShadows = !low;
+                for (int i = 0; i < list.Count; i++)
+                {
+                    Shadows(list[i]);
+                }
             }
             if ((chooseIn -= dt) <= 0f)
             {

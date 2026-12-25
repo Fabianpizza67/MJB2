@@ -31,7 +31,7 @@ namespace CityGame.Network
                     {
                         if (names[i].ToLowerInvariant().Contains(words[1]))
                         {
-                            QualitySettings.SetQualityLevel(i, true);
+                            Settings.GraphicsSettings.Instance.SetPreset(Settings.QualityTier.ForLevel(i));
                         }
                     }
                     Say("quality " + CityGame.Settings.QualityTier.Current);

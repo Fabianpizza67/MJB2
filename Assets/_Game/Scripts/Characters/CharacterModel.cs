@@ -110,6 +110,14 @@ namespace CityGame.Characters
 
         public bool Hidden => hidden;
 
+        /// <summary>On the picture of the last frame, or its shadow is.</summary>
+        public bool Seen => body.isVisible;
+
+        public void SetShadows(bool on)
+        {
+            body.shadowCastingMode = on ? ShadowCastingMode.On : ShadowCastingMode.Off;
+        }
+
         /// <summary>
         /// Fading in or out (0 = gone, 1 = fully there) with a dithered material, so people do not pop in at the edge of
         /// the view distance. Shared materials per step keep the SRP batcher working.

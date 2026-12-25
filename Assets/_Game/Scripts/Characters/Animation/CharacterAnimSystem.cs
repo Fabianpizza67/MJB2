@@ -213,6 +213,12 @@ namespace CityGame.Characters.Animation
                 animator.Update(0f, false);
                 e.pending = 0f;
             }
+            else if (!e.source.IsLocal && !model.Seen && e.pending + dt < AnimDistanceSettings.UnseenSeconds)
+            {
+                e.pending += dt;
+                Place(e, model);
+                return;
+            }
             else if (e.level == AnimLevel.Medium)
             {
                 // Spread the cheaper updates over the frames: each person's first update is offset by its index.

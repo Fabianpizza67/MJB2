@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using CityGame.Settings;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace CityGame.World
 {
@@ -12,6 +13,9 @@ namespace CityGame.World
     /// </summary>
     public class QualityMaterials : MonoBehaviour, CityGame.Core.IVisualOnly
     {
+        /// <summary>The cheap light of CityLight.hlsl, on Low only.</summary>
+        public const string LightKeyword = "_CITY_LIGHT";
+
         [SerializeField] private QualityMaterialLibrary library;
 
         private readonly List<Renderer> renderers = new List<Renderer>();
@@ -57,6 +61,7 @@ namespace CityGame.World
             applied = preset;
             hasApplied = true;
             LowCombined.Apply(preset);
+            Shader.SetKeyword(GlobalKeyword.Create(LightKeyword), preset == GraphicsPreset.Low);
             if (library == null)
             {
                 return 0;

@@ -28,6 +28,14 @@ namespace CityGame.Town.Scene
         public CharacterModel Model { get; private set; }
         public override bool MakesSound => false;
         protected override float Follow => 9f;
+        protected override float IdleFrom => AnimDistanceSettings.Far + 60f;
+        public override Vector2 Footprint => new Vector2(0.7f, 1.8f);
+
+        public void Shadows(bool on)
+        {
+            Model.SetShadows(on);
+            frame.GetComponent<MeshRenderer>().shadowCastingMode = on ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
 
         protected override void Made()
         {

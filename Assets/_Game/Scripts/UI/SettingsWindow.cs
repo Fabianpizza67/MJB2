@@ -174,6 +174,14 @@ namespace CityGame.UI
             {
                 graphics.SetRenderScale(newScale);
             }
+            if (graphics.Preset == GraphicsPreset.Low)
+            {
+                bool auto = GUILayout.Toggle(AutoResolution.On, " Lower it by itself when the game is slow (now " + Mathf.RoundToInt(AutoResolution.Scale * 100f) + " %)");
+                if (auto != AutoResolution.On)
+                {
+                    AutoResolution.On = auto;
+                }
+            }
 
             GUILayout.Space(12f);
             GUILayout.Label("View distance");
