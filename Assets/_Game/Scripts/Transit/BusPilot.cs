@@ -57,6 +57,9 @@ namespace CityGame.Transit
         /// <summary>It goes through what is in the way now.</summary>
         public bool passing;
 
+        /// <summary>Something others bump into. At a stop it always is, also halfway around something: nobody can get on a bus that is not there.</summary>
+        public bool Solid => !passing || doors;
+
         /// <summary>It stands at this stop with open doors, or -1.</summary>
         public int stopped = -1;
 

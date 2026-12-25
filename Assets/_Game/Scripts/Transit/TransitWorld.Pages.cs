@@ -108,7 +108,7 @@ namespace CityGame.Transit
                 LifePlayer driver = b.Driver != RideNet.Nobody ? life.Player(b.Driver) : null;
                 text.Append("\nbus ").Append(b.number).Append('\t').Append(driver != null ? "driven by " + life.Person(driver.owner).username : "by itself").Append("\tnear ").Append(LifeWorld.PlaceName(b.at))
                     .Append(", next stop ").Append(line.stops[b.pilot.next].name).Append(", ").Append(BusTimes.LateText(b.pilot.Late(Clock()))).Append(", ").Append(b.Passengers).Append(" passengers")
-                    .Append(b.off ? ", not in service" : string.Empty).Append(b.beside > 4f ? ", off the line" : string.Empty);
+                    .Append(b.off ? ", not in service" : string.Empty).Append(b.beside > 4f ? ", off the line" : string.Empty).Append(b.pilot.passing ? ", passing something" : string.Empty);
             }
             return text.ToString();
         }

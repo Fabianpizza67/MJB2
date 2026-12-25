@@ -195,6 +195,16 @@ namespace CityGame.Transit.EditorTools
                 pilot.Tick(1f / 30f, now += 1d / 30d);
             }
             Check(pilot.speed > 2f && !pilot.passing, "and drives on when the way is free");
+            pilot.at = line.Wrap(line.stops[7].at - 6f);
+            pilot.passing = true;
+            Check(!pilot.Solid, "what it passes does not bump into it");
+            RideState stop = line.PoseAt(line.stops[7].at + 3f, 0f, BusBody.Spec);
+            street.block = stop.Position;
+            for (int i = 0; i < 30 * 20 && !pilot.doors; i++)
+            {
+                pilot.Tick(1f / 30f, now += 1d / 30d);
+            }
+            Check(pilot.doors && pilot.passing && pilot.Solid, "at a stop it is solid again, so people can get on");
         }
 
         // ---------------------------------------------------------------- people

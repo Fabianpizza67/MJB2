@@ -136,7 +136,7 @@ namespace CityGame.Transit
         {
             Share();
             // While it passes what is in the way it is not solid, and becomes so again when nobody is inside it.
-            bool solid = !entry.pilot.passing || Driver != Nobody;
+            bool solid = entry.pilot.Solid || Driver != Nobody;
             if (Box.enabled != solid && (solidIn -= Time.deltaTime) <= 0f)
             {
                 solidIn = 0.3f;
