@@ -37,6 +37,7 @@ namespace CityGame.Freight.EditorTools
             Harbour();
             OwnCompanies();
             Restart();
+            GoingOff();
             AnyDay();
         }
 
@@ -569,6 +570,27 @@ namespace CityGame.Freight.EditorTools
             }
             again.Freight.Empty(again.P(Cor), Store(again, again.bakery));
             Check(again.Freight.Order(f.id) == null && next.life.Companies.InCrates(again.bakery, Flour) == 80 && Escrow(again) == 0, "and the delivery is finished on the next server");
+        }
+
+        private static void GoingOff()
+        {
+            Town t = Make();
+            Stock(t, t.mill, "tomato", 30);
+            Stand(t, Ann, t.mill);
+            LifeChange change = new LifeChange();
+            Store(t, t.mill).Take(change, "tomato", 30, out _);
+            Store(t, t.mill).Put(change, "tomato", 30, Marks.Fresh(Items.Find("tomato"), t.rig.now));
+            t.rig.life.Store(change);
+            t.Freight.Pack(t.P(Ann), Store(t, t.mill), "tomato", 30);
+            Crate c = t.Freight.CarriedBy(1);
+            Check(c.mark > Marks.Minute(t.rig.now), "the crate knows how fresh it is");
+            t.Freight.PutDown(t.P(Ann));
+            t.rig.life.config.freight.ground_hours = 720f;
+            t.rig.now = t.rig.now.AddDays(20);
+            t.rig.Pass(30f);
+            Check(c.item == Items.Spoiled && c.amount == 30 && Things(t, Items.Spoiled) == 30 && Things(t, "tomato") == 0, "after weeks thirty spoiled ones are in it");
+            Check(t.Freight.HarbourPrice(Items.Spoiled) == 0, "and nobody pays for those");
+            LifeDatabase.Same("freight, going off", t.rig);
         }
 
         /// <summary>Hundreds of things in any order, by anybody: the sums stay right after every single one.</summary>

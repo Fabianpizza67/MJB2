@@ -16,6 +16,8 @@ namespace CityGame.Freight
     {
         private const float BackReach = 2.6f;
         private const float StoreReach = 4.5f;
+        public const string CourierRule = "courier_start";
+        public const string HarbourRule = "harbour_buys";
 
         private readonly LifeWorld life;
         private readonly Dictionary<long, Crate> crates = new Dictionary<long, Crate>();
@@ -77,6 +79,8 @@ namespace CityGame.Freight
                     made = r.Time(16) ?? DateTime.UtcNow, due = r.Time(17) ?? DateTime.UtcNow
                 };
             }
+            life.TownRules.Add(CourierRule, "What the courier of the town asks to start with, in cents", 0d, 1000000d, () => Rules.courier_start_cents);
+            life.TownRules.Add(HarbourRule, "How much the harbour buys a day, in percent of the normal number", 0d, 1000d, () => 100d);
             LoadTrade(data);
             AddCrateMenus();
             AddOrderMenus();

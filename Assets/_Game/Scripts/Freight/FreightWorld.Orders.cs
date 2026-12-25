@@ -187,7 +187,7 @@ namespace CityGame.Freight
             {
                 case FreightWay.Fetch: return 0;
                 case FreightWay.Board: return posted >= 0 && posted <= Rules.most_posted_cents ? posted : -1;
-                case FreightWay.Courier: return Rules.courier_start_cents + (long)Math.Round(Rules.courier_km_cents * (double)km);
+                case FreightWay.Courier: return (long)Math.Round(life.TownRules.Number(CourierRule)) + (long)Math.Round(Rules.courier_km_cents * (double)km);
                 default:
                     Company c = Companies.Find(carrier);
                     return c != null && !c.closed && !c.frozen && c.Can(Ability.Delivers) && prices.TryGetValue(carrier, out (long start, long km) p) ? p.start + (long)Math.Round(p.km * (double)km) : -1;

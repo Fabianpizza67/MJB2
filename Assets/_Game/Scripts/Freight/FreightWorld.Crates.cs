@@ -369,8 +369,37 @@ namespace CityGame.Freight
             }
         }
 
+        private float spoilIn;
+
+        /// <summary>Food in crates goes off like everywhere else: it stays there as spoiled food.</summary>
+        private void SpoilCrates()
+        {
+            spoilIn -= 5f;
+            if (spoilIn > 0f)
+            {
+                return;
+            }
+            spoilIn = 20f;
+            int now = Marks.Minute(life.Now());
+            LifeChange change = new LifeChange();
+            foreach (Crate c in crates.Values)
+            {
+                if (c.mark != 0 && c.mark <= now && c.item != Items.Spoiled)
+                {
+                    c.item = Items.Spoiled;
+                    c.mark = 0;
+                    Write(change, c);
+                }
+            }
+            if (!change.Empty)
+            {
+                life.Store(change);
+            }
+        }
+
         private void GroundTidy()
         {
+            SpoilCrates();
             DateTime old = life.Now().AddHours(-Rules.ground_hours);
             broken.Clear();
             foreach (Crate c in crates.Values)

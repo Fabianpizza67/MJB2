@@ -137,7 +137,7 @@ namespace CityGame.Life
             Workers,
             CompanyVehicles,
             Kitchens, SharedRecipes, PersonRecipes,
-            FreightTables.Crates, FreightTables.Offers, FreightTables.Deals, FreightTables.Freights, FreightTables.Carriers, FreightTables.Harbour
+            FreightTables.Crates, FreightTables.Offers, FreightTables.Deals, FreightTables.Freights, FreightTables.Carriers, FreightTables.Harbour,
         };
     }
 
