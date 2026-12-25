@@ -134,7 +134,7 @@ namespace CityGame.Papers
 
         private MenuPage ListPage(LifePlayer player)
         {
-            MenuPage page = new MenuPage { title = "Contracts", text = "Write a contract, stand in front of the other person and put it before them. Everybody who signs gets a paper copy. Nothing is paid by itself." };
+            MenuPage page = new MenuPage { title = "Contracts", text = "Write a contract, stand in front of the other person and put it before them. Everybody who signs gets a paper copy. Only agreements about homes are carried out by the town; for the rest nothing is paid by itself." };
             List<Contract> open = Of(player.owner, ContractState.Open);
             for (int i = 0; i < open.Count; i++)
             {

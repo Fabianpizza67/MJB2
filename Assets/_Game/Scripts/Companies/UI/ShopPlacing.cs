@@ -43,6 +43,15 @@ namespace CityGame.Companies.UI
         public string HudText => building != null ? text : null;
 
         /// <summary>Starts for a fitting; <paramref name="turn"/> is how it stood before.</summary>
+        /// <summary>What is being placed now, for the test client.</summary>
+        internal static bool Now(out IslandBuilding where, out long id, out FittingKind what)
+        {
+            where = Active ? instance.building : null;
+            id = Active ? instance.fitting : 0;
+            what = Active ? instance.kind : default;
+            return where != null;
+        }
+
         public static void Begin(int building, long fitting, FittingKind kind, int turn)
         {
             if (instance == null)

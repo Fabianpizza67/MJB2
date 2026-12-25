@@ -131,6 +131,9 @@ namespace CityGame.Network
                 case "watch":
                     yield return Watch(Number(words, 1));
                     break;
+                case "follow":
+                    yield return Follow(words[1]);
+                    break;
                 case "wait":
                     yield return new WaitForSecondsRealtime(Number(words, 1));
                     break;

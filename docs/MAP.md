@@ -109,6 +109,14 @@ An island of x 162 .. 362, with one canal (z -5.5 .. 5.5) in the middle. North a
 -84). Side streets at x 178, 245 and 325. A road bridge at x 245 and foot and cycle bridges at x 210 and 292. At the east end are two car parks
 and the bridges to the new town. Every home has a number; only the places in the table above can be entered.
 
+## Homes to rent and buy (build 16)
+
+| Kind | Streets |
+|---|---|
+| 242 row houses | Zonnekade, Oosterkade, Maankade, Sterrenkade, Tulpenstraat, Narcisstraat, Schippersstraat, Stuurmansstraat, Oostsingel, Zuidsingel, Dijkstraat, Postlaan, Vuurtorenweg |
+| 16 flats | Schippersstraat 2 to 8 and Stuurmansstraat 2 to 8, A and B |
+| 10 detached houses with a garden and a garage | Veldweg, from number 1 (made with `tools/island_villas.py`) |
+
 ## The big part (new town, harbour, farmland, prison island)
 
 Made from `tools/island_east.py` (ground, roads, parking) and `tools/island_east_things.py` (buildings, trees, signs). The land goes from x -162

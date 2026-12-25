@@ -55,7 +55,7 @@ namespace CityGame.Companies
             at = Math.Min(at, pages - 1);
             MenuPage page = new MenuPage
             {
-                title = "Free buildings", text = "The rent is " + Money.Format(Rules.rent_per_day_cents) + " a day, taken from the company account at midnight. A shelf and a cash register come with it."
+                title = "Free buildings", text = "The rent is " + Money.Format(Rules.rent_per_day_cents) + " a day, taken from the company account at midnight. A cash register and a first shelf (or a place in the showroom) come with it."
             };
             page.Button("Show: " + Types[type].ToLowerInvariant() + "s (" + free.Count + " free)", "type");
             for (int i = at * RowsPerPage; i < Math.Min(free.Count, (at + 1) * RowsPerPage); i++)
@@ -135,7 +135,7 @@ namespace CityGame.Companies
             {
                 life.GoTo(string.Empty);
             }
-            return no ?? "You have the keys of " + ShopFloor.Address(building) + ". Put things on the shelf with E, and open the shop at the register or on your phone.";
+            return no ?? "You have the keys of " + ShopFloor.Address(building) + ". " + (c.Can(Ability.Builds) ? "Make furniture at a workbench and show it in the showroom" : "Put things on the shelf with E") + ", and open the shop at the register or on your phone.";
         }
 
         public string Rent(LifePlayer player, Company c, int building)

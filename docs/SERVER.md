@@ -512,6 +512,45 @@ The money of an order and the guarantee of a driver wait in the account `shop:es
 Seven stalls on the Marktplein, in the block `market`: `rent_per_day_cents` (400), `most_per_company` (1), `most_per_owner` (2), `place_amount` (30 things in one place), `from_hour` and `until_hour` (8 and 18; the same number
 twice is all day), `seller_metres` (8, how near somebody of the company has to be) and `pull_percent` (80, how many customers come compared with a shop).
 
+### Homes
+
+| Command | What it does |
+|---|---|
+| `homes [name]`, `homeinfo <number>` | homes that are owned or rented; everything about one |
+| `homemoney <name>` | score, loans, what is owed and what is in the storage |
+| `pausecosts <name>`, `resumecosts <name>` | stops the rent and loans of somebody, and lets them go on. The days in between are free |
+| `setscore <name> <300-850>` | the credit score |
+| `takehome <number>` | ends the rent, or gives an owned home back to the town; everything goes to the storage |
+
+The same is in F10 (tab "Homes") and, for looking, pausing and going on, under "Players" in the admin app from version 1.2. Numbers in the block `housing`:
+
+| Setting | Default | What it is |
+|---|---|---|
+| `flat`, `row_house`, `detached` | see the file | `rent_cents` per day (500, 1000, 2500), `price_cents` (150000, 350000, 900000) and `most_pieces` of furniture (25, 40, 60) |
+| `deposit_days`, `good_shape_dirt`, `dirt_deposit_percent`, `dirt_per_day` | 7, 35, 60, 6 | the deposit in days of rent; up to how dirty (0 to 100) all of it comes back; what a very dirty home costs; dirt per day |
+| `sale_fee_percent`, `buy_back_percent` | 5, 70 | for the town at a sale between players; what the town pays for a home |
+| `most_owned`, `most_rented_out`, `most_mates`, `most_price_percent` | 4, 3, 3, 1000 | limits per player and per home; the highest price in percent of what the town asks |
+| `notice_days`, `viewing_minutes`, `visit_after_minutes`, `visit_minutes` | 3, 5, 60, 30 | ending a rent, viewings and visits of the landlord |
+| `starter_hours`, `storage_fee_cents` | 24, 1500 | when the starter apartment goes back; getting things out of the storage |
+| `loan_down_percent`, `loan_interest_percent`, `loan_days`, `loan_base_cents`, `loan_income_days` | 10, 5, 180, 150000, 60 | home loans |
+| `score_start`, `score_day`, `score_late`, `score_seized` | 600, 2, 25, 120 | the credit score |
+| `unpaid_days` | 2 | a home is lost at the midnight after this many unpaid days |
+| `paint_cents`, `paper_cents`, `floor_cents`, `lock2_cents`, `lock3_cents`, `alarm_cents` | see the file | prices |
+| `home_cook_stars`, `shower_percent`, `shower_minutes`, `fridge_times` | 1, 25, 45, 3 | living |
+| `burglary_...` | see the file | waiting time after a burglary, the chance for a home whose owner is away, and the most things |
+
+### Furniture companies
+
+Numbers in the block `furniture`: `workbench_cents` (18000), `showroom_cents` (8000), the seconds of a step (`saw`, `weld` and `assemble_seconds`), `star2_points` and `star3_points` (2 and 2.7, the average of the steps, 3 is perfect), `showroom_amount` (3 on one place),
+`material_items` (20 pieces of wood or metal in one crate), `most_orders_company` and `most_orders_customer` (20, 5), `order_hours` (72, then the money goes back), `pickup_hours` (168, then it goes to the storage), `most_boxes` (12 boxes of one person outside),
+`harbour_percent` (160), `delivery_cents` (1500) and `delivery_minutes` (10). What wood and metal cost is in the block `goods`. The designs are in `Resources/Furniture/Designs.json` and belong to the game.
+
+### Going back to before build 16
+
+Migrations 032 and 033 only add tables, so the server of build 15 runs on the same database; the clients then have to be build 15 again. Homes, furniture and orders wait until the new server is back, and a furniture company looks like a shop in the meantime. Nobody loses a
+home for those days: they are asked at once, but count as one late day. **Wood, metal and furniture in crates or in storage stay in their tables, but the old game does not know them: do not touch them there.** Make a backup first. To keep people from paying for the days
+in between, use `pausecosts` before going back.
+
 ### Going back to before build 15
 
 Build 15 (protocol 22) is live since 25 December 2026. Players then also need build 14 again, because the server refuses clients of another protocol.

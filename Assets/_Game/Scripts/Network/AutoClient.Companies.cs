@@ -242,7 +242,7 @@ namespace CityGame.Network
                     break;
                 }
                 default:
-                    yield return CabinStep(words);
+                    yield return LivingStep(words);
                     break;
             }
         }

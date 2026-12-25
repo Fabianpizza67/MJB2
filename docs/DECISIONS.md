@@ -3010,3 +3010,64 @@ What was found: there is no moving computer traffic, so a bus never meets anothe
 - **Live checks:** protocol 22, /health ok also from outside, no restarts, no errors, 1 % of the processor core and 296 MB. Money, accounts, characters, apartments, bikes, phones and companies are identical; of the 9 cars only the save time changed.
 - **Not tested:** logging in to the live server with build 15, farms, kitchens, contracts and freight on the Linux server, the Mac and Linux clients, and the update from build 14 by the button.
 - The scratch databases, their users and the working folder on the VM were removed by name.
+
+## Build 16: homes and furniture companies (decisions made while unattended)
+
+### Homes
+
+- **Existing houses were used:** 242 row houses, 16 flats in the blocks of the Schippersstraat and the Stuurmansstraat and 10 detached houses with a garden and a garage. The rooms were there already or came from the same builder; only the detached houses at the Veldweg are new.
+- **A home has a number of 1000 or more** (1000 + building x 2 + side). Doors, locks and keys are those of the starter apartments, in the same two tables. A home that nobody rents or owns is locked, stays furnished as a model home, and opens for a viewing.
+- **Cheap on purpose:** 5, 10 and 25 euros a day; 1,500, 3,500 and 9,000 euros to buy. Everything is in the block `housing` of `life.config.json`.
+- **Every rent and sale is a contract** in the Contracts app. The town signs by itself, so with the town only the player signs. The moment the last person signs, money, home, lock and keys change together in one database transaction. At most 3 such papers can be open per person.
+- **Limits:** one rented home per person, 4 owned, 3 rented out, 3 roommates.
+- **Deposit:** 7 days of rent, kept apart from everybody's money. It comes back unless the home is very dirty or rent is still owed.
+- **The town buys back** a home for 70 percent, so a home is never a way to print money.
+- **A home that is sold with a tenant in it keeps the tenant,** the rent and the lock.
+- **The landlord never gets a key.** The agreement says never, when announced, or always. "Announced" opens after an hour, for half an hour.
+- **Everything goes to the storage** when somebody moves out, sells or loses a home. Private closets go in a moving box for the person they belong to. Getting it back costs 15 euros, once.
+- **Viewings:** at a home of the town the door opens at once; there is no walking agent. At a home of a player the owner, tenant or agent lets somebody in from the phone. A visitor stands outside again after 5 minutes.
+- **The starter apartment** goes back after 24 hours; somebody who loses their home gets one again. It has no kitchen of its own, and furniture does not fit in it; loose things go in its box.
+
+### Money
+
+- **Loans** are for homes only: 10 percent down, 5 percent costs in total, 180 days. The most somebody can borrow is 1,500 euros plus 60 times what they earned per day in the last week, times their score. Only pay for work counts as income, not gifts or sales.
+- **The score** starts at 600, goes up 2 for every paid day, down 25 for a late day and 120 for a lost home (300 to 850).
+- **Rent and loans go off at midnight,** Dutch time. What could not be paid is taken as soon as there is money. After 2 unpaid days the home is lost. What is left of a loan after that is forgiven.
+- **Days on which the server was off** are asked together, but count as one late day.
+- **Pausing** (F10, console, admin app) makes the days in between free.
+
+### Living
+
+- **Furniture stands anywhere** in steps of 5 centimetres and 15 degrees; with snapping 25 centimetres and 45 degrees. Doors stay free. Everybody who lives there may move it, guests may not. Guests can sit, play music and take what stands on a table.
+- **Cooking at home** gives one star at most. A shower makes somebody hungry and thirsty a quarter slower for 45 minutes. Clothes are free, from any closet.
+- **Burglary:** picking a lock is a game with a needle; better locks have more pins and a smaller green part. An alarm calls the police and the owner at once. At most 4 things are taken, never from a safe. While the owner is offline only about one home in eight can be
+  broken into on a day, and then one thing is taken at most. New players cannot be robbed and cannot rob.
+
+### Furniture companies
+
+- **One more kind of company** in the system of build 15. New are the workbench, the showroom place and the right "Workshop".
+- **Only skill gives stars:** sawing, welding and putting together with the bar of the kitchen.
+- **Wood and metal** come from the harbour by the crate and do not fit in pockets.
+- **Flat-pack boxes are crates with an owner.** They can be carried, driven, lifted by a friend who stands near, or stolen. They do not break in a crash, and go to the storage of the town after 48 hours on the street.
+- **Orders are paid at once and wait apart.** The money goes back after 72 hours, when somebody cancels or refuses, and when the company stops. A finished order waits 7 days, then goes to the storage. The company may send a better one than was ordered.
+- **Delivery** is 15 euros and takes 10 minutes, by a courier of the town that is not seen driving.
+- **The harbour** sells ten plain designs for 160 percent of what they are worth.
+- **Town people save for one piece at a time,** inside the limits per shop and per owner that were there already. Town workers fill the showroom but do not make furniture.
+
+### Checked, and what not (25 December)
+
+- **Self-tests** of the groups this build touches: all passed, except one in "Island" (a parking place next to a bicycle shed) that also fails with the map of build 15.
+- **Migrations 032 and 033** on a scratch MariaDB 10.11 that the real server of build 15 had filled with three real players and a company: every old row stayed the same, starting and running them twice changes nothing. The server of build 15 then ran on that same
+  database, also with furniture, a loan and a furniture company in it, and nothing was lost; after it build 16 went on where it was. Nobody was logged in on the old server at that time.
+- **Three real clients against the built server** with that database:
+  - two players signing for the same house: one got it, the other paid nothing;
+  - six identical clicks on "buy" gave one chair and one payment, and six on "unpack" one piece;
+  - wood from the harbour, a crate carried to the shop, a chair of three stars, the showroom, two people for the last chair: one sold;
+  - an order cancelled five times at once was paid back once; the server killed right after an order: order, money and box were still there;
+  - buying with a loan, selling to a player with two signatures: the price, the fee and the paid back loan were right to the cent;
+  - a delivery, a roommate, a stranger who was refused;
+  - unpaid rent until the home was lost, with the furniture in the storage and the rest of the deposit paid back; a paused player owed nothing.
+- **The nights** in that last test were made by moving a date in the scratch database while the server was off. A midnight on a running server was only done in the self-tests.
+- **Looked at:** rooms, a full house on Low and High, the showroom. Frame times are in docs/PERF.md.
+- **Not checked with real clients:** burglary, viewings, painting, cooking, showering and music (self-tests only); the Mac and Linux clients and the Linux server were built, not started; a weak laptop, a MacBook and a controller; a copy of the live database; and whether
+  the prices feel right.

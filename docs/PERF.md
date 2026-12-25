@@ -428,3 +428,22 @@ In all these pictures 52 to 77 town people and 11 to 21 cars were near; they mov
 The longest frame (up to 265 ms, once) is made by the measurement itself: it switches V-Sync off when it starts, and Windows waits for the last picture.
 
 **Not measured on an i3 laptop with built-in graphics or on a MacBook Air M3,** and not on Medium.
+
+## Homes (build 16, 25 December 2026)
+
+A real test client (development build, 1024 x 720, no frame limit, noon) on a real test server on the same PC: Ryzen 7 7700X with RTX 4070, 6 to 7 seconds per view. "Full" is a detached house with 60 pieces of furniture, the most that is allowed.
+
+| | Middle | 99 % under | Draw calls | Triangles |
+|---|---|---|---|---|
+| Low, inside, empty | 1.39 ms | 2.99 ms | 114 | 231k |
+| Low, inside, full | 1.05 ms | 3.02 ms | 119 | 236k |
+| Low, in front, empty | 1.38 ms | 2.99 ms | 125 | 178k |
+| Low, in front, full | 1.37 ms | 2.80 ms | 131 | 183k |
+| High, inside, empty | 2.36 ms | 3.83 ms | 847 | 560k |
+| High, inside, full | 2.48 ms | 4.37 ms | 874 | 585k |
+| High, in front, empty | 1.89 ms | 3.97 ms | 918 | 564k |
+| High, in front, full | 2.47 ms | 4.15 ms | 928 | 598k |
+
+People and cars of the town move, so two numbers differ a bit by themselves. All furniture of one home is one mesh with the shared material, made on another thread when somebody comes within 45 metres; that took about 14 ms there for the full house and nothing on the main thread.
+
+**Not measured on an i3 laptop with built-in graphics or on a MacBook Air M3.** 847 draw calls on High is for the whole street; on such a laptop use Low or Medium.

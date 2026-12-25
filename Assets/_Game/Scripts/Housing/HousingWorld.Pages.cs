@@ -113,7 +113,7 @@ namespace CityGame.Housing
                         page.Button("Bring them to " + mine[i].Address + fee, "fetch " + mine[i].number);
                     }
                 }
-                if (mine.Count == 0)
+                if (mine.Count == 0 && stored.Exists(p => p.HasThings))
                 {
                     page.Button("Bring what is in the boxes to your apartment" + fee, "fetch 0");
                 }

@@ -201,7 +201,7 @@ namespace CityGame.Companies
             for (int i = 0; i < pack.Size; i++)
             {
                 ItemDef def = Items.Find(pack.ItemAt(i));
-                if (def != null && !def.police && def.use != "read" && seen.Add(def.id))
+                if (def != null && Suits(f.kind, def.id) && !def.police && def.use != "read" && seen.Add(def.id))
                 {
                     page.Item("From your pockets: " + ItemService.Amount(def.id, pack.Count(def.id)), "put " + def.id, def);
                 }

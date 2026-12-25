@@ -1,10 +1,10 @@
-- Start your own company at the town hall: a shop, farm, bakery, restaurant or delivery company, with your own name, colours and logo
-- The boss makes the roles, sets the pay and decides who may do what. Pay comes by itself; who does not pay loses the company
-- Write contracts and sign them with your own drawn signature. You get a paper copy, so do not lose it
-- Farm in the polder: rent fields, plough, sow and harvest with a tractor, pick fruit, keep cows and chickens. Crops grow in real hours, with the weather and the season
-- Cook in your own kitchen: walk between the stations, get the timing right and find new recipes. Better food gets up to three stars
-- Food goes off, slower in a fridge. Keep the kitchen clean: the inspector comes by
-- Sell at the counter, at tables, on the market or by phone
-- Make a deal with a supplier, order by phone and have crates brought by van or truck. Anyone with a licence can take a delivery
-- Town people look at your prices and stars. With nobody of the company online, far fewer come
-- No staff? Hire town workers with one switch
+- Rent or buy a real home: a flat, a row house or a detached house with a garden and a garage. Find one in the Homes app and look inside first
+- Every rent and sale is a contract that you sign. Sell or rent out your own homes to other players
+- Buy with a loan of the bank. Pay on time: after two unpaid days you lose the home. Your things then wait safely in the storage
+- Live together: roommates get a key, share the rent and have a closet of their own
+- Put your furniture exactly where you want it, and choose paint, wallpaper and floors
+- Cook, shower, change your clothes, play music and have friends over
+- Watch out for burglars: better locks, an alarm and a safe help
+- Start a furniture company: make tables, beds and sofas from wood and metal, show them in your showroom and take orders
+- Furniture comes in a flat box. Carry it, drive it home or have it brought
+- You keep your starter apartment until you have another home

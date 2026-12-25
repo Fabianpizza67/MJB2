@@ -43,6 +43,15 @@ namespace CityGame.Housing.UI
         public static bool Active => instance != null && instance.spot != null;
         public string HudText => spot != null ? text : null;
 
+        /// <summary>What is being placed now, for the test client.</summary>
+        internal static bool Now(out HomeSpot home, out long id, out FurnitureDesign what)
+        {
+            home = Active ? instance.spot : null;
+            id = Active ? instance.piece : 0;
+            what = Active ? instance.design : null;
+            return home != null;
+        }
+
         public static void Begin(int number, long piece, int design, int turn)
         {
             if (HomeBook.Of(number) == null || design < 0 || design >= FurnitureBook.All.Length)

@@ -102,3 +102,16 @@ New client and new server: publish the clients first, then the server straight a
 - Tractor, van and truck are new car models. A server that keeps its own `vehicles.config.json` gets them by itself.
 
 What to know when going back is in [SERVER.md](SERVER.md), "Going back to before build 15".
+
+## Build 16 (protocol 23)
+
+New client and new server: publish the clients first, then the server straight after it. The server runs migrations 032 and 033 by itself at its first start; they only add tables.
+
+- Homes to rent and buy, with contracts, deposits, home loans, roommates and viewings; furniture to place; cooking, showering and clothes at home; burglary.
+- Furniture companies, flat-pack boxes, orders and deliveries.
+- New blocks in `life.config.json`: `housing` and `furniture`. Without them the server uses the numbers of the game; `life.config.example.json` has them all.
+- The starter apartment is only taken back from people who get another home. Nobody loses anything by the update itself.
+- **The row houses that were open to look at are locked now.** A player who logged out inside one stands there again at the next login and can walk out.
+- The admin app has version 1.2 with buttons for pausing rent and loans. The old one keeps working.
+
+What to know when going back is in [SERVER.md](SERVER.md), "Going back to before build 16".
