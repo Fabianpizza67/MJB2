@@ -3187,3 +3187,18 @@ Protocol 24. One new table (migration 034), nothing existing changes. Build 17 s
 - **Database:** migration 034 on a scratch database, the server of build 17 on that same database, and build 18 again. Nothing was lost.
 - **Not checked:** a real steering wheel or controller in a boat or bus, how it sounds to a person, a weak laptop, a Mac, more than two people on board, a storm, the stop of a driver whose passenger is fined, and a copy of the live database.
 - **Build 18 is ready in `Builds`** (server, three clients, `release-ready`), from a clean copy of commit 33a3f11 with only the domain in `ServerEndpoint.cs` different. Not published, deployed or pushed. The packed clients themselves were not started; the test build has the same code.
+
+## Build 18 published and twenty-second deployment: protocol 24 is live (decisions made while unattended)
+
+- **Published** on 25 December 2026 as release v18 with `tools\publish-update.cmd`, and **deployed** right after it with migration 034. Nobody was online; the server was away for about 7 seconds. No branch was pushed; firewall, nginx, router, Docker and the four settings files were left alone.
+- The script stopped at its last step because GitHub's public "latest" address was slow, as with build 17; 31 seconds later it was right. Checked without logging in: build 18, protocol 24, size and sha256 of all three archives. No Discord webhook is set, so nothing was posted.
+- **The builds match the code** of commit 33a3f11 (only documents changed after it): the same files as the ones built from a clean copy. Two files of that copy differ from the commit: the domain in `ServerEndpoint.cs`, and `m_Enabled` in `UnityConnectSettings.asset`, which Unity turns on itself when it
+  opens the project. The separate switches for analytics, ads, purchases and crash reports in that file are off.
+- **Copy test first,** with the Linux server on a copy of the live database, on ports the firewall does not let in: it ran 034 by itself and 106 of the 108 tables stayed the same, row by row (the others are the list of migrations and the marker of the last write). Test clients rode the bus, walked in it and paid, and
+  sailed a yacht with one at the helm and one walking: 0.00 cm off and no corrections. The first try did not count, because the test walked out of the open bus and into the table of the yacht. The server of build 17 then started on that same database and changed nothing but its marker.
+- **Over the railing:** the random walker got from the hatch on the bow onto the railing with a jump, and over it into the water beside the bow. That is a jump and not a hole, so it was left as it is.
+- **Admin API:** on a copy with a made up owner: pairing, all seven overviews, commands and the question before a restart. Live only that everything without the right key gets 401, and that the phone is still paired.
+- **The packed Windows client** reached the login screen; the saved settings of the real game are the same as before.
+- **Rollback copies and backups:** see SERVER.md. `game.old` became `kept-protocol22-gameold`, `previous5` became `kept-protocol17-admin`, and the oldest nightly was renamed to `kept-city-20261223-155928.sql.gz`. Nothing else was moved; only the scratch things of this deployment were deleted.
+- **Live checks:** protocol 24, /health ok also from outside, protocol 23 is told to update, no restarts, no errors, 1 % of the processor core and 298 MB. 102 of the 108 tables are identical and the money is the same; in the others only the migration, one line of the admin log and times of saving changed.
+- **Not tested:** logging in to the live server with build 18, the Mac and Linux clients, the van on the Linux server, and the update from build 17 by the button.

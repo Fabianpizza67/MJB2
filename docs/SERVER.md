@@ -551,12 +551,13 @@ Numbers in the block `furniture`: `workbench_cents` (18000), `showroom_cents` (8
 
 ### Going back to before build 18
 
+Build 18 (protocol 24) is live since 25 December 2026.
 Build 18 is protocol 24, so players need build 17 again after going back. Migration 034 only adds the table `boat_beds`, and the server of build 17 runs on the same database. Who logged out in the cabin of a yacht stands next to where the boat was, or at the nearest safe
 place. When the server of build 18 returns, they wake up on board again if they did not log in meanwhile. Make a backup first.
 
 ### Going back to before build 16
 
-Build 17 (protocol 23) is live since 25 December 2026; build 16 itself was never published.
+Build 17 (protocol 23) was live on 25 December 2026, until build 18; build 16 itself was never published.
 Migrations 032 and 033 only add tables, so the server of build 15 runs on the same database; the clients then have to be build 15 again. Homes, furniture and orders wait until the new server is back, and a furniture company looks like a shop in the meantime. Nobody loses a
 home for those days: they are asked at once, but count as one late day. **Wood, metal and furniture in crates or in storage stay in their tables, but the old game does not know them: do not touch them there.** Make a backup first. To keep people from paying for the days
 in between, use `pausecosts` before going back.
@@ -595,11 +596,11 @@ This is game protocol 17 (build 8) with migrations `016_companies.sql` and `017_
 **Going back:** put the old server program and the old clients back; companies, shops and licences then wait in the database. On the old server "Return my cars" at the
 test lot also takes cars that were bought. Every file has the `DROP TABLE` line for when you want the tables gone, after a backup. Tried on a copy of the real database: the protocol 16 server runs on it.
 
-Live from 23 December 2026 until protocol 19 replaced it the same day. Rollback copies on the VM, since protocol 23:
-`/opt/cityserver.previous` is protocol 22 (build 15), `previous2` protocol 21 (build 14), `previous3` protocol 20 (build 13), `previous4` protocol 19, `previous5` protocol 17 with the admin API. Older ones:
-`/opt/cityserver.kept-protocol17` (without it), `kept-protocol16`, `kept-protocol15`, `kept-protocol14`, `kept-protocol13`, `kept-protocol12`, `kept-protocol11`, `kept-protocol10`, `kept-protocol8` and `kept-protocol7`. The names with
-`-gameold` are second copies of the version in their name. The backup from just before protocol 23 is `predeploy-build17-20261225-180713.sql.gz`, the one of the moment of the update
-`city-20261225-181326.sql.gz`, both in `/var/backups/cityserver`. **Before every update:** `update-server.sh` throws `/opt/cityserver/game.old` away, so move that folder first if it has to stay.
+Live from 23 December 2026 until protocol 19 replaced it the same day. Rollback copies on the VM, since protocol 24:
+`/opt/cityserver.previous` is protocol 23 (build 17), `previous2` protocol 22 (build 15), `previous3` protocol 21 (build 14), `previous4` protocol 20 (build 13), `previous5` protocol 19. Older ones:
+`/opt/cityserver.kept-protocol17-admin` (with the admin API), `kept-protocol17` (without it), `kept-protocol16`, `kept-protocol15`, `kept-protocol14`, `kept-protocol13`, `kept-protocol12`, `kept-protocol11`, `kept-protocol10`, `kept-protocol8` and `kept-protocol7`. The names with
+`-gameold` are second copies of the version in their name. The backup from just before protocol 24 is `predeploy-build18-20261225-204729.sql.gz`, the one of the moment of the update
+`city-20261225-205647.sql.gz`, both in `/var/backups/cityserver`. **Before every update:** `update-server.sh` throws `/opt/cityserver/game.old` away, so move that folder first if it has to stay.
 To go back: stop the service, move `/opt/cityserver/game` aside, copy `/opt/cityserver.previous` to `/opt/cityserver/game` with `cp -a`,
 and start the service. The database can stay as it is. Players then also need the old client.
 
