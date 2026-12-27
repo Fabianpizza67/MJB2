@@ -132,3 +132,12 @@ Buses, delivery vans and boats that one can walk in. The protocol went from 23 t
 - One new migration, `034_boat_beds.sql`: a table for who sleeps on board of which boat. It runs by itself at the start of the server and changes nothing that exists.
 - No settings have to change. The fine for riding in the back of a van is `cargo_ride`; a server without it in `life.config.json` uses 75 euros.
 - Going back: see "Going back to before build 18" in [SERVER.md](SERVER.md).
+
+## Build 19 (protocol 25)
+
+Police chases, glass, car theft, a lighter city on Low, and simpler deliveries with repairs. The protocol went from 24 to 25, so **publish the clients first and deploy the server straight after it**. Players with build 18 then get the update window without "Later".
+
+- Two new migrations, both by themselves at the start of the server: `035_car_glass.sql` makes the column with the damage of a car wider, `036_car_theft.sql` adds the tables `car_guards` and `car_thefts`. Nothing that exists changes.
+- The deliveries need no migration. At its first start the server gives every rented building without storage a storage crate, and puts orders that were stuck on their way again. The log says how many buildings got one.
+- No settings have to change. New ones are in `life.config.example.json` under `town` and `theft`; a server without them uses the same numbers.
+- Going back: see "Going back to before build 19" in [SERVER.md](SERVER.md).

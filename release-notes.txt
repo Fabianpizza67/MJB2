@@ -1,9 +1,9 @@
-- Walk around in a bus while it drives. Take a seat with E and watch the new screens with the next stops
-- Bus drivers have a real dashboard with the timetable
-- Ride in the back of a delivery van when there is room. There are no seats, it is dangerous and the police fine it when they see you
-- The yacht is new inside: walk over the decks, sit in the lounge, look in the kitchen, take the helm, and sleep in your own cabin
-- Drop the anchor, go for a swim and climb back up the ladder, with the radio on
-- All boats look better, lean into turns, throw up water and sound like boats
-- The motorboat and the yacht have a dashboard with speed, heading, depth and fuel
-- The rowing boat has oars that really row. Turn on the spot by steering without rowing
-- Steering wheels now also work in boats and in the bus
+- Deliveries are much easier: press E at the back of any vehicle to load or take out a crate, and follow the marker in every step
+- Companies order from each other right away, without a deal first. One page shows the crates, the price and every way to get them
+- Every company building comes with storage, also the ones that are rented already
+- Crates are always filled up, and orders that were stuck can be finished or cancelled with the money back
+- Police chases fit the crime: officers on foot, road blocks, spike strips, dogs and a helicopter. Hide long enough and you get away
+- Car theft is new: smash a window, match the wires and watch out for the alarm. A stolen car always comes back to its owner
+- The garage sells an alarm, an immobiliser and a tracker for your car
+- Glass cracks and breaks for real, window by window
+- The city runs a lot smoother on simple laptops

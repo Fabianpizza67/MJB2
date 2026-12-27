@@ -549,6 +549,14 @@ Numbers in the block `furniture`: `workbench_cents` (18000), `showroom_cents` (8
 
 `town.escape_seconds` (25) and `town.hunt_seconds` (50) in `life.config.json`: somebody has escaped when no officer has seen them for the two together, 75 seconds. For serious crimes the second one counts one and a half times, so 100 seconds. Lower `hunt_seconds` for shorter chases; 0 is about as short as in build 15.
 
+### Going back to before build 19
+
+Build 19 is protocol 25, so players need build 18 again after going back. The server of build 18 runs on the same database: migration 035 only makes a column wider and 036 only adds two tables. Make a backup first. What to know:
+
+- A car that is at the chop shop is simply back where it was sold.
+- Deliveries that are on their way stay, and can be finished the way build 18 does it. Crates that a supplier packed ahead for an order are not known there: they are ordinary crates that build 18 does not count, so let people finish or cancel their orders first when there is time.
+- The storage crates that buildings got stay.
+
 ### Going back to before build 18
 
 Build 18 (protocol 24) is live since 25 December 2026.
