@@ -19,7 +19,7 @@ namespace CityGame.Town
             + "  townpause, towngo                    everything stands still, and goes on\n"
             + "  townclear                            takes all of them away now; they come back slowly\n"
             + "  townchases                           who the police of the town are after now\n"
-            + "  townchase <player> <offence>         they go after a player: speeding, car_theft, hit_person or robbery\n";
+            + "  townchase <player> <offence>         they go after a player: speeding, car_theft, hit_person or robbery. A number after it: seconds that it lasts already\n";
 
         /// <summary>Set by the server: stores everything that was changed until now. Null in host mode, where nothing is kept.</summary>
         public static Action<SavedTown> Keep { get; set; }

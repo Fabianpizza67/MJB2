@@ -8,9 +8,16 @@ namespace CityGame.Town
     /// <summary>How it ends: a fine, an arrest, or everybody back to their car.</summary>
     public sealed partial class TownWorld
     {
+        /// <summary>How long a player officer has once somebody is held. After that the town does it, or nobody who keeps their hands down would ever be arrested.</summary>
+        private const float OfficerMoment = 20f;
+
         /// <summary>A player officer is on it: for a while, or as long as they are really there, the arrest is theirs.</summary>
         private bool Priority(TownCase c, Vector3 at, double now)
         {
+            if (c.caught > OfficerMoment)
+            {
+                return false;
+            }
             LifePlayer officer = OfficerNear(life.Player(c.client), at);
             Vector3? where = officer != null ? life.Where(officer.client) : null;
             return where.HasValue && (now - c.since < Rules.officer_seconds || Flat(where.Value, at) < 30f * 30f);

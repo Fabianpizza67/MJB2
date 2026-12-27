@@ -33,6 +33,7 @@ namespace CityGame.Town.EditorTools
                 };
                 Accident(t);
                 Caught(t);
+                PlayerOfficer(t);
                 Escaped(t);
                 Chased(t);
                 Admin(t);
@@ -92,6 +93,29 @@ namespace CityGame.Town.EditorTools
             SelfTests.Check(town.CaseOf(LifeRig.Ann) != null && town.CaseOf(LifeRig.Ann).step == CaseStep.Chase, "police: an officer who sees an assault acts");
             Pass(t, 40f, () => t.rig.life.IsDetained(1));
             SelfTests.Check(t.rig.life.IsDetained(1) && town.OpenCases == 0, "police: who stands still is arrested");
+            t.rig.life.Admin("test", "release", new System.Collections.Generic.List<string> { "Ann" });
+            t.Town.Clear();
+        }
+
+        /// <summary>A player who is an officer gets the arrest first, but nobody stands there for ever by keeping their hands down.</summary>
+        private static void PlayerOfficer(TownRig t)
+        {
+            TownWorld town = t.Town;
+            t.rig.Join(LifeRig.Bob);
+            LifePlayer bob = t.rig.life.Player(LifeRig.Bob);
+            bob.duty = Jobs.Police;
+            TownAgent officer = town.PutAt(TownKind.Officer, Here);
+            Vector3 beside = officer.now.at + officer.Forward * 6f;
+            t.rig.places[LifeRig.Ann] = beside;
+            t.rig.places[LifeRig.Bob] = beside + Vector3.right * 1.5f;
+            Pass(t, 0.1f);
+            t.rig.life.Admin("test", "townchase", new System.Collections.Generic.List<string> { "Ann", "hit_person" });
+            Pass(t, 12f, () => t.rig.life.IsDetained(1));
+            SelfTests.Check(!t.rig.life.IsDetained(1) && town.OpenCases == 1, "police: the arrest is for the player officer who stands there");
+            Pass(t, 40f, () => t.rig.life.IsDetained(1));
+            SelfTests.Check(t.rig.life.IsDetained(1), "police: when that does not happen the town does it");
+            bob.duty = string.Empty;
+            t.rig.places[LifeRig.Bob] = beside + Vector3.right * 500f;
             t.rig.life.Admin("test", "release", new System.Collections.Generic.List<string> { "Ann" });
             t.Town.Clear();
         }

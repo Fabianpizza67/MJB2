@@ -200,7 +200,9 @@ namespace CityGame.Town
             }
             if (drives && slow && Drives(c.client))
             {
-                if (PullOut(c, p, grabs, now) && !Priority(c, at, now))
+                bool held = PullOut(c, p, grabs, now);
+                c.caught = held ? c.caught + dt : Mathf.Max(0f, c.caught - dt);
+                if (held && !Priority(c, at, now))
                 {
                     Arrest(c, p);
                 }
