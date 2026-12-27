@@ -200,7 +200,7 @@ namespace CityGame.Companies.EditorTools
             rig.life.Choose(Bob, address, bobs.serial, bobs.rows[0].act, string.Empty, out string late);
             Check(all.At(Shop) == a && b.premises == null && wallet.GetBank(Wallets.PlayerAccount(Bob)) == 45000, "two want one building: the first gets it, the other pays nothing: " + got + " / " + late);
             Check(wallet.GetBank(Wallets.PlayerAccount(Ann)) == 43000 && wallet.GetBank(WalletAccounts.Government) == 12000, "the first day is paid at once");
-            Check(a.Has(FittingKind.Shelf, true) && a.Has(FittingKind.Register, true) && a.fittings.Count == 2, "with a shelf and a register");
+            Check(a.Has(FittingKind.Shelf, true) && a.Has(FittingKind.Register, true) && a.Has(FittingKind.Crate, true) && a.fittings.Count == 3, "with a shelf, a register and storage");
             Check(all.Rent(rig.life.Player(Ann), a, Shop + 1).Contains("already") && all.Rent(rig.life.Player(Bob), b, 320).Contains("not for rent"), "one building per company, and never the supermarket");
             IslandBuilding shop = ShopFloor.Of(Shop);
             rig.places[Ann] = rig.places[Bob] = shop.World(new Vector3(shop.door, 0f, 2f));
@@ -227,7 +227,7 @@ namespace CityGame.Companies.EditorTools
 
             LifeRig next = new LifeRig(null, new StoreReplay(rig).data);
             Company again = next.life.Companies.Find(a.id);
-            Check(again.premises != null && again.premises.building == Shop && again.premises.from == 20 && again.keys.Count == 2 && again.fittings.Count == 2 && again.fittings[0].placed
+            Check(again.premises != null && again.premises.building == Shop && again.premises.from == 20 && again.keys.Count == 2 && again.fittings.Count == 3 && again.fittings[0].placed
                 && Mathf.Approximately(again.fittings[1].x, a.fittings[1].x), "all of it is there after a restart");
         }
 
@@ -237,14 +237,14 @@ namespace CityGame.Companies.EditorTools
             CompanyWorld all = rig.life.Companies;
             string ann = Wallets.PlayerAccount(Ann);
             long before = wallet.GetBank(ann);
-            Check(all.BuyFitting(rig.life.Player(Bob), c, FittingKind.Shelf).Contains("may not") && c.fittings.Count == 2, "somebody else cannot buy for the company");
+            Check(all.BuyFitting(rig.life.Player(Bob), c, FittingKind.Shelf).Contains("may not") && c.fittings.Count == 3, "somebody else cannot buy for the company");
             all.BuyFitting(rig.life.Player(Ann), c, FittingKind.Crate);
-            Check(wallet.GetBank(ann) == before - 2500 && c.fittings.Count == 3 && !c.fittings[2].placed, "the owner pays when the account is empty");
+            Check(wallet.GetBank(ann) == before - 2500 && c.fittings.Count == 4 && !c.fittings[3].placed, "the owner pays when the account is empty");
             all.PutIn(rig.life.Player(Ann), c, 20000);
             all.BuyFitting(rig.life.Player(Ann), c, FittingKind.Sign);
             all.BuyFitting(rig.life.Player(Ann), c, FittingKind.Sign);
             Check(wallet.GetBank(c.Account) == 17000 && c.fittings.FindAll(f => f.kind == FittingKind.Sign).Count == 1, "one sign, from the account of the company");
-            Fitting crate = c.fittings[2];
+            Fitting crate = c.fittings[3];
             IslandBuilding b = ShopFloor.Of(Shop);
             rig.places[Bob] = rig.places[Cor] = b.World(new Vector3(b.door, 0f, 5f));
             rig.places[Ann] = b.World(new Vector3(-3f, 0f, -8f));

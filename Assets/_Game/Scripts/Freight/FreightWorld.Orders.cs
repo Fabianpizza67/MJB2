@@ -8,7 +8,7 @@ using UnityEngine;
 namespace CityGame.Freight
 {
     /// <summary>
-    /// Offers, deals between companies and orders. The money of an order waits in the escrow account and leaves it once: to the supplier for what is packed,
+    /// Offers and orders between companies. Whatever is on offer can be ordered at once by every company. The money of an order waits in the escrow account and leaves it once: to the supplier for what is packed,
     /// to whoever drives for what arrives, and all the rest back to where it came from.
     /// </summary>
     public sealed partial class FreightWorld
@@ -17,9 +17,6 @@ namespace CityGame.Freight
         private readonly HashSet<(long, long)> deals = new HashSet<(long, long)>();
         private readonly Dictionary<long, (long start, long km)> prices = new Dictionary<long, (long, long)>();
         private readonly Dictionary<string, (string day, int amount)> harbour = new Dictionary<string, (string, int)>();
-
-        /// <summary>Who asked whom for a deal: only in memory, and only for a minute.</summary>
-        private readonly Dictionary<long, (long company, long account, double until)> asked = new Dictionary<long, (long, long, double)>();
 
         private void LoadTrade(LifeData data)
         {
@@ -97,14 +94,14 @@ namespace CityGame.Freight
             return def.name + " is on offer for " + Money.Format(cents) + " each.";
         }
 
-        // ---------------------------------------------------------------- the first deal, in person
+        // ---------------------------------------------------------------- who knows whom
 
         private static (long, long) Pair(long a, long b)
         {
             return a < b ? (a, b) : (b, a);
         }
 
-        /// <summary>They made a deal in person, signed a supply contract together, or have the same owner.</summary>
+        /// <summary>Regular suppliers: a deal from before, a signed supply contract, or the same owner. They only come first in the list; nobody needs it to order.</summary>
         public bool Deal(long a, long b)
         {
             Company one = Companies.Find(a);
@@ -112,69 +109,21 @@ namespace CityGame.Freight
             return one != null && other != null && a != b && (deals.Contains(Pair(a, b)) || one.owner == other.owner || life.Papers.Supplies(a, b));
         }
 
-        public string AskDeal(LifePlayer player, Company c)
-        {
-            string no = life.Blocked(player.client);
-            ulong other = life.InFrontOf(player.client);
-            if (no != null || !c.May(player.owner, Rights.Order | Rights.Prices))
-            {
-                return no ?? "You may not do that for " + c.name + ".";
-            }
-            if (other == ulong.MaxValue || life.Player(other) == null)
-            {
-                return "Nobody is standing in front of you.";
-            }
-            long them = life.OwnerOf(other);
-            if (Companies.With(them, Rights.Order | Rights.Prices).Count == 0)
-            {
-                return "They do not order or sell for a company.";
-            }
-            asked[them] = (c.id, player.owner, life.Clock() + 60d);
-            life.Tell(other, life.NameOf(player.owner) + " wants a supply deal with " + c.name + ". Open Freight on your phone to answer.");
-            life.Notify(them, LifeView.Phone);
-            return "Asked. They answer on their phone, within a minute and close to you.";
-        }
-
-        public string AcceptDeal(LifePlayer player, Company mine)
-        {
-            string no = life.Blocked(player.client);
-            if (no != null || !asked.TryGetValue(player.owner, out (long company, long account, double until) ask) || life.Clock() > ask.until)
-            {
-                return no ?? "That is too long ago. Let them ask again.";
-            }
-            Company other = Companies.Find(ask.company);
-            Vector3? a = life.Where(player.client);
-            ulong client = life.ClientOf(ask.account);
-            Vector3? b = client != ulong.MaxValue ? life.Where(client) : null;
-            if (other == null || other == mine || !mine.May(player.owner, Rights.Order | Rights.Prices))
-            {
-                return "That does not work.";
-            }
-            if (!a.HasValue || !b.HasValue || (a.Value - b.Value).sqrMagnitude > 25f)
-            {
-                return "The first deal is made in person: stand close to each other.";
-            }
-            asked.Remove(player.owner);
-            (long, long) pair = Pair(mine.id, other.id);
-            deals.Add(pair);
-            LifeChange change = new LifeChange();
-            change.Write(FreightTables.Deals, pair.Item1, pair.Item2, life.Now());
-            Companies.BookFreight(change, mine.id, "deal", 0, player.owner, "Supply deal with " + other.name);
-            Companies.BookFreight(change, other.id, "deal", 0, ask.account, "Supply deal with " + mine.name);
-            life.Store(change);
-            life.TellOwner(ask.account, "Deal: " + mine.name + " and " + other.name + " can order from each other by phone now.");
-            return "Deal: " + mine.name + " and " + other.name + " can order from each other by phone now.";
-        }
-
         // ---------------------------------------------------------------- ordering
 
-        private static Vector3 PlaceOf(Company c)
+        /// <summary>The building of a company, or its first field when it has none.</summary>
+        private Vector3 PlaceOf(Company c)
         {
-            return c != null && c.premises != null ? ShopFloor.Of(c.premises.building).Origin : Vector3.zero;
+            if (c == null)
+            {
+                return Vector3.zero;
+            }
+            List<IGoodsStore> stores = Stores(c);
+            return stores.Count > 0 ? stores[0].Place : Vector3.zero;
         }
 
         /// <summary>By road it is about a third longer than straight.</summary>
-        public static float Km(Company from, Company to)
+        public float Km(Company from, Company to)
         {
             return Vector3.Distance(PlaceOf(from), PlaceOf(to)) * 1.3f / 1000f;
         }
@@ -194,9 +143,15 @@ namespace CityGame.Freight
             }
         }
 
-        private bool HasCrate(Company c)
+        /// <summary>Goods can be brought to it: a building always has storage, and a field too.</summary>
+        private bool Receives(Company c)
         {
-            return c.premises != null && c.Has(FittingKind.Crate, true);
+            return Stores(c).Count > 0;
+        }
+
+        private float TimeFor(FreightWay way)
+        {
+            return way == FreightWay.Fetch || way == FreightWay.Courier ? Rules.fetch_hours : Rules.answer_hours;
         }
 
         public string Buy(LifePlayer player, Company buyer, Company seller, string item, int amount, FreightWay way, long carrier, long posted)
@@ -205,9 +160,9 @@ namespace CityGame.Freight
             {
                 return "You may not order for this company.";
             }
-            if (!Deal(buyer.id, seller.id))
+            if (buyer == seller)
             {
-                return "The first deal with a supplier is made in person: meet somebody of " + seller.name + ".";
+                return "That is your own company.";
             }
             if (!OffersOf(seller.id).TryGetValue(item, out long unit) || amount < 1 || amount > Rules.most_order_items)
             {
@@ -230,9 +185,9 @@ namespace CityGame.Freight
             {
                 return "First let some orders end: there are " + open + ".";
             }
-            if (way != FreightWay.Fetch && !HasCrate(buyer))
+            if (way != FreightWay.Fetch && !Receives(buyer))
             {
-                return "To have it brought, " + buyer.name + " needs a building with a storage crate.";
+                return "To have it brought, " + buyer.name + " needs a building or a field: rent one at the town hall.";
             }
             long fee = Fee(way, carrier, posted, seller, buyer);
             if (fee < 0)
@@ -242,7 +197,7 @@ namespace CityGame.Freight
             LifeChange change = new LifeChange();
             CompanyWorld.Ready(CompanyWorld.Escrow);
             long all = unit * amount + fee;
-            string what = ItemService.Amount(item, amount);
+            string what = Goods(item, amount);
             // An order at the owner's other company is just another way to take money out.
             string kept = seller.owner == buyer.owner ? Companies.KeptForPay(buyer, all) : null;
             if (kept != null)
@@ -256,15 +211,57 @@ namespace CityGame.Freight
             FreightOrder f = new FreightOrder
             {
                 id = nextOrder++, seller = seller.id, buyer = buyer.id, item = item, amount = amount, unit = unit, way = way, carrier = way == FreightWay.Carrier ? carrier : 0, fee = fee,
-                made = life.Now(), due = life.Now().AddHours(Rules.answer_hours)
+                state = FreightState.Accepted, made = life.Now(), due = life.Now().AddHours(TimeFor(way))
             };
             orders.Add(f.id, f);
             Write(change, f);
             Companies.BookFreight(change, buyer.id, "order", -all, player.owner, what + " from " + seller.name + (fee > 0 ? ", delivery " + Money.Format(fee) : string.Empty));
             life.Store(change);
-            life.TellOwner(seller.owner, buyer.name + " orders " + what + " for " + Money.Format(unit * amount) + ". Answer in Freight on your phone.");
+            bool left = way == FreightWay.Courier && Depart(f);
+            int missing = amount - StockOf(seller, item);
+            string sold = buyer.name + " orders " + what + " for " + Money.Format(unit * amount) + ". ";
+            life.TellOwner(seller.owner, sold + (left ? "The courier of the town took it, and it is paid." : way == FreightWay.Courier ? "The courier takes it when all of it is there: " + missing + " to go."
+                : "Pack " + CratesText(item, amount) + ", or let the driver do it: the marker shows where."));
             Changed(f);
-            return "Ordered: " + what + ". " + Money.Format(all) + " is set apart until it is settled.";
+            string next = left ? " The courier brings it in about " + Minutes(f) + " minutes." : way == FreightWay.Courier ? " The courier leaves when " + seller.name + " has all of it: " + missing + " to go."
+                : way == FreightWay.Fetch ? " Fetch it at " + seller.name + ": the marker shows the way." : way == FreightWay.Board ? " Every driver can take it now." : " The drivers of " + NameOf(carrier) + " can take it now.";
+            return "Ordered: " + what + ". " + Money.Format(all) + " is set apart until it is there." + next;
+        }
+
+        private int Minutes(FreightOrder f)
+        {
+            return (int)Math.Max(1, Math.Ceiling((f.due - life.Now()).TotalMinutes));
+        }
+
+        /// <summary>The courier of the town leaves with everything at once, as soon as the supplier has it.</summary>
+        private bool Depart(FreightOrder f)
+        {
+            Company seller = Companies.Find(f.seller);
+            if (seller == null || seller.frozen || f.packed > 0)
+            {
+                return false;
+            }
+            List<IGoodsStore> from = Stores(seller);
+            if (Suiting(from, f.item) < f.amount)
+            {
+                return false;
+            }
+            LifeChange change = new LifeChange();
+            f.packed = TakeFor(change, from, f.item, f.amount, out string item, out int mark);
+            // Better goods for the same price: the buyer gets what really left.
+            f.item = item ?? f.item;
+            f.mark = mark;
+            PaySeller(change, f, f.packed);
+            f.due = life.Now().AddMinutes(Rules.courier_minutes + Rules.courier_minutes_per_km * Km(seller, Companies.Find(f.buyer)));
+            f.state = FreightState.Riding;
+            Write(change, f);
+            life.Store(change);
+            for (int i = 0; i < from.Count; i++)
+            {
+                from[i].Changed();
+            }
+            Changed(f);
+            return true;
         }
 
         private void Changed(FreightOrder f)
@@ -279,47 +276,7 @@ namespace CityGame.Freight
             }
         }
 
-        public string Accept(LifePlayer player, FreightOrder f)
-        {
-            Company seller = f != null ? Companies.Find(f.seller) : null;
-            if (seller == null || f.state != FreightState.Asked || seller.frozen || !seller.May(player.owner, Rights.Prices | Rights.Order))
-            {
-                return seller != null && seller.frozen ? "The town froze this company." : "That cannot be accepted any more.";
-            }
-            LifeChange change = new LifeChange();
-            Company buyer = Companies.Find(f.buyer);
-            if (f.way == FreightWay.Courier)
-            {
-                string item = GoodEnough(i => Companies.InCrates(seller, i), f.item, f.amount);
-                if (item == null)
-                {
-                    return "The courier takes everything at once: put " + ItemService.Amount(f.item, f.amount) + " in the storage crates of your building first.";
-                }
-                // Better goods for the same price: the buyer gets what really left.
-                f.item = item;
-                Companies.TakeStored(change, seller, f.item, f.amount, out int mark);
-                f.mark = mark;
-                f.packed = f.amount;
-                PaySeller(change, f, f.amount);
-                float minutes = Rules.courier_minutes + Rules.courier_minutes_per_km * Km(seller, buyer);
-                f.due = life.Now().AddMinutes(minutes);
-                f.state = FreightState.Riding;
-            }
-            else
-            {
-                f.state = FreightState.Accepted;
-                f.due = life.Now().AddHours(f.way == FreightWay.Fetch ? Rules.fetch_hours : Rules.answer_hours);
-            }
-            Write(change, f);
-            life.Store(change);
-            Changed(f);
-            if (buyer != null)
-            {
-                life.TellOwner(buyer.owner, seller.name + " accepts the order of " + ItemService.Amount(f.item, f.amount) + (f.way == FreightWay.Fetch ? ". You can fetch it there." : "."));
-            }
-            return "Accepted.";
-        }
-
+        /// <summary>The supplier does not want to deliver this one: possible until something is handed over or somebody drives.</summary>
         public string Refuse(LifePlayer player, FreightOrder f)
         {
             Company seller = f != null ? Companies.Find(f.seller) : null;
@@ -373,14 +330,15 @@ namespace CityGame.Freight
             {
                 if (c.freight == f.id)
                 {
+                    // What stood ready was never paid, so it stays with the supplier.
+                    c.company = IsReady(c, f) ? f.seller : f.carrier;
                     c.freight = 0;
-                    c.company = f.carrier;
                     Write(change, c);
                     CrateChanged?.Invoke(c.id, c);
                 }
             }
             long earned = f.way == FreightWay.Fetch ? 0 : f.fee * f.arrived / f.amount;
-            string what = ItemService.Amount(f.item, f.amount);
+            string what = Goods(f.item, f.amount);
             if (earned > 0 && f.way == FreightWay.Courier)
             {
                 CompanyWorld.Move(CompanyWorld.Escrow, MoneyKind.Bank, WalletAccounts.External, MoneyKind.Bank, earned, "Courier: " + what, change);
@@ -391,10 +349,11 @@ namespace CityGame.Freight
                 Companies.BookFreight(change, f.carrier, "delivery", earned, f.driver, what + " to " + NameOf(f.buyer));
                 Companies.SettleOwed(change, f.carrier);
             }
+            long deposit = f.guarantee;
             if (f.guarantee > 0)
             {
-                CompanyWorld.Move(CompanyWorld.Escrow, MoneyKind.Bank, DriverAccount(f), MoneyKind.Bank, f.guarantee, "Guarantee back", change);
-                Companies.BookFreight(change, f.carrier, "guarantee", f.guarantee, f.driver, "Guarantee back");
+                CompanyWorld.Move(CompanyWorld.Escrow, MoneyKind.Bank, DriverAccount(f), MoneyKind.Bank, f.guarantee, "Deposit back", change);
+                Companies.BookFreight(change, f.carrier, "guarantee", f.guarantee, f.driver, "Deposit back");
             }
             long back = f.unit * f.Open + f.fee - earned;
             if (back > 0)
@@ -418,7 +377,7 @@ namespace CityGame.Freight
             }
             if (f.driver != 0 && (buyer == null || buyer.owner != f.driver))
             {
-                life.TellOwner(f.driver, text + (earned > 0 ? " You earned " + Money.Format(earned) + "." : string.Empty));
+                life.TellOwner(f.driver, text + (earned > 0 ? " You earned " + Money.Format(earned) + "." : string.Empty) + (deposit > 0 ? " Your deposit of " + Money.Format(deposit) + " is back." : string.Empty));
             }
             LifeWorld.Log("Freight " + f.id + " (" + what + ", " + NameOf(f.seller) + " to " + NameOf(f.buyer) + ") " + why + ".");
             return text;
@@ -439,6 +398,13 @@ namespace CityGame.Freight
                     over.Add(f);
                 }
             }
+            foreach (FreightOrder f in orders.Values)
+            {
+                if (f.way == FreightWay.Courier && f.state == FreightState.Accepted && !over.Contains(f) && Depart(f))
+                {
+                    TellCourier(f);
+                }
+            }
             for (int i = 0; i < over.Count; i++)
             {
                 FreightOrder f = over[i];
@@ -448,8 +414,22 @@ namespace CityGame.Freight
                 }
                 else
                 {
-                    Close(f, f.state == FreightState.Asked ? "was not answered" : f.state == FreightState.Riding ? "was too late" : "ended");
+                    Close(f, f.state == FreightState.Riding ? "was too late" : f.way == FreightWay.Fetch ? "was not fetched in time" : f.way == FreightWay.Courier ? "could not be sent in time" : "found no driver in time");
                 }
+            }
+        }
+
+        private void TellCourier(FreightOrder f)
+        {
+            Company buyer = Companies.Find(f.buyer);
+            Company seller = Companies.Find(f.seller);
+            if (buyer != null)
+            {
+                life.TellOwner(buyer.owner, "The courier left " + NameOf(f.seller) + " with your " + Goods(f.item, f.amount) + ". About " + Minutes(f) + " minutes.");
+            }
+            if (seller != null)
+            {
+                life.TellOwner(seller.owner, "The courier took " + Goods(f.item, f.amount) + " for " + NameOf(f.buyer) + ". It is paid.");
             }
         }
 
@@ -461,10 +441,21 @@ namespace CityGame.Freight
             LifeChange change = new LifeChange();
             if (buyer != null && pieces > 0)
             {
-                Companies.Receive(change, buyer, f.item, pieces, f.mark);
+                int left = pieces;
+                List<IGoodsStore> to = Stores(buyer);
+                for (int i = 0; i < to.Count && left > 0; i++)
+                {
+                    int part = Math.Min(left, to[i].Room(f.item));
+                    left -= part > 0 && to[i].Put(change, f.item, part, f.mark) ? part : 0;
+                }
+                CompanyWorld.AddToBox(change, buyer, 1, f.item, left, f.mark);
                 f.arrived += pieces;
                 Write(change, f);
                 life.Store(change);
+                for (int i = 0; i < to.Count; i++)
+                {
+                    to[i].Changed();
+                }
             }
             Close(f, "delivered by the courier");
         }

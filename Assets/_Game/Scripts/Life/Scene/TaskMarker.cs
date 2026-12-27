@@ -12,6 +12,7 @@ namespace CityGame.Life.Scene
         private TaskView shown;
         private Transform column;
         private MeshRenderer drawn;
+        private BoxCollider box;
 
         public override string Prompt => shown == null || shown.prompt.Length == 0 ? null : shown.prompt;
 
@@ -22,7 +23,7 @@ namespace CityGame.Life.Scene
                 GameObject go = new GameObject("TaskMarker");
                 DontDestroyOnLoad(go);
                 instance = go.AddComponent<TaskMarker>();
-                BoxCollider box = go.AddComponent<BoxCollider>();
+                BoxCollider box = instance.box = go.AddComponent<BoxCollider>();
                 box.isTrigger = true;
                 box.size = new Vector3(1.5f, 1.9f, 1.5f);
                 box.center = new Vector3(0f, 0.95f, 0f);
@@ -66,6 +67,9 @@ namespace CityGame.Life.Scene
             if (task.marker)
             {
                 transform.position = new Vector3(task.x, task.y, task.z);
+
+                // Only a place to go to: it must not hide the van or the post that stands there.
+                box.enabled = task.prompt.Length > 0;
             }
         }
 

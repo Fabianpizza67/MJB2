@@ -74,6 +74,7 @@ namespace CityGame.Farms
                 return page.rows.Count > 0 ? page : page.Line("Only a farm can rent it. You can start one at the town hall.");
             }
             page.text = "Rented by " + c.name + (f.unpaid > 0 ? ", " + f.unpaid + " days of rent are open" : string.Empty) + ".\n" + About(f);
+            life.Freight.StoreRows(page, player, c);
             if (!c.May(player.owner, Rights.Farm | Rights.Restock))
             {
                 return page;
@@ -155,6 +156,10 @@ namespace CityGame.Farms
             if (c == null)
             {
                 return null;
+            }
+            if (life.Freight.StoreAct(player, act, out string freight))
+            {
+                return freight;
             }
             if (act.StartsWith("take ", StringComparison.Ordinal))
             {

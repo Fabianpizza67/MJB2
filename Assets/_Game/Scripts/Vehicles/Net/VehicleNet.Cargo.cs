@@ -15,11 +15,13 @@ namespace CityGame.Vehicles
     public sealed partial class VehicleNet : IDeck
     {
         private const int DoorUse = 1;
+        private const int CrateUse = 2;
         private const float CountSeconds = 0.7f;
 
         private readonly NetworkVariable<VehicleSeats> cargo = new NetworkVariable<VehicleSeats>(VehicleSeats.None);
         private readonly NetworkVariable<bool> rearOpen = new NetworkVariable<bool>();
         private readonly NetworkVariable<byte> crates = new NetworkVariable<byte>();
+        private readonly NetworkVariable<byte> crateRoom = new NetworkVariable<byte>();
 
         private DeckMount[] cargoMounts;
         private VehicleSeats appliedCargo = VehicleSeats.None;
@@ -28,11 +30,19 @@ namespace CityGame.Vehicles
         private bool hasCargo;
         private float countIn;
         private GameObject back;
+        private CargoBack open;
+        private CargoPrompts words;
 
         /// <summary>Who rides in the back.</summary>
         public VehicleSeats Cargo => cargo.Value;
         public bool RearOpen => rearOpen.Value || HasCargoSpace && VehicleLooseParts.Has(missingParts.Value, VehicleLooseParts.Boot);
         public int Crates => crates.Value;
+
+        /// <summary>How many crates fit now, in every kind of vehicle. 0 when none do.</summary>
+        public int CrateRoom => crateRoom.Value;
+
+        /// <summary>What E does with crates at the back now, or null.</summary>
+        public string CargoText => (words = words ?? new CargoPrompts(this)).Now;
         public bool HasCargoSpace => hasCargo;
 
         /// <summary>The van the local player rides in the back of, or null.</summary>
@@ -47,15 +57,23 @@ namespace CityGame.Vehicles
         private void BeginCargo()
         {
             hasCargo = VanCargo.Has(Model);
+            float rear = VanCargo.Rear(Model);
             if (!hasCargo)
             {
+                if (!HeadlessMode.Active)
+                {
+                    back = new GameObject("Back");
+                    back.transform.SetParent(transform, false);
+                    open = back.AddComponent<CargoBack>();
+                    open.Set(this, new Vector3(0f, 0.95f, rear - 0.12f), new Vector3(Model.width, 1.5f, 0.5f));
+                }
                 return;
             }
-            float rear = VanCargo.Rear(Model);
             Shape = VanCargo.Shape(Model);
             Uses = new[]
             {
-                new DeckUse(DoorUse, new Vector3(0f, 1.45f, rear), new Vector3(1.3f, 1.5f, 0.12f), () => RearOpen ? "E: Close the back doors" : "E: Open the back doors")
+                new DeckUse(DoorUse, new Vector3(0f, 1.45f, rear), new Vector3(1.3f, 1.5f, 0.12f), () => RearOpen ? "E: Close the back doors" : "E: Open the back doors"),
+                new DeckUse(CrateUse, new Vector3(0f, VanCargo.Floor + 0.24f, VanCargo.Front - 1.24f), new Vector3(1.86f, 0.5f, 2.4f), () => Crates > 0 ? "E: Step out with a crate (" + Crates + " inside)" : null)
             };
             cargoMounts = new DeckMount[VanCargo.MostPeople];
             for (int i = 0; i < cargoMounts.Length; i++)
@@ -98,10 +116,6 @@ namespace CityGame.Vehicles
         /// <summary>Every frame, before people move.</summary>
         private void UpdateCargo()
         {
-            if (!hasCargo)
-            {
-                return;
-            }
             if (IsServer && (countIn -= Time.deltaTime) <= 0f)
             {
                 countIn = CountSeconds;
@@ -109,7 +123,16 @@ namespace CityGame.Vehicles
                 {
                     VehicleEntry entry = VehicleService.Current.Find(this);
                     crates.Value = (byte)(entry != null ? Mathf.Min(LifeWorld.Current.Freight.InVehicle(entry.saved.id), 255) : 0);
+                    crateRoom.Value = (byte)(entry != null ? Mathf.Min(LifeWorld.Current.Freight.RoomOf(entry), 255) : 0);
                 }
+            }
+            if (open != null)
+            {
+                open.Refresh();
+            }
+            if (!hasCargo)
+            {
+                return;
             }
             RefreshShape();
         }
@@ -146,7 +169,18 @@ namespace CityGame.Vehicles
 
         public void LocalUse(int id)
         {
+            if (id == CrateUse)
+            {
+                RequestCargo();
+                return;
+            }
             RequestDoors();
+        }
+
+        /// <summary>Load the crate in the arms, or take one out: the server knows which.</summary>
+        public void RequestCargo()
+        {
+            LifeNet.Instance?.Ask(LifeAsk.Cargo, (long)NetworkObjectId);
         }
 
         public void RequestDoors()
@@ -223,7 +257,10 @@ namespace CityGame.Vehicles
         }
     }
 
-    /// <summary>The back of a van from outside: opening the doors, climbing in, and closing them.</summary>
+    /// <summary>
+    /// The back of a van from outside. With crates to load or to take out that is what E does wherever somebody looks between the doors, also when they are
+    /// shut: the doors open by themselves. Climbing in is above the crates, and closing is at the edge, where an open door hangs.
+    /// </summary>
     public sealed class VanBack : Interactable
     {
         private VehicleNet van;
@@ -237,22 +274,31 @@ namespace CityGame.Vehicles
             box.size = size;
         }
 
-        /// <summary>Looking at the edge, where the open door hangs, closes it; looking inside climbs in.</summary>
-        private bool AtDoor
+        /// <summary>Above this height somebody looks over the crates.</summary>
+        private const float OverCrates = 1.8f;
+
+        /// <summary>Where the look goes through the doorway, in the space of the van.</summary>
+        private Vector2 Looked
         {
             get
             {
                 Camera eye = Camera.main;
                 if (eye == null)
                 {
-                    return false;
+                    return Vector2.up;
                 }
                 Vector3 from = transform.InverseTransformPoint(eye.transform.position);
                 Vector3 way = transform.InverseTransformDirection(eye.transform.forward);
-                float z = VanCargo.Rear(van.Model);
-                float x = Mathf.Abs(way.z) > 0.01f ? from.x + way.x * (z - from.z) / way.z : 0f;
-                return Mathf.Abs(x) > VanCargo.DoorHalf;
+                float t = Mathf.Abs(way.z) > 0.01f ? (VanCargo.Rear(van.Model) - from.z) / way.z : 0f;
+                return new Vector2(from.x + way.x * t, from.y + way.y * t);
             }
+        }
+
+        /// <summary>What E does with a crate for this look, or null.</summary>
+        private string CrateText(Vector2 at)
+        {
+            bool door = van.RearOpen && Mathf.Abs(at.x) > VanCargo.DoorHalf;
+            return CargoPrompts.Carries || !door && at.y < OverCrates ? van.CargoText : null;
         }
 
         public override string Prompt
@@ -263,11 +309,17 @@ namespace CityGame.Vehicles
                 {
                     return null;
                 }
+                Vector2 at = Looked;
+                string crate = CrateText(at);
+                if (crate != null)
+                {
+                    return crate;
+                }
                 if (!van.RearOpen)
                 {
                     return van.Locked ? "E: Open the back doors (locked)" : "E: Open the back doors";
                 }
-                if (AtDoor)
+                if (Mathf.Abs(at.x) > VanCargo.DoorHalf)
                 {
                     return "E: Close the back doors";
                 }
@@ -281,7 +333,12 @@ namespace CityGame.Vehicles
             {
                 return;
             }
-            if (van.RearOpen && !AtDoor)
+            Vector2 at = Looked;
+            if (CrateText(at) != null)
+            {
+                van.RequestCargo();
+            }
+            else if (van.RearOpen && Mathf.Abs(at.x) <= VanCargo.DoorHalf)
             {
                 van.RequestClimb();
             }

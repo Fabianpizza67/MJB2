@@ -175,6 +175,7 @@ namespace CityGame.Companies
             change.Write(LifeTables.CompanyKeys, c.id, c.owner, 1);
             StartKit(c, c.Can(Ability.Builds) ? FittingKind.Showroom : FittingKind.Shelf, change);
             StartKit(c, FittingKind.Register, change);
+            StartKit(c, FittingKind.Crate, change);
             Book(change, c, "rent", company ? -Rules.rent_per_day_cents : 0, 0, player.owner, "Rented " + ShopFloor.Address(building) + (company ? string.Empty : ", first day paid by the owner"));
             BookTown(change, "rent", Rules.rent_per_day_cents, c.id, ShopFloor.Address(building));
             CompanyDay day = DayOf(c.id, Today);
@@ -199,12 +200,47 @@ namespace CityGame.Companies
             }
             IslandBuilding b = ShopFloor.Of(c.premises.building);
             f.placed = ShopFloor.Start(b, c.fittings, kind, out f.x, out f.z, out f.turn);
+            for (int turn = 0; kind == FittingKind.Crate && !f.placed && turn < 360; turn += 90)
+            {
+                f.turn = turn;
+                f.placed = ShopFloor.Find(b, c.fittings, kind, ref f.x, ref f.z, turn);
+            }
+            // Goods can always be brought to a building, also when the floor is full: then the crate stands half in the way until somebody moves it.
+            f.placed |= kind == FittingKind.Crate;
             WriteFitting(change, c, f);
             Fitting sign = c.fittings.Find(o => o.kind == FittingKind.Sign);
             if (sign != null && !sign.placed)
             {
                 sign.placed = true;
                 WriteFitting(change, c, sign);
+            }
+        }
+
+        private bool stored;
+
+        /// <summary>Once after a start: every building that was rented before storage came with it gets its crate now.</summary>
+        private void GiveStorage()
+        {
+            if (stored)
+            {
+                return;
+            }
+            stored = true;
+            LifeChange change = new LifeChange();
+            int n = 0;
+            foreach (Company c in companies.Values)
+            {
+                if (c.premises != null && !c.Has(FittingKind.Crate, true))
+                {
+                    StartKit(c, FittingKind.Crate, change);
+                    Floored(c);
+                    n++;
+                }
+            }
+            if (n > 0)
+            {
+                life.Store(change);
+                LifeWorld.Log("Storage: " + n + " buildings got their storage crate.");
             }
         }
 

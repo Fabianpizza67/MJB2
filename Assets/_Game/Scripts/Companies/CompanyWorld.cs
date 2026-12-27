@@ -387,6 +387,7 @@ namespace CityGame.Companies
                 life.Store(starting);
                 starting = new LifeChange();
             }
+            GiveStorage();
             string today = Today;
             if (today != settledDay)
             {

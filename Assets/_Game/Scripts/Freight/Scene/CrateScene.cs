@@ -1,5 +1,7 @@
 using System.Collections.Generic;
-using CityGame.Boats;
+using CityGame.Core;
+using CityGame.Life;
+using CityGame.Vehicles;
 using CityGame.Characters;
 using CityGame.Characters.Body;
 using UnityEngine;
@@ -7,6 +9,29 @@ using UnityEngine.Rendering;
 
 namespace CityGame.Freight.Scene
 {
+    /// <summary>One press picks a crate up. The server asks first when it is of somebody else.</summary>
+    public sealed class CrateUse : Interactable
+    {
+        private long id;
+        private bool box;
+
+        public override string Prompt => CargoPrompts.Carries ? "You already carry something" : box ? "E: Pick up the box" : "E: Pick up the crate";
+
+        public void Set(long crate, bool flat)
+        {
+            id = crate;
+            box = flat;
+        }
+
+        public override void Interact(bool repeat)
+        {
+            if (!repeat && !CargoPrompts.Carries)
+            {
+                LifeNet.Instance?.Ask(LifeAsk.Crate, id);
+            }
+        }
+    }
+
     /// <summary>The wooden crates on the ground, on every computer with a picture. One mesh and one material for all of them.</summary>
     public static class CrateScene
     {
@@ -62,7 +87,7 @@ namespace CityGame.Freight.Scene
             Vector3 size = flat ? FlatSize : Size;
             box.center = new Vector3(0f, size.y * 0.5f, 0f);
             box.size = size + new Vector3(0.3f, 0.3f, 0.3f);
-            go.AddComponent<PageUse>().Set("crate:" + id, flat ? "E: Look at the box" : "E: Look at the crate");
+            go.AddComponent<CrateUse>().Set(id, flat);
             return go;
         }
 

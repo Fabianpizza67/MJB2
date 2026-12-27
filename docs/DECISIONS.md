@@ -3249,3 +3249,24 @@ Protocol 24. One new table (migration 034), nothing existing changes. Build 17 s
 - **The garage shop** sells an alarm (350 euros), an immobiliser (300) and a tracker (200), once per car; they stay with the car when it is sold. With a tracker the owner sees the car on the phone, also a cheap one, and once it is reported the police hear every minute where it is. The chop shop throws the tracker away. None of them keeps everybody out.
 - **All numbers** are in `life.config.json` under `theft`. `car_break_wait_minutes` is no longer used and can stay in an old file.
 - **Database:** migration 036 adds two tables, `car_guards` and `car_thefts`. An older server ignores them; a car at the chop shop is then simply back where it was sold.
+
+### Deliveries (27 December 2026)
+
+What players of build 18 ran into, all seen again with real clients on that version first:
+
+- **No way to take a crate out:** an open van only said "Climb in the back", other vehicles had no prompt for crates at all. It could only be done in the Freight app. Now the back of every vehicle that has room says "Load the crate (1 of 12 inside)" or "Take out a crate (3 inside)", with the doors open or shut, and also from inside a van. E does it, and opens the doors of a van by itself when you have the key.
+- **Odd amounts:** the smallest pile of the lowest quality was packed first, so 80 wheat gave a crate of 30; and "0 of 12" was the room in the van, next to "a crate holds 40". Now a crate is always filled as far as it goes, from one quality when that is possible and else mixed, and a mixed crate counts as the lowest quality in it. Every text says the goods and the crates together: "120 x wheat (3 crates)".
+- **Crates the buyer refused:** a farmer who packed without choosing the order made a crate that belonged to no order. Such crates now find their order by themselves when they are loaded or carried by the driver. What is too much stays of the farmer.
+
+How it works now:
+
+- **No deal needed.** Whatever a company offers can be ordered at once by everybody who may order for a company. An order is on straight away; the supplier can refuse it until a driver has taken it or goods are handed over. Old supply deals stay stored and only put those suppliers first in the list. Contracts are as they were, and optional.
+- **Storage comes with every building.** Renting gives a storage crate, and at the first start of the server every building that has none gets one. The last one cannot be taken away, only moved. A farm without a building uses the posts of its fields.
+- **One page to order:** number, crates, price, and every way to get it with its total: fetch it yourself, the courier, a player who drives, or a transport company.
+- **The next step is always in the corner**, with a marker: pack, load, drive, unload, put away. E at the marker does it. The marker of a shop stands outside beside its door, so it also works when the shop is closed. Who hides the farm guide hides these too.
+- **Crates may be packed ahead.** They stand ready for the order, are still of the supplier, and are paid when the driver takes them. If the order ends they go back to the supplier.
+- **The courier** leaves when everything that was ordered is in the storage, and waits for it until then.
+- **The deposit of a driver stays.** Before taking a ride there is a page that says how much it is, that it is the value of the goods, that it comes back when they arrive, and what happens when they do not.
+- **A crate of somebody else** never comes along by one press of E: then a page says whose it is and that taking it is theft.
+- **A driver who cannot finish** because the supplier has nothing left can end the ride: what arrived is paid and the rest of the money goes back.
+- **Orders of older versions** are repaired once at every start: an order that waited for an answer is on, with its full time; crates of orders that are gone are ordinary crates again; loaded crates that fit an order join it. No money or goods change by that. It needs no migration.

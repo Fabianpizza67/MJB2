@@ -40,19 +40,19 @@ namespace CityGame.Freight
             long guarantee = Each(f) * f.Open;
             LifeChange change = new LifeChange();
             string from = carrier != null ? AccountOf(carrier.id) : life.WalletOf(player.client);
-            if (!CompanyWorld.Move(from, MoneyKind.Bank, CompanyWorld.Escrow, MoneyKind.Bank, guarantee, "Guarantee for a delivery", change))
+            if (!CompanyWorld.Move(from, MoneyKind.Bank, CompanyWorld.Escrow, MoneyKind.Bank, guarantee, "Deposit for a delivery", change))
             {
-                return "The guarantee is " + Money.Format(guarantee) + ", and that is not in the " + (carrier != null ? "account of " + carrier.name : "bank account") + ".";
+                return "The deposit is " + Money.Format(guarantee) + ", and that is not in the " + (carrier != null ? "account of " + carrier.name : "bank account") + ".";
             }
             f.guarantee = guarantee;
             f.driver = player.owner;
             f.state = FreightState.Riding;
             f.due = life.Now().AddMinutes(Rules.ride_minutes);
             Write(change, f);
-            Companies.BookFreight(change, f.carrier, "guarantee", -guarantee, player.owner, "Guarantee for " + ItemService.Amount(f.item, f.amount));
+            Companies.BookFreight(change, f.carrier, "guarantee", -guarantee, player.owner, "Deposit for " + ItemService.Amount(f.item, f.amount));
             life.Store(change);
             Changed(f);
-            return "The delivery is yours: fetch it at " + NameOf(f.seller) + " and bring it to " + NameOf(f.buyer) + " within " + Math.Round(Rules.ride_minutes) + " minutes.";
+            return "The delivery is yours: fetch " + CratesText(f.item, f.Open) + " at " + NameOf(f.seller) + " and bring them to " + NameOf(f.buyer) + " within " + Math.Round(Rules.ride_minutes) + " minutes. The marker shows the way.";
         }
 
         /// <summary>As long as nothing is packed a driver can give it back.</summary>
@@ -63,8 +63,8 @@ namespace CityGame.Freight
                 return "That is not possible any more.";
             }
             LifeChange change = new LifeChange();
-            CompanyWorld.Move(CompanyWorld.Escrow, MoneyKind.Bank, DriverAccount(f), MoneyKind.Bank, f.guarantee, "Guarantee back", change);
-            Companies.BookFreight(change, f.carrier, "guarantee", f.guarantee, player.owner, "Guarantee back");
+            CompanyWorld.Move(CompanyWorld.Escrow, MoneyKind.Bank, DriverAccount(f), MoneyKind.Bank, f.guarantee, "Deposit back", change);
+            Companies.BookFreight(change, f.carrier, "guarantee", f.guarantee, player.owner, "Deposit back");
             f.guarantee = 0;
             f.driver = 0;
             f.state = FreightState.Accepted;
@@ -72,48 +72,14 @@ namespace CityGame.Freight
             Write(change, f);
             life.Store(change);
             Changed(f);
-            return "Somebody else can take it now. Your guarantee is back.";
+            return "Somebody else can take it now. Your deposit is back.";
         }
 
-        /// <summary>At the storage of the supplier: a crate for this order. The supplier is paid for exactly what is in it.</summary>
-        public string Collect(LifePlayer player, FreightOrder f, IGoodsStore store)
+        /// <summary>The supplier has nothing more: what arrived is paid, the rest of the order ends, and the deposit is back.</summary>
+        public string StopRide(LifePlayer player, FreightOrder f)
         {
-            string no = Free(player);
-            if (no != null || f == null || store == null || !store.Main || store.Company.id != f.seller || !Drives(player.owner, f))
-            {
-                return no ?? "Stand at the storage of the supplier.";
-            }
-            if (store.Company.frozen || crates.Count >= Rules.most_crates)
-            {
-                return store.Company.frozen ? "The town froze this company." : TooMany;
-            }
-            string item = GoodEnough(i => AmountIn(store, i), f.item, 1) ?? f.item;
-            int number = Math.Min(Math.Min(f.Open, CrateMost(item)), AmountIn(store, item));
-            if (number <= 0)
-            {
-                return f.Open == 0 ? "Everything is packed." : "The supplier has none of it here now.";
-            }
-            LifeChange change = new LifeChange();
-            bool own = f.way == FreightWay.Fetch;
-            Crate c = Fill(player, store, item, number, f.buyer, own ? 0 : f.id, change);
-            if (c == null)
-            {
-                return "The supplier has none of it here now.";
-            }
-            f.packed += number;
-            f.arrived += own ? number : 0;
-            PaySeller(change, f, number);
-            Write(change, f);
-            life.Store(change);
-            store.Changed();
-            Changed(f);
-            Show(player, true);
-            string left = f.Open > 0 ? " " + f.Open + " more to fetch." : " That is all of it.";
-            if (own && f.Open == 0)
-            {
-                Close(f, "fetched");
-            }
-            return "You carry a crate with " + ItemService.Amount(c.item, number) + " for " + NameOf(c.company) + "." + left;
+            return f == null || f.state != FreightState.Riding || f.way == FreightWay.Courier || !Drives(player.owner, f) || f.packed == 0 ? "That is not possible any more."
+                : f.Travelling > 0 ? "First bring what you have to " + NameOf(f.buyer) + "." : Close(f, "ended by the driver");
         }
 
         // ---------------------------------------------------------------- the price of a delivery company
@@ -172,7 +138,7 @@ namespace CityGame.Freight
             {
                 return no ?? "Walk up to the wholesale desk in the harbour first.";
             }
-            if (crate == null || c == null || crate.company != c.id || crate.freight != 0 || !c.May(player.owner, Rights.Order | Rights.Prices | Rights.Drive))
+            if (crate == null || c == null || crate.company != c.id || crate.freight != 0 && !IsReady(crate, Order(crate.freight)) || !c.May(player.owner, Rights.Order | Rights.Prices | Rights.Drive))
             {
                 return "Carry a crate of " + (c != null ? c.name : "your company") + " to this desk.";
             }
@@ -196,6 +162,7 @@ namespace CityGame.Freight
             change.Write(FreightTables.Harbour, plain, today, had + number);
             Companies.BookFreight(change, c.id, "harbour", cents, player.owner, what + " to the harbour");
             Companies.SettleOwed(change, c.id);
+            crate.freight = 0;
             Lessen(change, crate, number);
             life.Store(change);
             Companies.ShowGoods(c.id);

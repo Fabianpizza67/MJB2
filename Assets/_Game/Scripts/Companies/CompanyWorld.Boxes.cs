@@ -80,7 +80,7 @@ namespace CityGame.Companies
             }
             if (toShop && (c.premises == null || !c.Has(FittingKind.Crate, true)))
             {
-                return "The shop needs a storage crate first. The locksmith sells them.";
+                return "Rent a building first: it comes with storage.";
             }
             Pack pack = life.Items.PackOf(player.owner);
             List<string> items = new List<string>(c.boxes[box].Keys);

@@ -30,7 +30,11 @@ namespace CityGame.Freight.EditorTools
         {
             Carrying();
             Vehicles();
-            FirstDeal();
+            FreeOrders();
+            PackedAhead();
+            Loose();
+            OldOrders();
+            Storage();
             Fetching();
             BetterGoods();
             Refusing();
@@ -63,6 +67,9 @@ namespace CityGame.Freight.EditorTools
             public ulong atVehicle = ulong.MaxValue;
             public bool locked;
             public float health = 500f;
+
+            /// <summary>Who has the key of the van.</summary>
+            public long key;
             public long money;
 
             public FreightWorld Freight => rig.life.Freight;
@@ -117,6 +124,7 @@ namespace CityGame.Freight.EditorTools
             t.Freight.SpaceNear = p => p.client == t.atVehicle ? new CargoSpace { vehicle = t.vehicle, name = "van", room = 3, open = !t.locked } : (CargoSpace?)null;
             t.Freight.VehicleAt = id => Vector3.zero;
             t.Freight.VehicleHealth = id => t.health;
+            t.Freight.KeyOf = (owner, id) => owner == t.key;
             t.Freight.Licence = owner => owner == 3;
         }
 
@@ -190,16 +198,6 @@ namespace CityGame.Freight.EditorTools
             return sum;
         }
 
-        private static void Meet(Town t)
-        {
-            t.rig.places[Ann] = t.rig.places[Bob] = new Vector3(5f, 0f, 5f);
-            t.rig.inFront = Bob;
-            t.Freight.AskDeal(t.P(Ann), t.mill);
-            t.rig.inFront = ulong.MaxValue;
-            string answer = t.Freight.AcceptDeal(t.P(Bob), t.bakery);
-            Check(t.Freight.Deal(t.mill.id, t.bakery.id), "a deal in person: " + answer);
-        }
-
         /// <summary>Ann has flour on offer for 30 cents, and Bob orders some.</summary>
         private static FreightOrder Order(Town t, int amount, FreightWay way, long carrier = 0, long posted = 0)
         {
@@ -211,7 +209,7 @@ namespace CityGame.Freight.EditorTools
             {
                 found = f;
             }
-            Check(found != null && found.state == FreightState.Asked && Escrow(t) == found.Waiting, "ordered: " + answer);
+            Check(found != null && found.state == (way == FreightWay.Courier ? FreightState.Riding : FreightState.Accepted) && Escrow(t) == found.Waiting, "ordered: " + answer);
             return found;
         }
 
@@ -343,7 +341,6 @@ namespace CityGame.Freight.EditorTools
             {
                 f = o;
             }
-            t.Freight.Accept(t.P(Ann), f);
             Stand(t, Ann, t.mill);
             t.Freight.Collect(t.P(Ann), f, Store(t, t.mill));
             Check(Cents(t) == before && Escrow(t) == 0 && Things(t, Flour) == 40, "buying from yourself only moves your own money");
@@ -352,9 +349,7 @@ namespace CityGame.Freight.EditorTools
         private static void Restart()
         {
             Town t = Make();
-            Meet(t);
             FreightOrder f = Order(t, 80, FreightWay.Board, 0, 2500);
-            t.Freight.Accept(t.P(Ann), f);
             t.Freight.TakeRide(t.P(Cor), f);
             Stand(t, Cor, t.mill);
             t.Freight.Collect(t.P(Cor), f, Store(t, t.mill));
@@ -422,7 +417,6 @@ namespace CityGame.Freight.EditorTools
         private static void AnyDay()
         {
             Town t = Make();
-            Meet(t);
             t.Freight.SetDelivery(t.P(Cor), t.vans, true, "4");
             t.Freight.Offer(t.P(Ann), t.mill, Flour, "0.30");
             Stock(t, t.mill, Flour, 400);
@@ -452,8 +446,8 @@ namespace CityGame.Freight.EditorTools
                 {
                     case 0:
                     case 1: t.Freight.Buy(p, t.bakery, t.mill, Flour, luck.Next(-5, 90), (FreightWay)luck.Next(4), t.vans.id, luck.Next(-100, 3000)); break;
-                    case 2:
-                    case 3: t.Freight.Accept(p, f); break;
+                    case 2: t.Freight.StopRide(p, f); break;
+                    case 3: t.Freight.Pack(p, Store(t, at), Flour, luck.Next(1, 60)); break;
                     case 4: t.Freight.Refuse(p, f); break;
                     case 5: t.Freight.Cancel(p, f); break;
                     case 6:

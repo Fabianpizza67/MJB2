@@ -29,7 +29,7 @@ namespace CityGame.Freight
         private void PayLoss(LifeChange change, FreightOrder f, int pieces)
         {
             Company buyer = Companies.Find(f.buyer);
-            long cents = buyer != null && buyer.id != stopping && HasCrate(buyer) ? Math.Min(f.guarantee, Each(f) * pieces) : 0;
+            long cents = buyer != null && buyer.id != stopping && Receives(buyer) ? Math.Min(f.guarantee, Each(f) * pieces) : 0;
             if (cents <= 0)
             {
                 return;
@@ -37,7 +37,7 @@ namespace CityGame.Freight
             string what = ItemService.Amount(f.item, pieces);
             CompanyWorld.Move(CompanyWorld.Escrow, MoneyKind.Bank, AccountOf(f.buyer), MoneyKind.Bank, cents, "Lost on the way", change);
             f.guarantee -= cents;
-            Companies.BookFreight(change, f.buyer, "lost", cents, 0, what + " did not arrive: paid from the guarantee");
+            Companies.BookFreight(change, f.buyer, "lost", cents, 0, what + " did not arrive: paid from the deposit of the driver");
             Companies.BookFreight(change, f.carrier, "lost", -cents, f.driver, what + " did not arrive");
             Companies.SettleOwed(change, f.buyer);
             Company carrier = f.way == FreightWay.Carrier ? Companies.Find(f.carrier) : null;

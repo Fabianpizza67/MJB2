@@ -36,6 +36,9 @@ namespace CityGame.Freight
         public Func<long, float> VehicleHealth;
         public Func<long, bool> Licence;
 
+        /// <summary>This person has a key of that vehicle.</summary>
+        public Func<long, long, bool> KeyOf;
+
         private FreightRules Rules => life.config.freight;
         private CompanyWorld Companies => life.Companies;
 
@@ -49,6 +52,7 @@ namespace CityGame.Freight
             VehicleAt = id => VehicleService.Exists && VehicleService.Current.FindId(id) != null ? VehicleService.PlaceOf(VehicleService.Current.FindId(id)) : (Vector3?)null;
             VehicleHealth = DefaultHealth;
             Licence = owner => life.Cars.HasLicence(owner);
+            KeyOf = DefaultKey;
             foreach (LifeRow r in data.Rows(FreightTables.Crates))
             {
                 nextCrate = Math.Max(nextCrate, r.Long(0) + 1);
@@ -145,7 +149,9 @@ namespace CityGame.Freight
 
         public void Second()
         {
+            Repair();
             CarrySecond();
+            GuideSecond();
             slow -= 1f;
             if (slow > 0f)
             {
@@ -234,46 +240,6 @@ namespace CityGame.Freight
             {
                 Break(broken[i]);
             }
-        }
-
-        private static CargoSpace? Nothing => null;
-
-        private CargoSpace? DefaultSpace(LifePlayer player)
-        {
-            Vector3? here = life.Where(player.client);
-            if (!here.HasValue || !VehicleService.Exists)
-            {
-                return Nothing;
-            }
-            VehicleService cars = VehicleService.Current;
-            VehicleEntry best = null;
-            float nearest = BackReach * BackReach;
-            foreach (VehicleEntry e in cars.Entries)
-            {
-                if (e.net == null)
-                {
-                    continue;
-                }
-                VehicleModelConfig m = VehicleConfigStore.Current.Model(e.modelIndex);
-                Vector3 back = e.net.transform.position - e.net.transform.forward * (m.length * 0.5f + 0.5f);
-                float d = (back - here.Value).sqrMagnitude;
-                if (d < nearest)
-                {
-                    nearest = d;
-                    best = e;
-                }
-            }
-            if (best == null)
-            {
-                return Nothing;
-            }
-            VehicleModelConfig model = VehicleConfigStore.Current.Model(best.modelIndex);
-            bool key = cars.HasKey(player.owner, best.saved.id) || life.HasCarKey(player.owner, best) == true;
-            return new CargoSpace
-            {
-                vehicle = best.saved.id, name = model.FullName + " " + best.saved.plate, open = key || !best.saved.locked, hasKey = key,
-                room = model.crates > 0 ? model.crates - best.net.Cargo.Count * VanCargo.CratesPerPerson : Mathf.FloorToInt(model.boot_litres / Rules.car_litres_per_crate)
-            };
         }
     }
 }

@@ -130,7 +130,7 @@ namespace CityGame.Companies
             }
             if (bring && (c.premises == null || !c.Has(FittingKind.Crate, true)))
             {
-                return "To have it brought, the shop needs a storage crate in its place.";
+                return "To have it brought, rent a building first: it comes with storage.";
             }
             if (CratesLeft(c, item) <= 0)
             {

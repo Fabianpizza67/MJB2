@@ -132,10 +132,8 @@ namespace CityGame.Companies.EditorTools
             Check(c.boxes[1]["bread_roll"] == 60 && wallet.GetBank(c.Account) == 40000 - 6 * 360 && answer.Contains("today"), "six crates of one thing a day: " + answer);
             rig.Choose(Ann, key, "Take what fits");
             Check(rig.Count(Ann, "bread_roll") == 60 && c.boxes[1].Count == 0, "taken along in the pockets");
-            Check(rig.Choose(Ann, key + ".b", "Soda").Contains("crate") && c.orders.Count == 0, "no delivery without a storage crate");
-            all.BuyFitting(rig.life.Player(Ann), c, FittingKind.Crate);
             Fitting crate = Of(c, FittingKind.Crate);
-            crate.placed = true;
+            Check(crate != null && crate.placed, "the storage came with the building");
             for (int i = 1; i < crate.places.Length; i++)
             {
                 crate.places[i] = new StockPlace { item = "cheese", amount = 60 };

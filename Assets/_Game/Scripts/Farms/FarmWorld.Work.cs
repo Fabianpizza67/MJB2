@@ -409,6 +409,20 @@ namespace CityGame.Farms
             }
         }
 
+        /// <summary>The posts of all fields of a company, as places where goods are.</summary>
+        public List<IGoodsStore> StoresOf(Company c)
+        {
+            List<IGoodsStore> list = new List<IGoodsStore>();
+            for (int i = 0; i < fields.Length; i++)
+            {
+                if (fields[i].company == c.id)
+                {
+                    list.Add(new Gate { farm = this, field = fields[i] });
+                }
+            }
+            return list;
+        }
+
         private IGoodsStore StoreNear(Vector3 at, float metres)
         {
             FarmField best = null;

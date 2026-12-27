@@ -114,7 +114,7 @@ namespace CityGame.Life
 
         partial void AtSpot(LifePlayer player, int spot, ref string answer)
         {
-            answer = WorkSpot(player, spot);
+            answer = spot == CityGame.Freight.FreightWorld.StepSpot ? Freight.UseStep(player) : WorkSpot(player, spot);
         }
 
         partial void FillTask(LifePlayer player, TaskView view)
@@ -122,10 +122,11 @@ namespace CityGame.Life
             WorkTask(player, view);
             LawTask(player, view);
             Companies.FillTask(player, view);
+            Freight.FillTask(player, view);
             Farms.FillTask(player, view);
             WelcomeTask(player, view);
             Cars.FillTask(player, view);
-            Freight.FillTask(player, view);
+            Freight.FillNews(player, view);
             Boats.FillTask(player, view);
             Bikes.FillTask(player, view);
             Transit.FillTask(player, view);

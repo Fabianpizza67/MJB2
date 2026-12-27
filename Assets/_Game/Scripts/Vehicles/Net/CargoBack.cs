@@ -1,0 +1,80 @@
+using CityGame.Core;
+using CityGame.Life;
+using UnityEngine;
+
+namespace CityGame.Vehicles
+{
+    /// <summary>The words for loading and unloading, the same for every vehicle. They are made again only when a number changes.</summary>
+    public sealed class CargoPrompts
+    {
+        private readonly VehicleNet net;
+        private int crates = -1;
+        private int room = -1;
+        private bool locked;
+        private string load;
+        private string take;
+
+        public CargoPrompts(VehicleNet net)
+        {
+            this.net = net;
+        }
+
+        /// <summary>The own player has a crate in the arms.</summary>
+        public static bool Carries => PlayerLife.Local != null && PlayerLife.Local.Status.Has(LifeStatus.CrateFlag);
+
+        /// <summary>What E does with crates here now, or null when there is nothing to load or to take out.</summary>
+        public string Now
+        {
+            get
+            {
+                if (crates != net.Crates || room != net.CrateRoom || locked != net.Locked || load == null)
+                {
+                    crates = net.Crates;
+                    room = net.CrateRoom;
+                    locked = net.Locked;
+                    string more = locked ? ", locked" : string.Empty;
+                    load = crates >= room ? "It is full (" + crates + " of " + room + " crates)" : "E: Load the crate (" + crates + " of " + room + " inside" + more + ")";
+                    take = "E: Take out a crate (" + crates + " inside" + more + ")";
+                }
+                return room <= 0 ? null : Carries ? load : crates > 0 ? take : null;
+            }
+        }
+    }
+
+    /// <summary>The open back of a truck or tractor, or the boot of a car: only there when a crate can go in or out, so it never hides the car itself.</summary>
+    public sealed class CargoBack : Interactable
+    {
+        private VehicleNet net;
+        private BoxCollider box;
+
+        public void Set(VehicleNet owner, Vector3 centre, Vector3 size)
+        {
+            net = owner;
+            box = gameObject.AddComponent<BoxCollider>();
+            box.isTrigger = true;
+            box.center = centre;
+            box.size = size;
+            box.enabled = false;
+        }
+
+        /// <summary>Every frame, from the vehicle.</summary>
+        public void Refresh()
+        {
+            bool on = net.CrateRoom > 0 && (net.Crates > 0 || CargoPrompts.Carries) && !net.HasLocalPlayer;
+            if (box.enabled != on)
+            {
+                box.enabled = on;
+            }
+        }
+
+        public override string Prompt => net == null || !net.IsSpawned || net.OffWheels ? null : net.CargoText;
+
+        public override void Interact(bool repeat)
+        {
+            if (!repeat && net != null && net.IsSpawned)
+            {
+                net.RequestCargo();
+            }
+        }
+    }
+}

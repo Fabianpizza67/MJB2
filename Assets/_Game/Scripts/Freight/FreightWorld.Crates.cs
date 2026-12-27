@@ -79,16 +79,6 @@ namespace CityGame.Freight
             return c;
         }
 
-        private static int AmountIn(IGoodsStore store, string item)
-        {
-            int n = 0;
-            foreach (KeyValuePair<string, int> pair in store.Goods)
-            {
-                n += pair.Key == item ? pair.Value : 0;
-            }
-            return n;
-        }
-
         public string PutDown(LifePlayer player)
         {
             Crate c = CarriedBy(player.owner);
@@ -153,24 +143,48 @@ namespace CityGame.Freight
 
         private void Carry(LifePlayer player, Crate c, Vector3 at)
         {
-            if (Foreign(player, c))
+            LifeChange change = new LifeChange();
+            FreightOrder f = Order(c.freight);
+            if (f == null && Companies.Find(c.company) != null && !Companies.Find(c.company).May(player.owner, Handles))
+            {
+                f = Belongs(c, o => Drives(player.owner, o), true);
+                if (f != null)
+                {
+                    Split(change, c, ToPack(f), at);
+                    c.freight = f.id;
+                }
+            }
+            bool hand = IsReady(c, f) && Drives(player.owner, f);
+            if (hand)
+            {
+                HandOver(change, f, c);
+            }
+            else if (Foreign(player, c))
             {
                 Stolen(player, c);
             }
             c.place = CratePlace.Carried;
             c.holder = player.owner;
             c.at = at;
-            LifeChange change = new LifeChange();
             Write(change, c);
             life.Store(change);
             CrateChanged?.Invoke(c.id, c);
             Show(player, true);
+            if (hand)
+            {
+                Changed(f);
+                EndIfDone(f);
+            }
         }
 
         public string Load(LifePlayer player)
         {
+            return LoadInto(player, SpaceNear(player));
+        }
+
+        private string LoadInto(LifePlayer player, CargoSpace? space)
+        {
             Crate c = CarriedBy(player.owner);
-            CargoSpace? space = SpaceNear(player);
             string no = life.Blocked(player.client);
             if (no != null || c == null || !space.HasValue)
             {
@@ -187,19 +201,47 @@ namespace CityGame.Freight
             c.place = CratePlace.Vehicle;
             c.holder = space.Value.vehicle;
             LifeChange change = new LifeChange();
+            FreightOrder f = Order(c.freight);
+            bool hand = IsReady(c, f) && FetchedBy(f, c.holder);
+            if (hand)
+            {
+                HandOver(change, f, c);
+            }
             Write(change, c);
             life.Store(change);
             health[c.holder] = VehicleHealth(c.holder);
             CrateChanged?.Invoke(c.id, c);
             Show(player, false);
+            if (hand)
+            {
+                Changed(f);
+                EndIfDone(f);
+            }
             return "Loaded: " + InVehicle(c.holder) + " of " + space.Value.room + " crates.";
+        }
+
+        /// <summary>The vehicle of somebody who drives this order and is in town: helping them load is handing over.</summary>
+        private bool FetchedBy(FreightOrder f, long vehicle)
+        {
+            for (int i = 0; i < life.Players.Count; i++)
+            {
+                if (Drives(life.Players[i].owner, f) && KeyOf(life.Players[i].owner, vehicle))
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         public string Unload(LifePlayer player, long id)
         {
+            return UnloadFrom(player, id, SpaceNear(player));
+        }
+
+        private string UnloadFrom(LifePlayer player, long id, CargoSpace? space)
+        {
             string no = Free(player);
             Crate c = Find(id);
-            CargoSpace? space = SpaceNear(player);
             if (no != null || c == null || !space.HasValue || c.place != CratePlace.Vehicle || c.holder != space.Value.vehicle)
             {
                 return no ?? "It is not here.";
@@ -221,19 +263,32 @@ namespace CityGame.Freight
             {
                 return no ?? (c == null ? "You carry no crate." : "There is no storage near you.");
             }
-            FreightOrder f = Order(c.freight);
+            // A crate that the supplier packed without the order counts for it here as well.
+            FreightOrder f = Order(c.freight) ?? (c.company != store.Company.id ? Belongs(c, o => o.buyer == store.Company.id, true) : null);
             bool delivery = f != null && f.buyer == store.Company.id;
-            bool own = c.company == store.Company.id || OwnerOf(c) == player.owner;
-            if (!delivery && (f != null || !own || !store.Company.May(player.owner, Handles)))
+            bool ready = f != null && c.company == f.seller;
+            bool nobodys = OwnerOf(c) == 0 && Companies.Find(c.company) == null;
+            bool own = c.company == store.Company.id || OwnerOf(c) == player.owner || nobodys;
+            if (!delivery && (f != null && !(ready && own) || !own || !store.Company.May(player.owner, Handles)))
             {
-                return f != null ? "This crate has to go to " + NameOf(f.buyer) + "." : c.company == store.Company.id ? "Only people who work with the goods of " + store.Name + " can empty a crate here. Put it down for them." : "This crate does not belong here.";
+                return f != null && !ready ? "This crate has to go to " + NameOf(f.buyer) + "." : c.company == store.Company.id ? "Only people who work with the goods of " + store.Name + " can empty a crate here. Put it down for them."
+                    : f != null ? "This crate is packed for " + NameOf(f.buyer) + "." : "This crate does not belong here.";
             }
             if (delivery && !store.Main)
             {
                 return "Bring this to the building or the field of " + store.Company.name + ", not to the market.";
             }
-            int part = Math.Min(c.amount, store.Room(c.item));
+            if (delivery && ready && f.way != FreightWay.Fetch && f.state != FreightState.Riding)
+            {
+                return "Nobody drives this delivery yet. Take it first: Freight on your phone, Deliveries.";
+            }
             LifeChange change = new LifeChange();
+            if (delivery && ready)
+            {
+                Split(change, c, c.freight == f.id ? c.amount : ToPack(f), life.Where(player.client) ?? c.at);
+                HandOver(change, f, c);
+            }
+            int part = Math.Min(c.amount, store.Room(c.item));
             if (part > 0 && !store.Put(change, c.item, part, c.mark))
             {
                 part = 0;
@@ -253,7 +308,7 @@ namespace CityGame.Freight
             Lessen(change, c, part);
             if (delivery)
             {
-                f.arrived += part;
+                f.arrived += f.way == FreightWay.Fetch ? 0 : part;
                 Write(change, f);
             }
             life.Store(change);
@@ -262,9 +317,11 @@ namespace CityGame.Freight
             {
                 Show(player, false);
             }
-            if (delivery && f.Travelling == 0 && f.Open == 0)
+            if (delivery)
             {
-                text += " " + Close(f, "delivered");
+                Changed(f);
+                string over = EndIfDone(f);
+                text += over != null ? " " + over : " " + (f.Open + f.Travelling) + " more to come.";
             }
             return text;
         }
@@ -308,10 +365,7 @@ namespace CityGame.Freight
             {
                 Show(player, false);
             }
-            if (f != null && f.Travelling == 0 && f.Open == 0)
-            {
-                Close(f, "ended");
-            }
+            EndIfDone(f);
             return ItemService.Amount(def.id, part) + " in your pockets.";
         }
 
@@ -319,8 +373,9 @@ namespace CityGame.Freight
         private void Lost(LifeChange change, Crate c, int part)
         {
             FreightOrder f = Order(c.freight);
-            if (f == null)
+            if (f == null || IsReady(c, f))
             {
+                // Still of the supplier: nobody paid for it, and another crate can be packed.
                 return;
             }
             f.lost += part;
@@ -350,10 +405,7 @@ namespace CityGame.Freight
             {
                 life.TellOwner(f.driver, what);
             }
-            if (f != null && f.Travelling == 0 && f.Open == 0)
-            {
-                Close(f, "ended");
-            }
+            EndIfDone(f);
         }
 
         /// <summary>Nobody keeps a crate in their arms in a vehicle, in handcuffs or on the ground.</summary>
@@ -373,25 +425,6 @@ namespace CityGame.Freight
                     Ground(c, c.at);
                     Show(p, false);
                 }
-            }
-        }
-
-        /// <summary>What somebody with a crate or a delivery has to do, and what E does where they stand.</summary>
-        public void FillTask(LifePlayer player, TaskView view)
-        {
-            Crate c = CarriedBy(player.owner);
-            string more = c != null ? "You carry " + ItemService.Amount(c.item, c.amount) + ". Freight on your phone: load, empty or put down." : string.Empty;
-            foreach (FreightOrder f in orders.Values)
-            {
-                if (f.driver == player.owner && f.state == FreightState.Riding)
-                {
-                    more += (more.Length > 0 ? "\n" : string.Empty) + "Delivery: " + ItemService.Amount(f.item, f.amount) + " from " + NameOf(f.seller) + " to " + NameOf(f.buyer) + ", until "
-                        + DutchTime.FromUtc(f.due).ToString("HH:mm") + ".";
-                }
-            }
-            if (more.Length > 0)
-            {
-                view.text += (view.text.Length > 0 ? "\n" : string.Empty) + more;
             }
         }
 
@@ -421,6 +454,7 @@ namespace CityGame.Freight
             {
                 if (Marks.Off(c.item, c.mark, now))
                 {
+                    c.freight = IsReady(c, Order(c.freight)) ? 0 : c.freight;
                     c.item = Items.Spoiled;
                     c.mark = 0;
                     Write(change, c);
@@ -439,7 +473,7 @@ namespace CityGame.Freight
             broken.Clear();
             foreach (Crate c in crates.Values)
             {
-                if (c.place == CratePlace.Ground && c.made < old)
+                if (c.place == CratePlace.Ground && c.made < old && !IsReady(c, Order(c.freight)))
                 {
                     broken.Add(c);
                 }

@@ -44,22 +44,5 @@ namespace CityGame.Companies
                 Refresh(c);
             }
         }
-
-        /// <summary>Goods into the storage crates of a company; what does not fit waits at the wholesale desk.</summary>
-        internal int Receive(LifeChange change, Company c, string item, int amount, int mark)
-        {
-            int fits = c.premises != null ? System.Math.Min(amount, CrateRoom(c, item)) : 0;
-            if (fits > 0)
-            {
-                PutInCrates(change, c, item, fits, mark);
-            }
-            AddToBox(change, c, 1, item, amount - fits, mark);
-            return fits;
-        }
-
-        internal void TakeStored(LifeChange change, Company c, string item, int amount, out int mark)
-        {
-            TakeFromCrates(change, c, item, amount, out mark);
-        }
     }
 }

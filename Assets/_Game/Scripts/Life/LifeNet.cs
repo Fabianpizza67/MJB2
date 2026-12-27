@@ -34,7 +34,13 @@ namespace CityGame.Life
         PlaceFitting = 12,
 
         /// <summary>A piece of furniture, its place in steps, and its turn.</summary>
-        PlacePiece = 13
+        PlacePiece = 13,
+
+        /// <summary>The back of a vehicle, a = its network number: loads the crate in the arms, or takes one out.</summary>
+        Cargo = 14,
+
+        /// <summary>A crate on the ground, a = its number: picks it up, or shows whose it is.</summary>
+        Crate = 15
     }
 
     /// <summary>
@@ -353,6 +359,20 @@ namespace CityGame.Life
                 case LifeAsk.UseHeld: return life.UseHeld(sender);
                 case LifeAsk.HandsUp: return life.HandsUp(sender);
                 case LifeAsk.Spot: return life.UseSpot(sender, (int)a);
+                case LifeAsk.Cargo:
+                    string said = life.Freight.UseCargo(sender, (ulong)a, out string page);
+                    if (page != null)
+                    {
+                        ServerShow(sender, page);
+                    }
+                    return said;
+                case LifeAsk.Crate:
+                    string lifted = life.Freight.UseCrate(sender, a, out string whose);
+                    if (whose != null)
+                    {
+                        ServerShow(sender, whose);
+                    }
+                    return lifted;
                 case LifeAsk.Arrived: return life.Arrived(sender);
                 case LifeAsk.PlaceFitting: return life.Companies.Place(sender, a, b * Companies.ShopFloor.Grid, (c >> 2) * Companies.ShopFloor.Grid, (c & 3) * 90);
                 case LifeAsk.PlacePiece: return life.Housing.Place(sender, a, b * Housing.HomeFloor.Step, (c >> 5) * Housing.HomeFloor.Step, (c & 31) * Housing.HomeFloor.TurnStep);

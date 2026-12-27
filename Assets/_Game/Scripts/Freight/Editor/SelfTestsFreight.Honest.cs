@@ -33,8 +33,7 @@ namespace CityGame.Freight.EditorTools
             long before = Cents(t);
             t.Freight.Buy(t.P(Ann), t.bakery, t.mill, "water", 2, FreightWay.Carrier, t.vans.id, 0);
             FreightOrder f = Last(t);
-            t.Freight.Accept(t.P(Ann), f);
-            Check(t.rig.Read(Cor, "rides").Contains("guarantee " + Money.Format(water * 2)), "the driver sees the guarantee before saying yes");
+            Check(t.rig.Read(Cor, "ride:" + f.id).Contains("deposit of " + Money.Format(water * 2)), "the driver sees the deposit before saying yes");
             t.Freight.TakeRide(t.P(Cor), f);
             Check(water > 0 && f.guarantee == 2 * water && vans - CompanyWorld.Funds(t.vans) == 2 * water, "two bottles of water for 900 euros each: the guarantee is what water is worth: " + f.guarantee);
             Stand(t, Cor, t.mill);
@@ -51,7 +50,6 @@ namespace CityGame.Freight.EditorTools
             long bakery = CompanyWorld.Funds(t.bakery);
             t.Freight.Buy(t.P(Ann), t.bakery, t.mill, "apple_pie.3", 5, FreightWay.Board, 0, 100);
             f = Last(t);
-            t.Freight.Accept(t.P(Ann), f);
             t.Freight.TakeRide(t.P(Cor), f);
             Stand(t, Cor, t.mill);
             t.Freight.Collect(t.P(Cor), f, Store(t, t.mill));
@@ -65,10 +63,8 @@ namespace CityGame.Freight.EditorTools
         private static void FullStorage()
         {
             Town t = Make();
-            Meet(t);
             FreightOrder f = Order(t, 40, FreightWay.Board, 0, 2000);
             long cor = t.wallet.GetBank(Wallets.PlayerAccount(Cor));
-            t.Freight.Accept(t.P(Ann), f);
             t.Freight.TakeRide(t.P(Cor), f);
             Stand(t, Cor, t.mill);
             t.Freight.Collect(t.P(Cor), f, Store(t, t.mill));
@@ -86,7 +82,6 @@ namespace CityGame.Freight.EditorTools
         private static void NewPrices()
         {
             Town t = Make();
-            Meet(t);
             t.Freight.SetDelivery(t.P(Cor), t.vans, true, "5");
             Stock(t, t.mill, Flour, 60);
             t.Freight.Offer(t.P(Ann), t.mill, Flour, "0.30");
@@ -101,12 +96,13 @@ namespace CityGame.Freight.EditorTools
                 return said;
             }
             string fetch = Late("Fetch it yourself", string.Empty, () => t.Freight.Offer(t.P(Ann), t.mill, Flour, "9"));
-            string post = Late("Post it", "5", () => t.Freight.Offer(t.P(Ann), t.mill, Flour, "0.30"));
+            string post = Late("Any player", string.Empty, () => t.Freight.Offer(t.P(Ann), t.mill, Flour, "0.30"));
             string brought = Late("Brought by", string.Empty, () => t.Freight.SetDelivery(t.P(Cor), t.vans, true, "150"));
             Check(fetch.Contains("changed") && post.Contains("changed") && brought.Contains("changed") && Escrow(t) == 0 && Last(t) == null, "a price that changed in the meantime is not paid: " + fetch + " " + post + " " + brought);
             string yes = Late("Brought by", string.Empty, () => { });
             Check(Last(t) != null && Last(t).unit == 30 && Last(t).fee >= 15000 && Escrow(t) == Last(t).Waiting, "the price on the page is: " + yes);
-            yes = Late("Post it", "12.50", () => { });
+            key += ".1250";
+            yes = Late("Any player", string.Empty, () => { });
             Check(Last(t).way == FreightWay.Board && Last(t).fee == 1250, "also when it is posted for drivers: " + yes);
         }
 
@@ -115,11 +111,9 @@ namespace CityGame.Freight.EditorTools
         {
             Town t = Make();
             CompanyWorld all = t.rig.life.Companies;
-            Meet(t);
             t.Freight.SetDelivery(t.P(Cor), t.vans, true, "5");
             FreightOrder f = Order(t, 50, FreightWay.Carrier, t.vans.id);
             long before = Cents(t);
-            t.Freight.Accept(t.P(Ann), f);
             long vans = CompanyWorld.Funds(t.vans);
             t.Freight.TakeRide(t.P(Cor), f);
             all.GiveUp(t.vans, "test");
@@ -140,11 +134,9 @@ namespace CityGame.Freight.EditorTools
 
             // The delivery company goes while its driver has the goods: the buyer gets what they are worth.
             t = Make();
-            Meet(t);
             t.Freight.SetDelivery(t.P(Cor), t.vans, true, "5");
             f = Order(t, 40, FreightWay.Carrier, t.vans.id);
             before = Cents(t);
-            t.Freight.Accept(t.P(Ann), f);
             t.Freight.TakeRide(t.P(Cor), f);
             Stand(t, Cor, t.mill);
             t.Freight.Collect(t.P(Cor), f, Store(t, t.mill));
@@ -159,7 +151,6 @@ namespace CityGame.Freight.EditorTools
         {
             Town t = Make();
             CompanyWorld all = t.rig.life.Companies;
-            Meet(t);
             t.rig.places[Ann] = MarketPlan.Front(0, 0.6f);
             t.rig.places[Bob] = MarketPlan.Front(1, 0.6f);
             t.rig.Choose(Ann, "stall:0", "Rent it for");
@@ -198,7 +189,6 @@ namespace CityGame.Freight.EditorTools
             t.rig.places[Ann] = MarketPlan.Front(0, 0.6f);
             t.Freight.Empty(t.P(Ann), near);
             FreightOrder f = Order(t, 20, FreightWay.Fetch);
-            t.Freight.Accept(t.P(Ann), f);
             t.rig.places[Bob] = MarketPlan.Front(0, 0.6f);
             Check(!t.rig.Read(Bob, "pack").Contains("to fetch") && t.Freight.Collect(t.P(Bob), f, near) != null && t.Freight.CarriedBy(2) == null, "an order is fetched at the storage, not at the stall");
             Stand(t, Bob, t.mill);
@@ -210,7 +200,6 @@ namespace CityGame.Freight.EditorTools
 
             // Somebody else brings it: they have to go to the building.
             f = Order(t, 15, FreightWay.Board, 0, 500);
-            t.Freight.Accept(t.P(Ann), f);
             t.Freight.TakeRide(t.P(Cor), f);
             Stand(t, Cor, t.mill);
             t.Freight.Collect(t.P(Cor), f, Store(t, t.mill));

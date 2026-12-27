@@ -28,6 +28,9 @@ namespace CityGame.Farms
 
         /// <summary>Who put the help away, until the server starts again.</summary>
         private readonly HashSet<long> quiet = new HashSet<long>();
+
+        /// <summary>This person does not want to see what to do next.</summary>
+        public bool Quiet(long owner) => quiet.Contains(owner);
         private readonly Dictionary<long, string> shownStep = new Dictionary<long, string>();
         private readonly Dictionary<long, (string text, double at)> said = new Dictionary<long, (string, double)>();
         private double nextGuide;
@@ -187,7 +190,7 @@ namespace CityGame.Farms
             {
                 return new FarmStep
                 {
-                    text = f.Stored + " pieces wait at the post of " + name + ". Pack a crate with the Freight app, or press E for your pockets. The harbour, bakeries and restaurants buy them.", place = sign
+                    text = f.Stored + " pieces wait at the post of " + name + ". Press E there to pack a crate or fill your pockets. The harbour, bakeries and restaurants buy them.", place = sign
                 };
             }
             rank = 4;
@@ -340,7 +343,7 @@ namespace CityGame.Farms
 
         private string AfterHarvest(FarmField f)
         {
-            return PolderPlan.Name(f.index) + " is harvested: " + f.Stored + " pieces lie at its post. Pack them in crates with the Freight app and sell them at the harbour, or to a bakery or restaurant.";
+            return PolderPlan.Name(f.index) + " is harvested: " + f.Stored + " pieces lie at its post. Pack them in crates there and sell them at the harbour, or offer them to other companies with the Freight app.";
         }
 
         private double HoursLeft(FarmField f, CropEntry crop)

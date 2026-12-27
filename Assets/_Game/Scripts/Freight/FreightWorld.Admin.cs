@@ -22,7 +22,7 @@ namespace CityGame.Freight
                 case "freights":
                     foreach (FreightOrder f in orders.Values)
                     {
-                        text.Append(text.Length > 0 ? "\n" : string.Empty).Append(f.id).Append('\t').Append(NameOf(f.seller)).Append(" to ").Append(NameOf(f.buyer)).Append('\t').Append(Line(f, false));
+                        text.Append(text.Length > 0 ? "\n" : string.Empty).Append(f.id).Append('\t').Append(NameOf(f.seller)).Append(" to ").Append(NameOf(f.buyer)).Append('\t').Append(Goods(f.item, f.amount)).Append(", ").Append(CityGame.Economy.Money.Format(f.Waiting)).Append(" waits. ").Append(Next(f));
                     }
                     return text.Length > 0 ? text.ToString() : "No orders.";
                 case "crates":

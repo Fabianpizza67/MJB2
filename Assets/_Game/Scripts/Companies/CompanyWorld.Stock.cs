@@ -75,9 +75,13 @@ namespace CityGame.Companies
                 return GoodsPage(player, c, f);
             }
             MenuPage page = new MenuPage { title = (ShopFloor.NameOf(f.kind) + " - ") + c.name };
+            if (Stores(f.kind))
+            {
+                life.Freight.StoreRows(page, player, c);
+            }
             if (!Runs(player, c))
             {
-                return page.Line("Only for people who work here.");
+                return page.rows.Count > 0 ? page : page.Line("Only for people who work here.");
             }
             page.text = Sells(f.kind) ? "Choose a place to fill it or to set the price." : f.kind == FittingKind.Fridge ? "Food keeps longer in here. Shelves can be filled from it." : "Goods for later. Shelves can be filled from here.";
             for (int i = 0; i < f.places.Length; i++)
@@ -111,6 +115,10 @@ namespace CityGame.Companies
             if (f.kind == FittingKind.Showroom)
             {
                 return ShowroomAct(player, c, f, more == "b", act);
+            }
+            if (life.Freight.StoreAct(player, act, out string freight))
+            {
+                return freight;
             }
             if (act.StartsWith("take ", StringComparison.Ordinal) && int.TryParse(act.Substring(5), out int place))
             {
@@ -170,7 +178,7 @@ namespace CityGame.Companies
                 }
                 if (s.Free > 0 && def.big)
                 {
-                    page.Line("To move this, pack it in a crate with the Freight app" + (f.kind == FittingKind.Showroom ? ", after you put it back in the storage" : string.Empty) + ".");
+                    page.Line("To move this, pack it in a crate: press E at the storage crate" + (f.kind == FittingKind.Showroom ? ", after you put it back in the storage" : string.Empty) + ".");
                 }
                 else if (s.Free > 0)
                 {

@@ -8,7 +8,8 @@ namespace CityGame.Network
 {
     /// <summary>
     /// Steps of the test client for a car without a key: wires tries (turns the engine on, joins every wire right, and waits and does it again when the car
-    /// does not want to), wirepage (only opens the page and leaves it), wrongwires (joins them wrong until it is over).
+    /// does not want to), wirepage (only opens the page and leaves it), wrongwires (joins them wrong until it is over),
+    /// handsup (raises the hands, or lowers them again).
     /// </summary>
     public partial class AutoClient
     {
@@ -46,8 +47,13 @@ namespace CityGame.Network
                     }
                     break;
                 }
+                case "handsup":
+                    LifeNet.Instance.Ask(LifeAsk.HandsUp);
+                    yield return new WaitForSecondsRealtime(0.8f);
+                    Say("handsup");
+                    break;
                 default:
-                    Say("unknown step " + words[0]);
+                    yield return FreightStep(words);
                     break;
             }
         }
