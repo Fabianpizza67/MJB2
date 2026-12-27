@@ -3271,3 +3271,16 @@ How it works now:
 - **A driver who cannot finish** because the supplier has nothing left can end the ride: what arrived is paid and the rest of the money goes back.
 - **Orders of older versions** are repaired once at every start: an order that waited for an answer is on, with its full time; crates of orders that are gone are ordinary crates again; loaded crates that fit an order join it. No money or goods change by that. It needs no migration.
 - **State:** build 19 is prepared in `Builds` and `Builds/release-ready` since 27 December 2026, not published. Build 18 is kept in `Builds/Build-18-kept`.
+
+## Build 19 published and twenty-third deployment: protocol 25 is live (decisions made while unattended)
+
+- **Published** on 27 December 2026 as release v19 with `tools\publish-update.cmd`, and **deployed** right after it with migrations 035 and 036. Nobody was online; the server was away for about 7 seconds. No branch was pushed; firewall, nginx, router, Docker and the four settings files were left alone.
+- The script stopped at its last step because GitHub's public "latest" address was slow, as with builds 17 and 18; 26 seconds later it was right. Checked without logging in: build 19, protocol 25, size and sha256 of all three archives. No Discord webhook is set, so nothing was posted.
+- **The builds match the code** of commit 5a6e383 (only documents changed after it), with the domain in `ServerEndpoint.cs` and `m_Enabled` in `UnityConnectSettings.asset` as the only differences, as with build 18.
+- **Stuck orders:** the live database had none: no open orders and no crates. The only company order ever made there had been paid back before. So the repair had nothing to do on the live server.
+- **The repair was tried on the copy instead,** with three test companies and orders made by the real server and clients of build 18: one half done order (a crate of 30 and a crate that belonged to no order) was finished and paid, three others were cancelled with everything back, escrow 0 and no wheat lost.
+- **Also on the copy,** with the Linux server on ports the firewall does not let in: a whole farm delivery with three clients and a restart halfway, a car theft with a chase, an arrest and the car back at its owner, the admin API with a made up owner, and the server of build 18 on the migrated database, which changed nothing.
+- **Runs of the test that did not count** were faults of the test: the connection to the VM dropped once, a van was left in D with the engine on and crept away (as it should), two players were put on one spot, and an old server was still running.
+- **Changed in the live data:** two rented buildings got their storage crate, a police car that was stored in the water moved to a parking place, and cars have the longer text for their windows. Money is the same.
+- **Rollback copies:** see SERVER.md. `game.old` became `kept-protocol23-gameold`, `previous5` became `kept-protocol19`, and the oldest nightly was renamed to `kept-city-20261224-204705.sql.gz`.
+- **Not tested:** logging in to the live server with build 19, the Mac and Linux clients, the update from build 18 by the button, and a courier until the goods arrive.
