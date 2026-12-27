@@ -3270,3 +3270,4 @@ How it works now:
 - **A crate of somebody else** never comes along by one press of E: then a page says whose it is and that taking it is theft.
 - **A driver who cannot finish** because the supplier has nothing left can end the ride: what arrived is paid and the rest of the money goes back.
 - **Orders of older versions** are repaired once at every start: an order that waited for an answer is on, with its full time; crates of orders that are gone are ordinary crates again; loaded crates that fit an order join it. No money or goods change by that. It needs no migration.
+- **State:** build 19 is prepared in `Builds` and `Builds/release-ready` since 27 December 2026, not published. Build 18 is kept in `Builds/Build-18-kept`.
