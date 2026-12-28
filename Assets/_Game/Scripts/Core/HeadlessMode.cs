@@ -18,6 +18,9 @@ namespace CityGame.Core
         public static bool Active =>
 #if UNITY_SERVER && !UNITY_EDITOR
             true;
+#elif CITY_FRAME_TEST
+            // The frame rate test takes its pictures without a window, but with everything drawn.
+            false;
 #else
             !Application.isEditor && (Application.isBatchMode || SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null);
 #endif

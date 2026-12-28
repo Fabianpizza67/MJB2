@@ -91,7 +91,7 @@ namespace CityGame.World
                 {
                     casters[key] = true;
                 }
-                list.Add(new CombineInstance { mesh = filter.sharedMesh, transform = toOutput * renderer.localToWorldMatrix });
+                list.Add(new CombineInstance { mesh = OpenWheel.Fits(renderer) ? OpenWheel.Shape : filter.sharedMesh, transform = toOutput * renderer.localToWorldMatrix });
                 merged.Add(renderer);
             }
 

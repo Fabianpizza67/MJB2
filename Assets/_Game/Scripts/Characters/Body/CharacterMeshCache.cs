@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using CityGame.Settings;
 using UnityEngine;
 
 namespace CityGame.Characters.Body
@@ -34,21 +35,42 @@ namespace CityGame.Characters.Body
             return looks.PackBody() ^ ((ulong)looks.uniform << 56) ^ (looks.PackOutfit() * 0x9E3779B97F4A7C15UL);
         }
 
-        public static Mesh Acquire(CharacterLooks looks)
+        /// <summary>The same with how finely it is made: 0 the simple body of Low, 1 and 2 the rounded one.</summary>
+        private static ulong Key(CharacterLooks looks, int step)
         {
-            ulong key = Key(looks);
+            return Key(looks) ^ (ulong)step * 0xD6E8FEB86659FD93UL;
+        }
+
+        /// <summary>The finest body for this graphics level.</summary>
+        public static int Finest
+        {
+            get
+            {
+                GraphicsPreset preset = QualityTier.Current;
+                return preset == GraphicsPreset.Low ? 0 : preset == GraphicsPreset.Medium ? 1 : 2;
+            }
+        }
+
+        public static bool Has(CharacterLooks looks, int step)
+        {
+            return Meshes.ContainsKey(Key(looks, step));
+        }
+
+        public static Mesh Acquire(CharacterLooks looks, int step)
+        {
+            ulong key = Key(looks, step);
             if (!Meshes.TryGetValue(key, out Entry entry))
             {
-                entry = new Entry { mesh = CharacterMeshBuilder.Create(looks) };
+                entry = new Entry { mesh = step == 0 ? CharacterMeshBuilder.Create(looks) : FineBody.Create(looks, step) };
                 Meshes.Add(key, entry);
             }
             entry.users++;
             return entry.mesh;
         }
 
-        public static void Release(CharacterLooks looks)
+        public static void Release(CharacterLooks looks, int step)
         {
-            ulong key = Key(looks);
+            ulong key = Key(looks, step);
             if (!Meshes.TryGetValue(key, out Entry entry))
             {
                 return;

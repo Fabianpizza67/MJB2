@@ -46,16 +46,26 @@ Shader "CityGame/Character"
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
-            #pragma multi_compile_fragment _ _SHADOWS_SOFT
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
+            #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
             #pragma multi_compile_fog
+            // Low keeps the plain light it always had. See QualityMaterials.
+            #pragma multi_compile _ _CITY_LIGHT
+            #pragma target 3.5
 
+            #if defined(_CITY_LIGHT)
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #else
+            #include "CityPbr.hlsl"
+            #include "CityPerson.hlsl"
+            #endif
 
             struct Attributes
             {
                 float4 positionOS : POSITION;
                 float3 normalOS : NORMAL;
                 half4 color : COLOR;
+                float4 stuff : TEXCOORD0;
             };
 
             struct Varyings
@@ -64,6 +74,10 @@ Shader "CityGame/Character"
                 float3 positionWS : TEXCOORD0;
                 half3 normalWS : TEXCOORD1;
                 half4 color : TEXCOORD2;
+                #if !defined(_CITY_LIGHT)
+                float4 stuff : TEXCOORD3;
+                nointerpolation float packed : TEXCOORD4;
+                #endif
             };
 
             Varyings Vert(Attributes input)
@@ -77,7 +91,11 @@ Shader "CityGame/Character"
                 #if !defined(UNITY_COLORSPACE_GAMMA)
                 c.rgb = SRGBToLinear(c.rgb);
                 #endif
-                output.color = half4(c.rgb * _Tint.rgb, 1.0h);
+                output.color = half4(c.rgb * _Tint.rgb, c.a);
+                #if !defined(_CITY_LIGHT)
+                output.stuff = input.stuff;
+                output.packed = input.stuff.z;
+                #endif
                 return output;
             }
 
@@ -85,15 +103,45 @@ Shader "CityGame/Character"
             {
                 FadeClip(input.positionCS);
                 half3 n = normalize(input.normalWS);
+                #if !defined(_CITY_LIGHT)
+                CityPersonLook look = CityPersonAt(input.stuff, input.packed, input.color, input.positionWS, n);
+                n = look.normal;
+                input.color.rgb = look.albedo;
+                #endif
                 if (_Studio > 0.5h)
                 {
                     // Key light from the upper front left, a soft fill from the right, a little light from below.
                     half3 key = normalize(half3(-0.45h, 0.65h, 0.62h));
                     half3 fill = normalize(half3(0.7h, 0.2h, 0.5h));
                     half light = 0.36h + 0.62h * saturate(dot(n, key)) + 0.22h * saturate(dot(n, fill)) + 0.08h * saturate(-n.y);
-                    return half4(input.color.rgb * light, 1.0h);
+                    half3 studio = input.color.rgb * light;
+                    #if !defined(_CITY_LIGHT)
+                    half3 toEye = normalize(GetWorldSpaceViewDir(input.positionWS));
+                    half gloss = pow(saturate(dot(n, normalize(key + toEye))), exp2(3.0h + 7.0h * look.smooth)) * look.smooth * look.smooth;
+                    // Light that comes out of the skin again, a little redder, where it turns to the shade.
+                    half turnsAway = saturate(1.0h - abs(dot(n, key)) * 2.2h);
+                    studio += input.color.rgb * half3(0.16h, 0.045h, 0.02h) * (turnsAway * look.skin) + gloss * 0.35h;
+                    #endif
+                    return half4(studio, 1.0h);
                 }
 
+                #if !defined(_CITY_LIGHT)
+                CitySurface s = (CitySurface)0;
+                s.albedo = input.color.rgb;
+                s.normal = n;
+                s.smooth = look.smooth;
+                s.occlusion = 1.0h;
+                // A little extra light so faces stay readable at night and with the sun behind them.
+                s.emission = input.color.rgb * half3(0.030h, 0.030h, 0.034h);
+                [branch] if (look.skin > 0.0h)
+                {
+                    Light warm = GetMainLight(TransformWorldToShadowCoord(input.positionWS));
+                    half d = dot(n, warm.direction);
+                    s.emission += input.color.rgb * warm.color * half3(0.10h, 0.030h, 0.014h) * (look.skin * saturate(1.0h - abs(d) * 2.0h) * warm.shadowAttenuation);
+                }
+                half3 person = CityLit(s, input.positionWS, input.positionCS);
+                return half4(CityHaze(person, input.positionWS, ComputeFogFactor(TransformWorldToHClip(input.positionWS).z)), 1.0h);
+                #else
                 float4 shadowCoord = TransformWorldToShadowCoord(input.positionWS);
                 Light sun = GetMainLight(shadowCoord);
                 half3 lit = SampleSH(n) + sun.color * (saturate(dot(n, sun.direction)) * sun.shadowAttenuation);
@@ -115,6 +163,7 @@ Shader "CityGame/Character"
                 half3 color = input.color.rgb * lit * 0.96h;
                 color = MixFog(color, ComputeFogFactor(TransformWorldToHClip(input.positionWS).z));
                 return half4(color, 1.0h);
+                #endif
             }
             ENDHLSL
         }
@@ -176,9 +225,11 @@ Shader "CityGame/Character"
             #pragma vertex DepthVert
             #pragma fragment DepthFrag
 
-            float4 DepthVert(float4 positionOS : POSITION) : SV_POSITION
+            // The sheets of the eyes and the lips are only colour: for the depth there is the face under them.
+            float4 DepthVert(float4 positionOS : POSITION, float4 stuff : TEXCOORD0) : SV_POSITION
             {
-                return TransformObjectToHClip(positionOS.xyz);
+                int kind = (int)floor(stuff.w + 0.001);
+                return kind == 5 || kind == 7 ? float4(2, 2, 2, 1) : TransformObjectToHClip(positionOS.xyz);
             }
 
             half DepthFrag(float4 positionCS : SV_POSITION) : SV_Target

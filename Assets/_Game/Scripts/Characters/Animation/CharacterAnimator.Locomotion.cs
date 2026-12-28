@@ -39,19 +39,28 @@ namespace CityGame.Characters.Animation
             LegCycle(Bone.ThighRight, Bone.ShinRight, theta + Mathf.PI, swing, kneeMax);
 
             // Arms swing against the legs on the same side; elbows bend more when sprinting.
-            float armSwing = swing * Mathf.Lerp(0.6f, 1.1f, sprint);
+            float armSwing = swing * Mathf.Lerp(0.6f, 1.1f, sprint) * Mathf.Lerp(Manner(0), 1f, sprint);
             float elbow = Mathf.Lerp(10f, 85f, sprint) * walk + 8f * (1f - walk);
             float sinL = Mathf.Sin(theta);
-            ArmPose(Bone.UpperArmLeft, Bone.ForearmLeft, -1f, armSwing * sinL, elbow + 10f * walk * Mathf.Max(0f, -sinL));
-            ArmPose(Bone.UpperArmRight, Bone.ForearmRight, 1f, -armSwing * sinL, elbow + 10f * walk * Mathf.Max(0f, sinL));
+            // The arms come a moment after the legs, and the forearms after the arms, as they do when they hang loose.
+            float armL = Mathf.Sin(theta - 0.22f);
+            float foreL = Mathf.Sin(theta - 0.75f);
+            ArmPose(Bone.UpperArmLeft, Bone.ForearmLeft, -1f, armSwing * armL, elbow + 16f * walk * (0.5f - 0.5f * foreL));
+            ArmPose(Bone.UpperArmRight, Bone.ForearmRight, 1f, -armSwing * armL, elbow + 16f * walk * (0.5f + 0.5f * foreL));
 
             // The body drops a little while both feet are on the ground and leans into a sprint.
             float drop = (1f - Mathf.Cos(swing * Mathf.Deg2Rad * sinL)) * leg * 0.45f + Mathf.Abs(Mathf.Cos(theta)) * 0.012f * walk;
             pose.hipsOffset = new Vector3(0f, -drop - 0.03f * sprint, 0f);
             float lean = Mathf.Lerp(2f, 13f, sprint) * walk * (backwards ? -0.5f : 1f);
             float twist = simplified ? 0f : swing * 0.3f * sinL;
-            pose.Set(Bone.Hips, 0f, hipsYaw + twist * 0.5f, 0f);
-            pose.Set(Bone.Spine, lean, -hipsYaw - twist, 0f);
+            // The hip above the foot in the air sinks a little, the weight goes over the other one, and the shoulders and the head stay level.
+            float weightOn = simplified ? 0f : Mathf.Cos(theta) * walk * (1f - 0.6f * sprint) * Manner(1);
+            float roll = weightOn * 2.6f;
+            pose.hipsOffset.x += weightOn * 0.013f;
+            pose.Set(Bone.Hips, 0f, hipsYaw + twist * 0.5f, roll);
+            pose.Set(Bone.Spine, lean, -hipsYaw - twist, -roll * 1.35f);
+            pose.Add(Bone.ThighLeft, 0f, 0f, -roll * 0.9f);
+            pose.Add(Bone.ThighRight, 0f, 0f, -roll * 0.9f);
 
             if (!simplified)
             {
@@ -64,12 +73,22 @@ namespace CityGame.Characters.Animation
             TurnOnTheSpot(dt);
         }
 
+        /// <summary>Everybody walks a little differently, always in the same way: 0.75 to 1.25.</summary>
+        private float Manner(int what)
+        {
+            float own = HeightScale * (37.7f + what * 17.3f);
+            return 0.75f + 0.5f * (own - Mathf.Floor(own));
+        }
+
         private void LegCycle(Bone thigh, Bone shin, float theta, float swing, float kneeMax)
         {
             float s = Mathf.Sin(theta);
             float c = Mathf.Cos(theta);
             // Forward swing while cos > 0 (the foot is in the air): the knee bends most halfway.
-            float knee = kneeMax * Mathf.Pow(Mathf.Max(0f, c), 1.5f) + 4f;
+            float lift = Mathf.Max(0f, c);
+            // A straight leg reaches forward, gives a little when the weight comes on it, and stretches again.
+            float give = Mathf.Max(0f, s) * Mathf.Max(0f, -c);
+            float knee = kneeMax * lift * Mathf.Sqrt(lift) + kneeMax * 0.42f * give + 3f;
             pose.Set(thigh, -swing * s - knee * 0.25f, 0f, 0f);
             pose.Set(shin, knee, 0f, 0f);
         }

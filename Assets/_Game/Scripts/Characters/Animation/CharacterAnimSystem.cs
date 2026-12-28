@@ -20,6 +20,7 @@ namespace CityGame.Characters.Animation
             public float fade;
             public float pending;
             public bool fresh = true;
+            public float distance;
         }
 
         private static CharacterAnimSystem instance;
@@ -133,6 +134,7 @@ namespace CityGame.Characters.Animation
                 }
                 float distance = view == null || e.source.IsLocal ? 0f : Vector3.Distance(eye, e.source.Anchor.position);
                 e.level = PickLevel(e.level, distance, medium, far);
+                e.distance = distance;
                 switch (e.level)
                 {
                     case AnimLevel.Near: near++; break;
@@ -202,6 +204,7 @@ namespace CityGame.Characters.Animation
                 }
             }
 
+            model.Refine(e.level == AnimLevel.Near && (e.source.IsLocal || e.distance < AnimDistanceSettings.Fine));
             CharacterAnimator animator = e.animator;
             e.source.FillInputs(ref animator.Inputs);
             animator.HeightScale = model.HeightScale;
@@ -223,7 +226,7 @@ namespace CityGame.Characters.Animation
             {
                 // Spread the cheaper updates over the frames: each person's first update is offset by its index.
                 e.pending += dt;
-                float interval = 1f / AnimDistanceSettings.MediumRate;
+                float interval = 1f / AnimDistanceSettings.Rate;
                 if (e.pending < interval + (index % 4) * 0.004f)
                 {
                     Place(e, model);

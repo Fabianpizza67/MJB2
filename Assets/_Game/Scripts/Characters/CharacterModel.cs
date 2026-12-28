@@ -67,13 +67,10 @@ namespace CityGame.Characters
 
         public void Show(CharacterLooks looks, bool visible)
         {
-            if (!hasMesh || CharacterMeshCache.Key(looks) != CharacterMeshCache.Key(shown))
+            int wanted = studio ? CharacterMeshCache.Finest : Mathf.Min(step, CharacterMeshCache.Finest);
+            if (!hasMesh || wanted != step || CharacterMeshCache.Key(looks) != CharacterMeshCache.Key(shown))
             {
-                Mesh mesh = CharacterMeshCache.Acquire(looks);
-                Release();
-                rig.Fit(looks.bodyType);
-                body.sharedMesh = mesh;
-                hasMesh = true;
+                Wear(looks, wanted);
             }
             shown = looks;
             made = visible;
@@ -85,6 +82,42 @@ namespace CityGame.Characters
             PlaceCard();
         }
 
+        private void Wear(CharacterLooks looks, int wanted)
+        {
+            Mesh mesh = CharacterMeshCache.Acquire(looks, wanted);
+            Release();
+            step = wanted;
+            rig.Fit(looks.bodyType);
+            body.sharedMesh = mesh;
+            body.quality = wanted > 0 ? SkinQuality.Bone2 : SkinQuality.Bone1;
+            hasMesh = true;
+        }
+
+        /// <summary>
+        /// Close by a finer body, further away a simpler one, and on Low always the simple one. At most one new body is made per frame; others wait
+        /// for their turn and keep what they have.
+        /// </summary>
+        public void Refine(bool near)
+        {
+            int finest = CharacterMeshCache.Finest;
+            int wanted = near ? finest : Mathf.Min(1, finest);
+            if (!hasMesh || wanted == step)
+            {
+                return;
+            }
+            if (!CharacterMeshCache.Has(shown, wanted))
+            {
+                if (madeIn == Time.frameCount)
+                {
+                    return;
+                }
+                madeIn = Time.frameCount;
+            }
+            Wear(shown, wanted);
+        }
+
+        private static int madeIn;
+        private int step = 1;
         private bool holding;
         private bool hidden;
 
@@ -166,7 +199,7 @@ namespace CityGame.Characters
         {
             if (hasMesh)
             {
-                CharacterMeshCache.Release(shown);
+                CharacterMeshCache.Release(shown, step);
                 hasMesh = false;
             }
         }

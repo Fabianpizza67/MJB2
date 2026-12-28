@@ -22,6 +22,12 @@ namespace CityGame.Characters.Animation
         public const float UnseenSeconds = 0.25f;
         public const float FadeSeconds = 0.4f;
 
+        /// <summary>Poses per second for people a bit further away: smoother on High and Ultra.</summary>
+        public static float Rate => QualityTier.Current == GraphicsPreset.High ? 30f : MediumRate;
+
+        /// <summary>Up to here people have the finest body (fingers, a sculpted face).</summary>
+        public static float Fine => QualityTier.Ultra ? 26f : 14f;
+
         public static float Medium => MediumDistance[(int)QualityTier.Current];
 
         public static float Far => FarDistance[(int)QualityTier.Current];

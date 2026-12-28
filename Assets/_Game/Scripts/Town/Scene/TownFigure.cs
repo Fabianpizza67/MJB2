@@ -23,12 +23,30 @@ namespace CityGame.Town.Scene
         protected override float IdleFrom => AnimDistanceSettings.Far + 6f;
         public override Vector2 Footprint => Now.pose == TownPose.Down ? new Vector2(0.9f, 1.9f) : new Vector2(0.85f, 0.75f);
 
-        /// <summary>Not every face in the city is different: the same few dozen bodies in other clothes keep the memory small.</summary>
+        /// <summary>
+        /// The same choices that a player has, picked by the number of the person: everybody in the street is different, but the same person looks
+        /// the same every time and on every computer. Very tall, very wide and dyed hair are rare, as on a real street.
+        /// </summary>
         public static CharacterLooks LooksOf(in TownLook look)
         {
-            CharacterLooks looks = CharacterService.RandomLooks(new System.Random(look.seed % 48));
-            // Dyed hair is rare on the street.
-            looks.hairColor = looks.hairColor >= NaturalHair && look.seed % 48 != 7 ? (byte)(look.seed % NaturalHair) : looks.hairColor;
+            System.Random random = new System.Random(look.seed * 31 + look.id % 97 + look.variant * 7);
+            CharacterLooks looks = CharacterService.RandomLooks(random);
+            looks.height = (byte)((random.Next(CharacterCatalog.HeightSteps) + random.Next(CharacterCatalog.HeightSteps) + 1) / 2);
+            int widths = CharacterCatalog.WidestPercent - CharacterCatalog.NarrowestPercent + 1;
+            looks.width = (byte)(CharacterCatalog.NarrowestPercent + (random.Next(widths) + random.Next(widths)) / 2);
+            looks.hairColor = looks.hairColor >= NaturalHair && random.Next(12) != 0 ? (byte)random.Next(NaturalHair) : looks.hairColor;
+            bool woman = looks.gender == 0;
+            if (woman)
+            {
+                looks.facialHair = 0;
+                // Bald and shaved heads are there, but not often.
+                looks.hairStyle = looks.hairStyle < 2 && random.Next(8) != 0 ? (byte)(5 + random.Next(4)) : looks.hairStyle;
+            }
+            else if (looks.gender == 1)
+            {
+                looks.hairStyle = looks.hairStyle >= 6 && looks.hairStyle <= 8 && random.Next(4) != 0 ? (byte)(1 + random.Next(4)) : looks.hairStyle;
+                looks.facialHair = random.Next(3) == 0 ? (byte)0 : looks.facialHair;
+            }
             looks.uniform = look.variant;
             return looks;
         }

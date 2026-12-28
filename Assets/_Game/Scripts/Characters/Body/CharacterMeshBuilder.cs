@@ -25,7 +25,7 @@ namespace CityGame.Characters.Body
         private static readonly Color32 EyeWhite = new Color32(236, 234, 228, 255);
         private static readonly Color32 Pupil = new Color32(22, 20, 20, 255);
 
-        private struct Build
+        public struct Build
         {
             public float shoulder;
             public float waist;

@@ -14,16 +14,16 @@ namespace CityGame.Characters.Body
         public const byte Bus = 6;
         public const byte Medic = 7;
 
-        private static readonly Color32 Navy = new Color32(30, 38, 62, 255);
-        private static readonly Color32 Lime = new Color32(214, 226, 64, 255);
-        private static readonly Color32 Orange = new Color32(236, 118, 36, 255);
-        private static readonly Color32 Silver = new Color32(206, 212, 216, 255);
-        private static readonly Color32 Green = new Color32(58, 104, 76, 255);
+        public static readonly Color32 Navy = new Color32(30, 38, 62, 255);
+        public static readonly Color32 Lime = new Color32(214, 226, 64, 255);
+        public static readonly Color32 Orange = new Color32(236, 118, 36, 255);
+        public static readonly Color32 Silver = new Color32(206, 212, 216, 255);
+        public static readonly Color32 Green = new Color32(58, 104, 76, 255);
         private static readonly Color32 Blue = new Color32(54, 104, 168, 255);
-        private static readonly Color32 Red = new Color32(196, 66, 48, 255);
-        private static readonly Color32 White = new Color32(232, 230, 224, 255);
+        public static readonly Color32 Red = new Color32(196, 66, 48, 255);
+        public static readonly Color32 White = new Color32(232, 230, 224, 255);
 
-        private static readonly Color32 Teal = new Color32(28, 122, 128, 255);
+        public static readonly Color32 Teal = new Color32(28, 122, 128, 255);
 
         private static void Dress(byte uniform)
         {

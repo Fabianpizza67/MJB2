@@ -3329,3 +3329,19 @@ How it works now:
 - **Drops on the windscreen** were there before; they now bend the light. The wipers clean them as before.
 - **The day is a little brighter** and has a little more contrast. Outside the town there is no extra light at night, so headlights are needed there.
 - **Wet streets no longer write into the material files** of High. That had changed files of the project by playing in the editor.
+
+### People
+
+- **A new body** for Medium, High and Ultra: rounded, with a real face, ears, fingers and clothes that hang around the body. It has the same skeleton, the same sizes and the same choices as before, so characters that players made stay who they are. **Low keeps the old simple body** and its old light.
+- **Two steps:** the finest one (fingers, sculpted face) only close by (14 m on High, 26 m on Ultra), a simpler one further away and on Medium. At most one new body is made per frame.
+- **Blinking eyes, small eye movements, folds in clothes, strands of hair** are worked out while drawing. They cost no extra shapes and need no animation. In a crowd nobody blinks at the same time.
+- **Skin colours** are drawn a little darker than the colour that is stored; the stored colours burned out in the sun.
+- **Walking:** the hips sink and shift to the standing leg, the arms come a moment later than the legs, and everybody walks slightly differently, always in the same way. Where the feet stand did not change.
+- **People in the street** use the same choices as players, picked from the number that the server already sends for each of them. So every computer shows the same person, and nothing new goes over the network (still protocol 25). Middle sizes and natural hair are more common than extremes.
+- **Parked bikes** got tyres with spokes; their wheels were closed black discs.
+
+### Measuring the frame rate
+
+- `City > Build > Frame rate test (Windows)` makes a separate game in `Builds/Frame-Test`, and `tools\frame-test.cmd` runs it: the busy centre by day, in rain, at night and at night in rain, and the square, 15 seconds each on every level, with the same slow look around every time. It writes a table next to the game.
+- It is a build of its own with a name of its own, so it cannot change the settings of the real game. It plays alone on this computer and never connects to a server. The code is not in normal builds.
+- **It was not run.** No number about speed in this build has been measured.
