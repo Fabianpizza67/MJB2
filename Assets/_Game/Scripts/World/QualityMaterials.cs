@@ -78,7 +78,7 @@ namespace CityGame.World
                 bool dirty = false;
                 for (int m = 0; m < materials.Length; m++)
                 {
-                    Material resolved = library.Resolve(materials[m], preset);
+                    Material resolved = StreetLooks.For(library.Resolve(StreetLooks.Original(materials[m]), preset), preset);
                     if (resolved != materials[m])
                     {
                         materials[m] = resolved;

@@ -187,7 +187,7 @@ namespace CityGame.World.EditorTools
                 swapper.Apply(preset);
                 if (brick != null)
                 {
-                    Material expected = swapper.Library.Resolve(brickLow, preset);
+                    Material expected = StreetLooks.For(swapper.Library.Resolve(brickLow, preset), preset);
                     SelfTests.Check(brick.sharedMaterial == expected && !SelfTestsMap.IsBroken(expected), "brick material swapped on " + preset);
                 }
                 SelfTests.Check(LowCombined.ShowingCombined == (preset == GraphicsPreset.Low), "Low combined meshes shown only on Low (" + preset + ")");

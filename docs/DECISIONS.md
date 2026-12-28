@@ -3302,3 +3302,13 @@ How it works now:
 - **Frame rate:** "Screen" (default) follows the screen, so 200 on a 200 Hz screen. Also 60, 120, 200 or no limit.
 - **Motion blur** has its own switch, off by default, and only exists on High and Ultra. It only blurs when the camera moves.
 - **No temporal anti-aliasing on Ultra:** the instanced trees and the walking people have no motion vectors, so they would leave trails. Ultra uses 4x MSAA plus SMAA.
+
+### Sky, streets and rain
+
+- One script works out the air (colours of the sky, clouds, mist, haze) and everything else reads it: streets, water and houses always have the same weather.
+- The volumetric clouds are worked out slowly into a round picture of the sky and faded over four seconds, on High and Ultra only. Low keeps its old simple sky.
+- About one morning in four has fog. It follows from the date and the hour in the game, so everybody has the same fog. Nothing is sent over the network.
+- The textured street materials are never changed as files. On Medium, High and Ultra the game makes copies when it starts, lighter and (High, Ultra) with puddles and wet shine.
+- Puddles are always at the same places and grow with the rain.
+- Reflections of houses and cars in puddles come from the picture of the frame before. What is not on the screen cannot be mirrored; then the sky is used. High takes 16 steps, Ultra 26. Mirrors in cars and maps go without.
+- Ambient occlusion works from depth now instead of from normals, because the shaders of the game write no normals of their own.

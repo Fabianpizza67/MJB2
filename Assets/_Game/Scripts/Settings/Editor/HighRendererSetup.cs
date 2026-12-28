@@ -44,15 +44,26 @@ namespace CityGame.Settings.EditorTools
             {
                 AssetDatabase.AddObjectToAsset(ssao, renderer);
                 AssetDatabase.TryGetGUIDAndLocalFileIdentifier(ssao, out string _, out long localId);
-                features.arraySize = 1;
-                features.GetArrayElementAtIndex(0).objectReferenceValue = ssao;
-                map.arraySize = 1;
-                map.GetArrayElementAtIndex(0).longValue = localId;
+                Append(features, map, ssao, localId);
             }
+            World.CityReflections mirror = ScriptableObject.CreateInstance<World.CityReflections>();
+            mirror.name = "CityReflections";
+            AssetDatabase.AddObjectToAsset(mirror, renderer);
+            AssetDatabase.TryGetGUIDAndLocalFileIdentifier(mirror, out string _, out long mirrorId);
+            Append(features, map, mirror, mirrorId);
             so.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(renderer);
             AssetDatabase.SaveAssets();
             return renderer;
+        }
+
+        private static void Append(SerializedProperty features, SerializedProperty map, ScriptableRendererFeature feature, long id)
+        {
+            int at = features.arraySize;
+            features.arraySize = at + 1;
+            features.GetArrayElementAtIndex(at).objectReferenceValue = feature;
+            map.arraySize = at + 1;
+            map.GetArrayElementAtIndex(at).longValue = id;
         }
 
         private static ScriptableRendererFeature CreateSsao(bool ultra)
@@ -70,6 +81,12 @@ namespace CityGame.Settings.EditorTools
             SetFloat(so, "m_Settings.DirectLightingStrength", 0.2f);
             SetFloat(so, "m_Settings.Radius", ultra ? 0.45f : 0.35f);
             SetFloat(so, "m_Settings.Falloff", 60f);
+            // Normals from the depth: the shaders of the game write no normals of their own, and would be left out otherwise.
+            SerializedProperty source = so.FindProperty("m_Settings.Source");
+            if (source != null)
+            {
+                source.intValue = 0;
+            }
             SetBool(so, "m_Settings.Downsample", !ultra);
             SetBool(so, "m_Settings.AfterOpaque", false);
             so.ApplyModifiedPropertiesWithoutUndo();

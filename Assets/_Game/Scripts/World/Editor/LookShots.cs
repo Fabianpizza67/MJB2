@@ -111,6 +111,8 @@ namespace CityGame.World.EditorTools
             Texture2D picture = new Texture2D(Width, Height, TextureFormat.RGB24, false);
             EditorApplication.update += Light;
             RenderAfterLateUpdate();
+            // A picture that is made by hand leaves out what is drawn for one camera only.
+            Nature.TreeField.ForEveryCamera = true;
             int failed = 0;
             for (int i = 0; i < lines.Length; i++)
             {
@@ -219,9 +221,13 @@ namespace CityGame.World.EditorTools
                 weather.SetRaining(true);
                 weather.Advance(60f);
                 weather.SetRaining(false);
+                CityAtmosphere.ForcedMist = 0f;
+                UnityEngine.Object.FindAnyObjectByType<SkyController>()?.Jump();
                 return;
             }
             weather.Advance(kind == "clear" || kind == "fog" ? 400f : 60f);
+            CityAtmosphere.ForcedMist = kind == "fog" ? 0.9f : 0f;
+            UnityEngine.Object.FindAnyObjectByType<SkyController>()?.Jump();
         }
 
         /// <summary>The game leaves the light alone in batch mode; here it is wanted.</summary>

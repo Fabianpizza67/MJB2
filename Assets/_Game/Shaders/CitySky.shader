@@ -1,6 +1,6 @@
-// Procedural sky driven by SkyController (day / dusk / night colours, sun direction).
-// Simple (_SKY_SIMPLE, Low): only the gradient. Full: gradient, sun disc and glow, moon opposite the sun,
-// stars at night and, when _CloudAmount > 0, scrolling clouds from a tiling noise texture.
+// Procedural sky driven by SkyController and CityAtmosphere (day / dusk / night / rain colours, sun direction).
+// Simple (_SKY_SIMPLE, Low): only the gradient. Full: gradient, sun disc and glow, moon opposite the sun, stars, and clouds: a tiling noise
+// texture on Medium, on High and Ultra the volumetric clouds that CloudDome.cs paints a little of every frame.
 // The horizon colour equals the fog colour, so far geometry fades straight into the sky.
 Shader "CityGame/Sky"
 {
@@ -11,7 +11,7 @@ Shader "CityGame/Sky"
         _GroundColor ("Below horizon", Color) = (0.45, 0.48, 0.52, 1)
         _SunDirection ("Direction to the sun", Vector) = (0, 0.5, 0.86, 0)
         _SunColor ("Sun", Color) = (1, 0.95, 0.85, 1)
-        _SunSize ("Sun size", Range(0.995, 0.99995)) = 0.9996
+        _SunSize ("Sun size", Range(0.995, 0.99999)) = 0.99992
         _MoonColor ("Moon", Color) = (0.75, 0.78, 0.85, 1)
         _Night ("Night amount", Range(0, 1)) = 0
         _CloudTex ("Cloud noise", 2D) = "black" {}
@@ -35,9 +35,17 @@ Shader "CityGame/Sky"
             #pragma shader_feature_local _SKY_SIMPLE
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "CityAir.hlsl"
 
             TEXTURE2D(_CloudTex);
             SAMPLER(sampler_CloudTex);
+            // The clouds of a moment ago and of now: how brightly the sun shines on them, how much sky light, how far, how much is covered.
+            TEXTURE2D(_CityCloudsA);
+            TEXTURE2D(_CityCloudsB);
+            SAMPLER(sampler_CityCloudsB);
+            // x: from A to B, y and z: how far the wind took A and B since (in cloud heights), w unused.
+            float4 _CityCloudsMix;
+            float4 _CityCloudsWind;
 
             CBUFFER_START(UnityPerMaterial)
                 half4 _TopColor;
@@ -81,49 +89,80 @@ Shader "CityGame/Sky"
                 return frac(p.x * p.y * p.z * (p.x + p.y + p.z));
             }
 
+            // The place on the painted dome of a direction, after the wind blew for a while.
+            float2 DomePlace(float3 d, float blown)
+            {
+                float2 flat = d.xz / max(d.y, 0.02) + _CityCloudsWind.xy * blown;
+                float3 way = normalize(float3(flat.x, 1.0, flat.y));
+                return way.xz / (1.0 + way.y) * 0.5 + 0.5;
+            }
+
             half4 Frag(Varyings input) : SV_Target
             {
                 float3 d = normalize(input.direction);
                 half h = d.y;
+
+                #if defined(_SKY_SIMPLE)
                 half3 color = lerp(_HorizonColor.rgb, _TopColor.rgb, pow(saturate(h), 0.55h));
                 color = h < 0 ? lerp(_HorizonColor.rgb, _GroundColor.rgb, saturate(-h * 6.0h)) : color;
+                return half4(color, 1.0h);
+                #else
 
-                #if !defined(_SKY_SIMPLE)
+                half3 color = CitySky(float3(d.x, max(d.y, 0.0), d.z));
+                color = h < 0 ? lerp(color, _GroundColor.rgb, saturate(-h * 6.0h)) : color;
+                half open = 1.0h - _CityClouds.x;
                 float3 sunDir = normalize(_SunDirection.xyz);
                 float s = dot(d, sunDir);
                 half above = saturate(h * 20.0h + 0.3h);
+                half3 behind = 0;
 
                 // Stars: one random star per cell of a direction grid, only at night and above the horizon.
-                float3 cell = floor(d * 180.0);
+                float3 cell = floor(d * 220.0);
                 float star = Hash3(cell);
-                float3 centre = (cell + 0.5) / 180.0;
-                float spot = saturate(1.0 - length(d - normalize(centre)) * 700.0);
-                color += step(0.994, star) * spot * (star - 0.994) * 300.0 * _Night * _Night * saturate(h * 5.0h);
+                float3 centre = (cell + 0.5) / 220.0;
+                float spot = saturate(1.0 - length(d - normalize(centre)) * 900.0);
+                behind += step(0.9955, star) * spot * (star - 0.9955) * 260.0 * _Night * _Night * saturate(h * 4.0h);
 
-                // Moon, opposite the sun.
+                // Moon, opposite the sun, with its dark seas and a small halo.
                 float m = dot(d, -sunDir);
-                half moonDisc = smoothstep(0.99955, 0.99975, m);
-                color = lerp(color, _MoonColor.rgb, moonDisc * _Night * above);
-                color += _MoonColor.rgb * pow(saturate(m), 400.0) * 0.15h * _Night;
+                half moonDisc = smoothstep(0.99980, 0.99983, m);
+                half seas = 0.72h + 0.28h * smoothstep(0.35h, 0.65h, (half)CityNoise2(d.xy * 140.0 + d.z * 90.0).x);
+                behind += (_MoonColor.rgb * (seas * 1.5h) * moonDisc + _MoonColor.rgb * ((half)pow(saturate(m), 900.0) * 0.10h + (half)pow(saturate(m), 60.0) * 0.015h)) * _Night * above;
 
-                // Sun disc and glow (fades out when the sun is under the horizon).
+                // Sun disc (its glow is in CitySky).
                 half sunUp = saturate(sunDir.y * 8.0h + 0.4h);
-                half disc = smoothstep(_SunSize, _SunSize + 0.00015, s);
-                half glow = pow(saturate(s), 48.0h) * 0.35h + pow(saturate(s), 6.0h) * 0.12h;
-                color += _SunColor.rgb * (disc * 6.0h * above + glow) * sunUp;
+                half disc = smoothstep(_SunSize, _SunSize + 0.00003, s);
+                behind += _SunColor.rgb * (disc * 14.0h * above * sunUp);
+                behind *= open;
 
-                // Clouds on a flat layer above the city.
-                if (_CloudAmount > 0.001h && h > 0.0h)
+                [branch] if (_CityClouds.w > 0.5h && h > 0.0h)
+                {
+                    half4 a = SAMPLE_TEXTURE2D(_CityCloudsA, sampler_CityCloudsB, DomePlace(d, _CityCloudsMix.y));
+                    half4 b = SAMPLE_TEXTURE2D(_CityCloudsB, sampler_CityCloudsB, DomePlace(d, _CityCloudsMix.z));
+                    half4 cloud = lerp(a, b, (half)_CityCloudsMix.x);
+                    // Lit by the sun through the cloud, with a bright edge when one looks towards it.
+                    half edge = (half)pow(saturate(s), 10.0) * (1.0h - cloud.a) * 1.4h;
+                    half3 lit = _CloudColor.rgb * (cloud.r * (1.0h + edge)) + color * (cloud.g * 0.75h) + _CitySkyTop.rgb * (cloud.g * 0.25h);
+                    half cover = cloud.a * saturate(h * 9.0h);
+                    // Far clouds lie in the haze.
+                    lit = lerp(lit, color, cloud.b * 0.85h);
+                    color = lerp(color + behind, lit, cover);
+                }
+                else if (_CloudAmount > 0.001h && h > 0.0h)
                 {
                     float2 uv = d.xz / (d.y + 0.12) * 0.35 + _CloudSpeed.xy * _Time.y;
                     half n = SAMPLE_TEXTURE2D(_CloudTex, sampler_CloudTex, uv).r;
-                    half cover = smoothstep(1.0h - _CloudCover, 1.0h - _CloudCover + 0.35h, n) * saturate(h * 6.0h) * _CloudAmount;
-                    half3 lit = _CloudColor.rgb * (0.75h + 0.25h * pow(saturate(s), 4.0h));
-                    color = lerp(color, lit, cover);
+                    half wide = lerp(_CloudCover, 1.0h, _CityClouds.x);
+                    half cover = smoothstep(1.0h - wide, 1.35h - wide, n) * saturate(h * 6.0h) * _CloudAmount;
+                    half3 lit = _CloudColor.rgb * (0.75h + 0.25h * (half)pow(saturate(s), 4.0)) * lerp(1.0h, 0.8h, _CityClouds.x);
+                    color = lerp(color + behind, lit, cover);
                 }
-                #endif
-
+                else
+                {
+                    color += behind;
+                }
                 return half4(color, 1.0h);
+                #endif
             }
             ENDHLSL
         }

@@ -80,6 +80,10 @@ namespace CityGame.World.Nature
         private float wind = 0.05f;
 
         public static TreeField Instance => instance;
+
+        /// <summary>For the hidden picture tool of the editor.</summary>
+        public static bool ForEveryCamera { get; set; }
+
         public int Count => trees.Length;
         /// <summary>For measuring: trees and calls of the last frame.</summary>
         public int LastTrees { get; private set; }
@@ -89,6 +93,7 @@ namespace CityGame.World.Nature
         private static void ResetStatics()
         {
             instance = null;
+            ForEveryCamera = false;
             source = null;
             TreeSeasons.ForcedDay = 0;
         }
@@ -434,7 +439,7 @@ namespace CityGame.World.Nature
             }
             RenderParams p = new RenderParams(material)
             {
-                camera = eye,
+                camera = ForEveryCamera ? null : eye,
                 layer = CityLayers.Props,
                 matProps = blocks[mesh / (TreeShape.Variants * TreeShape.Levels)],
                 shadowCastingMode = casts,

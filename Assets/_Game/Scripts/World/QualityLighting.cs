@@ -15,6 +15,7 @@ namespace CityGame.World
     /// Works on a runtime copy of the volume profile; nothing is written to assets. Values are only pushed when
     /// the sun, the preset or the camera range changed, and never allocate.
     /// </summary>
+    [DefaultExecutionOrder(100)]
     public class QualityLighting : MonoBehaviour, CityGame.Core.IVisualOnly
     {
         public const string ProbeRootName = "City_ReflectionProbes";
@@ -38,6 +39,7 @@ namespace CityGame.World
         private float appliedFar = -1f;
         private GraphicsPreset appliedPreset;
         private bool appliedOnce;
+        private int appliedAir;
 
         /// <summary>Weights of the three grading looks for a sun elevation: x day, y dusk, z night (sum 1).</summary>
         public static Vector3 TimeWeights(float elevation)
@@ -99,7 +101,7 @@ namespace CityGame.World
             {
                 motionBlur.intensity.Override(blur);
             }
-            if (appliedOnce && preset == appliedPreset && Mathf.Abs(far - appliedFar) < 0.5f
+            if (appliedOnce && preset == appliedPreset && appliedAir == CityAtmosphere.Version && Mathf.Abs(far - appliedFar) < 0.5f
                 && Mathf.Abs(elevation - appliedElevation) < 0.05f)
             {
                 return;
@@ -117,9 +119,10 @@ namespace CityGame.World
 
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
-            RenderSettings.fogStartDistance = viewDistance * FogStartFraction[(int)preset];
-            RenderSettings.fogEndDistance = viewDistance * FogEndFraction;
-            RenderSettings.fogColor = FogColor(elevation);
+            RenderSettings.fogStartDistance = viewDistance * CityAtmosphere.FogStart(FogStartFraction[(int)preset]);
+            RenderSettings.fogEndDistance = viewDistance * CityAtmosphere.FogEnd(FogEndFraction);
+            RenderSettings.fogColor = CityAtmosphere.Horizon(elevation);
+            appliedAir = CityAtmosphere.Version;
 
             Vector3 w = TimeWeights(elevation);
             if (colorAdjustments != null)

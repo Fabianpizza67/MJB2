@@ -352,7 +352,9 @@ namespace CityGame.World
             Color ambient = elevation < 0f
                 ? Color.Lerp(ambientNight, ambientTwilight, Mathf.InverseLerp(-12f, 0f, elevation))
                 : Color.Lerp(ambientTwilight, ambientDay, Mathf.InverseLerp(0f, 15f, elevation));
+            RenderSettings.ambientMode = AmbientMode.Flat;
             RenderSettings.ambientLight = ambient * (1f - StormAmbientCut * storm) + new Color(0.55f, 0.58f, 0.7f) * flash;
+            CityAtmosphere.Plain(sun != null ? sun.intensity : 0f, RenderSettings.ambientLight);
 
             SetLampFactor(LampFactor);
         }

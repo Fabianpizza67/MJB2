@@ -82,7 +82,7 @@ namespace CityGame.World
                     continue;
                 }
                 Add(entry.low, 0);
-                Add(entry.medium, 1);
+                Add(StreetLooks.For(entry.medium, Settings.GraphicsPreset.Medium), 1);
                 Add(entry.high, 2);
             }
         }
