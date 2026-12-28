@@ -45,7 +45,7 @@ namespace CityGame.Vehicles.EditorTools
         private static void Config()
         {
             VehicleConfig good = VehicleConfigStore.Current;
-            SelfTests.Check(good.models.Length == 12, "config: 9 cars and 3 vehicles for work (" + good.models.Length + ")");
+            SelfTests.Check(good.models.Length == 13, "config: 9 cars, 3 vehicles for work and an ambulance (" + good.models.Length + ")");
             int cheap = 0, mid = 0, top = 0, super = 0, police = 0, petrol = 0, electric = 0, hybrid = 0, work = 0;
             for (int i = 0; i < good.models.Length; i++)
             {
@@ -77,7 +77,7 @@ namespace CityGame.Vehicles.EditorTools
                 "config: out-of-range values are clamped");
             int generation = VehicleConfigStore.Generation;
             bool applied = VehicleConfigStore.Apply("{ this is not json", out string problem);
-            SelfTests.Check(!applied && !string.IsNullOrEmpty(problem) && VehicleConfigStore.Generation == generation && VehicleConfigStore.Current.models.Length == 12,
+            SelfTests.Check(!applied && !string.IsNullOrEmpty(problem) && VehicleConfigStore.Generation == generation && VehicleConfigStore.Current.models.Length == 13,
                 "config: a broken file is refused with a reason and the old config stays (" + problem + ")");
             string noLevels = JsonUtility.ToJson(edited).Replace("\"handling_levels\"", "\"x_levels\"");
             bool missing = VehicleConfigStore.Apply(noLevels, out string missingProblem);

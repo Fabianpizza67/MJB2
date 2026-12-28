@@ -285,7 +285,7 @@ namespace CityGame.Player
             Transform root = deck.Vehicle;
             Vector3 local = deck.Local + controller.Glide;
             deckHeight = Mathf.Abs(local.y - deckHeight) > 1f ? local.y : Mathf.Lerp(deckHeight, local.y, 1f - Mathf.Exp(-14f * Time.deltaTime));
-            local.y = deckHeight + deck.Deck.Shape.eye;
+            local.y = deckHeight + (Life.PlayerLife.Local != null && Life.PlayerLife.Local.Status.Stance == Characters.Animation.Stance.Down ? 0.34f : deck.Deck.Shape.eye);
             Quaternion turn = Vehicles.VehicleClientSettings.ReduceShake ? Quaternion.Euler(0f, root.eulerAngles.y, 0f) : root.rotation;
             Show(root.TransformPoint(local), turn * Quaternion.Euler(pitch, yaw, 0f), walkingFov);
         }

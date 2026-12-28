@@ -496,7 +496,6 @@ namespace CityGame.Medical
                 return;
             }
             staffIn = 60f;
-            CheckAmbulances();
             long chief = Chief();
             DoctorPaper p = chief != 0 ? PaperOf(chief) : null;
             if (p == null || string.CompareOrdinal(p.lastDay, DutchTime.Day(life.Now().AddDays(-Rules.chief_absent_days))) >= 0)

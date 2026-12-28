@@ -44,6 +44,18 @@ namespace CityGame.Vehicles
                 new Vector3(VanCargo.DoorHalf, VanCargo.DoorTop, rear), Vector3.back, paint);
             Doors(b, low, rear, detail, paint);
             Inside(b, s, rear, detail);
+            if (s.ambulance)
+            {
+                b.SetPart(VehicleLooseParts.Boot);
+                AmbulanceBox.Door(b, -1, low, rear);
+                AmbulanceBox.Door(b, 1, low, rear);
+                b.SetPart(-1);
+                AmbulanceBox.Outside(b, half, rear, front, low, shoulder, top, detail);
+                if (detail != CarDetail.Far)
+                {
+                    AmbulanceBox.Inside(b, rear, detail);
+                }
+            }
         }
 
         private static void Doors(CarMeshBuilder b, float low, float rear, CarDetail detail, Color32 paint)

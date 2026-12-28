@@ -81,7 +81,7 @@ namespace CityGame.Vehicles
         /// <summary>The lamps that really shine: the same, with automatic lights on or off as the moment asks.</summary>
         public ushort EffectiveLamps => VehicleLamps.Effective(lamps.Value, VehicleVisual.Night, EngineOn);
 
-        public bool HasSiren => Model.Tier == VehicleTier.Police;
+        public bool HasSiren => Model.HasSiren;
         public VehicleStatus Status => status.Value;
 
         /// <summary>One bit for every part that fell off (see <see cref="VehicleLooseParts"/>).</summary>

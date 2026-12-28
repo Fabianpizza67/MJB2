@@ -81,7 +81,21 @@ namespace CityGame.World.EditorTools
             new Shot("lockers", "police", 0, 0, new Vector3(-5.6f, 1.8f, -10.4f), 230f, 8f),
             new Shot("cell", "police", 0, 0, new Vector3(8.7f, 1.75f, -12.8f), 60f, 12f),
             new Shot("jail", "prison", 0, 0, new Vector3(4f, 2.0f, -1f), 200f, 6f),
-            new Shot("dayroom", "prison", 0, 0, new Vector3(9f, 2.2f, -20.5f), 310f, 8f)
+            new Shot("dayroom", "prison", 0, 0, new Vector3(9f, 2.2f, -20.5f), 310f, 8f),
+            new Shot("hoshall", "hospital", 0, 0, new Vector3(3.6f, 1.8f, -0.8f), 205f, 6f),
+            new Shot("hoshall2", "hospital", 0, 0, new Vector3(-6.6f, 1.8f, -5.6f), 55f, 6f),
+            new Shot("hospharmacy", "hospital", 0, 0, new Vector3(-8.3f, 1.8f, -0.9f), 215f, 8f),
+            new Shot("hosoffice", "hospital", 0, 0, new Vector3(-15.6f, 1.8f, -8.2f), 320f, 8f),
+            new Shot("hosroom1", "hospital", 0, 0, new Vector3(13.9f, 1.9f, -8.3f), 325f, 12f),
+            new Shot("hosroom2", "hospital", 0, 0, new Vector3(15.4f, 1.9f, -8.2f), 40f, 12f),
+            new Shot("hoscorridor", "hospital", 0, 0, new Vector3(-20.8f, 1.8f, -10.5f), 92f, 4f),
+            new Shot("hosward", "hospital", 0, 0, new Vector3(-4.2f, 2.1f, -13.0f), 235f, 10f),
+            new Shot("hosward2", "hospital", 0, 0, new Vector3(-21.2f, 2.0f, -18.0f), 110f, 10f),
+            new Shot("hosbed", "hospital", 0, 0, new Vector3(-13.4f, 1.75f, -21.4f), 235f, 18f),
+            new Shot("hosscan", "hospital", 0, 0, new Vector3(4.6f, 1.9f, -13.0f), 205f, 10f),
+            new Shot("hosscan2", "hospital", 0, 0, new Vector3(-2.6f, 1.8f, -22.6f), 60f, 10f),
+            new Shot("hoslockers", "hospital", 0, 0, new Vector3(9.4f, 1.8f, -12.6f), 180f, 6f),
+            new Shot("hosstore", "hospital", 0, 0, new Vector3(21.0f, 2.0f, -12.6f), 215f, 10f)
         };
 
         [MenuItem("City/Take Room Pictures")]
@@ -103,11 +117,21 @@ namespace CityGame.World.EditorTools
             camera.targetTexture = target;
             Texture2D picture = new Texture2D(960, 540, TextureFormat.RGB24, false);
             List<string> sizes = new List<string>();
+            // With "-rooms hos" behind the command only the pictures whose name starts like that.
+            string[] args = System.Environment.GetCommandLineArgs();
+            int asked = System.Array.IndexOf(args, "-rooms");
+            string only = asked >= 0 && asked + 1 < args.Length ? args[asked + 1] : string.Empty;
             for (int i = 0; i < Shots.Length; i++)
             {
-                One(Shots[i], camera, target, picture, folder, sizes);
+                if (Shots[i].name.StartsWith(only, System.StringComparison.Ordinal))
+                {
+                    One(Shots[i], camera, target, picture, folder, sizes);
+                }
             }
-            Furnished(camera, target, picture, folder, sizes);
+            if (only.Length == 0)
+            {
+                Furnished(camera, target, picture, folder, sizes);
+            }
             File.WriteAllLines(Path.Combine(folder, "sizes.txt"), sizes);
             Debug.Log("[Rooms] Pictures are in " + folder);
         }

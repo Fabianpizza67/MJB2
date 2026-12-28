@@ -54,6 +54,7 @@
   {"id": 51, "name": "P14 West beach", "type": "free", "minX": -259.4, "maxX": -226.9, "minZ": -55.7, "maxZ": -50.3},
   {"id": 52, "name": "P15 South beach", "type": "free", "minX": 402.6, "maxX": 432.4, "minZ": -489.7, "maxZ": -484.3},
   {"id": 53, "name": "P16 Marina", "type": "free", "minX": 659.6, "maxX": 678.6, "minZ": 128.3, "maxZ": 133.7},
-  {"id": 54, "name": "P17 North beach", "type": "free", "minX": 239.6, "maxX": 261.29999999999995, "minZ": 190.3, "maxZ": 195.7}
+  {"id": 54, "name": "P17 North beach", "type": "free", "minX": 239.6, "maxX": 261.29999999999995, "minZ": 190.3, "maxZ": 195.7},
+  {"id": 55, "name": "P18 Hospital", "type": "free", "minX": 878.0, "maxX": 898.0, "minZ": -68.5, "maxZ": -57.0}
  ]
 }

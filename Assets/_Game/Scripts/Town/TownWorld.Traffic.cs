@@ -179,7 +179,7 @@ namespace CityGame.Town
             {
                 int i = random.Next(config.models.Length);
                 VehicleTier tier = config.models[i].Tier;
-                if (tier != VehicleTier.Police && Chance(tier == VehicleTier.Super ? 0.04f : tier == VehicleTier.Top ? 0.3f : 1f))
+                if (!config.models[i].HasSiren && Chance(tier == VehicleTier.Super ? 0.04f : tier == VehicleTier.Top ? 0.3f : 1f))
                 {
                     return i;
                 }

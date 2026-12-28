@@ -178,6 +178,9 @@ namespace CityGame.World.Interiors
                 case "prison":
                     LawRooms.Doors(b, list);
                     break;
+                case HospitalPlaces.Kind:
+                    HospitalRooms.Doors(b, list);
+                    break;
             }
         }
 
@@ -220,6 +223,9 @@ namespace CityGame.World.Interiors
                 case "police":
                 case "prison":
                     LawRooms.Build(mesh, part.building, desks);
+                    break;
+                case HospitalPlaces.Kind:
+                    HospitalRooms.Build(mesh, part.building, desks);
                     break;
                 default:
                     WorkRooms.Build(mesh, part.building, desks);

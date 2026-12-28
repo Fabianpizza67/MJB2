@@ -54,6 +54,9 @@ namespace CityGame.Vehicles
         public bool spoiler;
         public bool police;
         public bool lightBar;
+
+        /// <summary>Yellow with stripes, and a bed instead of crates in the back.</summary>
+        public bool ambulance;
         public bool electric;
         public bool rearDoors;
         public byte paintGloss = 235;
@@ -86,6 +89,7 @@ namespace CityGame.Vehicles
                 case "velcore_fulmine": s.shape = VehicleShape.Coupe; s.spoiler = true; s.paintGloss = 255; break;
                 case "corvane_halden": s.shape = VehicleShape.Estate; s.paintGloss = 255; break;
                 case "politie": s.police = true; s.lightBar = true; break;
+                case VehicleModelConfig.AmbulanceId: s.ambulance = true; s.lightBar = true; break;
             }
             if (model.IsWork)
             {

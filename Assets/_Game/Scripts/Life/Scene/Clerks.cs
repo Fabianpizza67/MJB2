@@ -34,6 +34,8 @@ namespace CityGame.Life.Scene
             At("hall", string.Empty, -0.5f, -7.1f, 0f, 0), At("bank", string.Empty, -1.6f, -7.1f, 0f, 0), At("bank", string.Empty, 1.8f, -7.1f, 0f, 0),
             At("keys", string.Empty, 0.6f, -6.1f, 0f, 0), At("police", string.Empty, 0.2f, LawRooms.DeskZ - 0.9f, 0f, CharacterMeshBuilder.Police),
             At("prison", string.Empty, 0.4f, -6.6f, 0f, CharacterMeshBuilder.Police),
+            At(HospitalPlaces.Kind, string.Empty, -0.7f, -7.0f, 0f, CharacterMeshBuilder.Doctor), At(HospitalPlaces.Kind, string.Empty, -12.6f, -4.9f, 90f, CharacterMeshBuilder.Doctor),
+            At(HospitalPlaces.Kind, string.Empty, -5.6f, -20.5f, 0f, CharacterMeshBuilder.Doctor), At(HospitalPlaces.Kind, Jobs.Doctor, 12.6f, -5.4f, 330f, CharacterMeshBuilder.Doctor),
             At(CityPlaces.Dealer, string.Empty, -0.6f, -18.4f, 0f, 0), At(CityPlaces.Garage, string.Empty, -0.4f, -18.7f, 0f, CharacterMeshBuilder.Port),
             At(CityPlaces.Garage, string.Empty, -3.9f, -7.4f, 250f, CharacterMeshBuilder.Port), At(CityPlaces.DrivingSchool, string.Empty, -5.4f, -7.0f, 0f, 0)
         };

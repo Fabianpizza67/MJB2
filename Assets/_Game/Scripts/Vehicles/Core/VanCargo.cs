@@ -38,7 +38,7 @@ namespace CityGame.Vehicles
         /// <summary>How many people may be in the back beside this many crates.</summary>
         public static int Room(VehicleModelConfig model, int crates)
         {
-            return Mathf.Clamp((model.crates - crates) / CratesPerPerson, 0, MostPeople);
+            return model.IsAmbulance ? MostPeople : Mathf.Clamp((model.crates - crates) / CratesPerPerson, 0, MostPeople);
         }
 
         /// <summary>Where a crate stands: three beside each other, from the cab to the doors.</summary>
@@ -47,9 +47,13 @@ namespace CityGame.Vehicles
             return new Vector3((index % 3 - 1) * CrateSize.x, Floor, Front - 0.28f - index / 3 * RowDepth);
         }
 
-        /// <summary>Just inside the doors.</summary>
+        /// <summary>Just inside the doors; in the ambulance in the middle of the floor, where there is room to lie.</summary>
         public static Vector3 Start(VehicleModelConfig model, int person)
         {
+            if (model.IsAmbulance)
+            {
+                return new Vector3((person & 1) == 0 ? -0.42f : 0.42f, Floor, -1.3f);
+            }
             return new Vector3((person & 1) == 0 ? -0.3f : 0.3f, Floor, Rear(model) + 0.42f);
         }
 

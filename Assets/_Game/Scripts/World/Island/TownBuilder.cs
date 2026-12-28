@@ -113,7 +113,7 @@ namespace CityGame.World.Island
             float half = b.width * 0.5f - (b.kind == "shop" ? 0.01f : 0f);
             float h = b.Height + 0.2f;
             Color32 wall = WallColour(b);
-            bool modern = b.kind == "office" || b.kind == "police" || b.kind == "market" || b.kind == "ferry" || b.kind == "harbour";
+            bool modern = b.kind == "office" || b.kind == "police" || b.kind == "market" || b.kind == "ferry" || b.kind == "harbour" || b.kind == HospitalPlaces.Kind;
             m.Kind = modern && b.kind != "office" ? SurfaceKind.Plain : SurfaceKind.Brick;
             Body(m, b, half, h, wall);
             m.Kind = SurfaceKind.Plain;
@@ -149,6 +149,11 @@ namespace CityGame.World.Island
                     Balconies(m, half, y, columns);
                 }
             }
+            if (b.kind == HospitalPlaces.Kind)
+            {
+                HospitalFront.Build(m, b, half, h);
+                return;
+            }
             SignBoard(m, b, half);
             if (b.kind == "shop" || b.kind == "market")
             {
@@ -165,6 +170,7 @@ namespace CityGame.World.Island
             switch (b.kind)
             {
                 case "police": return new Color32(206, 210, 212, 0);
+                case HospitalPlaces.Kind: return HospitalFront.WallColour;
                 case "market": return new Color32(222, 216, 200, 0);
                 case "ferry": return new Color32(214, 224, 226, 0);
                 case "harbour": return new Color32(196, 206, 208, 0);

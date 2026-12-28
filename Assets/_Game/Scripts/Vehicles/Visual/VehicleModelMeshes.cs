@@ -69,7 +69,7 @@ namespace CityGame.Vehicles
                 cacheGeneration = VehicleConfigStore.Generation;
             }
             VehicleModelConfig model = VehicleConfigStore.Current.Model(modelIndex);
-            if (model.Tier == VehicleTier.Police)
+            if (model.HasSiren)
             {
                 paint = 0;
             }
@@ -86,7 +86,7 @@ namespace CityGame.Vehicles
         private static VehicleModelMeshes Build(VehicleModelConfig model, int paintIndex)
         {
             VehicleStyle s = VehicleStyle.For(model, new VehicleLayout(model));
-            Color32 paint = VehiclePaints.Color(paintIndex);
+            Color32 paint = s.ambulance ? AmbulanceBox.Yellow : VehiclePaints.Color(paintIndex);
             paint.a = s.paintGloss;
             CarBodyShape shape = new CarBodyShape(model, s);
             VehicleModelMeshes m = new VehicleModelMeshes { id = model.id, style = s, shape = shape, paint = paint };

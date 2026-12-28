@@ -101,6 +101,7 @@ namespace CityGame.World.Interiors
             switch (b.kind)
             {
                 case "keys": return 1.1f;
+                case HospitalPlaces.Kind:
                 case "hall": return 2.4f;
                 case "rowhome":
                 case "canalhome": return 1.0f;

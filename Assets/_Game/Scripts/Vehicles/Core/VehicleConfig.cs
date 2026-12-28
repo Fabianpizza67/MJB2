@@ -81,6 +81,11 @@ namespace CityGame.Vehicles
 
         public bool IsWork => !string.IsNullOrEmpty(kind);
 
+        /// <summary>The ambulance of the hospital: a van with a siren and room for somebody who lies down, and never for sale.</summary>
+        public const string AmbulanceId = "ambulance";
+        public bool IsAmbulance => id == AmbulanceId;
+        public bool HasSiren => Tier == VehicleTier.Police || IsAmbulance;
+
         /// <summary>A seat in the open air: no glass, no doors, no wipers and no belt.</summary>
         public bool OpenSeat => kind == "tractor";
 

@@ -108,7 +108,7 @@ namespace CityGame.Medical
 
         private static bool DefaultInCar(ulong client)
         {
-            return VehicleService.Exists && VehicleService.Current.SeatOf(client, out _) >= 0;
+            return VehicleService.Exists && (VehicleService.Current.SeatOf(client, out _) >= 0 || VehicleService.Current.CargoOf(client, out _) >= 0);
         }
 
         public Func<ulong, bool> InCar = DefaultInCar;
@@ -265,13 +265,18 @@ namespace CityGame.Medical
             }
         }
 
+        private static bool IsIn(VehicleEntry car, ulong client)
+        {
+            return car.net.Seats.SeatOf(client) >= 0 || car.net.HasCargoSpace && car.net.Cargo.SeatOf(client) >= 0;
+        }
+
         /// <summary>Badly hurt people in the car beside somebody.</summary>
         private System.Collections.Generic.IEnumerable<LifePlayer> Riders(LifePlayer player)
         {
             VehicleEntry car = life.CarNear(player.client);
             for (int i = 0; car != null && car.net != null && i < life.Players.Count; i++)
             {
-                if (Of(life.Players[i].owner).body.down && car.net.Seats.SeatOf(life.Players[i].client) >= 0)
+                if (Of(life.Players[i].owner).body.down && IsIn(car, life.Players[i].client))
                 {
                     yield return life.Players[i];
                 }
@@ -337,10 +342,11 @@ namespace CityGame.Medical
                     return life.PutIn(player, target);
                 case "out":
                     VehicleEntry car = life.CarNear(player.client);
-                    if (!down || car == null || car.net == null || car.net.Seats.SeatOf(target.client) < 0)
+                    if (!down || car == null || car.net == null || !IsIn(car, target.client))
                     {
                         return "They are not in a car close by.";
                     }
+                    VehicleService.Current.LeaveCargo(target.client);
                     VehicleService.Current.TryExit(car.net, target.client, true);
                     life.TakeAlong(player, target, AtWork(player));
                     return "You have them.";

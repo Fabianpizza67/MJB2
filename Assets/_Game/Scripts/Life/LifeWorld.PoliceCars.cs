@@ -142,7 +142,13 @@ namespace CityGame.Life
             {
                 StopLeading(target, false);
             }
-            string no = VehicleService.Current.SeatPrisoner(car, target.client);
+            // Badly hurt people lie in the back of an ambulance, and of a van whose seat is taken.
+            bool lies = car.net.HasCargoSpace && Medical.Of(target.owner).body.down;
+            string no = lies && car.net.Model.IsAmbulance ? VehicleService.Current.LayInBack(car, target.client) : VehicleService.Current.SeatPrisoner(car, target.client);
+            if (no != null && lies && !car.net.Model.IsAmbulance)
+            {
+                no = VehicleService.Current.LayInBack(car, target.client);
+            }
             if (no != null)
             {
                 Vector3? here = Where(officer.client);

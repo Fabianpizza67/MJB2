@@ -129,6 +129,34 @@ namespace CityGame.Vehicles
             return "You ride in the back. Nothing holds you, and the police fine it when they see it.";
         }
 
+        /// <summary>Somebody who cannot climb in is laid on the floor in the back. The one who does it stands beside the van.</summary>
+        public string LayInBack(VehicleEntry entry, ulong clientId)
+        {
+            VehicleNet net = entry.net;
+            if (net == null || !net.IsSpawned || !net.HasCargoSpace || !ServerChecks.TryGetPlayer(clientId, out NetworkObject player))
+            {
+                return "Not now.";
+            }
+            if (net.Authority.State.tumbling || net.Authority.State.SpeedKmh > StandKmh)
+            {
+                return "Wait until the van stands still.";
+            }
+            if (net.Cargo.Count >= VanCargo.Room(net.Model, net.Crates))
+            {
+                return "There is no room in the back.";
+            }
+            player.GetComponent<Characters.PlayerPose>()?.ServerStand();
+            VehicleSeats cargo = net.Cargo;
+            int place = 0;
+            while (cargo[place] != VehicleSeats.Empty)
+            {
+                place++;
+            }
+            cargo[place] = clientId;
+            net.ServerSetCargo(cargo);
+            return null;
+        }
+
         public string LeaveCargo(VehicleNet net, ulong clientId, bool force)
         {
             int place = net.Cargo.SeatOf(clientId);
@@ -242,7 +270,8 @@ namespace CityGame.Vehicles
             entry.cargoWait -= dt;
             float change = entry.cargoSpeed - speed;
             float jolt = VanCargo.Jolt(change);
-            if (jolt <= 0f || entry.cargoWait > 0f)
+            // In an ambulance everybody is strapped to the stretcher or holds on to a rail.
+            if (jolt <= 0f || entry.cargoWait > 0f || net.Model.IsAmbulance)
             {
                 return;
             }

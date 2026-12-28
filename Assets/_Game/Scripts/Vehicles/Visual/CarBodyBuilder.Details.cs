@@ -41,7 +41,7 @@ namespace CityGame.Vehicles
                     ArchLip(side, s.frontAxleZ);
                     ArchLip(side, s.rearAxleZ);
                 }
-                if (s.police)
+                if (s.police || s.ambulance)
                 {
                     Livery(side);
                 }
@@ -345,12 +345,13 @@ namespace CityGame.Vehicles
             {
                 float middle = (cuts[i] + cuts[i + 1]) * 0.5f;
                 b.SetPart(DoorAt(side, middle));
-                SideQuad(side, cuts[i], cuts[i + 1], 0.9f, 0.96f, off, PoliceBlue);
+                SideQuad(side, cuts[i], cuts[i + 1], 0.9f, 0.96f, off, s.ambulance ? AmbulanceBox.Blue : PoliceBlue);
             }
             float back = Mathf.Max(VehicleModelMeshes.RearDoorStart(s, rearFront), s.rearAxleZ + c.archRadius) + 0.02f;
             float line = VehicleModelMeshes.DoorLine(s);
             float front = Mathf.Min(VehicleModelMeshes.FrontDoorEnd(s, hoodRear), s.frontAxleZ - c.archRadius) - 0.02f;
-            Blocks(side, VehicleModelMeshes.RearDoor(side), back, line - 0.015f, off);
+            // An ambulance has no back doors in its sides.
+            Blocks(side, s.ambulance ? -1 : VehicleModelMeshes.RearDoor(side), back, line - 0.015f, off);
             Blocks(side, VehicleModelMeshes.FrontDoor(side), line + 0.015f, front, off);
             b.SetPart(-1);
         }
@@ -367,7 +368,7 @@ namespace CityGame.Vehicles
             for (int i = 0; i < count; i += 2)
             {
                 float z = from - slant + i * step;
-                Color32 colour = (i & 2) == 0 ? PoliceBlue : PoliceOrange;
+                Color32 colour = s.ambulance ? (i & 2) == 0 ? AmbulanceBox.Blue : AmbulanceBox.Red : (i & 2) == 0 ? PoliceBlue : PoliceOrange;
                 b.Face(SidePoint(side, Mathf.Clamp(z, from, to), v0, false) + lift, SidePoint(side, Mathf.Clamp(z + slant, from, to), v1, false) + lift,
                     SidePoint(side, Mathf.Clamp(z + slant + step, from, to), v1, false) + lift, SidePoint(side, Mathf.Clamp(z + step, from, to), v0, false) + lift, new Vector3(side, 0f, 0f), colour);
             }

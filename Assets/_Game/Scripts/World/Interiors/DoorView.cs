@@ -123,6 +123,7 @@ namespace CityGame.World.Interiors
                 case "villa":
                 case "shop": return HouseDoors[b.seed % HouseDoors.Length];
                 case "police": return new Color32(28, 58, 118, 0);
+                case HospitalPlaces.Kind: return HospitalFront.Teal;
                 case "prison": return new Color32(88, 94, 100, 0);
                 case "warehouse": return new Color32(76, 96, 112, 0);
                 case "barn": return new Color32(84, 60, 44, 0);

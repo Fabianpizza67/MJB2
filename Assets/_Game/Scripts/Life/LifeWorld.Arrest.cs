@@ -397,6 +397,10 @@ namespace CityGame.Life
             {
                 return null;
             }
+            if (door.building.kind == HospitalPlaces.Kind)
+            {
+                return HospitalRooms.BehindDoor(door, here.Value) || HasJob(player.owner, Jobs.Doctor) || HasJob(player.owner, Jobs.Chief) ? null : "Only for the staff of the hospital.";
+            }
             Detention d = DetentionOf(player.owner);
             if (door.kind == DoorKind.Cell)
             {

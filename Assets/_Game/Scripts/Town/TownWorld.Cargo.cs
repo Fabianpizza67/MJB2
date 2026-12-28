@@ -18,7 +18,7 @@ namespace CityGame.Town
             for (int i = 0; i < movers.Count; i++)
             {
                 VehicleNet van = movers[i].car;
-                if (van == null || !van.HasCargoSpace || !van.RearOpen || van.Cargo.Count == 0 || movers[i].speed * 3.6f < CargoKmh)
+                if (van == null || !van.HasCargoSpace || van.Model.IsAmbulance || !van.RearOpen || van.Cargo.Count == 0 || movers[i].speed * 3.6f < CargoKmh)
                 {
                     continue;
                 }

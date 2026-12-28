@@ -113,8 +113,8 @@ namespace CityGame.Vehicles
                 paintFor = model;
                 paint = VehiclePaints.Default(config.Model(model));
             }
-            bool police = config.Model(model).Tier == VehicleTier.Police;
-            GUILayout.Label(police ? "Colour: police livery" : "Colour: " + VehiclePaints.Name(paint));
+            bool police = config.Model(model).HasSiren;
+            GUILayout.Label(police ? "Colour: that of the service" : "Colour: " + VehiclePaints.Name(paint));
             if (!police)
             {
                 GUILayout.BeginHorizontal();

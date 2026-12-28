@@ -49,6 +49,7 @@ namespace CityGame.Medical
             {
                 return;
             }
+            CheckAmbulances();
             StaffSecond();
             double now = life.Clock();
             for (int i = townPatients.Count - 1; i >= 0; i--)

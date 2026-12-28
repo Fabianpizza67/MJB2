@@ -372,6 +372,7 @@
   {"name": "Racetrack", "x": 830.0, "z": -404.1, "made": true},
   {"name": "West beach", "x": -238.0, "z": -74.0, "made": true},
   {"name": "South beach", "x": 408.0, "z": -478.0, "made": true},
-  {"name": "North beach", "x": 262.0, "z": 182.0, "made": true}
+  {"name": "North beach", "x": 262.0, "z": 182.0, "made": true},
+  {"name": "Hospital", "x": 870.0, "z": -75.0, "made": true}
  ]
 }
