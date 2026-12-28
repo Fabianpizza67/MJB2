@@ -486,3 +486,17 @@ High with the RTX 4070 did not change: 1.40 to 1.76 ms before, 1.52 to 1.88 ms a
 What Low has now: a simpler light calculation for the city, a dark spot under people and cars of the town instead of a shadow of their own, tiles of 64 instead of 160 metres, seats and drivers only within 13 metres, and people that nobody sees move only now and then. When the graphics card needs more than 15 ms per frame the game lowers the resolution by itself, in steps down to 60 %; menus stay sharp and it can be switched off in the settings.
 
 **Not measured on a real i3 laptop.** From these numbers such a laptop should need roughly 7 to 15 ms per frame (45 frames per second is 22 ms). That is an estimate.
+
+## Build 20 (new graphics): nothing measured yet
+
+No frame rate was measured for build 20, on any level or computer. The numbers above are of older builds and do not hold for Medium, High and Ultra any more: those draw much more now (clouds, reflections, rooms behind windows, grass, rounded people).
+
+**To measure it:**
+
+1. In Unity: `City > Build > Frame rate test (Windows)`. It goes to `Builds/Frame-Test`.
+2. Close other games and run `tools\frame-test.cmd`. It fills the screen for about 8 minutes and then shows a table. One level only: `tools\frame-test.cmd -level Ultra`.
+3. Look at "slowest 1% fps" on Ultra: at least 120, better 200. On Low, on the weakest laptop: at least 45.
+
+The places, hours, weather and the way it looks around are the same every time. How many people walk by differs a little between runs, so small differences mean nothing.
+
+**What Low draws** did not get any of the new effects. Its rounder bike wheels do not count: such details are not drawn on Low.
