@@ -8,7 +8,7 @@ namespace CityGame.Life
     {
         public const string JobHelp =
               "  jobs [name]                          who works where, or the jobs and hours of one player\n"
-            + "  setjob <name> <job>                  police, port, cafe, market, courier or bus\n"
+            + "  setjob <name> <job>                  police, port, cafe, market, courier, bus, doctor or chief\n"
             + "  clearjob <name> [job]                takes one job away, or all\n"
             + "  forcepay <name>                      pays today's work now (then not again at midnight)\n";
 
@@ -65,11 +65,16 @@ namespace CityGame.Life
             JobDef job = Jobs.Find(id);
             if (job == null)
             {
-                return "There is no job \"" + id + "\". Use police, port, cafe, market, courier or bus.";
+                return "There is no job \"" + id + "\". Use police, port, cafe, market, courier, bus, doctor or chief.";
             }
             if (HasJob(who.id, id))
             {
                 return who.username + " already has that job.";
+            }
+            if (job.id == Jobs.Doctor || job.id == Jobs.Chief)
+            {
+                // The hospital has only one chief, and keeps its own papers.
+                return Medical.Admin(by, job.id == Jobs.Chief ? "makechief" : "makedoctor", new List<string> { who.username });
             }
             if (job.government)
             {

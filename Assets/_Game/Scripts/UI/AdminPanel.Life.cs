@@ -34,7 +34,7 @@ namespace CityGame.UI
             },
             new LifeTab
             {
-                list = "jobs", fields = new[] { "Username", "Job (police, port, cafe, market, courier)", string.Empty },
+                list = "jobs", fields = new[] { "Username", "Job (police, doctor, bus, port, ...)", string.Empty },
                 buttons = new[]
                 {
                     new[] { "Jobs of this player", "jobs {0}" }, new[] { "Give the job", "setjob {0} {1}" }, new[] { "Take the job", "clearjob {0} {1}" },
@@ -139,6 +139,39 @@ namespace CityGame.UI
                     new[] { "Homes of this player", "homes {0}" }, new[] { "Score and loans", "homemoney {0}" }, new[] { "Pause rent and loans", "?pausecosts {0}" },
                     new[] { "End the pause", "?resumecosts {0}" }, new[] { "Set score", "?setscore {0} {1}" }, new[] { "About this home", "homeinfo {0}" },
                     new[] { "Take this home (number)", "?takehome {0}" }, new[] { "All homes", "homes" }
+                }
+            },
+            new LifeTab
+            {
+                list = "hospital", fields = new[] { "Username", "Part (head, leftleg, ...) and kind (cut, ...)", "How bad (1 to 3)" },
+                buttons = new[]
+                {
+                    new[] { "Heal", "treat {0}" }, new[] { "Injure", "?injure {0} {1} {2}" }, new[] { "Make doctor", "?makedoctor {0}" }, new[] { "Make chief", "?makechief {0}" },
+                    new[] { "Patient of the town", "townpatient" }, new[] { "In the street", "townpatient street" }, new[] { "Hospital now", "hospital" }
+                }
+            },
+            new LifeTab
+            {
+                list = "townrules medical_", first = 270f, fields = new[] { "Rule (select one)", "New number", string.Empty },
+                buttons = new[]
+                {
+                    new[] { "Set this number", "?townrule {0} {1}" }, new[] { "Back to the config file", "?townrule {0} file" }, new[] { "All numbers", "townrules medical_" }
+                }
+            },
+            new LifeTab
+            {
+                list = "drugs", fields = new[] { "Username", string.Empty, string.Empty },
+                buttons = new[]
+                {
+                    new[] { "Sober and not addicted", "?sober {0}" }, new[] { "Labs and users", "drugs" }
+                }
+            },
+            new LifeTab
+            {
+                list = "townrules drugs_", first = 270f, fields = new[] { "Rule (select one)", "New number", string.Empty },
+                buttons = new[]
+                {
+                    new[] { "Set this number", "?townrule {0} {1}" }, new[] { "Back to the config file", "?townrule {0} file" }, new[] { "All numbers", "townrules drugs_" }
                 }
             }
         };

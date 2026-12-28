@@ -55,6 +55,7 @@ namespace CityGame.Drugs.EditorTools
             Police();
             Raids();
             Restart();
+            Numbers();
             Wallets.SetService(null);
         }
 
@@ -386,6 +387,25 @@ namespace CityGame.Drugs.EditorTools
             next.Join(Ann);
             Check(next.life.Drugs.Pieces.Count == 1 && next.life.Drugs.Pieces[0].drug != null && next.life.Drugs.Pieces[0].drug.id == "lumo", "a tent and its plant are still there after a restart of the server");
             Check(next.life.Drugs.Of(1).crash > 0f && next.life.Drugs.Points(next.life.Drugs.Of(1)) > 10f, "logging out does not end the crash");
+        }
+
+        /// <summary>F10 and the console: every number can be changed while the server runs.</summary>
+        private static void Numbers()
+        {
+            SelfTestsMedical.Ward w = City(Ann, Bob);
+            string Say(string name, params string[] args)
+            {
+                return w.rig.life.Admin("test", name, new System.Collections.Generic.List<string>(args));
+            }
+            int medical = Say("townrules", "medical_").Split('\n').Length;
+            int own = Say("townrules", "drugs_").Split('\n').Length;
+            Check(medical > 40 && own > 25, "admins see " + medical + " numbers of the hospital and " + own + " of the drugs");
+            Say("townrule", "drugs_dealer_cents", "700");
+            Check(w.rig.life.Drugs.Rules.dealer_cents == 700, "a new number counts at once");
+            Say("townrule", "drugs_dealer_cents", "file");
+            Check(w.rig.life.Drugs.Rules.dealer_cents == new DrugRules().dealer_cents, "and can go back to the file");
+            Check(Say("setjob", "ann", "chief").Contains("chief") && Say("setjob", "bob", "chief").Contains("chief") && w.rig.life.With(Jobs.Chief).Count == 1, "an admin cannot make two chiefs");
+            Check(Say("hospital").Contains("Chief") && Say("drugs").Contains("Tents") && Say("sober", "ann").Contains("sober"), "the lists of F10 answer");
         }
     }
 }

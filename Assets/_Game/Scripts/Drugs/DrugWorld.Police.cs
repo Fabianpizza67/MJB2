@@ -304,6 +304,10 @@ namespace CityGame.Drugs
 
         // ---------------------------------------------------------------- admins
 
+        public const string Help =
+              "  drugs                                all plant tents and lab tables, and who is addicted\n"
+            + "  sober <name>                         ends what somebody took, and the addiction\n";
+
         public static readonly string[] Commands = { "drugs", "sober" };
 
         public string Admin(string by, string name, List<string> args)

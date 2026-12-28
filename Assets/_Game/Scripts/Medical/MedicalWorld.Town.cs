@@ -328,6 +328,13 @@ namespace CityGame.Medical
 
         // ---------------------------------------------------------------- admins
 
+        public const string Help =
+              "  hospital                             who is hurt, who works there, and which beds are taken\n"
+            + "  injure <name> [part] [kind] [1-3]    an injury to try things out (part: head, chest, leftarm, rightarm, leftleg, rightleg; kind: bruise, cut, break, concussion)\n"
+            + "  treat <name>                         takes all injuries and sickness away\n"
+            + "  makedoctor|makechief <name>          gives the job without a course\n"
+            + "  townpatient [street]                 somebody of the town needs a doctor now\n";
+
         public static readonly string[] Commands = { "hospital", "injure", "treat", "makedoctor", "makechief", "townpatient" };
 
         public string Admin(string by, string name, List<string> args)

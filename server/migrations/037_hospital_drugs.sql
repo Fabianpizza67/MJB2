@@ -1,7 +1,10 @@
 -- CityGame database, version 37: injuries, doctors, the hospital, and the invented drugs. Only adds six tables. No existing row, column or table changes or
 -- goes away, so an older server keeps working on a database that has this. Every statement can run again.
 --
--- Going back: stop the new server, start the old one. Nothing has to be run first. An older server knows no injuries: everybody is simply healthy there. It does
+-- Going back: stop the new server first, then run this line, because an older server does not know the jobs of the hospital and would stop at the daily pay of a
+-- day that is not paid yet (pay those days by hand if there are any):
+--   UPDATE duty_days SET paid = 1 WHERE job IN ('doctor', 'chief') AND paid = 0;
+-- Then start the old server. It skips those two jobs in the table of jobs. An older server knows no injuries: everybody is simply healthy there. It does
 -- not know the new things in people's pockets either (first aid kits, seeds and so on); it leaves those rows alone, and they are back with the new server.
 -- If the tables must really go, by hand and after a backup:
 --   DROP TABLE body_injuries;
