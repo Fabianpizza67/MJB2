@@ -47,6 +47,24 @@ namespace CityGame.Life
                 case Life.Items.Radar:
                     Measure(player, ref answer);
                     break;
+                case Life.Items.FirstAidKit:
+                case Life.Items.Bandage:
+                case Life.Items.Pills:
+                    player.gearReadyAt = Clock() + 2d;
+                    answer = Medical.UseHeld(player, held);
+                    break;
+                case CityGame.Drugs.DrugBook.Tent:
+                case CityGame.Drugs.DrugBook.Table:
+                    player.gearReadyAt = Clock() + 1d;
+                    answer = Drugs.PutDown(player, held);
+                    break;
+                default:
+                    if (CityGame.Drugs.DrugBook.Portion(held) != null)
+                    {
+                        player.gearReadyAt = Clock() + 2d;
+                        answer = Drugs.Use(player, held);
+                    }
+                    break;
             }
         }
 
@@ -55,6 +73,10 @@ namespace CityGame.Life
         {
             LifePlayer target = Player(at);
             if (target == null && HitTown(player, cause == "taser" ? config.law.taser_range : BatonReach, cause))
+            {
+                return;
+            }
+            if (target == null && Medical.HitAbsent(player, cause == "taser" ? config.law.taser_range : BatonReach))
             {
                 return;
             }
@@ -106,7 +128,10 @@ namespace CityGame.Life
             }
             if (target == null)
             {
-                HitTown(player, config.law.gun_range, "a gunshot");
+                if (!HitTown(player, config.law.gun_range, "a gunshot"))
+                {
+                    Medical.HitAbsent(player, config.law.gun_range);
+                }
             }
             else if (!IsDetained(target.owner))
             {
@@ -210,6 +235,8 @@ namespace CityGame.Life
                 }
             }
             AddRescues(player, page);
+            Medical.PersonRows(player, page);
+            Drugs.PersonRows(player, page);
             VehicleEntry car = CarNear(player.client);
             if (car != null)
             {
@@ -243,6 +270,10 @@ namespace CityGame.Life
             bool police = player.duty == Jobs.Police;
             switch (parts[0])
             {
+                case "med":
+                    return Medical.PersonAct(player, rest);
+                case "drug":
+                    return Drugs.PersonAct(player, rest);
                 case "rescue":
                     return Rescue(player, rest);
                 case "smash":

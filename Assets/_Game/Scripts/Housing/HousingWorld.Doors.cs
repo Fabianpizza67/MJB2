@@ -169,6 +169,14 @@ namespace CityGame.Housing
             }
         }
 
+        /// <summary>The police may go in for a while: a dog smelled a drug lab.</summary>
+        public void PoliceIn(long officer, int number, float minutes)
+        {
+            LetIn(officer, number, minutes, false);
+            Pass pass = passes.Find(p => p.account == officer && p.number == number);
+            pass.over = "The time for the search is over.";
+        }
+
         /// <summary>The landlord wants to come in, as far as the agreement allows.</summary>
         private string AskVisit(LifePlayer player, Home h)
         {

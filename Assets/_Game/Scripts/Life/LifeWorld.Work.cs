@@ -292,6 +292,11 @@ namespace CityGame.Life
                     {
                         return null;
                     }
+                    string sore = Medical.WhyNoCarry(player.owner);
+                    if (sore != null)
+                    {
+                        return sore;
+                    }
                     player.crate = true;
                     player.heldSlot = -1;
                     player.handsUp = false;

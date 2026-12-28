@@ -18,6 +18,9 @@ namespace CityGame.Life
             public double least;
             public double most;
             public Func<double> start;
+
+            /// <summary>Told about every new number; null for a rule that is only asked for.</summary>
+            public Action<double> apply;
         }
 
         private readonly LifeWorld life;
@@ -42,6 +45,19 @@ namespace CityGame.Life
                 order.Add(name);
             }
             rules[name] = new Rule { about = about, least = least, most = most, start = start };
+        }
+
+        /// <summary>Every number of a settings block, with a word in front of its name. A change goes straight into the block, so nobody has to ask for it here.</summary>
+        public void AddAll(string front, object block)
+        {
+            foreach (RuleFields.Entry entry in RuleFields.Of(block))
+            {
+                double file = entry.get();
+                string name = front + entry.name;
+                Add(name, entry.rule.about, entry.rule.least, entry.rule.most, () => file);
+                rules[name].apply = entry.set;
+                entry.set(Get(name));
+            }
         }
 
         public double Get(string name)
@@ -85,20 +101,26 @@ namespace CityGame.Life
                 changed[name] = value;
                 change.Write(LifeTables.TownRules, name, value, by.Length > 64 ? by.Substring(0, 64) : by, life.Now());
             }
+            rule.apply?.Invoke(Get(name));
             life.Store(change);
             life.LogAdmin(by, "townrule " + name + " " + text);
             return name + " is " + Text(Get(name)) + " now.";
         }
 
-        public string List()
+        /// <summary>All rules, or only those whose name starts like this. The long lists of the hospital and the drugs only come when they are asked for.</summary>
+        public string List(string front = "")
         {
             List<string> rows = new List<string>();
             for (int i = 0; i < order.Count; i++)
             {
+                if (front.Length > 0 ? !order[i].StartsWith(front, StringComparison.Ordinal) : rules[order[i]].apply != null)
+                {
+                    continue;
+                }
                 Rule rule = rules[order[i]];
                 rows.Add(order[i] + "\t" + Text(Get(order[i])) + "\t" + (changed.ContainsKey(order[i]) ? "changed" : "from the file") + "\t" + rule.about);
             }
-            return string.Join("\n", rows);
+            return rows.Count > 0 ? string.Join("\n", rows) : "No rule starts with \"" + front + "\".";
         }
 
         private static string Text(double value)

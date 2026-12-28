@@ -27,7 +27,10 @@ namespace CityGame.Characters.Animation
         Helm = 8,
 
         /// <summary>Sitting with an oar in each hand. Follows from the seat, it is never sent.</summary>
-        Row = 9
+        Row = 9,
+
+        /// <summary>Straight on the back: in a hospital bed, on a stretcher or in somebody's arms.</summary>
+        Bed = 10
     }
 
     /// <summary>Hands up, handcuffs, lying down, carrying and aiming.</summary>
@@ -36,8 +39,23 @@ namespace CityGame.Characters.Animation
         private Stance shownStance;
         private float stanceWeight;
 
+        /// <summary>A hurt leg: stiff, and the body leans over the good one while the hurt one carries.</summary>
+        private void Limp()
+        {
+            float carries = Mathf.Max(0f, Mathf.Sin((phase + (Inputs.limp < 0 ? 0f : 0.5f)) * 2f * Mathf.PI));
+            float side = Inputs.limp < 0 ? 1f : -1f;
+            pose.Add(Inputs.limp < 0 ? Bone.ShinLeft : Bone.ShinRight, 10f, 0f, 0f);
+            pose.Add(Bone.Spine, 5f + carries * 5f, 0f, side * -carries * 9f);
+            pose.Add(Bone.Head, 0f, 0f, side * carries * 6f);
+            pose.hipsOffset += new Vector3(0f, -0.045f * carries, 0f);
+        }
+
         private void Stances(float dt)
         {
+            if (Inputs.limp != 0 && !Inputs.seated && speed > 0.3f)
+            {
+                Limp();
+            }
             bool same = Inputs.stance == shownStance;
             stanceWeight = Mathf.MoveTowards(stanceWeight, same && shownStance != Stance.None ? 1f : 0f, dt / 0.25f);
             if (!same && stanceWeight <= 0f)
@@ -76,6 +94,20 @@ namespace CityGame.Characters.Animation
                     layer.Set(Bone.ShinLeft, 0f, 0f, 0f);
                     layer.Set(Bone.ShinRight, 40f, 0f, 0f);
                     layer.hipsOffset = new Vector3(0f, -0.82f, 0f);
+                    break;
+                case Stance.Bed:
+                    layer.Set(Bone.Hips, -90f, 0f, 0f);
+                    layer.Set(Bone.Spine, 0f, 0f, 0f);
+                    layer.Set(Bone.Head, 12f, 0f, 0f);
+                    layer.Set(Bone.UpperArmLeft, 0f, 0f, -11f);
+                    layer.Set(Bone.UpperArmRight, 0f, 0f, 11f);
+                    layer.Set(Bone.ForearmLeft, -14f, 0f, 0f);
+                    layer.Set(Bone.ForearmRight, -14f, 0f, 0f);
+                    layer.Set(Bone.ThighLeft, 0f, 0f, -4f);
+                    layer.Set(Bone.ThighRight, 0f, 0f, 4f);
+                    layer.Set(Bone.ShinLeft, 0f, 0f, 0f);
+                    layer.Set(Bone.ShinRight, 0f, 0f, 0f);
+                    layer.hipsOffset = new Vector3(0f, -0.83f, 0f);
                     break;
                 case Stance.Carry:
                     layer.Set(Bone.UpperArmLeft, -42f, 0f, 4f);

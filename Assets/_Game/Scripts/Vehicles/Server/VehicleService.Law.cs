@@ -29,5 +29,32 @@ namespace CityGame.Vehicles
             }
             return "There is no free seat.";
         }
+
+        /// <summary>Why somebody may not sit behind a wheel now, or null: hurt too badly.</summary>
+        public static System.Func<ulong, string> DriverRule { get; set; }
+
+        /// <summary>A driver who can no longer drive slides to another seat, or lies beside the car when there is none. The car rolls on by itself.</summary>
+        public void OffTheWheel(ulong clientId)
+        {
+            if (SeatOf(clientId, out VehicleEntry entry) != 0 || entry.net == null)
+            {
+                return;
+            }
+            VehicleNet net = entry.net;
+            VehicleSeats seats = net.Seats;
+            for (int seat = 1; seat < net.Layout.seats; seat++)
+            {
+                if (seats[seat] == VehicleSeats.Empty)
+                {
+                    seats[0] = VehicleSeats.Empty;
+                    seats[seat] = clientId;
+                    net.ServerSetSeats(seats);
+                    net.ServerSetLamps((ushort)(net.Lamps & ~VehicleLamps.Horn));
+                    LeftSeat(net, 0);
+                    return;
+                }
+            }
+            TryExit(net, clientId, true);
+        }
     }
 }

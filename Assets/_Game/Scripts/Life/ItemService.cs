@@ -381,6 +381,10 @@ namespace CityGame.Life
             Done(owner, change);
             life.Notify(owner, LifeView.Needs);
             Eaten?.Invoke(owner);
+            if (def.id == Items.Spoiled)
+            {
+                life.Medical.AteSpoiled(owner);
+            }
             return null;
         }
 

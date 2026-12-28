@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace CityGame.Characters.Body
 {
-    /// <summary>Work clothes, drawn over the basic outfit: 1 police, 2 port, 3 cafe, 4 supermarket, 5 post, 6 bus, 7 ambulance. From 32 on: ordinary clothes of the people of the town.</summary>
+    /// <summary>Work clothes, drawn over the basic outfit: 1 police, 2 port, 3 cafe, 4 supermarket, 5 post, 6 bus, 7 ambulance, 8 doctor. From 32 on: ordinary clothes of the people of the town.</summary>
     public static partial class CharacterMeshBuilder
     {
         public const byte Police = 1;
@@ -13,6 +13,7 @@ namespace CityGame.Characters.Body
         public const byte Post = 5;
         public const byte Bus = 6;
         public const byte Medic = 7;
+        public const byte Doctor = 8;
 
         public static readonly Color32 Navy = new Color32(30, 38, 62, 255);
         public static readonly Color32 Lime = new Color32(214, 226, 64, 255);
@@ -39,6 +40,12 @@ namespace CityGame.Characters.Body
                 Trousers = new Color32(28, 52, 92, 255);
                 return;
             }
+            if (uniform == Doctor)
+            {
+                Shirt = new Color32(96, 156, 176, 255);
+                Trousers = new Color32(78, 134, 154, 255);
+                return;
+            }
             Shirt = uniform == Police ? Navy : uniform == Port ? new Color32(70, 82, 98, 255) : uniform == Cafe ? White : uniform == Market ? Blue : uniform == Post ? Red : uniform == Bus ? Teal : OwnShirt;
             Trousers = uniform == Police ? new Color32(24, 28, 42, 255) : uniform == Port ? new Color32(56, 64, 80, 255) : uniform == Bus ? Navy : OwnTrousers;
         }
@@ -62,6 +69,13 @@ namespace CityGame.Characters.Body
                     Band(b, 1.14f, 0.04f, Silver);
                     Kit.Box(new Vector3(0.09f, 1.37f, b.depth * 1.05f), new Vector3(0.05f, 0.016f, 0.012f), Green);
                     Kit.Box(new Vector3(0.09f, 1.37f, b.depth * 1.05f), new Vector3(0.016f, 0.05f, 0.013f), Green);
+                    break;
+                case Doctor:
+                    Band(b, 1.2f, 0.34f, White, 0.006f);
+                    Kit.Box(new Vector3(0f, 1.24f, b.depth * 1.02f + 0.012f), new Vector3(0.09f, 0.28f, 0.012f), Shirt);
+                    Kit.Box(new Vector3(0.09f, 1.32f, b.depth * 1.05f + 0.01f), new Vector3(0.05f, 0.03f, 0.012f), Green);
+                    Kit.SetBone((int)Bone.Hips);
+                    Kit.Tapered(new Vector3(0f, 0.8f, 0f), new Vector2(b.waist + 0.04f, b.depth + 0.035f), new Vector3(0f, 1.05f, 0f), new Vector2(b.waist + 0.016f, b.depth + 0.012f), White);
                     break;
                 case Police:
                     Band(b, 1.27f, 0.06f, Lime);

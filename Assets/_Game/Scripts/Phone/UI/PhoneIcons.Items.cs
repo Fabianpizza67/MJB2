@@ -133,6 +133,41 @@ namespace CityGame.Phones.UI
                     CutLine(31, 18, 35, 12, 1.4f);
                     CutLine(35, 12, 44, 16, 1.4f);
                     break;
+                case "aidkit":
+                    Box(8, 12, 56, 46, 5);
+                    Line(24, 50, 40, 50, 3);
+                    CutBox(28, 18, 36, 40);
+                    CutBox(21, 25, 43, 33);
+                    break;
+                case "bandage":
+                    Line(16, 16, 48, 48, 11);
+                    CutLine(24, 32, 32, 24, 1.6f);
+                    CutLine(32, 40, 40, 32, 1.6f);
+                    Cut(32, 32, 2.2f);
+                    break;
+                case "pills":
+                    Line(20, 22, 44, 42, 9);
+                    CutLine(27, 40, 37, 24, 1.8f);
+                    break;
+                case "seeds":
+                    Box(16, 8, 48, 56, 3);
+                    CutLine(16, 46, 48, 46, 1.6f);
+                    Cut(32, 28, 7);
+                    Disc(32, 28, 3.5f);
+                    break;
+                case "leaves":
+                    Triangle(32, 8, 14, 34, 32, 58);
+                    Triangle(32, 8, 50, 34, 32, 58);
+                    CutLine(32, 14, 32, 50, 1.6f);
+                    CutLine(32, 28, 41, 36, 1.3f);
+                    CutLine(32, 28, 23, 36, 1.3f);
+                    break;
+                case "drops":
+                    Box(20, 8, 44, 38, 6);
+                    Box(27, 36, 37, 48, 1);
+                    Box(25, 49, 39, 56, 2);
+                    CutLine(20, 26, 44, 26, 1.8f);
+                    break;
                 case "radar":
                     Triangle(8, 24, 8, 52, 30, 38);
                     Box(26, 32, 52, 44, 3);

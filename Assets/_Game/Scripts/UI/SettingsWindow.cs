@@ -342,6 +342,14 @@ namespace CityGame.UI
             }
 
             GUILayout.Space(6f);
+            bool calm = Medical.UI.Senses.Reduce;
+            bool newCalm = GUILayout.Toggle(calm, " Less visual effects when hurt, sick or on drugs (comfort; nothing in the game flashes)");
+            if (newCalm != calm)
+            {
+                Medical.UI.Senses.Reduce = newCalm;
+            }
+
+            GUILayout.Space(6f);
             float fov = Vehicles.VehicleClientSettings.CabinFov;
             GUILayout.Label("View in cars: " + Mathf.RoundToInt(fov) + " degrees");
             float newFov = GUILayout.HorizontalSlider(fov, Vehicles.VehicleClientSettings.MinCabinFov, Vehicles.VehicleClientSettings.MaxCabinFov);

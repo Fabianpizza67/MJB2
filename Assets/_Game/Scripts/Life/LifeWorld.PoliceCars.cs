@@ -38,7 +38,7 @@ namespace CityGame.Life
         /// <summary>For the car service: does somebody have the key of a car that belongs to no person? Null = the normal rule.</summary>
         public bool? HasCarKey(long person, VehicleEntry car)
         {
-            return IsPoliceCar(car) && IsOfficer(person) ? true : Companies.VehicleKey(person, car);
+            return IsPoliceCar(car) && IsOfficer(person) || Medical.HasKey(person, car) ? true : Companies.VehicleKey(person, car);
         }
 
         private static List<VehicleEntry> Fleet()
@@ -54,7 +54,7 @@ namespace CityGame.Life
             return cars;
         }
 
-        private static bool Taken(Vector3 bay)
+        public static bool Taken(Vector3 bay)
         {
             foreach (VehicleEntry car in VehicleService.Current.Entries)
             {
@@ -123,7 +123,7 @@ namespace CityGame.Life
             return PutAtStation() ? "A car is ready in the car park next to the station." : "The car park is full.";
         }
 
-        private string PutIn(LifePlayer officer, LifePlayer target)
+        public string PutIn(LifePlayer officer, LifePlayer target)
         {
             VehicleEntry car = CarNear(officer.client);
             if (car == null || car.net == null)

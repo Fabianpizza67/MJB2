@@ -5,7 +5,8 @@ namespace CityGame.Settings
 {
     /// <summary>
     /// Low only: when the graphics card cannot keep up, the picture is worked out a little smaller, and bigger again when there is room. It never goes above
-    /// what the player chose. The menus and texts stay sharp. Off on the other levels, and it can be switched off.
+    /// what the player chose. The menus and texts stay sharp. Off on the other levels, and it can be switched off. On every level: blurred sight after a head
+    /// injury is a smaller picture too, so it costs nothing.
     /// </summary>
     public sealed class AutoResolution : MonoBehaviour, Core.IVisualOnly
     {
@@ -67,6 +68,14 @@ namespace CityGame.Settings
                 Use(settings.RenderScale);
                 return;
             }
+            if (Medical.UI.Senses.Blur > 0f)
+            {
+                // The small picture says nothing about what this computer can do.
+                Use(now);
+                sum = 0f;
+                frames = 0;
+                return;
+            }
             FrameTimingManager.CaptureFrameTimings();
             if (FrameTimingManager.GetLatestTimings(1, timing) > 0 && timing[0].gpuFrameTime > 0d)
             {
@@ -75,6 +84,7 @@ namespace CityGame.Settings
             }
             if (Time.unscaledTime < lookAt)
             {
+                Use(now);
                 return;
             }
             Milliseconds = frames > 5 ? sum / frames : 0f;
@@ -85,14 +95,20 @@ namespace CityGame.Settings
             frames = 0;
         }
 
+        private const float BlurSteps = 8f;
+        private const float MostBlurred = 0.2f;
+
         private void Use(float scale)
         {
             now = Mathf.Clamp(scale, GraphicsSettings.MinRenderScale, GraphicsSettings.MaxRenderScale);
             Scale = now;
+            // In a few steps: every other size is a new set of pictures for the graphics card.
+            float blur = Mathf.Round(Medical.UI.Senses.Blur * BlurSteps) / BlurSteps;
+            float shown = blur > 0f ? Mathf.Lerp(now, Mathf.Min(now, MostBlurred), Mathf.Sqrt(blur)) : now;
             UniversalRenderPipelineAsset urp = QualitySettings.renderPipeline as UniversalRenderPipelineAsset;
-            if (urp != null && Mathf.Abs(urp.renderScale - now) > 0.001f)
+            if (urp != null && Mathf.Abs(urp.renderScale - shown) > 0.001f)
             {
-                urp.renderScale = now;
+                urp.renderScale = shown;
             }
         }
     }

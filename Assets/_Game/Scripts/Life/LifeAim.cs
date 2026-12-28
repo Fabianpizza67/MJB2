@@ -23,7 +23,10 @@ namespace CityGame.Life
             }
             PlayerController controller = player.GetComponent<PlayerController>();
             from = player.transform.position + Vector3.up * ServerChecks.EyeHeight;
-            way = Quaternion.Euler(controller.LookPitch, player.transform.eulerAngles.y, 0f) * Vector3.forward;
+            // A hurt arm or the shakes: nobody can aim straight with those, and it is the server that says where the shot goes.
+            float shake = LifeWorld.Exists ? LifeWorld.Current.Medical.Shake(LifeWorld.Current.OwnerOf(clientId)) : 0f;
+            Vector2 off = shake > 0f ? Random.insideUnitCircle * shake : Vector2.zero;
+            way = Quaternion.Euler(controller.LookPitch + off.y, player.transform.eulerAngles.y + off.x, 0f) * Vector3.forward;
             return true;
         }
 
@@ -45,6 +48,17 @@ namespace CityGame.Life
             Vector3 at = from + way * t;
             float side = new Vector2(at.x - feet.x, at.z - feet.z).magnitude;
             return side < BodyRadius && at.y > feet.y - 0.1f && at.y < feet.y + BodyHeight ? t : -1f;
+        }
+
+        /// <summary>The same for a body that stands somewhere without a player: how far away it is hit, or a negative number.</summary>
+        public static float BodyAlong(ulong clientId, Vector3 feet, float range)
+        {
+            if (!Eye(clientId, out Vector3 from, out Vector3 way))
+            {
+                return -1f;
+            }
+            float free = Physics.Raycast(from, way, out RaycastHit hit, range, VehiclePhysicsWorld.Mask, QueryTriggerInteraction.Ignore) ? hit.distance : range;
+            return Along(from, way, feet, free);
         }
 
         public static ulong Person(ulong clientId, float range)

@@ -19,6 +19,7 @@ namespace CityGame.Town
                 case "car_alarm":
                 case "burglary":
                 case "bike_theft":
+                case "drug_dealing":
                 case "pickpocket":
                 case "pickpocketing":
                 case "unpaid_fine": return 2;

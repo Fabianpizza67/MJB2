@@ -58,6 +58,10 @@ namespace CityGame.Homes
             public uint id;
             public long owner;
             public float until;
+
+            /// <summary>Knocked out: until when, and how the body was before that.</summary>
+            public float outUntil;
+            public LeftBody stood;
         }
 
         private readonly NetworkList<LeftBody> bodies = new NetworkList<LeftBody>();
@@ -131,8 +135,112 @@ namespace CityGame.Homes
                 left.yaw = bedYaw;
                 left.lying = true;
             }
+            if (!left.lying && Life.LifeWorld.Exists && World.Interiors.HospitalPlaces.Exists && Life.LifeWorld.Current.Medical.LeavesInBed(owner, out Vector3 sickbed, out float sickYaw))
+            {
+                // The feet are at the zero of the model, the middle of the body at the middle of the bed.
+                left.position = sickbed + Quaternion.Euler(0f, sickYaw, 0f) * new Vector3(0f, LyingHeight, 0.85f);
+                left.yaw = sickYaw;
+                left.lying = true;
+            }
             notes.Add(new Note { id = left.id, owner = owner, until = Time.unscaledTime + seconds });
             bodies.Add(left);
+        }
+
+        // ---------------------------------------------------------------- knocked out
+
+        /// <summary>Half a body: this high the middle is while somebody lies on their back.</summary>
+        private const float LyingHeight = 0.13f;
+        private const float HitKmh = 15f;
+
+        /// <summary>Server: a player strikes or shoots along their own view. A body can be knocked out, never more than that.</summary>
+        public bool KnockOut(ulong clientId, float range, float seconds)
+        {
+            int best = -1;
+            float nearest = range;
+            for (int i = 0; i < bodies.Count; i++)
+            {
+                if (!bodies[i].lying)
+                {
+                    float t = Life.LifeAim.BodyAlong(clientId, bodies[i].position, nearest);
+                    if (t >= 0f)
+                    {
+                        nearest = t;
+                        best = i;
+                    }
+                }
+            }
+            if (best < 0)
+            {
+                return false;
+            }
+            Fall(best, seconds, false);
+            return true;
+        }
+
+        private void Fall(int index, float seconds, bool byCar)
+        {
+            Note note = notes[index];
+            note.stood = bodies[index];
+            note.outUntil = Time.unscaledTime + seconds;
+            LeftBody down = bodies[index];
+            down.id = nextId++;
+            down.position += Vector3.up * LyingHeight;
+            down.lying = true;
+            note.id = down.id;
+            notes[index] = note;
+            bodies[index] = down;
+            if (Life.LifeWorld.Exists)
+            {
+                Life.LifeWorld.Current.Medical.WasKnockedOut(note.owner, byCar);
+            }
+        }
+
+        /// <summary>Back on their feet after a while, and struck by cars that pass through them.</summary>
+        private void Knocks()
+        {
+            for (int i = 0; i < notes.Count; i++)
+            {
+                Note note = notes[i];
+                if (note.outUntil > 0f && Time.unscaledTime >= note.outUntil)
+                {
+                    note.outUntil = 0f;
+                    LeftBody up = note.stood;
+                    up.id = nextId++;
+                    note.id = up.id;
+                    notes[i] = note;
+                    bodies[i] = up;
+                }
+                else if (note.outUntil <= 0f && !bodies[i].lying && HitByCar(bodies[i].position))
+                {
+                    Fall(i, Life.LifeWorld.Exists ? Life.LifeWorld.Current.Medical.Rules.absent_knockout_seconds : 60f, true);
+                }
+            }
+        }
+
+        private static bool HitByCar(Vector3 at)
+        {
+            if (!Vehicles.VehicleService.Exists)
+            {
+                return false;
+            }
+            foreach (Vehicles.VehicleEntry car in Vehicles.VehicleService.Current.Entries)
+            {
+                if (car.net == null || !car.net.IsSpawned || car.net.Authority == null || car.net.Authority.State.SpeedKmh < HitKmh)
+                {
+                    continue;
+                }
+                // The way the car went since the last look.
+                Vector3 now = car.net.transform.position;
+                Vector3 way = car.net.transform.forward * (car.net.Authority.State.SpeedKmh / 3.6f * CheckSeconds);
+                Vector3 to = at - (now - way);
+                float along = Mathf.Clamp01(Vector3.Dot(to, way) / Mathf.Max(0.01f, way.sqrMagnitude));
+                Vector3 off = to - way * along;
+                if (Mathf.Abs(off.y) < 2f && off.x * off.x + off.z * off.z < 1.7f)
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         private void Remove(long owner)
@@ -162,6 +270,7 @@ namespace CityGame.Homes
             if (IsServer && notes.Count > 0)
             {
                 Sweep();
+                Knocks();
             }
             if (IsClient && !HeadlessMode.Active)
             {

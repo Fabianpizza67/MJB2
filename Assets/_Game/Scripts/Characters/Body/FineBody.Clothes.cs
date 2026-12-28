@@ -34,6 +34,9 @@ namespace CityGame.Characters.Body
                     Panel(0.45f, 0.45f + 0.05f / d * 0.6f, 1.362f, 1.378f, 0.004f, CharacterMeshBuilder.Green, 3, 2);
                     Panel(0.45f + 0.017f / d * 0.6f, 0.45f + 0.033f / d * 0.6f, 1.345f, 1.395f, 0.0048f, CharacterMeshBuilder.Green, 2, 3);
                     break;
+                case CharacterMeshBuilder.Doctor:
+                    Coat(white);
+                    break;
                 case CharacterMeshBuilder.Police:
                     Band(1.24f, 1.30f, 0.004f, CharacterMeshBuilder.Lime);
                     Badge(-0.62f, 1.36f, 0.024f, silver);

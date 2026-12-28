@@ -154,6 +154,8 @@ namespace CityGame.Town
                 case WalkState.Orders:
                     Follow(a, b, dt);
                     return;
+                case WalkState.Bed:
+                    return;
             }
             if (b.state != WalkState.Bench || b.step == 0)
             {

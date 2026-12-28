@@ -410,7 +410,7 @@ namespace CityGame.Companies
         public string WhyShut(ulong client, IslandBuilding building)
         {
             Company c = At(building);
-            if (c == null || IsOpen(c) || HasKey(life.OwnerOf(client), c) || InShop(client, c, 0.1f))
+            if (c == null || IsOpen(c) || HasKey(life.OwnerOf(client), c) || InShop(client, c, 0.1f) || life.Drugs.MayRaid(client, c.id))
             {
                 return null;
             }

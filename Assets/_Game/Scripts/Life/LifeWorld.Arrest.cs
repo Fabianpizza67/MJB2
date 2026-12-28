@@ -84,24 +84,37 @@ namespace CityGame.Life
             {
                 return "Handcuff them first.";
             }
+            return TakeAlong(officer, target, false) ?? "They walk along with you.";
+        }
+
+        /// <summary>From now on this person comes along: on their feet, in somebody's arms, or on a stretcher. Null when it worked.</summary>
+        public string TakeAlong(LifePlayer officer, LifePlayer target, bool stretcher)
+        {
             for (int i = 0; i < list.Count; i++)
             {
                 if (list[i].escortedBy == officer.client)
                 {
-                    return "You are already leading somebody.";
+                    return "You already have somebody with you.";
                 }
             }
             target.escortedBy = officer.client;
+            target.stretcher = stretcher;
             ShowStatus(target);
-            return "They walk along with you.";
+            ShowStatus(officer);
+            return null;
         }
 
-        private void StopLeading(LifePlayer target, bool put)
+        public void StopLeading(LifePlayer target, bool put)
         {
             LifePlayer officer = Player(target.escortedBy);
             Vector3? at = officer != null ? Where(officer.client) : null;
             target.escortedBy = ulong.MaxValue;
+            target.stretcher = false;
             ShowStatus(target);
+            if (officer != null)
+            {
+                ShowStatus(officer);
+            }
             FreeBody(target.client);
             if (put && at.HasValue)
             {
@@ -110,7 +123,7 @@ namespace CityGame.Life
         }
 
         /// <summary>An officer goes away: whoever they led stays where they are.</summary>
-        private void LetGoAll(LifePlayer officer)
+        public void LetGoAll(LifePlayer officer)
         {
             for (int i = 0; i < list.Count; i++)
             {
@@ -177,6 +190,7 @@ namespace CityGame.Life
             LifeChange change = new LifeChange();
             Write(change, d);
             TakePoliceThings(owner, change);
+            Drugs.TakeIllegal(owner, change);
             // Somebody who sits for unpaid fines has settled the ones that were too late.
             for (int i = 0; i < fines.Count; i++)
             {

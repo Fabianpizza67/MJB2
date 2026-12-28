@@ -27,7 +27,7 @@ namespace CityGame.Freight
         private string Free(LifePlayer player)
         {
             return life.Blocked(player.client) ?? (player.crate || CarriedBy(player.owner) != null ? "Your hands are full: put the crate down first."
-                : Companies.PlateOf(player.client) != null ? "Your hands are full: bring the plate to its table first." : null);
+                : Companies.PlateOf(player.client) != null ? "Your hands are full: bring the plate to its table first." : life.Medical.WhyNoCarry(player.owner));
         }
 
         /// <summary>A new crate in the arms of somebody, filled from a store.</summary>

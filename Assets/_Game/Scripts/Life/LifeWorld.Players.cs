@@ -46,6 +46,12 @@ namespace CityGame.Life
         public int buyCount = 1;
         public bool payCash;
 
+        /// <summary>The hospital bed this player lies in, or -1.</summary>
+        public int bed = -1;
+
+        /// <summary>Whoever carries this player has a stretcher.</summary>
+        public bool stretcher;
+
         public bool Led => escortedBy != ulong.MaxValue;
     }
 
@@ -86,7 +92,7 @@ namespace CityGame.Life
             list.Add(player);
             Items.MoveOldKits(player.owner);
             OnJoin(player);
-            for (LifeView view = LifeView.Items; view <= LifeView.Phone; view++)
+            for (LifeView view = LifeView.Items; view <= LifeView.Body; view++)
             {
                 Notify(player.owner, view);
             }
@@ -156,11 +162,13 @@ namespace CityGame.Life
             flags |= player.crate ? LifeStatus.CrateFlag : (byte)0;
             flags |= player.parcel ? LifeStatus.ParcelFlag : (byte)0;
             flags |= plate != null ? LifeStatus.PlateFlag : (byte)0;
-            return new LifeStatus
+            LifeStatus status = new LifeStatus
             {
                 item = plate != null ? (byte)(plate.index + 1) : def != null && flags == 0 ? (byte)(def.index + 1) : (byte)0, flags = flags, uniform = player.uniform, action = player.action,
                 escortPlusOne = player.Led ? player.escortedBy + 1 : 0
             };
+            Medical.Show(player, ref status);
+            return status;
         }
 
         /// <summary>Why somebody cannot use their hands now, or null.</summary>
@@ -171,7 +179,7 @@ namespace CityGame.Life
             {
                 return "Not now.";
             }
-            string why = player.cuffed ? "You are handcuffed." : player.downUntil > Clock() ? "You are lying on the ground." : null;
+            string why = player.cuffed ? "You are handcuffed." : player.bed >= 0 ? "You are lying in bed." : player.downUntil > Clock() ? "You are lying on the ground." : null;
             if (why == null)
             {
                 WhyBlocked(player, ref why);

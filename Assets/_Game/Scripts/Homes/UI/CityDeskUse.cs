@@ -38,6 +38,11 @@ namespace CityGame.Homes.UI
                     case DeskKind.FlatInside: return Desk.flat == HomeClient.OwnFlat ? "E: Your storage box. You wake up in this bed when you were away for a while" : null;
                     case DeskKind.HomeKitchen: return "E: Kitchen";
                     case DeskKind.HomeBath: return "E: Bathroom";
+                    case DeskKind.HospitalDesk: return "E: Reception";
+                    case DeskKind.Pharmacy: return "E: Pharmacy";
+                    case DeskKind.HospitalLocker: return "E: Lockers of the doctors";
+                    case DeskKind.HospitalChief: return "E: Desk of the chief";
+                    case DeskKind.HospitalBed: return "E: Hospital bed";
                     default: return null;
                 }
             }
@@ -64,6 +69,11 @@ namespace CityGame.Homes.UI
                 case DeskKind.CarDealer: return "dealer";
                 case DeskKind.Garage: return "garage";
                 case DeskKind.DrivingSchool: return "school";
+                case DeskKind.HospitalDesk: return "hospital";
+                case DeskKind.Pharmacy: return "pharmacy";
+                case DeskKind.HospitalLocker: return "hospitallocker";
+                case DeskKind.HospitalChief: return "hospitalchief";
+                case DeskKind.HospitalBed: return "hospitalbed";
                 default: return null;
             }
         }

@@ -42,6 +42,20 @@
     { "id": "hutspot", "name": "Hotchpotch", "icon": "box", "colour": "#D88F3A", "stack": 3, "use": "eat", "hunger": 55, "thirst": 0, "keeps": 24, "stars": true },
     { "id": "wood", "name": "Planks of wood", "icon": "wood", "colour": "#B5895A", "stack": 20, "use": "", "hunger": 0, "thirst": 0, "big": true },
     { "id": "metal", "name": "Metal tubes and sheets", "icon": "metal", "colour": "#8E979E", "stack": 20, "use": "", "hunger": 0, "thirst": 0, "big": true },
-    { "id": "spoiled", "name": "Spoiled food", "icon": "sack", "colour": "#6B6F4A", "stack": 60, "use": "", "hunger": 0, "thirst": 0 }
+    { "id": "spoiled", "name": "Spoiled food", "icon": "sack", "colour": "#6B6F4A", "stack": 60, "use": "eat", "hunger": 4, "thirst": 0 },
+    { "id": "first_aid_kit", "name": "First aid kit", "icon": "aidkit", "colour": "#2F8F5B", "stack": 3, "use": "hold", "hunger": 0, "thirst": 0 },
+    { "id": "bandage", "name": "Bandage", "icon": "bandage", "colour": "#EDE7DA", "stack": 5, "use": "hold", "hunger": 0, "thirst": 0 },
+    { "id": "pills", "name": "Pills", "icon": "pills", "colour": "#E9B44C", "stack": 5, "use": "hold", "hunger": 0, "thirst": 0 },
+    { "id": "grow_tent", "name": "Plant tent", "icon": "box", "colour": "#3E5C4B", "stack": 1, "use": "hold", "hunger": 0, "thirst": 0 },
+    { "id": "lab_table", "name": "Lab table", "icon": "box", "colour": "#8C97A3", "stack": 1, "use": "hold", "hunger": 0, "thirst": 0 },
+    { "id": "zwirl_seeds", "name": "Curlwort seeds", "icon": "seeds", "colour": "#D98BB4", "stack": 10, "use": "", "hunger": 0, "thirst": 0 },
+    { "id": "grumm_seeds", "name": "Stonemoss seeds", "icon": "seeds", "colour": "#8E9AA6", "stack": 10, "use": "", "hunger": 0, "thirst": 0 },
+    { "id": "lumo_seeds", "name": "Glowbell seeds", "icon": "seeds", "colour": "#E6D25A", "stack": 10, "use": "", "hunger": 0, "thirst": 0 },
+    { "id": "zwirl_leaves", "name": "Curlwort leaves", "icon": "leaves", "colour": "#C76BA0", "stack": 20, "use": "", "hunger": 0, "thirst": 0, "illegal": true },
+    { "id": "grumm_leaves", "name": "Stonemoss leaves", "icon": "leaves", "colour": "#6F7F8C", "stack": 20, "use": "", "hunger": 0, "thirst": 0, "illegal": true },
+    { "id": "lumo_leaves", "name": "Glowbell leaves", "icon": "leaves", "colour": "#CDB93E", "stack": 20, "use": "", "hunger": 0, "thirst": 0, "illegal": true },
+    { "id": "zwirl", "name": "Zwirl", "icon": "drops", "colour": "#E05FA8", "stack": 20, "use": "hold", "hunger": 0, "thirst": 0, "stars": true, "illegal": true },
+    { "id": "grumm", "name": "Grumm", "icon": "drops", "colour": "#7C93AB", "stack": 20, "use": "hold", "hunger": 0, "thirst": 0, "stars": true, "illegal": true },
+    { "id": "lumo", "name": "Lumo", "icon": "drops", "colour": "#F2DB4B", "stack": 20, "use": "hold", "hunger": 0, "thirst": 0, "stars": true, "illegal": true }
   ]
 }

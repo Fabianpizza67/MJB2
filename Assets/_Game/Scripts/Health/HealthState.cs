@@ -21,6 +21,9 @@ namespace CityGame.Health
 
         public bool Collapsed { get; private set; }
 
+        /// <summary>Lies on the ground until somebody helps (see MedicalWorld), not only for a few seconds.</summary>
+        public bool Waits { get; set; }
+
         /// <summary>True when this was the hit that made the player collapse.</summary>
         public bool Damage(float amount)
         {
@@ -55,15 +58,19 @@ namespace CityGame.Health
         }
 
         /// <summary>Time passes. True when a collapsed player must get up at the arrival area now (call <see cref="GetUp"/>).</summary>
-        public bool Tick(HealthConfig config, float seconds, bool fed)
+        public bool Tick(HealthConfig config, float seconds, bool fed, float cap = float.MaxValue)
         {
             if (Collapsed)
             {
+                if (Waits)
+                {
+                    return false;
+                }
                 collapsedSeconds += seconds;
                 return collapsedSeconds >= config.collapse_seconds;
             }
             quietSeconds += seconds;
-            if (quietSeconds > config.regen_wait_seconds)
+            if (quietSeconds > config.regen_wait_seconds && Value < cap)
             {
                 Value += config.regen_per_second * (fed ? config.regen_fed_factor : 1f) * Mathf.Min(seconds, quietSeconds - config.regen_wait_seconds);
             }
@@ -71,11 +78,12 @@ namespace CityGame.Health
             return false;
         }
 
-        public void GetUp(HealthConfig config)
+        public void GetUp(HealthConfig config, float value = 0f)
         {
             Collapsed = false;
+            Waits = false;
             quietSeconds = 0f;
-            Value = config.respawn_health;
+            Value = value > 0f ? Mathf.Min(value, config.max_health) : config.respawn_health;
         }
     }
 }

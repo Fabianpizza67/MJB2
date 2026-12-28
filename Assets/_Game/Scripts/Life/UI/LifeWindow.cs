@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using CityGame.Core;
+using CityGame.Medical.UI;
 using CityGame.UI;
 using CityGame.Vehicles;
 using UnityEngine;
@@ -252,7 +253,7 @@ namespace CityGame.Life.UI
             {
                 inner += RowHeight(page.rows[i]);
             }
-            float tall = Mathf.Min(most, 156f + textTall + inner + (page.input.Length > 0 ? 40f : 0f) + (page.bar > 0f ? TimingBar.Height : 0f) + WireBoard.HeightOf(page));
+            float tall = Mathf.Min(most, 156f + textTall + inner + (page.input.Length > 0 ? 40f : 0f) + (page.bar > 0f ? TimingBar.Height : 0f) + WireBoard.HeightOf(page) + BodyScan.HeightOf(page));
             Rect place = new Rect((Screen.width / scale - Width) * 0.5f, (Screen.height / scale - tall) * 0.5f, Width, tall);
             UiTheme.Panel(place, 14f);
             GUILayout.BeginArea(new Rect(place.x + 20f, place.y + 14f, place.width - 40f, place.height - 28f));
@@ -265,6 +266,7 @@ namespace CityGame.Life.UI
             }
             TimingBar.Draw(page);
             WireBoard.Draw(page);
+            BodyScan.Draw(page);
             int chosen = -1;
             scroll = GUILayout.BeginScrollView(scroll);
             for (int i = 0; i < page.rows.Count; i++)

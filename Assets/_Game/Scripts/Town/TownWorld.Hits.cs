@@ -196,7 +196,7 @@ namespace CityGame.Town
                 for (int k = 0; k < agents.Count; k++)
                 {
                     TownAgent a = agents[k];
-                    float t = a.look.IsPerson && a.walk.state != WalkState.Down ? LifeAim.Along(eye, way, a.now.at, nearest) : -1f;
+                    float t = a.look.IsPerson && a.walk.state != WalkState.Down && a.walk.state != WalkState.Bed ? LifeAim.Along(eye, way, a.now.at, nearest) : -1f;
                     if (t >= 0f)
                     {
                         nearest = t;

@@ -67,6 +67,23 @@ namespace CityGame.Town
             }
         }
 
+        /// <summary>Somebody of the town was offered something bad and picks up the phone; an officer who sees it does not wait for that.</summary>
+        public void Tells(TownAgent a, string kind, LifePlayer about)
+        {
+            if (!ready || a.walk == null || a.busy)
+            {
+                return;
+            }
+            TownIncident incident = new TownIncident { kind = kind, at = a.now.at, time = Clock(), actor = about.owner, client = about.client, witnesses = 1 };
+            Leave(a, a.walk);
+            a.walk.incident = incident;
+            a.walk.danger = a.now.at;
+            a.walk.calls = true;
+            a.walk.state = WalkState.Call;
+            a.walk.until = Clock() + CallSeconds;
+            PoliceSee(incident);
+        }
+
         private const double VictimCallsAfter = 9d;
         private readonly System.Collections.Generic.List<TownIncident> later = new System.Collections.Generic.List<TownIncident>();
 
@@ -177,7 +194,7 @@ namespace CityGame.Town
         private void Reported(TownIncident incident)
         {
             string what = incident.kind == "shots" ? "shots" : incident.kind == "robbery" ? "a robbery" : incident.kind == "assault" ? "somebody being attacked" : incident.kind == "hit_person" ? "somebody hit by a car"
-                : incident.kind == "car_theft" ? "a car being broken open" : incident.kind == "car_alarm" ? "a car alarm" : incident.kind == "bike_theft" ? "a bike being stolen" : incident.kind == "weapon" ? "somebody with a gun" : "a pickpocket";
+                : incident.kind == "car_theft" ? "a car being broken open" : incident.kind == "car_alarm" ? "a car alarm" : incident.kind == "bike_theft" ? "a bike being stolen" : incident.kind == "weapon" ? "somebody with a gun" : incident.kind == "drug_dealing" ? "somebody who sells drugs" : "a pickpocket";
             life.TownRadio("Somebody called about " + what + ", " + LifeWorld.PlaceName(incident.at) + Describe(incident.client) + ".");
             CallPolice(incident);
         }

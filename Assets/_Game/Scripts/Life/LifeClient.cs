@@ -11,6 +11,7 @@ namespace CityGame.Life
         public static ItemsView Pack { get; private set; } = new ItemsView();
         public static NeedsView Needs { get; private set; } = new NeedsView();
         public static TaskView Task { get; private set; } = new TaskView();
+        public static BodyView Body { get; private set; } = new BodyView();
 
         /// <summary>Goes up when any of this changes.</summary>
         public static int Version { get; private set; }
@@ -46,6 +47,7 @@ namespace CityGame.Life
             Pack = new ItemsView();
             Needs = new NeedsView();
             Task = new TaskView();
+            Body = new BodyView();
             Voice.VoiceClient.RadioAllowed = false;
             waitUntil = 0f;
             Version++;
@@ -68,6 +70,10 @@ namespace CityGame.Life
                     Voice.VoiceClient.RadioAllowed = Task.radio;
                     break;
                 case LifeView.Phone: PhoneChanged?.Invoke(); break;
+                case LifeView.Body:
+                    Body = JsonUtility.FromJson<BodyView>(json);
+                    Body.came = Time.unscaledTime;
+                    break;
             }
             Version++;
             Updated?.Invoke();

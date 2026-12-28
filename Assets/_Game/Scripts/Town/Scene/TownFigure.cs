@@ -108,7 +108,7 @@ namespace CityGame.Town.Scene
         {
             TownPose pose = Now.pose;
             Vector3 local = Quaternion.Inverse(transform.rotation) * Velocity;
-            bool still = pose == TownPose.Down || pose == TownPose.Sit;
+            bool still = pose == TownPose.Down || pose == TownPose.Sit || pose == TownPose.Bed;
             inputs.velocity = still ? Vector2.zero : new Vector2(local.x, local.z);
             inputs.sprint = Now.speed > 4f;
             inputs.grounded = true;
@@ -119,7 +119,7 @@ namespace CityGame.Town.Scene
             inputs.seatPosition = Now.at;
             inputs.seatYaw = Now.yaw;
             inputs.fit = null;
-            inputs.stance = pose == TownPose.Down ? Stance.Down : pose == TownPose.HandsUp ? Stance.HandsUp : pose == TownPose.Aim ? Stance.Aim : pose == TownPose.Kneel ? Stance.Carry : Stance.None;
+            inputs.stance = pose == TownPose.Down ? Stance.Down : pose == TownPose.Bed ? Stance.Bed : pose == TownPose.HandsUp ? Stance.HandsUp : pose == TownPose.Aim ? Stance.Aim : pose == TownPose.Kneel ? Stance.Carry : Stance.None;
             inputs.emote = Now.Emote;
             inputs.emoteSerial = Now.EmoteSerial;
         }

@@ -31,7 +31,9 @@ namespace CityGame.Town
         Phone = 5,
         HandsUp = 6,
         Aim = 7,
-        Kneel = 8
+        Kneel = 8,
+        /// <summary>Straight on the back, in a hospital bed.</summary>
+        Bed = 9
     }
 
     /// <summary>Lamps and sounds of a vehicle: these bits take the place of the emote.</summary>

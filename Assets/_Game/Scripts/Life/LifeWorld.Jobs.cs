@@ -107,17 +107,52 @@ namespace CityGame.Life
                     return "You can have one government job. Quit as " + Jobs.Find(other).name.ToLowerInvariant() + " first.";
                 }
             }
-            string no = WhyNoJob(owner, job);
+            string no = job.asked ? "Ask at the reception of the hospital. A doctor follows the course first, and the chief decides who starts." : WhyNoJob(owner, job);
             if (no != null)
             {
                 return no;
             }
+            PutInJob(owner, job);
+            return "Welcome! Start your work at " + job.place + ".";
+        }
+
+        /// <summary>Writes somebody down for a job. The caller has checked that they may have it.</summary>
+        public void PutInJob(long owner, JobDef job)
+        {
+            Dictionary<string, DateTime> mine = JobsOf(owner);
+            string id = job.id;
             DateTime now = Now();
-            mine.Add(id, now);
+            mine[id] = now;
             Store(new LifeChange().Write(LifeTables.Jobs, owner, id, now));
             Notify(owner, LifeView.Phone);
             Log(Person(owner).username + " took the job " + id + ".");
-            return "Welcome! Start your work at " + job.place + ".";
+        }
+
+        /// <summary>The government job of somebody, or null.</summary>
+        public JobDef GovernmentJob(long owner)
+        {
+            foreach (string id in JobsOf(owner).Keys)
+            {
+                if (Jobs.Find(id).government)
+                {
+                    return Jobs.Find(id);
+                }
+            }
+            return null;
+        }
+
+        /// <summary>Everybody with this job.</summary>
+        public List<long> With(string job)
+        {
+            List<long> all = new List<long>();
+            foreach (KeyValuePair<long, Dictionary<string, DateTime>> pair in members)
+            {
+                if (pair.Value.ContainsKey(job))
+                {
+                    all.Add(pair.Key);
+                }
+            }
+            return all;
         }
 
         public string QuitJob(long owner, string id)
@@ -372,7 +407,9 @@ namespace CityGame.Life
             }
             string key = day.owner + "|" + day.day;
             long before = paidOn.TryGetValue(key, out long got) ? got : 0;
-            long cents = Math.Min(config.jobs.pay_cents, config.jobs.daily_cap_cents - before);
+            // The hospital has its own pay, which does not stop at what the town pays others at most.
+            long hospital = Medical.PayFor(day.owner, day.job, day.day);
+            long cents = hospital > 0 ? hospital : Math.Min(config.jobs.pay_cents, config.jobs.daily_cap_cents - before);
             if (cents <= 0 || ledger.Contains(DutyKey(day.owner, day.job, day.day)))
             {
                 return 0;
@@ -388,6 +425,7 @@ namespace CityGame.Life
             CountPaid(day.owner, day.job, day.day, cents);
             change.Write(LifeTables.Duty, day.owner, day.job, day.day, (int)day.seconds, true);
             change.Write(LifeTables.Pay, day.owner, day.job, day.day, cents, Now(), by);
+            Medical.Paid(day.owner, day.job, day.day, change);
             Store(change);
             TellOwner(day.owner, "Daily pay: " + Money.Format(cents) + " for your work as " + Jobs.Find(day.job).name.ToLowerInvariant() + ".");
             Notify(day.owner, LifeView.Phone);
@@ -451,6 +489,11 @@ namespace CityGame.Life
                     + " minutes" + (player.duty == job.id ? ", at work now" : string.Empty) + "." : string.Empty));
                 if (board)
                 {
+                    if (job.asked && !mine)
+                    {
+                        page.Line("Ask at the reception of the hospital.");
+                        continue;
+                    }
                     page.Button((mine ? "Quit as " : "Become ") + job.name.ToLowerInvariant(), (mine ? "quit " : "take ") + job.id, mine);
                 }
             }

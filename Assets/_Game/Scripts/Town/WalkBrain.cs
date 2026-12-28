@@ -19,7 +19,9 @@ namespace CityGame.Town
         Scared = 7,
         Down = 8,
         /// <summary>Told what to do from outside: police and medics.</summary>
-        Orders = 9
+        Orders = 9,
+        /// <summary>In a hospital bed: does nothing at all.</summary>
+        Bed = 10
     }
 
     /// <summary>A few people who stand and talk.</summary>

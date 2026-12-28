@@ -40,7 +40,10 @@ namespace CityGame.Life
         Cargo = 14,
 
         /// <summary>A crate on the ground, a = its number: picks it up, or shows whose it is.</summary>
-        Crate = 15
+        Crate = 15,
+
+        /// <summary>On the ground: straight to the hospital. In a hospital bed: get up.</summary>
+        GiveUp = 16
     }
 
     /// <summary>
@@ -268,6 +271,7 @@ namespace CityGame.Life
                 case LifeView.Needs:
                     Citizen c = life.Of(owner);
                     return new NeedsView { hunger = Mathf.CeilToInt(c.hunger), thirst = Mathf.CeilToInt(c.thirst), warn = Mathf.RoundToInt(life.config.needs.warn_below) };
+                case LifeView.Body: return life.Medical.ViewOf(owner);
                 default: return life.TaskOf(owner);
             }
         }
@@ -374,6 +378,7 @@ namespace CityGame.Life
                     }
                     return lifted;
                 case LifeAsk.Arrived: return life.Arrived(sender);
+                case LifeAsk.GiveUp: return life.Medical.GiveUp(sender);
                 case LifeAsk.PlaceFitting: return life.Companies.Place(sender, a, b * Companies.ShopFloor.Grid, (c >> 2) * Companies.ShopFloor.Grid, (c & 3) * 90);
                 case LifeAsk.PlacePiece: return life.Housing.Place(sender, a, b * Housing.HomeFloor.Step, (c >> 5) * Housing.HomeFloor.Step, (c & 31) * Housing.HomeFloor.TurnStep);
                 default:

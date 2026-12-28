@@ -132,7 +132,7 @@ namespace CityGame.Life
             return fine;
         }
 
-        private void AddRecord(long owner, string offence, string note, string officer)
+        public void AddRecord(long owner, string offence, string note, string officer)
         {
             CrimeRecord record = new CrimeRecord { id = nextLawId++, owner = owner, offence = offence, note = Cut(note, 120), officer = Cut(officer, 90), at = Now() };
             records.Add(record);

@@ -42,8 +42,14 @@ namespace CityGame.Life
         public float barBest;
         public float barGood;
 
+        /// <summary>Where on the bar the best moment is: 0.5 = the middle.</summary>
+        public float barAt = 0.5f;
+
         /// <summary>Another number is another bar: it starts from the beginning.</summary>
         public int barId;
+
+        /// <summary>A picture of a body, with how bad every part is (0 to 3, head, chest, arms, legs). Empty: nothing to draw.</summary>
+        public int[] scan = new int[0];
 
         /// <summary>The wires of a car, drawn above the choices. No left side: nothing to draw.</summary>
         public WireView wires = new WireView();
@@ -95,6 +101,44 @@ namespace CityGame.Life
         public int hunger = 100;
         public int thirst = 100;
         public int warn = 25;
+    }
+
+    /// <summary>The own body, as the server sees it. The effects on the screen are made from this.</summary>
+    [Serializable]
+    public sealed class BodyView
+    {
+        /// <summary>What is wrong, one line for every thing.</summary>
+        public string[] lines = new string[0];
+
+        /// <summary>0 to 100.</summary>
+        public int blur;
+
+        /// <summary>Tenths of a degree that the hands shake.</summary>
+        public int shake;
+
+        /// <summary>Breath for running, 0 to 10.</summary>
+        public int breath = 10;
+        public bool bleeds;
+
+        /// <summary>On the ground: seconds until the hospital comes, and until giving up is possible.</summary>
+        public bool down;
+        public float downLeft;
+        public float giveUpIn;
+
+        /// <summary>What happens now: who comes, or what the doctor does.</summary>
+        public string note = string.Empty;
+        public bool bed;
+
+        /// <summary>1 and up: the drug that works now (see DrugBook), its seconds, and the seconds of the crash after it.</summary>
+        public int drug;
+        public float boost;
+        public float crash;
+
+        /// <summary>Seconds of a wave of withdrawal.</summary>
+        public float wave;
+
+        /// <summary>Time.unscaledTime at which this came; set on this computer.</summary>
+        [NonSerialized] public float came;
     }
 
     /// <summary>What somebody is doing now, for the corner of the screen, and the place to go to.</summary>

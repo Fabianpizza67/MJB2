@@ -42,7 +42,14 @@ namespace CityGame.World.Interiors
 
         /// <summary>In a home: the kitchen, and the shower (or the stairs to it).</summary>
         HomeKitchen = 22,
-        HomeBath = 23
+        HomeBath = 23,
+
+        /// <summary>In the hospital: the reception, the counter of the pharmacy, the lockers of the doctors, the desk of the chief, and a bed.</summary>
+        HospitalDesk = 24,
+        Pharmacy = 25,
+        HospitalLocker = 26,
+        HospitalChief = 27,
+        HospitalBed = 28
     }
 
     public struct DeskSpec

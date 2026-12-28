@@ -15,6 +15,8 @@ namespace CityGame.Life
         private PlayerCharacter character;
         private EscortMount escort;
         private HeldModel held;
+        private Medical.BedMount bed;
+        private Medical.Scene.WoundModel wounds;
 
         public static PlayerLife Local { get; private set; }
 
@@ -32,6 +34,8 @@ namespace CityGame.Life
                 {
                     gameObject.AddComponent<UI.LifeControls>();
                     gameObject.AddComponent<UI.LifeHud>();
+                    gameObject.AddComponent<Medical.UI.Senses>();
+                    gameObject.AddComponent<Medical.UI.DownScreen>();
                 }
             }
             Apply(default, status.Value);
@@ -41,6 +45,7 @@ namespace CityGame.Life
         {
             status.OnValueChanged -= OnStatus;
             EndEscort();
+            EndBed();
             if (Local == this)
             {
                 Local = null;
@@ -78,6 +83,11 @@ namespace CityGame.Life
                     held = new HeldModel(this, character);
                 }
                 held.Show(after);
+                if (wounds == null && after.wounds != 0)
+                {
+                    wounds = new Medical.Scene.WoundModel(character);
+                }
+                wounds?.Show(after.wounds);
                 if (after.action != before.action)
                 {
                     held.Act();
@@ -91,7 +101,7 @@ namespace CityGame.Life
             NetworkObject officer = wanted != 0 ? PlayerRegistry.Get(wanted - 1) : null;
             if (officer != null && escort == null && controller.Mount == null)
             {
-                escort = new EscortMount(officer.transform);
+                escort = new EscortMount(officer.transform, status.Value.Has(LifeStatus.DownFlag), status.Value.Marked(LifeStatus.StretcherMark));
                 controller.SetMount(escort);
             }
             else if (escort != null && (officer == null || escort.Gone || !ReferenceEquals(controller.Mount, escort)))
@@ -99,6 +109,37 @@ namespace CityGame.Life
                 EndEscort();
             }
             held?.Tick();
+            wounds?.Tick();
+            Bed();
+        }
+
+        /// <summary>Into a hospital bed and out of it, on every computer.</summary>
+        private void Bed()
+        {
+            int wanted = status.Value.bed;
+            if (bed != null && (bed.Number != wanted || !ReferenceEquals(controller.Mount, bed)))
+            {
+                EndBed();
+            }
+            if (wanted != 0 && bed == null && controller.Mount == null && World.Interiors.HospitalPlaces.Exists)
+            {
+                bed = new Medical.BedMount(wanted);
+                controller.SetMount(bed);
+            }
+        }
+
+        private void EndBed()
+        {
+            if (bed == null)
+            {
+                return;
+            }
+            if (controller != null && ReferenceEquals(controller.Mount, bed))
+            {
+                controller.SetMount(null);
+            }
+            bed.End();
+            bed = null;
         }
 
         private void EndEscort()
@@ -119,6 +160,7 @@ namespace CityGame.Life
         public void ServerFree()
         {
             EndEscort();
+            EndBed();
         }
     }
 }

@@ -5,7 +5,7 @@ using UnityEngine;
 namespace CityGame.Life.UI
 {
     /// <summary>
-    /// The own player's pockets at the bottom, a small picture for hunger and thirst next to the health bar (no numbers), the bar while eating, and
+    /// The own player's pockets at the bottom, a small picture for hunger and thirst in the corner (no numbers), the bar while eating, and
     /// the lines about the job. Draws only kept texts.
     /// </summary>
     public sealed class LifeHud : MonoBehaviour, IVisualOnly, IHudSource
@@ -45,8 +45,8 @@ namespace CityGame.Life.UI
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
             float width = Screen.width / scale;
             float height = Screen.height / scale;
-            DrawNeed(new Rect(256f, height - 42f, 28f, 28f), "food", LifeClient.Needs.hunger);
-            DrawNeed(new Rect(290f, height - 42f, 28f, 28f), "drop", LifeClient.Needs.thirst);
+            DrawNeed(new Rect(18f, height - 42f, 28f, 28f), "food", LifeClient.Needs.hunger);
+            DrawNeed(new Rect(54f, height - 42f, 28f, 28f), "drop", LifeClient.Needs.thirst);
             if (!UiFocus.IsOpen && controls != null && controls.OnFoot)
             {
                 DrawPockets(width, height);

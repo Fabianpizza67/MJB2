@@ -9,6 +9,9 @@ namespace CityGame.Life
         public string name;
         public string boss;
 
+        /// <summary>Not on the board: somebody else decides who gets it.</summary>
+        public bool asked;
+
         /// <summary>Of these somebody has at most one.</summary>
         public bool government;
         public byte uniform;
@@ -26,6 +29,8 @@ namespace CityGame.Life
         public const string Market = "market";
         public const string Courier = "courier";
         public const string Bus = "bus";
+        public const string Doctor = "doctor";
+        public const string Chief = "chief";
 
         public static readonly JobDef[] All =
         {
@@ -58,6 +63,16 @@ namespace CityGame.Life
             {
                 id = Bus, name = "Bus driver", boss = "City transport", government = true, uniform = CharacterMeshBuilder.Bus, desk = DeskKind.BusDepot, place = "the bus depot near the market square",
                 about = "Drive line 1 by the timetable. You need a driving licence."
+            },
+            new JobDef
+            {
+                id = Doctor, name = "Doctor", boss = "Hospital", government = true, asked = true, uniform = CharacterMeshBuilder.Doctor, desk = DeskKind.HospitalLocker,
+                place = "the lockers in the hospital", about = "Treat hurt people in the hospital and with the ambulance. Follow the course at the hospital first."
+            },
+            new JobDef
+            {
+                id = Chief, name = "Chief of the hospital", boss = "Hospital", government = true, asked = true, uniform = CharacterMeshBuilder.Doctor, desk = DeskKind.HospitalLocker,
+                place = "the lockers in the hospital", about = "Run the hospital: you decide who works there as a doctor. There is one chief."
             }
         };
 

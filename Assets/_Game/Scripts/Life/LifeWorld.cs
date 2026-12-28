@@ -21,7 +21,10 @@ namespace CityGame.Life
         Task = 2,
 
         /// <summary>One of the pages on the phone.</summary>
-        Phone = 3
+        Phone = 3,
+
+        /// <summary>The own body: injuries, breath, and what is in the blood.</summary>
+        Body = 4
     }
 
     /// <summary>The daily life of one person: hunger, thirst and time played.</summary>

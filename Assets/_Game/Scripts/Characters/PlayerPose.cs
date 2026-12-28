@@ -214,7 +214,17 @@ namespace CityGame.Characters
             inputs.seated = false;
             inputs.carried = false;
             IPlayerMount mount = controller != null ? controller.Mount : null;
-            if (mount is Life.EscortMount escort)
+            if (mount is Medical.BedMount || mount is Life.EscortMount lies && lies.Lies)
+            {
+                // Lying in a bed, on a stretcher or in somebody's arms.
+                inputs.lookYaw = mount.SeatYaw;
+                inputs.lookPitch = 0f;
+                inputs.velocity = Vector2.zero;
+                inputs.verticalVelocity = 0f;
+                inputs.grounded = true;
+                inputs.sprint = false;
+            }
+            else if (mount is Life.EscortMount escort)
             {
                 // Led by an officer: on their feet, walking along.
                 inputs.lookYaw = escort.SeatYaw;
@@ -258,6 +268,12 @@ namespace CityGame.Characters
             Life.PlayerLife life = character != null ? character.Life : null;
             inputs.holding = character != null && character.Holding || life != null && life.Status.item != 0;
             inputs.stance = life != null ? life.Status.Stance : Stance.None;
+            inputs.limp = life == null || mount != null ? (sbyte)0 : life.Status.Marked(Life.LifeStatus.LimpLeftMark) ? (sbyte)-1 : life.Status.Marked(Life.LifeStatus.LimpRightMark) ? (sbyte)1 : (sbyte)0;
+            if (mount != null && inputs.seated && (inputs.stance == Stance.Down || inputs.stance == Stance.Bed))
+            {
+                // Badly hurt in a car: just sitting there.
+                inputs.stance = Stance.None;
+            }
             if (inputs.stance == Stance.None && controller.OnDeck != null && controller.OnDeck.Deck.Shape.height < 1.6f)
             {
                 inputs.stance = Stance.Stoop;

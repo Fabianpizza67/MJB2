@@ -265,6 +265,40 @@ namespace CityGame.Life
                     kit.Box(Vector3.zero, new Vector3(0.09f, 0.055f, 0.12f), c);
                     kit.Box(new Vector3(0f, 0.029f, 0f), new Vector3(0.092f, 0.005f, 0.122f), light);
                     break;
+                case "aidkit":
+                    kit.Box(Vector3.zero, new Vector3(0.22f, 0.15f, 0.07f), c);
+                    kit.Box(new Vector3(0f, 0.09f, 0f), new Vector3(0.08f, 0.03f, 0.02f), dark);
+                    for (int s = -1; s <= 1; s += 2)
+                    {
+                        kit.Box(new Vector3(0f, 0f, s * 0.036f), new Vector3(0.075f, 0.022f, 0.002f), new Color32(244, 244, 240, 255));
+                        kit.Box(new Vector3(0f, 0f, s * 0.036f), new Vector3(0.022f, 0.075f, 0.003f), new Color32(244, 244, 240, 255));
+                    }
+                    break;
+                case "bandage":
+                    kit.Tapered(new Vector3(0f, -0.03f, 0f), Vector2.one * 0.036f, new Vector3(0f, 0.03f, 0f), Vector2.one * 0.036f, c);
+                    kit.Tapered(new Vector3(0f, 0.03f, 0f), Vector2.one * 0.012f, new Vector3(0f, 0.032f, 0f), Vector2.one * 0.012f, dark);
+                    kit.Box(new Vector3(0.036f, 0f, -0.03f), new Vector3(0.003f, 0.058f, 0.06f), light);
+                    break;
+                case "pills":
+                    kit.Tapered(new Vector3(0f, -0.045f, 0f), Vector2.one * 0.024f, new Vector3(0f, 0.025f, 0f), Vector2.one * 0.024f, c);
+                    kit.Tapered(new Vector3(0f, 0.025f, 0f), Vector2.one * 0.026f, new Vector3(0f, 0.045f, 0f), Vector2.one * 0.026f, new Color32(240, 240, 236, 255));
+                    break;
+                case "seeds":
+                    kit.Box(Vector3.zero, new Vector3(0.075f, 0.1f, 0.008f), new Color32(206, 186, 150, 255));
+                    kit.Box(new Vector3(0f, -0.005f, -0.005f), new Vector3(0.045f, 0.045f, 0.002f), c);
+                    break;
+                case "leaves":
+                    for (int i = 0; i < 5; i++)
+                    {
+                        kit.Box(new Vector3(0f, 0.004f * i, 0.012f * (i % 2)), new Vector3(0.035f, 0.004f, 0.12f), Quaternion.Euler(0f, i * 36f, 0f), i % 2 == 0 ? c : dark);
+                    }
+                    break;
+                case "drops":
+                    // A small glass bottle with a stopper, filled with something of a colour that nothing real has.
+                    kit.Tapered(new Vector3(0f, -0.04f, 0f), Vector2.one * 0.019f, new Vector3(0f, 0.018f, 0f), Vector2.one * 0.019f, c);
+                    kit.Tapered(new Vector3(0f, 0.018f, 0f), Vector2.one * 0.019f, new Vector3(0f, 0.034f, 0f), Vector2.one * 0.008f, light);
+                    kit.Box(new Vector3(0f, 0.042f, 0f), new Vector3(0.018f, 0.016f, 0.018f), dark);
+                    break;
                 case "cuffs":
                     kit.Box(new Vector3(-0.045f, 0f, 0f), new Vector3(0.07f, 0.07f, 0.012f), c);
                     kit.Box(new Vector3(0.045f, 0f, 0f), new Vector3(0.07f, 0.07f, 0.012f), c);

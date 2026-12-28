@@ -449,6 +449,11 @@ namespace CityGame.Vehicles
             {
                 return "There is no free seat.";
             }
+            string unfit = seat == 0 ? DriverRule?.Invoke(clientId) : null;
+            if (unfit != null)
+            {
+                return unfit;
+            }
             PlayerPose pose = player.GetComponent<PlayerPose>();
             if (pose != null)
             {

@@ -21,7 +21,7 @@ namespace CityGame.Companies
             + "  stalls                               the stalls on the market: who rents them, what is on them and who sells\n"
             + "  freestall <number>                   takes a stall back; its goods go to the storage at the town hall\n"
             + "  townmoney [YYYY-MM-DD]               money in from town people, out for wages, wholesale, rent and tax on a day\n"
-            + "  townrules                            the numbers that the town can change, like the sales tax\n"
+            + "  townrules [medical_ or drugs_]       the numbers that the town can change, like the sales tax\n"
             + "  townrule <name> <number or file>     changes one now and for later; \"file\" follows life.config.json again\n"
             + "  salestax <percent>                   the same for the sales tax\n";
 
@@ -48,7 +48,7 @@ namespace CityGame.Companies
                 case "auctions": return AllLots();
                 case "stalls": return AllStalls();
                 case "freestall": return FreeStall(by, args.Count == 1 ? args[0] : null);
-                case "townrules": return life.TownRules.List();
+                case "townrules": return life.TownRules.List(args.Count > 0 ? args[0] : string.Empty);
                 case "salestax": return args.Count == 1 ? life.TownRules.Set(by, TownRuleBook.SalesTax, args[0]) : "The sales tax is " + TaxText + "%. Use: salestax <percent>";
                 case "townrule": return args.Count == 2 ? life.TownRules.Set(by, args[0], args[1]) : "Use: townrule <name> <number or file>. townrules shows them.";
             }

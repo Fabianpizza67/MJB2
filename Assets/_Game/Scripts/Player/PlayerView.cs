@@ -270,8 +270,14 @@ namespace CityGame.Player
             }
 
             // After a correction by the server the camera glides to the right place instead of jumping.
-            Show(transform.TransformPoint(eyePosition) + controller.Glide, Quaternion.Euler(pitch, yaw, 0f), walkingFov);
+            bool lies = Life.PlayerLife.Local != null && Life.PlayerLife.Local.Status.Stance == Characters.Animation.Stance.Down;
+            lying = Mathf.MoveTowards(lying, lies ? 1f : 0f, Time.deltaTime * 2.2f);
+            Vector3 eyes = lying > 0f ? Vector3.Lerp(eyePosition, new Vector3(0f, 0.34f, -0.35f), Mathf.SmoothStep(0f, 1f, lying)) : eyePosition;
+            Show(transform.TransformPoint(eyes) + controller.Glide, Quaternion.Euler(pitch, yaw, lying * 11f), walkingFov);
         }
+
+        /// <summary>0 on the feet, 1 flat on the ground.</summary>
+        private float lying;
 
         /// <summary>On board: the eyes above the feet, turned with the vehicle. Steps of a stair are smoothed.</summary>
         private void ShowDeck(DeckMount deck)
@@ -322,6 +328,9 @@ namespace CityGame.Player
                 rotation = Quaternion.Slerp(slideTurn, rotation, t);
                 fov = Mathf.Lerp(slideFov, fov, t);
             }
+            // What a head injury or a drug does to the sight. Only the picture: where somebody really looks stays the same.
+            rotation *= Medical.UI.Senses.Turn;
+            fov = Medical.UI.Senses.Fov == 0f ? fov : Mathf.Clamp(fov + Medical.UI.Senses.Fov, 30f, 110f);
             playerCamera.transform.SetPositionAndRotation(position, rotation);
             if (playerCamera.fieldOfView != fov)
             {

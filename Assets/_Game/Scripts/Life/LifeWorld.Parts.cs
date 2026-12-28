@@ -40,6 +40,12 @@ namespace CityGame.Life
         /// <summary>The racetrack: times, races and bets.</summary>
         public RaceWorld Races { get; private set; }
 
+        /// <summary>Injuries, the ambulance and the hospital.</summary>
+        public CityGame.Medical.MedicalWorld Medical { get; private set; }
+
+        /// <summary>The invented drugs: labs, selling, addiction and what the police does about it.</summary>
+        public CityGame.Drugs.DrugWorld Drugs { get; private set; }
+
         partial void LoadParts(LifeData data)
         {
             LoadJobs(data);
@@ -54,6 +60,8 @@ namespace CityGame.Life
             AddWaterMenus();
             LoadWelcome(data);
             TownRules = new TownRuleBook(this, data);
+            Medical = new CityGame.Medical.MedicalWorld(this, data);
+            Drugs = new CityGame.Drugs.DrugWorld(this, data);
             Companies = new CompanyWorld(this, data);
             Papers = new CityGame.Papers.PaperWorld(this, data);
             Farms = new CityGame.Farms.FarmWorld(this, data);
@@ -69,6 +77,8 @@ namespace CityGame.Life
 
         partial void OnJoin(LifePlayer player)
         {
+            Drugs.Join(player);
+            Medical.Join(player);
             JobsJoin(player);
             LawJoin(player);
             WelcomeJoin(player);
@@ -78,6 +88,8 @@ namespace CityGame.Life
 
         partial void OnLeave(LifePlayer player)
         {
+            Medical.Leave(player);
+            Drugs.Leave(player);
             Freight.Leave(player);
             Companies.Leave(player);
             Papers.Leave(player);
@@ -110,6 +122,8 @@ namespace CityGame.Life
             Bikes.Second();
             Transit.Second();
             Races.Second();
+            Drugs.Second();
+            Medical.Second();
         }
 
         partial void AtSpot(LifePlayer player, int spot, ref string answer)
@@ -121,6 +135,7 @@ namespace CityGame.Life
         {
             WorkTask(player, view);
             LawTask(player, view);
+            Medical.FillTask(player, view);
             Companies.FillTask(player, view);
             Freight.FillTask(player, view);
             Farms.FillTask(player, view);
@@ -136,7 +151,7 @@ namespace CityGame.Life
 
         partial void MoreAdmin(string by, string name, List<string> args, ref string answer)
         {
-            answer = JobAdmin(by, name, args) ?? LawAdmin(by, name, args) ?? Companies.Admin(by, name, args) ?? Papers.Admin(by, name, args) ?? Housing.Admin(by, name, args) ?? Farms.Admin(by, name, args) ?? Freight.Admin(by, name, args) ?? Cars.Admin(by, name, args) ?? Boats.Admin(by, name, args) ?? Bikes.Admin(by, name, args) ?? Transit.Admin(by, name, args) ?? Races.Admin(by, name, args) ?? Town.Admin(by, name, args);
+            answer = JobAdmin(by, name, args) ?? LawAdmin(by, name, args) ?? Companies.Admin(by, name, args) ?? Papers.Admin(by, name, args) ?? Housing.Admin(by, name, args) ?? Farms.Admin(by, name, args) ?? Freight.Admin(by, name, args) ?? Cars.Admin(by, name, args) ?? Boats.Admin(by, name, args) ?? Bikes.Admin(by, name, args) ?? Transit.Admin(by, name, args) ?? Races.Admin(by, name, args) ?? Town.Admin(by, name, args) ?? Medical.Admin(by, name, args) ?? Drugs.Admin(by, name, args);
         }
 
         /// <summary>Off a boat, a bike or a bus, whatever it does now: before somebody is put elsewhere.</summary>

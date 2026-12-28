@@ -21,6 +21,9 @@ namespace CityGame.Life
         public bool police;
         public bool weapon;
 
+        /// <summary>The police takes it away: drugs and what they are made of.</summary>
+        public bool illegal;
+
         /// <summary>Hours that food stays good outside a fridge; 0 = it never goes off.</summary>
         public float keeps;
 
@@ -55,6 +58,9 @@ namespace CityGame.Life
         public const string Pistol = "pistol";
         public const string Ammo = "ammo";
         public const string Radar = "radar";
+        public const string FirstAidKit = "first_aid_kit";
+        public const string Bandage = "bandage";
+        public const string Pills = "pills";
 
         /// <summary>What food becomes when it goes off.</summary>
         public const string Spoiled = "spoiled";
@@ -122,7 +128,7 @@ namespace CityGame.Life
             return new ItemDef
             {
                 id = d.id + "." + star, plain = d.id, star = star, stars = true, name = d.name + " (" + star + " stars)", icon = d.icon, colour = d.colour, stack = d.stack, use = d.use,
-                hunger = Mathf.Round(d.hunger * more), thirst = Mathf.Round(d.thirst * more), keeps = d.keeps, big = d.big
+                hunger = Mathf.Round(d.hunger * more), thirst = Mathf.Round(d.thirst * more), keeps = d.keeps, big = d.big, illegal = d.illegal
             };
         }
 

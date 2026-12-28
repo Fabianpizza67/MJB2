@@ -235,7 +235,7 @@ namespace CityGame.Life
             {
                 return true;
             }
-            return IsPoliceCar(car) ? IsOfficer(person) : Companies.VehicleKey(person, car);
+            return IsPoliceCar(car) ? IsOfficer(person) : Medical.HasKey(person, car) ? true : Companies.VehicleKey(person, car);
         }
 
         /// <summary>The owner drives the car again: it is back.</summary>

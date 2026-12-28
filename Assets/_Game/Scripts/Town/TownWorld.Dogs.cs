@@ -119,6 +119,47 @@ namespace CityGame.Town
             strays.Add(new Stray { dog = dog, car = car, until = Clock() + 25d });
         }
 
+        // ---------------------------------------------------------------- a dog that walks with a player of the police
+
+        /// <summary>Beside its officer, or to what it smells. Makes the dog when there is none yet.</summary>
+        public TownAgent WalkDog(TownAgent dog, Vector3 officer, Vector3 goal, bool points)
+        {
+            if (!ready)
+            {
+                return null;
+            }
+            if (dog == null || dog.gone || Flat(dog.now.at, officer) > 40f * 40f)
+            {
+                DropDog(dog);
+                Vector3 beside = officer + Vector3.right * 0.9f;
+                dog = AddPerson(TownKind.Dog, beside, -1);
+                if (dog == null)
+                {
+                    return null;
+                }
+                dog.walk.state = WalkState.Orders;
+                dog.walk.route = new FootRoute();
+                dog.busy = true;
+            }
+            float far = Flat(dog.now.at, goal);
+            Vector3 way = dog.now.at - goal;
+            way.y = 0f;
+            float gap = points ? 0.8f : 1.1f;
+            // It stops a little before the person instead of walking through them.
+            dog.walk.goal = far < gap * gap ? dog.now.at : goal + way.normalized * gap;
+            dog.walk.faceYaw = Yaw(goal - dog.now.at);
+            dog.walk.hurry = far > 25f ? DogRuns : 2.6f;
+            return dog;
+        }
+
+        public void DropDog(TownAgent dog)
+        {
+            if (dog != null)
+            {
+                Remove(dog);
+            }
+        }
+
         private struct Stray
         {
             public TownAgent dog;

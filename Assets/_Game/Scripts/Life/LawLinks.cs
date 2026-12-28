@@ -24,6 +24,7 @@ namespace CityGame.Life
             VehicleService.KeyRule = life.HasCarKey;
             VehicleService.StartRule = life.MayStart;
             VehicleService.HandsRule = Hands;
+            VehicleService.DriverRule = client => life.Medical.WhyNoDriving(life.OwnerOf(client));
             VehicleService.NoKeyRule = life.Cars.Theft.NoKey;
             VehicleService.AwayRule = car => life.Cars.Theft.IsAway(car.saved.id);
             PhoneService.HandsRule = PhoneHands;
@@ -40,6 +41,7 @@ namespace CityGame.Life
             VehicleService.KeyRule = null;
             VehicleService.StartRule = null;
             VehicleService.HandsRule = null;
+            VehicleService.DriverRule = null;
             VehicleService.NoKeyRule = null;
             VehicleService.AwayRule = null;
             PhoneService.HandsRule = null;
@@ -79,7 +81,7 @@ namespace CityGame.Life
         private string Hands(ulong clientId)
         {
             LifePlayer player = life.Player(clientId);
-            return player == null ? null : player.cuffed ? "You are handcuffed." : player.downUntil > life.Clock() ? "You are lying on the ground." : null;
+            return player == null ? null : player.cuffed ? "You are handcuffed." : player.downUntil > life.Clock() || life.Medical.Of(player.owner).body.down ? "You are lying on the ground." : null;
         }
 
         private string PhoneHands(ulong clientId, PhoneOp op)

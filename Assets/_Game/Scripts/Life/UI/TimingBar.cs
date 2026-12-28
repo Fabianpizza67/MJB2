@@ -4,7 +4,7 @@ using UnityEngine;
 namespace CityGame.Life.UI
 {
     /// <summary>
-    /// The bar of a cooking step: a needle that runs from left to right, with a green and a yellow part around the middle. Only a picture: the server judges
+    /// The bar of a cooking step: a needle that runs from left to right, with a green and a yellow part around the best moment. Only a picture: the server judges
     /// by its own clock.
     /// </summary>
     public static class TimingBar
@@ -48,16 +48,16 @@ namespace CityGame.Life.UI
                 return;
             }
             Fill(r, Back);
-            Around(r, page.barGood / page.bar, Good);
-            Around(r, page.barBest / page.bar, Best);
+            Around(r, page.barAt, page.barGood / page.bar, Good);
+            Around(r, page.barAt, page.barBest / page.bar, Best);
             float at = Mathf.Clamp01((Time.unscaledTime - since) / page.bar);
             Fill(new Rect(r.x + Mathf.Clamp(at * r.width - 2f, 0f, r.width - 4f), r.y - 3f, 4f, r.height + 6f), at < 1f ? Needle : Late);
         }
 
-        private static void Around(Rect r, float half, Color colour)
+        private static void Around(Rect r, float middle, float half, Color colour)
         {
-            half = Mathf.Min(0.5f, half);
-            Fill(new Rect(r.x + (0.5f - half) * r.width, r.y, 2f * half * r.width, r.height), colour);
+            float from = Mathf.Clamp01(middle - half);
+            Fill(new Rect(r.x + from * r.width, r.y, (Mathf.Clamp01(middle + half) - from) * r.width, r.height), colour);
         }
 
         private static void Fill(Rect r, Color colour)

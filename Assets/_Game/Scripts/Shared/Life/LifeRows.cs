@@ -152,7 +152,9 @@ namespace CityGame.Life
             MarketStalls,
             HousingTables.Homes, HousingTables.Lets, HousingTables.Mates, HousingTables.Loans, HousingTables.People, HousingTables.Income, HousingTables.Pieces, HousingTables.Things,
             HousingTables.Deals, HousingTables.Log,
-            FurnitureTables.Orders
+            FurnitureTables.Orders,
+            CityGame.Medical.MedicalTables.Injuries, CityGame.Medical.MedicalTables.Bodies, CityGame.Medical.MedicalTables.Doctors, CityGame.Medical.MedicalTables.Log,
+            CityGame.Drugs.DrugTables.Users, CityGame.Drugs.DrugTables.Pieces
         };
     }
 
