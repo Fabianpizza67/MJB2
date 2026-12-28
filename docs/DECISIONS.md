@@ -3359,3 +3359,11 @@ How it works now:
 - **People with darker skin** in the street mostly have dark hair and eyes. Players can still choose anything.
 - **Rooms** wait for the house around them. For a moment after a jump to another place a room could stand in the open air.
 - **Not done:** round kerbs. They would need new shapes along every street, for all levels, and the kerbs did not look out of place.
+- **Traffic lights at night** coloured whole shop fronts green and red, also before this build. Now they only shine on the pole and the pavement.
+- **Bag straps** were inside out on the back and sank into the clothes.
+
+### In a built game
+
+A test game was built from a separate copy of the project and took 20 pictures without a window: the crossing downtown by day, in the rain, at night and in the rain at night, and the square, on all four levels. No missing or pink materials and no shader errors in its log. It showed one fault that the editor pictures did not: when the weather changed, clouds got torn dark edges, because the clear sky of a moment ago counted as black. That is repaired.
+
+The farms, the beach, rooms and the inside of cars were only looked at in the editor. The frame rate test itself was not run.

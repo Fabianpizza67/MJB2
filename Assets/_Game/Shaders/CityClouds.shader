@@ -118,9 +118,8 @@ Shader "Hidden/CityGame/Clouds"
                     }
                     t += size;
                 }
-                float cover = 1.0 - through;
-                float each = 1.0 / max(cover, 0.001);
-                return float4(saturate(lit * each), saturate(ambient * each), saturate(far * each), cover);
+                // Times how much is covered: so a clear spot counts for nothing where two pictures or two pixels are mixed. The sky divides it out.
+                return float4(saturate(lit), saturate(ambient), saturate(far), 1.0 - through);
             }
             ENDHLSL
         }

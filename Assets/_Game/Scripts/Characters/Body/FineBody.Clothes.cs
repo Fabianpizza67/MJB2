@@ -192,7 +192,7 @@ namespace CityGame.Characters.Body
             Kit.Bone((int)Bone.Hips);
             Pouch(new Vector3(-body.waist * 1.09f - 0.036f, 0.93f, -0.01f), new Vector3(0.034f, 0.105f, 0.125f), colour);
             Kit.Bone((int)Bone.Spine);
-            const int along = 15;
+            int along = fine ? 27 : 15;
             for (int half = 0; half < 2; half++)
             {
                 Kit.Begin(3, along, false);
@@ -204,8 +204,10 @@ namespace CityGame.Characters.Body
                     a = half == 0 ? a : Pi - a;
                     for (int c = 0; c < 3; c++)
                     {
-                        float v = (c - 1) * 0.016f * (half == 0 ? 1f : -1f);
-                        Kit.Point(OnChest(a + v / body.depth * 0.45f, y - v * 0.6f, c == 1 ? 0.0065f : 0.004f), Shade(colour, 0.8f));
+                        // From left to right on both halves: the other way round the back half looks inwards and is not drawn.
+                        float v = (c - 1) * 0.016f;
+                        float tilt = half == 0 ? -0.6f : 0.6f;
+                        Kit.Point(OnChest(a + v / body.depth * 0.45f, y + v * tilt, (c == 1 ? 0.0075f : 0.005f) + 0.004f * k * k), Shade(colour, 0.8f));
                     }
                 }
                 Kit.End();

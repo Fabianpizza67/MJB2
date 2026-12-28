@@ -19,6 +19,7 @@ namespace CityGame.Settings
     /// tools\frame-test.cmd makes. It plays alone (a host on this computer, no login), looks slowly around at every place and writes a table.
     /// With "-pictures folder" it measures nothing and writes one picture of every place instead, without a window (-batchmode).
     /// </summary>
+    [DefaultExecutionOrder(32000)]
     public sealed class FrameTest : MonoBehaviour
     {
         private struct Spot
@@ -36,11 +37,11 @@ namespace CityGame.Settings
 
         private static readonly Spot[] Spots =
         {
-            new Spot { name = "downtown-day", at = new Vector3(-7f, 1.7f, 7f), yaw = 75f, hour = 13f, weather = WeatherSetting.Clear },
-            new Spot { name = "downtown-rain", at = new Vector3(-7f, 1.7f, 7f), yaw = 75f, hour = 16f, weather = WeatherSetting.Rain },
-            new Spot { name = "downtown-night", at = new Vector3(-7f, 1.7f, 7f), yaw = 75f, hour = 22.5f, weather = WeatherSetting.Clear },
-            new Spot { name = "downtown-night-rain", at = new Vector3(-7f, 1.7f, 7f), yaw = 75f, hour = 22.5f, weather = WeatherSetting.Rain },
-            new Spot { name = "square-day", at = new Vector3(-35f, 1.7f, 60f), yaw = 0f, hour = 13f, weather = WeatherSetting.Clear }
+            new Spot { name = "downtown-day", at = new Vector3(-7f, 1.7f, 7f), yaw = 90f, hour = 13f, weather = WeatherSetting.Clear },
+            new Spot { name = "downtown-rain", at = new Vector3(-7f, 1.7f, 7f), yaw = 90f, hour = 16f, weather = WeatherSetting.Rain },
+            new Spot { name = "downtown-night", at = new Vector3(-7f, 1.7f, 7f), yaw = 90f, hour = 22.5f, weather = WeatherSetting.Clear },
+            new Spot { name = "downtown-night-rain", at = new Vector3(-7f, 1.7f, 7f), yaw = 90f, hour = 22.5f, weather = WeatherSetting.Rain },
+            new Spot { name = "square-day", at = new Vector3(-35f, 1.7f, 62f), yaw = 0f, hour = 13f, weather = WeatherSetting.Clear }
         };
 
         private readonly float[] frames = new float[Most];
@@ -99,11 +100,11 @@ namespace CityGame.Settings
                     yield return Go(player, spot);
                     if (pictures != null)
                     {
-                        yield return Picture(player, spot, Path.Combine(pictures, level + "-" + spot.name + ".png"));
+                        yield return Picture(spot, Path.Combine(pictures, level + "-" + spot.name + ".png"));
                     }
                     else
                     {
-                        yield return Look(player, spot, level, table);
+                        yield return Look(spot, level, table);
                     }
                 }
             }
@@ -128,24 +129,22 @@ namespace CityGame.Settings
         }
 
         /// <summary>Always the same slow look around, whatever the frame rate is.</summary>
-        private IEnumerator Look(PlayerController player, Spot spot, GraphicsPreset level, StringBuilder table)
+        private IEnumerator Look(Spot spot, GraphicsPreset level, StringBuilder table)
         {
             QualitySettings.vSyncCount = 0;
             Application.targetFrameRate = -1;
+            shownSpot = spot;
+            looking = Camera.main;
             int count = 0;
             float start = Time.realtimeSinceStartup;
             WaitForEndOfFrame end = new WaitForEndOfFrame();
             while (Time.realtimeSinceStartup - start < Measure && count < Most)
             {
-                float turn = Mathf.Sin((Time.realtimeSinceStartup - start) / Measure * Mathf.PI * 2f) * 60f;
-                Camera eye = Camera.main;
-                if (eye != null)
-                {
-                    eye.transform.SetPositionAndRotation(spot.at, Quaternion.Euler(0f, spot.yaw + turn, 0f));
-                }
+                turn = Mathf.Sin((Time.realtimeSinceStartup - start) / Measure * Mathf.PI * 2f) * 60f;
                 yield return end;
                 frames[count++] = Time.unscaledDeltaTime;
             }
+            looking = null;
             FrameRateLimit.Apply();
             if (count < 20)
             {
@@ -167,7 +166,32 @@ namespace CityGame.Settings
             table.AppendFormat(CultureInfo.InvariantCulture, "{0},{1},{2:F0},{3:F0},{4:F2},{5}\r\n", level, spot.name, count / all, part / worst, frames[(int)(count * 0.95f)] * 1000f, count);
         }
 
-        private static IEnumerator Picture(PlayerController player, Spot spot, string file)
+        private Camera byHand;
+        private Camera looking;
+        private Spot shownSpot;
+        private float turn;
+
+        /// <summary>
+        /// Looks around while it measures. For pictures: without a window nothing is drawn by itself. After everything else in LateUpdate, because trees and grass are handed over there and only
+        /// count for that frame.
+        /// </summary>
+        private void LateUpdate()
+        {
+            if (looking != null)
+            {
+                // After the player's own view, which would put the camera back.
+                looking.transform.SetPositionAndRotation(shownSpot.at, Quaternion.Euler(0f, shownSpot.yaw + turn, 0f));
+            }
+            if (byHand == null)
+            {
+                return;
+            }
+            DayNightCycle.Instance.ApplyLighting(shownSpot.hour);
+            byHand.transform.SetPositionAndRotation(shownSpot.at, Quaternion.Euler(0f, shownSpot.yaw, 0f));
+            byHand.Render();
+        }
+
+        private IEnumerator Picture(Spot spot, string file)
         {
             Camera eye = Camera.main;
             if (eye == null)
@@ -178,18 +202,11 @@ namespace CityGame.Settings
             Directory.CreateDirectory(Path.GetDirectoryName(file));
             RenderTexture target = new RenderTexture(1600, 900, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
             eye.targetTexture = target;
-            WaitForEndOfFrame end = new WaitForEndOfFrame();
-            float until = Time.realtimeSinceStartup + 2f;
-            while (Time.realtimeSinceStartup < until)
-            {
-                eye.transform.SetPositionAndRotation(spot.at, Quaternion.Euler(0f, spot.yaw, 0f));
-                if (Application.isBatchMode)
-                {
-                    // Without a window the game leaves the light alone.
-                    DayNightCycle.Instance.ApplyLighting(spot.hour);
-                }
-                yield return Application.isBatchMode ? null : end;
-            }
+            World.Nature.TreeField.ForEveryCamera = true;
+            shownSpot = spot;
+            byHand = eye;
+            yield return new WaitForSecondsRealtime(3f);
+            byHand = null;
             Texture2D picture = new Texture2D(target.width, target.height, TextureFormat.RGB24, false);
             RenderTexture.active = target;
             picture.ReadPixels(new Rect(0, 0, target.width, target.height), 0, 0);

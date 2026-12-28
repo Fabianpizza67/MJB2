@@ -139,6 +139,10 @@ namespace CityGame.Characters.Body
         // Height, width, depth and shift of the clothed chest and belly, as factors of the body type.
         private static readonly float[] ChestY = { 0.965f, 0.985f, 1.03f, 1.09f, 1.16f, 1.24f, 1.32f, 1.372f, 1.408f, 1.436f };
 
+        private const float NeckWide = 0.066f;
+        private const float NeckDeep = 0.062f;
+        private const float NeckShift = -0.008f;
+
         private static void ChestAt(int i, out float wide, out float deep, out float shift, out float folds)
         {
             float w = body.waist;
@@ -172,7 +176,32 @@ namespace CityGame.Characters.Body
             ChestAt(k + 1, out float w1, out float d1, out float s1, out _);
             float u = Mathf.Clamp01(t);
             Vector2 p = SmoothBodyKit.Round(angle, 2.45f);
-            return new Vector3(p.x * (Mathf.Lerp(w0, w1, u) + out0), y, p.y * (Mathf.Lerp(d0, d1, u) + out0) + Mathf.Lerp(s0, s1, u));
+            float wide = Mathf.Lerp(w0, w1, u);
+            float deep = Mathf.Lerp(d0, d1, u);
+            float shift = Mathf.Lerp(s0, s1, u);
+            if (fine)
+            {
+                // Round between the rings, just like the body itself: else the back bulges out through what lies on it.
+                ChestRing(k - 1, out float wa, out float da, out float sa);
+                ChestRing(k + 2, out float wd, out float dd, out float sd);
+                wide = SmoothBodyKit.Curve(wa, w0, w1, wd, u);
+                deep = SmoothBodyKit.Curve(da, d0, d1, dd, u);
+                shift = SmoothBodyKit.Curve(sa, s0, s1, sd, u);
+            }
+            return new Vector3(p.x * (wide + out0), y, p.y * (deep + out0) + shift);
+        }
+
+        /// <summary>A ring of the chest, or the one of the neck above it.</summary>
+        private static void ChestRing(int i, out float wide, out float deep, out float shift)
+        {
+            if (i >= ChestY.Length)
+            {
+                wide = NeckWide;
+                deep = NeckDeep;
+                shift = NeckShift;
+                return;
+            }
+            ChestAt(Mathf.Max(0, i), out wide, out deep, out shift, out _);
         }
 
         private static void Torso()
@@ -185,7 +214,7 @@ namespace CityGame.Characters.Body
                 ChestAt(i, out float wide, out float deep, out float shift, out float folds);
                 rings[i] = new Ring(0f, ChestY[i], shift, wide, deep, i == 0 ? Shade(wear.shirt, 0.7f) : wear.shirt, folds);
             }
-            rings[ChestY.Length] = new Ring(0f, 1.458f, -0.008f, 0.066f, 0.062f, Shade(wear.shirt, 0.9f));
+            rings[ChestY.Length] = new Ring(0f, 1.458f, NeckShift, NeckWide, NeckDeep, Shade(wear.shirt, 0.9f));
             Kit.Tube(rings, Around(30), Between, 2.45f, false, false);
 
             // The collar, a little open at the front.

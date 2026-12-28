@@ -142,6 +142,7 @@ Shader "CityGame/Sky"
                     half4 a = SAMPLE_TEXTURE2D(_CityCloudsA, sampler_CityCloudsB, DomePlace(d, _CityCloudsMix.y));
                     half4 b = SAMPLE_TEXTURE2D(_CityCloudsB, sampler_CityCloudsB, DomePlace(d, _CityCloudsMix.z));
                     half4 cloud = lerp(a, b, (half)_CityCloudsMix.x);
+                    cloud.rgb = saturate(cloud.rgb / max(cloud.a, 0.004h));
                     // Lit by the sun through the cloud, with a bright edge when one looks towards it.
                     half edge = (half)pow(saturate(s), 10.0) * (1.0h - cloud.a) * 1.4h;
                     half3 lit = _CloudColor.rgb * (cloud.r * (1.0h + edge)) + color * (cloud.g * 0.75h) + _CitySkyTop.rgb * (cloud.g * 0.25h);

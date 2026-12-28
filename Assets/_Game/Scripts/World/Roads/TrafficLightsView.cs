@@ -105,7 +105,7 @@ namespace CityGame.World.Roads
                 go.transform.SetParent(transform, false);
                 Light light = go.AddComponent<Light>();
                 light.type = LightType.Point;
-                light.range = 7f;
+                light.range = 5f;
                 light.shadows = LightShadows.None;
                 light.enabled = false;
                 lights[i] = light;
@@ -247,7 +247,8 @@ namespace CityGame.World.Roads
                     TrafficLightsPart.CarHeads(arm, out Vector3 near, out _, out Vector3 facing);
                     lights[i].transform.position = near + facing * 0.5f + Vector3.up * (TrafficLightsPart.HeadBottom + 0.19f + (2 - colour) * TrafficLightsPart.BulbSpacing);
                     lights[i].color = colour == 0 ? new Color(1f, 0.15f, 0.1f) : colour == 1 ? new Color(1f, 0.6f, 0.15f) : new Color(0.2f, 1f, 0.5f);
-                    lights[i].intensity = 2.5f * day.LampFactor;
+                    // A shine on the pole and the pavement, not a floodlight on the shop behind it.
+                    lights[i].intensity = 0.7f * day.LampFactor;
                 }
                 if (lights[i].enabled != on)
                 {

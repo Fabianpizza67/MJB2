@@ -244,7 +244,7 @@ namespace CityGame.Characters.Body
             }
         }
 
-        private static float Curve(float a, float b, float c, float d, float t)
+        public static float Curve(float a, float b, float c, float d, float t)
         {
             float t2 = t * t;
             return 0.5f * (2f * b + (c - a) * t + (2f * a - 5f * b + 4f * c - d) * t2 + (3f * b - a - 3f * c + d) * t2 * t);
