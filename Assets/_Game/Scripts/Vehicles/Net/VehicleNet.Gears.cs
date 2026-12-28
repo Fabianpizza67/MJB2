@@ -10,6 +10,10 @@ namespace CityGame.Vehicles
         private const float TellSeconds = 3f;
 
         private GearInput gearInput;
+        /// <summary>This frame's shift repeats an earlier one of the H-shifter, so a refusal is not told again.</summary>
+        private bool askedAgain;
+        /// <summary>Why the car is not in the gear of the H-shifter yet, or Fine.</summary>
+        private GearAnswer stickWaits;
         private float pressedInVain;
         private string gearMessage;
         private float gearMessageUntil;
@@ -40,6 +44,8 @@ namespace CityGame.Vehicles
 
         private void ReadGears(ref DrivingInput input)
         {
+            askedAgain = false;
+            stickWaits = GearAnswer.Fine;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             if (!float.IsNaN(TestThrottle))
             {
@@ -59,13 +65,19 @@ namespace CityGame.Vehicles
             {
                 input.shift = gearInput.Read(input.mode, PhoneFocus.Active);
                 input.clutch = input.mode == GearMode.Manual ? gearInput.Clutch(Time.deltaTime) : 0f;
+                if (input.shift == GearShift.None && (authority != null || predictor != null))
+                {
+                    VehicleState car = authority != null ? authority.State : predictor.Current;
+                    input.shift = gearInput.Again(car, simulator.Tuning, input.mode, input.clutch, out stickWaits);
+                    askedAgain = input.shift != GearShift.None;
+                }
             }
         }
 
         /// <summary>After the car moved: says why a shift was refused, and what to press when the throttle does nothing.</summary>
         private void ExplainGears(in DrivingInput input)
         {
-            if (input.shift != GearShift.None && simulator.LastShift != GearAnswer.Fine)
+            if (input.shift != GearShift.None && !askedAgain && simulator.LastShift != GearAnswer.Fine)
             {
                 Say(GearRules.Explain(simulator.LastShift));
             }
@@ -74,7 +86,7 @@ namespace CityGame.Vehicles
             if (pressedInVain > TellAfterSeconds)
             {
                 pressedInVain = 0f;
-                Say(GearHint(Shown.Parked ? "The car is in P. " : "The car is in N. "));
+                Say(GearRules.Explain(stickWaits) ?? GearHint(Shown.Parked ? "The car is in P. " : "The car is in N. "));
             }
             bool stalled = Stalled;
             if (stalled && !stalledShown)

@@ -150,3 +150,10 @@ New graphics with the level Ultra, better people, windows one can look through, 
 - The server only has two new rules: people step aside for a horn also when they stand chatting, and cars can be reached from every side. With an older client people only look different there.
 - The frame rate test (`CITY_FRAME_TEST`) is never in these builds; it has its own menu item and its own folder.
 - Going back: see "Going back to before build 20" in [SERVER.md](SERVER.md).
+
+## Build 21 (protocol 25)
+
+Only a client update: the server stays build 20 and build 20 clients can still log in.
+
+- H-shifter: taking the stick out of reverse is neutral, like the other gears.
+- A gear that was refused (clutch up, too fast) goes in as soon as it can, while the stick is still there.

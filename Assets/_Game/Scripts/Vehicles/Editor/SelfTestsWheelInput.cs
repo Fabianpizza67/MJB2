@@ -32,6 +32,7 @@ namespace CityGame.Vehicles.EditorTools
                 SeparatePedals();
                 Devices();
                 Merging();
+                SelfTestsGearStick.Run();
             }
             finally
             {

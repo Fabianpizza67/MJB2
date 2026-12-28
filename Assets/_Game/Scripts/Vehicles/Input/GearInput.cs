@@ -17,6 +17,7 @@ namespace CityGame.Vehicles
         private const float ClutchKeyUp = 1.7f;
 
         private static readonly string[] LeverNames = { "GearPark", "GearReverse", "GearNeutral", "GearDrive", "ShiftUp", "ShiftDown" };
+        private const int ReverseLever = 1;
         private static readonly GearShift[] LeverShifts = { GearShift.Park, GearShift.Reverse, GearShift.Neutral, GearShift.Drive, GearShift.Up, GearShift.Down };
 
         private readonly InputActionMap map;
@@ -27,7 +28,7 @@ namespace CityGame.Vehicles
         private int paddlesFor = -1;
         private ButtonControl paddleUp;
         private ButtonControl paddleDown;
-        private int shifterGear;
+        private readonly GearStick stick;
         private float clutchKey;
 
         public GearInput(InputActionAsset controls)
@@ -42,11 +43,12 @@ namespace CityGame.Vehicles
                 gears[i] = map.FindAction("Gear" + (i + 1), true);
             }
             clutch = map.FindAction("Clutch", true);
+            stick = new GearStick(lever[ReverseLever], gears);
         }
 
         public void Enable(bool on)
         {
-            shifterGear = 0;
+            stick.Forget();
             clutchKey = 0f;
             for (int i = 0; i < lever.Length; i++)
             {
@@ -74,9 +76,32 @@ namespace CityGame.Vehicles
         /// <summary>What the driver asks this frame. <paramref name="padInUse"/>: the phone has the controller, so its buttons do not shift.</summary>
         public GearShift Read(GearMode mode, bool padInUse)
         {
+            GearShift picked = Picked(mode, padInUse);
+            if (picked != GearShift.None)
+            {
+                stick.Overrule();
+                return picked;
+            }
+            return stick.Read(mode);
+        }
+
+        /// <summary>For the frames in which <see cref="Read"/> asks nothing: brings the car to where the H-shifter is, once that can be done.</summary>
+        public GearShift Again(in VehicleState car, VehicleTuning tuning, GearMode mode, float clutchNow, out GearAnswer waiting)
+        {
+            return stick.Again(car, tuning, mode, clutchNow, out waiting);
+        }
+
+        /// <summary>Keys, buttons and paddles: a press picks, letting go does nothing.</summary>
+        private GearShift Picked(GearMode mode, bool padInUse)
+        {
             for (int i = 0; i < lever.Length; i++)
             {
-                if (lever[i].WasPressedThisFrame() && !(padInUse && lever[i].activeControl != null && lever[i].activeControl.device is Gamepad))
+                if (!lever[i].WasPressedThisFrame())
+                {
+                    continue;
+                }
+                InputControl by = lever[i].activeControl;
+                if (!(padInUse && by != null && by.device is Gamepad) && !(i == ReverseLever && stick.HoldsReverse(by)))
                 {
                     return LeverShifts[i];
                 }
@@ -90,25 +115,12 @@ namespace CityGame.Vehicles
             {
                 return GearShift.Down;
             }
-            return mode == GearMode.Automatic ? GearShift.None : Shifter();
-        }
-
-        /// <summary>An H-shifter holds a button down while it is in a gear, and letting go is neutral. A key on the keyboard only picks the gear.</summary>
-        private GearShift Shifter()
-        {
-            for (int i = 0; i < gears.Length; i++)
+            for (int i = 0; i < gears.Length && mode != GearMode.Automatic; i++)
             {
-                if (gears[i].WasPressedThisFrame())
+                if (gears[i].WasPressedThisFrame() && (gears[i].activeControl == null || gears[i].activeControl.device is Keyboard))
                 {
-                    InputControl by = gears[i].activeControl;
-                    shifterGear = by != null && !(by.device is Keyboard) ? i + 1 : 0;
                     return (GearShift)((int)GearShift.Gear1 + i);
                 }
-            }
-            if (shifterGear > 0 && !gears[shifterGear - 1].IsPressed())
-            {
-                shifterGear = 0;
-                return GearShift.Neutral;
             }
             return GearShift.None;
         }

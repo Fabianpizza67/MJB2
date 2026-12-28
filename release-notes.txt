@@ -1,8 +1,3 @@
-- The whole city looks new: real clouds and sunsets, fog, wet streets with puddles and reflections, better water, moving grass and trees
-- Warm lights in the city at night, and really dark roads near the farms: use your headlights
-- Look inside through the windows: real rooms on Medium, High and Ultra
-- People have better faces, blink, walk more smoothly and all look different
-- New graphics level Ultra for strong computers. Auto can choose it for you, and Low is as light as before
-- New settings: a higher frame rate limit and motion blur (off by default)
-- Desks and cars can be used from every side
-- Honk and people step aside, also when they stand chatting
+- H-shifter: taking the stick out of reverse now puts the car in neutral, just like the other gears
+- Full manual: if a gear was refused because the clutch was up, it goes in as soon as you press the clutch. The stick and the car no longer stay in different gears
+- Reverse on the keyboard and the controller works as before

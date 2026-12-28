@@ -3379,3 +3379,13 @@ The farms, the beach, rooms and the inside of cars were only looked at in the ed
 - **Pictures of the login screen look too bright** when they are taken with PrintWindow while Windows HDR is on: everything is 3.4 times as bright. Worked back, the orange is `#C4613F` as it should be.
 - **Rollback copies:** see SERVER.md. `game.old` became `kept-protocol24-gameold`, `previous5` became `kept-protocol20`, and the oldest nightly was renamed to `kept-city-20261225-090214.sql.gz`. Build 19 is also in `Builds\Build-19-kept`.
 - **Not tested:** logging in to the live server with build 20, build 19 and 20 playing together, the Mac and Linux clients, and the update from build 19 by the button.
+
+## Build 21: the H-shifter and reverse (decisions made while unattended, 28 December 2026)
+
+- **Cause:** reverse was one of the buttons that only pick something when pressed. Only gears 1 to 7 remembered that a stick was holding them, so letting go of reverse did nothing. Only the client changed; the server always accepted neutral, with the clutch up or down.
+- **The game now looks where the stick is** (`Vehicles/Input/GearStick.cs`), not only at the moment it moves. So a stick that moved while a window was open, or that was still in a gear when the driver got in, is right too. Getting in never shifts by itself: only moving the stick does.
+- **Refused gears:** without the clutch, or too fast, a gear is refused and the car goes to neutral, also when the stick went from one gear to the next faster than the game could see the middle. The gear goes in as soon as it is possible while the stick is still there. This is for all gears of the stick, not only reverse: they had the same fault. The driver is told once why it was refused, and again when pressing the throttle does nothing.
+- **Keys, paddles and the controller** win over the stick until the stick moves again. A refused key is not repeated later.
+- **What counts as a stick for reverse:** anything that is not a keyboard, mouse or controller. One exception: a loose button on the steering wheel itself only picks reverse, as before, or everybody with reverse on the rim would have to hold it down. If gears 1 to 7 are on the wheel too, it is a shifter that is plugged into the wheel and counts as a stick.
+- **Automatic:** the stick's reverse works there and taking it out is neutral. Gears 1 to 7 of the stick still do nothing in Automatic.
+- **Tests:** a pretend USB shifter goes through the real actions, the prediction and the server's rules (part of the group "WheelInput"). With the old behaviour put back, eight of them fail. Not tried with a real TH8S.
