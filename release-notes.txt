@@ -1,9 +1,8 @@
-- Deliveries are much easier: press E at the back of any vehicle to load or take out a crate, and follow the marker in every step
-- Companies order from each other right away, without a deal first. One page shows the crates, the price and every way to get them
-- Every company building comes with storage, also the ones that are rented already
-- Crates are always filled up, and orders that were stuck can be finished or cancelled with the money back
-- Police chases fit the crime: officers on foot, road blocks, spike strips, dogs and a helicopter. Hide long enough and you get away
-- Car theft is new: smash a window, match the wires and watch out for the alarm. A stolen car always comes back to its owner
-- The garage sells an alarm, an immobiliser and a tracker for your car
-- Glass cracks and breaks for real, window by window
-- The city runs a lot smoother on simple laptops
+- The whole city looks new: real clouds and sunsets, fog, wet streets with puddles and reflections, better water, moving grass and trees
+- Warm lights in the city at night, and really dark roads near the farms: use your headlights
+- Look inside through the windows: real rooms on Medium, High and Ultra
+- People have better faces, blink, walk more smoothly and all look different
+- New graphics level Ultra for strong computers. Auto can choose it for you, and Low is as light as before
+- New settings: a higher frame rate limit and motion blur (off by default)
+- Desks and cars can be used from every side
+- Honk and people step aside, also when they stand chatting

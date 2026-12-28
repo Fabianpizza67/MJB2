@@ -549,6 +549,10 @@ Numbers in the block `furniture`: `workbench_cents` (18000), `showroom_cents` (8
 
 `town.escape_seconds` (25) and `town.hunt_seconds` (50) in `life.config.json`: somebody has escaped when no officer has seen them for the two together, 75 seconds. For serious crimes the second one counts one and a half times, so 100 seconds. Lower `hunt_seconds` for shorter chases; 0 is about as short as in build 15.
 
+### Going back to before build 20
+
+Build 20 is protocol 25 like build 19 and has no migration. The server of build 19 runs on the same database, and players can keep build 20.
+
 ### Going back to before build 19
 
 Build 19 (protocol 25) is live since 27 December 2026.

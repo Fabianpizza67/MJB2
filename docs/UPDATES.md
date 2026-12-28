@@ -141,3 +141,12 @@ Police chases, glass, car theft, a lighter city on Low, and simpler deliveries w
 - The deliveries need no migration. At its first start the server gives every rented building without storage a storage crate, and puts orders that were stuck on their way again. The log says how many buildings got one.
 - No settings have to change. New ones are in `life.config.example.json` under `town` and `theft`; a server without them uses the same numbers.
 - Going back: see "Going back to before build 19" in [SERVER.md](SERVER.md).
+
+## Build 20 (protocol 25)
+
+New graphics with the level Ultra, better people, windows one can look through, and small fixes. The protocol stays 25, so build 19 and build 20 can play together: players with build 19 get the update window with "Later". Publish the clients first and deploy the server straight after it, as always.
+
+- There is no migration and no setting has to change.
+- The server only has two new rules: people step aside for a horn also when they stand chatting, and cars can be reached from every side. With an older client people only look different there.
+- The frame rate test (`CITY_FRAME_TEST`) is never in these builds; it has its own menu item and its own folder.
+- Going back: see "Going back to before build 20" in [SERVER.md](SERVER.md).
