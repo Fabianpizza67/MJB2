@@ -301,7 +301,12 @@ namespace CityGame.World.Island
                     s.root.transform.SetParent(transform, false);
                     if (!mesh.Empty)
                     {
-                        MeshObject(s.root.transform, "Houses", mesh.ToMesh("Cell"), Material, true);
+                        GameObject houses = MeshObject(s.root.transform, "Houses", mesh.ToMesh("Cell"), Material, true);
+                        Mesh lawn = mesh.Lawn();
+                        if (lawn != null)
+                        {
+                            Nature.GrassField.Add(houses.GetComponent<MeshRenderer>(), lawn);
+                        }
                     }
                     s.texts = new SignTexts(mesh.texts);
                     s.state = State.Texts;
@@ -327,6 +332,7 @@ namespace CityGame.World.Island
 
         private void Unload(Slot s)
         {
+            ClearGlass.Tidy();
             if (s.root != null)
             {
                 Free(s.root);
@@ -411,6 +417,10 @@ namespace CityGame.World.Island
             renderer.shadowCastingMode = shadows ? ShadowCastingMode.On : ShadowCastingMode.Off;
             renderer.lightProbeUsage = LightProbeUsage.Off;
             renderer.reflectionProbeUsage = shadows ? ReflectionProbeUsage.BlendProbes : ReflectionProbeUsage.Off;
+            if (mesh.subMeshCount > 1)
+            {
+                ClearGlass.Add(renderer);
+            }
             return go;
         }
     }

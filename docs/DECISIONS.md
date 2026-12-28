@@ -3312,3 +3312,20 @@ How it works now:
 - Puddles are always at the same places and grow with the rain.
 - Reflections of houses and cars in puddles come from the picture of the frame before. What is not on the screen cannot be mirrored; then the sky is used. High takes 16 steps, Ultra 26. Mirrors in cars and maps go without.
 - Ambient occlusion works from depth now instead of from normals, because the shaders of the game write no normals of their own.
+
+### Houses and windows
+
+- **Walls, roofs and wood** get their bricks, tiles and planks from pictures that the project makes itself (`City` asset maker, one run). They are put on by the place in the world, so the houses needed no new shapes, and all houses still share one material.
+- **Windows on Low** are exactly as they were.
+- **How far you can look inside:** a real room is really built up to 20 m (Medium), 42 m (High) and 60 m (Ultra) away. Behind other windows there are made-up rooms, drawn in the glass itself without any extra shapes, up to 30, 140 and 280 m. Further away the glass only mirrors the sky.
+- **Every window keeps its room.** Which room, which curtain and when the lamp goes on follow from the place of the window, so everybody sees the same. Some people go to bed early, some rooms stay dark.
+- **Buildings you can enter** never get a made-up room. When their real room is not built yet the glass is dark.
+
+### Water, coast and grass
+
+- **Nothing was moved:** no road, house, start place or collision changed. Ragged coast lines, wet sand and the grass edge are only drawn.
+- **Blades of grass** are only there on High (up to 20 m) and Ultra (up to 36 m), in thin layers instead of single plants. They stay away from roads and floors by looking at what covers the ground.
+- **Splashes** of rain on the ground: High and Ultra. More drops on Ultra.
+- **Drops on the windscreen** were there before; they now bend the light. The wipers clean them as before.
+- **The day is a little brighter** and has a little more contrast. Outside the town there is no extra light at night, so headlights are needed there.
+- **Wet streets no longer write into the material files** of High. That had changed files of the project by playing in the editor.

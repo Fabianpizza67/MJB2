@@ -131,8 +131,10 @@ Shader "CityGame/Sky"
 
                 // Sun disc (its glow is in CitySky).
                 half sunUp = saturate(sunDir.y * 8.0h + 0.4h);
-                half disc = smoothstep(_SunSize, _SunSize + 0.00003, s);
-                behind += _SunColor.rgb * (disc * 14.0h * above * sunUp);
+                // So bright that its edge drowns in its own light, as for a real eye.
+                half disc = smoothstep(_SunSize - 0.00006, _SunSize + 0.00005, s);
+                half corona = (half)(pow(saturate(s), 9000.0) * 1.6 + pow(saturate(s), 1200.0) * 0.55 + pow(saturate(s), 160.0) * 0.18);
+                behind += _SunColor.rgb * ((disc * 14.0h + corona) * above * sunUp);
                 behind *= open;
 
                 [branch] if (_CityClouds.w > 0.5h && h > 0.0h)
@@ -146,6 +148,8 @@ Shader "CityGame/Sky"
                     half cover = cloud.a * saturate(h * 9.0h);
                     // Far clouds lie in the haze.
                     lit = lerp(lit, color, cloud.b * 0.85h);
+                    // A thin cloud in front of the sun glows itself.
+                    lit += _SunColor.rgb * ((half)(pow(saturate(s), 700.0) * 0.8 + pow(saturate(s), 60.0) * 0.12) * (1.0h - cloud.a * 0.8h) * sunUp * open);
                     color = lerp(color + behind, lit, cover);
                 }
                 else if (_CloudAmount > 0.001h && h > 0.0h)

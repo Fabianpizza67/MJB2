@@ -23,8 +23,16 @@ Material:
   m_SavedProperties:
     serializedVersion: 3
     m_TexEnvs:
+    - _Rooms:
+        m_Texture: {fileID: 18700000, guid: f6c7f7329470a9d41bf11e748682df16, type: 2}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _Skins:
         m_Texture: {fileID: 18700000, guid: 5dc68eced3eb90b4c9d39681ec140ffb, type: 2}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Walls:
+        m_Texture: {fileID: 18700000, guid: d2ac2d21be155ae428b75767297cfe38, type: 2}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []

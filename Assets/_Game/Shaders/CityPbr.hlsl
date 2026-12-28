@@ -10,6 +10,8 @@
 half _CityWetness;
 // 0 dry .. 1 pouring (CityAtmosphere).
 half _CityRain;
+// 0 day .. 1 night (IslandLighting).
+half _CityNight;
 
 struct CitySurface
 {
@@ -29,7 +31,7 @@ half CityShine(half3 n, half3 v, half3 l, half rough)
     float nh = saturate(dot(n, h));
     half lh = saturate(dot(l, h));
     half r2 = rough * rough;
-    float d = nh * nh * (r2 - 1.0) + 1.00001;
+    float d = nh * nh * (r2 - 1.0) + 1.0000001;
     return (half)min(r2 / (d * d * max(0.1h, lh * lh) * (rough * 4.0h + 2.0h)), 60.0);
 }
 
@@ -59,6 +61,31 @@ float CityPuddle(float2 p, half wet)
     float n = CityNoise2(p * 0.23).x * 0.62 + CityNoise2(p * 0.71 + 7.3).x * 0.28 + CityNoise2(p * 2.3 + 3.1).x * 0.10;
     float from = lerp(1.02, 0.585, wet);
     return smoothstep(from, from + 0.035, n);
+}
+
+// Lush, dry and mossy patches.
+half3 CityGrassColour(float2 at)
+{
+    half wide = (half)(CityNoise2(at * 0.035).x * 0.55 + CityNoise2(at * 0.15 + 5.0).x * 0.30 + CityNoise2(at * 0.9 + 2.0).x * 0.15);
+    half dry = smoothstep(0.52h, 0.78h, (half)(CityNoise2(at * 0.07 + 31.0).x * 0.7 + CityNoise2(at * 0.6 + 11.0).x * 0.3));
+    half3 lush = half3(0.080h, 0.130h, 0.034h);
+    half3 pale = half3(0.170h, 0.165h, 0.066h);
+    half3 moss = half3(0.060h, 0.088h, 0.034h);
+    return lerp(lerp(moss, lush, smoothstep(0.3h, 0.62h, wide)), pale, dry * 0.65h);
+}
+
+// Fields of grass with blades close by. Changes the colour, the bumps and the shade between the blades.
+void CityGrass(float2 at, float away, half much, half fine, inout half3 albedo, inout half3 bump, inout half occlusion)
+{
+    half3 grass = CityGrassColour(at);
+    float2 lean = at + float2(sin(at.y * 3.1), cos(at.x * 2.7)) * 0.05;
+    half blade = (half)(CityNoise2(float2(lean.x * 38.0, lean.y * 13.0)).x * 0.5 + CityNoise2(float2(lean.x * 17.0 + 7.0, lean.y * 41.0)).x * 0.5);
+    half tufts = (half)CityNoise2(at * 5.3 + 1.7).x;
+    half fade = (half)saturate(1.5 - away / 26.0);
+    half shade = lerp(1.0h, 0.50h + 0.95h * blade * (0.65h + 0.7h * tufts), fade);
+    albedo = lerp(albedo, grass * shade * (fine * 0.35h + 0.75h), much);
+    bump.xy += (half2(blade, tufts) - 0.5h) * (0.7h * fade * much);
+    occlusion = lerp(1.0h, 0.6h + 0.4h * blade, fade * much);
 }
 
 half3 CityLit(CitySurface s, float3 positionWS, float4 positionCS)
@@ -93,6 +120,8 @@ half3 CityLit(CitySurface s, float3 positionWS, float4 positionCS)
         Light lamp = GetAdditionalLight(lightIndex, positionWS);
         half3 lit = lamp.color * (saturate(dot(n, lamp.direction)) * lamp.distanceAttenuation * lamp.shadowAttenuation);
         color += lit * (diffuse + f0 * CityShine(n, v, lamp.direction, rough));
+        // What the street throws back, so that the side away from a lamp is never pitch black.
+        color += lamp.color * diffuse * (lamp.distanceAttenuation * 0.07h * skyAo);
     LIGHT_LOOP_END
     #endif
 

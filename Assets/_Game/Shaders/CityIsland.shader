@@ -8,6 +8,9 @@ Shader "CityGame/Island"
         [HideInInspector] _Tint ("Tint", Color) = (1, 1, 1, 1)
         // The textures of the rooms: colour around the middle grey in rgb, height in a. Made by City/Make Room Textures.
         [NoScaleOffset] _Skins ("Room textures", 2DArray) = "" {}
+        // The textures of the outsides, made in the same way, and pictures of furnished rooms for behind the windows. Made by City/Make Look Assets.
+        [NoScaleOffset] _Walls ("Wall textures", 2DArray) = "" {}
+        [NoScaleOffset] _Rooms ("Rooms behind windows", 2DArray) = "" {}
     }
 
     SubShader
@@ -19,19 +22,10 @@ Shader "CityGame/Island"
         CBUFFER_START(UnityPerMaterial)
             half4 _Tint;
         CBUFFER_END
-        half _CityWetness;
-        // Globals set by IslandLighting: 0 day .. 1 night, brick and tile lines on or off, and the tired lamps of the apartments.
-        half _CityNight;
+        // Globals set by IslandLighting: how much detail (0 Low, 1 Medium, 2 High, 3 Ultra), and the tired lamps of the apartments.
         half _CityLines;
         half _CityFlicker;
-
-        // A painted door (kind 7) sinks into the ground near the eye, where the real door is shown. The distance is also in DoorView.
-        float3 FarDoor(float3 positionWS, float kind)
-        {
-            float2 away = positionWS.xz - _WorldSpaceCameraPos.xz;
-            positionWS.y -= abs(kind - 7.0) < 0.5 && dot(away, away) < 54.0 * 54.0 ? 40.0 : 0.0;
-            return positionWS;
-        }
+        #include "CityPanes.hlsl"
         ENDHLSL
 
         Pass
@@ -44,15 +38,25 @@ Shader "CityGame/Island"
             #pragma fragment Frag
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
+            #pragma target 3.5
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
-            #pragma multi_compile_fragment _ _SHADOWS_SOFT
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
+            #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
             #pragma multi_compile_fog
             // Low: the sums that hardly change over a surface are done per corner. See QualityMaterials.
             #pragma multi_compile _ _CITY_LIGHT
 
+            #if defined(_CITY_LIGHT)
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
-
             #include "CityLight.hlsl"
+            half _CityWetness;
+            half _CityNight;
+            #else
+            #include "CityPbr.hlsl"
+            #include "CityWindow.hlsl"
+            TEXTURE2D_ARRAY(_Walls);
+            SAMPLER(sampler_Walls);
+            #endif
 
             TEXTURE2D_ARRAY(_Skins);
             SAMPLER(sampler_Skins);
@@ -66,7 +70,8 @@ Shader "CityGame/Island"
                 float4 positionOS : POSITION;
                 float3 normalOS : NORMAL;
                 half4 color : COLOR;
-                half2 uv : TEXCOORD0;
+                float2 uv : TEXCOORD0;
+                float4 pane : TEXCOORD1;
             };
 
             struct Varyings
@@ -75,24 +80,36 @@ Shader "CityGame/Island"
                 float3 positionWS : TEXCOORD0;
                 half3 normalWS : TEXCOORD1;
                 half4 color : TEXCOORD2;
-                half2 uv : TEXCOORD3;
+                float2 uv : TEXCOORD3;
                 #if defined(_CITY_LIGHT)
                 half3 ambient : TEXCOORD4;
                 float depth : TEXCOORD5;
+                #else
+                float4 pane : TEXCOORD4;
+                float3 placeOS : TEXCOORD5;
+                half3 normalOS : TEXCOORD6;
+                nointerpolation float3 middle : TEXCOORD7;
                 #endif
             };
 
             Varyings Vert(Attributes input)
             {
                 Varyings output;
-                output.positionWS = FarDoor(TransformObjectToWorld(input.positionOS.xyz), input.uv.x);
-                output.positionCS = TransformWorldToHClip(output.positionWS);
+                output.positionWS = TransformObjectToWorld(input.positionOS.xyz);
                 output.normalWS = TransformObjectToWorldNormal(input.normalOS);
+                #if !defined(_CITY_LIGHT)
+                output.pane = input.pane;
+                output.placeOS = input.positionOS.xyz;
+                output.normalOS = input.normalOS;
+                output.middle = CityPaneMiddle(output.positionWS, output.normalWS, input.pane);
+                #endif
+                output.positionWS = CitySink(output.positionWS, output.normalWS, input.uv.x, input.pane, false);
+                output.positionCS = TransformWorldToHClip(output.positionWS);
                 half4 c = input.color;
                 #if !defined(UNITY_COLORSPACE_GAMMA)
                 c.rgb = SRGBToLinear(c.rgb);
                 #endif
-                output.color = half4(c.rgb * _Tint.rgb * (1.0h - 0.14h * c.a * _CityWetness), 1.0h);
+                output.color = half4(c.rgb * _Tint.rgb * (1.0h - 0.14h * c.a * _CityWetness), c.a);
                 output.uv = input.uv;
                 #if defined(_CITY_LIGHT)
                 output.ambient = CityAmbient(output.normalWS);
@@ -101,17 +118,110 @@ Shader "CityGame/Island"
                 return output;
             }
 
-            // 1 on a joint between bricks, tiles or planks, 0 elsewhere, and 0 where the lines would be thinner than a pixel.
-            half Joint(float2 p, float2 size, float gap, float shift)
+            #if !defined(_CITY_LIGHT)
+            // Wall textures by kind: which one, how often per metre, how deep its bumps are and how smooth it is.
+            // 0 brick, 1 roof tiles, 2 planks, 3 plaster and paint, 4 rough ground.
+            static const float WallScale[5] = { 0.72, 0.6, 0.8, 0.4, 0.4 };
+            static const half WallBump[5] = { 1.5h, 2.2h, 1.2h, 0.25h, 1.2h };
+            static const half WallSmooth[5] = { 0.12h, 0.30h, 0.28h, 0.30h, 0.10h };
+
+            half3 Outside(Varyings input, int kind, half3 n, half3 base)
             {
-                float row = floor(p.y / size.y);
-                p.x += frac(row * 0.5) * size.x * 2.0 * shift;
-                float2 cell = frac(p / size) * size;
-                float2 width = fwidth(p);
-                float2 on = step(cell, gap);
-                float fade = saturate(1.6 - max(width.x / size.x, width.y / size.y) * 5.0);
-                return (half)(max(on.x, on.y) * fade);
+                float away = distance(input.positionWS, _WorldSpaceCameraPos);
+                CitySurface s = (CitySurface)0;
+                s.albedo = base;
+                s.normal = n;
+                s.smooth = 0.30h;
+                s.occlusion = 1.0h;
+                half flat0 = saturate(n.y * 6.0h - 5.0h);
+                half wet = _CityWetness * saturate(n.y * 0.7h + 0.45h);
+                if (kind == 8)
+                {
+                    half3 bump = half3(0, 0, 1);
+                    CityGrass(input.positionWS.xz, away, 0.85h, 0.8h, s.albedo, bump, s.occlusion);
+                    s.smooth = 0.06h;
+                    s.normal = normalize(n + half3(bump.x, 0.0h, bump.y));
+                    wet *= 0.4h;
+                }
+                else if (kind == 13)
+                {
+                    // The coast: sand and grass meet in a ragged line, and the sand is dark and smooth where the sea reaches it.
+                    float2 at = input.positionWS.xz;
+                    half rag = (half)(CityNoise2(at * 0.21).x * 0.45 + CityNoise2(at * 0.83 + 4.0).x * 0.35 + CityNoise2(at * 3.7 + 9.0).x * 0.20);
+                    half sandy = smoothstep(0.40h, 0.56h, (half)input.uv.y * 1.7h + (rag - 0.5h) * 0.85h);
+                    half4 wall = SAMPLE_TEXTURE2D_ARRAY(_Walls, sampler_Walls, at * WallScale[4], 4);
+                    half drift = (half)CityNoise2(at * 0.06 + 40.0).x;
+                    half3 sand = half3(0.47h, 0.385h, 0.255h) * lerp(1.0h, wall.rgb * 2.0h, 0.5h * (half)saturate(1.4 - away / 30.0)) * (0.80h + 0.34h * drift);
+                    // Little ridges that the wind makes, across a slowly turning way.
+                    float ridge = at.x * 7.3 + at.y * 3.1 + CityNoise2(at * 0.45).x * 9.0;
+                    half near = (half)saturate(1.4 - away / 22.0);
+                    half3 rippled = normalize(n + half3(0.92h, 0.0h, 0.39h) * ((half)cos(ridge) * 0.16h * near * (0.4h + 0.6h * drift)) + half3(wall.a - 0.5h, 0.0h, 0.5h - wall.a) * (0.35h * near));
+                    // The sea stands at 0.4 m below the streets (MapLayout.WaterLevel).
+                    half soaked = 1.0h - (half)smoothstep(0.05, 0.38, input.positionWS.y + 0.4 - (rag - 0.5) * 0.25);
+                    sand *= lerp(1.0h, 0.50h, soaked);
+                    half3 green = base;
+                    half3 bump = half3(0, 0, 1);
+                    CityGrass(at, away, 0.85h, 0.8h, green, bump, s.occlusion);
+                    s.albedo = lerp(green, sand, sandy);
+                    s.occlusion = lerp(s.occlusion, 1.0h, sandy);
+                    s.normal = normalize(lerp(n + half3(bump.x, 0.0h, bump.y), rippled, sandy));
+                    s.smooth = lerp(0.06h, 0.12h + 0.62h * soaked, sandy);
+                    s.mirror = soaked * sandy * 0.6h;
+                    wet *= 0.4h;
+                }
+                else if (kind != 4 && kind != 6)
+                {
+                    int layer = kind == 1 ? 0 : kind == 2 ? 1 : kind == 5 ? 2 : kind == 9 ? 4 : 3;
+                    // Laid over the thing itself, so that it stays in place on something that moves.
+                    float3 own = normalize((float3)input.normalOS);
+                    bool lies = abs(own.y) > 0.96;
+                    float3 along = lies ? float3(1, 0, 0) : normalize(cross(float3(0, 1, 0), own));
+                    float3 up = lies ? float3(0, 0, 1) : cross(own, along);
+                    float2 uv = float2(dot(input.placeOS, along), dot(input.placeOS, up)) * WallScale[layer];
+                    uv = layer == 2 ? uv.yx : uv;
+                    float2 dx = ddx(uv);
+                    float2 dy = ddy(uv);
+                    half4 wall = SAMPLE_TEXTURE2D_ARRAY_GRAD(_Walls, sampler_Walls, uv, layer, dx, dy);
+                    half strong = layer == 3 ? 0.6h : 1.0h;
+                    s.albedo *= lerp(1.0h, wall.rgb * 2.0h, strong);
+                    s.smooth = WallSmooth[layer] * (0.7h + 0.6h * wall.a);
+                    [branch] if (_CityLines > 1.5h && away < 60.0)
+                    {
+                        // The slope of the texture from two more looks beside it.
+                        const float step = 1.0 / 512.0;
+                        half ha = SAMPLE_TEXTURE2D_ARRAY_GRAD(_Walls, sampler_Walls, uv + float2(step, 0), layer, dx, dy).a;
+                        half hb = SAMPLE_TEXTURE2D_ARRAY_GRAD(_Walls, sampler_Walls, uv + float2(0, step), layer, dx, dy).a;
+                        half2 slope = half2(wall.a - ha, wall.a - hb) * (WallBump[layer] * (half)saturate(1.5 - away / 40.0));
+                        slope = layer == 2 ? slope.yx : slope;
+                        s.normal = normalize(n + (half3)TransformObjectToWorldDir(along) * slope.x + (half3)TransformObjectToWorldDir(up) * slope.y);
+                        // Weather: streaks under edges and large spots, a bit darker near the ground.
+                        half spots = (half)(CityNoise2(float2(uv.x * 0.9, uv.y * 0.22) + 3.0).x * 0.6 + CityNoise2(uv * 0.31).x * 0.4);
+                        s.albedo *= 1.0h + (layer == 3 ? 0.10h : 0.22h) * (spots - 0.5h);
+                    }
+                }
+                [branch] if (wet > 0.02h)
+                {
+                    s.albedo *= 1.0h - 0.38h * wet;
+                    s.smooth = lerp(s.smooth, 0.72h, wet * 0.8h);
+                    s.mirror = flat0 * wet;
+                    [branch] if (flat0 > 0.5h && kind == 9)
+                    {
+                        half puddle = (half)CityPuddle(input.positionWS.xz, _CityWetness) * 0.8h;
+                        s.smooth = lerp(s.smooth, 0.95h, puddle);
+                        s.normal = normalize(lerp(s.normal, half3(0, 1, 0), puddle));
+                    }
+                }
+                if (kind == 4)
+                {
+                    s.emission = half3(1.0h, 0.74h, 0.42h) * (0.12h + 3.4h * _CityNight);
+                }
+                else if (kind == 6)
+                {
+                    s.emission = base * (0.35h + 0.45h * _CityNight);
+                }
+                return CityLit(s, input.positionWS, input.positionCS);
             }
+            #endif
 
             half4 Frag(Varyings input) : SV_Target
             {
@@ -129,7 +239,7 @@ Shader "CityGame/Island"
                 #endif
 
                 // Interiors: lamp light from the vertices, no sun. 10 a room, 11 a room with a tired lamp, 12 a window seen from inside.
-                if (kind >= 10)
+                if (kind >= 10 && kind != 13)
                 {
                     if (kind == 12)
                     {
@@ -158,6 +268,9 @@ Shader "CityGame/Island"
                     // Lamp light is warm; what is far from a lamp gets the cooler light of the windows.
                     half3 room = base * level * lerp(half3(0.94h, 0.93h, 0.95h), half3(1.10h, 0.95h, 0.76h), saturate(level * 1.5h - 0.25h));
                     // A soft sheen at a flat angle: lamps in a polished floor.
+                    #if defined(_SCREEN_SPACE_OCCLUSION)
+                    room *= GetScreenSpaceAmbientOcclusion(GetNormalizedScreenSpaceUV(input.positionCS)).indirectAmbientOcclusion;
+                    #endif
                     room += shine * level * 0.10h * pow(1.0h - facing, 3.0h) * half3(1.0h, 0.9h, 0.75h);
                     #if defined(_ADDITIONAL_LIGHTS)
                     InputData inputData = (InputData)0;
@@ -177,31 +290,14 @@ Shader "CityGame/Island"
                     return half4(MixFog(room, fog), 1.0h);
                 }
 
-                if (_CityLines > 0.5h && kind >= 1 && kind <= 5)
-                {
-                    float3 along = abs(n.y) > 0.9 ? float3(1, 0, 0) : normalize(cross(float3(0, 1, 0), n));
-                    float2 flat = float2(dot(input.positionWS, along), abs(n.y) > 0.9 ? input.positionWS.z : input.positionWS.y);
-                    if (kind == 1)
-                    {
-                        base *= 1.04h - 0.24h * Joint(flat, float2(0.22, 0.075), 0.012, 0.25);
-                    }
-                    else if (kind == 2)
-                    {
-                        base *= 1.05h - 0.35h * Joint(flat, float2(0.26, 0.30), 0.03, 0.0);
-                    }
-                    else if (kind == 5)
-                    {
-                        base *= 1.03h - 0.25h * Joint(flat, float2(0.16, 50.0), 0.012, 0.0);
-                    }
-                }
-
+                #if defined(_CITY_LIGHT)
                 half3 emission = 0;
                 half gloss = 0;
                 if (kind == 3)
                 {
                     // A window: dark glass by day, and in about half of them a warm light at night.
-                    half lit = step(input.uv.y, 0.55h) * _CityNight;
-                    emission = half3(1.0h, 0.72h, 0.38h) * lit * (0.55h + 0.5h * frac(input.uv.y * 7.0h));
+                    half lit = step((half)input.uv.y, 0.55h) * _CityNight;
+                    emission = half3(1.0h, 0.72h, 0.38h) * lit * (0.55h + 0.5h * frac((half)input.uv.y * 7.0h));
                     gloss = 0.35h;
                 }
                 else if (kind == 4)
@@ -213,31 +309,23 @@ Shader "CityGame/Island"
                     // Lit signs and screens: the same by day and night.
                     emission = base * 0.55h;
                 }
-
-                #if defined(_CITY_LIGHT)
                 half3 plain = base * CityLight(input.positionWS, n, input.ambient, input.depth);
                 plain += max(input.ambient * CITY_HAZE, CITY_NIGHT) + max(input.ambient, CITY_NIGHT * 5.0h) * gloss * (0.6h + 0.4h * (1.0h - facing));
                 return half4(CityFog(plain + emission, input.depth), 1.0h);
                 #else
-                float4 shadowCoord = TransformWorldToShadowCoord(input.positionWS);
-                Light sun = GetMainLight(shadowCoord);
-                half3 light = SampleSH(n) + sun.color * (saturate(dot(n, sun.direction)) * sun.shadowAttenuation);
-                #if defined(_ADDITIONAL_LIGHTS)
-                InputData inputData = (InputData)0;
-                inputData.positionWS = input.positionWS;
-                inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(input.positionCS);
-                uint lightCount = GetAdditionalLightsCount();
-                LIGHT_LOOP_BEGIN(lightCount)
-                    Light extra = GetAdditionalLight(lightIndex, input.positionWS);
-                    light += extra.color * (saturate(dot(n, extra.direction)) * extra.distanceAttenuation);
-                LIGHT_LOOP_END
-                #endif
-
-                half3 color = base * light * 0.96h;
-                half fresnel = pow(1.0h - facing, 4.0h);
-                color += GlossyEnvironmentReflection(reflect(-viewDir, n), gloss > 0 ? 0.25h : 0.9h, 1.0h) * (0.04h + gloss + (0.1h + gloss) * fresnel);
-                color = MixFog(color + emission, fog);
-                return half4(color, 1.0h);
+                half3 color;
+                [branch] if (kind == 3)
+                {
+                    half glow = step((half)input.uv.y, 0.55h) * _CityNight;
+                    half3 flatGlass = base * 0.35h * SampleSH(n) + half3(1.0h, 0.60h, 0.27h) * (glow * (input.pane.z > 0.0 ? 0.40h + 0.35h * frac((half)input.uv.y * 7.0h) : 0.16h));
+                    float seed = input.uv.y + CityHash(floor(input.middle.xz * 3.0 + 0.5)) + floor(input.middle.y * 2.0 + 0.5) * 0.173;
+                    color = CityClosedPane(input.pane.xy, input.pane.zw * 5.1, input.middle, seed, input.positionWS, input.positionCS, n, flatGlass);
+                }
+                else
+                {
+                    color = Outside(input, kind, n, base);
+                }
+                return half4(CityHaze(color, input.positionWS, fog), 1.0h);
                 #endif
             }
             ENDHLSL
@@ -299,9 +387,9 @@ Shader "CityGame/Island"
             #pragma vertex DepthVert
             #pragma fragment DepthFrag
 
-            float4 DepthVert(float4 positionOS : POSITION, half2 uv : TEXCOORD0) : SV_POSITION
+            float4 DepthVert(float4 positionOS : POSITION, float3 normalOS : NORMAL, float2 uv : TEXCOORD0, float4 pane : TEXCOORD1) : SV_POSITION
             {
-                return TransformWorldToHClip(FarDoor(TransformObjectToWorld(positionOS.xyz), uv.x));
+                return TransformWorldToHClip(CitySink(TransformObjectToWorld(positionOS.xyz), TransformObjectToWorldNormal(normalOS), uv.x, pane, false));
             }
 
             half DepthFrag() : SV_Target

@@ -54,6 +54,7 @@ namespace CityGame.World.Island
         {
             System.Random random = new System.Random(b.seed);
             m.Place(new Vector3(b.x, MapLayout.SidewalkTop, b.z), b.yaw);
+            m.RoomTop = !b.CanEnter ? 0f : b.kind == "flats" ? b.Height : b.floorHeight;
             switch (b.kind)
             {
                 case "canal":
@@ -87,6 +88,7 @@ namespace CityGame.World.Island
             }
             Plate(m, b);
             m.Kind = SurfaceKind.Plain;
+            m.RoomTop = 0f;
         }
 
         /// <summary>House number: a small blue plate next to the door.</summary>
@@ -332,10 +334,10 @@ namespace CityGame.World.Island
             float open = DoorPlan.EntranceWidth(b) * 0.5f;
             float top = DoorPlan.EntranceHeight;
             m.Kind = SurfaceKind.Brick;
-            m.Box(new Vector3(-half, 0f, -Wall), new Vector3(b.door - open, h, 0f), wall, true, Faces.Bottom | Faces.Top);
-            m.Box(new Vector3(b.door + open, 0f, -Wall), new Vector3(half, h, 0f), wall, true, Faces.Bottom | Faces.Top);
+            m.Box(new Vector3(-half, 0f, -Wall), new Vector3(b.door - open, h, 0f), wall, true, Faces.Bottom | Faces.Top | Faces.Back);
+            m.Box(new Vector3(b.door + open, 0f, -Wall), new Vector3(half, h, 0f), wall, true, Faces.Bottom | Faces.Top | Faces.Back);
             m.Box(new Vector3(b.door - open, top, -Wall), new Vector3(b.door + open, h, 0f), wall, true, Faces.Top | Faces.Left | Faces.Right);
-            m.Box(new Vector3(-half, 0f, -b.depth), new Vector3(half, h, -b.depth + Wall), wall, true, Faces.Bottom | Faces.Top);
+            m.Box(new Vector3(-half, 0f, -b.depth), new Vector3(half, h, -b.depth + Wall), wall, true, Faces.Bottom | Faces.Top | Faces.Front);
             m.Box(new Vector3(-half, 0f, -b.depth + Wall), new Vector3(-half + Wall, h, -Wall), wall, true, Faces.Bottom | Faces.Top);
             m.Box(new Vector3(half - Wall, 0f, -b.depth + Wall), new Vector3(half, h, -Wall), wall, true, Faces.Bottom | Faces.Top);
             m.Kind = SurfaceKind.Plain;
@@ -454,7 +456,8 @@ namespace CityGame.World.Island
             m.Kind = SurfaceKind.Plain;
             m.Box(new Vector3(x - w - 0.09f, 0f, 0f), new Vector3(x + w + 0.09f, height + 0.45f, 0.05f), White, false, Faces.Back | Faces.Bottom);
             Color32 colour = Doors[random.Next(Doors.Length)];
-            m.Kind = SurfaceKind.Wood;
+            // Painted, so no planks.
+            m.Kind = SurfaceKind.Plain;
             m.Box(new Vector3(x - w, 0f, 0.04f), new Vector3(x + w, height, 0.08f), colour, false, Faces.Back | Faces.Bottom);
             m.Kind = SurfaceKind.Window;
             m.Value = (float)random.NextDouble();
@@ -477,11 +480,20 @@ namespace CityGame.World.Island
             m.Box(a, b, White, false, hide);
             m.Kind = SurfaceKind.Window;
             m.Value = alwaysLit ? 0.1f : (float)random.NextDouble();
+            m.Pane = new Rect(x - w, y, width, height);
+            m.Open = y + height * 0.5f < m.RoomTop;
             float z = wallZ + s * 0.056f;
             Vector3 outward = new Vector3(0f, 0f, s);
             float middle = y + height * 0.62f;
             m.Face(new Vector3(x - w, y, z), new Vector3(x + w, y, z), new Vector3(x + w, middle - 0.03f, z), new Vector3(x - w, middle - 0.03f, z), outward, Glass);
             m.Face(new Vector3(x - w, middle + 0.03f, z), new Vector3(x + w, middle + 0.03f, z), new Vector3(x + w, y + height, z), new Vector3(x - w, y + height, z), outward, Glass);
+            if (m.Open)
+            {
+                m.Jamb(x - w, x + w, y, y + height, wallZ + s * 0.05f, wallZ - s * (Wall + 0.035f), White);
+                m.windows.Add(new WindowPlan.Spot { x = x, y = y, width = width, height = height, front = front });
+            }
+            m.Pane = default;
+            m.Open = false;
             m.Kind = SurfaceKind.Plain;
             m.Value = 0f;
             if (front)

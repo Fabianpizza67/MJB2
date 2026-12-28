@@ -25,6 +25,7 @@ Shader "CityGame/VehicleRain"
             #pragma fragment Frag
             #pragma multi_compile_fragment _ _RAIN_DROPS
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "CityAir.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
                 half _Film;
@@ -120,8 +121,10 @@ Shader "CityGame/VehicleRain"
                     half trail = smoothstep(0.0045, 0.002, abs(frac(input.uv.x * 16.0) / 16.0 - 0.031 + wobble)) * smoothstep(0.75, 1.0, run) * step(0.55, h.z) * saturate(since * 0.3);
                     half body = max(max(big.x, small.x * 0.7h), trail);
                     half lit = max(max(big.y, small.y * 0.7h), trail * 0.5h);
-                    color = input.light * (0.15h + 1.1h * lit);
-                    alpha = max(alpha * 0.5h, body * 0.42h * saturate(_RainOnGlass * 1.5));
+                    // A drop is a lens that shows the world upside down: the bright sky below, the dark street above.
+                    half3 lens = lerp(input.light * 0.10h, CitySky(float3(0, 0.25, 1)) * 0.95h, saturate(lit * 1.7h));
+                    color = lerp(color, lens, saturate(body * 2.0h));
+                    alpha = max(alpha * 0.5h, body * lerp(0.42h, 0.72h, saturate(lit * 1.5h)) * saturate(_RainOnGlass * 1.5));
                 #endif
                 return half4(color, alpha);
             }

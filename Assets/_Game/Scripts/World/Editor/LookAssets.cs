@@ -17,6 +17,10 @@ namespace CityGame.World.EditorTools
         {
             Clouds();
             MaterialFor("Street", "CityGame/Street").enableInstancing = true;
+            Walls();
+            Rooms();
+            MaterialFor("Lawn", "CityGame/Lawn").enableInstancing = true;
+            MaterialFor("Skyline", "CityGame/Skyline");
             MaterialFor("KeepPicture", "Hidden/CityGame/KeepPicture");
             AssetDatabase.SaveAssets();
             Debug.Log("[Look] Made the look assets.");

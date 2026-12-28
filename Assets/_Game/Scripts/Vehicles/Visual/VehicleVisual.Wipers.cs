@@ -15,6 +15,9 @@ namespace CityGame.Vehicles
         private static readonly int RainId = Shader.PropertyToID("_RainOnGlass");
         private static readonly int WiperId = Shader.PropertyToID("_Wiper");
         private static readonly int WiperShapeId = Shader.PropertyToID("_WiperShape");
+        /// <summary>For the hidden picture tool of the editor: every car as its driver sees it.</summary>
+        public static bool ForPictures { get; set; }
+
         private const string DropsKeyword = "_RAIN_DROPS";
 
         private readonly Transform[] wiperArms = new Transform[2];

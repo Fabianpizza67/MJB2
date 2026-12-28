@@ -126,7 +126,7 @@ namespace CityGame.Vehicles
             {
                 RebuildPlate();
             }
-            bool localInside = net.HasLocalPlayer;
+            bool localInside = net.HasLocalPlayer || ForPictures;
             UpdateDetail(localInside);
             ShowInterior(localInside);
             ShowBelts();

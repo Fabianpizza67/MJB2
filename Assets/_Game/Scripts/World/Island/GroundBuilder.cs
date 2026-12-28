@@ -71,21 +71,27 @@ namespace CityGame.World.Island
             switch (kind)
             {
                 case GroundKind.Sand:
+                    m.Kind = SurfaceKind.Rough;
                     Flat(m, -w, w, -d, d, 0.03f, new Color32(226, 206, 156, 0));
                     break;
                 case GroundKind.Concrete:
+                    m.Kind = SurfaceKind.Rough;
                     Slabs(m, w, d);
                     break;
                 case GroundKind.Meadow:
+                    m.Kind = SurfaceKind.Grass;
                     Flat(m, -w, w, -d, d, 0.03f, new Color32(126, 158, 84, 0));
                     break;
                 case GroundKind.Soil:
+                    m.Kind = SurfaceKind.Rough;
                     Rows(m, w, d, 1.0f, 0.16f, new Color32(104, 78, 56, 0), new Color32(82, 60, 44, 0));
                     break;
                 case GroundKind.Wheat:
+                    m.Kind = SurfaceKind.Rough;
                     Rows(m, w, d, 1.6f, 0.75f, new Color32(214, 184, 96, 0), new Color32(180, 146, 70, 0));
                     break;
                 case GroundKind.Greens:
+                    m.Kind = SurfaceKind.Rough;
                     Rows(m, w, d, 1.3f, 0.4f, new Color32(86, 134, 62, 0), new Color32(108, 84, 58, 0));
                     break;
             }

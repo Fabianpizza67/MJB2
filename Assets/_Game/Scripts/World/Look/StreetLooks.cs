@@ -11,6 +11,7 @@ namespace CityGame.World
     public static class StreetLooks
     {
         private const string TemplatePath = "World/Street";
+        private static readonly string[] Bare = { "Kerb_Grey", "Slab_Concrete", "Stone_Light", "Concrete_Planter" };
 
         private struct Look
         {
@@ -34,6 +35,12 @@ namespace CityGame.World
             CopyOf.Clear();
             SourceOf.Clear();
             template = null;
+        }
+
+        /// <summary>True for the lawns of the old city and the coast, that get blades close by.</summary>
+        public static bool IsLawn(Material material)
+        {
+            return material != null && PlainName(Original(material).name) == "Ground_GreyGreen";
         }
 
         /// <summary>The material of the library behind a copy, or the material itself.</summary>
@@ -69,8 +76,20 @@ namespace CityGame.World
 
         private static Material Make(Material source, GraphicsPreset preset)
         {
+            if (source.name == WindowPanes.Glass)
+            {
+                Material window = Resources.Load<Material>("World/Window");
+                return window != null && window.shader.isSupported ? new Material(window) { name = source.name + " (seen)", hideFlags = HideFlags.DontSave } : source;
+            }
+            if (source.name.StartsWith("Backdrop_"))
+            {
+                Material far = Resources.Load<Material>("World/Skyline");
+                return far != null && far.shader.isSupported ? new Material(far) { name = source.name + " (seen)", hideFlags = HideFlags.DontSave } : source;
+            }
             string name = PlainName(source.name);
-            if (name == source.name || source.shader == null || source.shader.name != "Universal Render Pipeline/Lit" || source.GetTexture("_BaseMap") == null || source.renderQueue > 2500)
+            // Plain stone and concrete without a texture: from High on they get wet and have spots too.
+            bool bare = preset >= GraphicsPreset.High && System.Array.IndexOf(Bare, name) >= 0 && source.shader != null && source.shader.name == "Universal Render Pipeline/Lit";
+            if (!bare && (name == source.name || source.shader == null || source.shader.name != "Universal Render Pipeline/Lit" || source.GetTexture("_BaseMap") == null || source.renderQueue > 2500))
             {
                 return source;
             }
@@ -135,6 +154,14 @@ namespace CityGame.World
             }
             switch (name)
             {
+                case "Kerb_Grey":
+                case "Slab_Concrete":
+                case "Concrete_Planter":
+                    look = new Look { light = new Color(1.02f, 1f, 0.95f), smooth = 0.2f, wet = 1f, puddles = name == "Slab_Concrete" ? 0.6f : 0f, bump = 1f, spots = 1.1f };
+                    break;
+                case "Stone_Light":
+                    look = new Look { light = Grey(1f), smooth = 0.25f, wet = 0.8f, bump = 1f, spots = 0.8f };
+                    break;
                 case "Asphalt":
                     look = new Look { light = new Color(2.55f, 2.35f, 2.05f), smooth = 0.22f, wet = 1f, puddles = 1f, bump = 0.6f, spots = 0.75f };
                     break;

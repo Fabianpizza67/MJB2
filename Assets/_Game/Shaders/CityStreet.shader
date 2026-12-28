@@ -124,21 +124,7 @@ Shader "CityGame/Street"
 
                 [branch] if (_Grass > 0.01h)
                 {
-                    // Fields of lush, dry and mossy grass, and blades that stand in the wind.
-                    half wide = (half)(CityNoise2(at * 0.035).x * 0.55 + CityNoise2(at * 0.15 + 5.0).x * 0.30 + CityNoise2(at * 0.9 + 2.0).x * 0.15);
-                    half dry = smoothstep(0.52h, 0.78h, (half)(CityNoise2(at * 0.07 + 31.0).x * 0.7 + CityNoise2(at * 0.6 + 11.0).x * 0.3));
-                    half3 lush = half3(0.080h, 0.130h, 0.034h);
-                    half3 pale = half3(0.170h, 0.165h, 0.066h);
-                    half3 moss = half3(0.060h, 0.088h, 0.034h);
-                    half3 grass = lerp(lerp(moss, lush, smoothstep(0.3h, 0.62h, wide)), pale, dry * 0.65h);
-                    float2 lean = at + float2(sin(at.y * 3.1), cos(at.x * 2.7)) * 0.05;
-                    half blade = (half)(CityNoise2(float2(lean.x * 38.0, lean.y * 13.0)).x * 0.5 + CityNoise2(float2(lean.x * 17.0 + 7.0, lean.y * 41.0)).x * 0.5);
-                    half tufts = (half)CityNoise2(at * 5.3 + 1.7).x;
-                    half fade = (half)saturate(1.5 - away / 26.0);
-                    half shade = lerp(1.0h, 0.50h + 0.95h * blade * (0.65h + 0.7h * tufts), fade);
-                    s.albedo = lerp(s.albedo, grass * shade * (texel.g * 0.35h + 0.75h), _Grass);
-                    bump.xy += (half2(blade, tufts) - 0.5h) * (0.7h * fade * _Grass);
-                    s.occlusion = lerp(1.0h, 0.6h + 0.4h * blade, fade * _Grass);
+                    CityGrass(at, away, _Grass, texel.g, s.albedo, bump, s.occlusion);
                 }
 
                 half wet = _CityWetness * _Wet;

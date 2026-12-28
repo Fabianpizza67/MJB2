@@ -127,8 +127,8 @@ namespace CityGame.World
             Vector3 w = TimeWeights(elevation);
             if (colorAdjustments != null)
             {
-                colorAdjustments.postExposure.Override(0.05f * w.x + 0.0f * w.y + 0.35f * w.z);
-                colorAdjustments.contrast.Override(6f * w.x + 10f * w.y + 8f * w.z);
+                colorAdjustments.postExposure.Override(0.22f * w.x + 0.08f * w.y + 0.35f * w.z);
+                colorAdjustments.contrast.Override(9f * w.x + 10f * w.y + 8f * w.z);
                 colorAdjustments.saturation.Override(6f * w.x + 12f * w.y - 18f * w.z);
             }
             if (whiteBalance != null)

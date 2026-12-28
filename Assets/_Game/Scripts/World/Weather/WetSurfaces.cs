@@ -83,7 +83,12 @@ namespace CityGame.World
                 }
                 Add(entry.low, 0);
                 Add(StreetLooks.For(entry.medium, Settings.GraphicsPreset.Medium), 1);
-                Add(entry.high, 2);
+                // The streets of High and Ultra get wet in their own shader; only a plain copy still needs help. Never the file itself.
+                Material high = StreetLooks.For(entry.high, Settings.GraphicsPreset.High);
+                if (high != null && high.shader.name != "CityGame/Street")
+                {
+                    Add(high, 2);
+                }
             }
         }
 

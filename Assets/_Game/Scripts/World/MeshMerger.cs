@@ -107,6 +107,10 @@ namespace CityGame.World
                 };
                 mesh.CombineMeshes(pair.Value.ToArray(), true, true, false);
                 WorldUVs(mesh, output.localToWorldMatrix);
+                if (pair.Key.material.name == WindowPanes.Glass)
+                {
+                    WindowPanes.Write(mesh, pair.Value, output.localToWorldMatrix);
+                }
                 mesh.RecalculateBounds();
 
                 GameObject go = new GameObject(mesh.name);

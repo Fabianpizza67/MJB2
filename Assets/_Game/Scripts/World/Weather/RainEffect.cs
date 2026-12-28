@@ -5,17 +5,17 @@ namespace CityGame.World
 {
     /// <summary>
     /// Cheap visual rain: one particle system of stretched streaks in a box that follows the camera, one draw
-    /// call, no lights, shadows or collisions. Medium and High only (fewer drops on Medium); Low shows none.
+    /// call, no lights, shadows or collisions. From Medium on, more drops on every level; Low shows none.
     /// A storm brings more drops, blown sideways.
     /// No sound: the project has no audio yet; hook a rain loop to <see cref="Emitting"/> when it does.
     /// </summary>
     public class RainEffect : MonoBehaviour, CityGame.Core.IVisualOnly
     {
-        /// <summary>Particles alive at once per level (Low, Medium, High).</summary>
-        public static readonly int[] MaxDrops = { 0, 350, 800 };
+        /// <summary>Particles alive at once per level (Low, Medium, High, Ultra).</summary>
+        public static readonly int[] MaxDrops = { 0, 350, 900, 2200 };
 
         /// <summary>Particles alive at once during a storm (heavier rain, blown sideways by the wind).</summary>
-        public static readonly int[] StormDrops = { 0, 550, 1200 };
+        public static readonly int[] StormDrops = { 0, 550, 1400, 3400 };
         public const float StormWind = 4.5f;
         public const float BoxSize = 30f;
         public const float FallHeight = 14f;
@@ -25,6 +25,7 @@ namespace CityGame.World
 
         private ParticleSystem system;
         private ParticleSystem.Particle[] drops;
+        private RainSplashes splashes;
 
         /// <summary>A dry room (the car the local player sits in) and its size around <see cref="DryCentre"/>; null outside.</summary>
         public static Transform DryRoom { get; set; }
@@ -80,6 +81,7 @@ namespace CityGame.World
             render.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
             render.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
             render.sortMode = ParticleSystemSortMode.None;
+            splashes = RainSplashes.Create(transform, dropMaterial);
         }
 
         private void LateUpdate()
@@ -89,7 +91,7 @@ namespace CityGame.World
                 return;
             }
             bool storm = WeatherService.IsStorm;
-            int level = Mathf.Clamp((int)QualityTier.Current, 0, MaxDrops.Length - 1);
+            int level = Mathf.Clamp((int)QualityTier.Exact, 0, MaxDrops.Length - 1);
             int max = storm ? StormDrops[level] : MaxDrops[level];
             Camera camera = Camera.main;
             bool want = WeatherService.IsRaining && max > 0 && camera != null;
@@ -123,13 +125,14 @@ namespace CityGame.World
                 system.Play(true);
                 Emitting = true;
             }
+            splashes.Fall(camera.transform, storm);
             if (DryRoom != null)
             {
                 KeepDry();
             }
         }
 
-        /// <summary>Takes away the drops that fell through a car roof. One array that is kept, at most 1200 drops.</summary>
+        /// <summary>Takes away the drops that fell through a car roof. One array that is kept, at most as many as in a storm on Ultra.</summary>
         private void KeepDry()
         {
             if (drops == null)

@@ -178,6 +178,7 @@ namespace CityGame.World.Coast
             if (sand != null)
             {
                 s.sand = IslandWorld.MeshObject(transform, "Beach", sand, IslandWorld.Material, false);
+                Nature.GrassField.AddShore(s.sand.GetComponent<MeshRenderer>(), sand);
             }
             Mesh sea = Sea(key);
             if (sea != null)
@@ -248,6 +249,7 @@ namespace CityGame.World.Coast
             Vector3[] v = new Vector3[count];
             Vector3[] n = new Vector3[count];
             Color32[] c = new Color32[count];
+            Vector2[] uv = new Vector2[count];
             for (int k = k0; k <= k1; k++)
             {
                 for (int i = i0; i <= i1; i++)
@@ -256,9 +258,10 @@ namespace CityGame.World.Coast
                     v[a] = new Vector3(d.xs[i], d.Height(i, k), d.zs[k]);
                     n[a] = CoastPart.NormalAt(d, i, k);
                     c[a] = Colour(d, i, k);
+                    uv[a] = new Vector2((float)SurfaceKind.Shore, d.Height(i, k) < MapLayout.WaterLevel + 0.1f ? 1f : Mathf.Clamp01((d.Sand(i, k) - CoastPart.Grass) * 1.6f));
                 }
             }
-            return Finish("Beach", v, n, c, new Vector2[count], t);
+            return Finish("Beach", v, n, c, uv, t);
         }
 
         /// <summary>Lines of the sea bend a little, so that they lie exactly on the edges of the canals.</summary>

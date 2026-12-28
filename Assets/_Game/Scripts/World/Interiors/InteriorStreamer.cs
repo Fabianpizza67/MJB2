@@ -122,6 +122,9 @@ namespace CityGame.World.Interiors
             {
                 DoorView.ShowNear(eye.transform.position);
             }
+            // On Medium and up you look in through the windows, so the rooms are there from further away. The windows open as far as all rooms are made.
+            float look = eye != null ? ClearGlass.RealRooms : 0f;
+            float ready = look;
             for (int i = 0; i < slots.Count; i++)
             {
                 Slot s = slots[i];
@@ -133,7 +136,8 @@ namespace CityGame.World.Interiors
                 }
                 s.distance = seen;
                 bool isSeen = s.seen != null || s.work != null;
-                bool wantSeen = seen < s.part.range + (isSeen ? InteriorPlans.Slack : 0f) || (s.part.range < InteriorPlans.OpenRange && seen < InteriorPlans.OpenRange && s.part.EntranceOpen);
+                float range = Mathf.Max(s.part.range, look);
+                bool wantSeen = seen < range + (isSeen ? InteriorPlans.Slack : 0f) || (s.part.range < InteriorPlans.OpenRange && seen < InteriorPlans.OpenRange && s.part.EntranceOpen);
                 bool wantSolid = wantSeen || near < s.part.range + ServerExtra + (s.solid != null ? InteriorPlans.Slack : 0f);
                 if (wantSolid && s.solid == null)
                 {
@@ -155,10 +159,18 @@ namespace CityGame.World.Interiors
                 {
                     HideSeen(s);
                 }
+                if (s.seen == null)
+                {
+                    ready = Mathf.Min(ready, seen - 1f);
+                }
                 if (!wantSolid && s.solid != null)
                 {
                     Unload(s);
                 }
+            }
+            if (draws)
+            {
+                ClearGlass.Set(ready);
             }
         }
 

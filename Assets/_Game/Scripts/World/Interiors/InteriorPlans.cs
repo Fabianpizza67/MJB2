@@ -218,6 +218,7 @@ namespace CityGame.World.Interiors
                     WorkRooms.Build(mesh, part.building, desks);
                     break;
             }
+            mesh.CutHoles();
             return mesh;
         }
     }

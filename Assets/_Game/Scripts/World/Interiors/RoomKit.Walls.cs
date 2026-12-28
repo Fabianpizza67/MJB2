@@ -188,13 +188,22 @@ namespace CityGame.World.Interiors
             else Box(at - h, at + h, y + height, y + height + 0.08f, wall - t, wall + t, Trim);
         }
 
-        /// <summary>A window seen from inside: the sky behind frosted glass, bright by day. <paramref name="inward"/> is the way into the room.</summary>
+        /// <summary>
+        /// A window seen from inside: on Low the sky behind frosted glass, on the other levels a hole to look through. A window in the front or the
+        /// back stands where the outer wall has one. <paramref name="inward"/> is the way into the room.
+        /// </summary>
         public void Window(float x, float y, float z, float width, float height, bool alongZ, float inward, bool curtains = true, Look? cloth = null, bool blind = false)
         {
+            if (!alongZ && spots.Count == 0)
+            {
+                WindowPlan.Snap(building, inward < 0f, ref x, ref y, ref width, ref height);
+            }
             Begin(x, y, z, alongZ ? inward > 0f ? 90f : 270f : inward > 0f ? 0f : 180f);
             float w = width * 0.5f;
             mesh.Kind = SurfaceKind.InsideWindow;
-            mesh.Box(new Vector3(-w, 0f, 0f), new Vector3(w, height, 0.03f), new Color32(255, 255, 255, 0), false, Faces.Back);
+            mesh.Open = true;
+            mesh.Box(new Vector3(-w, 0f, 0f), new Vector3(w, height, 0.03f), new Color32(255, 255, 255, 0), false, Faces.Back | Faces.Left | Faces.Right | Faces.Top | Faces.Bottom);
+            mesh.Open = false;
             Box(-w - 0.07f, -w + 0.02f, 0f, height + 0.07f, 0f, 0.08f, Trim, false, Faces.Back | Faces.Bottom);
             Box(w - 0.02f, w + 0.07f, 0f, height + 0.07f, 0f, 0.08f, Trim, false, Faces.Back | Faces.Bottom);
             Box(-w, w, height - 0.01f, height + 0.07f, 0f, 0.08f, Trim, false, Faces.Back);
@@ -226,7 +235,7 @@ namespace CityGame.World.Interiors
                         float a = s * (w + 0.02f + f * 0.085f);
                         float b = a + s * 0.085f;
                         float d = f % 2 == 0 ? 0.14f : 0.105f;
-                        Box(Mathf.Min(a, b), Mathf.Max(a, b), -0.25f, height + 0.18f, 0.06f, d, f % 2 == 0 ? c : c.Shade(0.88f), false, Faces.Back | Faces.Top);
+                        Box(Mathf.Min(a, b), Mathf.Max(a, b), -0.25f, height + 0.18f, 0.06f, d, f % 2 == 0 ? c : c.Shade(0.88f), false, Faces.Top);
                     }
                 }
             }

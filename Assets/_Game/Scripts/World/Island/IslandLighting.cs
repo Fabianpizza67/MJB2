@@ -57,7 +57,7 @@ namespace CityGame.World.Island
             next = Time.unscaledTime + 0.25f;
             DayNightCycle day = DayNightCycle.Instance;
             Shader.SetGlobalFloat(Night, day != null ? day.LampFactor : 0f);
-            Shader.SetGlobalFloat(Lines, QualityTier.Current == GraphicsPreset.Low ? 0f : 1f);
+            Shader.SetGlobalFloat(Lines, (int)QualityTier.Exact);
             Camera eye = Camera.main;
             InteriorStreamer rooms = InteriorStreamer.Instance;
             int count = eye != null && rooms != null ? rooms.NearestLamps(eye.transform.position, lights) : 0;

@@ -263,6 +263,7 @@ namespace CityGame.World.EditorTools
                 }
                 if (words[0] == "seat")
                 {
+                    CityGame.Vehicles.VehicleVisual.ForPictures = true;
                     Transform seat = car.MountOf(0).EyeAnchor;
                     eye.transform.SetPositionAndRotation(seat.position, seat.rotation * Quaternion.Euler(back, side, 0f));
                     return;

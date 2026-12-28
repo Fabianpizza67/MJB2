@@ -85,6 +85,10 @@ namespace CityGame.World
                         dirty = true;
                         changed++;
                     }
+                    if (preset == GraphicsPreset.High && StreetLooks.IsLawn(resolved))
+                    {
+                        Nature.GrassField.Add(renderer, m);
+                    }
                 }
                 if (dirty)
                 {

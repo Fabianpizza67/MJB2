@@ -16,9 +16,15 @@ namespace CityGame.World.Island
         Lit = 6,
         /// <summary>A painted door that is only there from far away.</summary>
         FarDoor = 7,
+        /// <summary>Fields and meadows: blades and patches from Medium on.</summary>
+        Grass = 8,
+        /// <summary>Sand, soil, concrete and other rough ground.</summary>
+        Rough = 9,
         Room = 10,
         TiredRoom = 11,
-        InsideWindow = 12
+        InsideWindow = 12,
+        /// <summary>The coast: uv.y says how much of it is sand, the rest is grass.</summary>
+        Shore = 13
     }
 
     /// <summary>A solid box of the scenery, in world metres, turned around the vertical axis.</summary>
@@ -47,22 +53,40 @@ namespace CityGame.World.Island
     /// It uses no Unity objects, so a whole cell is worked out on another thread; only <see cref="ToMesh"/> needs the main thread.
     /// Everything is given in the space of <see cref="Place"/> (x to the right, y up, z towards the street) and stored in world metres.
     /// </summary>
-    public sealed class CityMesh
+    public sealed partial class CityMesh
     {
         public struct Vertex
         {
             public Vector3 position;
-            public Vector3 normal;
+            // Two bytes per number are plenty for a direction, and leave room for the pane.
+            private short nx;
+            private short ny;
+            private short nz;
+            private short nw;
             public Color32 colour;
             public Vector2 uv;
+            /// <summary>For windows: the place in the window and its size, see CityMesh.Panes.cs.</summary>
+            public Color32 pane;
+
+            public Vector3 normal
+            {
+                get => new Vector3(nx, ny, nz) / 32767f;
+                set
+                {
+                    nx = (short)(Mathf.Clamp(value.x, -1f, 1f) * 32767f);
+                    ny = (short)(Mathf.Clamp(value.y, -1f, 1f) * 32767f);
+                    nz = (short)(Mathf.Clamp(value.z, -1f, 1f) * 32767f);
+                }
+            }
         }
 
         private static readonly VertexAttributeDescriptor[] Layout =
         {
             new VertexAttributeDescriptor(VertexAttribute.Position, VertexAttributeFormat.Float32, 3),
-            new VertexAttributeDescriptor(VertexAttribute.Normal, VertexAttributeFormat.Float32, 3),
+            new VertexAttributeDescriptor(VertexAttribute.Normal, VertexAttributeFormat.SNorm16, 4),
             new VertexAttributeDescriptor(VertexAttribute.Color, VertexAttributeFormat.UNorm8, 4),
-            new VertexAttributeDescriptor(VertexAttribute.TexCoord0, VertexAttributeFormat.Float32, 2)
+            new VertexAttributeDescriptor(VertexAttribute.TexCoord0, VertexAttributeFormat.Float32, 2),
+            new VertexAttributeDescriptor(VertexAttribute.TexCoord1, VertexAttributeFormat.UNorm8, 4)
         };
 
         public readonly List<Vertex> vertices = new List<Vertex>(4096);
@@ -174,6 +198,7 @@ namespace CityGame.World.Island
             // Unity draws the side from which the corners run clockwise; the cross product of a clockwise face points at the viewer.
             Vector3 worldNormal = Turn(turned ? -normal : normal);
             int first = vertices.Count;
+            int firstIndex = triangles.Count;
             for (int v = 0; v <= up; v++)
             {
                 Vector3 left = Vector3.Lerp(a, d, upAt[v]);
@@ -182,7 +207,7 @@ namespace CityGame.World.Island
                 {
                     Vector3 p = Vector3.Lerp(left, right, acrossAt[u]);
                     float second = Light != null && Kind != SurfaceKind.InsideWindow && Kind != SurfaceKind.Lit ? Light(p, turned ? -normal : normal) : Value;
-                    vertices.Add(new Vertex { position = World(p), normal = worldNormal, colour = colour, uv = new Vector2(Code, second) });
+                    vertices.Add(new Vertex { position = World(p), normal = worldNormal, colour = colour, uv = new Vector2(Code, second), pane = PaneOf(p, outward) });
                 }
             }
             for (int v = 0; v < up; v++)
@@ -204,10 +229,14 @@ namespace CityGame.World.Island
                     }
                 }
             }
+            if (Open && (Kind == SurfaceKind.Window || Kind == SurfaceKind.InsideWindow) && Mathf.Abs(normal.y) < 0.1f)
+            {
+                AddHole(a, c, outward, firstIndex);
+            }
         }
 
-        /// <summary>The first number of a corner for the shader: the kind, and 32 times the texture.</summary>
-        private float Code => (float)Kind + 32f * (Kind == SurfaceKind.Room || Kind == SurfaceKind.TiredRoom ? Skin : 0);
+        /// <summary>The first number of a corner for the shader: the kind, and 32 times the texture (for glass: 1 when a real room is behind it).</summary>
+        private float Code => (float)Kind + 32f * (Kind == SurfaceKind.Room || Kind == SurfaceKind.TiredRoom ? Skin : Open && (Kind == SurfaceKind.Window || Kind == SurfaceKind.InsideWindow) ? 1 : 0);
 
         /// <summary>Where a side is cut (0 to 1, in <paramref name="at"/>). Returns the number of pieces.</summary>
         private int Steps(float length, float[] at)
@@ -320,7 +349,12 @@ namespace CityGame.World.Island
             mesh.SetVertexBufferParams(vertices.Count, Layout);
             mesh.SetVertexBufferData(vertices, 0, 0, vertices.Count, 0, quiet);
             mesh.indexFormat = vertices.Count > 65535 ? IndexFormat.UInt32 : IndexFormat.UInt16;
+            mesh.subMeshCount = clear.Count > 0 ? 2 : 1;
             mesh.SetTriangles(triangles, 0, false);
+            if (clear.Count > 0)
+            {
+                mesh.SetTriangles(clear, 1, false);
+            }
             mesh.RecalculateBounds();
             mesh.UploadMeshData(true);
             return mesh;

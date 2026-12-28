@@ -109,6 +109,7 @@ namespace CityGame.World.Island
                 m.Place(new Vector3(p.x, p.y, p.z), p.yaw);
                 HomeBuilder.NumberPlate(m, Vector3.zero, p.number);
             }
+            m.CutHoles();
             return m;
         }
     }
