@@ -3390,3 +3390,11 @@ The farms, the beach, rooms and the inside of cars were only looked at in the ed
 - **Button 1 of the wheel:** the game stores the first button of a shifter as "the first button of any joystick", so button 1 on the wheel meant first gear too. Beside a shifter with more gears on it, the wheel's own button no longer counts.
 - **Automatic:** the stick's reverse works there and taking it out is neutral. Gears 1 to 7 of the stick still do nothing in Automatic.
 - **Tests:** a pretend USB shifter goes through the real actions, the prediction and the server's rules (part of the group "WheelInput"). With the old behaviour put back, eight of them fail. Not tried with a real TH8S.
+
+### Build 21 published: only the client
+
+- **Published** on 28 December 2026 as release v21, without a server deployment: no server code changed and protocol 25 stays. The server keeps saying build 20; build 20 clients can still log in and see the update window with "Later".
+- Checked without logging in: the public `latest.json` says build 21, and size and sha256 of all three archives are right. The packed Windows client reaches the login screen.
+- **The login check ran on a hidden desktop,** because somebody was playing on this computer. Only the window and session values it wrote itself were put back. Putting back all saved settings, as before, would have thrown away keys that were changed in the game meanwhile.
+- Build 20 is also in `Builds\Build-20-kept`.
+- **Not tested:** a real shifter, the update from build 20 by the button, the Mac and Linux clients.
