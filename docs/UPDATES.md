@@ -160,7 +160,7 @@ Only a client update: the server stays build 20 and build 20 clients can still l
 
 ## Build 22 (protocol 26)
 
-Injuries, the hospital and drugs. **Not published yet.** New messages and a new vehicle, so everybody needs the new client **and** the server has to be new: publish the clients first and deploy the server straight after it.
+Injuries, the hospital and drugs. Published and deployed on 28 December 2026. New messages and a new vehicle, so everybody needs the new client **and** the server has to be new: publish the clients first and deploy the server straight after it.
 
 - One migration, by itself at the start of the server: `037_hospital_drugs.sql` adds six tables. Nothing that exists changes.
 - No settings have to change. New ones are in `life.config.example.json` under `medical` and `drugs`; a server without them uses the same numbers. New offences are added to an older list by themselves.

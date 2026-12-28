@@ -3476,3 +3476,14 @@ The request pointed to earlier decisions about the hospital, drugs and dying in 
 
 - A local server and two clients without a screen, on a scratch database: renting a home, a tent and seeds, selling from hand to hand, the dealer, injuries, going down, giving up, the scan, stitches and a bone, the bill, the police with test, pat-down, search, fine and dog, and a restart with the crash, the tent and the healing still there. No errors in the logs at the end.
 - Windows and menus are drawn in a way that no hidden picture can catch, so how they look was not checked.
+
+## Build 22 published and twenty-fifth deployment: protocol 26 is live (decisions made while unattended)
+
+- **Published** on 28 December 2026 as release v22 with `tools\publish-update.cmd`, and **deployed** right after it with migration 037. Nobody was online; the server was away for about 8 seconds. No branch was pushed; firewall, nginx, router, Docker and the four settings files were left alone.
+- The script stopped at its last step because GitHub's public "latest" address was slow, as with earlier builds; 26 seconds later it was right. Checked without logging in: build 22, protocol 26, size and sha256 of all three archives. No Discord webhook is set, so nothing was posted.
+- **The builds match the committed code,** with the domain in `ServerEndpoint.cs` and `m_Enabled` in `UnityConnectSettings.asset` as the only differences.
+- **Migration 037 on a copy of the live database:** 111 tables compared line by line. All money, accounts, cars and companies stayed the same; only the time of day, the save times, the log of the console commands and the migration number changed. Six empty tables came.
+- **Going back was tried on a copy too,** with one unpaid day of a doctor: the server of build 20 gets an error in the daily pay without the line in SERVER.md, and none with it. The first try of this test had a wrong column name and did not count.
+- **The admin API** was tried on a copy with a made up owner. On the live server every admin address refuses a request without a key or with a wrong one. A game of protocol 25 gets "update the game".
+- **Rollback copies:** see SERVER.md. `game.old` became `kept-protocol25-build19-gameold`, `previous5` became `kept-protocol21`, and the oldest nightly was renamed to `kept-city-20261225-181326.sql.gz`. The clients of build 21 are in `Builds\Build-21-kept`.
+- **Not tested:** logging in to the live server with build 22, the Mac and Linux clients, the update from build 21 by the button, the admin app on a phone, and the hospital and drugs with real people.
