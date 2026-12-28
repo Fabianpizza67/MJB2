@@ -15,6 +15,8 @@ namespace CityGame.Vehicles
 
         public Kind kind;
 
+        public override bool Forgiving => true;
+
         public override string Prompt
         {
             get
@@ -54,6 +56,8 @@ namespace CityGame.Vehicles
         }
 
         public Kind kind;
+
+        public override bool Forgiving => true;
 
         public override string Prompt => kind == Kind.ToTestArea ? "E  Go to the car test area" : "E  Back to the city";
 

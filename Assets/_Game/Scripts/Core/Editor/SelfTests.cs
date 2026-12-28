@@ -47,6 +47,8 @@ namespace CityGame.Core.EditorTools
             Run("TownLaw", CityGame.Town.EditorTools.SelfTestsTownLaw.Run);
             Run("TownSearch", CityGame.Town.EditorTools.SelfTestsTownSearch.Run);
             Run("TownForce", CityGame.Town.EditorTools.SelfTestsTownForce.Run);
+            Run("TownHorn", CityGame.Town.EditorTools.SelfTestsTownHorn.Run);
+            Run("Aim", CityGame.Player.EditorTools.SelfTestsAim.Run);
             Run("Companies", CityGame.Companies.EditorTools.SelfTestsCompanies.Run);
             Run("Farms", CityGame.Farms.EditorTools.SelfTestsFarms.Run);
             Run("Kitchen", CityGame.Kitchen.EditorTools.SelfTestsKitchen.Run);

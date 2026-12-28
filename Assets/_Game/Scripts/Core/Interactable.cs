@@ -18,6 +18,9 @@ namespace CityGame.Core
         /// <summary>True for something you get into: it listens to the enter key (F) instead of Interact.</summary>
         public virtual bool UsesEnterKey => false;
 
+        /// <summary>True for desks and cars: looking near it is enough, from every side (see Player/AimAssist).</summary>
+        public virtual bool Forgiving => false;
+
         /// <summary>0..1 for something that takes a while (a bar under the prompt), negative for no bar.</summary>
         public virtual float Progress => -1f;
 

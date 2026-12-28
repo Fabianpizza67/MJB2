@@ -138,6 +138,7 @@ namespace CityGame.Town
             {
                 double now = Clock();
                 FindMovers();
+                Honks(now);
                 for (int i = 0; i < agents.Count; i++)
                 {
                     TownAgent a = agents[i];

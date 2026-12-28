@@ -180,7 +180,7 @@ namespace CityGame.Vehicles
                 return;
             }
             Vector3 from = action == 0 ? counter : PlayerSpot(sender);
-            VehicleEntry car = service.NearestCar(sender, from, action == 0 ? L.GarageReach : 6f);
+            VehicleEntry car = action == 0 ? service.NearestCar(sender, from, L.GarageReach) : service.CarBeside(sender, from, 4f);
             if (action == 0 && (car == null || service.RepairCost(car) <= 0))
             {
                 string mechanic = service.TryMechanic(sender);

@@ -9,6 +9,8 @@ namespace CityGame.Life
     /// <summary>Server: what somebody points at, worked out from where the server has them and where they look. Bodies are measured, walls and cars are hit by a ray.</summary>
     public static class LifeAim
     {
+        /// <summary>Metres from the side of a car to somebody who does something with it.</summary>
+        private const float CarReach = 3f;
         private const float BodyRadius = 0.42f;
         private const float BodyHeight = 1.85f;
 
@@ -98,7 +100,7 @@ namespace CityGame.Life
 
         public static VehicleEntry CarNear(ulong clientId)
         {
-            return VehicleService.Exists && ServerChecks.TryGetPlayer(clientId, out NetworkObject player) ? VehicleService.Current.NearestCar(clientId, player.transform.position, 4f) : null;
+            return VehicleService.Exists && ServerChecks.TryGetPlayer(clientId, out NetworkObject player) ? VehicleService.Current.CarBeside(clientId, player.transform.position, CarReach) : null;
         }
 
         public static bool IsBehind(ulong clientId, ulong other)

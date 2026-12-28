@@ -101,5 +101,8 @@ namespace CityGame.Town
         public ulong driver;
         public bool bike;
         public bool bus;
+
+        /// <summary>The driver has the horn down now.</summary>
+        public bool honks;
     }
 }

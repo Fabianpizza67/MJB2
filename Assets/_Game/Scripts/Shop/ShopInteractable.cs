@@ -50,6 +50,8 @@ namespace CityGame.Shop
 
         public override string Prompt => shop.GetPrompt(this);
 
+        public override bool Forgiving => kind == ShopTargetKind.Counter || kind == ShopTargetKind.Terminal || kind == ShopTargetKind.Register;
+
         public override bool Repeats => shop.Repeats(this);
 
         public override void Interact(bool repeat)

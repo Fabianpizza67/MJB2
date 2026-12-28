@@ -235,7 +235,7 @@ namespace CityGame.CarTrade
                 }
             }
             bool weak = TheftRules.Hash(DutchTime.Day(life.Now()) + "/car/" + car) % 10000 < Rules.away_percent * 100f;
-            return online || weak ? null : "There is a clamp on the steering wheel. Not today.";
+            return online || weak ? null : "The owner is away, this car is safe today";
         }
 
         /// <summary>A car inside a home is only for who got into that home.</summary>

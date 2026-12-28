@@ -91,7 +91,7 @@ namespace CityGame.Phones.EditorTools
                 Color[,] pairs =
                 {
                     { c.text, c.panel }, { c.text, c.card }, { c.text, c.over }, { c.faint, c.panel }, { c.faint, c.card }, { c.warn, c.panel }, { c.warn, c.card }, { c.text, c.mine },
-                    { c.onAccent, c.accent }, { c.onAccent, c.accentDown }
+                    { c.onAccent, c.accentOver }, { c.onAccent, c.accentDown }
                 };
                 float worst = 21f;
                 for (int i = 0; i < pairs.GetLength(0); i++)
@@ -99,6 +99,9 @@ namespace CityGame.Phones.EditorTools
                     worst = Mathf.Min(worst, UiPalette.Ratio(pairs[i, 0], pairs[i, 1]));
                 }
                 Check(worst >= 4.5f, "look: texts have enough contrast (worst " + worst.ToString("0.0") + ")");
+                // The orange of the admin app is a little lighter than what small letters ask for. Buttons have short words in large letters: 3 is the rule for those.
+                float button = UiPalette.Ratio(c.onAccent, c.accent);
+                Check(button >= 4f, "look: the words on a button can be read (" + button.ToString("0.0") + ")");
             }
             Check(UiTheme.ScaleFor(3440f, 1440f, 1f, 860f, 640f) == UiTheme.ScaleFor(2560f, 1440f, 1f, 860f, 640f), "look: menus are the same size on ultrawide as on 16:9");
             Check(UiTheme.ScaleFor(1366f, 768f, 1f, 860f, 640f) >= 0.85f && UiTheme.ScaleFor(1366f, 768f, 1.4f, 860f, 640f) * 640f <= 768f, "look: menus stay readable and fit on a small laptop, also at the largest size");

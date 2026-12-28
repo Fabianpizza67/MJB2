@@ -72,6 +72,40 @@ namespace CityGame.Vehicles
             return best;
         }
 
+        /// <summary>The car somebody stands beside, measured to its sides and not to its middle: the back of a truck is as near as its door.</summary>
+        public VehicleEntry CarBeside(ulong clientId, Vector3 feet, float reach)
+        {
+            if (SeatOf(clientId, out VehicleEntry inside) >= 0)
+            {
+                return inside;
+            }
+            VehicleEntry best = null;
+            float least = reach;
+            foreach (VehicleEntry entry in byNetwork.Values)
+            {
+                if (entry.net == null || !entry.net.IsSpawned)
+                {
+                    continue;
+                }
+                VehicleModelConfig model = VehicleConfigStore.Current.Model(entry.modelIndex);
+                float d = Beside(entry.net.transform.InverseTransformPoint(feet), model.width * 0.5f, model.length * 0.5f);
+                if (d < least)
+                {
+                    least = d;
+                    best = entry;
+                }
+            }
+            return best;
+        }
+
+        /// <summary>Metres from a point to the side of a car, in its own space, seen from above. 0 inside. Far away when it is on another floor.</summary>
+        public static float Beside(Vector3 local, float halfWidth, float halfLength)
+        {
+            float x = Mathf.Max(0f, Mathf.Abs(local.x) - halfWidth);
+            float z = Mathf.Max(0f, Mathf.Abs(local.z) - halfLength);
+            return Mathf.Abs(local.y) > 3f ? float.MaxValue : Mathf.Sqrt(x * x + z * z);
+        }
+
         /// <summary>Pays for a full tank (petrol station) or a full battery (charger). Returns what to tell the player.</summary>
         public string TryRefill(ulong clientId, VehicleEntry entry, bool charger)
         {

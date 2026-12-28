@@ -456,26 +456,26 @@ namespace CityGame.Town
                 movers.Add(new TownMover
                 {
                     at = s.position, velocity = new Vector3(s.velocity.x, 0f, s.velocity.y), speed = s.velocity.magnitude, yaw = s.yaw, halfWidth = net.Model.width * 0.5f,
-                    halfLength = net.Model.length * 0.5f, car = net, driver = net.Driver
+                    halfLength = net.Model.length * 0.5f, car = net, driver = net.Driver, honks = net.Driver != VehicleSeats.Empty && (net.Lamps & VehicleLamps.Horn) != 0
                 });
             }
             for (int i = 0; i < BusNet.All.Count; i++)
             {
-                AddRide(BusNet.All[i].Now, 1.3f, 4.6f, BusNet.All[i].Driver, false);
+                AddRide(BusNet.All[i].Now, 1.3f, 4.6f, BusNet.All[i].Driver, false, BusNet.All[i].Honks);
             }
             life.Bikes.FindRidden(ridden);
             for (int i = 0; i < ridden.Count; i++)
             {
-                AddRide(ridden[i].net.Now, 0.35f, 0.9f, ridden[i].rider, true);
+                AddRide(ridden[i].net.Now, 0.35f, 0.9f, ridden[i].rider, true, ridden[i].net.Rings);
             }
         }
 
-        private void AddRide(in RideState s, float halfWidth, float halfLength, ulong driver, bool bike)
+        private void AddRide(in RideState s, float halfWidth, float halfLength, ulong driver, bool bike, bool honks)
         {
             movers.Add(new TownMover
             {
                 at = s.Position, velocity = Quaternion.Euler(0f, s.yaw, 0f) * Vector3.forward * s.speed, speed = Mathf.Abs(s.speed), yaw = s.yaw, halfWidth = halfWidth, halfLength = halfLength, driver = driver,
-                bike = bike, bus = !bike
+                bike = bike, bus = !bike, honks = honks
             });
         }
     }

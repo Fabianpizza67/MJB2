@@ -55,6 +55,11 @@ namespace CityGame.Town
         public double nextIdea;
         public double nextEmote;
 
+        // Somebody honks: where they go to be out of the way, from when on, and how long they stay there.
+        public Vector3 waySpot;
+        public double wayFrom;
+        public double wayUntil;
+
         // A group, a bench or a shop.
         public TownGroup group;
         public Vector3 spot;

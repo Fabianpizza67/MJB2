@@ -178,6 +178,7 @@ namespace CityGame.Bikes
             switch ((RideKey)key)
             {
                 case RideKey.Bell when sender == Driver:
+                    rangAt = Time.time;
                     BellRpc();
                     break;
                 case RideKey.Lights when sender == Driver:
@@ -190,6 +191,11 @@ namespace CityGame.Bikes
         }
 
         // ---------------------------------------------------------------- every computer
+
+        private float rangAt = -10f;
+
+        /// <summary>Server: the bell rang just now.</summary>
+        public bool Rings => Time.time - rangAt < 0.6f;
 
         public void RequestLock()
         {

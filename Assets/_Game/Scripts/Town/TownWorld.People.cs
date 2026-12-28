@@ -108,6 +108,11 @@ namespace CityGame.Town
         private void Walk(TownAgent a, WalkBrain b, float dt, double now)
         {
             a.now.speed = 0f;
+            if (now < b.wayUntil && now >= b.wayFrom && MakesWay(a, b, dt))
+            {
+                Dodge(a, b, dt, now);
+                return;
+            }
             switch (b.state)
             {
                 case WalkState.Walk:
@@ -405,6 +410,7 @@ namespace CityGame.Town
             b.step = 0;
             b.aside = Vector3.zero;
             b.crossing = false;
+            b.wayUntil = 0d;
             b.state = WalkState.Walk;
             b.nextIdea = Clock() + Rand(6f, 25f);
             a.now.pose = TownPose.Free;

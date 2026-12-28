@@ -3284,3 +3284,21 @@ How it works now:
 - **Changed in the live data:** two rented buildings got their storage crate, a police car that was stored in the water moved to a parking place, and cars have the longer text for their windows. Money is the same.
 - **Rollback copies:** see SERVER.md. `game.old` became `kept-protocol23-gameold`, `previous5` became `kept-protocol19`, and the oldest nightly was renamed to `kept-city-20261224-204705.sql.gz`.
 - **Not tested:** logging in to the live server with build 19, the Mac and Linux clients, the update from build 18 by the button, and a courier until the goods arrive.
+
+## Build 20: small fixes and new graphics (decisions made while unattended, 28 December 2026)
+
+### Small fixes
+- **The orange of the menus** is now `#C4613F`, the "terracotta" of the admin app's `colors.xml` (its icon and notifications). That file also has `#B4532F` for the widget buttons, but the game already had `#B4552F`, which looks the same, so that could not be the change that was asked for. `#B4532F` is used when the mouse is over a button. White letters on the new orange have a contrast of about 4.1, enough for the large letters on buttons.
+- **No colour shift:** the menus are drawn after the camera's post-processing and the project has no HDR screen output, so grading and bloom cannot touch them. This was reasoned from how they are drawn, not measured on a screen.
+- **Desks and cars** are found by looking roughly at them (within 3 m, 42 degrees to the side), not only by hitting them exactly. Never through a wall. What stands on a desk stays reachable by looking straight at it. When a desk was only found this way, the left mouse button still uses the thing in your hand; E uses the desk.
+- **Car reach** (repair kit, items for cars) is measured to the side of the car and not to its middle, so long vehicles work from every side. The server uses the same rule.
+- **Horn:** people in the strip in front of the car step aside, onto the pavement when there is one. People who are chatting move as a group and go on talking. Works for cars, buses and bike bells.
+
+### Ultra, Auto and the frame rate
+- **Ultra counts as High** for all older code (`QualityTier.Current`), and `QualityTier.Ultra` asks for the extra things. So nothing that knows three levels had to change.
+- **Auto** is on as long as the player never picked a level. Old settings that are exactly what the game itself would choose count as "never picked". Picking a level turns Auto off; the settings window has a switch to turn it on again.
+- **When Ultra comes on:** the slowest 5% of the frames on High must take less than 4.3 ms of real work (230 FPS), twice 10 seconds long, in the city with no menu open. Ultra asks up to about twice as much, so this leaves room for 120. It goes back to High when Ultra takes more than 7.9 ms (126 FPS), at once when it is far too slow. After two tries that failed on the same graphics card and window size it stops trying. Computers that do not tell how long the graphics card works stay on High.
+- **Auto starts at High again after every start** and measures again, because the screen or the computer may have changed.
+- **Frame rate:** "Screen" (default) follows the screen, so 200 on a 200 Hz screen. Also 60, 120, 200 or no limit.
+- **Motion blur** has its own switch, off by default, and only exists on High and Ultra. It only blurs when the camera moves.
+- **No temporal anti-aliasing on Ultra:** the instanced trees and the walking people have no motion vectors, so they would leave trails. Ultra uses 4x MSAA plus SMAA.

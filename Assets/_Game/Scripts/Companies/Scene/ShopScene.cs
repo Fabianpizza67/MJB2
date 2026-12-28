@@ -243,9 +243,15 @@ namespace CityGame.Companies.Scene
             }
         }
 
+        /// <summary>A register: shelves and tables stand side by side, so those have to be looked at.</summary>
+        private bool register;
+
+        public override bool Forgiving => register;
+
         public void Set(long company, int number, Fitting f)
         {
             building = number;
+            register = f.kind == FittingKind.Register;
             table = f.kind == FittingKind.Table ? f.id : 0;
             string page = f.kind == FittingKind.Register ? "till:" : f.kind == FittingKind.Table ? "table:" : f.places.Length > 0 ? "shelf:" : "station:";
             key = page + company + "." + f.id;

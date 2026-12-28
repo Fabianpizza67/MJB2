@@ -16,6 +16,9 @@ namespace CityGame.Housing.Scene
 
         public override string Prompt => HomePlacing.Active ? null : seats == 0 ? prompt : PlayerPose.Local != null && PlayerPose.Local.IsSeated ? "Stand up" : "Sit down";
 
+        /// <summary>Cupboards, desks and tables. A chair is only meant when somebody looks at it.</summary>
+        public override bool Forgiving => seats == 0;
+
         public void Set(HomePiece piece, FurnitureDesign d)
         {
             id = piece.id;

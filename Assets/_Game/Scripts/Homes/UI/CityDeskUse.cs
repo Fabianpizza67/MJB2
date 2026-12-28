@@ -8,6 +8,8 @@ namespace CityGame.Homes.UI
     {
         public DeskSpec Desk { get; set; }
 
+        public override bool Forgiving => true;
+
         public override string Prompt
         {
             get

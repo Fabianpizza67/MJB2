@@ -13,6 +13,8 @@ namespace CityGame.Characters.World
 
         protected abstract CivicStation Station { get; }
 
+        public override bool Forgiving => true;
+
         protected virtual void OnEnable()
         {
             stationCollider = GetComponent<Collider>();

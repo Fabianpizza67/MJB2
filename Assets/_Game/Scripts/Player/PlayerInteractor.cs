@@ -1,4 +1,5 @@
 using CityGame.Core;
+using CityGame.Life;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -15,6 +16,7 @@ namespace CityGame.Player
         public const float Reach = 2.6f;
         private const float HoldDelay = 0.35f;
         private const float RepeatInterval = 0.15f;
+        private const float AssistSeconds = 0.08f;
         private static readonly RaycastHit[] Hits = new RaycastHit[24];
 
         [SerializeField] private InputActionAsset controls;
@@ -47,6 +49,21 @@ namespace CityGame.Player
 
         /// <summary>The Interactable currently aimed at, or null.</summary>
         public Interactable Target { get; private set; }
+
+        /// <summary>The target is only near the middle of the screen (see AimAssist).</summary>
+        public bool Assisted { get; private set; }
+
+        private Interactable assist;
+        private float assistAt;
+
+        /// <summary>
+        /// This press of the interact action is for the target and not for the thing in the hand. The mouse button uses what is in the hand when somebody
+        /// only looks near a desk or car; E still uses the desk.
+        /// </summary>
+        public bool TakesInteract(bool holding)
+        {
+            return Target != null && (!Assisted || !Target.UsesEnterKey && !(holding && interactAction.activeControl != null && interactAction.activeControl.device is Mouse));
+        }
 
         public override void OnNetworkSpawn()
         {
@@ -85,6 +102,10 @@ namespace CityGame.Player
                 return;
             }
 
+            if (!Target.UsesEnterKey && !TakesInteract(PlayerLife.Local != null && PlayerLife.Local.Status.item != 0))
+            {
+                return;
+            }
             InputAction action = Target.UsesEnterKey ? enterAction : interactAction;
             if (action.WasPressedThisFrame())
             {
@@ -114,7 +135,9 @@ namespace CityGame.Player
             float distance = float.MaxValue;
             for (int i = 0; i < count; i++)
             {
-                if (Hits[i].distance < distance && Hits[i].collider.transform != self)
+                Collider c = Hits[i].collider;
+                // An area that nobody can see and that does nothing here never hides a desk behind it.
+                if (Hits[i].distance < distance && c.transform != self && (!c.isTrigger || c.TryGetComponent(out Interactable _)))
                 {
                     distance = Hits[i].distance;
                     nearest = Hits[i].collider;
@@ -126,6 +149,25 @@ namespace CityGame.Player
         private Deck.DeckTarget onBoard;
 
         private Interactable FindTarget()
+        {
+            Interactable aimed = Aimed();
+            Assisted = false;
+            if (aimed != null || controller.OnDeck != null)
+            {
+                assist = null;
+                assistAt = 0f;
+                return aimed;
+            }
+            if (Time.unscaledTime >= assistAt)
+            {
+                assistAt = Time.unscaledTime + AssistSeconds;
+                assist = AimAssist.Find(playerCamera.transform, transform);
+            }
+            Assisted = assist != null && assist.isActiveAndEnabled;
+            return Assisted ? assist : null;
+        }
+
+        private Interactable Aimed()
         {
             if (controller.OnDeck != null)
             {

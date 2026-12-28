@@ -107,7 +107,7 @@ namespace CityGame.Life.UI
             {
                 net.Ask(LifeAsk.Give, heldSlot, 1);
             }
-            else if (HeldSlot >= 0 && interact.WasPressedThisFrame() && view.HasControl && (PlayerInteractor.Local == null || PlayerInteractor.Local.Target == null))
+            else if (HeldSlot >= 0 && interact.WasPressedThisFrame() && view.HasControl && (PlayerInteractor.Local == null || !PlayerInteractor.Local.TakesInteract(true)))
             {
                 ItemDef held = LifeClient.ItemAt(heldSlot);
                 if (held != null && held.Eatable)

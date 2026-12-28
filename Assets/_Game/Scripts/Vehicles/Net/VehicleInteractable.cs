@@ -32,6 +32,8 @@ namespace CityGame.Vehicles
 
         public override bool Repeats => OffWheels;
 
+        public override bool Forgiving => true;
+
         public override float Progress => OffWheels && net.PushProgress > 0f ? net.PushProgress : -1f;
 
         public override string Prompt

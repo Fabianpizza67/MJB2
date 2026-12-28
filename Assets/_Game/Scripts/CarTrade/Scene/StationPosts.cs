@@ -13,6 +13,8 @@ namespace CityGame.CarTrade.Scene
 
         public override string Prompt => prompt;
 
+        public override bool Forgiving => true;
+
         public void Set(FillingStation station, int post)
         {
             key = "pump:" + station.id + "." + post;

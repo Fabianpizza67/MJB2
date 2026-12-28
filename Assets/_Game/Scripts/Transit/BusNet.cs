@@ -236,8 +236,14 @@ namespace CityGame.Transit
             return doors.Value ? new RideCommand { brake = true, turn = command.turn } : command;
         }
 
+        private float hornAt = -10f;
+
+        /// <summary>Server: the horn sounded just now.</summary>
+        public bool Honks => Time.time - hornAt < 0.6f;
+
         public void ServerHorn()
         {
+            hornAt = Time.time;
             SoundRpc(0);
         }
 
