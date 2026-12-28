@@ -3398,3 +3398,74 @@ The farms, the beach, rooms and the inside of cars were only looked at in the ed
 - **The login check ran on a hidden desktop,** because somebody was playing on this computer. Only the window and session values it wrote itself were put back. Putting back all saved settings, as before, would have thrown away keys that were changed in the game meanwhile.
 - Build 20 is also in `Builds\Build-20-kept`.
 - **Not tested:** a real shifter, the update from build 20 by the button, the Mac and Linux clients.
+
+## Build 22: injuries, the hospital and drugs (decisions made while unattended, 28 December 2026)
+
+The request pointed to earlier decisions about the hospital, drugs and dying in this file. There were none; only the rule for collapsing (in "Phone and health"). So everything below was decided in this build.
+
+### Injuries
+
+- **Six body parts, four kinds** (bruise, cut, break, head injury), each light, serious or very bad. Any hit of 5 or more can leave one; what kind depends on the cause. Damage itself is still counted as before, only the bar is gone.
+- **What they do:** a leg makes somebody limp and stops running; an arm shakes the aim and cannot lift crates; the head blurs. Bleeding takes health and gets worse every 3 minutes until it is bandaged.
+- **Running has breath now** (40 seconds), because "endless stamina" and "less stamina" need something to work on. A bar for it only shows while it is not full.
+- **No health bar.** A red glow grows in from the edges of the screen. The number is still on the server for the rules and the admins.
+- **Health no longer grows back all the way** with an injury: to 60 with a serious one, 85 with a light one.
+- **Blur** makes the picture itself smaller instead of adding an effect, so it costs Low nothing.
+- **Sickness:** food that has gone off makes sick 7 times out of 10, for 6 minutes. After 12 minutes of rain (faster at night and in a storm) somebody has a cold for 8 minutes.
+- **New players, first hour:** other people cannot hurt them, and their own accidents never take them below 25 health. Drowning is still the old short blackout, without losing money.
+- **Logged out:** the body that stays behind can only be knocked out, for 60 seconds. The owner hears it when they come back.
+- **Dying:** nobody dies for good. No health left means lying on the ground, then the hospital. Cash in the pockets is dropped as before (anybody can take it for 5 minutes); the bank and all things stay.
+
+### On the ground, and the ambulance
+
+- After 3 minutes somebody is brought to the hospital. Giving up is possible after 5 seconds. While a player helps, carries or drives them the time stops, for at most 7 more minutes.
+- **No doctor at work:** the ambulance of the town comes after about 12 seconds and takes a minute. With a doctor at work it stays away, so players get the chance.
+- **Doctors are the medics too.** A separate job would leave too few people for each.
+- Anybody can carry somebody and put them in any car with a free seat. A badly hurt driver lets go of the wheel and cannot drive.
+- **The ambulance** is a van that only doctors at work can drive. It is never for sale and cannot be broken into. Two stand at the hospital. The stretcher comes out of its back.
+
+### The hospital
+
+- It stands on the Postlaan (number 25), beside the food bank, on ground that was free. A few parking places along the street made room for the entrances. The upper floors are only there on the outside.
+- The sign is a white cross on green and nobody's emblem.
+- **Doctor:** a course (EUR 250, 5 minutes) and an exam of six timing bars, then the chief says yes or no. Without an answer in two days, or without a chief, the town says yes. Pay is EUR 100 to 200 a day, by the number of treatments and how well they went.
+- **Chief:** one. EUR 500 a day, 25 more for every day of work, up to 850. A free place goes to a doctor who worked three days and asks for it. A chief who does not work for 14 days is a doctor again.
+- **Treatment:** scan first, then a game for each injury: stitches are many and quick, a bone is few and exact, a bandage is easy. The score decides the healing time: from half as long to more than one and a half times as long. Below a third it has to be done again.
+- **Healing after treatment:** about 4 minutes for something light, 9 for serious, 15 for very bad. Without treatment five times as long. It goes on in a hospital bed while logged out.
+- **The doctor of the town** treats everything when no player works: slower, and 25% more expensive.
+- **Bill:** EUR 15 for the visit, 20 for the ambulance, 10 or 25 per injury, never more than 150. It comes from the bank and always leaves EUR 100 there; the town pays the rest. Nobody is sent away.
+- **Pharmacy:** first aid kit EUR 25, bandage 6, pills 9. A kit stops all bleeding and gives health up to 55, but the injury stays.
+- **People of the town** get hurt about every 5 minutes, two at a time at most, and only while a doctor is at work.
+
+### Drugs
+
+- **Three invented ones:** Zwirl (runs faster), Grumm (feels almost no pain) and Lumo (never out of breath). Plants, colours and effects belong to nothing real.
+- **Punch harder is ready but not used:** there is no punching in the game. The effect exists in `DrugEffect.Punch` with its number; no drug has it.
+- **Growing:** a tent takes about an hour and wants water every 20 minutes. Dry plants stand still and give less. **Cooking:** four timing bars; the score gives one, two or three stars, or it burns. Stars make the boost longer, the crash shorter and the price higher.
+- **Where:** in a home one lives in or a building of the own company, four pieces at most. They are put down like other things and are gone when the home or building is given up.
+- **Boost** 4 to 10 seconds, **crash** 2 to 10 minutes: slow, shaky and blurry. Two at once also hurts.
+- **Addiction** at five times within a short time; it fades in one to two days. Then a wave of 50 seconds comes about every 9 minutes. The hospital helps for EUR 120.
+- **Nothing flashes.** All effects move slowly. "Reduce visual effects" in the settings leaves only a light colour.
+- Drugs cannot be sold in shops, on the market or to other companies.
+
+### Selling and the police
+
+- **From hand to hand:** the seller offers one portion for a price in the menu with people (Q), the buyer says yes there. Cash only, and only the two of them see it.
+- **There are no clubs,** so that way of selling was left out.
+- **The dealer** stands at the side wall of Loods H at the docks. That is not on the map. They sell seeds, tents and tables and buy 20 portions a day for EUR 5 each, more with stars.
+- **People of the town:** 6 in 100 buy, at EUR 11, six a day at most. Of the others about a third calls the police.
+- **Police (players):** drug test (45 minutes back), pat-down (only says that there is something), search (needs hands up or handcuffs; takes the drugs, gives a fine). From five portions it counts as dealing. A dog smells people within 5 metres and labs within 16 metres, through walls, and then officers may go into that building for 10 minutes.
+- **A raid** takes every tent and table, gives a fine, and ten minutes in a cell when the owner is there. No new kind of punishment: it all goes through the fines, records and cells that exist.
+- **What a cheater can see:** a computer only hears about tents and tables within 40 metres.
+
+### Numbers and admins
+
+- Every time, price and chance is in `life.config.json` (blocks `medical` and `drugs`) and in F10, tabs "Hospital numbers" and "Drug numbers". A change in F10 counts at once and is kept in the database.
+- `setjob <name> doctor` and `chief` work too; there can still be only one chief.
+
+### Found by the tests on the way
+
+- The page of the dealer had the same name as the one of the car dealer, so one of the two would not have opened.
+- Selling from hand to hand stopped with an error on the server.
+- The ambulance changed gear above the red line, and had too many triangles from far away.
+- The note about going back was wrong: a day of a doctor that is not paid yet stops an older server (see SERVER.md).

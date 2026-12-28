@@ -141,6 +141,7 @@ to 1020 and from z -365 to 105; the sea is all around it.
 | Police station | Raadhuislaan 1 | (698, -67) |
 | Post office | Raadhuislaan 3 | (760, -67) |
 | Food bank | Postlaan 1 | (828, -67) |
+| Hospital | Postlaan 25 | (870, -56), front to the south; ambulances on the west side |
 | Harbour office | Containerweg 2 | (906, 65) |
 | Ferry terminal | Loodskade 2 | (826, 65) |
 | Cargo quay | - | (1004, 60) |

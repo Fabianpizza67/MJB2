@@ -157,3 +157,12 @@ Only a client update: the server stays build 20 and build 20 clients can still l
 
 - H-shifter: taking the stick out of reverse is neutral, like the other gears.
 - A gear that was refused (clutch up, too fast) goes in as soon as it can, while the stick is still there.
+
+## Build 22 (protocol 26)
+
+Injuries, the hospital and drugs. **Not published yet.** New messages and a new vehicle, so everybody needs the new client **and** the server has to be new: publish the clients first and deploy the server straight after it.
+
+- One migration, by itself at the start of the server: `037_hospital_drugs.sql` adds six tables. Nothing that exists changes.
+- No settings have to change. New ones are in `life.config.example.json` under `medical` and `drugs`; a server without them uses the same numbers. New offences are added to an older list by themselves.
+- `vehicles.config.example.json` has the ambulance. A server with its own older file gets it from the built-in list.
+- Going back: see "Going back to before build 22" in [SERVER.md](SERVER.md). One line has to be run first.

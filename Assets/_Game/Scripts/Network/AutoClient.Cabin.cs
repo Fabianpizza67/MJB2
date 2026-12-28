@@ -54,7 +54,7 @@ namespace CityGame.Network
             switch (words[0])
             {
                 default:
-                    yield return TheftStep(words);
+                    yield return MedicalStep(words);
                     yield break;
             }
         }

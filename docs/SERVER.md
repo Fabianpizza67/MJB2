@@ -549,6 +549,14 @@ Numbers in the block `furniture`: `workbench_cents` (18000), `showroom_cents` (8
 
 `town.escape_seconds` (25) and `town.hunt_seconds` (50) in `life.config.json`: somebody has escaped when no officer has seen them for the two together, 75 seconds. For serious crimes the second one counts one and a half times, so 100 seconds. Lower `hunt_seconds` for shorter chases; 0 is about as short as in build 15.
 
+### Going back to before build 22
+
+Build 22 is protocol 26 with migration 037, which only adds six tables. Players need build 21 again after going back. Make a backup first. Stop the new server, then run this line, because an older server does not know the jobs of the hospital and would stop at the daily pay of a day that is not paid yet (pay those days by hand if there are any):
+
+    UPDATE duty_days SET paid = 1 WHERE job IN ('doctor', 'chief') AND paid = 0;
+
+Then start the old server. Everybody is simply healthy there. First aid kits, seeds and drugs wait in the database, and ambulances are not there.
+
 ### Going back to before build 20
 
 Build 20 (protocol 25) is live since 28 December 2026.
@@ -704,6 +712,21 @@ This is game protocol 21 (build 14). There is no migration. Publish the client f
 Live since 24 December 2026. **In that first version the settings of the tab "Town" only count until the server restarts:** it kept them in a file in its own folder, where the service may not write.
 From migration 021 on they are in the database. The block `town` of `life.config.json` is the default: a number counts until that same setting is changed in F10, on the console or in the admin app, also when
 the file is edited later. To follow the file again: stop the server, `DELETE FROM town_settings;` and start it. The migration runs by itself and only adds a table; the server of build 14 still starts on it.
+
+### Hospital and drugs
+
+| Command | What it does |
+|---|---|
+| `hospital` | who works there, who is hurt, and which beds are taken |
+| `injure <name> [part] [kind] [1-3]` | an injury to try things out: `head`, `chest`, `leftarm`, `rightarm`, `leftleg`, `rightleg`; `bruise`, `cut`, `break`, `concussion` |
+| `treat <name>` | takes all injuries and sickness away |
+| `makedoctor <name>`, `makechief <name>` | gives the job without a course; a new chief makes the old one a doctor |
+| `townpatient [street]` | somebody of the town needs a doctor now |
+| `drugs` | all plant tents and lab tables, and who is addicted |
+| `sober <name>` | ends what somebody took, and the addiction |
+| `townrules medical_`, `townrules drugs_` | all numbers; `townrule <name> <number>` changes one, `townrule <name> file` puts it back |
+
+They are also under F10: "Hospital", "Hospital numbers", "Drugs" and "Drug numbers". The numbers are in the blocks `medical` and `drugs` of `life.config.json`; a file without them works with the defaults.
 
 ### The private admin API
 
