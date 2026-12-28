@@ -1,3 +1,5 @@
-- H-shifter: taking the stick out of reverse now puts the car in neutral, just like the other gears
-- Full manual: if a gear was refused because the clutch was up, it goes in as soon as you press the clutch. The stick and the car no longer stay in different gears
-- Reverse on the keyboard and the controller works as before
+- Injuries: cuts, broken bones and head injuries now slow you down, shake your aim or blur your view. There is no health bar any more: a red glow shows how bad it is
+- A hospital on the Postlaan with a pharmacy, ambulances and beds. Become a doctor, or the one chief of the hospital
+- Badly hurt? Lie down and wait for help, get carried to a car, or give up and wake up in the hospital. New players are safe for their first hour
+- Three invented drugs to grow, cook and sell: a short boost, then a long crash. Too much makes you addicted
+- Police can test, search and raid, with sniffer dogs. "Less visual effects" in the settings makes them calmer

@@ -3445,7 +3445,7 @@ The request pointed to earlier decisions about the hospital, drugs and dying in 
 - **Where:** in a home one lives in or a building of the own company, four pieces at most. They are put down like other things and are gone when the home or building is given up.
 - **Boost** 4 to 10 seconds, **crash** 2 to 10 minutes: slow, shaky and blurry. Two at once also hurts.
 - **Addiction** at five times within a short time; it fades in one to two days. Then a wave of 50 seconds comes about every 9 minutes. The hospital helps for EUR 120.
-- **Nothing flashes.** All effects move slowly. "Reduce visual effects" in the settings leaves only a light colour.
+- **Nothing flashes.** All effects move slowly. "Less visual effects when hurt, sick or on drugs" in the settings leaves only a light colour.
 - Drugs cannot be sold in shops, on the market or to other companies.
 
 ### Selling and the police
