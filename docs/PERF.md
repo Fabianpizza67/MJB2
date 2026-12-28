@@ -487,9 +487,9 @@ What Low has now: a simpler light calculation for the city, a dark spot under pe
 
 **Not measured on a real i3 laptop.** From these numbers such a laptop should need roughly 7 to 15 ms per frame (45 frames per second is 22 ms). That is an estimate.
 
-## Build 20 (new graphics): nothing measured yet
+## Build 20 (new graphics): only Ultra on one PC is known
 
-No frame rate was measured for build 20, on any level or computer. The numbers above are of older builds and do not hold for Medium, High and Ultra any more: those draw much more now (clouds, reflections, rooms behind windows, grass, rounded people).
+On 28 December 2026 the owner ran the frame rate test on a PC with an RTX 4070 at 3440 x 1440: on Ultra the slowest 1% was 163 to 227 frames per second. The goal was at least 120. Nothing was measured on other levels of build 20 or on weaker computers. The numbers above are of older builds and do not hold for Medium, High and Ultra any more: those draw much more now (clouds, reflections, rooms behind windows, grass, rounded people).
 
 **To measure it:**
 

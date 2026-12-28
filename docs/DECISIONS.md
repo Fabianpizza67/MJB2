@@ -3367,3 +3367,15 @@ How it works now:
 A test game was built from a separate copy of the project and took 20 pictures without a window: the crossing downtown by day, in the rain, at night and in the rain at night, and the square, on all four levels. No missing or pink materials and no shader errors in its log. It showed one fault that the editor pictures did not: when the weather changed, clouds got torn dark edges, because the clear sky of a moment ago counted as black. That is repaired.
 
 The farms, the beach, rooms and the inside of cars were only looked at in the editor. The frame rate test itself was not run.
+
+## Build 20 published and twenty-fourth deployment: still protocol 25 (decisions made while unattended)
+
+- **Published** on 28 December 2026 as release v20 with `tools\publish-update.cmd`, and **deployed** right after it, without a migration. Nobody was online; the server was away for about 7 seconds. No branch was pushed; firewall, nginx, router, Docker and the four settings files were left alone.
+- **Protocol 25 stays:** no network message, prefab or scene changed since build 19, and the server only got two small rules. So build 19 can still log in, and its players see the update window with "Later".
+- **The frame rate test is not in the release:** the code files of all four builds were searched for it. The same search does find it in the frame rate test build.
+- The script stopped at its last step because GitHub's public "latest" address was slow, as with earlier builds; 26 seconds later it was right. Checked without logging in: build 20, size and sha256 of all three archives. No Discord webhook is set, so nothing was posted.
+- **On a copy of the live database** build 19 and build 20 changed exactly the same: three cars that were left on the road went to a parking place, as at every start. The admin API was tried there with a made up owner.
+- **New lines in the server log:** "AsyncResourceUpload failed." twice, before the server itself starts. They probably come from the new textures, which a machine without a graphics card cannot load. Memory and processor use are the same as with build 19.
+- **Pictures of the login screen look too bright** when they are taken with PrintWindow while Windows HDR is on: everything is 3.4 times as bright. Worked back, the orange is `#C4613F` as it should be.
+- **Rollback copies:** see SERVER.md. `game.old` became `kept-protocol24-gameold`, `previous5` became `kept-protocol20`, and the oldest nightly was renamed to `kept-city-20261225-090214.sql.gz`. Build 19 is also in `Builds\Build-19-kept`.
+- **Not tested:** logging in to the live server with build 20, build 19 and 20 playing together, the Mac and Linux clients, and the update from build 19 by the button.

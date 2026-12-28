@@ -551,11 +551,12 @@ Numbers in the block `furniture`: `workbench_cents` (18000), `showroom_cents` (8
 
 ### Going back to before build 20
 
+Build 20 (protocol 25) is live since 28 December 2026.
 Build 20 is protocol 25 like build 19 and has no migration. The server of build 19 runs on the same database, and players can keep build 20.
 
 ### Going back to before build 19
 
-Build 19 (protocol 25) is live since 27 December 2026.
+Build 19 (protocol 25) was live from 27 December 2026 until build 20 replaced it on 28 December.
 Build 19 is protocol 25, so players need build 18 again after going back. The server of build 18 runs on the same database: migration 035 only makes a column wider and 036 only adds two tables. Make a backup first. What to know:
 
 - A car that is at the chop shop is simply back where it was sold.
@@ -609,11 +610,11 @@ This is game protocol 17 (build 8) with migrations `016_companies.sql` and `017_
 **Going back:** put the old server program and the old clients back; companies, shops and licences then wait in the database. On the old server "Return my cars" at the
 test lot also takes cars that were bought. Every file has the `DROP TABLE` line for when you want the tables gone, after a backup. Tried on a copy of the real database: the protocol 16 server runs on it.
 
-Live from 23 December 2026 until protocol 19 replaced it the same day. Rollback copies on the VM, since protocol 25:
-`/opt/cityserver.previous` is protocol 24 (build 18), `previous2` protocol 23 (build 17), `previous3` protocol 22 (build 15), `previous4` protocol 21 (build 14), `previous5` protocol 20 (build 13). Older ones:
-`/opt/cityserver.kept-protocol19`, `kept-protocol17-admin` (with the admin API), `kept-protocol17` (without it), `kept-protocol16`, `kept-protocol15`, `kept-protocol14`, `kept-protocol13`, `kept-protocol12`, `kept-protocol11`, `kept-protocol10`, `kept-protocol8` and `kept-protocol7`. The names with
-`-gameold` are second copies of the version in their name. The backup from just before protocol 25 is `predeploy-build19-20261227-150221.sql.gz`, the one of the moment of the update
-`city-20261227-154929.sql.gz`, both in `/var/backups/cityserver`. **Before every update:** `update-server.sh` throws `/opt/cityserver/game.old` away, so move that folder first if it has to stay.
+Live from 23 December 2026 until protocol 19 replaced it the same day. Rollback copies on the VM, since build 20:
+`/opt/cityserver.previous` is protocol 25 (build 19), `previous2` protocol 24 (build 18), `previous3` protocol 23 (build 17), `previous4` protocol 22 (build 15), `previous5` protocol 21 (build 14). Older ones:
+`/opt/cityserver.kept-protocol20` (build 13), `kept-protocol19`, `kept-protocol17-admin` (with the admin API), `kept-protocol17` (without it), `kept-protocol16`, `kept-protocol15`, `kept-protocol14`, `kept-protocol13`, `kept-protocol12`, `kept-protocol11`, `kept-protocol10`, `kept-protocol8` and `kept-protocol7`. The names with
+`-gameold` are second copies of the version in their name. The backup from just before build 20 is `predeploy-build20-20261228-162403.sql.gz`, the one of the moment of the update
+`city-20261228-163531.sql.gz`, both in `/var/backups/cityserver`. **Before every update:** `update-server.sh` throws `/opt/cityserver/game.old` away, so move that folder first if it has to stay.
 To go back: stop the service, move `/opt/cityserver/game` aside, copy `/opt/cityserver.previous` to `/opt/cityserver/game` with `cp -a`,
 and start the service. The database can stay as it is. Players then also need the old client.
 
