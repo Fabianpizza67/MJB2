@@ -3468,4 +3468,11 @@ The request pointed to earlier decisions about the hospital, drugs and dying in 
 - The page of the dealer had the same name as the one of the car dealer, so one of the two would not have opened.
 - Selling from hand to hand stopped with an error on the server.
 - The ambulance changed gear above the red line, and had too many triangles from far away.
+- The store room and the pharmacy were a quarter of all triangles of the hospital. The inside is now 74,000 triangles, twice the town hall. On Low it is only made close to the door, so nothing changes for the rest of the city.
 - The note about going back was wrong: a day of a doctor that is not paid yet stops an older server (see SERVER.md).
+- Getting out of a hospital bed gave one error in the camera, found with real clients: the bed was already gone when the camera looked for it. The same could happen after being led by an officer.
+
+### Tried with real clients
+
+- A local server and two clients without a screen, on a scratch database: renting a home, a tent and seeds, selling from hand to hand, the dealer, injuries, going down, giving up, the scan, stitches and a bone, the bill, the police with test, pat-down, search, fine and dog, and a restart with the crash, the tent and the healing still there. No errors in the logs at the end.
+- Windows and menus are drawn in a way that no hidden picture can catch, so how they look was not checked.

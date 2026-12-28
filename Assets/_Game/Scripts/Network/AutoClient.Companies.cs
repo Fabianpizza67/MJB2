@@ -147,7 +147,7 @@ namespace CityGame.Network
                 }
                 case "bar":
                 {
-                    MenuRow now = shownPage != null && shownPage.bar > 0f ? shownPage.rows.Find(r => r.text == "Now!") : null;
+                    MenuRow now = shownPage != null && shownPage.bar > 0f ? shownPage.rows.Find(r => r.text == "Now!" || (r.act ?? string.Empty).StartsWith("stop ", System.StringComparison.Ordinal)) : null;
                     if (now == null)
                     {
                         Say("bar: no bar is running");

@@ -8,7 +8,7 @@ namespace CityGame.Network
 {
     /// <summary>
     /// Steps of the test client for injuries and drugs: body (what the screen of this player knows about the own body), useitem (takes an item in the hand and
-    /// uses it), giveup (on the ground), labs (tents and tables that are drawn here), wounds (how many patches of blood, bruises and bandages are drawn).
+    /// uses it), giveup (on the ground), labs (tents and tables that are drawn here), wounds (the visible injuries of everybody near).
     /// </summary>
     public partial class AutoClient
     {
@@ -55,12 +55,14 @@ namespace CityGame.Network
                     break;
                 case "wounds":
                 {
-                    int seen = 0;
-                    foreach (MeshRenderer patch in FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
+                    // Without a screen no bodies are drawn, so this is what the server told about them.
+                    string seen = string.Empty;
+                    foreach (PlayerLife person in FindObjectsByType<PlayerLife>(FindObjectsSortMode.None))
                     {
-                        seen += patch.enabled && patch.name == "Wound" ? 1 : 0;
+                        LifeStatus status = person.Status;
+                        seen += (person.IsOwner ? " own " : " other ") + status.wounds + (status.Has(LifeStatus.DownFlag) ? " down" : string.Empty) + (status.bed != 0 ? " bed " + status.bed : string.Empty) + ";";
                     }
-                    Say("wounds " + seen);
+                    Say("wounds" + seen);
                     break;
                 }
                 default:

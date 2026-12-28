@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using CityGame.Core;
 using CityGame.Drugs;
 using CityGame.Drugs.Scene;
 using Unity.Netcode;
@@ -99,10 +98,7 @@ namespace CityGame.Life
         [Rpc(SendTo.SpecifiedInParams)]
         private void LabRpc(long id, byte look, Vector3 at, float yaw, RpcParams to)
         {
-            if (!HeadlessMode.Active)
-            {
-                LabScene.Set(id, look, at, yaw);
-            }
+            LabScene.Set(id, look, at, yaw);
         }
 
         [Rpc(SendTo.SpecifiedInParams)]

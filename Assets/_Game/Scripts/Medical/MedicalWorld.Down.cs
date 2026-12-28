@@ -241,7 +241,7 @@ namespace CityGame.Medical
                 if (AtWork(player))
                 {
                     page.Button("Examine and treat them", "med treat " + hurt.owner);
-                    page.Button("Put them on the stretcher", "med carry " + hurt.owner);
+                    page.Button(StretcherNear(player) ? "Put them on the stretcher" : "Carry them (a stretcher is in the ambulance)", "med carry " + hurt.owner);
                 }
                 else
                 {

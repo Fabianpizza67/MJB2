@@ -80,7 +80,7 @@ namespace CityGame.Life
 
         public Vector3 SeatPosition => officer != null ? officer.TransformPoint(place) : before;
         public float SeatYaw => officer != null ? officer.eulerAngles.y + turn : 0f;
-        public Transform EyeAnchor => eye.transform;
+        public Transform EyeAnchor => eye != null ? eye.transform : null;
         public Transform Vehicle => officer;
         public Vector3 DoorPoint => eye.transform.position;
         public float LookUp => -70f;
