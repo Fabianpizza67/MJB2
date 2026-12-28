@@ -43,6 +43,7 @@ namespace CityGame.Vehicles.EditorTools
                     Rolling(shifter);
                     Unseen(shifter);
                     KeysAndController(shifter);
+                    WheelBeside(shifter);
                 }
                 Rim();
             }
@@ -256,6 +257,35 @@ namespace CityGame.Vehicles.EditorTools
             Drive(6, clutch);
             InputSystem.QueueStateEvent(keys, new KeyboardState());
             Drive(6, clutch);
+        }
+
+        /// <summary>
+        /// A wheel and a shifter that each have their own cable. The game stores the first button as "of any joystick", so the first button of
+        /// the wheel would be first gear as well.
+        /// </summary>
+        private static void WheelBeside(TestShifterDevice shifter)
+        {
+            using (TestShifterDevice wheel = new TestShifterDevice("Test Wheel", 0x044F, 0xB696))
+            {
+                Bind("Gear1", "Wheel", "<Joystick>/trigger");
+                wheel.Hold(0);
+                GetIn(GearMode.Sequential);
+                Put(shifter, 1);
+                bool first = VehicleWheelInput.Instance.Device == wheel.Device && In(1);
+                Put(shifter, 3);
+                bool third = In(3);
+                Put(wheel, 1);
+                bool held = In(3);
+                Put(wheel, 0);
+                Check(first && third && held && In(3), "the first button of the wheel does not take the car out of the gear of the shifter");
+                Put(shifter, R);
+                Put(wheel, 1);
+                bool reverse = In(-1);
+                Put(shifter, 0);
+                Check(reverse && In(0), "with that button held, taken out of reverse it is neutral and not first");
+                Put(wheel, 0);
+                Bind("Gear1", "Wheel", shifter.Path(1));
+            }
         }
 
         /// <summary>Buttons on the wheel itself: loose ones pick, but a shifter that is plugged into the wheel is a stick.</summary>

@@ -96,7 +96,7 @@ namespace CityGame.Vehicles
                 return false;
             }
             // A loose button on the rim of the wheel only picks reverse. A shifter that is plugged into the wheel has the other gears there too.
-            return control.device != VehicleWheelInput.Instance.Device || HasGears(control.device);
+            return control.device != VehicleWheelInput.Instance.Device || GearsOn(control.device) > 0 && !BesideTheShifter(control.device);
         }
 
         private GearShift Wanted()
@@ -120,7 +120,7 @@ namespace CityGame.Vehicles
                 controls = gears[g].controls;
                 for (int i = 0; i < controls.Count; i++)
                 {
-                    if (!(controls[i].device is Keyboard) && controls[i].IsPressed())
+                    if (!(controls[i].device is Keyboard) && controls[i].IsPressed() && !BesideTheShifter(controls[i].device))
                     {
                         return g + 1;
                     }
@@ -129,8 +129,35 @@ namespace CityGame.Vehicles
             return None;
         }
 
-        private bool HasGears(InputDevice device)
+        /// <summary>
+        /// The first button of a shifter is stored as "the first button of any joystick", so the same button on the wheel means first gear too.
+        /// True for the wheel when another device has more of the gears: then that one is the shifter.
+        /// </summary>
+        private bool BesideTheShifter(InputDevice device)
         {
+            if (device != VehicleWheelInput.Instance.Device)
+            {
+                return false;
+            }
+            int own = GearsOn(device);
+            for (int g = 0; g < gears.Length; g++)
+            {
+                var controls = gears[g].controls;
+                for (int i = 0; i < controls.Count; i++)
+                {
+                    InputDevice other = controls[i].device;
+                    if (other != device && !(other is Keyboard) && !(other is Gamepad) && !(other is Pointer) && GearsOn(other) > own)
+                    {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        private int GearsOn(InputDevice device)
+        {
+            int count = 0;
             for (int g = 0; g < gears.Length; g++)
             {
                 var controls = gears[g].controls;
@@ -138,11 +165,12 @@ namespace CityGame.Vehicles
                 {
                     if (controls[i].device == device)
                     {
-                        return true;
+                        count++;
+                        break;
                     }
                 }
             }
-            return false;
+            return count;
         }
     }
 }
