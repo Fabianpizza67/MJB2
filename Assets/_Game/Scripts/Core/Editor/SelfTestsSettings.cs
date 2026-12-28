@@ -12,16 +12,53 @@ namespace CityGame.Core.EditorTools
     public static class SelfTestsSettings
     {
         // Shadow distances from the map part 4 lighting presets (docs/DECISIONS.md).
-        private static readonly float[] ExpectedShadowDistance = { 20f, 40f, 80f };
-        private static readonly int[] ExpectedMsaa = { 1, 2, 4 };
-        private static readonly bool[] ExpectedSoftShadows = { false, false, true };
-        private static readonly bool[] ExpectedHdr = { false, false, true };
+        private static readonly float[] ExpectedShadowDistance = { 20f, 40f, 80f, 140f };
+        private static readonly int[] ExpectedMsaa = { 1, 2, 4, 4 };
+        private static readonly bool[] ExpectedSoftShadows = { false, false, true, true };
+        private static readonly bool[] ExpectedHdr = { false, false, true, true };
+
+        /// <summary>Pictures of so many milliseconds until the judge says something, or null after two minutes.</summary>
+        private static UltraJudge.Answer After(UltraJudge judge, float milliseconds, float frameSeconds, float most = 120f)
+        {
+            for (float t = 0f; t < most; t += frameSeconds)
+            {
+                UltraJudge.Answer answer = judge.Add(milliseconds, frameSeconds);
+                if (answer != UltraJudge.Answer.Wait)
+                {
+                    return answer;
+                }
+            }
+            return UltraJudge.Answer.Wait;
+        }
+
+        private static void Ultra()
+        {
+            UltraJudge strong = new UltraJudge();
+            strong.Restart(false);
+            SelfTests.Check(After(strong, 2.6f, 0.005f) == UltraJudge.Answer.TryUltra, "a very strong computer gets Ultra");
+            strong.Restart(true);
+            SelfTests.Check(After(strong, 5f, 0.005f) == UltraJudge.Answer.Wait, "and keeps it at 200 FPS");
+            SelfTests.Check(After(strong, 9f, 0.009f) == UltraJudge.Answer.BackToHigh && strong.Refused, "below 120 FPS it goes back to High");
+            strong.Restart(false);
+            SelfTests.Check(After(strong, 2.6f, 0.005f) == UltraJudge.Answer.Wait, "and it does not go up and down all the time");
+            UltraJudge fair = new UltraJudge();
+            fair.Restart(false);
+            SelfTests.Check(After(fair, 6f, 1f / 60f) == UltraJudge.Answer.Wait, "a good computer stays on High");
+            UltraJudge silent = new UltraJudge();
+            silent.Restart(false);
+            SelfTests.Check(After(silent, 0f, 0.005f) == UltraJudge.Answer.Wait, "a graphics card that does not tell its time stays on High");
+            FrameRateLimit.For(0, out int wait, out int most);
+            SelfTests.Check(wait == 1 && most == -1, "as many pictures as the screen shows, also 200");
+            FrameRateLimit.For(3, out wait, out most);
+            SelfTests.Check(wait == 0 && most == 200, "a limit of 200 is possible on every screen");
+            SelfTests.Check(QualityTier.ForLevel(3) == GraphicsPreset.Ultra && QualityTier.Current <= GraphicsPreset.High, "Ultra counts as High for everything that knows three levels");
+        }
 
         public static void Run()
         {
             string[] names = QualitySettings.names;
-            SelfTests.Check(names.Length == 3 && names[0] == "Low" && names[1] == "Medium" && names[2] == "High",
-                "quality levels are exactly Low, Medium, High (found: " + string.Join(", ", names) + ")");
+            SelfTests.Check(names.Length == 4 && names[0] == "Low" && names[1] == "Medium" && names[2] == "High" && names[3] == "Ultra",
+                "quality levels are exactly Low, Medium, High, Ultra (found: " + string.Join(", ", names) + ")");
 
             int originalLevel = QualitySettings.GetQualityLevel();
             float[] originalScales = new float[names.Length];
@@ -32,7 +69,7 @@ namespace CityGame.Core.EditorTools
 
             try
             {
-                for (int p = 0; p < 3; p++)
+                for (int p = 0; p < names.Length; p++)
                 {
                     GraphicsPreset preset = (GraphicsPreset)p;
                     string label = GraphicsSettings.PresetNames[p];
@@ -50,9 +87,9 @@ namespace CityGame.Core.EditorTools
                     SelfTests.Check(urp.supportsSoftShadows == ExpectedSoftShadows[p], label + " soft shadows " + ExpectedSoftShadows[p]);
                     SelfTests.Check(urp.supportsHDR == ExpectedHdr[p], label + " HDR " + ExpectedHdr[p]);
                     SelfTests.Check(Mathf.Approximately(urp.renderScale, 0.75f), label + " takes the resolution scale");
-                    // Only High pays for the depth texture (its water reads scene depth, map part 6); no level copies colour.
-                    SelfTests.Check(urp.supportsCameraDepthTexture == (preset == GraphicsPreset.High) && !urp.supportsCameraOpaqueTexture,
-                        label + " depth texture only on High, no opaque texture");
+                    // Only High and Ultra pay for the depth texture (its water reads scene depth, map part 6); no level copies colour.
+                    SelfTests.Check(urp.supportsCameraDepthTexture == (preset >= GraphicsPreset.High) && !urp.supportsCameraOpaqueTexture,
+                        label + " depth texture only on High and Ultra, no opaque texture");
                 }
             }
             finally
@@ -82,7 +119,8 @@ namespace CityGame.Core.EditorTools
             SelfTests.Check(Mathf.Approximately(AutoResolution.Next(0.7f, 0.7f, 2f), 0.7f), "it never gets bigger than the player chose");
             SelfTests.Check(GraphicsSettings.DetectPreset("Apple M3", 5461) == GraphicsPreset.High, "Apple M3 detects High");
             SelfTests.Check(GraphicsSettings.ViewDistances[0] == 150f && GraphicsSettings.ViewDistances[1] == 300f &&
-                            GraphicsSettings.ViewDistances[2] == 600f, "view distances 150 / 300 / 600 m");
+                            GraphicsSettings.ViewDistances[2] == 600f && GraphicsSettings.ViewDistances[3] == 900f, "view distances 150 / 300 / 600 / 900 m");
+            Ultra();
 
             GameObject settings = GameObject.Find("Settings");
             SelfTests.Check(settings != null && settings.GetComponent<GraphicsSettings>() != null &&

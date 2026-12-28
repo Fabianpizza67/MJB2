@@ -105,7 +105,7 @@ namespace CityGame.World.EditorTools
                 {
                     continue;
                 }
-                bool high = QualityTier.ForLevel(level) == GraphicsPreset.High;
+                bool high = QualityTier.ForLevel(level) >= GraphicsPreset.High;
                 SelfTests.Check(asset.supportsCameraDepthTexture == high, "depth texture only on High (level " + level + ")");
                 SelfTests.Check(asset.maxAdditionalLightsCount >= StreetLightPool.LightCounts[Mathf.Min(level, 2)] || high,
                     "level " + level + " allows enough additional lights for its pool");

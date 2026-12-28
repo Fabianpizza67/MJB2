@@ -8,23 +8,26 @@ namespace CityGame.Settings
     {
         Low = 0,
         Medium = 1,
-        High = 2
+        High = 2,
+        Ultra = 3
     }
 
     /// <summary>
-    /// Applies and stores the player's graphics choices: quality preset (URP quality level Low, Medium or High),
+    /// Applies and stores the player's graphics choices: quality preset (URP quality level Low, Medium, High or Ultra),
     /// resolution scale (URP render scale, 50-100 %) and view distance (camera far plane).
-    /// Saved with PlayerPrefs. On the very first start the preset is detected from the GPU.
+    /// Saved with PlayerPrefs. As long as the player never chose a level the game does (<see cref="Auto"/>): first from the GPU, and Ultra only after
+    /// measuring (AutoLevel).
     /// The camera settings follow whichever camera is Camera.main (menu camera or the local player camera).
     /// </summary>
     public class GraphicsSettings : MonoBehaviour, CityGame.Core.IVisualOnly
     {
-        public static readonly float[] ViewDistances = { 150f, 300f, 600f };
-        public static readonly string[] PresetNames = { "Low", "Medium", "High" };
+        public static readonly float[] ViewDistances = { 150f, 300f, 600f, 900f };
+        public static readonly string[] PresetNames = { "Low", "Medium", "High", "Ultra" };
         public const float MinRenderScale = 0.5f;
         public const float MaxRenderScale = 1f;
 
         private const string KeyPreset = "graphics.preset";
+        private const string KeyAuto = "graphics.auto";
         private const string KeyRenderScale = "graphics.renderScale";
         private const string KeyViewDistance = "graphics.viewDistance";
         private const int LowMemoryMegabytes = 2048;
@@ -48,6 +51,9 @@ namespace CityGame.Settings
         public float ViewDistance => ViewDistances[viewDistanceIndex];
         public bool WasAutoDetected { get; private set; }
 
+        /// <summary>The game chooses the level. Off as soon as the player picks one.</summary>
+        public bool Auto { get; private set; }
+
         /// <summary>First-start rule: graphics that are built into the processor or less than 2 GB of graphics memory get Low, the rest High.</summary>
         public static GraphicsPreset DetectPreset(string graphicsDeviceName, int graphicsMemoryMegabytes)
         {
@@ -65,7 +71,7 @@ namespace CityGame.Settings
             return plain.Contains("intel") || plain.Contains("radeon graphics") || plain.Contains("radeon vega") && !plain.Contains("frontier") || plain.Contains("microsoft basic");
         }
 
-        /// <summary>Default view distance for a preset: Low 150 m, Medium 300 m, High 600 m.</summary>
+        /// <summary>Default view distance for a preset: Low 150 m, Medium 300 m, High 600 m, Ultra 900 m.</summary>
         public static int DefaultViewDistanceIndex(GraphicsPreset preset)
         {
             return (int)preset;
@@ -118,6 +124,7 @@ namespace CityGame.Settings
             Load();
             Apply();
             gameObject.AddComponent<AutoResolution>();
+            gameObject.AddComponent<AutoLevel>();
         }
 
         private void OnDestroy()
@@ -150,7 +157,30 @@ namespace CityGame.Settings
             }
         }
 
+        /// <summary>The player chose a level: from now on the game leaves it alone.</summary>
         public void SetPreset(GraphicsPreset newPreset)
+        {
+            Auto = false;
+            Use(newPreset);
+        }
+
+        /// <summary>The game chooses again, starting with what fits this graphics card.</summary>
+        public void SetAuto()
+        {
+            Auto = true;
+            Use(DetectPreset(SystemInfo.graphicsDeviceName, SystemInfo.graphicsMemorySize));
+        }
+
+        /// <summary>For AutoLevel: another level without this being a choice of the player.</summary>
+        internal void StepTo(GraphicsPreset newPreset)
+        {
+            if (Auto)
+            {
+                Use(newPreset);
+            }
+        }
+
+        private void Use(GraphicsPreset newPreset)
         {
             preset = newPreset;
             viewDistanceIndex = DefaultViewDistanceIndex(newPreset);
@@ -184,6 +214,7 @@ namespace CityGame.Settings
         private void Apply()
         {
             ApplyQuality(preset, renderScale);
+            FrameRateLimit.Apply();
             ApplyCamera(Camera.main);
         }
 
@@ -198,8 +229,11 @@ namespace CityGame.Settings
             UniversalAdditionalCameraData data = camera.GetUniversalAdditionalCameraData();
             if (data != null)
             {
-                data.renderPostProcessing = preset == GraphicsPreset.High;
-                data.antialiasing = AntialiasingMode.None;
+                data.renderPostProcessing = preset >= GraphicsPreset.High;
+                // On top of MSAA, which does not see edges inside textures and lamps.
+                data.antialiasing = preset == GraphicsPreset.Ultra ? AntialiasingMode.SubpixelMorphologicalAntiAliasing : AntialiasingMode.None;
+                data.antialiasingQuality = AntialiasingQuality.High;
+                data.dithering = preset >= GraphicsPreset.High;
             }
         }
 
@@ -211,19 +245,30 @@ namespace CityGame.Settings
                 renderScale = MaxRenderScale;
                 viewDistanceIndex = DefaultViewDistanceIndex(preset);
                 WasAutoDetected = true;
+                Auto = true;
                 Debug.Log("Graphics auto-detected: " + PresetNames[(int)preset] + " (" + SystemInfo.graphicsDeviceName +
                           ", " + SystemInfo.graphicsMemorySize + " MB)");
                 Save();
                 return;
             }
 
-            preset = (GraphicsPreset)Mathf.Clamp(PlayerPrefs.GetInt(KeyPreset), 0, 2);
+            preset = (GraphicsPreset)Mathf.Clamp(PlayerPrefs.GetInt(KeyPreset), 0, PresetNames.Length - 1);
             renderScale = Mathf.Clamp(PlayerPrefs.GetFloat(KeyRenderScale, MaxRenderScale), MinRenderScale, MaxRenderScale);
             viewDistanceIndex = Mathf.Clamp(PlayerPrefs.GetInt(KeyViewDistance, DefaultViewDistanceIndex(preset)), 0, ViewDistances.Length - 1);
+            // Older versions did not write down who chose the level. What is still exactly what the game itself would choose was not chosen by the player.
+            GraphicsPreset own = DetectPreset(SystemInfo.graphicsDeviceName, SystemInfo.graphicsMemorySize);
+            Auto = PlayerPrefs.GetInt(KeyAuto, preset == own && viewDistanceIndex == DefaultViewDistanceIndex(own) && renderScale >= MaxRenderScale ? 1 : 0) == 1;
+            if (Auto && preset == GraphicsPreset.Ultra)
+            {
+                // Measured again every time: the computer or the screen may have changed.
+                preset = own;
+                viewDistanceIndex = DefaultViewDistanceIndex(own);
+            }
         }
 
         private void Save()
         {
+            PlayerPrefs.SetInt(KeyAuto, Auto ? 1 : 0);
             PlayerPrefs.SetInt(KeyPreset, (int)preset);
             PlayerPrefs.SetFloat(KeyRenderScale, renderScale);
             PlayerPrefs.SetInt(KeyViewDistance, viewDistanceIndex);

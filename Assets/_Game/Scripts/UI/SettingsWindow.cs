@@ -16,7 +16,7 @@ namespace CityGame.UI
         private const float LeastHeight = 560f;
         private const float WindowWidth = 460f;
         private const float WindowHeight = 820f;
-        private static readonly string[] DistanceLabels = { "150 m", "300 m", "600 m" };
+        private static readonly string[] DistanceLabels = { "150 m", "300 m", "600 m", "900 m" };
         private static readonly string[] LevelLabels = { "1", "2", "3", "4", "5" };
         private static readonly string[] PartsLabels = { "Auto", "Off", "Low", "Full" };
         private static readonly string[] MirrorLabels = { "Auto (still on Low)", "Still", "Real" };
@@ -166,6 +166,18 @@ namespace CityGame.UI
             {
                 graphics.SetPreset((GraphicsPreset)newPreset);
             }
+            bool auto = GUILayout.Toggle(graphics.Auto, " Let the game choose (Ultra only when it measures 120 FPS or more)");
+            if (auto != graphics.Auto)
+            {
+                if (auto)
+                {
+                    graphics.SetAuto();
+                }
+                else
+                {
+                    graphics.SetPreset(graphics.Preset);
+                }
+            }
 
             GUILayout.Space(8f);
             GUILayout.Label("Resolution scale: " + Mathf.RoundToInt(graphics.RenderScale * 100f) + " %");
@@ -176,10 +188,10 @@ namespace CityGame.UI
             }
             if (graphics.Preset == GraphicsPreset.Low)
             {
-                bool auto = GUILayout.Toggle(AutoResolution.On, " Lower it by itself when the game is slow (now " + Mathf.RoundToInt(AutoResolution.Scale * 100f) + " %)");
-                if (auto != AutoResolution.On)
+                bool lower = GUILayout.Toggle(AutoResolution.On, " Lower it by itself when the game is slow (now " + Mathf.RoundToInt(AutoResolution.Scale * 100f) + " %)");
+                if (lower != AutoResolution.On)
                 {
-                    AutoResolution.On = auto;
+                    AutoResolution.On = lower;
                 }
             }
 
@@ -190,6 +202,22 @@ namespace CityGame.UI
             if (newDistance != distance)
             {
                 graphics.SetViewDistance(newDistance);
+            }
+
+            GUILayout.Space(12f);
+            GUILayout.Label("Frame rate");
+            int limit = FrameRateLimit.Choice;
+            int newLimit = GUILayout.Toolbar(limit, FrameRateLimit.Labels, UiTheme.Choice);
+            if (newLimit != limit)
+            {
+                FrameRateLimit.Choice = newLimit;
+            }
+
+            GUILayout.Space(8f);
+            bool blur = GUILayout.Toggle(MotionBlurSetting.On, graphics.Preset >= GraphicsPreset.High ? " Motion blur" : " Motion blur (only on High and Ultra)");
+            if (blur != MotionBlurSetting.On)
+            {
+                MotionBlurSetting.On = blur;
             }
 
             GUILayout.Space(12f);

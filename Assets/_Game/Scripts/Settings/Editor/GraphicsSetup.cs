@@ -11,7 +11,7 @@ namespace CityGame.Settings.EditorTools
 {
     /// <summary>
     /// City/Setup Graphics: creates the lean URP renderer (Low, Medium), the High renderer (Forward+ with light
-    /// SSAO), the Low/Medium/High URP assets and quality levels, the light post-processing profile (tone
+    /// SSAO), the Low/Medium/High/Ultra URP assets and quality levels, the light post-processing profile (tone
     /// mapping, subtle bloom, vignette, colour grading driven by QualityLighting), and the scene objects
     /// "PostProcessing" and "Settings".
     /// Safe to run again: assets are updated in place, scene objects are deleted and recreated.
@@ -23,6 +23,7 @@ namespace CityGame.Settings.EditorTools
         private const string TemplateAsset = "Assets/Settings/PC_RPAsset.asset";
         private const string RendererPath = Folder + "/URP_Renderer.asset";
         private const string HighRendererPath = Folder + "/URP_Renderer_High.asset";
+        private const string UltraRendererPath = Folder + "/URP_Renderer_Ultra.asset";
         private const string ProfilePath = Folder + "/PostProcess_Light.asset";
         private const string ControlsPath = "Assets/_Game/Settings/Controls.inputactions";
         private const string PlayerPrefabPath = "Assets/_Game/Prefabs/Player.prefab";
@@ -37,6 +38,7 @@ namespace CityGame.Settings.EditorTools
             public bool hdr;
             public int lightsPerObject;
             public bool highRenderer;
+            public bool ultraRenderer;
         }
 
         private static readonly PresetSpec[] Specs =
@@ -44,10 +46,30 @@ namespace CityGame.Settings.EditorTools
             new PresetSpec { shadowDistance = 20f, cascades = 1, shadowResolution = 1024, softShadows = false, msaa = 1, hdr = false, lightsPerObject = 4 },
             new PresetSpec { shadowDistance = 40f, cascades = 2, shadowResolution = 2048, softShadows = false, msaa = 2, hdr = false, lightsPerObject = 8 },
             new PresetSpec { shadowDistance = 80f, cascades = 4, shadowResolution = 2048, softShadows = true, msaa = 4, hdr = true, lightsPerObject = 8, highRenderer = true },
+            new PresetSpec { shadowDistance = 140f, cascades = 4, shadowResolution = 4096, softShadows = true, msaa = 4, hdr = true, lightsPerObject = 8, highRenderer = true, ultraRenderer = true },
         };
 
         [MenuItem("City/Setup Graphics", priority = 20)]
         public static void Setup()
+        {
+            VolumeProfile profile = SetupLevels();
+            SetupScene(profile);
+            TagPlayerCamera();
+
+            AssetDatabase.SaveAssets();
+            Debug.Log("Graphics setup done: quality levels " + string.Join(", ", QualitySettings.names));
+        }
+
+        /// <summary>Only the assets and quality levels; the scene and the player stay as they are. Also for a hidden Unity.</summary>
+        [MenuItem("City/Setup Graphics Levels Only", priority = 21)]
+        public static void SetupLevelsOnly()
+        {
+            SetupLevels();
+            AssetDatabase.SaveAssets();
+            Debug.Log("Graphics levels done: " + string.Join(", ", QualitySettings.names));
+        }
+
+        private static VolumeProfile SetupLevels()
         {
             if (!AssetDatabase.IsValidFolder(Folder))
             {
@@ -55,21 +77,17 @@ namespace CityGame.Settings.EditorTools
             }
 
             UniversalRendererData renderer = CreateRenderer();
-            UniversalRendererData highRenderer = HighRendererSetup.Create(RendererPath, HighRendererPath);
+            UniversalRendererData highRenderer = HighRendererSetup.Create(RendererPath, HighRendererPath, false);
+            UniversalRendererData ultraRenderer = HighRendererSetup.Create(RendererPath, UltraRendererPath, true);
             UniversalRenderPipelineAsset[] assets = new UniversalRenderPipelineAsset[Specs.Length];
             for (int i = 0; i < Specs.Length; i++)
             {
-                assets[i] = CreatePipelineAsset(GraphicsSettings.PresetNames[i], Specs[i], Specs[i].highRenderer ? highRenderer : renderer);
+                assets[i] = CreatePipelineAsset(GraphicsSettings.PresetNames[i], Specs[i], Specs[i].ultraRenderer ? ultraRenderer : Specs[i].highRenderer ? highRenderer : renderer);
             }
             SetupQualityLevels(assets);
             UnityEngine.Rendering.GraphicsSettings.defaultRenderPipeline = assets[(int)GraphicsPreset.High];
 
-            VolumeProfile profile = CreateProfile();
-            SetupScene(profile);
-            TagPlayerCamera();
-
-            AssetDatabase.SaveAssets();
-            Debug.Log("Graphics setup done: quality levels " + string.Join(", ", QualitySettings.names));
+            return CreateProfile();
         }
 
         /// <summary>Copy of the template renderer in plain Forward mode with no renderer features (no SSAO).</summary>
@@ -134,7 +152,7 @@ namespace CityGame.Settings.EditorTools
             so.FindProperty("m_Cascade2Split").floatValue = 0.3f;
             so.FindProperty("m_Cascade4Split").vector3Value = new Vector3(0.08f, 0.22f, 0.5f);
             so.FindProperty("m_SoftShadowsSupported").boolValue = spec.softShadows;
-            so.FindProperty("m_SoftShadowQuality").intValue = 2; // medium, only used when soft shadows are on
+            so.FindProperty("m_SoftShadowQuality").intValue = spec.ultraRenderer ? 3 : 2; // high or medium, only used when soft shadows are on
             so.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(asset);
             return asset;
@@ -211,6 +229,12 @@ namespace CityGame.Settings.EditorTools
             Vignette vignette = AddComponent<Vignette>(profile);
             vignette.intensity.Override(0.18f);
             vignette.smoothness.Override(0.4f);
+            // Off here; QualityLighting turns it on for who wants it (MotionBlurSetting). In the profile so that its shader goes into the build.
+            MotionBlur blur = AddComponent<MotionBlur>(profile);
+            blur.mode.Override(MotionBlurMode.CameraOnly);
+            blur.quality.Override(MotionBlurQuality.Medium);
+            blur.intensity.Override(0f);
+            blur.clamp.Override(0.04f);
 
             EditorUtility.SetDirty(profile);
             return profile;

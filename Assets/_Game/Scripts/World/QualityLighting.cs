@@ -30,6 +30,8 @@ namespace CityGame.World
         private Volume volume;
         private ColorAdjustments colorAdjustments;
         private WhiteBalance whiteBalance;
+        private MotionBlur motionBlur;
+        private const float BlurStrength = 0.35f;
         private ReflectionProbe[] probes = new ReflectionProbe[0];
 
         private float appliedElevation = float.NaN;
@@ -61,6 +63,7 @@ namespace CityGame.World
                 VolumeProfile profile = volume.profile; // runtime copy, the asset stays untouched
                 profile.TryGet(out colorAdjustments);
                 profile.TryGet(out whiteBalance);
+                profile.TryGet(out motionBlur);
             }
             GameObject probeRoot = GameObject.Find(ProbeRootName);
             if (probeRoot != null)
@@ -91,6 +94,11 @@ namespace CityGame.World
             Camera camera = Camera.main;
             float far = camera != null ? camera.farClipPlane : CityGame.Settings.GraphicsSettings.ViewDistances[0];
             GraphicsPreset preset = QualityTier.Current;
+            float blur = MotionBlurSetting.On ? BlurStrength : 0f;
+            if (motionBlur != null && motionBlur.intensity.value != blur)
+            {
+                motionBlur.intensity.Override(blur);
+            }
             if (appliedOnce && preset == appliedPreset && Mathf.Abs(far - appliedFar) < 0.5f
                 && Mathf.Abs(elevation - appliedElevation) < 0.05f)
             {

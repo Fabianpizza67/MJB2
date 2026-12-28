@@ -9,13 +9,13 @@ namespace CityGame.Settings.EditorTools
     /// <summary>
     /// The High preset's renderer: a copy of the lean renderer in Forward+ (no per-object light limit, so all
     /// 16 pooled street lights show) with one renderer feature, light Screen Space Ambient Occlusion
-    /// (half resolution, low intensity). Low and Medium keep the plain Forward renderer without features.
+    /// (half resolution; Ultra uses the full size). Low and Medium keep the plain Forward renderer without features.
     /// </summary>
     public static class HighRendererSetup
     {
         private const string SsaoTypeName = "UnityEngine.Rendering.Universal.ScreenSpaceAmbientOcclusion";
 
-        public static UniversalRendererData Create(string basePath, string path)
+        public static UniversalRendererData Create(string basePath, string path, bool ultra)
         {
             if (AssetDatabase.LoadAssetAtPath<UniversalRendererData>(path) == null)
             {
@@ -39,7 +39,7 @@ namespace CityGame.Settings.EditorTools
             so.FindProperty("m_RenderingMode").intValue = 2; // Forward+
             so.FindProperty("m_DepthPrimingMode").intValue = 0;
 
-            ScriptableRendererFeature ssao = CreateSsao();
+            ScriptableRendererFeature ssao = CreateSsao(ultra);
             if (ssao != null)
             {
                 AssetDatabase.AddObjectToAsset(ssao, renderer);
@@ -55,7 +55,7 @@ namespace CityGame.Settings.EditorTools
             return renderer;
         }
 
-        private static ScriptableRendererFeature CreateSsao()
+        private static ScriptableRendererFeature CreateSsao(bool ultra)
         {
             Type type = typeof(UniversalRendererData).Assembly.GetType(SsaoTypeName);
             if (type == null)
@@ -66,11 +66,11 @@ namespace CityGame.Settings.EditorTools
             ScriptableRendererFeature feature = (ScriptableRendererFeature)ScriptableObject.CreateInstance(type);
             feature.name = "LightSSAO";
             SerializedObject so = new SerializedObject(feature);
-            SetFloat(so, "m_Settings.Intensity", 0.6f);
-            SetFloat(so, "m_Settings.DirectLightingStrength", 0.15f);
-            SetFloat(so, "m_Settings.Radius", 0.3f);
+            SetFloat(so, "m_Settings.Intensity", ultra ? 1.1f : 0.9f);
+            SetFloat(so, "m_Settings.DirectLightingStrength", 0.2f);
+            SetFloat(so, "m_Settings.Radius", ultra ? 0.45f : 0.35f);
             SetFloat(so, "m_Settings.Falloff", 60f);
-            SetBool(so, "m_Settings.Downsample", true);
+            SetBool(so, "m_Settings.Downsample", !ultra);
             SetBool(so, "m_Settings.AfterOpaque", false);
             so.ApplyModifiedPropertiesWithoutUndo();
             return feature;
