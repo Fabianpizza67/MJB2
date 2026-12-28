@@ -11,7 +11,7 @@ namespace CityGame.World
     public static class StreetLooks
     {
         private const string TemplatePath = "World/Street";
-        private static readonly string[] Bare = { "Kerb_Grey", "Slab_Concrete", "Stone_Light", "Concrete_Planter" };
+        private static readonly string[] Bare = { "Kerb_Grey", "Slab_Concrete", "Stone_Light", "Concrete_Planter", "Iron_Dark", "Hedge_Green" };
 
         private struct Look
         {
@@ -158,6 +158,12 @@ namespace CityGame.World
                 case "Slab_Concrete":
                 case "Concrete_Planter":
                     look = new Look { light = new Color(1.02f, 1f, 0.95f), smooth = 0.2f, wet = 1f, puddles = name == "Slab_Concrete" ? 0.6f : 0f, bump = 1f, spots = 1.1f };
+                    break;
+                case "Iron_Dark":
+                    look = new Look { light = Grey(1.1f), smooth = 0.38f, wet = 0.6f, bump = 1f, spots = 0.8f };
+                    break;
+                case "Hedge_Green":
+                    look = new Look { light = Grey(1.1f), smooth = 0.3f, wet = 0.5f, bump = 0f, spots = 0f, grass = 2f };
                     break;
                 case "Stone_Light":
                     look = new Look { light = Grey(1f), smooth = 0.25f, wet = 0.8f, bump = 1f, spots = 0.8f };

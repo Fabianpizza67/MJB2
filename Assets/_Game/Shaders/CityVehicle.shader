@@ -34,11 +34,17 @@ Shader "CityGame/Vehicle"
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
-            #pragma multi_compile_fragment _ _SHADOWS_SOFT
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
+            #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
+            #pragma target 3.5
             #pragma multi_compile_fragment _ _CAR_GLOSS
             #pragma multi_compile_fog
 
+            #if defined(_CAR_GLOSS)
+            #include "CityPbr.hlsl"
+            #else
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #endif
 
             struct Attributes
             {
@@ -73,6 +79,23 @@ Shader "CityGame/Vehicle"
             half4 Frag(Varyings input) : SV_Target
             {
                 half3 n = normalize(input.normalWS);
+                #if defined(_CAR_GLOSS)
+                // High and Ultra: paint under clear lacquer. It mirrors the sky, the street and the houses that are in the picture, by day and by night.
+                CitySurface s = (CitySurface)0;
+                s.albedo = input.color.rgb * lerp(1.0h, 0.80h, saturate(dot(input.color.rgb, half3(0.3h, 0.6h, 0.1h))));
+                s.normal = n;
+                s.smooth = lerp(0.28h, 0.93h, input.color.a);
+                s.occlusion = 1.0h;
+                s.emission = _Emission.rgb;
+                s.mirror = input.color.a > 0.7h ? 0.85h : 0.0h;
+                // Drops that stand on the paint.
+                [branch] if (_CityWetness > 0.05h && n.y > 0.2h && distance(input.positionWS, _WorldSpaceCameraPos) < 12.0)
+                {
+                    s.normal = normalize(n + half3((half2)CityNoise2(input.positionWS.xz * 95.0).xy - 0.5h, 0.0h).xzy * (0.16h * _CityWetness));
+                }
+                half3 paint = CityLit(s, input.positionWS, input.positionCS);
+                return half4(CityHaze(paint, input.positionWS, ComputeFogFactor(TransformWorldToHClip(input.positionWS).z)), 1.0h);
+                #else
                 float4 shadowCoord = TransformWorldToShadowCoord(input.positionWS);
                 Light sun = GetMainLight(shadowCoord);
                 half3 light = SampleSH(n) + sun.color * (saturate(dot(n, sun.direction)) * sun.shadowAttenuation);
@@ -93,22 +116,15 @@ Shader "CityGame/Vehicle"
                 half3 color = input.color.rgb * light * 0.96h;
                 half3 viewDir = normalize(GetWorldSpaceViewDir(input.positionWS));
                 half fresnel = pow(1.0h - saturate(dot(n, viewDir)), 4.0h);
-                // Paint: a sharper sky reflection and a small sun highlight; plastic and rubber stay matte.
-                half roughness = lerp(0.9h, 0.2h, gloss);
-                #if defined(_CAR_GLOSS)
-                // High: the surroundings in the paint, also a little where it is looked at straight on.
-                color += GlossyEnvironmentReflection(reflect(-viewDir, n), roughness, 1.0h) * ((0.04h + 0.05h * gloss + (0.1h + 0.5h * gloss) * fresnel)
-                    // The picture of the surroundings was made by day.
-                    * lerp(1.0h, 0.08h, (half)_CarGlow.y));
-                #else
+                // Paint gets the sky along its edges and a small sun highlight; plastic and rubber stay matte.
                 // Low and Medium: the light of the sky along the edges, without reading a reflection picture.
                 color += SampleSH(half3(0.0h, 1.0h, 0.0h)) * ((0.02h + 0.4h * gloss) * fresnel);
-                #endif
                 half3 h = normalize(sun.direction + viewDir);
                 color += sun.color * (pow(saturate(dot(n, h)), 90.0h) * 0.6h * gloss * sun.shadowAttenuation);
                 color += _Emission.rgb;
                 color = MixFog(color, ComputeFogFactor(TransformWorldToHClip(input.positionWS).z));
                 return half4(color, 1.0h);
+                #endif
             }
             ENDHLSL
         }

@@ -39,8 +39,14 @@ Shader "CityGame/VehicleGlass"
             #pragma fragment Frag
             #pragma multi_compile_fog
             #pragma shader_feature_local _BROKEN
+            #pragma multi_compile_fragment _ _CAR_GLOSS
+            #pragma target 3.5
 
+            #if defined(_CAR_GLOSS)
+            #include "CityPbr.hlsl"
+            #else
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #endif
 
             struct Attributes
             {
@@ -156,9 +162,21 @@ Shader "CityGame/VehicleGlass"
                 half3 n = normalize(input.normalWS) * (front ? 1.0h : -1.0h);
                 half3 viewDir = normalize(GetWorldSpaceViewDir(input.positionWS));
                 half fresnel = pow(1.0h - saturate(dot(n, viewDir)), 3.0h);
+                #if defined(_CAR_GLOSS)
+                // High and Ultra: clear tinted glass that mirrors the sky and what is around, most of all at a flat angle.
+                half3 way = reflect(-viewDir, n);
+                half3 seen = lerp(CitySky(float3(way.x, abs(way.y), way.z)), unity_AmbientGround.rgb * 0.5h, saturate(0.3h - way.y * 2.0h) * 0.7h);
+                half4 near = CityMirrorOf(input.positionWS + n * 0.02, way, input.positionCS.xy, 0.4);
+                seen = lerp(seen, near.rgb, near.a * 0.85h);
+                half mirror = 0.05h + 0.75h * pow(1.0h - saturate(dot(n, viewDir)), 4.0h);
+                half cover = _Tint.a * 0.75h;
+                half alpha = saturate(cover + mirror);
+                half3 color = (_Tint.rgb * SampleSH(half3(0.0h, 1.0h, 0.0h)) * cover + seen * mirror) / max(alpha, 0.01h);
+                #else
                 half3 reflection = GlossyEnvironmentReflection(reflect(-viewDir, n), 0.08h, 1.0h);
                 half3 color = _Tint.rgb + reflection * (0.12h + 0.6h * fresnel);
                 half alpha = saturate(_Tint.a + fresnel * 0.35h);
+                #endif
                 #if defined(_BROKEN)
                 half crack = Broken(input.pane, input.edges);
                 half3 bright = (SampleSH(n) + GetMainLight().color * 0.35h) * 0.75h;

@@ -24,7 +24,9 @@ namespace CityGame.World.Island
         TiredRoom = 11,
         InsideWindow = 12,
         /// <summary>The coast: uv.y says how much of it is sand, the rest is grass.</summary>
-        Shore = 13
+        Shore = 13,
+        /// <summary>Hedges and bushes: leaves from Medium on, the plain colour on Low.</summary>
+        Leaves = 14
     }
 
     /// <summary>A solid box of the scenery, in world metres, turned around the vertical axis.</summary>

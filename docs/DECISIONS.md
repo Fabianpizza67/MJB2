@@ -3345,3 +3345,17 @@ How it works now:
 - `City > Build > Frame rate test (Windows)` makes a separate game in `Builds/Frame-Test`, and `tools\frame-test.cmd` runs it: the busy centre by day, in rain, at night and at night in rain, and the square, 15 seconds each on every level, with the same slow look around every time. It writes a table next to the game.
 - It is a build of its own with a name of its own, so it cannot change the settings of the real game. It plays alone on this computer and never connects to a server. The code is not in normal builds.
 - **It was not run.** No number about speed in this build has been measured.
+
+### After looking at the pictures
+
+42 views were taken again after the work and laid next to the same views from before it. What looked wrong was changed:
+
+- **Grass** at the lower edge of the screen stood on roads. Blades whose ground is just outside the picture are not drawn now.
+- **Hedges and bushes** were smooth green blocks; they have leaves from Medium on.
+- **Evenings on High** were paler than on Medium, because an older setting took the warmth out of the night. The lamps are warm now on every level.
+- **Cars:** the paint and the glass mirror the sky, the street and the houses on High and Ultra, also at night, and get drops in the rain. The last letter of a number plate ran off the plate; it fits now.
+- **Drain covers** were blue at night, because they mirrored a daytime sky.
+- **White clothes** keep their folds in the sun.
+- **People with darker skin** in the street mostly have dark hair and eyes. Players can still choose anything.
+- **Rooms** wait for the house around them. For a moment after a jump to another place a room could stand in the open air.
+- **Not done:** round kerbs. They would need new shapes along every street, for all levels, and the kerbs did not look out of place.

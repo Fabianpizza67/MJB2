@@ -11,6 +11,8 @@ namespace CityGame.Town.Scene
     public sealed class TownFigure : TownView, IAnimSource
     {
         private const int NaturalHair = 8;
+        /// <summary>From this skin tone of the catalogue on.</summary>
+        private const int DarkerSkin = 5;
         private CarLoop voice;
         /// <summary>No body yet: only a few are made in one frame.</summary>
         private bool waits = true;
@@ -46,6 +48,12 @@ namespace CityGame.Town.Scene
             {
                 looks.hairStyle = looks.hairStyle >= 6 && looks.hairStyle <= 8 && random.Next(4) != 0 ? (byte)(1 + random.Next(4)) : looks.hairStyle;
                 looks.facialHair = random.Next(3) == 0 ? (byte)0 : looks.facialHair;
+            }
+            if (looks.skinTone >= DarkerSkin)
+            {
+                // With darker skin hair and eyes are mostly dark too; grey comes with the years.
+                looks.hairColor = random.Next(10) != 0 ? (byte)(random.Next(5) == 0 ? 6 : random.Next(2)) : looks.hairColor;
+                looks.eyeColor = random.Next(20) != 0 ? (byte)random.Next(2) : looks.eyeColor;
             }
             looks.uniform = look.variant;
             return looks;

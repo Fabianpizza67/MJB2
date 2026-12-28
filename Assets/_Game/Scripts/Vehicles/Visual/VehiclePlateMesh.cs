@@ -54,8 +54,10 @@ namespace CityGame.Vehicles
                 return;
             }
             float pixel = 0.016f;
-            float charWidth = pixel * 4f;
-            float textWidth = plate.Length * charWidth - pixel;
+            // Narrower letters when they would run off the plate.
+            float wide = Mathf.Min(pixel, (Width - 0.075f) / (plate.Length * 4f - 1f));
+            float charWidth = wide * 4f;
+            float textWidth = plate.Length * charWidth - wide;
             float startX = -hw + 0.05f + (Width - 0.06f - textWidth) * 0.5f;
             float top = pixel * 2.5f;
             for (int c = 0; c < plate.Length; c++)
@@ -72,9 +74,9 @@ namespace CityGame.Vehicles
                         {
                             continue;
                         }
-                        float x0 = startX + c * charWidth + col * pixel;
+                        float x0 = startX + c * charWidth + col * wide;
                         float y1 = top - row * pixel;
-                        Quad(b, centre, x0, x0 + pixel, y1 - pixel, y1, right, dir, 0.002f, Ink);
+                        Quad(b, centre, x0, x0 + wide, y1 - pixel, y1, right, dir, 0.002f, Ink);
                     }
                 }
             }

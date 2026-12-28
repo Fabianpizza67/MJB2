@@ -14,7 +14,7 @@ Shader "CityGame/Street"
         _Metallic ("Metallic", Range(0, 1)) = 0
         _Wet ("Gets wet", Range(0, 1)) = 0
         _Puddles ("Puddles", Range(0, 1)) = 0
-        _Grass ("Grass", Range(0, 1)) = 0
+        _Grass ("Grass (2: leaves)", Range(0, 2)) = 0
         _Spots ("Wear and dirt", Range(0, 1)) = 0
         [HideInInspector] _Cull ("Cull", Float) = 2
     }
@@ -122,7 +122,9 @@ Shader "CityGame/Street"
                     s.albedo *= 1.0h + _Spots * flat0 * close * saturate(1.0h - (half)away / 9.0h) * (stone - 0.5h) * 0.5h;
                 }
 
-                [branch] if (_Grass > 0.01h)
+                // 2 says leaves: hedges and shrubs.
+                bool leaves = _Grass > 1.5h;
+                [branch] if (_Grass > 0.01h && !leaves)
                 {
                     CityGrass(at, away, _Grass, texel.g, s.albedo, bump, s.occlusion);
                 }
@@ -153,6 +155,11 @@ Shader "CityGame/Street"
 
                 // Rings and puddles lie in the world, the rest along the texture; on flat ground both are the same to the eye.
                 s.normal = CityNormalFrom(normalize(bump), n, input.positionWS, input.uv);
+                [branch] if (leaves)
+                {
+                    CityLeaves(input.positionWS, away, s.albedo, s.normal, s.occlusion);
+                    s.mirror = 0;
+                }
                 half3 color = CityLit(s, input.positionWS, input.positionCS);
                 color = CityHaze(color, input.positionWS, ComputeFogFactor(TransformWorldToHClip(input.positionWS).z));
                 return half4(color, 1.0h);

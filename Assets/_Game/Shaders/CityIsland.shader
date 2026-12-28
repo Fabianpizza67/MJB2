@@ -169,6 +169,12 @@ Shader "CityGame/Island"
                     s.mirror = soaked * sandy * 0.6h;
                     wet *= 0.4h;
                 }
+                else if (kind == 14)
+                {
+                    CityLeaves(input.positionWS, away, s.albedo, s.normal, s.occlusion);
+                    s.smooth = 0.30h;
+                    wet *= 0.5h;
+                }
                 else if (kind != 4 && kind != 6)
                 {
                     int layer = kind == 1 ? 0 : kind == 2 ? 1 : kind == 5 ? 2 : kind == 9 ? 4 : 3;
@@ -239,7 +245,7 @@ Shader "CityGame/Island"
                 #endif
 
                 // Interiors: lamp light from the vertices, no sun. 10 a room, 11 a room with a tired lamp, 12 a window seen from inside.
-                if (kind >= 10 && kind != 13)
+                if (kind >= 10 && kind < 13)
                 {
                     if (kind == 12)
                     {

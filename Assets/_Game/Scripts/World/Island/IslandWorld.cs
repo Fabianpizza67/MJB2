@@ -261,6 +261,25 @@ namespace CityGame.World.Island
             HiddenOldParts = hidden;
         }
 
+        /// <summary>Which cell a building belongs to, or -1 when it is not in one (the old city, which is always there).</summary>
+        public int CellOf(IslandBuilding building)
+        {
+            for (int i = 0; i < slots.Count; i++)
+            {
+                if (slots[i].cell.buildings.Contains(building))
+                {
+                    return i;
+                }
+            }
+            return -1;
+        }
+
+        /// <summary>The outside of the houses in this cell is there.</summary>
+        public bool Stands(int cell)
+        {
+            return cell < 0 || cell >= slots.Count || slots[cell].root != null;
+        }
+
         /// <summary>All of the old city at once, for the picture of the phone's map. What is far goes again at the next check.</summary>
         public void ShowOldCity()
         {

@@ -129,11 +129,11 @@ namespace CityGame.World
             {
                 colorAdjustments.postExposure.Override(0.22f * w.x + 0.08f * w.y + 0.35f * w.z);
                 colorAdjustments.contrast.Override(9f * w.x + 10f * w.y + 8f * w.z);
-                colorAdjustments.saturation.Override(6f * w.x + 12f * w.y - 18f * w.z);
+                colorAdjustments.saturation.Override(6f * w.x + 12f * w.y - 2f * w.z);
             }
             if (whiteBalance != null)
             {
-                whiteBalance.temperature.Override(2f * w.x + 22f * w.y - 18f * w.z);
+                whiteBalance.temperature.Override(2f * w.x + 22f * w.y + 2f * w.z);
                 whiteBalance.tint.Override(0f * w.x + 4f * w.y + 2f * w.z);
             }
 

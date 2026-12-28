@@ -88,6 +88,47 @@ void CityGrass(float2 at, float away, half much, half fine, inout half3 albedo, 
     occlusion = lerp(1.0h, 0.6h + 0.4h * blade, fade * much);
 }
 
+// The outside of a hedge or a bush: many small leaves, each with its own colour and its own way of catching the light, and dark holes between them.
+void CityLeaves(float3 positionWS, float away, inout half3 albedo, inout half3 n, inout half occlusion)
+{
+    float3 side = abs(n);
+    float2 at = side.y > 0.6 ? positionWS.xz : side.x > side.z ? positionWS.zy + 3.7 : positionWS.xy + 9.1;
+    half clumps = (half)(CityNoise2(at * 1.7).x * 0.6 + CityNoise2(at * 5.1 + 3.0).x * 0.4);
+    half near = (half)saturate(1.5 - away / 16.0);
+    half best = 0;
+    half3 tilt = 0;
+    half own = 0.5h;
+    [branch] if (near > 0.01h)
+    {
+        float2 q = at * 19.0;
+        float2 cell = floor(q);
+        for (int y = -1; y <= 1; y++)
+        {
+            for (int x = -1; x <= 1; x++)
+            {
+                float2 c = cell + float2(x, y);
+                float2 r = float2(CityHash(c), CityHash(c + 17.3));
+                float2 d = q - c - 0.15 - 0.7 * r;
+                float a = r.x * 40.0;
+                d = float2(d.x * cos(a) - d.y * sin(a), d.x * sin(a) + d.y * cos(a));
+                half leaf = (half)saturate(1.15 - length(d * float2(1.0, 1.9)) * 1.25) * (0.55h + 0.45h * (half)r.y);
+                if (leaf > best)
+                {
+                    best = leaf;
+                    own = (half)r.y;
+                    tilt = half3(r.x - 0.5h, r.y - 0.35h, frac(r.x * 7.7) - 0.5h);
+                }
+            }
+        }
+    }
+    half shade = lerp(0.78h, 0.30h + 1.15h * saturate(best * 1.9h), near);
+    albedo *= shade * (0.70h + 0.60h * clumps) * lerp(1.0h, 0.75h + 0.5h * own, near);
+    albedo.r *= 1.0h + 0.35h * (clumps - 0.3h);
+    half3 round0 = half3((half2)CityNoise2(at * 2.3 + 5.0).xy - 0.5h, 0.0h);
+    n = normalize(n + tilt * (1.1h * near) + round0.xzy * 0.7h);
+    occlusion = lerp(0.85h, saturate(0.35h + best * 1.4h), near);
+}
+
 half3 CityLit(CitySurface s, float3 positionWS, float4 positionCS)
 {
     half3 v = normalize(GetWorldSpaceViewDir(positionWS));

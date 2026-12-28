@@ -24,6 +24,8 @@ namespace CityGame.World.Interiors
         private sealed class Slot
         {
             public InteriorPart part;
+            /// <summary>The cell of the house, -1 without one, -2 not looked up yet.</summary>
+            public int cell;
             public Task<CityMesh> work;
             public readonly List<DeskSpec> desks = new List<DeskSpec>();
             public GameObject solid;
@@ -59,7 +61,7 @@ namespace CityGame.World.Interiors
             IReadOnlyList<InteriorPart> parts = InteriorPlans.Parts;
             for (int i = 0; i < parts.Count; i++)
             {
-                slots.Add(new Slot { part = parts[i] });
+                slots.Add(new Slot { part = parts[i], cell = -2 });
             }
             IslandBuilding bank = IslandData.Current.Find("bank");
             if (bank != null)
@@ -159,6 +161,15 @@ namespace CityGame.World.Interiors
                 {
                     HideSeen(s);
                 }
+                if (s.seen != null)
+                {
+                    // Never a room in the open air: from outside it waits for the house around it.
+                    bool shown = seen <= 0.5f || HouseStands(s);
+                    if (s.seen.activeSelf != shown)
+                    {
+                        s.seen.SetActive(shown);
+                    }
+                }
                 if (s.seen == null)
                 {
                     ready = Mathf.Min(ready, seen - 1f);
@@ -172,6 +183,20 @@ namespace CityGame.World.Interiors
             {
                 ClearGlass.Set(ready);
             }
+        }
+
+        private static bool HouseStands(Slot s)
+        {
+            IslandWorld world = IslandWorld.Instance;
+            if (world == null)
+            {
+                return true;
+            }
+            if (s.cell == -2)
+            {
+                s.cell = world.CellOf(s.part.building);
+            }
+            return world.Stands(s.cell);
         }
 
         private static Task<CityMesh> Start(InteriorPart part)
@@ -244,6 +269,7 @@ namespace CityGame.World.Interiors
             SignTexts texts = new SignTexts(mesh.texts);
             texts.Step(mesh.texts.Count);
             texts.ToObject(s.seen.transform);
+            s.seen.SetActive(s.distance <= 0.5f || HouseStands(s));
             s.lamps.Clear();
             s.lamps.AddRange(mesh.lamps);
             SeenParts++;

@@ -9,6 +9,7 @@ using CityGame.Characters;
 using CityGame.Player;
 using CityGame.World;
 using Unity.Netcode;
+using Unity.Netcode.Transports.UTP;
 using UnityEngine;
 
 namespace CityGame.Settings
@@ -70,7 +71,15 @@ namespace CityGame.Settings
             }
             yield return new WaitForSecondsRealtime(1f);
             NetworkManager net = NetworkManager.Singleton;
+            // Only this computer: nobody can join, and the firewall has nothing to ask.
+            UnityTransport transport = net.GetComponent<UnityTransport>();
+            transport.SetConnectionData("127.0.0.1", transport.ConnectionData.Port, "127.0.0.1");
             net.StartHost();
+            UI.LoginScreen login = FindAnyObjectByType<UI.LoginScreen>();
+            if (login != null)
+            {
+                login.enabled = false;
+            }
             while (PlayerRegistry.Get(net.LocalClientId) == null || CharacterService.Current == null || CharacterService.Current.Find(net.LocalClientId) == null
                 || !CharacterService.Current.Find(net.LocalClientId).inWorld || DayNightCycle.Instance == null || WeatherState.Instance == null)
             {
@@ -174,6 +183,11 @@ namespace CityGame.Settings
             while (Time.realtimeSinceStartup < until)
             {
                 eye.transform.SetPositionAndRotation(spot.at, Quaternion.Euler(0f, spot.yaw, 0f));
+                if (Application.isBatchMode)
+                {
+                    // Without a window the game leaves the light alone.
+                    DayNightCycle.Instance.ApplyLighting(spot.hour);
+                }
                 yield return Application.isBatchMode ? null : end;
             }
             Texture2D picture = new Texture2D(target.width, target.height, TextureFormat.RGB24, false);

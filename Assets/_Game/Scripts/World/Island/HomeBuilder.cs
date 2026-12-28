@@ -256,8 +256,9 @@ namespace CityGame.World.Island
                 m.Box(new Vector3(half - 0.75f, h + rise - 0.8f, -b.depth * 0.5f - 0.35f), new Vector3(half - 0.05f, h + rise + 0.8f, -b.depth * 0.5f + 0.35f), brick, false, Faces.Bottom);
             }
             // A low hedge in front of the big window: the smallest front garden there is.
-            m.Kind = SurfaceKind.Plain;
+            m.Kind = SurfaceKind.Leaves;
             m.Box(new Vector3(wide - 1.2f, 0f, 0.12f), new Vector3(wide + 1.2f, 0.5f, 0.55f), new Color32(66, 112, 58, 0), true, Faces.Bottom | Faces.Back);
+            m.Kind = SurfaceKind.Plain;
         }
 
         private static void Church(CityMesh m, IslandBuilding b)

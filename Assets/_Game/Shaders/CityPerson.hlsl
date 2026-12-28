@@ -124,6 +124,8 @@ CityPersonLook CityPersonAt(float4 stuff, float packed, half4 color, float3 posi
     [branch] if (kind == 2)
     {
         float much = frac(stuff.w + 0.001);
+        // White cloth is never as white as paper in the sun: else its folds are gone.
+        o.albedo *= lerp(1.0h, 0.68h, saturate(dot(color.rgb, half3(0.3h, 0.6h, 0.1h)) * 1.1h));
         float away = distance(positionWS, _WorldSpaceCameraPos);
         float h = CityFolds(p, much);
         // The threads, only from very close by.

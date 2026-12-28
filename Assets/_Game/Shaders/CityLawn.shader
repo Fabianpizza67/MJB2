@@ -77,7 +77,9 @@ Shader "CityGame/Lawn"
                 float4 under = TransformWorldToHClip(input.at.xyz);
                 float2 screen = under.xy / under.w * float2(0.5, 0.5 * _ProjectionParams.x) + 0.5;
                 float before = under.w - LinearEyeDepth(SampleSceneDepth(saturate(screen)), _ZBufferParams);
-                clip(0.012 + away * 0.0015 - before * (all(screen == saturate(screen)) ? 1.0 : 0.0));
+                // Is the ground just outside the picture, then nobody can tell what lies on it: no blade there. Only the tips along the edge go.
+                clip(all(screen == saturate(screen)) ? 1.0 : -1.0);
+                clip(0.012 + away * 0.0015 - before);
                 float2 place = input.at.xz;
                 float high = input.at.w;
                 // The wind goes over the field in waves and bends the tips.

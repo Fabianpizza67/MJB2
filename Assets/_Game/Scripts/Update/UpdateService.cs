@@ -86,6 +86,7 @@ namespace CityGame.Updates
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Boot()
         {
+#if !CITY_FRAME_TEST
             string[] args = Environment.GetCommandLineArgs();
             if (Application.isEditor || HeadlessMode.Active || Array.IndexOf(args, NoUpdateFlag) >= 0)
             {
@@ -94,6 +95,7 @@ namespace CityGame.Updates
             GameObject go = new GameObject("Updates");
             DontDestroyOnLoad(go);
             go.AddComponent<UpdateService>().Begin(args);
+#endif
         }
 
         private static string After(string[] args, string flag)

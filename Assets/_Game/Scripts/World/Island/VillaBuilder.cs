@@ -125,13 +125,19 @@ namespace CityGame.World.Island
             float z = back + 4.5f;
             m.Post(new Vector3(x, -0.2f, z), 0.12f, 1.8f, new Color32(94, 70, 50, 0));
             m.Solid(new Vector3(x - 0.15f, 0f, z - 0.15f), new Vector3(x + 0.15f, 1.8f, z + 0.15f));
+            SurfaceKind before = m.Kind;
+            m.Kind = SurfaceKind.Leaves;
             m.Box(new Vector3(x - 1.0f, 1.5f, z - 1.0f), new Vector3(x + 1.0f, 2.9f, z + 1.0f), new Color32(84, 128, 62, 0));
             m.Box(new Vector3(x - 0.65f, 2.9f, z - 0.65f), new Vector3(x + 0.65f, 3.5f, z + 0.65f), new Color32(96, 140, 70, 0), false, Faces.Bottom);
+            m.Kind = before;
         }
 
         private static void Row(CityMesh m, float x0, float x1, float z0, float z1, float high)
         {
+            SurfaceKind before = m.Kind;
+            m.Kind = SurfaceKind.Leaves;
             m.Box(new Vector3(x0, -0.2f, z0), new Vector3(x1, high, z1), Hedge, true, Faces.Bottom);
+            m.Kind = before;
         }
 
         private static void Flowers(CityMesh m, System.Random random, float x0, float x1, float z0, float z1)
