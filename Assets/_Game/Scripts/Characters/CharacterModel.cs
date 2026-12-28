@@ -62,6 +62,7 @@ namespace CityGame.Characters
         public Vector3 BaseScale { get; private set; } = Vector3.one;
 
         public byte BodyType => shown.bodyType;
+        public CharacterLooks Looks => shown;
 
         public bool Visible => body.enabled;
 

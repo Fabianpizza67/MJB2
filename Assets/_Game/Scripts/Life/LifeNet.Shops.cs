@@ -87,6 +87,8 @@ namespace CityGame.Life
             ShopFronts.Clear();
             CarTrade.Scene.StationPosts.Clear();
             CarTrade.Scene.ChopYardView.Clear();
+            CityGame.Drugs.Scene.DealerView.Clear();
+            CityGame.Drugs.Scene.LabScene.Clear();
             Boats.BoatPlaces.ClearUses();
             CityGame.Freight.Scene.CrateScene.Clear();
             Bikes.BikePlaces.ClearUses();

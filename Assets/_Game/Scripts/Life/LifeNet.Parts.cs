@@ -49,6 +49,7 @@ namespace CityGame.Life
             EndFreight();
             EndMarket();
             EndHomes();
+            EndDrugs();
             toldCustomers.Clear();
         }
 
@@ -66,6 +67,7 @@ namespace CityGame.Life
             TickFreight();
             TickMarket();
             TickHomes();
+            TickDrugs();
             byte now = 0;
             for (int i = 0; i < life.Players.Count; i++)
             {
@@ -133,6 +135,7 @@ namespace CityGame.Life
             nextLook = Time.unscaledTime + 1f;
             CarTrade.Scene.StationPosts.Make();
             CarTrade.Scene.ChopYardView.Make();
+            Drugs.Scene.DealerView.Make();
             Farms.Scene.PolderScenery.Make();
             Companies.Scene.MarketScene.Make();
             Boats.BoatPlaces.MakeUses();

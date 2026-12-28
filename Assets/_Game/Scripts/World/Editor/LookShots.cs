@@ -22,7 +22,7 @@ namespace CityGame.World.EditorTools
     /// Batch: Unity -batchmode -executeMethod CityGame.World.EditorTools.LookShots.Run -shots file.txt -shotfolder folder (without -quit).
     /// </summary>
     [InitializeOnLoad]
-    public static class LookShots
+    public static partial class LookShots
     {
         private const string RunningKey = "CityGame.LookShots.Running";
         private const string MainScene = "Assets/_Game/Scenes/Neighbourhood.unity";
@@ -123,6 +123,11 @@ namespace CityGame.World.EditorTools
                 }
                 try
                 {
+                    if (line[0] == '!')
+                    {
+                        Command(line.Substring(1));
+                        continue;
+                    }
                     await One(line.Split('|'), player, eye, target, picture, folder);
                 }
                 catch (Exception e)
@@ -163,11 +168,21 @@ namespace CityGame.World.EditorTools
             {
                 Aim(extra, eye, player.transform);
             }
-            aim = extra.Length > 0 ? () => Aim(extra, eye, player.transform) : (Action)null;
+            float fov = eye.fieldOfView;
+            aim = () =>
+            {
+                eye.transform.SetPositionAndRotation(place, look);
+                if (extra.Length > 0)
+                {
+                    Aim(extra, eye, player.transform);
+                }
+                Feel(eye, fov);
+            };
             toRender = eye;
             left = Frames;
             await Until(() => left <= 0, "the picture");
             toRender = null;
+            Overlay(target);
             RenderTexture.active = target;
             picture.ReadPixels(new Rect(0, 0, Width, Height), 0, 0);
             picture.Apply();

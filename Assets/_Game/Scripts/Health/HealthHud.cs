@@ -64,6 +64,11 @@ namespace CityGame.Health
             return Mathf.Pow(k, 1.25f);
         }
 
+        public static void PaintGlow(float strength)
+        {
+            SoftShapes.Fill(SoftShapes.Frame, new Color(0.72f, 0.03f, 0.03f, strength * 0.95f));
+        }
+
         private void OnGUI()
         {
             // Above every other window while the screen is dark.
@@ -82,7 +87,7 @@ namespace CityGame.Health
             Color colour = GUI.color;
             float scale = Screen.height / ReferenceHeight;
             float red = Mathf.Max(glow * (Senses.Reduce ? 0.8f : 0.86f + 0.1f * Mathf.Sin(Time.unscaledTime * 1.7f)), hit);
-            SoftShapes.Fill(SoftShapes.Frame, new Color(0.72f, 0.03f, 0.03f, red * 0.95f));
+            PaintGlow(red);
             if (dark > 0f)
             {
                 GUI.color = new Color(0f, 0f, 0f, dark);

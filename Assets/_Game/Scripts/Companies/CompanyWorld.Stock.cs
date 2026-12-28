@@ -209,7 +209,7 @@ namespace CityGame.Companies
             for (int i = 0; i < pack.Size; i++)
             {
                 ItemDef def = Items.Find(pack.ItemAt(i));
-                if (def != null && Suits(f.kind, def.id) && !def.police && def.use != "read" && seen.Add(def.id))
+                if (def != null && Suits(f.kind, def.id) && !def.police && !def.illegal && def.use != "read" && seen.Add(def.id))
                 {
                     page.Item("From your pockets: " + ItemService.Amount(def.id, pack.Count(def.id)), "put " + def.id, def);
                 }
@@ -305,7 +305,7 @@ namespace CityGame.Companies
                 return "That does not go here.";
             }
             // The number of a paper says which one it is: on a pile with others it would become another paper.
-            string no = def.police || def.use == "read" ? "That cannot be sold." : life.Items.Keep(player.client, def);
+            string no = def.police || def.illegal || def.use == "read" ? "That cannot be sold." : life.Items.Keep(player.client, def);
             int part = Math.Min(Math.Min(pack.Count(item), most), MostAt(f, item) - (s != null ? s.amount : 0));
             if (no != null || part <= 0)
             {

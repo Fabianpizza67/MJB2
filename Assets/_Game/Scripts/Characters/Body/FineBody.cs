@@ -191,6 +191,14 @@ namespace CityGame.Characters.Body
             return new Vector3(p.x * (wide + out0), y, p.y * (deep + out0) + shift);
         }
 
+        /// <summary>The same for things that are made apart from the body and laid on it, such as a bandage.</summary>
+        public static Vector3 ChestPoint(byte bodyType, float angle, float y, float above)
+        {
+            body = CharacterMeshBuilder.BuildOf(bodyType);
+            fine = true;
+            return OnChest(angle, y, above);
+        }
+
         /// <summary>A ring of the chest, or the one of the neck above it.</summary>
         private static void ChestRing(int i, out float wide, out float deep, out float shift)
         {

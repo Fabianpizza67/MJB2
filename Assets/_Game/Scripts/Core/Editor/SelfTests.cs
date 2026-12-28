@@ -65,6 +65,7 @@ namespace CityGame.Core.EditorTools
             Run("Auth", CityGame.Network.Server.EditorTools.SelfTestsAuth.Run);
             Run("Invites", CityGame.Network.Server.EditorTools.SelfTestsInvites.Run);
             Run("Medical", CityGame.Medical.EditorTools.SelfTestsMedical.Run);
+            Run("Drugs", CityGame.Drugs.EditorTools.SelfTestsDrugs.Run);
             Run("Store", CityGame.Network.Server.EditorTools.SelfTestsStore.Run);
             Run("LifeStore", CityGame.Life.EditorTools.SelfTestsLifeStore.Run);
             Run("Scripts", SelfTestsScripts.Run);
@@ -237,7 +238,7 @@ namespace CityGame.Core.EditorTools
             }
             catch (System.Exception e)
             {
-                Failures.Add(group + " threw " + e.GetType().Name + ": " + e.Message);
+                Failures.Add(group + " threw " + e.GetType().Name + ": " + e.Message + (e.StackTrace != null ? " " + e.StackTrace.Split('\n')[0].Trim() : string.Empty));
             }
             if (Application.isBatchMode)
             {

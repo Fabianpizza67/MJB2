@@ -130,6 +130,12 @@ namespace CityGame.Medical.UI
                 return;
             }
             GUI.depth = 40;
+            Paint();
+        }
+
+        /// <summary>Colours and haze over the whole screen.</summary>
+        public void Paint()
+        {
             float less = Reduce ? 0.35f : 1f;
             float t = Time.unscaledTime;
             if (boost > 0f)
@@ -165,16 +171,13 @@ namespace CityGame.Medical.UI
         /// <summary>Big soft spots that drift through the view.</summary>
         private void Bubbles(float t, float strength)
         {
-            Color before = GUI.color;
             for (int i = 0; i < 7; i++)
             {
-                float size = Screen.height * (0.16f + 0.05f * (i % 4));
+                float size = SoftShapes.High * (0.16f + 0.05f * (i % 4));
                 float x = Mathf.Repeat(i * 0.37f + t * (0.018f + 0.006f * (i % 3)), 1.2f) - 0.1f;
                 float y = 0.5f + 0.42f * Mathf.Sin(t * (0.21f + 0.03f * i) + i * 1.9f);
-                GUI.color = With(ColourOf(drug, i / 6f), 0.24f * strength);
-                GUI.DrawTexture(new Rect(x * Screen.width - size * 0.5f, y * Screen.height - size * 0.5f, size, size), SoftShapes.Spot);
+                SoftShapes.Draw(new Rect(x * SoftShapes.Wide - size * 0.5f, y * SoftShapes.High - size * 0.5f, size, size), SoftShapes.Spot, With(ColourOf(drug, i / 6f), 0.24f * strength));
             }
-            GUI.color = before;
         }
     }
 }

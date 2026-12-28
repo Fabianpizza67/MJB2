@@ -38,6 +38,9 @@ namespace CityGame.Drugs
         public Func<ulong, float> FacingOf = DefaultFacing;
         public Func<Vector3, Vector3, bool> HasRoom = DefaultRoom;
 
+        /// <summary>Who of the town somebody looks at, from close by.</summary>
+        public Func<ulong, TownAgent> Faces;
+
         private static float DefaultFacing(ulong client)
         {
             NetworkObject body = PlayerRegistry.Get(client);
@@ -118,7 +121,7 @@ namespace CityGame.Drugs
 
         private TownAgent TownBuyer(LifePlayer player)
         {
-            TownAgent a = life.Town.AimedAt(player.client, PersonMetres);
+            TownAgent a = Faces != null ? Faces(player.client) : life.Town.AimedAt(player.client, PersonMetres);
             return a != null && a.look.kind == TownKind.Person && !a.busy ? a : null;
         }
 
@@ -221,7 +224,7 @@ namespace CityGame.Drugs
             }
             life.Items.PackOf(seller.owner).Take(def.id, 1, change);
             to.Put(def, 1, change);
-            life.Items.Done(seller.owner, null);
+            life.Items.Done(seller.owner, new LifeChange());
             life.Items.Done(player.owner, change);
             life.Tell(seller.client, "Sold: " + def.name + " for " + Money.Format(o.cents) + ".");
             return "You have it: " + def.name + ".";
@@ -288,7 +291,7 @@ namespace CityGame.Drugs
 
         private void AddDealerMenu()
         {
-            life.AddMenu("dealer", (p, a) => NearDealer(p) ? p.duty == Jobs.Police ? "\"I do not talk to the police. I only look at the ships.\"" : life.Blocked(p.client) : "They are too far away.", DealerPage, (p, a, act, t) => DealerAct(p, act));
+            life.AddMenu("docks", (p, a) => NearDealer(p) ? p.duty == Jobs.Police ? "\"I do not talk to the police. I only look at the ships.\"" : life.Blocked(p.client) : "They are too far away.", DealerPage, (p, a, act, t) => DealerAct(p, act));
             life.AddMenu("drugoffer", (p, a) => life.Blocked(p.client), OfferPage, OfferAct);
         }
 

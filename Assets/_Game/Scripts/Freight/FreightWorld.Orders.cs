@@ -67,7 +67,7 @@ namespace CityGame.Freight
         public string Offer(LifePlayer player, Company c, string item, string typed)
         {
             ItemDef def = Items.Find(item);
-            if (!c.May(player.owner, Rights.Prices | Rights.Order) || def == null || def.police || def.id == Papers.PaperWorld.Item)
+            if (!c.May(player.owner, Rights.Prices | Rights.Order) || def == null || def.police || def.illegal || def.id == Papers.PaperWorld.Item)
             {
                 return "You cannot offer that.";
             }
