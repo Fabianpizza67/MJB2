@@ -186,7 +186,7 @@ Garages, car dealers, tuning, rides, 112 and things in the boot. Live since 29 D
 
 ## Build 25 (protocol 28)
 
-Trucks with trailers, freight jobs and the truck licence. New messages, so everybody needs the new client **and** the server has to be new: publish the clients first and deploy the server straight after it. **Not published yet.**
+Trucks with trailers, freight jobs and the truck licence. New messages, so everybody needs the new client **and** the server has to be new: publish the clients first and deploy the server straight after it. Live since 29 December 2026; the vehicle settings below were replaced in the same step.
 
 - One migration, by itself at the start of the server: `040_trucks_freight.sql` adds seven tables. Nothing that exists changes.
 - `life.config.json` needs no change. The new block is `haul`; new offences and the prices of the trucks are added to an older file by themselves.
