@@ -558,7 +558,7 @@ Blocks in `life.config.json`: `garage`, `dealers`, `rides`, `emergency` and `boo
 
 ### Going back to before build 24
 
-Build 24 (protocol 27) is not published yet. It has migration 039, which adds one column (`vehicles.tuning`) and eight tables. Close all garages and car dealers first (`closecompany`), wait a minute so that waiting payments go back, and stop the server normally. Then put the old server back. Players need build 23 again, because of the protocol. Tuning and things in a boot stay in the database, but are not shown.
+Build 24 (protocol 27) is live since 29 December 2026. It has migration 039, which adds one column (`vehicles.tuning`) and eight tables. Close all garages and car dealers first (`closecompany`), wait a minute so that waiting payments go back, and stop the server normally. Then put the old server back. Players need build 23 again, because of the protocol. Tuning and things in a boot stay in the database, but are not shown.
 
 ### Going back to before build 23
 
@@ -635,10 +635,10 @@ This is game protocol 17 (build 8) with migrations `016_companies.sql` and `017_
 **Going back:** put the old server program and the old clients back; companies, shops and licences then wait in the database. On the old server "Return my cars" at the
 test lot also takes cars that were bought. Every file has the `DROP TABLE` line for when you want the tables gone, after a backup. Tried on a copy of the real database: the protocol 16 server runs on it.
 
-Live from 23 December 2026 until protocol 19 replaced it the same day. Rollback copies on the VM, since build 23:
-`/opt/cityserver.previous` is protocol 26 (build 22), `previous2` protocol 25 (build 20), `previous3` protocol 25 (build 19), `previous4` protocol 24 (build 18), `previous5` protocol 23 (build 17). Older ones:
-`/opt/cityserver.kept-protocol22` (build 15), `kept-protocol21` (build 14), `kept-protocol20` (build 13), `kept-protocol19`, `kept-protocol17-admin` (with the admin API), `kept-protocol17` (without it), `kept-protocol16`, `kept-protocol15`, `kept-protocol14`, `kept-protocol13`, `kept-protocol12`, `kept-protocol11`, `kept-protocol10`, `kept-protocol8` and `kept-protocol7`. The names with
-`-gameold` are second copies of the version in their name. The backup from just before build 23 is `predeploy-build23-20261229-114459.sql.gz` (with the settings in `config.predeploy-build23-20261229-114459`), the one of the moment of the update
+Live from 23 December 2026 until protocol 19 replaced it the same day. Rollback copies on the VM, since build 24:
+`/opt/cityserver.previous` is protocol 26 (build 23), `previous2` protocol 26 (build 22), `previous3` protocol 25 (build 20), `previous4` protocol 25 (build 19), `previous5` protocol 24 (build 18). Older ones:
+`/opt/cityserver.kept-protocol23` (build 17), `kept-protocol22` (build 15), `kept-protocol21` (build 14), `kept-protocol20` (build 13), `kept-protocol19`, `kept-protocol17-admin` (with the admin API), `kept-protocol17` (without it), `kept-protocol16`, `kept-protocol15`, `kept-protocol14`, `kept-protocol13`, `kept-protocol12`, `kept-protocol11`, `kept-protocol10`, `kept-protocol8` and `kept-protocol7`. The names with
+`-gameold` are second copies of the version in their name. The backup from just before build 24 is `predeploy-build24-20261229-135646.sql.gz` (with the settings in `config.predeploy-build24-20261229-135646`), the one of the moment of the update `city-20261229-135655.sql.gz`, from just before build 23 `predeploy-build23-20261229-114459.sql.gz` (with the settings in `config.predeploy-build23-20261229-114459`), the one of the moment of the update
 `city-20261229-114511.sql.gz`, from just before build 22 `predeploy-build22-20261228-193058.sql.gz`, all in `/var/backups/cityserver`. **Before every update:** `update-server.sh` throws `/opt/cityserver/game.old` away, so move that folder first if it has to stay.
 To go back: stop the service, move `/opt/cityserver/game` aside, copy `/opt/cityserver.previous` to `/opt/cityserver/game` with `cp -a`,
 and start the service. The database can stay as it is, but from build 22 to an older one run the line under "Going back to before build 22" first. Players then also need the old client.

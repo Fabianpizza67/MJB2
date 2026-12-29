@@ -178,7 +178,7 @@ Rain on every car window, dry buildings, and a new economy (see [ECONOMY.md](ECO
 
 ## Build 24 (protocol 27)
 
-Garages, car dealers, tuning, rides, 112 and things in the boot. **Not published yet.** New messages, so everybody needs the new client **and** the server has to be new: publish the clients first and deploy the server straight after it.
+Garages, car dealers, tuning, rides, 112 and things in the boot. Live since 29 December 2026. New messages, so everybody needs the new client **and** the server has to be new: publish the clients first and deploy the server straight after it.
 
 - One migration, by itself at the start of the server: `039_garage_dealer_rides.sql` adds one column and eight tables. Nothing that exists changes.
 - No settings have to change. New blocks are in `life.config.example.json`: `garage`, `dealers`, `rides`, `emergency` and `boot`. New offences and tuning prices are added to an older file by themselves.
