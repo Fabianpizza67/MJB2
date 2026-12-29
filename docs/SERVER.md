@@ -565,6 +565,18 @@ The block `haul` in `life.config.json` has every number: loads, pay, hire, time,
 - `trucklicence <player> <give|take>` gives or takes a truck licence.
 - `haulday <player> [euros]` shows or sets what somebody earned with freight today.
 
+### The hospital and rides
+
+The blocks `care` and `transport` in `life.config.json` are new, and `medical` has new numbers. An older file without them uses the numbers of the game. All of them are in F10 too: `townrules medical_` and `townrules transport_`.
+
+- `hospitalbudget` shows the money of the hospital and what the chief asked for; `hospitalbudget yes <number>` and `hospitalbudget no <number>` answer.
+- `sentence <player> ...` puts somebody in the cell at once, without a ride.
+- The log says for every ride how long it took. "put there because ..." means that the car did not make it.
+
+### Going back to before build 26
+
+Build 26 (protocol 29) has migration 041, which only adds seven tables. Nothing has to be run first: stop the new server normally, put the old one back and start it. That was tried on a copy of the live database. Players need build 25 again, because of the protocol. Flu, pneumonia and an infected wound are shown as a cold there and go away by themselves. The store and the money of the hospital stay in the database, but are not used.
+
 ### Going back to before build 25
 
 Build 25 (protocol 28) is live since 29 December 2026. It has migration 040, which only adds seven tables. `/opt/cityserver.previous` and `/opt/cityserver/game.old` are the server of build 24, with the old `vehicles.config.json` in them. The old server does not know the trucks and trailers and would load them as a small car, so they are set aside first.

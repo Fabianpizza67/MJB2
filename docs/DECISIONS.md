@@ -3733,7 +3733,7 @@ The request pointed to earlier decisions about the hospital, drugs and dying in 
 - **A police car of the town drives prisoners, an ambulance drives patients,** over the normal streets. An officer walks along to the car, a medic rolls the stretcher. From the back seat and from the stretcher you see the inside and can look around. Other players see the ride too.
 - **The sentence runs from the moment of the arrest,** so the drive counts. When it is over on the way, the car lets the prisoner out right there.
 - **Player officers** keep driving their prisoners themselves. For more than ten minutes of cell the prison is needed; a car of the town drives there from the station.
-- **Blue lights, no siren:** with ordinary traffic a drive took up to four minutes. With blue lights the police car does not wait for a red light and it takes one to three minutes. Rule `transport_blue_lights`.
+- **Blue lights, no siren:** with ordinary traffic a drive took up to four minutes. With blue lights the police car does not wait for a red light and is there in one to two and a half minutes. Rule `transport_blue_lights`.
 - **A badly hurt prisoner goes to the hospital first:** a serious wound that nobody treated, pneumonia or worse, or lying down. Handcuffed to the bed, sentence running, and afterwards the police drive on to the cell.
 - **The road to the prison is a dead end that town cars did not know.** The police car drives the last part by itself.
 - **"Stop waiting" and the end of the waiting time call the ambulance now** instead of a jump to the hospital.
@@ -3743,3 +3743,12 @@ The request pointed to earlier decisions about the hospital, drugs and dying in 
 - **Leaving the game on the way:** a prisoner is in the cell when they come back, without the fine for leaving. A patient is in the hospital. The same after a restart of the server.
 - **All numbers** are the block `transport` in `life.config.json`, and `townrules transport_` or "Police rides" in F10.
 - **Found on the way:** an ambulance that stopped behind a parked car waited too long before the medic got out (repaired); the windows of the ambulance were closed on the inside (repaired). Some made-up decorative rooms (`MadeUpRooms.cs`) have two computers on one desk too; left alone, they are not in the hospital.
+- **The log of the server** has one line for every ride: how long it took, and why when somebody was placed instead of driven ("Ride to the ...").
+
+### Part 7 - Tests
+- **A mistake in the route planner of the town, older than this build:** it counted from crossing to crossing and forgot that nobody turns round there. From 78 streets a car never reached the hospital and from 130 never the prison: it drove round a block for ever. It now counts by lane, and a test drives from every lane to all three doors. This also helps the ambulance and the police cars that were there before.
+- **Found with real clients on a real server** (a server and clients on this computer, with the database of build 25): the planner above, and a healed prisoner who stayed in bed on their own screen while the car drove. Both repaired. Then tried again without a jump: to the cell, from two streets to a hospital bed, a badly hurt prisoner to the hospital and then to the cell, leaving the game on the way (in the cell afterwards, no fine) and a restart of the server on the way (at the hospital afterwards).
+- **Migration 041 on a copy of the live database:** accounts, money, homes, companies and cars the same before and after; only save times, the clock, the admin log and the list of migrations changed. The server of build 25 also starts on the migrated copy.
+- **The admin app** paired and read all its pages from the new server.
+- **A test that depends on chance:** "Force" for the police dog fails now and then (13 and 9 failures in 40 rounds, with this build and with build 25), because an officer sometimes catches the runner before the dog does. Left as it is.
+- **Not tried:** two players in one ride scene looking at each other, the new hospital with several doctors at once, and how all of this runs on the slow laptop.

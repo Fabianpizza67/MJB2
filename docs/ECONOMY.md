@@ -143,8 +143,24 @@ A loan needs an income: the bank lends 1,000 plus 30 days of what somebody earne
 - Fines were not changed. The dearest, for a drug lab, is 350, about two days of work.
 - A car dealer pays 85% at the harbour for a car that gives at most 60% at the dealer of the town. The server refuses a setting that closes that gap. A dealer that stops gets at most half of what the cars are worth.
 - Garages, car dealers and rides only move money between players, apart from parts and new cars, which cost money that leaves the game.
-- Hospital and drug prices were not changed. A visit costs at most 150 and never takes the last 100 of somebody. Drugs can earn an evening's pay (at most 20 portions at 5 to the dealer and six
+- The old hospital and drug prices were not changed. Build 26 adds small ones, see "The hospital". A visit costs at most 150 and never takes the last 100 of somebody. Drugs can earn an evening's pay (at most 20 portions at 5 to the dealer and six
   at 11 on the street, 166 a day without stars), about the same as a side job, with the risk of a fine and a cell. That does not break the targets.
+
+## The hospital
+
+A bill is made of what was done and is still never more than 150, and never takes the last 100 of somebody.
+
+| On the bill | Euros |
+|---|---|
+| Visit, small wound, serious wound, ambulance (not changed) | 15, 10, 25, 20 |
+| Every test (blood, X-ray, scan) | 4 |
+| Every medicine | 2 |
+| Operation | 40 |
+| Heart started again | 30 |
+
+The money of the hospital is only a number in its books. It starts with 1,500, gets 600 a day from the town and 50 for every treated person of the town. Orders for the store go out of it; an emergency delivery (5 minutes
+instead of an hour) costs 2.5 times as much. Nobody can take money out. With half of the normal budget bills and the pharmacy cost 50 percent more, and 30 percent of every order is left out. The rules start with `medical_`;
+the two for the budget are `medical_budget_day_cents` and `medical_budget_normal_cents`.
 
 ## What these numbers are
 

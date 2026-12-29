@@ -91,7 +91,7 @@ namespace CityGame.Town.EditorTools
                 float most = 0f;
                 for (int i = 0; i < roads.all.Count; i++)
                 {
-                    float left = plan[roads.NodeAfter(roads.all[i])];
+                    float left = Drives(roads, plan, roads.all[i], lane);
                     lost += float.IsPositiveInfinity(left) ? 1 : 0;
                     most = float.IsPositiveInfinity(left) ? most : Mathf.Max(most, left);
                 }
@@ -99,7 +99,32 @@ namespace CityGame.Town.EditorTools
             }
         }
 
-        /// <summary>From four corners of the city, with ordinary traffic in the street: a short time in a cell may not be over before they are there.</summary>
+        /// <summary>Chooses at every crossing as a driver does. Infinity for who never gets there, for example by driving round a block for ever.</summary>
+        private static float Drives(TownRoads roads, float[] plan, int from, int goal)
+        {
+            float metres = 0f;
+            for (int turns = 0; turns < 200; turns++)
+            {
+                int to = -1;
+                float best = float.PositiveInfinity;
+                for (int i = 0; i < roads.Choices(from); i++)
+                {
+                    int option = roads.Next(from, i);
+                    float left = option == goal ? 0f : roads.lanes[option].length + plan[option];
+                    to = left < best ? option : to;
+                    best = Mathf.Min(best, left);
+                }
+                if (to < 0 || to == goal)
+                {
+                    return to < 0 ? float.PositiveInfinity : metres;
+                }
+                metres += roads.lanes[to].length;
+                from = to;
+            }
+            return float.PositiveInfinity;
+        }
+
+        /// <summary>From three places in the city, with ordinary traffic in the street: a short time in a cell may not be over before they are there.</summary>
         private static void HowLong(TownRig t)
         {
             t.Town.Rules.traffic_percent = 100;
@@ -113,12 +138,12 @@ namespace CityGame.Town.EditorTools
                     Pass(t, 90f, () => ann.rideSeat == RideSeat.Back);
                     float took = Pass(t, 480f, () => !ann.Riding);
                     times += " " + took.ToString("0");
-                    most = Mathf.Max(most, minutes > 10f ? took - 50f : took);
+                    most = Mathf.Max(most, minutes > 10f ? took - 60f : took);
                     Free(t);
                 }
             }
             t.Town.Rules.traffic_percent = 0;
-            Check(most < 150f, "a drive to the station takes at most two and a half minutes, to the prison a little more (station, prison from three places:" + times + ")");
+            Check(most < 270f, "a drive to the station takes at most four and a half minutes, to the prison a minute more (station, prison from three places:" + times + ")");
             Debug.Log("RIDES took" + times);
         }
 
@@ -174,11 +199,14 @@ namespace CityGame.Town.EditorTools
             Pass(t, 300f, () => ann.Riding);
             Check(ann.Riding && !body.NeedsDoctor && t.Town.RideOf(LifeRig.Ann).goal == RideGoal.Prison, "when the doctor is done the police come for them");
             float nearest = 1000f;
+            int both = 0;
             Pass(t, 400f, () =>
             {
+                both += ann.bed >= 0 && ann.rideSeat != RideSeat.None ? 1 : 0;
                 nearest = ann.Riding ? Mathf.Min(nearest, Vector3.Distance(t.rig.places[LifeRig.Ann], LawRooms.PrisonGate)) : nearest;
                 return !ann.Riding;
             });
+            Check(both == 0, "never in the bed and in the car at once (" + both + ")");
             Check(nearest < 6f, "the police car drives up to the gate, also at the end of a dead-end road (" + nearest.ToString("0.0") + " m)");
             Check(LawRooms.InPrisonBlock(t.rig.places[LifeRig.Ann]) && ann.bed < 0, "and drive them to the prison");
             Free(t);

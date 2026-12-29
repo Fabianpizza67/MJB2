@@ -230,7 +230,7 @@ namespace CityGame.Town
                 for (int i = 0; i < n; i++)
                 {
                     int option = b.net.Next(lane, i);
-                    float metres = option == b.goalLane ? 0f : b.net.lanes[option].length + b.plan[b.net.NodeAfter(option)];
+                    float metres = option == b.goalLane ? 0f : b.net.lanes[option].length + b.plan[option];
                     if (metres < best)
                     {
                         best = metres;

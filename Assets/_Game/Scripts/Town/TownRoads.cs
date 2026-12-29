@@ -90,7 +90,7 @@ namespace CityGame.Town
             crossing = new bool[graph.nodes.Length];
             leaves = new List<int>[graph.nodes.Length];
             arrives = new List<int>[graph.nodes.Length];
-            done = new bool[graph.nodes.Length];
+            done = new bool[n * 2];
             int[] degree = new int[graph.nodes.Length];
             for (int i = 0; i < n; i++)
             {
@@ -303,7 +303,10 @@ namespace CityGame.Town
             return best;
         }
 
-        /// <summary>Metres to drive from every crossing to the start of a lane, into <paramref name="into"/>. For a vehicle that has to be somewhere.</summary>
+        /// <summary>
+        /// Metres to drive from the end of every lane to the start of <paramref name="lane"/>, into <paramref name="into"/>. For a vehicle that has to be
+        /// somewhere. By lane and not by crossing: nobody turns round at a crossing, so it matters where one comes from.
+        /// </summary>
         public void Plan(int lane, float[] into)
         {
             for (int i = 0; i < into.Length; i++)
@@ -311,36 +314,43 @@ namespace CityGame.Town
                 into[i] = float.PositiveInfinity;
                 done[i] = false;
             }
-            RoadEdge goal = graph.edges[lane >> 1];
-            into[(lane & 1) == 0 ? goal.a : goal.b] = 0f;
+            Before(lane, 0f, into);
             while (true)
             {
-                int node = -1;
+                int next = -1;
                 for (int i = 0; i < into.Length; i++)
                 {
-                    if (!done[i] && !float.IsPositiveInfinity(into[i]) && (node < 0 || into[i] < into[node]))
+                    if (!done[i] && !float.IsPositiveInfinity(into[i]) && (next < 0 || into[i] < into[next]))
                     {
-                        node = i;
+                        next = i;
                     }
                 }
-                if (node < 0)
+                if (next < 0)
                 {
                     return;
                 }
-                done[node] = true;
-                for (int i = 0; i < arrives[node].Count; i++)
+                done[next] = true;
+                Before(next, into[next] + lanes[next].length, into);
+            }
+        }
+
+        /// <summary>The lanes from which one can drive on to this one.</summary>
+        private void Before(int lane, float metres, float[] into)
+        {
+            RoadEdge e = graph.edges[lane >> 1];
+            List<int> ways = arrives[(lane & 1) == 0 ? e.a : e.b];
+            for (int i = 0; i < ways.Count; i++)
+            {
+                if (ways[i] >> 1 != lane >> 1)
                 {
-                    int way = arrives[node][i];
-                    RoadEdge e = graph.edges[way >> 1];
-                    int before = (way & 1) == 0 ? e.a : e.b;
-                    into[before] = Mathf.Min(into[before], into[node] + e.length);
+                    into[ways[i]] = Mathf.Min(into[ways[i]], metres);
                 }
             }
         }
 
         public float[] NewPlan()
         {
-            return new float[graph.nodes.Length];
+            return new float[lanes.Length];
         }
     }
 }

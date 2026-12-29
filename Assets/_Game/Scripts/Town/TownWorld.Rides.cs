@@ -209,7 +209,7 @@ namespace CityGame.Town
             {
                 if (Rules.paused || !ready || Clock() - rides[i].since > RideRules.most_minutes * 60f || life.Player(rides[i].client) == null)
                 {
-                    Arrive(rides[i]);
+                    Arrive(rides[i], Rules.paused || !ready ? "the town stands still" : "it took too long");
                 }
             }
         }
@@ -251,7 +251,7 @@ namespace CityGame.Town
                 {
                     if (now - r.stepSince > RideRules.car_wait_seconds + 6f)
                     {
-                        Arrive(r);
+                        Arrive(r, "no car could come");
                     }
                     return;
                 }
@@ -340,7 +340,7 @@ namespace CityGame.Town
                 r.car = ++r.newCars > 3 ? null : CarHere(r);
                 if (r.car == null)
                 {
-                    Arrive(r);
+                    Arrive(r, "the car was gone");
                     return;
                 }
                 Board(r, now);
@@ -366,7 +366,7 @@ namespace CityGame.Town
                 r.leader = StepOut(r.car, r.lies ? TownKind.Medic : TownKind.Officer);
                 if (r.leader == null)
                 {
-                    Arrive(r);
+                    Arrive(r, "nobody could get out of the car");
                     return;
                 }
                 Step(r, RideStep.Out, now);
@@ -383,7 +383,7 @@ namespace CityGame.Town
             float still = (float)(now - r.closerAt);
             if (still > RideRules.give_up_seconds || float.IsPositiveInfinity(left))
             {
-                Arrive(r);
+                Arrive(r, float.IsPositiveInfinity(left) ? "there is no way to it" : "the car was stuck");
                 return;
             }
             if (r.car.chase == null && still > RideRules.stuck_seconds && b.inTheWay != InTheWay.Nothing && b.clear < 3f)
@@ -402,15 +402,17 @@ namespace CityGame.Town
             Vector3 door = DoorOf(r.goal);
             if (r.leader == null || Flat(r.leader.now.at, door) < 1.2f || now - r.stepSince > RideRules.walk_seconds)
             {
-                Arrive(r);
+                Arrive(r, r.leader == null ? "nobody walked along" : null);
                 return;
             }
             Order(r.leader, door, 1.45f);
         }
 
-        /// <summary>At the end, one way or the other.</summary>
-        private void Arrive(TownRide r)
+        /// <summary>At the end, one way or the other. <paramref name="trouble"/>: why somebody is put there instead of driven, for the log.</summary>
+        private void Arrive(TownRide r, string trouble = null)
         {
+            LifeWorld.Log("Ride to the " + r.goal.ToString().ToLowerInvariant() + " of player " + r.client + ": " + Mathf.RoundToInt((float)(Clock() - r.since)) + " s"
+                + (trouble != null ? ", put there because " + trouble + ", " + Mathf.RoundToInt(Mathf.Sqrt(Flat(r.at, DoorOf(r.goal)))) + " m from the door." : "."));
             EndRide(r.client);
             LifePlayer player = life.Player(r.client);
             if (player != null)
@@ -427,6 +429,11 @@ namespace CityGame.Town
             if (player == null)
             {
                 return;
+            }
+            if (on != null && player.bed >= 0)
+            {
+                // One place at a time: whoever still lies in a bed on their own screen does not see the car.
+                life.Medical.LeaveBed(player);
             }
             player.rideId = on != null ? on.look.id : (ushort)0;
             player.rideSeat = on != null ? seat : RideSeat.None;
@@ -587,10 +594,10 @@ namespace CityGame.Town
             int lane = b.on.lane;
             if (lane >= 0)
             {
-                return lane == b.goalLane && b.s <= b.goalS + 1f ? Mathf.Max(0f, b.goalS - b.s) : b.on.length - b.s + b.plan[b.net.NodeAfter(lane)] + b.goalS;
+                return lane == b.goalLane && b.s <= b.goalS + 1f ? Mathf.Max(0f, b.goalS - b.s) : b.on.length - b.s + b.plan[lane] + b.goalS;
             }
             int to = b.on.to;
-            return b.on.length - b.s + (to == b.goalLane ? b.goalS : b.net.lanes[to].length + b.plan[b.net.NodeAfter(to)] + b.goalS);
+            return b.on.length - b.s + (to == b.goalLane ? b.goalS : b.net.lanes[to].length + b.plan[to] + b.goalS);
         }
     }
 }
