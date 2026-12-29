@@ -48,6 +48,11 @@ namespace CityGame.Vehicles
             }
         }
 
+        private static string Word(VehicleNet net)
+        {
+            return CargoRoom.Of(net.Model).word;
+        }
+
         private static bool Behind(VehicleNet net, NetworkObject player)
         {
             Vector3 p = net.transform.InverseTransformPoint(player.transform.position);
@@ -75,7 +80,7 @@ namespace CityGame.Vehicles
             {
                 if (!HasKey(OwnerIdOf(clientId), entry.saved.id))
                 {
-                    return "The van is locked.";
+                    return "The " + Word(net) + " is locked.";
                 }
                 SetLocked(entry, false);
             }
@@ -102,17 +107,17 @@ namespace CityGame.Vehicles
             }
             if (!Behind(net, player))
             {
-                return "Stand behind the van.";
+                return "Stand behind the " + Word(net) + ".";
             }
             if (net.Authority.State.tumbling || net.Authority.State.SpeedKmh > StandKmh)
             {
-                return "Wait until the van stands still.";
+                return "Wait until the " + Word(net) + " stands still.";
             }
             if (TestCar != null && TestCar(entry))
             {
                 return "This car is used for a driving test.";
             }
-            int room = VanCargo.Room(net.Model, net.Crates);
+            int room = VanCargo.Room(net.Model, net.Crates, net.Pallets);
             if (net.Cargo.Count >= room)
             {
                 return room < VanCargo.MostPeople ? "The cargo leaves no room for somebody else." : "The back is full.";
@@ -139,9 +144,9 @@ namespace CityGame.Vehicles
             }
             if (net.Authority.State.tumbling || net.Authority.State.SpeedKmh > StandKmh)
             {
-                return "Wait until the van stands still.";
+                return "Wait until the " + Word(net) + " stands still.";
             }
-            if (net.Cargo.Count >= VanCargo.Room(net.Model, net.Crates))
+            if (net.Cargo.Count >= VanCargo.Room(net.Model, net.Crates, net.Pallets))
             {
                 return "There is no room in the back.";
             }
@@ -200,7 +205,7 @@ namespace CityGame.Vehicles
             VehicleSeats cargo = net.Cargo;
             cargo[place] = VehicleSeats.Empty;
             net.ServerSetCargo(cargo);
-            return !force && kmh > CabinRules.NormalExitKmh ? JumpOut(clientId, kmh, velocity)?.Replace("the car", "the van") : null;
+            return !force && kmh > CabinRules.NormalExitKmh ? JumpOut(clientId, kmh, velocity)?.Replace("the car", "the " + Word(net)) : null;
         }
 
         private void EjectCargo(VehicleNet net)
@@ -224,7 +229,7 @@ namespace CityGame.Vehicles
                 if (cargo[i] != VehicleSeats.Empty)
                 {
                     Throw(cargo[i], new Vector3(0f, 0f, 2.5f));
-                    PlayerHealth.Hurt(cargo[i], damage * CargoCrash, "a crash in the back of a van at " + kmh.ToString("0") + " km/h");
+                    PlayerHealth.Hurt(cargo[i], damage * CargoCrash, "a crash in the back of a " + Word(net) + " at " + kmh.ToString("0") + " km/h");
                 }
             }
         }
@@ -254,8 +259,8 @@ namespace CityGame.Vehicles
                 {
                     if (all[i] != VehicleSeats.Empty)
                     {
-                        PlayerMessages.Send(all[i], OutOfCargo(net, all[i], i, false) ?? "The van rolled over and you were thrown out.");
-                        PlayerHealth.Hurt(all[i], 15f + kmh * 0.3f, "a van that rolled over");
+                        PlayerMessages.Send(all[i], OutOfCargo(net, all[i], i, false) ?? "The " + Word(net) + " rolled over and you were thrown out.");
+                        PlayerHealth.Hurt(all[i], 15f + kmh * 0.3f, "a " + Word(net) + " that rolled over");
                     }
                 }
                 return;
@@ -282,7 +287,7 @@ namespace CityGame.Vehicles
                 if (cargo[i] != VehicleSeats.Empty)
                 {
                     Throw(cargo[i], new Vector3(0f, 0f, Mathf.Sign(change) * (0.5f + jolt * MetresPerJolt)));
-                    PlayerHealth.Hurt(cargo[i], 1f + jolt * DamagePerJolt, change > 0f ? "hard braking in the back of a van" : "falling over in the back of a van");
+                    PlayerHealth.Hurt(cargo[i], 1f + jolt * DamagePerJolt, change > 0f ? "hard braking in the back of a " + Word(net) : "falling over in the back of a " + Word(net));
                 }
             }
         }

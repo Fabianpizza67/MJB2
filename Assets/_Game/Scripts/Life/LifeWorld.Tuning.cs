@@ -53,6 +53,12 @@ namespace CityGame.Life
         }
 
         /// <summary>The fine for something on the car itself. Once an hour for the same thing, and only from beside the car.</summary>
+        /// <summary>Did somebody get this fine with this plate in the last hour?</summary>
+        internal bool FinedFor(long owner, string offence, string plate)
+        {
+            return fines.Exists(f => f.owner == owner && f.offence == offence && f.at > Now().AddHours(-1) && f.place.EndsWith(plate, System.StringComparison.Ordinal));
+        }
+
         internal string FineTuning(LifePlayer officer, VehicleEntry car, string act)
         {
             string[] parts = act.Split(' ');
@@ -78,7 +84,7 @@ namespace CityGame.Life
             {
                 return "Go to the car first: you have to see or hear it.";
             }
-            if (fines.Exists(f => f.owner == owner && f.offence == offence && f.at > Now().AddHours(-1) && f.place.EndsWith(car.saved.plate, System.StringComparison.Ordinal)))
+            if (FinedFor(owner, offence, car.saved.plate))
             {
                 return "They got that fine for this car less than an hour ago.";
             }

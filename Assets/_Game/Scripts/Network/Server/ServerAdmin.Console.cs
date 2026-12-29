@@ -44,6 +44,7 @@ namespace CityGame.Network.Server
             + CityGame.Freight.FreightWorld.Help
             + CityGame.Farms.FarmWorld.Help
             + CityGame.CarTrade.CarWorld.Help
+            + CityGame.Haulage.HaulWorld.Help
             + CityGame.Boats.BoatWorld.Help
             + CityGame.Bikes.BikeWorld.Help
             + CityGame.Transit.TransitWorld.Help

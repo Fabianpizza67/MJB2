@@ -14,6 +14,7 @@ namespace CityGame.CarTrade
     {
         /// <summary>How near the dealer a car has to stand to be traded in: the car park across the street is near enough.</summary>
         public const float TradeReach = 75f;
+        private const float YardReach = 130f;
 
         /// <summary>Before the model of an old used car, in pages and buttons.</summary>
         private const string OldFront = "old-";
@@ -29,6 +30,7 @@ namespace CityGame.CarTrade
         {
             life.AddMenu("dealer", AtDealer, DealerPage, DealerAct);
             life.AddMenu("carmodel", AtDealer, ModelPage, ModelAct);
+            life.AddMenu("bigcars", AtDealer, BigPage, BigAct);
         }
 
         private string AtDealer(LifePlayer player, string arg)
@@ -44,10 +46,12 @@ namespace CityGame.CarTrade
             };
             VehicleModelConfig[] models = VehicleConfigStore.Current.models;
             CarPrice[] prices = Rules.models ?? new CarPrice[0];
+            bool big = false;
             for (int i = 0; i < prices.Length; i++)
             {
                 VehicleModelConfig model = Array.Find(models, m => m.id == prices[i].model);
-                if (model != null)
+                big |= model != null && model.IsBig;
+                if (model != null && !model.IsBig)
                 {
                     page.Button(model.FullName + "   " + Money.Format(prices[i].cents), "model " + model.id);
                 }
@@ -60,6 +64,10 @@ namespace CityGame.CarTrade
                 {
                     page.Button("Used, old: " + model.FullName + "   " + Money.Format(old[i].cents), "model " + OldFront + model.id);
                 }
+            }
+            if (big)
+            {
+                page.Button("Trucks and trailers", "big");
             }
             page.Button("Vans, trucks and tractors for companies", "work");
             bool head = false;
@@ -91,13 +99,46 @@ namespace CityGame.CarTrade
                 life.GoTo("carmodel:" + act.Substring(6));
                 return null;
             }
-            if (act == "work")
+            if (act == "work" || act == "big")
             {
-                life.GoTo("workcars");
+                life.GoTo(act == "work" ? "workcars" : "bigcars");
                 return null;
             }
             string[] parts = act.Split(' ');
             return parts.Length == 3 && parts[0] == "trade" && NumberOf(parts[1], out long car) && NumberOf(parts[2], out long cents) ? SellBack(player, car, cents) : null;
+        }
+
+        /// <summary>What does not fit in the car park: trucks with a bed in the cab, and what goes behind them.</summary>
+        private MenuPage BigPage(LifePlayer player, string arg)
+        {
+            MenuPage page = new MenuPage
+            {
+                title = "Trucks and trailers",
+                text = "They stand on the truck yard north of the cargo quay. You couple a trailer by backing up straight against it. For freight jobs you need a truck licence; the harbour also hires trucks and trailers out for one job."
+            };
+            foreach (CarPrice price in Rules.models ?? new CarPrice[0])
+            {
+                VehicleModelConfig model = Array.Find(VehicleConfigStore.Current.models, m => m.id == price.model && m.IsBig);
+                if (model != null)
+                {
+                    page.Button(model.FullName + ", " + KindOf(model) + "   " + Money.Format(price.cents), "model " + model.id);
+                }
+            }
+            return page.Button("Back", "back");
+        }
+
+        private string BigAct(LifePlayer player, string arg, string act, string typed)
+        {
+            life.GoTo(act.StartsWith("model ", StringComparison.Ordinal) ? "carmodel:" + act.Substring(6) : "dealer");
+            return null;
+        }
+
+        /// <summary>"a truck", "a closed trailer, room for 48 crates".</summary>
+        internal static string KindOf(VehicleModelConfig m)
+        {
+            string load = ", " + (m.load_kg / 1000f).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + " t";
+            return m.IsSemi ? "a truck with a bed in the cab" : !m.IsTrailer ? "a " + m.kind : m.body == "fridge" ? "a trailer that cools" + load : m.body == "flat" ? "a flat trailer for containers and machines" + load
+                : m.body == "tank" ? "a tank trailer" + load : "a closed trailer" + load;
         }
 
         private MenuPage ModelPage(LifePlayer player, string id)
@@ -113,7 +154,7 @@ namespace CityGame.CarTrade
             VehicleModelConfig m = VehicleConfigStore.Current.Model(index);
             page.title = m.FullName + (old ? ", old and used" : string.Empty);
             page.text = Money.Format(price) + " and " + Money.Format(Rules.registration_cents) + " for the papers: " + Money.Format(price + Rules.registration_cents) + ".";
-            page.Line((m.UsesFuel && m.UsesBattery ? "Hybrid" : m.UsesBattery ? "Electric" : "Petrol") + ", " + Mathf.RoundToInt(m.power_kw * 1.36f) + " hp, " + m.top_speed_kmh.ToString("0") + " km/h, "
+            page.Line(m.IsBig ? "This is " + KindOf(m) + ". We bring it to the truck yard at the harbour." : (m.UsesFuel && m.UsesBattery ? "Hybrid" : m.UsesBattery ? "Electric" : "Petrol") + ", " + Mathf.RoundToInt(m.power_kw * 1.36f) + " hp, " + m.top_speed_kmh.ToString("0") + " km/h, "
                 + m.seats + " seats.");
             if (old)
             {
@@ -177,9 +218,10 @@ namespace CityGame.CarTrade
             {
                 return "You have " + Rules.max_bought + " cars. Sell one first.";
             }
-            if (!FreeBay(false, out Vector4 bay))
+            VehicleModelConfig sold = VehicleConfigStore.Current.Model(index);
+            if (!(sold.IsBig ? FreeTruckPlace(sold.IsTrailer, out Vector4 bay) : FreeBay(false, out bay)))
             {
-                return "The car park across the street is full. We cannot bring your car now.";
+                return sold.IsBig ? "The truck yard at the harbour is full. We cannot bring it now." : "The car park across the street is full. We cannot bring your car now.";
             }
             LifeChange change = new LifeChange();
             long total = price + Rules.registration_cents;
@@ -202,7 +244,7 @@ namespace CityGame.CarTrade
             Book(change, old ? "used" : "new", car, 0, player.owner, price, Rules.registration_cents);
             life.Store(change);
             LifeWorld.Log(life.Person(player.owner).username + " bought " + car.saved.plate + " (" + model + ") for " + total + " cents.");
-            return "Congratulations! Your " + name + " has number plate " + car.saved.plate + ". It is in the car park across the street and you have the key.";
+            return "Congratulations! Your " + name + " has number plate " + car.saved.plate + ". It is " + (sold.IsBig ? "on the truck yard at the harbour" : "in the car park across the street") + " and you have the key.";
         }
 
         private void FeeFromDealer(LifeChange change, long cents, string reason)
@@ -228,14 +270,15 @@ namespace CityGame.CarTrade
 
         private bool Near(VehicleEntry car)
         {
-            return Flat(CarAt(car), Front(CityPlaces.Dealer)) <= TradeReach;
+            // Nobody has to drive a truck to the desk: the yard at the harbour is near enough.
+            return Flat(CarAt(car), Front(CityPlaces.Dealer)) <= TradeReach || ModelOf(car).IsBig && Flat(CarAt(car), TruckYard.Middle) <= YardReach;
         }
 
         /// <summary>Why somebody cannot sell a car now, or null. The same for the dealer and for other players.</summary>
         internal string WhyNotSell(long owner, VehicleEntry car)
         {
             return car.saved.ownerAccountId != owner || owner == 0 ? "it is not your car" : !IsBought(car) ? "it is lent by the test lot" : life.IsStolen(car.saved.id) || Theft.IsAway(car.saved.id) || Theft.IsTaken(car.saved.id) ? "it is reported stolen"
-                : InUse(car) ? "somebody sits in it" : IsTestCar(car) ? "it is used for a test" : null;
+                : InUse(car) ? "somebody sits in it" : IsTestCar(car) ? "it is used for a test" : LoadOf(car.saved.id);
         }
 
         public string SellBack(LifePlayer player, long id, long seen)
@@ -272,6 +315,14 @@ namespace CityGame.CarTrade
             cars.Remove(car);
             LifeWorld.Log(life.Person(player.owner).username + " sold " + car.saved.plate + " to the dealer for " + cents + " cents.");
             return "Sold. " + Money.Format(cents) + " is on your bank account.";
+        }
+
+        /// <summary>A place on the truck yard at the harbour, for what does not fit in a parking bay.</summary>
+        internal bool FreeTruckPlace(bool trailer, out Vector4 place)
+        {
+            bool found = Cars().FreeInYard(trailer, null, out Vector3 spot, out float yaw);
+            place = new Vector4(spot.x, spot.y + 0.05f, spot.z, yaw);
+            return found;
         }
 
         /// <summary>A place in the car park with no car near it. The school takes them from the other end.</summary>

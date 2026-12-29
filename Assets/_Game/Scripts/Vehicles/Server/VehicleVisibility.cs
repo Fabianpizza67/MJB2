@@ -36,7 +36,9 @@ namespace CityGame.Vehicles
                 {
                     continue;
                 }
-                bool occupied = car.Seats.Count > 0;
+                // A trailer goes wherever its truck goes, also for who is far away: they must always have both.
+                VehicleNet truck = car.Truck;
+                bool occupied = car.Seats.Count > 0 || truck != null && truck.Seats.Count > 0;
                 Vector3 place = car.Authority != null ? car.Authority.State.position : car.transform.position;
                 for (int i = 0; i < clients.Count; i++)
                 {

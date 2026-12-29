@@ -26,6 +26,9 @@ namespace CityGame.Vehicles
         /// <summary>Collider instance id to the car's network id, for every spawned car.</summary>
         private static readonly Dictionary<int, ulong> VehicleColliders = new Dictionary<int, ulong>();
 
+        /// <summary>The boxes of trailers: a truck without one drives its low back under them.</summary>
+        private static readonly HashSet<int> TrailerColliders = new HashSet<int>();
+
         private readonly BoxCollider own;
         private int configGeneration = -1;
         private string[] surfaceNames;
@@ -35,11 +38,22 @@ namespace CityGame.Vehicles
             this.own = own;
         }
 
+        /// <summary>The cab of a truck that pulls trailers: a box of its own above the low frame. Null for everything else.</summary>
+        public BoxCollider Cab { get; set; }
+
+        /// <summary>The trailer behind this truck, or the truck in front of this trailer: the two never bump into each other.</summary>
+        public BoxCollider Partner { get; set; }
+        public BoxCollider PartnerCab { get; set; }
+
         public static int Mask => Physics.DefaultRaycastLayers & ~(1 << 5);
 
-        public static void RegisterVehicle(Collider collider, ulong networkId)
+        public static void RegisterVehicle(Collider collider, ulong networkId, bool trailer = false)
         {
             VehicleColliders[collider.GetInstanceID()] = networkId;
+            if (trailer)
+            {
+                TrailerColliders.Add(collider.GetInstanceID());
+            }
         }
 
         public static void UnregisterVehicle(Collider collider)
@@ -47,6 +61,7 @@ namespace CityGame.Vehicles
             if (collider != null)
             {
                 VehicleColliders.Remove(collider.GetInstanceID());
+                TrailerColliders.Remove(collider.GetInstanceID());
             }
         }
 
@@ -66,7 +81,7 @@ namespace CityGame.Vehicles
             for (int i = 0; i < count; i++)
             {
                 Collider c = Hits[i].collider;
-                if (c == own || Hits[i].distance >= best || c is CharacterController || IsVehicle(c))
+                if (Ours(c) || Hits[i].distance >= best || c is CharacterController || IsVehicle(c))
                 {
                     continue;
                 }
@@ -83,17 +98,36 @@ namespace CityGame.Vehicles
             return true;
         }
 
+        private bool Ours(Collider c)
+        {
+            return c == own || Cab != null && c == Cab || Partner != null && c == Partner || PartnerCab != null && c == PartnerCab;
+        }
+
         public int Overlap(Vector3 centre, Quaternion rotation, Vector3 halfExtents, VehicleContact[] contacts)
+        {
+            // The place of the vehicle itself: the box it asks about can be higher than the frame of a truck.
+            return Overlap(own, Cab, centre, rotation, halfExtents, centre - rotation * new Vector3(0f, VehicleTuning.Clearance + halfExtents.y, 0f), contacts);
+        }
+
+        public int OverlapTrailer(Vector3 centre, Quaternion rotation, Vector3 halfExtents, VehicleContact[] contacts)
+        {
+            if (Partner == null || !Partner.enabled)
+            {
+                return 0;
+            }
+            return Overlap(Partner, null, centre, rotation, halfExtents, centre - rotation * Partner.center, contacts);
+        }
+
+        private int Overlap(BoxCollider box, BoxCollider cab, Vector3 centre, Quaternion rotation, Vector3 halfExtents, Vector3 origin, VehicleContact[] contacts)
         {
             int count = Physics.OverlapBoxNonAlloc(centre, halfExtents, Overlaps, rotation, Mask, QueryTriggerInteraction.Ignore);
             int found = 0;
-            Vector3 origin = centre - rotation * own.center;
             // Nothing lower than the belly of a car on its wheels is a wall: the nose that dips at the foot of a bridge touches the seams of the pavement.
             float low = (rotation * Vector3.up).y > OnWheels ? origin.y + VehicleTuning.Clearance : float.MinValue;
             for (int i = 0; i < count && found < contacts.Length; i++)
             {
                 Collider other = Overlaps[i];
-                if (other == own || !other.enabled)
+                if (Ours(other) || !other.enabled)
                 {
                     continue;
                 }
@@ -102,7 +136,17 @@ namespace CityGame.Vehicles
                     contacts[found++] = new VehicleContact { pedestrian = true, otherId = PlayerId(other) };
                     continue;
                 }
-                if (!Physics.ComputePenetration(own, origin, rotation, other, other.transform.position, other.transform.rotation, out Vector3 direction, out float depth))
+                bool under = cab != null && TrailerColliders.Contains(other.GetInstanceID());
+                Vector3 direction = Vector3.zero;
+                float depth = 0f;
+                bool hit = !under && Physics.ComputePenetration(box, origin, rotation, other, other.transform.position, other.transform.rotation, out direction, out depth);
+                if (cab != null && Physics.ComputePenetration(cab, origin, rotation, other, other.transform.position, other.transform.rotation, out Vector3 above, out float deep) && (!hit || deep > depth))
+                {
+                    hit = true;
+                    direction = above;
+                    depth = deep;
+                }
+                if (!hit)
                 {
                     continue;
                 }

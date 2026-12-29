@@ -45,6 +45,8 @@ namespace CityGame.Vehicles
         public bool tumbling;
         /// <summary>Being pushed back onto its wheels.</summary>
         public bool righting;
+        /// <summary>Heading in degrees of the trailer behind it; the same as <see cref="yaw"/> without one.</summary>
+        public float trailerYaw;
 
         /// <summary>Lying still on its side or roof.</summary>
         public bool Overturned => tumbling && grounded;
@@ -54,6 +56,7 @@ namespace CityGame.Vehicles
             this = default;
             this.position = position;
             this.yaw = yaw;
+            trailerYaw = yaw;
             grounded = true;
         }
 
@@ -84,7 +87,7 @@ namespace CityGame.Vehicles
         {
             return Finite(position.x) && Finite(position.y) && Finite(position.z) && Finite(yaw) && Finite(velocity.x) && Finite(velocity.y)
                 && Finite(yawRate) && Finite(verticalVelocity) && Finite(pitch) && Finite(roll) && Finite(pitchRate) && Finite(rollRate)
-                && Finite(rpm) && Finite(steer) && Finite(accelForward) && Finite(accelSide) && Finite(sway) && Finite(swayRate);
+                && Finite(rpm) && Finite(steer) && Finite(accelForward) && Finite(accelSide) && Finite(sway) && Finite(swayRate) && Finite(trailerYaw);
         }
 
         private static bool Finite(float value)
@@ -121,10 +124,11 @@ namespace CityGame.Vehicles
             righting = (lever & 32) != 0;
             serializer.SerializeValue(ref sway);
             serializer.SerializeValue(ref swayRate);
+            serializer.SerializeValue(ref trailerYaw);
         }
 
         /// <summary>Bytes of <see cref="Serialize"/>.</summary>
-        public const int WireSize = 12 + 4 + 8 + 4 * 7 + 4 + 1 + 4 + 4 + 4 + 1 + 4 + 1 + 8;
+        public const int WireSize = 12 + 4 + 8 + 4 * 7 + 4 + 1 + 4 + 4 + 4 + 1 + 4 + 1 + 8 + 4;
     }
 
     /// <summary>

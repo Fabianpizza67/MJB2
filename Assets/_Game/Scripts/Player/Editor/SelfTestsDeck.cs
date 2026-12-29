@@ -69,7 +69,7 @@ namespace CityGame.Player.EditorTools
 
         private static void Van()
         {
-            VehicleModelConfig van = System.Array.Find(VehicleConfig.Parse(System.IO.File.ReadAllText("server/vehicles.config.example.json")).models, m => VanCargo.Has(m));
+            VehicleModelConfig van = System.Array.Find(VehicleConfig.Parse(System.IO.File.ReadAllText("server/vehicles.config.example.json")).models, m => m.kind == "van");
             if (van == null)
             {
                 Check(false, "there is a van");
@@ -79,7 +79,7 @@ namespace CityGame.Player.EditorTools
             for (int crates = 0; crates <= 9; crates += 3)
             {
                 DeckShape shape = VanCargo.Shape(van);
-                VanCargo.Crates(shape, crates);
+                VanCargo.Crates(shape, van, crates);
                 Wander(shape, VanCargo.Start(van, crates / 3), VanCargo.Floor, "the van with " + crates + " crates");
             }
             DeckShape open = VanCargo.Shape(van);

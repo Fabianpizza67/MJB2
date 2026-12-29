@@ -9,7 +9,7 @@ using UnityEngine;
 namespace CityGame.Vehicles
 {
     /// <summary>
-    /// The back of a delivery van: two doors that really open, the crates that are loaded, and people who ride there between them. They stand on their
+    /// The back of a delivery van, a truck or a closed trailer: two doors that really open, the crates that are loaded, and people who ride there between them. They stand on their
     /// own feet and nothing holds them. What happens to them is decided in VehicleService.Cargo.cs.
     /// </summary>
     public sealed partial class VehicleNet : IDeck
@@ -37,6 +37,9 @@ namespace CityGame.Vehicles
         public VehicleSeats Cargo => cargo.Value;
         public bool RearOpen => rearOpen.Value || HasCargoSpace && VehicleLooseParts.Has(missingParts.Value, VehicleLooseParts.Boot);
         public int Crates => crates.Value;
+
+        /// <summary>How many pallets of a job stand in it.</summary>
+        public int Pallets => haul.Value.look == LoadLook.Pallets || haul.Value.look == LoadLook.Food ? haul.Value.count : 0;
 
         /// <summary>How many crates fit now, in every kind of vehicle. 0 when none do.</summary>
         public int CrateRoom => crateRoom.Value;
@@ -72,11 +75,12 @@ namespace CityGame.Vehicles
                 }
                 return;
             }
+            CargoRoom room = CargoRoom.Of(Model);
             Shape = VanCargo.Shape(Model);
             Uses = new[]
             {
-                new DeckUse(DoorUse, new Vector3(0f, 1.45f, rear), new Vector3(1.3f, 1.5f, 0.12f), () => RearOpen ? "E: Close the back doors" : "E: Open the back doors"),
-                new DeckUse(CrateUse, new Vector3(0f, VanCargo.Floor + 0.24f, VanCargo.Front - 1.24f), new Vector3(1.86f, 0.5f, 2.4f), () => Crates > 0 ? "E: Step out with a crate (" + Crates + " inside)" : null)
+                new DeckUse(DoorUse, new Vector3(0f, (room.floor + room.doorTop) * 0.5f, rear), new Vector3(room.doorHalf * 2f + 0.1f, room.doorTop - room.floor + 0.1f, 0.12f), () => RearOpen ? "E: Close the back doors" : "E: Open the back doors"),
+                new DeckUse(CrateUse, new Vector3(0f, room.floor + 0.24f * room.levels, room.front - 1.24f), new Vector3(1.86f, 0.5f * room.levels, 2.4f), () => Crates > 0 ? "E: Step out with a crate (" + Crates + " inside)" : null)
             };
             cargoMounts = new DeckMount[VanCargo.MostPeople];
             for (int i = 0; i < cargoMounts.Length; i++)
@@ -87,7 +91,7 @@ namespace CityGame.Vehicles
             {
                 back = new GameObject("Back");
                 back.transform.SetParent(transform, false);
-                back.AddComponent<VanBack>().Set(this, new Vector3(0f, 1.35f, rear - 0.1f), new Vector3(1.9f, 1.7f, 0.24f));
+                back.AddComponent<VanBack>().Set(this, new Vector3(0f, (0.5f + room.doorTop) * 0.5f, rear - 0.1f), new Vector3(room.doorHalf * 2f + (room.tall ? 0f : 0.7f), room.doorTop - 0.42f, 0.24f));
             }
             RefreshShape();
         }
@@ -103,10 +107,11 @@ namespace CityGame.Vehicles
 
         private void RefreshShape()
         {
-            if (shapeCrates != crates.Value)
+            int now = crates.Value | Pallets << 8;
+            if (shapeCrates != now)
             {
-                shapeCrates = crates.Value;
-                VanCargo.Crates(Shape, shapeCrates);
+                shapeCrates = now;
+                VanCargo.Crates(Shape, Model, crates.Value, Pallets);
             }
             if (shapeOpen != RearOpen)
             {
@@ -251,7 +256,7 @@ namespace CityGame.Vehicles
         public Vector3 MountPlace(ulong clientId)
         {
             PlayerController rider = ControllerOf(clientId);
-            return rider != null && rider.OnDeck != null ? rider.DeckState.position : new Vector3(0f, VanCargo.Floor, VanCargo.Rear(Model) + 0.4f);
+            return rider != null && rider.OnDeck != null ? rider.DeckState.position : new Vector3(0f, CargoRoom.Of(Model).floor, VanCargo.Rear(Model) + 0.4f);
         }
 
         public void ServerSetRear(bool open)
@@ -280,6 +285,19 @@ namespace CityGame.Vehicles
         /// <summary>Above this height somebody looks over the crates.</summary>
         private const float OverCrates = 1.8f;
 
+        /// <summary>In a high one the left half of the doorway is for crates and the right half for people.</summary>
+        private bool AtCrates(Vector2 at)
+        {
+            return CargoRoom.Of(van.Model).tall ? at.x < 0f : at.y < OverCrates;
+        }
+
+        /// <summary>The doors of a high one reach over the whole back: they are shut at the edges, or by looking at the sill under the floor.</summary>
+        private bool AtDoor(Vector2 at)
+        {
+            CargoRoom room = CargoRoom.Of(van.Model);
+            return room.tall ? Mathf.Abs(at.x) > room.doorHalf - 0.22f || at.y < room.floor - 0.05f : Mathf.Abs(at.x) > room.doorHalf;
+        }
+
         /// <summary>Where the look goes through the doorway, in the space of the van.</summary>
         private Vector2 Looked
         {
@@ -300,8 +318,8 @@ namespace CityGame.Vehicles
         /// <summary>What E does with a crate for this look, or null.</summary>
         private string CrateText(Vector2 at)
         {
-            bool door = van.RearOpen && Mathf.Abs(at.x) > VanCargo.DoorHalf;
-            return CargoPrompts.Carries || !door && at.y < OverCrates ? van.CargoText : null;
+            bool door = van.RearOpen && AtDoor(at);
+            return CargoPrompts.Carries || !door && AtCrates(at) ? van.CargoText : null;
         }
 
         public override string Prompt
@@ -322,11 +340,11 @@ namespace CityGame.Vehicles
                 {
                     return van.Locked ? "E: Open the back doors (locked)" : "E: Open the back doors";
                 }
-                if (Mathf.Abs(at.x) > VanCargo.DoorHalf)
+                if (AtDoor(at))
                 {
                     return "E: Close the back doors";
                 }
-                return van.Cargo.Count < VanCargo.Room(van.Model, van.Crates) ? "E: Climb in the back" : "The back is full";
+                return van.Cargo.Count < VanCargo.Room(van.Model, van.Crates, van.Pallets) ? "E: Climb in the back" : "The back is full";
             }
         }
 
@@ -341,7 +359,7 @@ namespace CityGame.Vehicles
             {
                 van.RequestCargo();
             }
-            else if (van.RearOpen && Mathf.Abs(at.x) <= VanCargo.DoorHalf)
+            else if (van.RearOpen && !AtDoor(at))
             {
                 van.RequestClimb();
             }

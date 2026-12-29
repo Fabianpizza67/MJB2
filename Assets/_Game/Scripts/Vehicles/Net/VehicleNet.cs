@@ -197,7 +197,7 @@ namespace CityGame.Vehicles
             RefreshTuning(true);
             box.center = new Vector3(0f, simulator.Tuning.BoxCentreY, 0f);
             box.size = simulator.Tuning.BoxHalf * 2f;
-            VehiclePhysicsWorld.RegisterVehicle(box, NetworkObjectId);
+            ShapeBoxes(config);
 
             visualRoot = new GameObject("Visual").transform;
             visualRoot.SetParent(transform, false);
@@ -205,7 +205,7 @@ namespace CityGame.Vehicles
             CabinLayout cabinLayout = new CabinLayout(config, layout);
             for (int i = 0; i < mounts.Length; i++)
             {
-                mounts[i] = new VehicleSeatMount(visualRoot, cabinLayout, i);
+                mounts[i] = new VehicleSeatMount(visualRoot, cabinLayout, i, this);
             }
             if (!HeadlessMode.Active)
             {
@@ -265,6 +265,7 @@ namespace CityGame.Vehicles
             ApplySeats(VehicleSeats.None);
             EndCargo();
             EndTow();
+            EndTrailer();
             VehiclePhysicsWorld.UnregisterVehicle(box);
             EndDriving();
         }
@@ -319,11 +320,19 @@ namespace CityGame.Vehicles
                 RefreshTuning(true);
             }
             simulator.Wetness = VehicleWeather.Wetness;
+            RefreshRig();
             SyncPhysicsOnce();
             if (IsServer)
             {
                 ServerUpdate();
             }
+            if (IsCoupled && Truck != null)
+            {
+                // The truck puts it in its place, after it moved itself.
+                UpdateCargo();
+                return;
+            }
+            LetGo();
             if (IsLocalDriver)
             {
                 DriveLocal();
@@ -336,6 +345,7 @@ namespace CityGame.Vehicles
             {
                 ShowOnServer();
             }
+            PullTrailer(Time.deltaTime);
             UpdateCargo();
             ShowTowBar();
         }

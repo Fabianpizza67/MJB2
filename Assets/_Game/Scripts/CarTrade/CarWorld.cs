@@ -64,6 +64,8 @@ namespace CityGame.CarTrade
         // Replaceable for the self-tests.
         public Func<VehicleService> Cars = () => VehicleService.Exists ? VehicleService.Current : null;
         public Func<VehicleEntry, Vector3> CarAt = VehicleService.PlaceOf;
+        /// <summary>What stands in the way of selling a truck or trailer ("there is a load in it"), or null. Set by the haulage part.</summary>
+        public Func<long, string> LoadOf = car => null;
         public Func<VehicleEntry, bool> InUse = car => car.net != null && car.net.Seats.Count > 0;
 
         public CarWorld(LifeWorld life, LifeData data)

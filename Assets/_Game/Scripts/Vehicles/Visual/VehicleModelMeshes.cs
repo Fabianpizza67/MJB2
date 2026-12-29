@@ -92,6 +92,11 @@ namespace CityGame.Vehicles
             paint.a = s.paintGloss;
             CarBodyShape shape = new CarBodyShape(model, s);
             VehicleModelMeshes m = new VehicleModelMeshes { id = model.id, style = s, shape = shape, paint = paint };
+            if (CargoRoom.Has(model))
+            {
+                m.doorHalf = CargoRoom.Of(model).doorHalf;
+                s.room = CargoRoom.Of(model);
+            }
 
             CarMeshBuilder b = Builder;
             b.Clear();
@@ -141,7 +146,7 @@ namespace CityGame.Vehicles
         public Mesh RearWheel(CarDetail detail)
         {
             int at = (int)detail;
-            if (!style.Open || detail == CarDetail.Far)
+            if (style.shape != VehicleShape.Tractor || detail == CarDetail.Far)
             {
                 return Wheel(detail);
             }
@@ -221,7 +226,14 @@ namespace CityGame.Vehicles
             Vector3 rtl = new Vector3(-tx, ty, s.roofRearZ);
             Vector3 rtr = new Vector3(tx, ty, s.roofRearZ);
             b.Quad(bl, tl, tr, br, white);
-            b.Quad(rbr, rtr, rtl, rbl, white);
+            if (s.shape == VehicleShape.Semi)
+            {
+                b.Quad(rbl, rbl, rbl, rbl, white);
+            }
+            else
+            {
+                b.Quad(rbr, rtr, rtl, rbl, white);
+            }
             // The side windows are cut at the line between the doors, so a missing door takes its window along.
             float cut = Mathf.InverseLerp(s.windshieldBottomZ, s.rearGlassBottomZ, DoorLine(s));
             Vector3 cutBottomLeft = Vector3.Lerp(bl, rbl, cut);
@@ -231,11 +243,26 @@ namespace CityGame.Vehicles
             b.SetPart(VehicleLooseParts.DoorFrontLeft);
             b.Quad(cutBottomLeft, cutTopLeft, tl, bl, white);
             b.SetPart(s.rearDoors ? VehicleLooseParts.DoorRearLeft : -1);
-            b.Quad(rbl, rtl, cutTopLeft, cutBottomLeft, white);
+            if (s.shape == VehicleShape.Semi)
+            {
+                // Steel beside the bed: these panes have no size.
+                b.Quad(cutBottomLeft, cutBottomLeft, cutBottomLeft, cutBottomLeft, white);
+            }
+            else
+            {
+                b.Quad(rbl, rtl, cutTopLeft, cutBottomLeft, white);
+            }
             b.SetPart(VehicleLooseParts.DoorFrontRight);
             b.Quad(br, tr, cutTopRight, cutBottomRight, white);
             b.SetPart(s.rearDoors ? VehicleLooseParts.DoorRearRight : -1);
-            b.Quad(cutBottomRight, cutTopRight, rtr, rbr, white);
+            if (s.shape == VehicleShape.Semi)
+            {
+                b.Quad(cutBottomRight, cutBottomRight, cutBottomRight, cutBottomRight, white);
+            }
+            else
+            {
+                b.Quad(cutBottomRight, cutTopRight, rtr, rbr, white);
+            }
             b.SetPart(-1);
         }
 
@@ -273,6 +300,17 @@ namespace CityGame.Vehicles
         private static void BuildMirrorGlass(CarMeshBuilder b, VehicleStyle s)
         {
             float mz = s.windshieldBottomZ - 0.12f - 0.065f;
+            if (s.shape == VehicleShape.Semi)
+            {
+                // Two tall ones, each with a picture of its own: a trailer hides everything behind the middle.
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    float near = side * (s.halfWidth + 0.05f);
+                    float far = side * (s.halfWidth + 0.25f);
+                    AddMirrorQuad(b, new Vector3(Mathf.Max(near, far), s.beltY + TruckMirrorLow, mz), new Vector3(Mathf.Min(near, far), s.beltY + TruckMirrorHigh, mz), 0f, 1f);
+                }
+                return;
+            }
             for (int side = -1; side <= 1 && !s.Open; side += 2)
             {
                 float x0 = side * (s.halfWidth + 0.03f);
@@ -284,6 +322,9 @@ namespace CityGame.Vehicles
             Vector3 inner = new Vector3(0f, s.roofY - CabinLayout.Lining - 0.075f, s.roofFrontZ - 0.024f);
             AddMirrorQuad(b, inner + new Vector3(0.115f, -0.028f, 0f), inner + new Vector3(-0.115f, 0.028f, 0f), 0.2f, 0.8f);
         }
+
+        public const float TruckMirrorLow = 0.04f;
+        public const float TruckMirrorHigh = 0.46f;
 
         /// <summary>A quad facing backwards (-Z) between two corners, mapping u0..u1 of the mirror picture (flipped like a mirror).</summary>
         private static void AddMirrorQuad(CarMeshBuilder b, Vector3 lowRight, Vector3 highLeft, float u0, float u1)

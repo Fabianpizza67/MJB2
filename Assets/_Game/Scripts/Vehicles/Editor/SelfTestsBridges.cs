@@ -53,6 +53,11 @@ namespace CityGame.Vehicles.EditorTools
                 BoxCollider box = body.AddComponent<BoxCollider>();
                 for (int model = 0; model < VehicleConfigStore.Current.models.Length; model++)
                 {
+                    if (VehicleConfigStore.Current.models[model].IsTrailer || VehicleConfigStore.Current.models[model].kind == "lifter")
+                    {
+                        // A trailer never drives by itself, and a forklift stays on the quay.
+                        continue;
+                    }
                     Model(model, bridges, box);
                 }
             }

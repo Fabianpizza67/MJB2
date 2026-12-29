@@ -69,7 +69,8 @@ namespace CityGame.UI
                 {
                     new[] { "Licences", "licences" }, new[] { "Give licence", "givelicence {0}" }, new[] { "Take licence", "?takelicence {0}" }, new[] { "Bought cars", "boughtcars" },
                     new[] { "Set value", "?carvalue {0} {1}" }, new[] { "For sale", "caradverts" }, new[] { "End advert", "?endadvert {0}" }, new[] { "Sales", "carsales" },
-                    new[] { "Stations", "stations" }
+                    new[] { "Stations", "stations" }, new[] { "Truck licence", "trucklicence {0} give" }, new[] { "Take truck licence", "?trucklicence {0} take" },
+                    new[] { "Freight jobs", "haul" }, new[] { "End freight job", "?endhaul {0}" }, new[] { "Freight pay today", "haulday {0}" }
                 }
             },
             new LifeTab

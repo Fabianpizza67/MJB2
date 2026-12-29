@@ -51,6 +51,7 @@ namespace CityGame.Vehicles
             key = key * 31 + (car.Locked ? 1 : 0);
             key = key * 31 + status.level;
             key = key * 31 + (car.IsLocalDriver ? 1 : 0);
+            key = key * 31 + Behind(car);
             if (key == lastKey || Time.unscaledTime - lastBuilt < RebuildInterval && text != null)
             {
                 return;
@@ -58,6 +59,57 @@ namespace CityGame.Vehicles
             lastKey = key;
             lastBuilt = Time.unscaledTime;
             Build(car, readout, kmh, gear, status, worst, worstHealth);
+        }
+
+        /// <summary>What to tell about a trailer: 0 nothing, 1 one stands ready behind, 2 one is coupled; with the tonnes on it and how far it is folded.</summary>
+        private int Behind(VehicleNet car)
+        {
+            if (!car.Model.IsSemi)
+            {
+                return 0;
+            }
+            if (car.Haul.partner == 0)
+            {
+                return Mathf.Abs(car.Shown.speed) < 0.5f && car.IsLocalDriver && car.TrailerInReach() != null ? 1 : 0;
+            }
+            int folded = Mathf.Abs(Mathf.DeltaAngle(car.Shown.yaw, car.Shown.trailerYaw)) > FoldedDegrees ? 1 : 0;
+            return 2 + folded + Mathf.RoundToInt(car.Haul.BehindKg / 100f) * 4;
+        }
+
+        private const float FoldedDegrees = 60f;
+
+        private void Trailer(VehicleNet car)
+        {
+            int behind = Behind(car);
+            if (behind == 0)
+            {
+                return;
+            }
+            string key = InputLabels.Key("Vehicle/Coupling");
+            if (behind == 1)
+            {
+                builder.Append('\n').Append(key).Append(": couple the trailer behind you");
+                return;
+            }
+            VehicleModelConfig trailer = VehicleConfigStore.Current.Model(car.Haul.model);
+            float tonnes = Mathf.Round(car.Haul.BehindKg / 100f) * 0.1f;
+            builder.Append('\n').Append(trailer.name).Append(tonnes > 0f ? ": " : ": empty");
+            if (tonnes > 0f)
+            {
+                builder.Append(tonnes.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)).Append(" t of ").Append((trailer.load_kg * 0.001f).ToString("0", System.Globalization.CultureInfo.InvariantCulture)).Append(" t");
+                if (car.Haul.BehindKg > trailer.load_kg)
+                {
+                    builder.Append(", too heavy");
+                }
+            }
+            if ((behind - 2) % 4 == 1)
+            {
+                builder.Append("\nIt is almost folded: drive forward to pull it straight");
+            }
+            else if (Mathf.Abs(car.Shown.speed) < 0.5f && car.IsLocalDriver)
+            {
+                builder.Append("   ").Append(key).Append(": uncouple");
+            }
         }
 
         private void Build(VehicleNet car, bool readout, int kmh, char gear, VehicleStatus status, int worst, byte worstHealth)
@@ -90,6 +142,7 @@ namespace CityGame.Vehicles
             {
                 builder.Append("\nOut of energy: push it to a pump or charger");
             }
+            Trailer(car);
             int lamps = car.EffectiveLamps;
             if (lamps != 0 || car.Locked)
             {

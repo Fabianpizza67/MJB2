@@ -34,6 +34,7 @@ namespace CityGame.Life
                 || CityGame.Farms.FarmWorld.IsAdminCommand(name)
                 || Array.IndexOf(CityGame.Freight.FreightWorld.Commands, name) >= 0
                 || Array.IndexOf(CityGame.CarTrade.CarWorld.Commands, name) >= 0
+                || Array.IndexOf(CityGame.Haulage.HaulWorld.Commands, name) >= 0
                 || Array.IndexOf(CityGame.Boats.BoatWorld.Commands, name) >= 0
                 || Array.IndexOf(CityGame.Bikes.BikeWorld.Commands, name) >= 0
                 || Array.IndexOf(CityGame.Transit.TransitWorld.Commands, name) >= 0

@@ -230,6 +230,12 @@ namespace CityGame.Vehicles
         private void Mirror(int side)
         {
             b.SetPart(side < 0 ? VehicleLooseParts.MirrorLeft : VehicleLooseParts.MirrorRight);
+            if (s.shape == VehicleShape.Semi)
+            {
+                TallMirror(side);
+                b.SetPart(-1);
+                return;
+            }
             float back = s.windshieldBottomZ - 0.18f;
             float x0 = side * (s.halfWidth + 0.012f);
             float x1 = side * (s.halfWidth + 0.198f);
@@ -249,6 +255,27 @@ namespace CityGame.Vehicles
                 b.Box(new Vector3(Mathf.Min(a, e), y0 - 0.035f, back + 0.03f), new Vector3(Mathf.Max(a, e), y0 + 0.02f, back + 0.1f), Trim);
             }
             b.SetPart(-1);
+        }
+
+        /// <summary>The tall mirror of a truck, on two arms.</summary>
+        private void TallMirror(int side)
+        {
+            float back = s.windshieldBottomZ - 0.18f;
+            float a = side * (s.halfWidth + 0.03f);
+            float e = side * (s.halfWidth + 0.27f);
+            float y0 = s.beltY + VehicleModelMeshes.TruckMirrorLow - 0.025f;
+            float y1 = s.beltY + VehicleModelMeshes.TruckMirrorHigh + 0.025f;
+            b.Box(new Vector3(Mathf.Min(a, e), y0, back), new Vector3(Mathf.Max(a, e), y1, back + 0.09f), Trim);
+            if (detail == CarDetail.Far)
+            {
+                return;
+            }
+            float door = side * (s.halfWidth - 0.12f);
+            for (int i = 0; i < 2; i++)
+            {
+                float y = i == 0 ? y0 + 0.04f : y1 - 0.08f;
+                b.Box(new Vector3(Mathf.Min(door, a), y, back + 0.03f), new Vector3(Mathf.Max(door, a), y + 0.03f, back + 0.06f), Trim);
+            }
         }
 
         private void ArchLip(int side, float axle)

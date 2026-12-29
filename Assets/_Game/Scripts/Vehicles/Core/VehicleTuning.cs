@@ -103,6 +103,13 @@ namespace CityGame.Vehicles
             // A little more weight on the front, like most cars.
             t.a = m.wheelbase * 0.47f;
             t.b = m.wheelbase - t.a;
+            if (m.IsTrailer)
+            {
+                // It stands on its legs and its axles, which are not before and behind the middle alike.
+                t.a = TrailerShape.Legs(m.length);
+                t.b = -TrailerShape.Axle(m.length);
+                t.wheelbase = t.a + t.b;
+            }
             t.halfTrack = m.track * 0.5f;
             t.cgHeight = m.cg_height;
             t.wheelRadius = m.wheel_radius;
@@ -124,6 +131,12 @@ namespace CityGame.Vehicles
             float shape = Mathf.Clamp(m.track * 0.5f / m.cg_height / 1.44f, 0.95f, 1.16f);
             t.tipMargin = h.tip_margin * shape;
             t.flipSide = h.flip_side_kmh / 3.6f * shape;
+            if (m.IsTrailer)
+            {
+                // Nobody could put it back on its wheels: a trailer always stays on them.
+                t.tipMargin = 100f;
+                t.flipSide = 1000f;
+            }
             t.rollInertia = (m.width * m.width + m.height * m.height) / 12f * 1.2f;
             t.peakFront = h.front_slip * Mathf.Deg2Rad;
             t.peakRear = h.rear_slip * Mathf.Deg2Rad;

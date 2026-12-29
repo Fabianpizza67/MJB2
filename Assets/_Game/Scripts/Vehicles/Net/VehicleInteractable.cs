@@ -20,6 +20,10 @@ namespace CityGame.Vehicles
         private const string PushingPrompt = "Pushing the car back";
         private const string TogetherPrompt = "Pushing the car back together";
 
+        private const string CoupledPrompt = "E: Look at the trailer (coupled)";
+        private const string LoosePrompt = "E: Look at the trailer. Back a truck up to its front to couple it";
+        private const string LockedTrailerPrompt = "E: Look at the trailer. There is a lock on its pin";
+
         private VehicleNet net;
 
         private void Awake()
@@ -29,7 +33,9 @@ namespace CityGame.Vehicles
 
         private bool OffWheels => net != null && net.IsSpawned && net.OffWheels;
 
-        public override bool UsesEnterKey => !OffWheels;
+        private bool Trailer => net != null && net.IsSpawned && net.Model.IsTrailer;
+
+        public override bool UsesEnterKey => !OffWheels && !Trailer;
 
         public override bool Repeats => OffWheels;
 
@@ -62,6 +68,10 @@ namespace CityGame.Vehicles
                 {
                     return TowedPrompt;
                 }
+                if (Trailer)
+                {
+                    return net.IsCoupled ? CoupledPrompt : net.Locked ? LockedTrailerPrompt : LoosePrompt;
+                }
                 if (net.Seats.Count >= net.Layout.seats)
                 {
                     return FullPrompt;
@@ -75,6 +85,10 @@ namespace CityGame.Vehicles
             if (OffWheels)
             {
                 net.RequestPush();
+            }
+            else if (!repeat && Trailer)
+            {
+                CityGame.Life.LifeNet.Instance?.OpenPage("trailer:n" + net.NetworkObjectId);
             }
             else if (!repeat && net != null)
             {

@@ -136,7 +136,7 @@ namespace CityGame.Vehicles
                 return 0f;
             }
             bool reverse = s.gear < 0;
-            float limit = reverse ? VehicleTuning.ReverseTopSpeed : t.topSpeed * Mathf.Clamp01(Condition.topSpeed);
+            float limit = reverse ? MostReverse : t.topSpeed * Mathf.Clamp01(Condition.topSpeed);
             float along = reverse ? -vz : vz;
             if (along >= limit)
             {

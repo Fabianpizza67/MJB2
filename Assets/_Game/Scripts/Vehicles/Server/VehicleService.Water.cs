@@ -87,7 +87,7 @@ namespace CityGame.Vehicles
             {
                 return "Somebody is still in the car.";
             }
-            if (!World.Coast.SafeSpots.ForCar(at, p => PlaceTaken(p, entry), out Vector3 spot, out float yaw))
+            if (!PlaceFor(entry, at, out Vector3 spot, out float yaw))
             {
                 return "There is no free parking place now. Try again later.";
             }

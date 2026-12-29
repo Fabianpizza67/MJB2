@@ -163,12 +163,13 @@ namespace CityGame.Vehicles
                     ApplyHit(other, kmh, otherLocal);
                     HurtOccupants(other.net, kmh);
                 }
-                if (other.net.Seats.Driver != VehicleSeats.Empty)
+                VehicleNet moved = other.net.Truck != null ? other.net.Truck : other.net;
+                if (moved.Seats.Driver != VehicleSeats.Empty && moved != entry.net)
                 {
                     Vector3 push = -towardUs;
                     push.y = 0f;
-                    float share = entry.net.Model.mass_kg / (entry.net.Model.mass_kg + other.net.Model.mass_kg);
-                    other.net.Authority.Push(new Vector2(push.x, push.z).normalized * (impact * share * 0.6f));
+                    float share = entry.net.Model.mass_kg / (entry.net.Model.mass_kg + other.net.Model.mass_kg + (moved != other.net ? moved.Model.mass_kg : 0f));
+                    moved.Authority.Push(new Vector2(push.x, push.z).normalized * (impact * share * 0.6f));
                 }
                 Log(entry.saved.plate + " hit " + other.saved.plate + " at " + kmh.ToString("0") + " km/h.");
             }

@@ -23,6 +23,7 @@ namespace CityGame.Life
         private MeshFilter loadShape;
         private MeshRenderer dish;
         private MeshFilter dishShape;
+        private MeshRenderer pallet;
         private float kick;
         private string item;
         private AudioSource sound;
@@ -81,7 +82,9 @@ namespace CityGame.Life
                     shape.sharedMesh = MeshOf(def);
                 }
             }
-            bool carries = status.Has(LifeStatus.CrateFlag) || status.Has(LifeStatus.ParcelFlag) || served != null;
+            bool pushes = status.Marked(LifeStatus.PalletMark);
+            ShowPallet(pushes);
+            bool carries = status.Has(LifeStatus.CrateFlag) && !pushes || status.Has(LifeStatus.ParcelFlag) || served != null;
             if (carries && load == null)
             {
                 Camera eye = owner.IsOwner ? owner.GetComponentInChildren<Camera>(true) : null;
@@ -96,6 +99,48 @@ namespace CityGame.Life
                 load.transform.localPosition = owner.IsOwner ? new Vector3(0f, served != null ? -0.3f : -0.46f, served != null ? 0.6f : 0.72f) : new Vector3(0f, served != null ? 1.12f : 1.05f, 0.44f);
             }
             ShowDish(served);
+        }
+
+        /// <summary>A pallet truck with a pallet on it, on the ground in front of whoever pushes it.</summary>
+        private void ShowPallet(bool on)
+        {
+            if (on && pallet == null)
+            {
+                pallet = Make("PalletTruck", owner.transform, out MeshFilter filter);
+                filter.sharedMesh = PalletTruck();
+            }
+            if (pallet != null)
+            {
+                pallet.enabled = on;
+            }
+        }
+
+        internal static Mesh PalletTruck()
+        {
+            if (!Meshes.TryGetValue("pallet", out Mesh mesh) || mesh == null)
+            {
+                BodyMeshKit kit = new BodyMeshKit();
+                Color32 wood = new Color32(176, 132, 82, 255);
+                Color32 yellow = new Color32(212, 164, 40, 255);
+                Color32 dark = new Color32(46, 48, 52, 255);
+                Color32 carton = new Color32(188, 150, 104, 255);
+                Color32 tape = new Color32(214, 198, 160, 255);
+                for (int s = -1; s <= 1; s += 2)
+                {
+                    kit.Box(new Vector3(0.2f * s, 0.09f, 1.28f), new Vector3(0.16f, 0.06f, 1.15f), yellow);
+                    kit.Box(new Vector3(0.44f * s, 0.12f, 1.35f), new Vector3(0.1f, 0.1f, 1.18f), wood);
+                    kit.Box(new Vector3(0.12f * s, 0.09f, 0.6f), new Vector3(0.06f, 0.18f, 0.18f), dark);
+                }
+                kit.Box(new Vector3(0f, 0.19f, 1.35f), new Vector3(1f, 0.03f, 1.2f), wood);
+                kit.Box(new Vector3(0f, 0.24f, 0.66f), new Vector3(0.5f, 0.22f, 0.12f), yellow);
+                kit.Box(new Vector3(0f, 0.68f, 0.5f), new Vector3(0.05f, 0.85f, 0.05f), Quaternion.Euler(-22f, 0f, 0f), dark);
+                kit.Box(new Vector3(0f, 1.08f, 0.34f), new Vector3(0.4f, 0.05f, 0.05f), dark);
+                kit.Box(new Vector3(0f, 0.62f, 1.35f), new Vector3(0.94f, 0.82f, 1.14f), carton);
+                kit.Box(new Vector3(0f, 0.62f, 1.35f), new Vector3(0.95f, 0.08f, 1.15f), tape);
+                mesh = kit.ToMesh("PalletTruck");
+                Meshes["pallet"] = mesh;
+            }
+            return mesh;
         }
 
         /// <summary>What lies on the plate, a part of it.</summary>

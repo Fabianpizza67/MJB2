@@ -154,6 +154,12 @@ namespace CityGame.Vehicles
 
             // Inner mirror: the housing on a short stem. The glass itself is drawn by VehicleMirrors.
             Vector3 mirror = cabin.innerMirror;
+            if (s.shape == VehicleShape.Semi)
+            {
+                // Nothing to see behind the cab of a truck: no mirror inside.
+                Bunk(s, x, floor);
+                return;
+            }
             b.RoundBox(mirror + V(0f, 0f, 0.013f), V(0.25f, 0.07f, 0.03f), 0.016f, Quaternion.identity, detail > 0 ? 2 : 1, m.plastic);
             b.Tube(new[] { mirror + V(0f, 0.01f, 0.02f), mirror + V(0f, 0.06f, 0.035f) }, 0.009f, 6, false, m.plastic);
 

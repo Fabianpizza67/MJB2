@@ -214,7 +214,8 @@ namespace CityGame.Characters
             inputs.seated = false;
             inputs.carried = false;
             IPlayerMount mount = controller != null ? controller.Mount : null;
-            if (mount is Medical.BedMount || mount is Life.EscortMount lies && lies.Lies)
+            bool bunk = mount is Vehicles.VehicleSeatMount place && place.Resting;
+            if (bunk || mount is Medical.BedMount || mount is Life.EscortMount lies && lies.Lies)
             {
                 // Lying in a bed, on a stretcher or in somebody's arms.
                 inputs.lookYaw = mount.SeatYaw;
@@ -269,6 +270,10 @@ namespace CityGame.Characters
             inputs.holding = character != null && character.Holding || life != null && life.Status.item != 0;
             inputs.stance = life != null ? life.Status.Stance : Stance.None;
             inputs.limp = life == null || mount != null ? (sbyte)0 : life.Status.Marked(Life.LifeStatus.LimpLeftMark) ? (sbyte)-1 : life.Status.Marked(Life.LifeStatus.LimpRightMark) ? (sbyte)1 : (sbyte)0;
+            if (bunk)
+            {
+                inputs.stance = Stance.Bed;
+            }
             if (mount != null && inputs.seated && (inputs.stance == Stance.Down || inputs.stance == Stance.Bed))
             {
                 // Badly hurt in a car: just sitting there.

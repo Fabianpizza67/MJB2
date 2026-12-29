@@ -102,9 +102,9 @@ namespace CityGame.Vehicles
             {
                 s.velocity -= fwd * (vz - max);
             }
-            else if (vz < -VehicleTuning.ReverseTopSpeed * 1.2f)
+            else if (vz < -MostReverse * 1.2f)
             {
-                s.velocity -= fwd * (vz + VehicleTuning.ReverseTopSpeed * 1.2f);
+                s.velocity -= fwd * (vz + MostReverse * 1.2f);
             }
             s.yawRate = Mathf.Clamp(s.yawRate, -6f, 6f);
         }

@@ -66,6 +66,8 @@ namespace CityGame.Vehicles
         private readonly float hoodRear;
         /// <summary>A van has two doors at the back instead of a boot lid, and an inside of its own.</summary>
         private readonly bool van;
+        /// <summary>Behind the cab of a truck lies only its frame: no boot, no lid.</summary>
+        private readonly bool frame;
         private readonly float rearFront;
         private readonly List<float> cuts;
 
@@ -77,6 +79,7 @@ namespace CityGame.Vehicles
             this.detail = detail;
             this.paint = paint;
             rows = Rows[(int)detail];
+            frame = s.shape == VehicleShape.Truck || s.shape == VehicleShape.Semi;
             van = s.shape == VehicleShape.Van && s.boxTop > 0f;
             across = Mirrored(van ? VanAcross[(int)detail] : Across[(int)detail]);
             // The same numbers the interior cuts its doors with.
@@ -258,7 +261,7 @@ namespace CityGame.Vehicles
             }
             float from = dir > 0 ? s.windshieldBottomZ : c.tailTopZ;
             float to = dir > 0 ? c.noseTopZ : s.rearGlassBottomZ;
-            int lid = dir > 0 ? VehicleLooseParts.Hood : VehicleLooseParts.Boot;
+            int lid = dir > 0 ? VehicleLooseParts.Hood : frame ? -1 : VehicleLooseParts.Boot;
             for (int i = 0; i + 1 < cuts.Count; i++)
             {
                 float za = cuts[i];
@@ -271,7 +274,7 @@ namespace CityGame.Vehicles
                 {
                     float f = Mathf.Abs(across[k] + across[k + 1]) * 0.5f;
                     b.SetPart(f < LidEdge ? lid : -1);
-                    b.Face(TopPoint(dir, across[k], za), TopPoint(dir, across[k], zb), TopPoint(dir, across[k + 1], zb), TopPoint(dir, across[k + 1], za), Vector3.up, paint);
+                    b.Face(TopPoint(dir, across[k], za), TopPoint(dir, across[k], zb), TopPoint(dir, across[k + 1], zb), TopPoint(dir, across[k + 1], za), Vector3.up, frame && dir < 0 ? Trim : paint);
                 }
             }
             b.SetPart(-1);
@@ -299,7 +302,7 @@ namespace CityGame.Vehicles
             {
                 return dir > 0 ? VehicleLooseParts.FrontBumper : VehicleLooseParts.RearBumper;
             }
-            return dir < 0 && Mathf.Abs(f) < (van ? 0.6f : LidEdge) ? VehicleLooseParts.Boot : -1;
+            return dir < 0 && !frame && Mathf.Abs(f) < (van ? 0.6f : LidEdge) ? VehicleLooseParts.Boot : -1;
         }
 
         // ---------------------------------------------------------------- what is behind the skin
@@ -442,7 +445,7 @@ namespace CityGame.Vehicles
 
         private void BootSpace()
         {
-            if (van)
+            if (van || frame)
             {
                 return;
             }

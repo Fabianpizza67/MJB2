@@ -1622,6 +1622,15 @@
                     "initialStateCheck": false
                 },
                 {
+                    "name": "Coupling",
+                    "type": "Button",
+                    "id": "74b7870d-e3cd-474c-8e04-6542e0ced01d",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
                     "name": "Window",
                     "type": "Button",
                     "id": "0ea81280-8562-4edc-b5cf-056661381796",
@@ -2459,6 +2468,39 @@
                     "processors": "",
                     "groups": "Wheel",
                     "action": "Wipers",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "28dc97c5-b54c-4be9-8704-9c3f42101860",
+                    "path": "<Keyboard>/rightBracket",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "Coupling",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "78d39c42-9dc5-4e69-b936-37607597455a",
+                    "path": "",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "Coupling",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "39c0cae9-0dd9-4a5e-b681-e0777b46c9d9",
+                    "path": "",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Wheel",
+                    "action": "Coupling",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

@@ -56,6 +56,10 @@ namespace CityGame.Vehicles
                     return null;
             }
             net.ServerSetCabin(cabin);
+            if (action == CabinAction.Bunk)
+            {
+                return cabin.Resting(seat) ? HasKey(OwnerIdOf(clientId), entry.saved.id) ? "Good night. Log out here and you wake up here." : "You lie down. Only somebody with the key wakes up here after logging out." : null;
+            }
             if (action == CabinAction.Accessory)
             {
                 return cabin.Accessory ? "Accessory mode on: screens and radio stay on without the engine." : "Accessory mode off.";
@@ -74,7 +78,7 @@ namespace CityGame.Vehicles
                 speedKmh = s.SpeedKmh, forwardGear = s.gear > 0 && Vector3.Dot(s.velocity, s.Rotation * Vector3.forward) >= 0f,
                 hasKey = current.CanStart(person, entry), isOwner = person == entry.saved.ownerAccountId, hasEnergy = HasEnergy(model, entry.saved),
                 hasApp = VehicleEquipment.AppOf(VehicleConfigStore.Current, model) != null,
-                engineWorks = !entry.saved.engineBroken && !Drowned(entry) && (entry.saved.damage == null || entry.saved.damage[VehicleParts.Engine] > 0), onWheels = !s.tumbling,
+                engineWorks = !entry.saved.engineBroken && !Drowned(entry) && (entry.saved.damage == null || entry.saved.damage[VehicleParts.Engine] > 0), onWheels = !s.tumbling, hasBunk = model.IsSemi,
                  windows = VehicleStyle.For(model, net.Layout).rearDoors ? 4 : 2,
                 topSpeedKmh = model.top_speed_kmh
             };
@@ -133,7 +137,7 @@ namespace CityGame.Vehicles
             WatchPower(entry, ref cabin, dt);
             cabin.Heating = IsHeating(entry);
             cabin.AutoUnlock = entry.saved.autoUnlock;
-            cabin.ownerSeats = OwnerSeats(entry);
+            cabin.ownerSeats = (byte)(OwnerSeats(entry) | cabin.ownerSeats & VehicleCabin.RestMask);
             net.ServerSetCabin(cabin);
             WatchBelts(entry, cabin, s.SpeedKmh, dt);
         }

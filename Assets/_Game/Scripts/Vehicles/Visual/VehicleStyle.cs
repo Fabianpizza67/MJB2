@@ -12,7 +12,11 @@ namespace CityGame.Vehicles
         /// <summary>From here on: vehicles for work.</summary>
         Van,
         Truck,
-        Tractor
+        Tractor,
+        /// <summary>A truck with a bed behind the seats and a plate for a trailer.</summary>
+        Semi,
+        Trailer,
+        Lifter
     }
 
     /// <summary>
@@ -51,6 +55,8 @@ namespace CityGame.Vehicles
         public float rearX;
         /// <summary>The top of the closed box behind the cab; 0 without one.</summary>
         public float boxTop;
+        /// <summary>For a trailer: what kind it is.</summary>
+        public string body = string.Empty;
         public bool spoiler;
         /// <summary>What a garage hung on it (only the parts that change the shape).</summary>
         public CarTuning tuned;
@@ -65,7 +71,17 @@ namespace CityGame.Vehicles
 
         public bool Work => shape >= VehicleShape.Van;
         /// <summary>No cab: no windows, doors or car interior.</summary>
-        public bool Open => shape == VehicleShape.Tractor;
+        public bool Open => shape == VehicleShape.Tractor || shape == VehicleShape.Trailer || shape == VehicleShape.Lifter;
+
+        /// <summary>The back of the cab of a truck with a bed, and the low deck behind it.</summary>
+        public const float SleeperRear = -0.42f;
+        public const float DeckY = 0.95f;
+
+        /// <summary>The floor of the box of a truck.</summary>
+        public const float TruckFloorY = 1.2f;
+
+        /// <summary>The back somebody can walk into, or null.</summary>
+        public CargoRoom room;
 
         public static VehicleStyle For(VehicleModelConfig model, VehicleLayout layout)
         {
@@ -95,7 +111,9 @@ namespace CityGame.Vehicles
             }
             if (model.IsWork)
             {
-                s.shape = model.kind == "van" ? VehicleShape.Van : model.kind == "truck" ? VehicleShape.Truck : VehicleShape.Tractor;
+                s.shape = model.kind == "van" ? VehicleShape.Van : model.kind == "truck" ? VehicleShape.Truck : model.IsSemi ? VehicleShape.Semi : model.IsTrailer ? VehicleShape.Trailer
+                    : model.kind == "lifter" ? VehicleShape.Lifter : VehicleShape.Tractor;
+                s.body = model.body;
                 s.paintGloss = 200;
             }
             // Tyres stand a little inside the widest line of the body, whatever the physics track is: in the arch, never through the side.
@@ -154,7 +172,12 @@ namespace CityGame.Vehicles
         /// <summary>A cab for two with a steep window, and the load behind it.</summary>
         private void Working(VehicleLayout layout)
         {
-            roofY = shape == VehicleShape.Truck ? Mathf.Min(height, 2.45f) : height;
+            if (shape == VehicleShape.Trailer)
+            {
+                Behind();
+                return;
+            }
+            roofY = shape == VehicleShape.Truck ? Mathf.Min(height, 2.45f) : shape == VehicleShape.Semi ? Mathf.Min(height - 0.35f, 2.72f) : height;
             beltY = Mathf.Min(layout.cushionY + 0.38f, roofY - 0.5f);
             hoodFrontY = beltY - 0.06f;
             cabinInset = 0.1f;
@@ -164,7 +187,15 @@ namespace CityGame.Vehicles
             rearGlassBottomZ = roofRearZ - 0.06f;
             trunkY = beltY;
             boxTop = Open ? 0f : height;
-            if (Open)
+            if (shape == VehicleShape.Semi)
+            {
+                // The cab goes on behind the seats, for the bed; then there is only the low deck with the plate.
+                roofRearZ = SleeperRear + 0.06f;
+                rearGlassBottomZ = SleeperRear;
+                trunkY = DeckY;
+                boxTop = 0f;
+            }
+            if (shape == VehicleShape.Tractor)
             {
                 wheelWidth = 0.26f;
                 wheelX = halfWidth - WheelInset - wheelWidth * 0.5f;
@@ -172,6 +203,23 @@ namespace CityGame.Vehicles
                 rearWidth = 0.42f;
                 rearX = halfWidth - WheelInset - rearWidth * 0.5f;
             }
+        }
+
+        /// <summary>A trailer: two axles far back, and a tail with lamps under the floor.</summary>
+        private void Behind()
+        {
+            float axle = TrailerShape.Axle(length);
+            frontAxleZ = axle + TrailerShape.AxleSpread;
+            rearAxleZ = axle - TrailerShape.AxleSpread;
+            bottomY = 0.5f;
+            beltY = TrailerShape.FloorY - 0.1f;
+            hoodFrontY = beltY;
+            trunkY = beltY;
+            roofY = height;
+            windshieldBottomZ = halfLength - 0.3f;
+            roofFrontZ = halfLength - 0.4f;
+            roofRearZ = 0f;
+            rearGlassBottomZ = -halfLength + 0.4f;
         }
     }
 }

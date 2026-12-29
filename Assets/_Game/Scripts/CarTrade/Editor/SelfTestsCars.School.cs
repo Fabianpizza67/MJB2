@@ -340,7 +340,8 @@ namespace CityGame.CarTrade.EditorTools
                 PutAway(s, luck);
                 foreach (VehicleEntry e in s.Entries)
                 {
-                    wrong += !cars.IsBought(e) || !s.HasKey(e.saved.ownerAccountId, e.saved.id) ? 1 : 0;
+                    // The forklift of the truck yard is of nobody.
+                    wrong += e.saved.ownerAccountId != 0 && (!cars.IsBought(e) || !s.HasKey(e.saved.ownerAccountId, e.saved.id)) ? 1 : 0;
                 }
             }
             Check(wrong == 0, "every car has papers and its owner the key");
@@ -349,7 +350,7 @@ namespace CityGame.CarTrade.EditorTools
             int count = 0;
             foreach (VehicleEntry e in s.Entries)
             {
-                count++;
+                count += e.saved.ownerAccountId != 0 ? 1 : 0;
             }
             Check(count > 0 && replay.Count(LifeTables.CarPapers) == count && replay.low >= 0, "as many papers stored as there are cars: " + count);
             long books = replay.Of(WalletAccounts.External);

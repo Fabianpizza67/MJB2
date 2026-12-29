@@ -28,6 +28,12 @@ namespace CityGame.Vehicles
         /// Fills <paramref name="contacts"/> with everything the collision box overlaps at this pose (not the car itself) and returns how many.
         /// </summary>
         int Overlap(Vector3 centre, Quaternion rotation, Vector3 halfExtents, VehicleContact[] contacts);
+
+        /// <summary>The same for the box of the trailer behind it. The truck and its trailer never touch each other.</summary>
+        int OverlapTrailer(Vector3 centre, Quaternion rotation, Vector3 halfExtents, VehicleContact[] contacts)
+        {
+            return Overlap(centre, rotation, halfExtents, contacts);
+        }
     }
 
     /// <summary>An endless flat floor at a height, with optional walls, for the self-tests.</summary>

@@ -33,6 +33,12 @@ namespace CityGame.Vehicles
         {
             get
             {
+                VehicleNet truck = Truck;
+                if (truck != null)
+                {
+                    // Its lamps are on the wire of the truck.
+                    return (ushort)(truck.ShownLamps & ~(VehicleLamps.Horn | VehicleLamps.AnySiren));
+                }
                 float rings = Time.unscaledTime - alarmStart;
                 if (rings <= AlarmSeconds)
                 {

@@ -10,25 +10,36 @@ namespace CityGame.Vehicles
     {
         private static readonly Color32 BoxWhite = new Color32(222, 224, 222, 120);
         private static readonly Color32 Frame = new Color32(44, 46, 50, 60);
-        private static readonly Color32 Seam = new Color32(92, 94, 98, 60);
         private static readonly Color32 Wood = new Color32(150, 112, 70, 20);
         private static readonly Color32 SeatBlack = new Color32(32, 32, 34, 40);
 
         public static void Build(CarMeshBuilder b, CarBodyShape c, CarDetail detail, Color32 paint)
         {
-            if (c.s.Open)
+            switch (c.s.shape)
             {
-                Tractor(b, c, detail, paint);
-                return;
+                case VehicleShape.Tractor:
+                    Tractor(b, c, detail, paint);
+                    return;
+                case VehicleShape.Trailer:
+                    TrailerBodies.Build(b, c, detail, paint);
+                    return;
+                case VehicleShape.Lifter:
+                    LifterBody.Build(b, c, detail, paint);
+                    return;
             }
             new CarBodyBuilder(b, c, detail, paint).Build();
             if (c.s.boxTop > 0f && c.s.shape == VehicleShape.Van)
             {
                 VanBox.Build(b, c.s, detail, paint);
             }
-            else if (c.s.boxTop > 0f)
+            else if (c.s.shape == VehicleShape.Semi)
             {
-                LoadBox(b, c, detail, paint);
+                SemiCab.Build(b, c, detail, paint);
+            }
+            else if (c.s.room != null)
+            {
+                CargoBox.Build(b, c.s.room, c.s, detail, BoxWhite, paint);
+                b.Box(new Vector3(-c.s.halfWidth + 0.12f, c.s.bottomY + 0.1f, c.s.room.front + 0.06f), new Vector3(c.s.halfWidth - 0.12f, c.s.beltY, c.s.rearGlassBottomZ + 0.02f), Frame);
             }
         }
 
@@ -39,50 +50,9 @@ namespace CityGame.Vehicles
         }
 
         /// <summary>A block with any corners, seen from outside. The corners go left rear, left front, right front, right rear, below and then above.</summary>
-        private static void Block(CarMeshBuilder b, Vector3 b0, Vector3 b1, Vector3 b2, Vector3 b3, Vector3 t0, Vector3 t1, Vector3 t2, Vector3 t3, Color32 color, bool bottom = true)
+        internal static void Block(CarMeshBuilder b, Vector3 b0, Vector3 b1, Vector3 b2, Vector3 b3, Vector3 t0, Vector3 t1, Vector3 t2, Vector3 t3, Color32 color, bool bottom = true)
         {
             b.Hexahedron(b3, b2, b1, b0, t3, t2, t1, t0, color, bottom);
-        }
-
-        // ---------------------------------------------------------------- the box of a van or a truck
-
-        private static void LoadBox(CarMeshBuilder b, CarBodyShape c, CarDetail detail, Color32 paint)
-        {
-            VehicleStyle s = c.s;
-            bool truck = s.shape == VehicleShape.Truck;
-            Color32 colour = truck ? BoxWhite : paint;
-            float half = s.halfWidth - (truck ? 0.01f : 0.045f);
-            float front = s.rearGlassBottomZ - (truck ? 0.12f : 0.02f);
-            float rear = -s.halfLength + 0.03f;
-            float low = s.beltY - (truck ? 0.3f : 0.05f);
-            float top = s.boxTop;
-            // The edges along the roof are cut off a little, so it does not look like a brick.
-            float edge = truck ? 0.04f : 0.12f;
-            b.Box(new Vector3(-half, low, rear), new Vector3(half, top - edge, front), colour);
-            Block(b, new Vector3(-half, top - edge, rear), new Vector3(-half, top - edge, front), new Vector3(half, top - edge, front), new Vector3(half, top - edge, rear),
-                new Vector3(-half + edge, top, rear + 0.03f), new Vector3(-half + edge, top, front - 0.03f), new Vector3(half - edge, top, front - 0.03f), new Vector3(half - edge, top, rear + 0.03f), colour, false);
-            if (detail == CarDetail.Far)
-            {
-                return;
-            }
-            // Two doors at the back with a handle, and a stripe in the colour of the cab on a truck.
-            float z = rear - 0.012f;
-            b.Box(new Vector3(-0.012f, low + 0.04f, z), new Vector3(0.012f, top - edge, rear), Seam);
-            for (int side = -1; side <= 1; side += 2)
-            {
-                float a = side * (half - 0.05f);
-                b.Box(new Vector3(Mathf.Min(a, a - side * 0.02f), low + 0.04f, z), new Vector3(Mathf.Max(a, a - side * 0.02f), top - edge, rear), Seam);
-                b.Box(new Vector3(side * 0.09f - 0.02f, (low + top) * 0.5f - 0.12f, z - 0.012f), new Vector3(side * 0.09f + 0.02f, (low + top) * 0.5f + 0.12f, rear), Frame);
-                if (truck)
-                {
-                    float x = side * half;
-                    b.Box(new Vector3(Mathf.Min(x, x + side * 0.008f), top - 0.5f, rear + 0.1f), new Vector3(Mathf.Max(x, x + side * 0.008f), top - 0.3f, front - 0.1f), paint);
-                }
-            }
-            if (truck)
-            {
-                b.Box(new Vector3(-half + 0.1f, s.bottomY + 0.1f, front), new Vector3(half - 0.1f, s.beltY, s.rearGlassBottomZ + 0.02f), Frame);
-            }
         }
 
         // ---------------------------------------------------------------- the tractor

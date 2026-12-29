@@ -21,7 +21,7 @@ namespace CityGame.Vehicles
         }
 
         /// <summary>The own player has a crate in the arms.</summary>
-        public static bool Carries => PlayerLife.Local != null && PlayerLife.Local.Status.Has(LifeStatus.CrateFlag);
+        public static bool Carries => PlayerLife.Local != null && PlayerLife.Local.Status.Has(LifeStatus.CrateFlag) && !PlayerLife.Local.Status.Marked(LifeStatus.PalletMark);
 
         /// <summary>What E does with crates here now, or null when there is nothing to load or to take out.</summary>
         public string Now

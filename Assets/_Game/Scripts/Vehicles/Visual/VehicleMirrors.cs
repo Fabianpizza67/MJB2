@@ -17,6 +17,7 @@ namespace CityGame.Vehicles
     /// <summary>
     /// The mirrors of the car the local player sits in: one backward camera (no shadows, no post effects, short view, no small details) that
     /// renders into one texture. The interior mirror shows its middle, the side mirrors its left and right parts. Only one exists at a time.
+    /// A truck has two tall mirrors with a camera each, because a trailer hides the road behind the middle: they take turns, so it costs the same.
     /// With <see cref="MirrorQuality.Still"/> there is no camera at all.
     /// </summary>
     public sealed class VehicleMirrors : MonoBehaviour
@@ -39,9 +40,12 @@ namespace CityGame.Vehicles
             return level == CityGame.Settings.GraphicsPreset.High ? MirrorQuality.Full : MirrorQuality.Small;
         }
 
-        private Camera mirrorCamera;
-        private RenderTexture texture;
-        private MeshRenderer glassRenderer;
+        private const float TallAspect = 0.5f;
+
+        private readonly Camera[] cameras = new Camera[2];
+        private readonly RenderTexture[] textures = new RenderTexture[2];
+        private readonly MeshRenderer[] glass = new MeshRenderer[2];
+        private int count;
         private MaterialPropertyBlock block;
         private int frame;
         private Mesh ownGlass;
@@ -71,56 +75,95 @@ namespace CityGame.Vehicles
 
         public static VehicleMirrors Create(Transform car, VehicleModelMeshes meshes, Material mirrorMaterial, ushort missing, MirrorQuality quality)
         {
-            VehicleStyle style = meshes.style;
             GameObject root = new GameObject("Mirrors");
             root.transform.SetParent(car, false);
             VehicleMirrors m = root.AddComponent<VehicleMirrors>();
             m.Quality = quality;
-            bool full = quality == MirrorQuality.Full;
-            if (quality != MirrorQuality.Still)
-            {
-                m.texture = new RenderTexture(full ? 512 : 192, full ? 192 : 72, 16, RenderTextureFormat.Default) { name = "Car mirror", antiAliasing = 1 };
-                m.texture.Create();
-            }
-
-            GameObject glass = new GameObject("MirrorGlass");
-            glass.transform.SetParent(root.transform, false);
-            glass.AddComponent<MeshFilter>().sharedMesh = m.GlassOf(meshes.mirrors, missing);
-            m.glassRenderer = glass.AddComponent<MeshRenderer>();
-            m.glassRenderer.sharedMaterial = mirrorMaterial;
-            m.glassRenderer.shadowCastingMode = ShadowCastingMode.Off;
-            m.glassRenderer.receiveShadows = false;
             m.block = new MaterialPropertyBlock();
-            m.block.SetTexture("_BaseMap", m.texture != null ? m.texture : Still());
-            m.glassRenderer.SetPropertyBlock(m.block);
-            if (quality == MirrorQuality.Still)
+            bool tall = meshes.style.shape == VehicleShape.Semi;
+            m.count = tall ? 2 : 1;
+            for (int i = 0; i < m.count; i++)
             {
-                return m;
+                int side = !tall ? 0 : i == 0 ? -1 : 1;
+                if (side == 0 || !VehicleLooseParts.Has(missing, side < 0 ? VehicleLooseParts.MirrorLeft : VehicleLooseParts.MirrorRight))
+                {
+                    m.Add(i, side, meshes, mirrorMaterial, side == 0 ? m.GlassOf(meshes.mirrors, missing) : m.OneOf(meshes.mirrors, i));
+                }
+            }
+            return m;
+        }
+
+        /// <summary>Only the left (0) or the right (1) face.</summary>
+        private Mesh OneOf(Mesh all, int face)
+        {
+            int[] own = new int[6];
+            System.Array.Copy(all.triangles, face * 6, own, 0, 6);
+            Mesh mesh = Instantiate(all);
+            mesh.SetTriangles(own, 0);
+            if (face == 0)
+            {
+                ownGlass = mesh;
+            }
+            else
+            {
+                ownRight = mesh;
+            }
+            return mesh;
+        }
+
+        private Mesh ownRight;
+
+        /// <summary>One picture and what shows it. Side 0 is the whole view behind a car, -1 and 1 the view along one side of a truck.</summary>
+        private void Add(int at, int side, VehicleModelMeshes meshes, Material mirrorMaterial, Mesh mesh)
+        {
+            VehicleStyle style = meshes.style;
+            bool full = Quality == MirrorQuality.Full;
+            if (Quality != MirrorQuality.Still)
+            {
+                int width = side == 0 ? full ? 512 : 192 : full ? 192 : 72;
+                int height = side == 0 ? full ? 192 : 72 : full ? 384 : 144;
+                textures[at] = new RenderTexture(width, height, 16, RenderTextureFormat.Default) { name = "Car mirror", antiAliasing = 1 };
+                textures[at].Create();
+            }
+            GameObject pane = new GameObject("MirrorGlass");
+            pane.transform.SetParent(transform, false);
+            pane.AddComponent<MeshFilter>().sharedMesh = mesh;
+            glass[at] = pane.AddComponent<MeshRenderer>();
+            glass[at].sharedMaterial = mirrorMaterial;
+            glass[at].shadowCastingMode = ShadowCastingMode.Off;
+            glass[at].receiveShadows = false;
+            block.SetTexture("_BaseMap", textures[at] != null ? textures[at] : Still());
+            glass[at].SetPropertyBlock(block);
+            if (Quality == MirrorQuality.Still)
+            {
+                return;
             }
 
             GameObject camObject = new GameObject("MirrorCamera");
-            camObject.transform.SetParent(root.transform, false);
-            camObject.transform.localPosition = new Vector3(0f, style.roofY - 0.05f, style.roofRearZ - 0.2f);
-            camObject.transform.localRotation = Quaternion.Euler(4f, 180f, 0f);
-            m.mirrorCamera = camObject.AddComponent<Camera>();
-            m.mirrorCamera.targetTexture = m.texture;
-            m.mirrorCamera.fieldOfView = 34f;
-            m.mirrorCamera.nearClipPlane = 0.3f;
-            m.mirrorCamera.farClipPlane = full ? 160f : 90f;
-            m.mirrorCamera.aspect = Aspect;
+            camObject.transform.SetParent(transform, false);
+            camObject.transform.localPosition = side == 0 ? new Vector3(0f, style.roofY - 0.05f, style.roofRearZ - 0.2f)
+                : new Vector3(side * (style.halfWidth + 0.2f), style.beltY + 0.3f, style.windshieldBottomZ - 0.4f);
+            // Along a truck: the own trailer on the inner edge, the road and the rear wheels in the rest.
+            camObject.transform.localRotation = Quaternion.Euler(side == 0 ? 4f : 9f, 180f - side * 8f, 0f);
+            Camera mirrorCamera = camObject.AddComponent<Camera>();
+            cameras[at] = mirrorCamera;
+            mirrorCamera.targetTexture = textures[at];
+            mirrorCamera.fieldOfView = side == 0 ? 34f : 46f;
+            mirrorCamera.nearClipPlane = 0.3f;
+            mirrorCamera.farClipPlane = full ? 160f : 90f;
+            mirrorCamera.aspect = side == 0 ? Aspect : TallAspect;
             // Leave out UI, labels and the small detail layers (9 Detail, 10 Labels, 11 DetailSmall).
-            m.mirrorCamera.cullingMask = ~((1 << 5) | (1 << 9) | (1 << 10) | (1 << 11));
-            m.mirrorCamera.allowHDR = false;
-            m.mirrorCamera.allowMSAA = false;
-            m.mirrorCamera.useOcclusionCulling = false;
-            m.mirrorCamera.enabled = false;
+            mirrorCamera.cullingMask = ~((1 << 5) | (1 << 9) | (1 << 10) | (1 << 11));
+            mirrorCamera.allowHDR = false;
+            mirrorCamera.allowMSAA = false;
+            mirrorCamera.useOcclusionCulling = false;
+            mirrorCamera.enabled = false;
             UniversalAdditionalCameraData data = camObject.AddComponent<UniversalAdditionalCameraData>();
             data.renderShadows = false;
             data.renderPostProcessing = false;
             data.requiresDepthTexture = false;
             data.requiresColorTexture = false;
             data.antialiasing = AntialiasingMode.None;
-            return m;
         }
 
         private void LateUpdate()
@@ -131,16 +174,26 @@ namespace CityGame.Vehicles
                 {
                     nextTint = Time.unscaledTime + TintSeconds;
                     block.SetColor(BaseColor, StillTint(VehicleVisual.Night));
-                    glassRenderer.SetPropertyBlock(block);
+                    for (int i = 0; i < count; i++)
+                    {
+                        if (glass[i] != null)
+                        {
+                            glass[i].SetPropertyBlock(block);
+                        }
+                    }
                 }
                 return;
             }
-            // A quarter of the frames is plenty for a small mirror.
+            // A quarter of the frames is plenty for a small mirror; two mirrors take turns.
             frame++;
-            bool draw = Quality == MirrorQuality.Full || (frame & 3) == 0;
-            if (mirrorCamera.enabled != draw)
+            bool full = Quality == MirrorQuality.Full;
+            for (int i = 0; i < count; i++)
             {
-                mirrorCamera.enabled = draw;
+                bool draw = full ? count == 1 || (frame & 1) == i : (frame & 3) == i * 2;
+                if (cameras[i] != null && cameras[i].enabled != draw)
+                {
+                    cameras[i].enabled = draw;
+                }
             }
         }
 
@@ -175,18 +228,25 @@ namespace CityGame.Vehicles
 
         private void OnDestroy()
         {
-            if (mirrorCamera != null)
+            for (int i = 0; i < count; i++)
             {
-                mirrorCamera.targetTexture = null;
+                if (cameras[i] != null)
+                {
+                    cameras[i].targetTexture = null;
+                }
+                if (textures[i] != null)
+                {
+                    textures[i].Release();
+                    Destroy(textures[i]);
+                }
             }
             if (ownGlass != null)
             {
                 Destroy(ownGlass);
             }
-            if (texture != null)
+            if (ownRight != null)
             {
-                texture.Release();
-                Destroy(texture);
+                Destroy(ownRight);
             }
         }
     }

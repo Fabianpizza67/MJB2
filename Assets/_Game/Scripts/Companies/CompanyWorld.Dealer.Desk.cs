@@ -84,7 +84,7 @@ namespace CityGame.Companies
             for (int i = 0; i < list.Length; i++)
             {
                 int index = VehicleConfigStore.Current.ModelIndex(list[i].model);
-                if (index >= 0)
+                if (index >= 0 && OrderPrice(list[i].model) > 0)
                 {
                     page.Button(VehicleConfigStore.Current.Model(index).FullName + "   " + Money.Format(OrderPrice(list[i].model)) + "   (in the town " + Money.Format(list[i].cents) + ")", "model " + list[i].model);
                 }

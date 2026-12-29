@@ -247,7 +247,7 @@ namespace CityGame.Vehicles.EditorTools
             string wrong = string.Empty;
             for (int m = 0; m < VehicleConfigStore.Current.models.Length; m++)
             {
-                if (VehicleConfigStore.Current.models[m].kind == "tractor")
+                if (VehicleConfigStore.Current.models[m].OpenSeat)
                 {
                     // An open seat: there is no belt on it.
                     continue;
@@ -309,7 +309,7 @@ namespace CityGame.Vehicles.EditorTools
             foreach (VehicleModelConfig model in VehicleConfigStore.Current.models)
             {
                 CabinLayout cabin = new CabinLayout(model);
-                for (int seat = 0; seat < cabin.seats.seats; seat++)
+                for (int seat = 0; seat < cabin.seats.seats && !model.IsTrailer; seat++)
                 {
                     foreach (float forward in new[] { -VehicleClientSettings.SeatForward, 0f, VehicleClientSettings.SeatForward })
                     {
@@ -337,6 +337,11 @@ namespace CityGame.Vehicles.EditorTools
             using SeatFitCheck check = new SeatFitCheck();
             foreach (VehicleModelConfig model in VehicleConfigStore.Current.models)
             {
+                if (model.IsTrailer)
+                {
+                    // Nobody ever sits in one.
+                    continue;
+                }
                 string problems = check.CheckModel(model, 0.005f, out int tried, out float narrowest);
                 Check(problems.Length == 0 && narrowest > SeatFit.NarrowestSqueeze, tried + " bodies fit in the " + model.id + problems);
             }

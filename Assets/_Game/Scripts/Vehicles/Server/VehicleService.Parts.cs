@@ -44,6 +44,11 @@ namespace CityGame.Vehicles
             }
             int seats = VehicleConfigStore.Current.Model(entry.modelIndex).seats;
             missing = VehicleLooseParts.WithAttached(missing, seats);
+            if (VehicleConfigStore.Current.Model(entry.modelIndex).IsSemi)
+            {
+                // Behind the cab there is only the frame.
+                missing = (ushort)(missing & ~(1 << VehicleLooseParts.Boot));
+            }
             if (missing == entry.saved.missingParts)
             {
                 return false;

@@ -144,6 +144,7 @@ namespace CityGame.Vehicles
                 MoveToSafety(all[i]);
                 Spawn(all[i]);
             }
+            CoupleAgain();
             if (byId.Count > WarningCount)
             {
                 Log("There are " + byId.Count + " cars, more than vehicle_warning_count (" + WarningCount + "). Parked cars are cheap, but check the frame time.");
@@ -160,7 +161,7 @@ namespace CityGame.Vehicles
             SavedVehicle v = entry.saved;
             Vector3 at = new Vector3(v.x, v.y, v.z);
             if (!always && !World.Coast.SafeSpots.InWater(at) && !World.Coast.SafeSpots.Buried(at, v.yaw)
-                || !World.Coast.SafeSpots.ForCar(at, p => PlaceTaken(p, entry), out Vector3 spot, out float yaw))
+                || !PlaceFor(entry, at, out Vector3 spot, out float yaw))
             {
                 return false;
             }
@@ -243,6 +244,7 @@ namespace CityGame.Vehicles
         {
             if (entry.net != null && entry.net.IsSpawned)
             {
+                Uncouple(entry);
                 EjectAll(entry.net);
                 byNetwork.Remove(entry.net.NetworkObjectId);
                 entry.net.NetworkObject.Despawn(true);
@@ -451,6 +453,10 @@ namespace CityGame.Vehicles
             {
                 return "It hangs on a tow truck.";
             }
+            if (net.Model.IsTrailer)
+            {
+                return "Nobody can sit in a trailer. Its doors are at the back.";
+            }
             string instead = anyway ? null : EnterInstead?.Invoke(clientId, entry);
             if (instead != null)
             {
@@ -519,6 +525,11 @@ namespace CityGame.Vehicles
             if (hands != null)
             {
                 return hands;
+            }
+            if (!force && net.Cabin.Resting(seat))
+            {
+                // Out of bed first: back on the seat.
+                return TryCabin(net, clientId, CabinAction.Bunk, 0);
             }
             float kmh = net.Authority.State.SpeedKmh;
             ExitKind kind = force ? ExitKind.Normal : CabinRules.Exit(kmh, net.Cabin.Belted(seat));
@@ -716,6 +727,14 @@ namespace CityGame.Vehicles
             CaptureState(entry);
             entry.dirty = false;
             persistence?.SaveVehicle(entry.saved.Copy(), money);
+            // A truck and its trailer are always stored together, so they are found together.
+            VehicleEntry trailer = entry.net != null && entry.net.IsSpawned && entry.net.Haul.partner != 0 ? Find(entry.net.Trailer) : null;
+            if (trailer != null)
+            {
+                CaptureState(trailer);
+                trailer.dirty = false;
+                persistence?.SaveVehicle(trailer.saved.Copy(), null);
+            }
         }
 
         private static void CaptureState(VehicleEntry entry)

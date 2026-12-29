@@ -93,7 +93,7 @@ namespace CityGame.CarTrade
                     return true;
                 }
             }
-            return false;
+            return life.Haul != null && life.Haul.IsSchool(car.saved.id);
         }
 
         /// <summary>The test somebody is doing, or null. One that is over does not count.</summary>

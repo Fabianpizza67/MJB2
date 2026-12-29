@@ -125,10 +125,10 @@ namespace CityGame.Vehicles
             return moved;
         }
 
-        private static bool Close(in VehicleState a, in VehicleState b)
+        public static bool Close(in VehicleState a, in VehicleState b)
         {
             return (a.position - b.position).sqrMagnitude <= PositionTolerance * PositionTolerance
-                && Mathf.Abs(Mathf.DeltaAngle(a.yaw, b.yaw)) <= YawTolerance
+                && Mathf.Abs(Mathf.DeltaAngle(a.yaw, b.yaw)) <= YawTolerance && Mathf.Abs(Mathf.DeltaAngle(a.trailerYaw, b.trailerYaw)) <= YawTolerance
                 && (a.velocity - b.velocity).sqrMagnitude <= SpeedTolerance * SpeedTolerance
                 && a.gear == b.gear && a.selector == b.selector && a.stalled == b.stalled
                 && a.tumbling == b.tumbling && a.righting == b.righting && (!a.tumbling || Mathf.Abs(Mathf.DeltaAngle(a.roll, b.roll)) <= RollTolerance);

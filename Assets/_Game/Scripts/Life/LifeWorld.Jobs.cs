@@ -337,8 +337,18 @@ namespace CityGame.Life
         {
             AddMenu("jobs", (p, a) => CanReach(p.client, DeskKind.JobBoard) ? null : "Walk up to the job board first.", (p, a) => JobBoardPage(p, true), (p, a, act, t) => JobBoardAct(p, act));
             AddMenu("myjobs", null, (p, a) => JobBoardPage(p, false), (p, a, act, t) => null);
-            AddMenu("port", (p, a) => CanReach(p.client, DeskKind.HarbourDesk) ? Blocked(p.client) : "Walk up to the desk first.", (p, a) => DeskPage(p, Jobs.Port, "Harbour office"), (p, a, act, t) => WorkAct(p, Jobs.Port, act));
+            AddMenu("port", (p, a) => CanReach(p.client, DeskKind.HarbourDesk) ? Blocked(p.client) : "Walk up to the desk first.", (p, a) => DeskPage(p, Jobs.Port, "Harbour office").Button("Freight board: jobs with a truck", "freight"), (p, a, act, t) => PortAct(p, act));
             AddMenu("post", (p, a) => CanReach(p.client, DeskKind.PostDesk) ? Blocked(p.client) : "Walk up to the counter first.", (p, a) => DeskPage(p, Jobs.Courier, "Post office"), (p, a, act, t) => WorkAct(p, Jobs.Courier, act));
+        }
+
+        private string PortAct(LifePlayer player, string act)
+        {
+            if (act == "freight")
+            {
+                GoTo("haulboard");
+                return null;
+            }
+            return WorkAct(player, Jobs.Port, act);
         }
 
         private MenuPage DeskPage(LifePlayer player, string job, string title)

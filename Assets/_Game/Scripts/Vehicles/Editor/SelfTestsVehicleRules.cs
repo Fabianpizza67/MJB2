@@ -45,7 +45,7 @@ namespace CityGame.Vehicles.EditorTools
         private static void Config()
         {
             VehicleConfig good = VehicleConfigStore.Current;
-            SelfTests.Check(good.models.Length == 13, "config: 9 cars, 3 vehicles for work and an ambulance (" + good.models.Length + ")");
+            SelfTests.Check(good.models.Length == 19, "config: 9 cars, 3 vehicles for work, an ambulance, a truck with 4 trailers and a forklift (" + good.models.Length + ")");
             int cheap = 0, mid = 0, top = 0, super = 0, police = 0, petrol = 0, electric = 0, hybrid = 0, work = 0;
             for (int i = 0; i < good.models.Length; i++)
             {
@@ -64,7 +64,7 @@ namespace CityGame.Vehicles.EditorTools
                 electric += m.Energy == EnergyKind.Electric ? 1 : 0;
                 hybrid += m.Energy == EnergyKind.Hybrid ? 1 : 0;
             }
-            SelfTests.Check(cheap == 2 && mid == 2 && top == 3 && super == 1 && police == 1 && work == 3, "config: 2 cheap, 2 mid, 3 top, 1 supercar, 1 police car, and 3 with room for crates");
+            SelfTests.Check(cheap == 2 && mid == 2 && top == 3 && super == 1 && police == 1 && work == 5, "config: 2 cheap, 2 mid, 3 top, 1 supercar, 1 police car, and 5 with room for crates");
             SelfTests.Check(petrol > 0 && electric > 0 && hybrid > 0, "config: petrol, electric and hybrid cars");
             SelfTests.Check(good.economy.max_cars_per_account == 2, "config: 2 test cars per player");
 
@@ -77,7 +77,7 @@ namespace CityGame.Vehicles.EditorTools
                 "config: out-of-range values are clamped");
             int generation = VehicleConfigStore.Generation;
             bool applied = VehicleConfigStore.Apply("{ this is not json", out string problem);
-            SelfTests.Check(!applied && !string.IsNullOrEmpty(problem) && VehicleConfigStore.Generation == generation && VehicleConfigStore.Current.models.Length == 13,
+            SelfTests.Check(!applied && !string.IsNullOrEmpty(problem) && VehicleConfigStore.Generation == generation && VehicleConfigStore.Current.models.Length == 19,
                 "config: a broken file is refused with a reason and the old config stays (" + problem + ")");
             string noLevels = JsonUtility.ToJson(edited).Replace("\"handling_levels\"", "\"x_levels\"");
             bool missing = VehicleConfigStore.Apply(noLevels, out string missingProblem);

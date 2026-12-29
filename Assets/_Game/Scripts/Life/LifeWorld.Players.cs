@@ -22,6 +22,9 @@ namespace CityGame.Life
         public ulong escortedBy = ulong.MaxValue;
         public bool crate;
         public bool parcel;
+
+        /// <summary>Pushes a pallet truck with a pallet of a freight job.</summary>
+        public bool pallet;
         public byte uniform;
         public byte action;
 
@@ -159,7 +162,7 @@ namespace CityGame.Life
             flags |= player.handsUp ? LifeStatus.HandsUpFlag : (byte)0;
             flags |= player.cuffed ? LifeStatus.CuffedFlag : (byte)0;
             flags |= player.downUntil > Clock() ? LifeStatus.DownFlag : (byte)0;
-            flags |= player.crate ? LifeStatus.CrateFlag : (byte)0;
+            flags |= player.crate || player.pallet ? LifeStatus.CrateFlag : (byte)0;
             flags |= player.parcel ? LifeStatus.ParcelFlag : (byte)0;
             flags |= plate != null ? LifeStatus.PlateFlag : (byte)0;
             LifeStatus status = new LifeStatus
@@ -167,6 +170,7 @@ namespace CityGame.Life
                 item = plate != null ? (byte)(plate.index + 1) : def != null && flags == 0 ? (byte)(def.index + 1) : (byte)0, flags = flags, uniform = player.uniform, action = player.action,
                 escortPlusOne = player.Led ? player.escortedBy + 1 : 0
             };
+            status.marks |= player.pallet ? LifeStatus.PalletMark : (byte)0;
             Medical.Show(player, ref status);
             return status;
         }

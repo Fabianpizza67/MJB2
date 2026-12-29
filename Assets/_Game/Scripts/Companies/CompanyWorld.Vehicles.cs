@@ -175,7 +175,8 @@ namespace CityGame.Companies
                     continue;
                 }
                 VehicleModelConfig m = VehicleConfigStore.Current.Model(index);
-                page.Line(m.FullName + ", a " + m.kind + ": room for " + m.crates + " crates, " + m.top_speed_kmh.ToString("0") + " km/h." + (m.kind == "tractor" ? " We bring it to the yard in the polder." : string.Empty));
+                page.Line(m.FullName + ", " + CarTrade.CarWorld.KindOf(m) + (m.crates > 0 ? ": room for " + m.crates + " crates" : string.Empty) + (m.IsTrailer ? "." : ", " + m.top_speed_kmh.ToString("0") + " km/h.")
+                    + (m.kind == "tractor" ? " We bring it to the yard in the polder." : m.IsBig ? " We bring it to the truck yard at the harbour." : string.Empty));
                 page.Button("Rent it for " + Money.Format(price.rent_cents) + " a day", "rent " + price.model + " " + price.rent_cents, true);
                 page.Button("Buy it for " + Money.Format(price.buy_cents), "buy " + price.model + " " + price.buy_cents, true);
             }
@@ -253,9 +254,9 @@ namespace CityGame.Companies
             }
             VehicleModelConfig m = VehicleConfigStore.Current.Model(index);
             bool tractor = m.kind == "tractor";
-            if (!(tractor ? FreeYard(cars, out Vector4 bay) : life.Cars.FreeBay(false, out bay)))
+            if (!(tractor ? FreeYard(cars, out Vector4 bay) : m.IsBig ? life.Cars.FreeTruckPlace(m.IsTrailer, out bay) : life.Cars.FreeBay(false, out bay)))
             {
-                return tractor ? "The yard in the polder is full. Move a tractor first." : "The car park across the street is full. We cannot bring it now.";
+                return tractor ? "The yard in the polder is full. Move a tractor first." : m.IsBig ? "The truck yard at the harbour is full. Move something first." : "The car park across the street is full. We cannot bring it now.";
             }
             LifeChange change = new LifeChange();
             Ready(c.Account);
@@ -271,7 +272,7 @@ namespace CityGame.Companies
             life.Store(change);
             Refresh(c);
             LifeWorld.Log("Company " + c.id + (rent ? " rents " : " bought ") + car.saved.plate + " (" + model + ") for " + cents + " cents.");
-            return m.FullName + " with number plate " + car.saved.plate + " is " + (tractor ? "beside the yard in the polder" : "in the car park across the street") + ". Everybody who may drive for "
+            return m.FullName + " with number plate " + car.saved.plate + " is " + (tractor ? "beside the yard in the polder" : m.IsBig ? "on the truck yard at the harbour" : "in the car park across the street") + ". Everybody who may drive for "
                 + c.name + " has the key.";
         }
 

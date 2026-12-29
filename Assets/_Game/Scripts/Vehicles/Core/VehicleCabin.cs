@@ -33,7 +33,9 @@ namespace CityGame.Vehicles
         Accessory = 15,
         /// <summary>Somebody touched a dark screen: it comes on for the grace time.</summary>
         Wake = 16,
-        Count = 17
+        /// <summary>To bed behind the seats of a truck, or up again.</summary>
+        Bunk = 17,
+        Count = 18
     }
 
     /// <summary>How somebody gets out of a car at the speed it has.</summary>
@@ -60,6 +62,8 @@ namespace CityGame.Vehicles
         public bool hasEnergy;
         public bool engineWorks;
         public bool onWheels;
+        /// <summary>A truck for long roads, with a bed behind the seats.</summary>
+        public bool hasBunk;
         public int windows;
         public float topSpeedKmh;
     }
@@ -87,8 +91,9 @@ namespace CityGame.Vehicles
         public byte radio;
         /// <summary>The speed the cruise control holds or held last, km/h. 0: never set since the engine started.</summary>
         public byte cruiseKmh;
-        /// <summary>One bit per seat in which the owner of the car sits, so the screen knows what to offer.</summary>
+        /// <summary>One bit per seat in which the owner of the car sits, so the screen knows what to offer. The bits 5 and 6: who of the two in front lies in the bunk.</summary>
         public byte ownerSeats;
+        public const byte RestMask = 0x60;
 
         public bool EngineOn { get => Has(EngineFlag); set => Set(EngineFlag, value); }
         public bool CruiseOn { get => Has(CruiseFlag); set => Set(CruiseFlag, value); }
@@ -112,6 +117,20 @@ namespace CityGame.Vehicles
         public bool OwnerIn(int seat)
         {
             return seat >= 0 && (ownerSeats & (1 << seat)) != 0;
+        }
+
+        /// <summary>The driver (0) or the passenger (1) of a truck lies in the bunk behind the seats.</summary>
+        public bool Resting(int seat)
+        {
+            return (seat == 0 || seat == 1) && (ownerSeats & (0x20 << seat)) != 0;
+        }
+
+        public void SetResting(int seat, bool on)
+        {
+            if (seat == 0 || seat == 1)
+            {
+                ownerSeats = (byte)(on ? ownerSeats | 0x20 << seat : ownerSeats & ~(0x20 << seat));
+            }
         }
 
         public bool Belted(int seat)
@@ -184,6 +203,7 @@ namespace CityGame.Vehicles
                 case CabinAction.AutoUnlock:
                 case CabinAction.Accessory:
                 case CabinAction.Wake:
+                case CabinAction.Bunk:
                 case CabinAction.Find: return seat == 0 || seat == 1;
                 default: return seat == 0;
             }
@@ -193,6 +213,35 @@ namespace CityGame.Vehicles
         public static bool CanUseWindow(int window, int seat, int windows)
         {
             return window >= 0 && window < windows && (seat == 0 || seat == window);
+        }
+
+        /// <summary>Into the bunk of a standing truck, one person at a time, or out of it. The engine goes off and the belt comes loose.</summary>
+        private static string Bunk(ref VehicleCabin cabin, int seat, in CabinFacts car)
+        {
+            if (cabin.Resting(seat))
+            {
+                cabin.SetResting(seat, false);
+                return null;
+            }
+            if (!car.hasBunk)
+            {
+                return "There is no bed in here.";
+            }
+            if (cabin.Resting(1 - seat))
+            {
+                return "Somebody lies there already.";
+            }
+            if (car.speedKmh > 1f || !cabin.Handbrake)
+            {
+                return car.speedKmh > 1f ? "Stand still first." : "Pull the handbrake first.";
+            }
+            if (seat == 0)
+            {
+                EngineOff(ref cabin);
+            }
+            cabin.belts &= (byte)~(1 << seat);
+            cabin.SetResting(seat, true);
+            return null;
         }
 
         /// <summary>Walking pace: up to this speed (km/h) getting out is normal.</summary>
@@ -211,8 +260,14 @@ namespace CityGame.Vehicles
             {
                 return seat < 0 ? "Sit in the car first." : "Only the driver can do that.";
             }
+            if (cabin.Resting(seat) && action != CabinAction.Bunk && action != CabinAction.Window && action != CabinAction.Radio && action != CabinAction.Wake && action != CabinAction.Accessory && action != CabinAction.Heating)
+            {
+                return "Get out of bed first.";
+            }
             switch (action)
             {
+                case CabinAction.Bunk:
+                    return Bunk(ref cabin, seat, car);
                 case CabinAction.Engine:
                     return Engine(ref cabin, value == 2 ? !cabin.EngineOn : value == 1, car);
                 case CabinAction.Window:
@@ -352,6 +407,7 @@ namespace CityGame.Vehicles
         public static void LeftSeat(ref VehicleCabin cabin, int seat, bool frontEmpty)
         {
             cabin.belts &= (byte)~(1 << seat);
+            cabin.SetResting(seat, false);
             if (seat == 0)
             {
                 cabin.CruiseOn = false;

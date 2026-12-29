@@ -22,12 +22,15 @@ namespace CityGame.Life
             page.Line(model.FullName + (stolen.ContainsKey(car.saved.id) ? "\nReported STOLEN." : "\nNot reported stolen."));
             if (owner == 0)
             {
-                return page.Line("Not registered to a citizen.");
+                page.Line("Not registered to a citizen.");
+                Haul.PoliceRows(car, page);
+                return page;
             }
             List<Fine> open = OpenFines(owner);
             page.Line("Owner: " + NameOf(owner) + ", citizen " + (Person(owner).citizen.Length > 0 ? Person(owner).citizen : car.saved.ownerCitizen) + "\nUnpaid fines: " + open.Count
                 + (IsWanted(owner) ? ". WANTED." : ".") + "\n" + Cars.LicenceLine(owner));
             TuningRows(car, page);
+            Haul.PoliceRows(car, page);
             page.Button("Write a fine for the owner", "fine");
             page.Button("Look at the file of the owner", "file");
             page.Button(stolen.ContainsKey(car.saved.id) ? "The car is found" : "Report as stolen", "stolen");
@@ -37,6 +40,10 @@ namespace CityGame.Life
         private string PlateAct(LifePlayer player, string arg, string act, string typed)
         {
             VehicleEntry car = VehicleService.Exists ? VehicleService.Current.FindPlate(arg) : null;
+            if (car != null && act == "haul")
+            {
+                return Haul.PoliceAct(player, car, act);
+            }
             if (car == null || car.saved.ownerAccountId == 0)
             {
                 return null;

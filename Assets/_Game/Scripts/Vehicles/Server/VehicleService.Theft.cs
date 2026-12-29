@@ -34,6 +34,7 @@ namespace CityGame.Vehicles
             VehicleNet net = entry.net;
             if (net != null && net.IsSpawned)
             {
+                Uncouple(entry);
                 EjectAll(net);
                 Save(entry);
                 byNetwork.Remove(net.NetworkObjectId);

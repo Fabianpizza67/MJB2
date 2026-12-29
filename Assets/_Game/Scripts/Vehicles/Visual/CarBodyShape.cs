@@ -196,14 +196,19 @@ namespace CityGame.Vehicles
         private void Working()
         {
             Nose(s.beltY - 0.12f, 0.16f, 0.16f, 0.12f, 2.2f);
-            face = s.shape == VehicleShape.Truck ? CarFace.Tall : CarFace.Bars;
+            face = s.shape == VehicleShape.Truck || s.shape == VehicleShape.Semi ? CarFace.Tall : CarFace.Bars;
             rim = RimKind.Cover;
             exhausts = s.Open ? 0 : 1;
-            tailY = s.beltY;
+            tailY = s.shape == VehicleShape.Semi ? VehicleStyle.DeckY : s.shape == VehicleShape.Truck ? VehicleStyle.TruckFloorY - 0.08f : s.beltY;
             tailCorner = 0.05f;
             tailCornerTop = 0.04f;
             tailRake = 0.02f;
             tailTaper = 0.01f;
+            if (s.shape == VehicleShape.Trailer)
+            {
+                Tails(0.6f, 0.95f, 0.45f, 0.8f, false);
+                return;
+            }
             if (s.Open)
             {
                 Heads(0.12f, 0.32f, 0.7f, 0.86f, 0f);
@@ -296,7 +301,7 @@ namespace CityGame.Vehicles
             }
             if (z < s.rearGlassBottomZ)
             {
-                return Mathf.Lerp(s.beltY, tailY, S(Mathf.InverseLerp(s.rearGlassBottomZ, tailTopZ, z) * 1.4f));
+                return Mathf.Lerp(s.beltY, tailY, S(Mathf.InverseLerp(s.rearGlassBottomZ, tailTopZ, z) * (s.shape == VehicleShape.Semi || s.shape == VehicleShape.Truck ? 9f : 1.4f)));
             }
             return s.beltY;
         }

@@ -73,6 +73,10 @@ namespace CityGame.Vehicles
         public static void AddUnlit(CarMeshBuilder b, CarBodyShape c, CarDetail detail, int dir)
         {
             float lift = detail == CarDetail.High ? LensLift : LensLift + CoarseLift;
+            if (dir > 0 && c.s.shape == VehicleShape.Trailer)
+            {
+                return;
+            }
             for (int side = -1; side <= 1; side += 2)
             {
                 if (dir > 0)
@@ -100,6 +104,11 @@ namespace CityGame.Vehicles
         public static void AddLit(CarMeshBuilder b, CarBodyShape c, LampGroup group)
         {
             VehicleStyle s = c.s;
+            bool trailer = s.shape == VehicleShape.Trailer;
+            if (trailer && group == LampGroup.Head)
+            {
+                return;
+            }
             switch (group)
             {
                 case LampGroup.Head:
@@ -112,7 +121,7 @@ namespace CityGame.Vehicles
                     {
                         Bar(b, c, White, LitLift, CarDetail.Simple);
                     }
-                    if (group == LampGroup.Brake)
+                    if (group == LampGroup.Brake && !s.Open)
                     {
                         // The third brake light, high in the rear window.
                         float y = s.roofY - 0.065f;
@@ -124,7 +133,10 @@ namespace CityGame.Vehicles
                 case LampGroup.IndicatorRight:
                     {
                         int side = group == LampGroup.IndicatorLeft ? -1 : 1;
-                        Amber(b, c, side, 1, White, LitLift, CarDetail.Simple);
+                        if (!trailer)
+                        {
+                            Amber(b, c, side, 1, White, LitLift, CarDetail.Simple);
+                        }
                         Amber(b, c, side, -1, White, LitLift, CarDetail.Simple);
                         break;
                     }

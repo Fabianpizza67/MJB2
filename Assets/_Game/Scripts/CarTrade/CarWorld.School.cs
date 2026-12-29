@@ -116,8 +116,9 @@ namespace CityGame.CarTrade
             if (HasLicence(player.owner))
             {
                 page.text = "You have a driving licence. It is on your ID card.";
-                return page.Button("Read the rules again", "lessons");
+                return page.Button("Read the rules again", "lessons").Button("Truck licence", "truck");
             }
+            page.Button("Truck licence", "truck");
             page.text = "A driving licence in three steps: the course, the theory test and the driving test.";
             if (TestOf(player.owner) != null)
             {
@@ -150,6 +151,7 @@ namespace CityGame.CarTrade
                     player.payCash = !player.payCash;
                     return null;
                 case "lessons": return Go("lessons");
+                case "truck": return Go("truckschool");
                 case "course": return TakeCourse(player);
                 case "theory": return StartTheory(player);
                 case "test": return StartTest(player);

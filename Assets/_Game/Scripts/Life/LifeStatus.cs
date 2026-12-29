@@ -50,6 +50,9 @@ namespace CityGame.Life
         /// <summary>Lies on the ground and needs help.</summary>
         public const byte HelpMark = 8;
 
+        /// <summary>Not a crate in the arms but a pallet on a pallet truck.</summary>
+        public const byte PalletMark = 16;
+
         public bool Has(byte flag) => (flags & flag) != 0;
         public bool Marked(byte mark) => (marks & mark) != 0;
 

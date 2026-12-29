@@ -70,11 +70,17 @@ namespace CityGame.Vehicles
         public float battery_kwh_per_100km = 0f;
         public int seats = 4;
 
-        /// <summary>Empty for a car, else "van", "truck" or "tractor".</summary>
+        /// <summary>Empty for a car, else "van", "truck", "tractor" (for the farm), "semi" (pulls a trailer), "trailer" or "lifter" (a forklift).</summary>
         public string kind = string.Empty;
 
         /// <summary>How many crates of goods fit in it. 0 for a car: that takes a few in its boot.</summary>
         public int crates;
+
+        /// <summary>What it may carry, in kilograms. The police weigh it.</summary>
+        public float load_kg;
+
+        /// <summary>For a trailer: "box", "fridge", "flat" or "tank". For everything else empty.</summary>
+        public string body = string.Empty;
         /// <summary>Litres of room in the boot (shown in the car; storing things comes later, see <see cref="VehicleBoot"/>).</summary>
         public int boot_litres = 300;
         public int price_cents = 0;
@@ -87,7 +93,16 @@ namespace CityGame.Vehicles
         public bool HasSiren => Tier == VehicleTier.Police || IsAmbulance;
 
         /// <summary>A seat in the open air: no glass, no doors, no wipers and no belt.</summary>
-        public bool OpenSeat => kind == "tractor";
+        public bool OpenSeat => kind == "tractor" || kind == "lifter" || kind == "trailer";
+
+        /// <summary>A truck without a box, made to pull a trailer.</summary>
+        public bool IsSemi => kind == "semi";
+
+        /// <summary>Nobody sits in it and it has no engine: a semi pulls it.</summary>
+        public bool IsTrailer => kind == "trailer";
+
+        /// <summary>Longer than a parking bay: it stands in the truck yard.</summary>
+        public bool IsBig => IsSemi || IsTrailer;
 
         /// <summary>none, small (clock, radio and speed), centre (tiles) or big (the same, larger). Empty: what fits the tier.</summary>
         public string screen = string.Empty;
@@ -226,8 +241,8 @@ namespace CityGame.Vehicles
         /// <summary>2 brought the tyre curve, the steering help and the downforce; 3 the brands, the screens and the loose
         /// parts; 4 the seatbelt; 5 the brakes, the gears, tipping over and the gentler damage; 6 the size of the boot and catalogue prices;
         /// 7 repairs at half the price and bumps that do nothing; 8 more downforce for cars with a spoiler;
-        /// 9 tuning, and a spoiler that can be felt from about 100 km/h.</summary>
-        public const int CurrentVersion = 9;
+        /// 9 tuning, and a spoiler that can be felt from about 100 km/h; 10 trucks that pull trailers, and what a vehicle may carry.</summary>
+        public const int CurrentVersion = 10;
 
         public int version = 1;
         public VehicleEconomyConfig economy = new VehicleEconomyConfig();
@@ -359,22 +374,25 @@ namespace CityGame.Vehicles
             m.brand = string.IsNullOrEmpty(m.brand) ? "Car" : m.brand;
             m.name = string.IsNullOrEmpty(m.name) ? m.id : m.name;
             m.screen = VehicleEquipment.CheckScreen(m);
-            m.mass_kg = Mathf.Clamp(m.mass_kg, 400f, 6000f);
+            m.kind = m.kind == "van" || m.kind == "truck" || m.kind == "tractor" || m.kind == "semi" || m.kind == "trailer" || m.kind == "lifter" ? m.kind : string.Empty;
+            m.body = !m.IsTrailer ? string.Empty : m.body == "fridge" || m.body == "flat" || m.body == "tank" ? m.body : "box";
+            bool big = m.IsBig;
+            m.mass_kg = Mathf.Clamp(m.mass_kg, 400f, big ? 12000f : 6000f);
             m.power_kw = Mathf.Clamp(m.power_kw, 10f, 1500f);
             m.top_speed_kmh = Mathf.Clamp(m.top_speed_kmh, 20f, 400f);
             m.grip = Mathf.Clamp(m.grip, 0.5f, 2f);
             m.stop_from_100_m = Mathf.Clamp(m.stop_from_100_m, 18f, 120f);
-            m.drag_area = Mathf.Clamp(m.drag_area, 0.2f, 3f);
+            m.drag_area = Mathf.Clamp(m.drag_area, 0.2f, big ? 6f : 3f);
             m.downforce_area = Mathf.Clamp(m.downforce_area, 0f, 8f);
-            m.wheelbase = Mathf.Clamp(m.wheelbase, 1.8f, 4f);
+            m.wheelbase = Mathf.Clamp(m.wheelbase, 1.8f, big ? 6f : 4f);
             m.track = Mathf.Clamp(m.track, 1.1f, 2.1f);
-            m.length = Mathf.Clamp(m.length, m.wheelbase + 0.4f, 6.5f);
+            m.length = m.IsTrailer ? Mathf.Clamp(m.length, 7f, 13f) : Mathf.Clamp(m.length, m.wheelbase + 0.4f, 6.5f);
             m.width = Mathf.Clamp(m.width, m.track + 0.1f, 2.5f);
-            m.height = Mathf.Clamp(m.height, 0.9f, m.IsWork ? 3.4f : 2.4f);
-            m.cg_height = Mathf.Clamp(m.cg_height, 0.3f, 1.2f);
+            m.height = Mathf.Clamp(m.height, 0.9f, big ? 3.8f : m.IsWork ? 3.4f : 2.4f);
+            m.cg_height = Mathf.Clamp(m.cg_height, 0.3f, big ? 1.8f : 1.2f);
             m.wheel_radius = Mathf.Clamp(m.wheel_radius, 0.22f, m.IsWork ? 0.55f : 0.45f);
-            m.kind = m.kind == "van" || m.kind == "truck" || m.kind == "tractor" ? m.kind : string.Empty;
             m.crates = m.IsWork ? Mathf.Clamp(m.crates, 0, 60) : 0;
+            m.load_kg = Mathf.Clamp(m.load_kg, 0f, 25000f);
             m.max_steer_deg = Mathf.Clamp(m.max_steer_deg, 15f, 45f);
             m.gears = m.Energy == EnergyKind.Electric ? 1 : Mathf.Clamp(m.gears, 1, 9);
             m.final_drive = Mathf.Clamp(m.final_drive, 1f, 20f);

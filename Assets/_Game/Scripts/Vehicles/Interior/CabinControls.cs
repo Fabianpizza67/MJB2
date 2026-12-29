@@ -36,6 +36,8 @@ namespace CityGame.Vehicles
         RearBelt2,
         RearBelt3,
         RearBelt4,
+        /// <summary>Above the windscreen of a truck: to bed, or up again.</summary>
+        Bunk,
         None = 255
     }
 
@@ -55,7 +57,7 @@ namespace CityGame.Vehicles
             CabinControl.Hazards, CabinControl.LightDial, CabinControl.WiperStalk, CabinControl.Engine, CabinControl.DoorLock, CabinControl.Belt, CabinControl.PassengerBelt,
             CabinControl.DriverWindow0, CabinControl.DriverWindow1, CabinControl.DriverWindow2, CabinControl.DriverWindow3, CabinControl.OwnWindow1, CabinControl.OwnWindow2,
             CabinControl.OwnWindow3, CabinControl.VolumeUp, CabinControl.VolumeDown, CabinControl.NextTrack, CabinControl.PreviousTrack, CabinControl.CruiseSet,
-            CabinControl.CruiseResume, CabinControl.CruiseCancel, CabinControl.CruiseUp, CabinControl.CruiseDown, CabinControl.Answer, CabinControl.HangUp, CabinControl.RearBelt2, CabinControl.RearBelt3, CabinControl.RearBelt4
+            CabinControl.CruiseResume, CabinControl.CruiseCancel, CabinControl.CruiseUp, CabinControl.CruiseDown, CabinControl.Answer, CabinControl.HangUp, CabinControl.RearBelt2, CabinControl.RearBelt3, CabinControl.RearBelt4, CabinControl.Bunk
         };
 
         private static readonly Quaternion FacingUp = Quaternion.Euler(90f, 0f, 0f);
@@ -117,7 +119,8 @@ namespace CityGame.Vehicles
         {
             switch (control)
             {
-                case CabinControl.Hazards: return seat == 0 || seat == 1;
+                case CabinControl.Hazards:
+                case CabinControl.Bunk: return seat == 0 || seat == 1;
                 case CabinControl.PassengerBelt:
                 case CabinControl.RearBelt2:
                 case CabinControl.RearBelt3:
@@ -158,6 +161,10 @@ namespace CityGame.Vehicles
             }
             switch (control)
             {
+                case CabinControl.Bunk:
+                    // In the roof between the seats, a little to the front.
+                    place = new CabinPanel(new Vector3(0f, cabin.roofY - 0.024f, seats.frontRowZ + 0.36f), Quaternion.Euler(-90f, 0f, 0f), new Vector2(0.09f, 0.06f));
+                    return cabin.style.shape == VehicleShape.Semi;
                 case CabinControl.Hazards:
                     place = new CabinPanel(new Vector3(0f, MiddleVentY(cabin), cabin.dashBack + 0.044f), Quaternion.identity, new Vector2(0.031f, 0.029f));
                     return true;
@@ -311,6 +318,7 @@ namespace CityGame.Vehicles
                 case CabinControl.CruiseDown: return "Cruise control: slower";
                 case CabinControl.Answer: return "Answer the call";
                 case CabinControl.HangUp: return "Hang up";
+                case CabinControl.Bunk: return "The bunk: go to bed or get up";
                 default: return string.Empty;
             }
         }

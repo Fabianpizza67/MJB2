@@ -281,6 +281,13 @@ namespace CityGame.Vehicles
                 b.RoundBox(f + r * V(0f, -0.003f, 0f), V(0.011f, 0.008f, 0.0015f), 0.0006f, r, 1, m.symbol);
                 b.Tube(Arc(f + r * V(0f, 0.001f, 0f), r, 0.0036f, -90f, 90f, 6), 0.0008f, 3, false, m.symbol);
             }
+            else if (control == CabinControl.Bunk)
+            {
+                // A bed: the frame, the pillow and the blanket.
+                b.RoundBox(f + r * V(0f, -0.006f, 0f), V(0.05f, 0.008f, 0.0015f), 0.0006f, r, 1, m.symbol);
+                b.RoundBox(f + r * V(0.017f, 0.003f, 0f), V(0.012f, 0.006f, 0.0015f), 0.0006f, r, 1, m.symbol);
+                b.RoundBox(f + r * V(-0.024f, 0.002f, 0f), V(0.003f, 0.024f, 0.0015f), 0.0006f, r, 1, m.symbol);
+            }
             else
             {
                 // A window: an arrow up and down.

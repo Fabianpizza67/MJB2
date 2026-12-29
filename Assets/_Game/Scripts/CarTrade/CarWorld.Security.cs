@@ -76,6 +76,10 @@ namespace CityGame.CarTrade
         /// <summary>A free place in the car park near the dealer, or the nearest free one after that.</summary>
         internal bool PlaceFor(VehicleEntry car, out Vector4 bay)
         {
+            if (ModelOf(car).IsBig)
+            {
+                return FreeTruckPlace(ModelOf(car).IsTrailer, out bay);
+            }
             if (FreeBay(false, out bay))
             {
                 return true;

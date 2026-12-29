@@ -34,6 +34,11 @@ namespace CityGame.Vehicles
         {
             CarGlowMeshes m = new CarGlowMeshes();
             VehicleStyle s = c.s;
+            bool trailer = s.shape == VehicleShape.Trailer;
+            if (trailer && group == LampGroup.Head)
+            {
+                return null;
+            }
             switch (group)
             {
                 case LampGroup.Head: m.Both(c, group, 0.42f, Warm); break;
@@ -46,7 +51,10 @@ namespace CityGame.Vehicles
                         int side = group == LampGroup.IndicatorLeft ? -1 : 1;
                         Vector3 front = CarLampMeshes.Centre(c, LampGroup.Head, side);
                         front.x = side * Mathf.Lerp(Mathf.Abs(front.x), s.halfWidth, 0.6f);
-                        m.Halo(front, new Vector3(side * 0.5f, 0f, 0.86f), 0.3f, Amber);
+                        if (!trailer)
+                        {
+                            m.Halo(front, new Vector3(side * 0.5f, 0f, 0.86f), 0.3f, Amber);
+                        }
                         m.Halo(CarLampMeshes.Centre(c, group, side), new Vector3(side * 0.5f, 0f, -0.86f), 0.3f, Amber);
                         break;
                     }

@@ -43,6 +43,7 @@ namespace CityGame.Vehicles
             return window == 0 ? 8 : window == 1 ? 16 : window == 2 ? 12 : 20;
         }
 
+        private float doorHalf = VanCargo.DoorHalf;
         private readonly Mesh[] backDoors = new Mesh[2 * Details];
 
         /// <summary>One of the two back doors of a van (0 left, 1 right), seen from both sides, with its hinge at the origin.</summary>
@@ -64,7 +65,7 @@ namespace CityGame.Vehicles
                         own.Add(all[i + 2]);
                     }
                 }
-                Vector3 hinge = new Vector3(leaf == 0 ? -VanCargo.DoorHalf : VanCargo.DoorHalf, 0f, -style.halfLength + 0.03f);
+                Vector3 hinge = new Vector3(leaf == 0 ? -doorHalf : doorHalf, 0f, -style.halfLength + 0.03f);
                 for (int i = 0; i < corners.Length; i++)
                 {
                     corners[i] += both.centre - hinge;

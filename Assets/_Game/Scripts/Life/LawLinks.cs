@@ -33,6 +33,7 @@ namespace CityGame.Life
             PlayerPose.Emoted += OnEmote;
             VehicleService.Removed += OnCarGone;
             life.Cars.Begin();
+            life.Haul.Begin();
             CharacterLicences.Since = LicenceTicks;
             TrafficEvents.RedLightPassed += OnRed;
             TrafficEvents.SpeedCameraPassed += OnSpeed;
@@ -53,6 +54,7 @@ namespace CityGame.Life
             PlayerPose.Emoted -= OnEmote;
             VehicleService.Removed -= OnCarGone;
             life.Cars.End();
+            life.Haul.End();
             CharacterLicences.Since = null;
             TrafficEvents.RedLightPassed -= OnRed;
             TrafficEvents.SpeedCameraPassed -= OnSpeed;
@@ -87,7 +89,7 @@ namespace CityGame.Life
         private string Hands(ulong clientId)
         {
             LifePlayer player = life.Player(clientId);
-            return player == null ? null : player.cuffed ? "You are handcuffed." : player.downUntil > life.Clock() || life.Medical.Of(player.owner).body.down ? "You are lying on the ground." : null;
+            return player == null ? null : player.pallet ? "Put the pallet down first." : player.cuffed ? "You are handcuffed." : player.downUntil > life.Clock() || life.Medical.Of(player.owner).body.down ? "You are lying on the ground." : null;
         }
 
         private string PhoneHands(ulong clientId, PhoneOp op)

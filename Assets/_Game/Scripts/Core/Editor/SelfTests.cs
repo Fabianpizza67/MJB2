@@ -156,6 +156,8 @@ namespace CityGame.Core.EditorTools
             Run("VehicleRules", CityGame.Vehicles.EditorTools.SelfTestsVehicleRules.Run);
             Run("Handling", CityGame.Vehicles.EditorTools.SelfTestsHandling.Run);
             Run("Tuning", CityGame.Vehicles.EditorTools.SelfTestsTuning.Run);
+            Run("Haul", CityGame.Haulage.EditorTools.SelfTestsHaul.Run);
+            Run("Trailer", CityGame.Vehicles.EditorTools.SelfTestsTrailer.Run);
             Run("Garage", CityGame.Companies.EditorTools.SelfTestsCompanies.RunGarage);
             Run("Dealer", CityGame.Companies.EditorTools.SelfTestsCompanies.RunDealer);
             Run("Rides", CityGame.Hailing.EditorTools.SelfTestsRides.Run);

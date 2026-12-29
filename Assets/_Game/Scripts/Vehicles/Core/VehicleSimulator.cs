@@ -84,6 +84,7 @@ namespace CityGame.Vehicles
         {
             LastImpact = 0f;
             LastImpactOther = 0;
+            ForgetTrailer();
             Scraping = false;
             PedestrianCount = 0;
             TyreSlip = 0f;
@@ -153,13 +154,15 @@ namespace CityGame.Vehicles
             Steering(ref s, c, vz, vx, dt);
 
             Vector2 force = Vector2.zero;
+            Vector2 slopeForce = Vector2.zero;
+            float before = s.accelForward;
             float torque = 0f;
             if (grounded)
             {
                 Tyres(ref s, c, vz, vx, throttle, brake, dt, out float fLong, out float fLat, out torque);
                 // Gravity along the slope (bridges are arched): the part of g that lies in the ground plane.
-                Vector2 slope = new Vector2(groundNormal.x, groundNormal.z) * (VehicleTuning.Gravity * groundNormal.y * t.mass);
-                force = fwd * fLong + right * fLat + slope;
+                slopeForce = new Vector2(groundNormal.x, groundNormal.z) * (VehicleTuning.Gravity * groundNormal.y * t.mass);
+                force = fwd * fLong + right * fLat + slopeForce;
                 s.accelForward = Mathf.Lerp(s.accelForward, fLong / t.mass, Mathf.Min(1f, dt * 12f));
                 s.accelSide = Mathf.Lerp(s.accelSide, fLat / t.mass, Mathf.Min(1f, dt * 12f));
             }
@@ -175,7 +178,17 @@ namespace CityGame.Vehicles
                 }
             }
 
-            s.velocity += force / t.mass * dt;
+            if (grounded && Rig.Any)
+            {
+                // The load and the trailer have to come along, but the tyres carry them too: sideways nothing changes.
+                float pulled = Pulled(s, c, Vector2.Dot(force - slopeForce, fwd), vz, brake, dt);
+                s.velocity += (fwd * pulled + right * (Vector2.Dot(force - slopeForce, right) / t.mass) + slopeForce / t.mass) * dt;
+                s.accelForward = Mathf.Lerp(before, pulled, Mathf.Min(1f, dt * 12f));
+            }
+            else
+            {
+                s.velocity += force / t.mass * dt;
+            }
             s.yawRate += torque / t.inertia * dt;
             if (grounded)
             {
@@ -187,6 +200,7 @@ namespace CityGame.Vehicles
             s.position.x += s.velocity.x * dt;
             s.position.z += s.velocity.y * dt;
             s.yaw = Mathf.Repeat(s.yaw + s.yawRate * Mathf.Rad2Deg * dt, 360f);
+            Trail(ref s, dt);
 
             Vertical(ref s, hits, groundHeight, groundNormal, dt);
             s.grounded = grounded;
@@ -200,6 +214,7 @@ namespace CityGame.Vehicles
                 Settle(ref s, grounded, dt);
             }
             Collide(ref s);
+            CollideTrailer(ref s);
         }
 
         /// <summary>Four probes under the wheels: average height, slope as pitch and roll, the most common surface and the normal.</summary>

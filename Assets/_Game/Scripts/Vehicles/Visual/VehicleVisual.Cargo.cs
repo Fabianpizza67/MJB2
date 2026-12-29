@@ -55,7 +55,7 @@ namespace CityGame.Vehicles
                 {
                     rearHinges[i] = new GameObject("BackDoor").transform;
                     rearHinges[i].SetParent(transform, false);
-                    rearHinges[i].localPosition = new Vector3(side * VanCargo.DoorHalf, 0f, VanCargo.Rear(net.Model));
+                    rearHinges[i].localPosition = new Vector3(side * CargoRoom.Of(net.Model).doorHalf, 0f, VanCargo.Rear(net.Model));
                     Part("Leaf", out rearLeaves[i], rearHinges[i]);
                 }
                 if (rearHinges[i].gameObject.activeSelf != open)
@@ -92,7 +92,7 @@ namespace CityGame.Vehicles
                     filter.sharedMesh = CrateScene.CrateMesh;
                     load[i].sharedMaterial = CityGame.Characters.Body.CharacterMeshCache.WorldMaterial;
                     load[i].shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                    load[i].transform.localPosition = VanCargo.CrateAt(i);
+                    load[i].transform.localPosition = VanCargo.CrateAt(net.Model, i);
                 }
                 if (load[i] != null && load[i].enabled != on)
                 {

@@ -40,6 +40,12 @@ namespace CityGame.Vehicles.EditorTools
             bool tiers = true;
             foreach (VehicleModelConfig m in Config.models)
             {
+                if (m.IsBig)
+                {
+                    // A truck for long roads has a wide screen, and a trailer has none.
+                    tiers &= m.IsTrailer ? m.Screen == VehicleScreen.None : m.driver_map;
+                    continue;
+                }
                 bool cheap = m.Tier == VehicleTier.Cheap;
                 bool top = m.Tier == VehicleTier.Top || m.Tier == VehicleTier.Super;
                 tiers &= cheap ? m.Screen <= VehicleScreen.Small && !m.driver_display : top ? m.Screen >= VehicleScreen.Big && m.driver_display : m.Screen == VehicleScreen.Centre && !m.driver_display;
@@ -128,12 +134,21 @@ namespace CityGame.Vehicles.EditorTools
             for (int i = 0; i < Config.models.Length; i++)
             {
                 VehicleModelMeshes meshes = VehicleModelMeshes.Get(i, 1);
-                if (meshes.style.Open)
+                if (meshes.style.Open && meshes.style.room == null)
                 {
                     Check(meshes.BodyWithout(0xFFFF).Count == meshes.BodyWithout(0).Count, "parts: nothing falls off a tractor");
                     continue;
                 }
+                if (meshes.style.Open)
+                {
+                    Check(meshes.HasPart(VehicleLooseParts.Boot) && meshes.Loose(VehicleLooseParts.Boot) != null, "parts: the back doors of " + Config.models[i].id + " open");
+                    continue;
+                }
                 ushort existing = VehicleLooseParts.Existing(Config.models[i].seats);
+                if (Config.models[i].IsSemi)
+                {
+                    existing = (ushort)(existing & ~(1 << VehicleLooseParts.Boot));
+                }
                 bool right = true;
                 string wrong = string.Empty;
                 int whole = meshes.BodyWithout(0).Count;
@@ -144,7 +159,7 @@ namespace CityGame.Vehicles.EditorTools
                     LoosePieceMesh loose = meshes.Loose(part);
                     right &= meshes.HasPart(part) == has && loose != null == has;
                     sum += whole - meshes.BodyWithout((ushort)(1 << part)).Count;
-                    right &= !has || loose.size.x < 3f && loose.size.y < 1.5f && loose.size.z < (meshes.style.shape == VehicleShape.Truck ? 4f : 3f);
+                    right &= !has || loose.size.x < 3f && loose.size.y < (meshes.style.room != null && meshes.style.room.tall ? 2f : 1.5f) && loose.size.z < (meshes.style.shape == VehicleShape.Truck ? 4f : 3f);
                     wrong += right ? string.Empty : " " + VehicleLooseParts.Ids[part] + (loose != null ? loose.size.ToString("0.00") : " none");
                 }
                 Check(right && sum == whole - meshes.BodyWithout(0xFFFF).Count && sum > 0 && sum < whole * 0.6f, "parts: " + Config.models[i].id + " is drawn with all its loose parts" + wrong);

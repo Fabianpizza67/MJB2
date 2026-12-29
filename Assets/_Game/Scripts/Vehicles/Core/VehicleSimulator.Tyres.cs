@@ -138,7 +138,9 @@ namespace CityGame.Vehicles
             float curveFront = Curve(slipFront, t.slideGrip);
             float curveRear = Curve(slipRear, t.slideGrip);
             float slideFront = Share(ref fxFront, limFront, drive * t.frontDrive, abs, curveFront, out float latFront);
+            float wantedRear = fxRear;
             float slideRear = Share(ref fxRear, limRear, drive * (1f - t.frontDrive), abs, curveRear, out float latRear);
+            PlateGrip(drive != 0f && wantedRear * drive > 0f ? wantedRear : 0f, fxRear);
             if (brake < PedalReleased || speedAbs < 1f)
             {
                 s.lockSeconds = 0f;

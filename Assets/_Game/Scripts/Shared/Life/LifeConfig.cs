@@ -74,6 +74,9 @@ namespace CityGame.Life
     {
         /// <summary>People in the back of a van.</summary>
         public const string CargoRide = "cargo_ride";
+        public const string Overloaded = "overloaded";
+        public const string NoTruckLicence = "no_truck_licence";
+        public const string NoFreightPapers = "no_freight_papers";
 
         public OffenceEntry[] offences =
         {
@@ -99,6 +102,10 @@ namespace CityGame.Life
             new OffenceEntry { id = "drug_lab", name = "Having a drug lab", cents = 35000, serious = true },
             new OffenceEntry { id = "loud_exhaust", name = "Too loud an exhaust", cents = 9000 },
             new OffenceEntry { id = "dark_windows", name = "Too dark car windows", cents = 7500 },
+            new OffenceEntry { id = Overloaded, name = "Driving with too heavy a load", cents = 15000 },
+            new OffenceEntry { id = NoTruckLicence, name = "Driving a truck without a truck licence", cents = 15000 },
+            new OffenceEntry { id = NoFreightPapers, name = "A load without papers", cents = 7500 },
+            new OffenceEntry { id = "cargo_theft", name = "Stealing a load", cents = 20000, serious = true },
             new OffenceEntry { id = "false_call", name = "Calling 112 for nothing", cents = 10000 },
             new OffenceEntry { id = "unpaid_fine", name = "Not paying a fine", cents = 0, serious = true }
         };
@@ -177,6 +184,7 @@ namespace CityGame.Life
         public RideRules rides = new RideRules();
         public EmergencyRules emergency = new EmergencyRules();
         public BootRules boot = new BootRules();
+        public HaulRules haul = new HaulRules();
 
         public static LifeConfig Parse(string json)
         {
@@ -249,6 +257,8 @@ namespace CityGame.Life
             rides.Limit();
             emergency.Limit();
             boot.Limit();
+            haul.Limit();
+            haul.AddFleet(cars, company);
             papers.Limit();
             farm.Limit();
             cars.Limit();

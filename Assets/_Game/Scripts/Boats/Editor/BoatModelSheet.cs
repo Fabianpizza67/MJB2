@@ -16,7 +16,7 @@ namespace CityGame.Boats.EditorTools
         private const int Wide = 640;
         private const int High = 400;
 
-        private struct View
+        internal struct View
         {
             public Vector3 from;
             public Vector3 to;
@@ -96,7 +96,7 @@ namespace CityGame.Boats.EditorTools
             VehicleConfigStore.Apply(VehicleConfigStore.DefaultsJson(), out _);
             VehicleMaterials materials = VehicleMaterials.Get();
             VehicleModelConfig[] models = VehicleConfigStore.Current.models;
-            int index = System.Array.FindIndex(models, VanCargo.Has);
+            int index = System.Array.FindIndex(models, m => m.kind == "van");
             if (materials == null || index < 0)
             {
                 return;
@@ -122,19 +122,19 @@ namespace CityGame.Boats.EditorTools
             Object.DestroyImmediate(open);
         }
 
-        private static GameObject Root(Scene scene, string name)
+        internal static GameObject Root(Scene scene, string name)
         {
             GameObject go = new GameObject(name);
             SceneManager.MoveGameObjectToScene(go, scene);
             return go;
         }
 
-        private static T In<T>(Scene scene, string name) where T : Component
+        internal static T In<T>(Scene scene, string name) where T : Component
         {
             return Root(scene, name).AddComponent<T>();
         }
 
-        private static void Sheet(Camera cam, string name, params View[] views)
+        internal static void Sheet(Camera cam, string name, params View[] views)
         {
             const int columns = 3;
             int rows = (views.Length + columns - 1) / columns;

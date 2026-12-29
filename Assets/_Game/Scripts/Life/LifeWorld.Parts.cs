@@ -31,6 +31,9 @@ namespace CityGame.Life
         /// <summary>Things in the boot of a car.</summary>
         public BootWorld Boot { get; private set; }
 
+        /// <summary>Freight jobs of the harbour, hired trucks and the truck licence.</summary>
+        public CityGame.Haulage.HaulWorld Haul { get; private set; }
+
         /// <summary>People who drive others in their own car.</summary>
         public CityGame.Hailing.HailWorld Hailing { get; private set; }
 
@@ -91,6 +94,7 @@ namespace CityGame.Life
             Cars = new CarWorld(this, data);
             LoadFreight(data);
             Boot = new BootWorld(this, data);
+            Haul = new CityGame.Haulage.HaulWorld(this, data);
             Hailing = new CityGame.Hailing.HailWorld(this, data);
             Emergency = new CityGame.Emergency.EmergencyWorld(this);
             Boats = new BoatWorld(this, data);
@@ -109,6 +113,7 @@ namespace CityGame.Life
             WelcomeJoin(player);
             Papers.Join(player);
             Boats.Join(player);
+            Haul.Join(player);
         }
 
         partial void OnLeave(LifePlayer player)
@@ -118,6 +123,7 @@ namespace CityGame.Life
             Hailing.Leave(player);
             Emergency.Leave(player);
             Freight.Leave(player);
+            Haul.Leave(player);
             Companies.Leave(player);
             Papers.Leave(player);
             Housing.Leave(player);
@@ -149,6 +155,7 @@ namespace CityGame.Life
             Housing.Second();
             Cars.Second();
             Freight.Second();
+            Haul.Second();
             Boats.Second();
             Bikes.Second();
             Transit.Second();
@@ -159,7 +166,7 @@ namespace CityGame.Life
 
         partial void AtSpot(LifePlayer player, int spot, ref string answer)
         {
-            answer = spot == CityGame.Freight.FreightWorld.StepSpot ? Freight.UseStep(player) : spot == CompanyWorld.TowSpot ? Companies.UseTow(player) : WorkSpot(player, spot);
+            answer = spot == CityGame.Freight.FreightWorld.StepSpot ? Freight.UseStep(player) : spot == CityGame.Haulage.HaulWorld.Spot ? Haul.UseSpot(player) : spot == CompanyWorld.TowSpot ? Companies.UseTow(player) : WorkSpot(player, spot);
         }
 
         partial void FillTask(LifePlayer player, TaskView view)
@@ -172,6 +179,7 @@ namespace CityGame.Life
             Companies.TestDriveTask(player, view);
             Hailing.FillTask(player, view);
             Emergency.FillTask(player, view);
+            Haul.FillTask(player, view);
             Freight.FillTask(player, view);
             Farms.FillTask(player, view);
             WelcomeTask(player, view);
@@ -186,7 +194,7 @@ namespace CityGame.Life
 
         partial void MoreAdmin(string by, string name, List<string> args, ref string answer)
         {
-            answer = JobAdmin(by, name, args) ?? Police.Admin(by, name, args) ?? LawAdmin(by, name, args) ?? Companies.Admin(by, name, args) ?? Papers.Admin(by, name, args) ?? Housing.Admin(by, name, args) ?? Farms.Admin(by, name, args) ?? Freight.Admin(by, name, args) ?? Cars.Admin(by, name, args) ?? Boats.Admin(by, name, args) ?? Bikes.Admin(by, name, args) ?? Transit.Admin(by, name, args) ?? Races.Admin(by, name, args) ?? Town.Admin(by, name, args) ?? Medical.Admin(by, name, args) ?? Drugs.Admin(by, name, args);
+            answer = JobAdmin(by, name, args) ?? Police.Admin(by, name, args) ?? LawAdmin(by, name, args) ?? Companies.Admin(by, name, args) ?? Papers.Admin(by, name, args) ?? Housing.Admin(by, name, args) ?? Farms.Admin(by, name, args) ?? Freight.Admin(by, name, args) ?? Haul.Admin(by, name, args) ?? Cars.Admin(by, name, args) ?? Boats.Admin(by, name, args) ?? Bikes.Admin(by, name, args) ?? Transit.Admin(by, name, args) ?? Races.Admin(by, name, args) ?? Town.Admin(by, name, args) ?? Medical.Admin(by, name, args) ?? Drugs.Admin(by, name, args);
         }
 
         /// <summary>Off a boat, a bike or a bus, whatever it does now: before somebody is put elsewhere.</summary>

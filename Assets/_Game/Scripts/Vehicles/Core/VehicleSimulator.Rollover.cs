@@ -59,7 +59,7 @@ namespace CityGame.Vehicles
             // Around town it hardly ever happens; the faster, the easier.
             float kmh = speed * 3.6f;
             float calm = kmh < WildKmh ? Mathf.Lerp(CalmMargin, 1f, Mathf.InverseLerp(CalmKmh, WildKmh, kmh)) : Mathf.Lerp(1f, FastMargin, Mathf.InverseLerp(WildKmh, FastKmh, kmh));
-            return t.tipMargin * calm * t.grip * (VehicleTuning.Gravity + t.downforceK * speed * speed / t.mass);
+            return TipOfLoad() * t.tipMargin * calm * t.grip * (VehicleTuning.Gravity + t.downforceK * speed * speed / t.mass);
         }
 
         /// <summary>On the wheels: lets the body swing after the side force and tips the car when it swings too far or trips over a kerb.</summary>

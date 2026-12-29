@@ -146,7 +146,9 @@ namespace CityGame.Companies
         /// <summary>What the harbour asks for a new car, or 0 when it does not have it.</summary>
         public long OrderPrice(string model)
         {
-            return CompanyRules.Part(life.config.cars.PriceOf(model), Dealing.order_percent);
+            // Trucks and trailers do not fit in a showroom: only the dealer of the town has them.
+            int index = VehicleConfigStore.Current.ModelIndex(model);
+            return index >= 0 && VehicleConfigStore.Current.Model(index).IsBig ? 0 : CompanyRules.Part(life.config.cars.PriceOf(model), Dealing.order_percent);
         }
 
         public string OrderCar(LifePlayer player, Company c, string model, int paint, long seen)

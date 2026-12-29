@@ -22,6 +22,11 @@ namespace CityGame.Freight
         public int RoomOf(VehicleEntry e)
         {
             VehicleModelConfig model = VehicleConfigStore.Current.Model(e.modelIndex);
+            if (e.net != null && e.net.Haul.look != LoadLook.None && model.IsTrailer)
+            {
+                // The load of a job takes the whole trailer.
+                return 0;
+            }
             return model.crates > 0 ? Mathf.Max(0, model.crates - (e.net != null ? e.net.Cargo.Count * VanCargo.CratesPerPerson : 0)) : Mathf.FloorToInt(Mathf.Max(0f, model.boot_litres - life.Boot.LitresUsed(e.saved.id)) / Rules.car_litres_per_crate);
         }
 
@@ -95,6 +100,10 @@ namespace CityGame.Freight
                 return no;
             }
             VehicleNet net = e.net;
+            if (player.pallet || life.Haul.JobWith(e.saved.id) is Haulage.HaulJob job && job.owner == player.owner && CarriedBy(player.owner) == null && InVehicle(e.saved.id) == 0)
+            {
+                return life.Haul.UseSpot(player);
+            }
             bool rides = net.HasCargoSpace && net.Cargo.SeatOf(client) >= 0;
             if (!rides && (BackOf(e) - here.Value).sqrMagnitude > UseReach * UseReach)
             {

@@ -88,9 +88,14 @@ namespace CityGame.CarTrade
             MenuPage page = new MenuPage { title = "A voice behind the door" };
             VehicleEntry car = Brought(player);
             string no = WhyNoDeal(player, car);
+            Haulage.HaulJob load = life.Haul.Brought(player);
+            if (load != null)
+            {
+                page.Button("Sell the load of the trailer: " + load.What + ", for " + Money.Format(life.Haul.StolenCents(load)), "load " + life.Haul.StolenCents(load), true);
+            }
             if (no != null)
             {
-                return page.Line(no);
+                return load != null ? page : page.Line(no);
             }
             long cents = Rules.ChopCents(life.Cars.ValueOf(car));
             page.text = "\"A " + ModelOf(car).FullName + ". It will be parts before dinner. This is what I give, cash, and we never met.\"";
@@ -100,6 +105,10 @@ namespace CityGame.CarTrade
         private string ChopAct(LifePlayer player, string arg, string act, string typed)
         {
             string[] parts = act.Split(' ');
+            if (parts.Length == 2 && parts[0] == "load" && long.TryParse(parts[1], out long asked))
+            {
+                return life.Haul.SellStolen(player, asked);
+            }
             VehicleEntry car = Brought(player);
             if (parts.Length != 3 || parts[0] != "sell" || car == null || parts[1] != car.saved.id.ToString() || !long.TryParse(parts[2], out long seen))
             {

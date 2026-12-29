@@ -40,6 +40,7 @@ namespace CityGame.Vehicles
         private InputAction seatBack;
         private InputAction seatUp;
         private InputAction seatDown;
+        private InputAction coupling;
         private float enteredAt;
         private VehicleNet lastCar;
         private VehicleNet lastBack;
@@ -83,6 +84,7 @@ namespace CityGame.Vehicles
             seatBack = Enabled(controls, "Vehicle/SeatBack");
             seatUp = Enabled(controls, "Vehicle/SeatUp");
             seatDown = Enabled(controls, "Vehicle/SeatDown");
+            coupling = Enabled(controls, "Vehicle/Coupling");
         }
 
         private static InputAction Enabled(InputActionAsset controls, string name)
@@ -184,6 +186,10 @@ namespace CityGame.Vehicles
             if (accessoryAction.WasPressedThisFrame() && Screens.CarScreenController.CanUseScreen(seat))
             {
                 car.RequestCabin(CabinAction.Accessory, 2);
+            }
+            if (coupling.WasPressedThisFrame())
+            {
+                car.RequestCoupling();
             }
             AdjustSeat(car);
         }

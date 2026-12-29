@@ -24,13 +24,17 @@ namespace CityGame.Vehicles
         private readonly Vector3 eye;
         private readonly Vector3 door;
         private readonly int seat;
+        private readonly VehicleNet car;
+        private readonly Vector3 bed;
         private float lastSpeed;
         private Vector3 pull;
         private bool followed;
 
-        public VehicleSeatMount(Transform root, CabinLayout cabin, int seat)
+        public VehicleSeatMount(Transform root, CabinLayout cabin, int seat, VehicleNet car)
         {
             this.root = root;
+            this.car = car;
+            bed = cabin.style.shape == VehicleShape.Semi ? InteriorMeshes.InBed(cabin) : Vector3.zero;
             this.cabin = cabin;
             this.seat = seat;
             VehicleLayout layout = cabin.seats;
@@ -46,8 +50,11 @@ namespace CityGame.Vehicles
         }
 
         public Transform Vehicle => root;
-        public Vector3 SeatPosition => root.TransformPoint(feet);
-        public float SeatYaw => root.eulerAngles.y;
+
+        /// <summary>In the bunk behind the seats of a truck instead of on the seat.</summary>
+        public bool Resting => car != null && car.IsSpawned && car.Cabin.Resting(seat);
+        public Vector3 SeatPosition => root.TransformPoint(Resting ? bed : feet);
+        public float SeatYaw => root.eulerAngles.y + (Resting ? 270f : 0f);
         public Transform EyeAnchor { get; }
         public Vector3 DoorPoint => root.TransformPoint(door);
         public float LookUp => -48f;
@@ -93,7 +100,8 @@ namespace CityGame.Vehicles
             followed = true;
             pull = still ? Vector3.zero : Vector3.Lerp(pull, wanted, 1f - Mathf.Exp(-dt / PullSeconds));
             float taller = (LocalHeight - 1f) * HeightShift;
-            EyeAnchor.localPosition = EyeAt(cabin, eye, VehicleClientSettings.SeatOf(model), taller) + pull;
+            // In the bunk the head lies on the pillow, a little up to look around.
+            EyeAnchor.localPosition = Resting ? bed + new Vector3(0.66f, 0.34f, 0f) : EyeAt(cabin, eye, VehicleClientSettings.SeatOf(model), taller) + pull;
             if (still)
             {
                 // Comfort: the view keeps the horizon level instead of rocking with the body's pitch and roll.

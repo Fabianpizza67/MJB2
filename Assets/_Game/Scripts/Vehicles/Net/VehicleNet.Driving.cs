@@ -375,7 +375,7 @@ namespace CityGame.Vehicles
         private void ServerUpdate()
         {
             bool hasDriver = Driver != VehicleSeats.Empty;
-            bool towed = ServerFollow(Time.unscaledDeltaTime);
+            bool towed = ServerFollow(Time.unscaledDeltaTime) || IsCoupled;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             if (!hasDriver && !towed && TestAutopilot)
             {
@@ -392,7 +392,7 @@ namespace CityGame.Vehicles
 #endif
             if (!towed && !(hasDriver && Driver == NetworkManager.LocalClientId))
             {
-                authority.Elapse(Time.unscaledDeltaTime, hasDriver, cabin.Value.Handbrake, cabin.Value.EngineOn);
+                authority.Elapse(Time.unscaledDeltaTime, hasDriver, cabin.Value.Handbrake || Model.IsTrailer, cabin.Value.EngineOn);
             }
             if (VehicleService.Exists)
             {
@@ -415,6 +415,10 @@ namespace CityGame.Vehicles
                 frameImpactLocal = sim.LastImpactLocal;
                 frameImpactOther = sim.LastImpactOther;
             }
+            if (sim.TrailerImpact > 0f)
+            {
+                Trailer?.HitBehind(sim);
+            }
             frameEnergy += sim.EnergyUsed;
             frameRecovered += sim.EnergyRecovered;
             frameDistance += new Vector2(moved.x, moved.z).magnitude;
@@ -424,12 +428,27 @@ namespace CityGame.Vehicles
             }
         }
 
+        /// <summary>The trailer bumped into something: counted as its own damage.</summary>
+        private void HitBehind(VehicleSimulator truck)
+        {
+            if (truck.TrailerImpact > frameImpact)
+            {
+                frameImpact = truck.TrailerImpact;
+                frameImpactLocal = truck.TrailerImpactLocal;
+                frameImpactOther = truck.TrailerImpactOther;
+            }
+        }
+
         /// <summary>Server: moves the car somewhere (admin teleport, a reset). The driver's prediction starts again from there.</summary>
         public void ServerPlace(Vector3 position, float yaw)
         {
             if (!IsServer)
             {
                 return;
+            }
+            if (haul.Value.partner != 0)
+            {
+                (Model.IsTrailer ? Truck : this)?.ServerUncouple();
             }
             placement++;
             VehicleState placed = new VehicleState(position, yaw);
@@ -455,6 +474,11 @@ namespace CityGame.Vehicles
                 {
                     tick = NetworkManager.NetworkTickSystem.ServerTime.Tick, handled = authority.Handled, placement = placement, state = authority.State
                 }, driverSession, RpcTarget.Single(driver, RpcTargetUse.Temp));
+            }
+            if (IsCoupled)
+            {
+                // Everybody sees it from its truck.
+                return;
             }
             if (authority.MoveTime == sentMoveTime && placement == sentPlacement)
             {

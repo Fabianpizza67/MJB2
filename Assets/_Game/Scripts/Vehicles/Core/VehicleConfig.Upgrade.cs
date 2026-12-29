@@ -29,6 +29,10 @@ namespace CityGame.Vehicles
             {
                 UpgradeDownforce(defaults);
             }
+            if (version < 10)
+            {
+                UpgradeLoads(defaults);
+            }
             version = Mathf.Max(version, CurrentVersion);
             added = AddMissingModels(defaults);
             return old || added.Length > 0;
@@ -64,6 +68,19 @@ namespace CityGame.Vehicles
                 if (index >= 0)
                 {
                     models[i].downforce_area = Mathf.Max(models[i].downforce_area, defaults.models[index].downforce_area);
+                }
+            }
+        }
+
+        /// <summary>Version 10: what every model may carry. The trucks and trailers themselves are new models and come with <see cref="AddMissingModels"/>.</summary>
+        private void UpgradeLoads(VehicleConfig defaults)
+        {
+            for (int i = 0; i < models.Length; i++)
+            {
+                int index = defaults.ModelIndex(models[i].id);
+                if (index >= 0 && models[i].load_kg <= 0f)
+                {
+                    models[i].load_kg = defaults.models[index].load_kg;
                 }
             }
         }

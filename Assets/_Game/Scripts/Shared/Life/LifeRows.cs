@@ -156,7 +156,8 @@ namespace CityGame.Life
             PayTables.Officers, PayTables.IncomeDays, PayTables.CompanyOwn,
             CityGame.Medical.MedicalTables.Injuries, CityGame.Medical.MedicalTables.Bodies, CityGame.Medical.MedicalTables.Doctors, CityGame.Medical.MedicalTables.Log,
             CityGame.Drugs.DrugTables.Users, CityGame.Drugs.DrugTables.Pieces,
-            RoadTables.Jobs, RoadTables.GaragePrices, RoadTables.Tows, RoadTables.DealerCars, RoadTables.DealerOrders, RoadTables.TestDrives, RoadTables.Rides, RoadTables.Boot
+            RoadTables.Jobs, RoadTables.GaragePrices, RoadTables.Tows, RoadTables.DealerCars, RoadTables.DealerOrders, RoadTables.TestDrives, RoadTables.Rides, RoadTables.Boot,
+            HaulTables.Jobs, HaulTables.Rents, HaulTables.Days, HaulTables.Log, HaulTables.Beds, HaulTables.Licences, HaulTables.Tests
         };
     }
 

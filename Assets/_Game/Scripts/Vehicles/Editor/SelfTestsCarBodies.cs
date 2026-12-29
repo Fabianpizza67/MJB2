@@ -47,7 +47,7 @@ namespace CityGame.Vehicles.EditorTools
                     + b.size.z.ToString("0.00", CultureInfo.InvariantCulture) + " x " + b.max.y.ToString("0.00", CultureInfo.InvariantCulture) + " m)");
             }
             VehicleStyle s = meshes.style;
-            SelfTests.Check(Mathf.Abs((s.frontAxleZ - s.rearAxleZ) / model.wheelbase - 1f) < 0.01f && Mathf.Abs(s.wheelX * 2f / model.track - 1f) < 0.05f,
+            SelfTests.Check((model.IsTrailer || Mathf.Abs((s.frontAxleZ - s.rearAxleZ) / model.wheelbase - 1f) < 0.01f) && Mathf.Abs(s.wheelX * 2f / model.track - 1f) < 0.05f,
                 "bodies: " + model.id + " is drawn with the wheelbase and, within 5 %, the track of the config (" + (s.wheelX * 2f).ToString("0.00", CultureInfo.InvariantCulture) + " m)");
         }
 
