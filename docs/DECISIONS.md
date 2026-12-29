@@ -3535,3 +3535,14 @@ The request pointed to earlier decisions about the hospital, drugs and dying in 
 - **The Windows release client** reaches the login screen, on Low and on High, as build 23. It was built with another product name, so the saved settings of the real game were not touched. At noon the city behind the login screen looks very bright; nothing in this build changes that light.
 - **The admin app** needs no change: its groups pass, and `policechief` asks for a confirmation there like other commands that are not on its list.
 - Nothing was published, deployed or pushed.
+
+## Build 23 published and twenty-sixth deployment: the new economy is live (decisions made while unattended)
+
+- **Published** on 29 December 2026 as release v23 with `tools\publish-update.cmd`, and **deployed** right after it with migration 038. Nobody was online; the server was away for about 7 seconds. No branch was pushed; firewall, nginx, router, Docker and the four settings files were left alone.
+- The script stopped at its last step because GitHub's public "latest" address was slow, as with earlier builds; 21 seconds later it was right. Only then the server was deployed. Checked without logging in: build 23, protocol 26, size and sha256 of all three archives. No Discord webhook was asked for or shown; nothing was posted by hand.
+- **The builds match the committed code,** also for the road materials that are open in the project. The domain in `ServerEndpoint.cs` and `m_Enabled` in `UnityConnectSettings.asset` are the only differences.
+- **On a fresh copy of the live database** with the release server itself: accounts, money, cars, homes and companies the same, 112 of 117 tables identical, and build 22 runs on the migrated copy. The admin API was tried on a second copy with a made up owner.
+- **No old price had to be replaced.** The live `life.config.json` has the blocks `items`, `needs`, `shops`, `jobs` and `law`. Its pay (100 and 200) is what ECONOMY.md says, and `cars`, `company` and `housing` are not in it, so the new numbers count by themselves. No number was saved in F10. The older `vehicles.config.json` has double repair prices, but the server halves those itself since version 7 of that file.
+- **On the live server:** money, wallets, shops, cars, homes and companies are the same as before, `townrules` shows the new prices, and every admin address refuses a request without a key or with a wrong one.
+- **Rollback copies:** see SERVER.md. `game.old` became `kept-protocol25-build20-gameold`, `previous5` became `kept-protocol22`, and the oldest nightly was renamed to `kept-city-20261226-040015.sql.gz`. The clients of build 22 are in `Builds\Build-22-kept`.
+- **Not tested:** logging in to the live server with build 23, the update from build 22 by the button, the Mac and Linux clients, the admin app on a phone, and the economy and the rain with real people.

@@ -554,17 +554,17 @@ Numbers in the block `furniture`: `workbench_cents` (18000), `showroom_cents` (8
 
 ### Going back to before build 23
 
-Build 23 (protocol 26, like build 22) has migration 038, which only adds three tables: `police_papers`, `income_days` and `company_own`. Nothing has to be run first: stop the new server, put the old one back and
+Build 23 (protocol 26, like build 22) is live since 29 December 2026. `/opt/cityserver.previous` and `/opt/cityserver/game.old` are the server of build 22. It has migration 038, which only adds three tables: `police_papers`, `income_days` and `company_own`. Nothing has to be run first: stop the new server, put the old one back and
 start it. Players can keep build 23. The chief of police is an ordinary officer there, there is no income tax, and all old prices are back. Homes and cars that were bought stay; a loan that was made with
 build 23 keeps its terms.
 
 ### Going back to before build 22
 
-Build 22 (protocol 26) is live since 28 December 2026. It has migration 037, which only adds six tables. Players need build 21 again after going back. Make a backup first. Stop the new server, then run this line, because an older server does not know the jobs of the hospital and gets an error in the daily pay when such a day is not paid yet (pay those days by hand if there are any). Both were tried on a copy of the live database: without the line the error comes, with it the server of build 20 runs:
+Build 22 (protocol 26) was live from 28 December 2026 until build 23 replaced it the next day. It has migration 037, which only adds six tables. Players need build 21 again after going back. Make a backup first. Stop the new server, then run this line, because an older server does not know the jobs of the hospital and gets an error in the daily pay when such a day is not paid yet (pay those days by hand if there are any). Both were tried on a copy of the live database: without the line the error comes, with it the server of build 20 runs:
 
     UPDATE duty_days SET paid = 1 WHERE job IN ('doctor', 'chief') AND paid = 0;
 
-Then put the old server back as described under "Rollback copies on the VM" further down (`/opt/cityserver.previous` is build 20) and start it. Everybody is simply healthy there. First aid kits, seeds and drugs wait in the database, and ambulances are not there.
+Then put the old server back as described under "Rollback copies on the VM" further down (`/opt/cityserver.previous2` is build 20) and start it. Everybody is simply healthy there. First aid kits, seeds and drugs wait in the database, and ambulances are not there.
 
 ### Going back to before build 20
 
@@ -627,11 +627,11 @@ This is game protocol 17 (build 8) with migrations `016_companies.sql` and `017_
 **Going back:** put the old server program and the old clients back; companies, shops and licences then wait in the database. On the old server "Return my cars" at the
 test lot also takes cars that were bought. Every file has the `DROP TABLE` line for when you want the tables gone, after a backup. Tried on a copy of the real database: the protocol 16 server runs on it.
 
-Live from 23 December 2026 until protocol 19 replaced it the same day. Rollback copies on the VM, since build 22:
-`/opt/cityserver.previous` is protocol 25 (build 20), `previous2` protocol 25 (build 19), `previous3` protocol 24 (build 18), `previous4` protocol 23 (build 17), `previous5` protocol 22 (build 15). Older ones:
-`/opt/cityserver.kept-protocol21` (build 14), `kept-protocol20` (build 13), `kept-protocol19`, `kept-protocol17-admin` (with the admin API), `kept-protocol17` (without it), `kept-protocol16`, `kept-protocol15`, `kept-protocol14`, `kept-protocol13`, `kept-protocol12`, `kept-protocol11`, `kept-protocol10`, `kept-protocol8` and `kept-protocol7`. The names with
-`-gameold` are second copies of the version in their name. The backup from just before build 22 is `predeploy-build22-20261228-193058.sql.gz`, the one of the moment of the update
-`city-20261228-193734.sql.gz`, both in `/var/backups/cityserver`. **Before every update:** `update-server.sh` throws `/opt/cityserver/game.old` away, so move that folder first if it has to stay.
+Live from 23 December 2026 until protocol 19 replaced it the same day. Rollback copies on the VM, since build 23:
+`/opt/cityserver.previous` is protocol 26 (build 22), `previous2` protocol 25 (build 20), `previous3` protocol 25 (build 19), `previous4` protocol 24 (build 18), `previous5` protocol 23 (build 17). Older ones:
+`/opt/cityserver.kept-protocol22` (build 15), `kept-protocol21` (build 14), `kept-protocol20` (build 13), `kept-protocol19`, `kept-protocol17-admin` (with the admin API), `kept-protocol17` (without it), `kept-protocol16`, `kept-protocol15`, `kept-protocol14`, `kept-protocol13`, `kept-protocol12`, `kept-protocol11`, `kept-protocol10`, `kept-protocol8` and `kept-protocol7`. The names with
+`-gameold` are second copies of the version in their name. The backup from just before build 23 is `predeploy-build23-20261229-114459.sql.gz` (with the settings in `config.predeploy-build23-20261229-114459`), the one of the moment of the update
+`city-20261229-114511.sql.gz`, from just before build 22 `predeploy-build22-20261228-193058.sql.gz`, all in `/var/backups/cityserver`. **Before every update:** `update-server.sh` throws `/opt/cityserver/game.old` away, so move that folder first if it has to stay.
 To go back: stop the service, move `/opt/cityserver/game` aside, copy `/opt/cityserver.previous` to `/opt/cityserver/game` with `cp -a`,
 and start the service. The database can stay as it is, but from build 22 to an older one run the line under "Going back to before build 22" first. Players then also need the old client.
 

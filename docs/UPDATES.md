@@ -169,7 +169,7 @@ Injuries, the hospital and drugs. Published and deployed on 28 December 2026. Ne
 
 ## Build 23 (protocol 26)
 
-Rain on every car window, dry buildings, and a new economy (see [ECONOMY.md](ECONOMY.md)). No network message changed, so build 22 and build 23 can play together; with an older game somebody only misses the new rain and the tab "Money numbers" in F10.
+Rain on every car window, dry buildings, and a new economy (see [ECONOMY.md](ECONOMY.md)). Published and deployed on 29 December 2026. No network message changed, so build 22 and build 23 can play together; with an older game somebody only misses the new rain and the tab "Money numbers" in F10.
 
 - One migration, by itself at the start of the server: `038_pay_and_tax.sql` adds three tables. Nothing that exists changes: everybody keeps their money, cars and homes.
 - **Look at `life.config.json` on the server first:** blocks that are in it keep their old numbers. Take out `jobs`, `cars`, `company`, `housing` and the others that should follow the new prices, or copy them from `life.config.example.json`. Then look with `townrules` for numbers that were changed in F10 before.
