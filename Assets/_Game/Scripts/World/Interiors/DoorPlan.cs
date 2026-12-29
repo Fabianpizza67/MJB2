@@ -15,7 +15,9 @@ namespace CityGame.World.Interiors
         /// <summary>The door of a cell: only the police open it.</summary>
         Cell = 3,
         /// <summary>A door for staff: from the inside anybody can open it.</summary>
-        Staff = 4
+        Staff = 4,
+        /// <summary>The door of a lift: it slides open when the lift is there.</summary>
+        Lift = 5
     }
 
     /// <summary>One door that works. The same list is made on the server and on every client, so its number says which door is meant.</summary>
@@ -40,7 +42,7 @@ namespace CityGame.World.Interiors
         /// <summary>The number of the home behind it (101..., see HomeBook), else 0. Such a door has a lock and a bell.</summary>
         public int flat;
 
-        /// <summary>The number of a cell, else 0.</summary>
+        /// <summary>The number of a cell or of a lift, else 0.</summary>
         public int cell;
 
         /// <summary>Wide enough for a car, in the front of a detached house.</summary>

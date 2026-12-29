@@ -78,6 +78,7 @@ namespace CityGame.Life
             AddBooking();
             AddPoliceMenus();
             AddWaterMenus();
+            AddLifts();
             LoadWelcome(data);
             TownRules = new TownRuleBook(this, data);
             AddTuningRules();

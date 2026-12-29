@@ -43,6 +43,7 @@ namespace CityGame.Homes.UI
                     case DeskKind.HospitalLocker: return "E: Lockers of the doctors";
                     case DeskKind.HospitalChief: return "E: Desk of the chief";
                     case DeskKind.HospitalBed: return "E: Hospital bed";
+                    case DeskKind.Lift: return "E: Choose a floor";
                     default: return null;
                 }
             }
@@ -74,6 +75,7 @@ namespace CityGame.Homes.UI
                 case DeskKind.HospitalLocker: return "hospitallocker";
                 case DeskKind.HospitalChief: return "hospitalchief";
                 case DeskKind.HospitalBed: return "hospitalbed";
+                case DeskKind.Lift: return "lift";
                 default: return null;
             }
         }

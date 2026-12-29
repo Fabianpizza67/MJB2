@@ -11,7 +11,8 @@ namespace CityGame.World.Interiors
         private const float CrownHigh = 0.07f;
 
         /// <summary>Floor, ceiling and the inner faces of the four outer walls of one storey. A part is one storey or a piece of one.</summary>
-        public void Room(float x0, float x1, float z0, float z1, float y0, float y1, Look floor, Look wall, Look ceiling, bool solidFloor, bool left = true, bool right = true, bool back = true, bool front = true)
+        public void Room(float x0, float x1, float z0, float z1, float y0, float y1, Look floor, Look wall, Look ceiling, bool solidFloor, bool left = true, bool right = true, bool back = true, bool front = true,
+            Rect? floorHole = null, Rect? ceilingHole = null)
         {
             roomMin = new Vector3(x0, y0, z0);
             roomMax = new Vector3(x1, y1, z1);
@@ -20,9 +21,9 @@ namespace CityGame.World.Interiors
             FloorAgain();
             float f = y0 + FloorLift;
             Use(floor);
-            mesh.Face(new Vector3(x0, f, z0), new Vector3(x1, f, z0), new Vector3(x1, f, z1), new Vector3(x0, f, z1), Vector3.up, floor.colour);
+            Plane(x0, x1, z0, z1, f, Vector3.up, floor.colour, floorHole);
             Use(ceiling);
-            mesh.Face(new Vector3(x0, y1, z0), new Vector3(x1, y1, z0), new Vector3(x1, y1, z1), new Vector3(x0, y1, z1), Vector3.down, ceiling.colour);
+            Plane(x0, x1, z0, z1, y1, Vector3.down, ceiling.colour, ceilingHole);
             Use(wall);
             if (back) mesh.Face(new Vector3(x0, y0, z0), new Vector3(x1, y0, z0), new Vector3(x1, y1, z0), new Vector3(x0, y1, z0), Vector3.forward, wall.colour);
             if (front) mesh.Face(new Vector3(x0, y0, z1), new Vector3(x1, y0, z1), new Vector3(x1, y1, z1), new Vector3(x0, y1, z1), Vector3.back, wall.colour);
@@ -39,6 +40,21 @@ namespace CityGame.World.Interiors
             {
                 mesh.Solid(new Vector3(x0, y0 - 0.25f, z0), new Vector3(x1, y0, z1));
             }
+        }
+
+        /// <summary>A flat piece of floor or ceiling, with a hole for stairs (x and z in the rectangle).</summary>
+        private void Plane(float x0, float x1, float z0, float z1, float y, Vector3 way, Color32 colour, Rect? hole)
+        {
+            if (!hole.HasValue)
+            {
+                mesh.Face(new Vector3(x0, y, z0), new Vector3(x1, y, z0), new Vector3(x1, y, z1), new Vector3(x0, y, z1), way, colour);
+                return;
+            }
+            Rect h = hole.Value;
+            Plane(x0, h.xMin, z0, z1, y, way, colour, null);
+            Plane(h.xMax, x1, z0, z1, y, way, colour, null);
+            Plane(h.xMin, h.xMax, z0, h.yMin, y, way, colour, null);
+            Plane(h.xMin, h.xMax, h.yMax, z1, y, way, colour, null);
         }
 
         private void AlongX(float x0, float x1, float y0, float y1, float z, float inward, Look look)

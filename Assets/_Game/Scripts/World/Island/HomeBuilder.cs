@@ -54,7 +54,7 @@ namespace CityGame.World.Island
         {
             System.Random random = new System.Random(b.seed);
             m.Place(new Vector3(b.x, MapLayout.SidewalkTop, b.z), b.yaw);
-            m.RoomTop = !b.CanEnter ? 0f : b.kind == "flats" ? b.Height : b.floorHeight;
+            m.RoomTop = !b.CanEnter ? 0f : b.kind == "flats" || b.kind == HospitalPlaces.Kind ? b.Height : b.floorHeight;
             switch (b.kind)
             {
                 case "canal":

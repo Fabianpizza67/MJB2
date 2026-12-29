@@ -20,6 +20,9 @@ namespace CityGame.Life.Scene
             public Vector3 at;
             public float yaw;
             public byte uniform;
+
+            /// <summary>Only the hospital has people on more than one floor.</summary>
+            public int storey;
         }
 
         // In the space of the building: x along the front, z negative to the inside; yaw 0 looks at the door.
@@ -35,7 +38,10 @@ namespace CityGame.Life.Scene
             At("keys", string.Empty, 0.6f, -6.1f, 0f, 0), At("police", string.Empty, 0.2f, LawRooms.DeskZ - 0.9f, 0f, CharacterMeshBuilder.Police),
             At("prison", string.Empty, 0.4f, -6.6f, 0f, CharacterMeshBuilder.Police),
             At(HospitalPlaces.Kind, string.Empty, -0.7f, -7.0f, 0f, CharacterMeshBuilder.Doctor), At(HospitalPlaces.Kind, string.Empty, -12.6f, -4.9f, 90f, CharacterMeshBuilder.Doctor),
-            At(HospitalPlaces.Kind, string.Empty, -5.6f, -20.5f, 0f, CharacterMeshBuilder.Doctor), At(HospitalPlaces.Kind, Jobs.Doctor, 12.6f, -5.4f, 330f, CharacterMeshBuilder.Doctor),
+            At(HospitalPlaces.Kind, string.Empty, 14.9f, -7.0f, 0f, CharacterMeshBuilder.Doctor), At(HospitalPlaces.Kind, Jobs.Doctor, 11.3f, -3.6f, 330f, CharacterMeshBuilder.Doctor),
+            At(HospitalPlaces.Kind, string.Empty, -14.7f, -7.2f, 0f, CharacterMeshBuilder.Doctor, 1), At(HospitalPlaces.Kind, string.Empty, -19.6f, -18.3f, 270f, CharacterMeshBuilder.Doctor, 1),
+            At(HospitalPlaces.Kind, string.Empty, -4.4f, -4.9f, 300f, 0, 1), At(HospitalPlaces.Kind, string.Empty, 3.8f, -6.9f, 180f, CharacterMeshBuilder.Doctor, 2),
+            At(HospitalPlaces.Kind, string.Empty, 9.2f, -4.6f, 250f, CharacterMeshBuilder.Doctor, 2), At(HospitalPlaces.Kind, string.Empty, -9.0f, -16.2f, 20f, 0, 2),
             At(CityPlaces.Dealer, string.Empty, -0.6f, -18.4f, 0f, 0), At(CityPlaces.Garage, string.Empty, -0.4f, -18.7f, 0f, CharacterMeshBuilder.Port),
             At(CityPlaces.Garage, string.Empty, -3.9f, -7.4f, 250f, CharacterMeshBuilder.Port), At(CityPlaces.DrivingSchool, string.Empty, -5.4f, -7.0f, 0f, 0)
         };
@@ -60,9 +66,9 @@ namespace CityGame.Life.Scene
             public int seed;
         }
 
-        private static Place At(string building, string job, float x, float z, float yaw, byte uniform)
+        private static Place At(string building, string job, float x, float z, float yaw, byte uniform, int storey = 0)
         {
-            return new Place { building = building, job = job, at = new Vector3(x, 0f, z), yaw = yaw, uniform = uniform };
+            return new Place { building = building, job = job, at = new Vector3(x, storey * HospitalPlaces.FloorHigh, z), yaw = yaw, uniform = uniform, storey = storey };
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -80,8 +86,20 @@ namespace CityGame.Life.Scene
 
         private static void OnRoom(InteriorPart part, GameObject room, bool there)
         {
-            if (part.number != 0 && there || part.building.IsHome)
+            if (part.building.IsHome || part.number != 0 && part.building.kind != HospitalPlaces.Kind)
             {
+                return;
+            }
+            if (part.number != 0)
+            {
+                // They go with the room they stand in.
+                for (int i = 0; there && i < Places.Length; i++)
+                {
+                    if (Places[i].building == part.building.kind && Places[i].storey == part.number)
+                    {
+                        TownPerson.Create(room.transform, part.building.World(Places[i].at), part.building.yaw + Places[i].yaw, 4000 + i * 7, Places[i].uniform);
+                    }
+                }
                 return;
             }
             if (!there)
@@ -92,7 +110,7 @@ namespace CityGame.Life.Scene
             Crew crew = null;
             for (int i = 0; i < Places.Length; i++)
             {
-                if (Places[i].building != part.building.kind && Places[i].building != part.building.name)
+                if (Places[i].building != part.building.kind && Places[i].building != part.building.name || Places[i].storey != 0)
                 {
                     continue;
                 }

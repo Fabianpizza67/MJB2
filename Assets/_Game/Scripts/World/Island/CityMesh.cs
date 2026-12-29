@@ -127,9 +127,12 @@ namespace CityGame.World.Island
         private readonly float[] acrossAt = new float[32];
         private readonly float[] upAt = new float[32];
 
+        /// <summary>Everything made from the next <see cref="Place"/> on stands this much higher: for the rooms of an upper floor.</summary>
+        public float Raise { get; set; }
+
         public void Place(Vector3 at, float yawDegrees)
         {
-            origin = at;
+            origin = at + Vector3.up * Raise;
             yaw = yawDegrees;
             sin = Mathf.Sin(yawDegrees * Mathf.Deg2Rad);
             cos = Mathf.Cos(yawDegrees * Mathf.Deg2Rad);

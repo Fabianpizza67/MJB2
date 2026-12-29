@@ -164,7 +164,9 @@ namespace CityGame.World.Interiors
                 if (s.seen != null)
                 {
                     // Never a room in the open air: from outside it waits for the house around it.
-                    bool shown = seen <= 0.5f || HouseStands(s);
+                    IslandBuilding b = s.part.building;
+                    bool shown = (seen <= 0.5f || HouseStands(s)) && (eye == null || b.kind != HospitalPlaces.Kind
+                        || !HospitalPlaces.OutOfSight(s.part.number, b.Local(eye.transform.position), b.width, b.depth, b.Height));
                     if (s.seen.activeSelf != shown)
                     {
                         s.seen.SetActive(shown);

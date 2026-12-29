@@ -156,9 +156,15 @@ namespace CityGame.World.Interiors
 
         private void Turn()
         {
-            // Front doors and apartment doors swing inwards (towards -z of the door).
+            // Front doors and apartment doors swing inwards (towards -z of the door); those of a lift slide into the wall.
             for (int i = 0; i < count; i++)
             {
+                if (Door.kind == DoorKind.Lift)
+                {
+                    float side = i == 0 ? -1f : 1f;
+                    leaves[i].localPosition = new Vector3(side * (Door.width * 0.5f - 0.01f + angle / OpenAngle * (Door.width * 0.5f - 0.03f)), 0.02f, 0f);
+                    continue;
+                }
                 leaves[i].localRotation = Quaternion.Euler(0f, i == 0 ? angle : -angle, 0f);
             }
         }
@@ -167,8 +173,9 @@ namespace CityGame.World.Interiors
         {
             bool inside = door.kind != DoorKind.Entrance;
             bool steel = door.kind == DoorKind.Cell;
+            bool lift = door.kind == DoorKind.Lift;
             bool wide = door.building.kind == "warehouse" || door.building.kind == "barn" || door.IsGarage;
-            Color32 colour = steel ? new Color32(104, 114, 122, 0) : door.kind == DoorKind.Staff ? new Color32(70, 96, 130, 0) : door.kind == DoorKind.Flat ? new Color32(120, 96, 70, 0)
+            Color32 colour = lift ? new Color32(178, 188, 192, 0) : steel ? new Color32(104, 114, 122, 0) : door.kind == DoorKind.Staff ? new Color32(70, 96, 130, 0) : door.kind == DoorKind.Flat ? new Color32(120, 96, 70, 0)
                 : inside ? new Color32(236, 230, 214, 0) : door.IsGarage ? GarageColour : Colour(door.building);
             int key = (((int)door.kind * 2 + (side > 0f ? 1 : 0)) * 400 + Mathf.RoundToInt(width * 100f)) * 2003 + colour.r * 7 + colour.g * 3 + colour.b + Mathf.RoundToInt(door.height * 10f) * 5;
             if (Meshes.TryGetValue(key, out Mesh mesh) && mesh != null)
@@ -184,6 +191,15 @@ namespace CityGame.World.Interiors
             m.Box(new Vector3(x0, 0f, -0.03f), new Vector3(x1, h, 0.03f), colour);
             Color32 shade = new Color32((byte)(colour.r * 0.8f), (byte)(colour.g * 0.8f), (byte)(colour.b * 0.8f), 0);
             float edge = 0.13f;
+            if (lift)
+            {
+                // Two plain leaves of steel with a dark line where they meet.
+                float meet = side < 0f ? x1 : x0;
+                m.Box(new Vector3(Mathf.Min(meet, meet + side * 0.012f), 0f, -0.032f), new Vector3(Mathf.Max(meet, meet + side * 0.012f), h, 0.032f), shade);
+                mesh = m.ToMesh(LeafName);
+                Meshes[key] = mesh;
+                return mesh;
+            }
             if (steel)
             {
                 // A small window with bars and a hatch.
@@ -228,6 +244,10 @@ namespace CityGame.World.Interiors
             get
             {
                 DoorSpec door = View.Door;
+                if (door.kind == DoorKind.Lift)
+                {
+                    return CityDoors.IsOpen(door) ? null : "E: Call the lift";
+                }
                 if (CityDoors.IsOpen(door))
                 {
                     return "E: Close the door";

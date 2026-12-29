@@ -46,9 +46,15 @@ namespace CityGame.World.Interiors
             NightTable(k);
             Drip(k, 0.78f, -0.95f);
             k.End();
-            float c = Mathf.Cos(yaw * Mathf.Deg2Rad);
-            Vector3 middle = new Vector3(at.x, 0f, at.z + 0f * c);
-            desks.Add(new DeskSpec { kind = DeskKind.HospitalBed, min = middle + new Vector3(-0.5f, 0f, -1.05f), max = middle + new Vector3(0.5f, 0.95f, 1.05f) });
+            BedDesk(desks, at, yaw, 0.5f, 1.05f);
+        }
+
+        /// <summary>What a doctor aims at to treat whoever lies there.</summary>
+        private static void BedDesk(List<DeskSpec> desks, Vector3 at, float yaw, float side, float along)
+        {
+            bool across = Mathf.Abs(Mathf.Sin(yaw * Mathf.Deg2Rad)) > 0.5f;
+            Vector3 reach = across ? new Vector3(along, 0f, side) : new Vector3(side, 0f, along);
+            desks.Add(new DeskSpec { kind = DeskKind.HospitalBed, min = at - reach, max = at + reach + Vector3.up * 0.95f });
         }
 
         private static void NightTable(RoomKit k)
@@ -403,9 +409,9 @@ namespace CityGame.World.Interiors
             k.End();
         }
 
-        private static void Sign(CityMesh m, string text, float x, float z, float turn)
+        private static void Sign(CityMesh m, string text, float x, float z, float turn, float y)
         {
-            m.Text(text, new Vector3(x, 2.34f, z + (turn > 90f ? -0.012f : 0.012f)), turn, new Vector2(1.5f, 0.2f), Ink);
+            m.Text(text, new Vector3(x, y, z + (turn > 90f ? -0.012f : 0.012f)), turn, new Vector2(2.2f, 0.2f), Ink);
         }
 
         /// <summary>Wooden rails between pairs of places along a wall of the corridor.</summary>

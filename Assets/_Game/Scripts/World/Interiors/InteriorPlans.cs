@@ -49,7 +49,10 @@ namespace CityGame.World.Interiors
         Pharmacy = 25,
         HospitalLocker = 26,
         HospitalChief = 27,
-        HospitalBed = 28
+        HospitalBed = 28,
+
+        /// <summary>The buttons in a lift of the hospital.</summary>
+        Lift = 29
     }
 
     public struct DeskSpec
@@ -131,6 +134,16 @@ namespace CityGame.World.Interiors
 
         private static void AddParts(IslandBuilding b, List<InteriorPart> list)
         {
+            if (b.kind == HospitalPlaces.Kind)
+            {
+                for (int f = 0; f < b.floors; f++)
+                {
+                    Bounds storey = new Bounds();
+                    storey.SetMinMax(new Vector3(-b.width * 0.5f, f * b.floorHeight, -b.depth), new Vector3(b.width * 0.5f, (f + 1) * b.floorHeight, 0f));
+                    list.Add(new InteriorPart { building = b, number = f, bounds = storey, range = f == 0 ? ShopRange : FlatRange });
+                }
+                return;
+            }
             if (b.kind != "flats")
             {
                 Bounds whole = new Bounds();
@@ -179,7 +192,7 @@ namespace CityGame.World.Interiors
                     LawRooms.Doors(b, list);
                     break;
                 case HospitalPlaces.Kind:
-                    HospitalRooms.Doors(b, list);
+                    HospitalPlan.Doors(b, list);
                     break;
             }
         }
@@ -225,7 +238,7 @@ namespace CityGame.World.Interiors
                     LawRooms.Build(mesh, part.building, desks);
                     break;
                 case HospitalPlaces.Kind:
-                    HospitalRooms.Build(mesh, part.building, desks);
+                    HospitalRooms.Build(mesh, part.building, part.number, desks);
                     break;
                 default:
                     WorkRooms.Build(mesh, part.building, desks);

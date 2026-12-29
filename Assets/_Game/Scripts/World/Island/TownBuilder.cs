@@ -49,7 +49,22 @@ namespace CityGame.World.Island
             m.Box(new Vector3(half - Wall, 0f, -b.depth + Wall), new Vector3(half, h, -Wall), colour, true, sides | Faces.Left | Faces.Front | Faces.Back);
             // The floor plate is always there, so nobody can fall through a room that is not made yet; above the rooms it is closed.
             m.Solid(new Vector3(-half, -0.6f, -b.depth), new Vector3(half, 0f, 0f));
-            m.Solid(new Vector3(-half + Wall, RoomHeight(b), -b.depth + Wall), new Vector3(half - Wall, Mathf.Max(h, RoomHeight(b) + 0.2f), -Wall));
+            float roof = RoomHeight(b);
+            if (b.kind == HospitalPlaces.Kind)
+            {
+                // Rooms on every floor. The floors are always there too, with a hole for the stairs.
+                for (int f = 1; f < b.floors; f++)
+                {
+                    float y = f * b.floorHeight;
+                    float low = y - 0.25f;
+                    m.Solid(new Vector3(-half + Wall, low, -b.depth + Wall), new Vector3(HospitalPlaces.StairLeft, y, -Wall));
+                    m.Solid(new Vector3(HospitalPlaces.StairRight, low, -b.depth + Wall), new Vector3(half - Wall, y, -Wall));
+                    m.Solid(new Vector3(HospitalPlaces.StairLeft, low, -b.depth + Wall), new Vector3(HospitalPlaces.StairRight, y, HospitalPlaces.StairHead));
+                    m.Solid(new Vector3(HospitalPlaces.StairLeft, low, HospitalPlaces.StairFoot), new Vector3(HospitalPlaces.StairRight, y, -Wall));
+                }
+                roof += (b.floors - 1) * b.floorHeight;
+            }
+            m.Solid(new Vector3(-half + Wall, roof, -b.depth + Wall), new Vector3(half - Wall, Mathf.Max(h, roof + 0.2f), -Wall));
         }
 
         /// <summary>White posts around the opening of a real door, and its step.</summary>

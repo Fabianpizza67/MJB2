@@ -31,6 +31,15 @@ namespace CityGame.World.Interiors
         private readonly NetworkVariable<DoorBits> open = new NetworkVariable<DoorBits>();
         private readonly float[] openedAt = new float[DoorPlan.MaxDoors];
         private float nextCheck;
+        private HospitalLifts lifts;
+
+        private HospitalLifts LiftsNow => lifts ?? (lifts = new HospitalLifts(this));
+
+        /// <summary>Server: sends a lift of the hospital to a storey.</summary>
+        public bool SendLift(int lift, int floor)
+        {
+            return LiftsNow.Send(lift, floor);
+        }
 
         public static CityDoorsNet Instance { get; private set; }
 
@@ -103,6 +112,10 @@ namespace CityGame.World.Interiors
                 return null;
             }
             DoorSpec door = DoorPlan.All[index];
+            if (door.kind == DoorKind.Lift)
+            {
+                return open.Value.Get(index) ? null : LiftsNow.Call(door);
+            }
             if (open.Value.Get(index))
             {
                 return Close(door) ? null : "Somebody is standing in the doorway.";
@@ -185,7 +198,12 @@ namespace CityGame.World.Interiors
 
         private void Update()
         {
-            if (!IsServer || Time.unscaledTime < nextCheck)
+            if (!IsServer)
+            {
+                return;
+            }
+            LiftsNow.Tick();
+            if (Time.unscaledTime < nextCheck)
             {
                 return;
             }
@@ -202,6 +220,10 @@ namespace CityGame.World.Interiors
                     continue;
                 }
                 DoorSpec door = DoorPlan.All[i];
+                if (door.kind == DoorKind.Lift)
+                {
+                    continue;
+                }
                 bool behindYou = (door.flat != 0 || door.kind == DoorKind.Cell || door.kind == DoorKind.Staff) && Time.unscaledTime - openedAt[i] > (door.IsGarage ? GarageSeconds : FlatDoorSeconds);
                 if (behindYou || !AnyoneNear(door.World, NobodyNear))
                 {

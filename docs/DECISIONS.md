@@ -3697,3 +3697,11 @@ The request pointed to earlier decisions about the hospital, drugs and dying in 
 ### Part 6 - The car that was missing on the live server
 - **No car was lost.** 19 cars were stored after build 24. On 29 December at 17:50 UTC the owner's account returned 2 cars of the test lot, and at 17:57 it bought one, sold it back and bought another. 19 - 2 + 1 = 18. The 19 in the list of build 25 is the new forklift.
 - Only the log and the table of cars were read. Nothing on the live server was changed.
+
+### Part 2 - The building
+- **Three floors in the same outside.** Ground: hall, pharmacy, plaster room, emergency room (the two treatment rooms made into one, with four places), X-ray, scan, lockers, store. First: intensive care with four beds, two operating rooms with a place to wash hands, recovery, a room for families, laboratory, cleaning of tools. Second: three patient rooms with six beds, post of the nurses, staff room, office of the chief, physiotherapy, day room, meeting room, a room to sleep for doctors. The office of the chief moved from the ground floor to the second.
+- **Beds have a kind now.** New patients come to the emergency room, then to the patient rooms. People of the town always leave one bed of every kind to players.
+- **Every floor is made and thrown away by itself,** and somebody inside does not draw the other floors, except at the stairs. On Low that is about 75,000 triangles instead of 230,000.
+- **The lifts are real for whoever uses them, but no cabin travels.** Every floor has the same cabin. The door shuts, it takes 2.2 seconds a floor, and everybody in the cabin stands at the same spot in the cabin on the other floor. A moving floor under networked players would shake and could drop somebody. The door waits for whoever stands in it, and there are always the stairs.
+- **Doors with staff behind them** (laboratory, operating rooms, staff rooms, office) open for doctors and the police, and for everybody from the inside.
+- **All ways through the walls are in one list** (`HospitalPlan.cs`): walls, doors, signs and rails come from it. A new test walks from the stairs to every bed, desk, lift and room on every floor, through everything that is solid.

@@ -36,7 +36,18 @@ namespace CityGame.Medical
 
         public static string BedName(int bed)
         {
-            return bed < HospitalPlaces.WardBeds ? "bed " + (bed + 1) + " of the ward" : bed == HospitalPlaces.WardBeds ? "treatment room 1" : bed == HospitalPlaces.WardBeds + 1 ? "treatment room 2" : "the scan room";
+            int number = HospitalPlaces.NumberOf(bed);
+            switch (HospitalPlaces.KindOf(bed))
+            {
+                case BedKind.Ward: return "room " + (201 + (number - 1) / 2) + ", bed " + (1 + (number - 1) % 2);
+                case BedKind.Emergency: return "emergency room, place " + number;
+                case BedKind.Intensive: return "intensive care, bed " + number;
+                case BedKind.Surgery: return "operating room " + number;
+                case BedKind.Recovery: return "recovery, bed " + number;
+                case BedKind.Plaster: return "the plaster room";
+                case BedKind.XRay: return "the X-ray room";
+                default: return "the scan room";
+            }
         }
 
         private LifePlayer InBed(int bed)
@@ -51,18 +62,42 @@ namespace CityGame.Medical
             return null;
         }
 
+        /// <summary>Where new patients go: the emergency room, and when that is full a bed upstairs.</summary>
+        private static readonly BedKind[] Arrivals = { BedKind.Emergency, BedKind.Ward, BedKind.Recovery, BedKind.Intensive };
+
+        private bool IsFree(int bed)
+        {
+            return InBed(bed) == null && !townPatients.Exists(p => p.bed == bed);
+        }
+
         private int FreeBed(bool forTown)
         {
-            // People of the town leave the last beds to players.
-            int most = forTown ? HospitalPlaces.WardBeds - 2 : HospitalPlaces.Beds;
-            for (int i = 0; i < most; i++)
+            for (int k = 0; k < (forTown ? 2 : Arrivals.Length); k++)
             {
-                if (InBed(i) == null && !townPatients.Exists(p => p.bed == i))
+                // People of the town leave the last bed of every kind to players.
+                int bed = FreeBed(Arrivals[k], forTown ? 1 : 0);
+                if (bed >= 0)
                 {
-                    return i;
+                    return bed;
                 }
             }
             return -1;
+        }
+
+        /// <summary>A free bed of a kind, or -1 when no more than <paramref name="keep"/> are left.</summary>
+        private int FreeBed(BedKind kind, int keep)
+        {
+            int free = 0;
+            int first = -1;
+            for (int i = 0; i < HospitalPlaces.Beds; i++)
+            {
+                if (HospitalPlaces.KindOf(i) == kind && IsFree(i))
+                {
+                    free++;
+                    first = first < 0 ? i : first;
+                }
+            }
+            return free > keep ? first : -1;
         }
 
         private void IntoBed(LifePlayer player, MedPerson p, int bed)
