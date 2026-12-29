@@ -11,7 +11,7 @@ namespace CityGame.Network
 {
     /// <summary>
     /// Sitting, emote and animation steps of the test client: sit seat, stand, emote id, emotespam count (ignores the own
-    /// cooldown, as a cheater would), pitch degrees (look up or down), untilfree seat (waits until nobody sits there),
+    /// cooldown, as a cheater would), pitch degrees (look up or down), seatlook yaw pitch (in a seat, from straight ahead), untilfree seat (waits until nobody sits there),
     /// poses (what this client got of the other players: seat, emote, look pitch, grounded; with a screen also state and level).
     /// </summary>
     public partial class AutoClient
@@ -53,6 +53,12 @@ namespace CityGame.Network
                 case "pitch":
                     PlayerView.TestPitch = Number(words, 1);
                     Say("pitch " + words[1]);
+                    break;
+                case "seatlook":
+                    PlayerView.TestSeatYaw = Number(words, 1);
+                    PlayerView.TestPitch = Number(words, 2);
+                    yield return new WaitForSecondsRealtime(1f);
+                    Say("seatlook " + words[1] + " " + words[2]);
                     break;
                 case "untilfree":
                 {

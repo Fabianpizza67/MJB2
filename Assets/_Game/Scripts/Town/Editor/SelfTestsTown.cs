@@ -19,6 +19,7 @@ namespace CityGame.Town.EditorTools
         {
             Numbers();
             Wire();
+            SelfTestsTownPeople.Run();
             using (TownRig rig = TownRig.Make())
             {
                 if (rig == null)

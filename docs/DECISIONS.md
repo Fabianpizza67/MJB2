@@ -3784,3 +3784,13 @@ Not published and not deployed.
 - **In a bend** the head turns with the vehicle at once. Before, it would have stayed behind a little.
 - **The own camera** cannot see the own body: that body is only drawn as a shadow, in every seat, and that did not change.
 - **Drivers of the computer** look at the road and every few seconds at a mirror, a side window or the dashboard, and over the shoulder on the side of the indicator before they turn. That is only on the screen; the server knows nothing about it.
+
+### Real people in the vehicles
+
+- **Cause:** the traffic, the police cars and the ambulances had a "driver" of five boxes, the medic in the ambulance was made of boxes too, and nobody at all sat at the wheel of a city bus.
+- **Now** the same body as the people in the street sits there (`SeatedFigure`): face, hair and clothes by the number of the vehicle, so everybody sees the same person. Officers and medics wear their uniform, bus drivers that of the bus company. They are made to measure for the seat with the code that players already had, with both hands on a steering wheel that turns.
+- **How far:** the real body up to 13 m on Low and 38 m on Medium and High (34 for the bus on Medium), then a simple shape of 84 triangles in the same colours up to 28, 60 and 75 m (the bus 28 and 45), and beyond that nothing. At most two new bodies are dressed in one frame, like in the street, and they have no shadow of their own inside the car.
+- **The ambulance of the town** had painted windows. Its cab is now open with real glass, two seats and a dashboard; the wall behind it moved back 62 cm, and the cupboard and the oxygen went along. The windows of the room in the back stay painted, for the privacy of the patient.
+- **The bus** has a driver as long as the computer drives it. When a player takes the wheel that driver is gone, and a bus out of service is empty. A player who drives the bus now holds the wheel too, instead of having the hands on the lap.
+- **Trucks:** semis with a trailer are not driven by the computer (see "Trailers in the traffic"), so only the closed trucks have a driver of the computer. Players in every truck were real people already.
+- **The helicopter** of the police keeps its dark windows: nobody sees who sits in it.

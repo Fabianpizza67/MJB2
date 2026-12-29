@@ -16,11 +16,11 @@ namespace CityGame.Transit
         private const float WheelTurns = 9f;
         private static readonly Quaternion Cluster = Quaternion.Euler(20f, 0f, 0f);
         private static readonly Quaternion Screen = Quaternion.Euler(18f, 30f, 0f);
-        private static readonly Quaternion Column = Quaternion.Euler(52f, 0f, 0f);
+        private static readonly Quaternion Column = BusBody.Column;
         private static readonly Vector3 Speed = new Vector3(-0.755f, 1.345f, 4.1f);
         private static readonly Vector3 Lateness = new Vector3(-0.485f, 1.345f, 4.1f);
         private static readonly Vector3 Table = new Vector3(0.03f, 1.36f, 4.05f);
-        private static readonly Vector3 WheelAt = new Vector3(BusBody.Driver.x, 1.17f, 3.86f);
+        private static readonly Vector3 WheelAt = BusBody.Wheel;
         private static readonly Color Off = new Color(0.2f, 0.22f, 0.24f);
         private static readonly Color Alarm = new Color(1f, 0.25f, 0.16f);
         private static readonly Color Good = new Color(0.4f, 0.95f, 0.5f);
@@ -49,7 +49,7 @@ namespace CityGame.Transit
             Transform r = root.transform;
             speed = DashParts.Needle(r, Speed, Cluster, 0.1f);
             late = DashParts.Needle(r, Lateness, Cluster, 0.1f);
-            wheel = DashParts.Wheel(r, WheelAt, Column, 0.23f);
+            wheel = DashParts.Wheel(r, WheelAt, Column, BusBody.WheelRadius);
             digits = DashParts.Text(r, Speed + Cluster * new Vector3(0f, -0.058f, 0f), Cluster, 0.032f, DashParts.Ink);
             lateText = DashParts.Text(r, Lateness + Cluster * new Vector3(0f, -0.058f, 0f), Cluster, 0.018f, DashParts.Ink);
             Vector3 lamps = (Speed + Lateness) * 0.5f;

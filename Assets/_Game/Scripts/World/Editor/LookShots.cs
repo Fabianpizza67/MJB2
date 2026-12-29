@@ -269,6 +269,20 @@ namespace CityGame.World.EditorTools
                     Place(eye, best.transform, best.transform.position + Vector3.up * up, back, side);
                 }
             }
+            else if (words[0] == "ride")
+            {
+                ride.Tick();
+                eye.transform.SetPositionAndRotation(ride.EyeAnchor.position, ride.EyeAnchor.rotation * Quaternion.Euler(back, side, 0f));
+            }
+            else if (words[0] == "bus")
+            {
+                Transit.BusNet bus = Nearest(Transit.BusNet.All.ToArray(), own.position, b => !b.Off);
+                if (bus != null)
+                {
+                    Vector3 at = bus.transform.TransformPoint(Transit.BusBody.Driver);
+                    Place(eye, bus.transform, at + Vector3.up * up, back, side);
+                }
+            }
             else if (words[0] == "town")
             {
                 CityGame.Town.Scene.TownView view = CityGame.Town.Scene.TownScene.Find(lastTown);

@@ -22,6 +22,7 @@ namespace CityGame.Town.Scene
         private bool sporty;
         private float turned;
         private float down;
+        private Glance glance;
 
         public Transform Anchor => rider;
         public bool IsLocal => false;
@@ -72,6 +73,7 @@ namespace CityGame.Town.Scene
             Model.Show(TownFigure.LooksOf(person), true);
             saddle.Fit(Model.BodyType, Model.BaseScale, fit);
             down = 0f;
+            glance.Begin(Time.time);
             CharacterAnimSystem.Register(this);
         }
 
@@ -83,6 +85,7 @@ namespace CityGame.Town.Scene
         protected override void Show(float dt)
         {
             bool lies = Now.pose == TownPose.Down;
+            glance.Step(Time.time, 0);
             down = Mathf.MoveTowards(down, lies ? 1f : 0f, dt * 3f);
             tilt.localRotation = Quaternion.Euler(0f, 0f, -78f * down);
             tilt.localPosition = new Vector3(0f, 0.2f * down, 0f);
@@ -100,8 +103,8 @@ namespace CityGame.Town.Scene
         public void FillInputs(ref AnimInputs inputs)
         {
             inputs.grounded = true;
-            inputs.lookYaw = transform.eulerAngles.y;
-            inputs.lookPitch = 4f;
+            inputs.lookYaw = transform.eulerAngles.y + glance.Yaw;
+            inputs.lookPitch = glance.Pitch;
             inputs.seated = true;
             inputs.seatPosition = saddle.SeatPosition;
             inputs.seatYaw = saddle.SeatYaw;

@@ -4,8 +4,8 @@ using UnityEngine;
 
 namespace CityGame.Town.Scene
 {
-    /// <summary>The ambulance: a yellow van out of boxes and slopes with stripes, blue lamps and dark windows. Made once, shared by all.</summary>
-    public static class AmbulanceMesh
+    /// <summary>The ambulance: a yellow van out of boxes and slopes with stripes and blue lamps. Made once, shared by all. AmbulanceMesh.Cab.cs: the cab and its windows.</summary>
+    public static partial class AmbulanceMesh
     {
         public const float WheelRadius = 0.36f;
         public const float FrontAxle = 1.8f;
@@ -52,7 +52,7 @@ namespace CityGame.Town.Scene
             const float low = 0.8f;
             const float top = 2.3f;
             const float back = Back + 0.05f;
-            const float front = 0.98f;
+            const float front = Wall;
             Color32 lining = new Color32(226, 230, 228, 0);
             Color32 floor = new Color32(92, 104, 112, 0);
             Color32 door = new Color32(206, 212, 214, 0);
@@ -80,35 +80,30 @@ namespace CityGame.Town.Scene
             Box(m, -x, x, 2.02f, top, front, front + 0.03f, lining);
             Box(m, -x, -0.42f, 1.42f, 2.02f, front, front + 0.03f, lining);
             Box(m, 0.42f, x, 1.42f, 2.02f, front, front + 0.03f, lining);
-            // The cab beyond it: dashboard, wheel and the back of the driver.
-            Box(m, -0.9f, 0.9f, 1.05f, 1.36f, 1.75f, 2f, Black);
-            Box(m, -0.62f, -0.2f, 1f, 1.66f, 1.12f, 1.3f, new Color32(48, 54, 70, 0));
-            Box(m, -0.51f, -0.31f, 1.68f, 1.94f, 1.14f, 1.32f, new Color32(70, 50, 38, 0));
             // The stretcher.
             Box(m, -0.66f, -0.1f, 1.18f, 1.24f, -2.35f, -0.35f, orange);
             Box(m, -0.64f, -0.12f, 1.24f, 1.28f, -2.3f, -0.4f, White);
             Box(m, -0.6f, -0.16f, 1.28f, 1.34f, -0.72f, -0.42f, White);
             Box(m, -0.58f, -0.52f, low, 1.18f, -2f, -0.7f, Grey);
             Box(m, -0.24f, -0.18f, low, 1.18f, -2f, -0.7f, Grey);
-            // The other side: a seat with the medic, cupboards and things.
-            Box(m, 0.42f, x, low, 1.22f, -1.5f, -0.6f, new Color32(58, 78, 104, 0));
-            Box(m, 0.83f, x, 1.22f, 1.86f, -1.5f, -0.6f, new Color32(58, 78, 104, 0));
-            Medic(m);
-            Box(m, 0.5f, x, low, 2.24f, 0.1f, front, cupboard);
+            // The other side: the seat of the medic (TownCar puts somebody on it), cupboards and things.
+            Box(m, 0.36f, x, low, 1.3f, -1.5f, -0.6f, new Color32(58, 78, 104, 0));
+            Box(m, 0.72f, x, 1.3f, 1.96f, -1.4f, -0.7f, new Color32(58, 78, 104, 0));
+            Box(m, 0.5f, x, low, 2.24f, -0.52f, front, cupboard);
             for (int i = 0; i < 4; i++)
             {
-                Box(m, 0.485f, 0.5f, 0.88f + i * 0.34f, 1.18f + i * 0.34f, 0.14f, 0.52f, White);
-                Box(m, 0.485f, 0.5f, 0.88f + i * 0.34f, 1.18f + i * 0.34f, 0.56f, 0.94f, White);
-                Box(m, 0.47f, 0.485f, 1f + i * 0.34f, 1.04f + i * 0.34f, 0.42f, 0.5f, Grey);
+                Box(m, 0.485f, 0.5f, 0.88f + i * 0.34f, 1.18f + i * 0.34f, -0.48f, -0.1f, White);
+                Box(m, 0.485f, 0.5f, 0.88f + i * 0.34f, 1.18f + i * 0.34f, -0.06f, 0.32f, White);
+                Box(m, 0.47f, 0.485f, 1f + i * 0.34f, 1.04f + i * 0.34f, -0.2f, -0.12f, Grey);
             }
-            Box(m, 0.62f, x, 1.9f, 2.24f, -2.6f, -0.2f, cupboard);
-            Box(m, 0.605f, 0.62f, 1.93f, 2.21f, -2.55f, -1.45f, new Color32(150, 190, 214, 0));
-            Box(m, 0.605f, 0.62f, 1.93f, 2.21f, -1.35f, -0.25f, new Color32(150, 190, 214, 0));
+            // Under the roof on both sides of the seat, so nobody sits with their head in it.
+            Box(m, 0.62f, x, 1.9f, 2.24f, -2.6f, -1.5f, cupboard);
+            Box(m, 0.605f, 0.62f, 1.93f, 2.21f, -2.55f, -1.55f, new Color32(150, 190, 214, 0));
             Box(m, 0.55f, x, low, 1.3f, -2.6f, -1.75f, cupboard);
             Box(m, 0.62f, 0.86f, 1.3f, 1.44f, -2.4f, -2.05f, orange);
             // Oxygen, a drip and the monitor.
-            Box(m, -x, -0.78f, 1.5f, 2.02f, 0.2f, 0.36f, green);
-            Box(m, -x, -0.78f, 1.5f, 2.02f, 0.42f, 0.58f, green);
+            Box(m, -x, -0.78f, 1.5f, 2.02f, -0.34f, -0.18f, green);
+            Box(m, -x, -0.78f, 1.5f, 2.02f, -0.12f, 0.04f, green);
             Box(m, -0.72f, -0.7f, 1.95f, 2.3f, -0.95f, -0.93f, Grey);
             Box(m, -0.77f, -0.65f, 1.76f, 1.97f, -0.98f, -0.9f, new Color32(206, 222, 232, 0));
             Box(m, -x, -0.76f, 1.52f, 1.84f, -2.2f, -1.76f, Black);
@@ -122,29 +117,6 @@ namespace CityGame.Town.Scene
             Box(m, -0.3f, 0.3f, top - 0.02f, top, -2.3f, -1.5f, White);
             Box(m, -0.3f, 0.3f, top - 0.02f, top, -0.9f, -0.1f, White);
             return m;
-        }
-
-        /// <summary>Somebody who sits with the patient the whole way.</summary>
-        private static void Medic(CityMesh m)
-        {
-            Color32 coat = new Color32(226, 206, 60, 0);
-            Color32 trousers = new Color32(38, 58, 96, 0);
-            Color32 skin = new Color32(198, 152, 122, 0);
-            Color32 hair = new Color32(48, 36, 30, 0);
-            Box(m, 0.5f, 0.76f, 1.22f, 1.74f, -1.26f, -0.84f, coat);
-            Box(m, 0.495f, 0.765f, 1.4f, 1.45f, -1.265f, -0.835f, White);
-            Box(m, 0.2f, 0.62f, 1.22f, 1.37f, -1.24f, -1.09f, trousers);
-            Box(m, 0.2f, 0.62f, 1.22f, 1.37f, -1.01f, -0.86f, trousers);
-            Box(m, 0.2f, 0.33f, 0.86f, 1.22f, -1.24f, -1.09f, trousers);
-            Box(m, 0.2f, 0.33f, 0.86f, 1.22f, -1.01f, -0.86f, trousers);
-            Box(m, 0.58f, 0.68f, 1.74f, 1.8f, -1.1f, -1f, skin);
-            Box(m, 0.52f, 0.72f, 1.8f, 2.04f, -1.14f, -0.96f, skin);
-            Box(m, 0.55f, 0.74f, 1.96f, 2.07f, -1.15f, -0.95f, hair);
-            Box(m, 0.68f, 0.74f, 1.82f, 2f, -1.15f, -0.95f, hair);
-            Box(m, 0.505f, 0.52f, 1.93f, 1.95f, -1.1f, -1.07f, Black);
-            Box(m, 0.505f, 0.52f, 1.93f, 1.95f, -1.03f, -1f, Black);
-            Box(m, 0.24f, 0.62f, 1.42f, 1.52f, -1.36f, -1.26f, coat);
-            Box(m, 0.24f, 0.62f, 1.42f, 1.52f, -0.84f, -0.74f, coat);
         }
 
         public static Mesh Lamp(LampGroup group)
@@ -195,16 +167,15 @@ namespace CityGame.Town.Scene
         private static CityMesh MakeShell()
         {
             CityMesh m = New();
-            const float cab = 1.05f;
             // The box at the back, leaving room for the rear wheels.
-            Box(m, -X, X, 0.8f, Roof, Back, cab, Yellow);
+            Box(m, -X, X, 0.8f, Roof, Back, Wall, Yellow);
             Box(m, -X, X, Floor, 0.8f, Back, RearAxle - 0.46f, Yellow);
             Box(m, -X, X, Floor, 0.8f, RearAxle + 0.46f, FrontAxle - 0.46f, Yellow);
             Box(m, -X + 0.24f, X - 0.24f, Floor, 0.8f, RearAxle - 0.46f, RearAxle + 0.46f, Black);
             Box(m, -X + 0.24f, X - 0.24f, Floor, 0.8f, FrontAxle - 0.46f, FrontAxle + 0.46f, Black);
             Box(m, -X, X, Floor, 0.8f, FrontAxle + 0.46f, Front - 0.06f, Yellow);
-            // The cab: windscreen, hood and nose.
-            Wedge(m, X, new Vector2(cab, 0.8f), new Vector2(2.05f, 0.8f), new Vector2(2.05f, Belt), new Vector2(cab, Roof - 0.04f), Yellow, Window);
+            // The cab with its windows, the hood and the nose.
+            CabShell(m);
             Wedge(m, X, new Vector2(2.05f, 0.8f), new Vector2(Front - 0.06f, 0.8f), new Vector2(Front - 0.06f, 0.98f), new Vector2(2.05f, Belt), Yellow, Yellow);
             Box(m, -X - 0.01f, X + 0.01f, Floor - 0.06f, 0.56f, Front - 0.08f, Front, Black);
             Box(m, -0.62f, 0.62f, 0.62f, 0.8f, Front - 0.07f, Front - 0.03f, Black);
@@ -213,14 +184,14 @@ namespace CityGame.Town.Scene
             {
                 float a = s > 0 ? X : -X - 0.012f;
                 float b = s > 0 ? X + 0.012f : -X;
-                // Side windows of the cab, a white field and the slanted stripes of Dutch rescue cars.
-                Outer(m, a, b, Belt, 1.96f, 0.35f, cab, Window, s > 0 ? Faces.Left : Faces.Right);
+                // A white field and the slanted stripes of Dutch rescue cars.
                 Box(m, a, b, 1.7f, 1.98f, -2.3f, -0.25f, White);
                 Box(m, a, b, 0.98f, 1.1f, Back + 0.05f, 1.9f, Blue);
                 for (float z = Back + 0.1f; z < 1.6f; z += 0.52f)
                 {
                     float y0 = 1.1f;
-                    float y1 = 1.42f;
+                    // Under the windows of the cab they are a little lower.
+                    float y1 = z + 0.44f > Wall ? Belt - 0.02f : 1.42f;
                     float x = s * (X + 0.014f);
                     m.Face(new Vector3(x, y0, z), new Vector3(x, y0, z + 0.24f), new Vector3(x, y1, z + 0.44f), new Vector3(x, y1, z + 0.2f), new Vector3(s, 0f, 0f), Red);
                 }

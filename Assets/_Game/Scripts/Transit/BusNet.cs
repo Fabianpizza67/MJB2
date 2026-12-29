@@ -69,7 +69,7 @@ namespace CityGame.Transit
         protected override IPlayerMount[] MakeMounts()
         {
             IPlayerMount[] made = new IPlayerMount[BusBody.Places];
-            made[0] = mountOfDriver = new BusMount(this, BusBody.Driver);
+            made[0] = mountOfDriver = new BusMount(this, BusBody.Driver, true);
             for (int i = 0; i < BusBody.Seats.Length; i++)
             {
                 made[BusBody.FirstSeat + i] = new BusMount(this, BusBody.Seats[i]);
@@ -107,6 +107,7 @@ namespace CityGame.Transit
         public override void OnNetworkDespawn()
         {
             All.Remove(this);
+            person?.Leave();
             base.OnNetworkDespawn();
         }
 

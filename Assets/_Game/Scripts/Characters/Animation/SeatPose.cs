@@ -39,6 +39,32 @@ namespace CityGame.Characters.Animation
             grips = true;
         }
 
+        /// <summary>
+        /// The standard way to sit, with the hands on a wheel. The places of the hands are measured from the feet, in metres and in the direction of the seat.
+        /// Returns how far the hands stay away from there, for arms that are too short.
+        /// </summary>
+        public float AtWheel(byte bodyType, Vector3 size, Vector3 left, Vector3 right)
+        {
+            squeeze = Vector3.one;
+            recline = 0f;
+            fits = true;
+            pose.Reset();
+            CharacterAnimator.Bench(pose, size.y);
+            pose.Set(Bone.Spine, 5f, 0f, 0f);
+            Grip(bodyType);
+            hands[0] = new Vector3(left.x / size.x, left.y / size.y, left.z / size.z);
+            hands[1] = new Vector3(right.x / size.x, right.y / size.y, right.z / size.z);
+            for (int side = 0; side < 2; side++)
+            {
+                // Elbows low and a little outwards.
+                elbows[side] = new Vector3(side == 0 ? -0.42f : 0.42f, 0.55f, 0.1f);
+            }
+            Hold(pose, 1f, 1f);
+            float miss = Mathf.Max(Slipped(pose, 0), Slipped(pose, 1));
+            Grip(bodyType);
+            return miss;
+        }
+
         /// <summary>How far a hand of this pose is from where it was with <see cref="Grip"/>, in metres. For tests.</summary>
         public float Slipped(PoseBuffer now, int side)
         {

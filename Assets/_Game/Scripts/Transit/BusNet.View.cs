@@ -1,6 +1,10 @@
 using CityGame.Audio;
 using CityGame.Boats;
+using CityGame.Characters;
+using CityGame.Characters.Body;
 using CityGame.Rides;
+using CityGame.Settings;
+using CityGame.Town.Scene;
 using CityGame.Vehicles;
 using CityGame.World;
 using CityGame.World.Island;
@@ -15,6 +19,10 @@ namespace CityGame.Transit
         private const float NearMetres = 45f;
         private const float ScreenMetres = 16f;
 
+        /// <summary>From how close the driver of the computer is a real person, and a simple shape: Low, Medium, High.</summary>
+        private static readonly float[] PersonMetres = { 13f, 34f, 38f };
+        private static readonly float[] ShapeMetres = { 28f, 45f, 45f };
+
         private readonly Transform[] wheels = new Transform[4];
         private Transform frontDoor;
         private Transform middleDoor;
@@ -24,6 +32,9 @@ namespace CityGame.Transit
         private TMPro.TextMeshPro side;
         private BusScreens screens;
         private BusDash dash;
+        private SeatedFigure person;
+        private bool manned;
+        private float eyeMetres = 1000f;
         private int signFor = -1;
         private float open;
         private bool wasOpen;
@@ -103,11 +114,39 @@ namespace CityGame.Transit
                 wheels[2].localRotation = wheels[3].localRotation = roll;
             }
             dash.Move(this, dt);
+            Man();
             motor.Play(BusSounds.Motor, (0.18f + 0.4f * Mathf.Clamp01(Mathf.Abs(speed) / 12f)) * GameAudio.Gain(SoundGroup.OtherEngines), 0.75f + Mathf.Abs(speed) * 0.07f);
             if ((slow -= dt) <= 0f)
             {
                 slow = 0.25f;
                 Signs();
+            }
+        }
+
+        /// <summary>While no player drives, somebody of the bus company does. A bus out of service is empty.</summary>
+        private void Man()
+        {
+            bool wanted = Driver == Nobody && !off.Value;
+            if (wanted != manned)
+            {
+                manned = wanted;
+                if (wanted)
+                {
+                    person = person ?? new SeatedFigure(transform, "BusDriver");
+                    CharacterLooks looks = CharacterService.RandomLooks(new System.Random(number.Value * 37 + 5));
+                    looks.uniform = CharacterMeshBuilder.Bus;
+                    person.Sit(looks, BusBody.Driver, 0f, BusMount.AtWheel);
+                }
+                else
+                {
+                    person.Leave();
+                }
+            }
+            if (manned)
+            {
+                int quality = (int)QualityTier.Current;
+                float steer = Shown.steer;
+                person.Show(eyeMetres, PersonMetres[quality], ShapeMetres[quality], steer > 14f ? 1 : steer < -14f ? -1 : 0);
             }
         }
 
@@ -138,12 +177,13 @@ namespace CityGame.Transit
             }
             bool mine = Local == this;
             Camera eye = Camera.main;
-            bool near = mine || eye != null && (eye.transform.position - transform.position).sqrMagnitude < NearMetres * NearMetres;
+            eyeMetres = eye != null ? Vector3.Distance(eye.transform.position, transform.position) : 1000f;
+            bool near = mine || eyeMetres < NearMetres;
             if (inside.activeSelf != near)
             {
                 inside.SetActive(near);
             }
-            bool close = mine || near && (eye.transform.position - transform.position).sqrMagnitude < ScreenMetres * ScreenMetres;
+            bool close = mine || near && eyeMetres < ScreenMetres;
             screens.Show(close);
             screens.Refresh(this);
             dash.Show(close);

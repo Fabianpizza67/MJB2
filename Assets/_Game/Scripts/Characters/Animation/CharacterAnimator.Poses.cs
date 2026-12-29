@@ -67,7 +67,14 @@ namespace CityGame.Characters.Animation
                 return;
             }
             layer.CopyFrom(pose);
-            float seatLocal = SeatHeight / Mathf.Max(0.5f, HeightScale);
+            Bench(layer, HeightScale);
+            pose.BlendTowards(layer, Smooth(sitWeight));
+        }
+
+        /// <summary>Sitting on something of <see cref="SeatHeight"/> with the hands on the lap.</summary>
+        public static void Bench(PoseBuffer layer, float heightScale)
+        {
+            float seatLocal = SeatHeight / Mathf.Max(0.5f, heightScale);
             layer.hipsOffset = new Vector3(0f, seatLocal + 0.085f - 0.95f, -0.02f);
             layer.Set(Bone.Hips, 0f, 0f, 0f);
             layer.Set(Bone.Spine, -5f, 0f, 0f);
@@ -79,7 +86,6 @@ namespace CityGame.Characters.Animation
             layer.Set(Bone.UpperArmRight, -22f, 0f, 6f);
             layer.Set(Bone.ForearmLeft, -52f, 0f, 0f);
             layer.Set(Bone.ForearmRight, -52f, 0f, 0f);
-            pose.BlendTowards(layer, Smooth(sitWeight));
         }
 
         /// <summary>Something in the right hand: the arm comes up a little, so the item is in front of the body.</summary>

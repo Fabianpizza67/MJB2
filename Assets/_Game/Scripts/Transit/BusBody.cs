@@ -18,6 +18,11 @@ namespace CityGame.Transit
 
         public static readonly Vector3 Driver = new Vector3(-0.62f, Floor + 0.12f, 3.35f);
 
+        /// <summary>The big flat steering wheel before the driver.</summary>
+        public static readonly Vector3 Wheel = new Vector3(-0.62f, 1.17f, 3.86f);
+        public static readonly Quaternion Column = Quaternion.Euler(52f, 0f, 0f);
+        public const float WheelRadius = 0.23f;
+
         private static readonly float[] LeftRows = { 2.05f, 1.2f, -1.4f, -2.2f, -3f, -3.8f };
         private static readonly float[] RightRows = { 1.75f, -1.4f, -2.2f, -3f, -3.8f };
 

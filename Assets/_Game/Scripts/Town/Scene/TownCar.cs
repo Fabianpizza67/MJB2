@@ -10,17 +10,17 @@ using UnityEngine.Rendering;
 
 namespace CityGame.Town.Scene
 {
-    /// <summary>A car of the town on screen: the meshes and lamps of the cars of players, without the parts that only matter to who sits inside.</summary>
-    public sealed class TownCar : TownView
+    /// <summary>A car of the town on screen: the meshes and lamps of the cars of players, without the parts that only matter to who sits inside. TownCar.People.cs: who sits in it.</summary>
+    public sealed partial class TownCar : TownView
     {
-        /// <summary>From how close the seats and the driver are drawn: Low, Medium, High.</summary>
+        /// <summary>From how close the seats are drawn, and the driver with a real body: Low, Medium, High.</summary>
         private static readonly float[] InsideMetres = { 13f, 38f, 38f };
         private const float Bit = 0.0001f;
 
         private MeshFilter body;
         private MeshRenderer glass;
         private MeshRenderer inside;
-        private MeshRenderer driver;
+        private MeshRenderer room;
         private MeshRenderer road;
         private readonly MeshRenderer[] wheels = new MeshRenderer[4];
         private readonly MeshRenderer[] lamps = new MeshRenderer[VehicleModelMeshes.LampGroups];
@@ -44,7 +44,6 @@ namespace CityGame.Town.Scene
         private float steer;
         private float pitch;
         private float yawBefore;
-        private static Mesh driverMesh;
 
         public override bool MakesSound => Distance < CarSoundRules.MaxDistance && Now.pose != TownPose.Down;
         protected override float Follow => 11f;
@@ -80,9 +79,9 @@ namespace CityGame.Town.Scene
             body = shell.GetComponent<MeshFilter>();
             glass = Part("Glass", hull, false);
             inside = Part("Inside", hull, false);
-            driver = Part("Driver", hull, false);
-            driver.sharedMaterial = IslandWorld.Material;
-            driver.GetComponent<MeshFilter>().sharedMesh = DriverMesh();
+            room = Part("Room", hull, false);
+            room.sharedMaterial = IslandWorld.Material;
+            BuildPeople();
             for (int i = 0; i < 4; i++)
             {
                 wheels[i] = Part("Wheel" + i, transform, false);
@@ -131,19 +130,21 @@ namespace CityGame.Town.Scene
             }
             body.GetComponent<MeshRenderer>().sharedMaterial = van ? IslandWorld.Material : materials.body;
             glass.sharedMaterial = materials.glass;
-            glass.enabled = !van && !open;
+            glass.enabled = !open;
             inside.sharedMaterial = van ? IslandWorld.Material : materials.interior;
             if (van)
             {
-                inside.GetComponent<MeshFilter>().sharedMesh = AmbulanceMesh.Inside;
+                inside.GetComponent<MeshFilter>().sharedMesh = AmbulanceMesh.Cab;
+                glass.GetComponent<MeshFilter>().sharedMesh = AmbulanceMesh.Glass;
+                room.GetComponent<MeshFilter>().sharedMesh = AmbulanceMesh.Inside;
             }
             else if (!open)
             {
                 glass.GetComponent<MeshFilter>().sharedMesh = meshes.glass;
                 InteriorMeshes cabin = InteriorMeshes.Get(Look.variant, default, InteriorMeshes.DetailFor(false));
                 inside.GetComponent<MeshFilter>().sharedMesh = cabin.body.mesh;
-                driver.transform.localPosition = cabin.cabin.wheelCentre + new Vector3(0f, 0f, -0.52f);
             }
+            Man();
             for (int g = 0; g < lamps.Length; g++)
             {
                 lamps[g].GetComponent<MeshFilter>().sharedMesh = van ? AmbulanceMesh.Lamp((LampGroup)g) : meshes.lamps[g];
@@ -174,6 +175,9 @@ namespace CityGame.Town.Scene
 
         protected override void Gone()
         {
+            atWheel?.Leave();
+            medic?.Leave();
+            attended = false;
             engine?.Stop();
             siren?.Stop();
             horn?.Stop();
@@ -215,13 +219,18 @@ namespace CityGame.Town.Scene
             {
                 Wheels(speed, turn, dt);
             }
-            // The windows of the ambulance are painted: only who lies in it sees the inside.
-            bool near = van ? Life.RideMount.Inside == Look.id : !open && Distance < InsideMetres[(int)QualityTier.Current];
+            bool near = !open && Distance < InsideMetres[(int)QualityTier.Current];
             if (inside.enabled != near)
             {
                 inside.enabled = near;
-                driver.enabled = near && !van;
             }
+            // The room in the back of the ambulance has painted windows: only who lies in it sees it.
+            bool lies = van && Life.RideMount.Inside == Look.id;
+            if (room.enabled != lies)
+            {
+                room.enabled = lies;
+            }
+            ShowPeople(near);
             ShowLamps();
             Sound(speed);
         }
@@ -313,28 +322,6 @@ namespace CityGame.Town.Scene
             {
                 horn.Stop();
             }
-        }
-
-        /// <summary>Somebody behind the wheel, seen through the glass: a few boxes are enough. Zero is the steering wheel's height, half a metre behind it.</summary>
-        private static Mesh DriverMesh()
-        {
-            if (driverMesh == null)
-            {
-                CityMesh m = new CityMesh { Kind = SurfaceKind.Plain };
-                m.Place(Vector3.zero, 0f);
-                Color32 coat = new Color32(52, 58, 72, 0);
-                Color32 skin = new Color32(206, 164, 136, 0);
-                Color32 hair = new Color32(70, 50, 38, 0);
-                m.Box(new Vector3(-0.21f, -0.42f, -0.12f), new Vector3(0.21f, 0.12f, 0.1f), coat);
-                m.Box(new Vector3(-0.06f, 0.12f, -0.06f), new Vector3(0.06f, 0.2f, 0.05f), skin);
-                m.Box(new Vector3(-0.085f, 0.18f, -0.08f), new Vector3(0.085f, 0.38f, 0.1f), skin);
-                m.Box(new Vector3(-0.095f, 0.28f, -0.105f), new Vector3(0.095f, 0.42f, 0.02f), hair);
-                m.Box(new Vector3(-0.095f, 0.36f, -0.1f), new Vector3(0.095f, 0.42f, 0.105f), hair);
-                m.Box(new Vector3(-0.27f, -0.1f, 0f), new Vector3(-0.17f, 0.02f, 0.42f), coat);
-                m.Box(new Vector3(0.17f, -0.1f, 0f), new Vector3(0.27f, 0.02f, 0.42f), coat);
-                driverMesh = m.ToMesh("TownDriver");
-            }
-            return driverMesh;
         }
     }
 }

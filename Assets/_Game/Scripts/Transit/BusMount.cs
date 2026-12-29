@@ -10,9 +10,11 @@ namespace CityGame.Transit
     {
         private readonly RideNet bus;
         private readonly Vector3 feet;
+        private readonly bool drives;
 
-        public BusMount(RideNet bus, Vector3 feet)
+        public BusMount(RideNet bus, Vector3 feet, bool drives = false)
         {
+            this.drives = drives;
             this.bus = bus;
             this.feet = feet;
             Transform eye = new GameObject("Eye").transform;
@@ -46,7 +48,17 @@ namespace CityGame.Transit
 
         public bool Fit(byte bodyType, Vector3 size, SeatPose into)
         {
-            return false;
+            return drives && AtWheel(bodyType, size, into);
+        }
+
+        /// <summary>The driver's seat: both hands on the lower half of the wheel. Always true.</summary>
+        public static bool AtWheel(byte bodyType, Vector3 size, SeatPose into)
+        {
+            Vector3 centre = BusBody.Wheel - BusBody.Driver;
+            const float across = BusBody.WheelRadius * 0.94f;
+            const float down = BusBody.WheelRadius * -0.3f;
+            into.AtWheel(bodyType, size, centre + BusBody.Column * new Vector3(-across, down, -0.02f), centre + BusBody.Column * new Vector3(across, down, -0.02f));
+            return true;
         }
     }
 }
