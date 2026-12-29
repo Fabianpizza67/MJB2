@@ -21,7 +21,7 @@ namespace CityGame.Companies
             + "  stalls                               the stalls on the market: who rents them, what is on them and who sells\n"
             + "  freestall <number>                   takes a stall back; its goods go to the storage at the town hall\n"
             + "  townmoney [YYYY-MM-DD]               money in from town people, out for wages, wholesale, rent and tax on a day\n"
-            + "  townrules [medical_ or drugs_]       the numbers that the town can change, like the sales tax\n"
+            + "  townrules [start of a name]          the numbers that the town can change, like the sales tax; also medical_, drugs_, jobs_, cars_, housing_ ...\n"
             + "  townrule <name> <number or file>     changes one now and for later; \"file\" follows life.config.json again\n"
             + "  salestax <percent>                   the same for the sales tax\n";
 

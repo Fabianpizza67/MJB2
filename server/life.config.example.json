@@ -76,12 +76,41 @@
         "food_bank_food": "meal_box",
         "food_bank_drink": "water"
     },
+    "start": {
+        "money_cents": 50000,
+        "free_bike": "granny"
+    },
     "jobs": {
         "pay_cents": 10000,
         "daily_cap_cents": 20000,
         "minutes_needed": 15,
+        "full_minutes": 60,
         "idle_minutes": 5.0,
-        "parcels_per_round": 3
+        "parcels_per_round": 3,
+        "police_chief_least_cents": 50000,
+        "police_chief_growth_cents": 2500,
+        "police_chief_most_cents": 85000,
+        "police_chief_after_days": 7,
+        "police_chief_absent_days": 7
+    },
+    "income_tax": {
+        "percent": 5.0,
+        "free_cents_per_day": 60000
+    },
+    "services": {
+        "fuel_cents_per_litre": -1,
+        "charge_cents_per_kwh": -1,
+        "repair_cents_per_point": -1,
+        "repair_min_cents": -1,
+        "repair_kit_cents": -1,
+        "engine_repair_cents": -1,
+        "mechanic_cents": -1,
+        "fee_name_change_cents": -1,
+        "fee_look_change_cents": -1,
+        "fee_lost_id_cents": -1,
+        "fee_gender_change_cents": -1,
+        "fee_lost_key_cents": -1,
+        "fee_key_copy_cents": -1
     },
     "law": {
         "offences": [
@@ -250,17 +279,20 @@
         "crate_cents": 2500,
         "sign_cents": 3000,
         "key_copy_cents": 1000,
-        "shelf_place_amount": 20,
-        "crate_place_amount": 60,
+        "shelf_place_amount": 40,
+        "crate_place_amount": 100,
         "max_price_cents": 100000,
-        "wholesale_percent": 60.0,
-        "wholesale_crate_items": 10,
-        "wholesale_crates_per_day": 6,
+        "wholesale_percent": 50.0,
+        "wholesale_crate_items": 20,
+        "wholesale_crates_per_day": 10,
         "delivery_percent": 5.0,
         "delivery_minutes": 10.0,
-        "npc_city_cents_per_day": 150000,
-        "npc_shop_cents_per_day": 30000,
-        "npc_owner_cents_per_day": 60000,
+        "npc_city_cents_per_day": 3000000,
+        "npc_shop_cents_per_day": 60000,
+        "npc_shop_known_cents_per_day": 150000,
+        "npc_known_after_days": 7,
+        "npc_full_hours": 2.0,
+        "npc_owner_cents_per_day": 250000,
         "npc_star_percent": 30.0,
         "offline_customers_percent": 10.0,
         "offline_after_minutes": 5.0,
@@ -342,24 +374,24 @@
         "vehicles": [
             {
                 "model": "akkra_tractor",
-                "buy_cents": 240000,
+                "buy_cents": 200000,
                 "rent_cents": 1200
             },
             {
                 "model": "lindro_vrachter",
-                "buy_cents": 260000,
+                "buy_cents": 175000,
                 "rent_cents": 1200
             },
             {
                 "model": "astrel_kolos",
-                "buy_cents": 560000,
+                "buy_cents": 500000,
                 "rent_cents": 2500
             }
         ],
         "most_vehicles": 10,
         "vehicle_loss_percent_per_day": 1.0,
         "vehicle_least_percent": 30.0,
-        "vehicle_trade_percent": 70.0
+        "vehicle_trade_percent": 60.0
     },
     "kitchen": {
         "worktop_cents": 15000,
@@ -866,39 +898,46 @@
         "models": [
             {
                 "model": "zeppa_uno",
-                "cents": 150000
+                "cents": 90000
             },
             {
                 "model": "orvik_e",
-                "cents": 190000
+                "cents": 120000
             },
             {
                 "model": "lindro_familia",
-                "cents": 420000
+                "cents": 150000
             },
             {
                 "model": "lindro_sedan",
-                "cents": 450000
+                "cents": 250000
             },
             {
                 "model": "astrel_terra",
-                "cents": 900000
+                "cents": 350000
             },
             {
                 "model": "corvane_halden",
-                "cents": 1150000
+                "cents": 500000
             },
             {
                 "model": "corvane_eq",
-                "cents": 1400000
+                "cents": 600000
             },
             {
                 "model": "velcore_fulmine",
-                "cents": 4000000
+                "cents": 1000000
             }
         ],
-        "registration_cents": 5000,
-        "transfer_cents": 2500,
+        "used": [
+            {
+                "model": "zeppa_uno",
+                "cents": 50000
+            }
+        ],
+        "used_condition": 80,
+        "registration_cents": 2500,
+        "transfer_cents": 1500,
         "max_bought": 5,
         "value_loss_percent_per_day": 1.0,
         "least_value_percent": 30.0,
@@ -931,9 +970,9 @@
         "away_wait_hours": 72.0,
         "away_percent": 20.0,
         "busy_minutes": 30.0,
-        "alarm_cents": 35000,
-        "immobiliser_cents": 30000,
-        "tracker_cents": 20000,
+        "alarm_cents": 15000,
+        "immobiliser_cents": 12000,
+        "tracker_cents": 10000,
         "chop_percent": 12.0,
         "chop_most_cents": 90000,
         "chop_wait_hours": 20.0,
@@ -997,18 +1036,23 @@
         "export_most_percent": 70.0
     },
     "housing": {
+        "small_flat": {
+            "rent_cents": 1500,
+            "price_cents": 110000,
+            "most_pieces": 25
+        },
         "flat": {
-            "rent_cents": 500,
+            "rent_cents": 2000,
             "price_cents": 150000,
             "most_pieces": 25
         },
         "row_house": {
-            "rent_cents": 1000,
+            "rent_cents": 4000,
             "price_cents": 350000,
             "most_pieces": 40
         },
         "detached": {
-            "rent_cents": 2500,
+            "rent_cents": 4000,
             "price_cents": 900000,
             "most_pieces": 60
         },
@@ -1026,11 +1070,11 @@
         "dirt_per_day": 6.0,
         "good_shape_dirt": 35.0,
         "dirt_deposit_percent": 60.0,
-        "loan_down_percent": 10.0,
+        "loan_down_percent": 20.0,
         "loan_interest_percent": 5.0,
-        "loan_days": 180,
-        "loan_base_cents": 150000,
-        "loan_income_days": 60,
+        "loan_days": 60,
+        "loan_base_cents": 100000,
+        "loan_income_days": 30,
         "score_start": 600,
         "score_day": 2,
         "score_late": 25,
@@ -1126,7 +1170,7 @@
         "rent_cents": 50,
         "rent_wait_minutes": 5.0,
         "max_bikes": 5,
-        "trade_in_percent": 50.0,
+        "trade_in_percent": 60.0,
         "recovery_cents": 500,
         "theft_metres": 15.0
     },

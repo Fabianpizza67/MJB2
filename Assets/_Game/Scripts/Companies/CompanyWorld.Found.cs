@@ -182,7 +182,9 @@ namespace CityGame.Companies
             made = new Company { id = nextCompany++, owner = player.owner, name = name, type = CompanyTypes.Find(kind), colour = (int)((nextCompany * 3) % 8), colourB = 9, founded = life.Now() };
             companies.Add(made.id, made);
             Ready(made.Account);
+            made.own = 0;
             WriteCompany(change, made);
+            change.Write(PayTables.CompanyOwn, made.id, 0L);
             FirstRoles(made, change);
             Book(change, made, "founded", 0, 0, player.owner, "Started by " + life.NameOf(player.owner));
             BookTown(change, "founding", Rules.founding_cents, made.id, made.name);
@@ -307,6 +309,11 @@ namespace CityGame.Companies
             {
                 LifeWorld.Log("WARNING: the money of company " + c.id + " (" + money + " cents) could not go to its owner and stays in its account.");
             }
+            else
+            {
+                TakeProfit(c, c.owner, money, change);
+            }
+            change.Delete(PayTables.CompanyOwn, c.id);
             Book(change, c, "stopped", -money, 0, c.owner, "Stopped by " + by);
             int building = c.premises != null ? c.premises.building : -1;
             // The other rows of the company go with it in the database; here the ones that would be left are named, for the store in memory.

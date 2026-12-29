@@ -36,13 +36,14 @@ namespace CityGame.Life
     [Serializable]
     public class HousingRules
     {
-        public HomeTypeRules flat = new HomeTypeRules(500, 150000, 25);
-        public HomeTypeRules row_house = new HomeTypeRules(1000, 350000, 40);
-        public HomeTypeRules detached = new HomeTypeRules(2500, 900000, 60);
+        public HomeTypeRules small_flat = new HomeTypeRules(1500, 110000, 25);
+        public HomeTypeRules flat = new HomeTypeRules(2000, 150000, 25);
+        public HomeTypeRules row_house = new HomeTypeRules(4000, 350000, 40);
+        public HomeTypeRules detached = new HomeTypeRules(4000, 900000, 60);
 
         /// <summary>The deposit is this many days of rent.</summary>
         public int deposit_days = 7;
-        public float sale_fee_percent = 5f;
+        [Rule(0d, 50d, "Homes: percent of the price that the town takes when a home is sold")] public float sale_fee_percent = 5f;
         public int most_owned = 4;
         public int most_rented_out = 3;
         public int most_mates = 3;
@@ -63,13 +64,13 @@ namespace CityGame.Life
         public float dirt_deposit_percent = 60f;
 
         /// <summary>The bank of the town lends with a home behind it.</summary>
-        public float loan_down_percent = 10f;
-        public float loan_interest_percent = 5f;
-        public int loan_days = 180;
-        public int loan_base_cents = 150000;
+        [Rule(1d, 100d, "Homes: percent of the price that somebody pays without the bank")] public float loan_down_percent = 20f;
+        [Rule(0d, 200d, "Homes: interest on a whole loan, in percent")] public float loan_interest_percent = 5f;
+        [Rule(1d, 3650d, "Homes: days in which a loan is paid back")] public int loan_days = 60;
+        public int loan_base_cents = 100000;
 
         /// <summary>On top of the base: this many days of what somebody earned on average in the last seven days.</summary>
-        public int loan_income_days = 60;
+        [Rule(0d, 1000d, "Homes: on top of the base the bank lends this many days of income")] public int loan_income_days = 30;
         public int score_start = 600;
         public int score_day = 2;
         public int score_late = 25;
@@ -79,7 +80,7 @@ namespace CityGame.Life
         public int unpaid_days = 2;
 
         /// <summary>Of what a seized or returned home is worth, this part goes to the loan and the rest back to who had it.</summary>
-        public float buy_back_percent = 70f;
+        [Rule(0d, 90d, "Homes: percent of the worth that the town gives for a home that comes back")] public float buy_back_percent = 70f;
         public int storage_fee_cents = 1500;
 
         public int paint_cents = 4000;
@@ -112,11 +113,12 @@ namespace CityGame.Life
 
         public HomeTypeRules Of(int type)
         {
-            return type == 0 ? flat : type == 1 ? row_house : detached;
+            return type == 0 ? flat : type == 1 ? row_house : type == 3 ? small_flat : detached;
         }
 
         public void Limit()
         {
+            small_flat.Limit();
             flat.Limit();
             row_house.Limit();
             detached.Limit();

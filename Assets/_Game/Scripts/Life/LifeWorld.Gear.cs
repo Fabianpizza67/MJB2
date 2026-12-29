@@ -159,6 +159,7 @@ namespace CityGame.Life
         {
             MenuPage page = new MenuPage { title = "Police lockers", text = "Your uniform and gear: handcuffs, taser, baton, service pistol, " + config.law.gun_ammo + " rounds and the police radio." };
             WorkRows(player, Jobs.Police, page);
+            Police.Rows(player, page);
             if (player.duty != Jobs.Police)
             {
                 return page;
@@ -178,6 +179,10 @@ namespace CityGame.Life
             if (act == "start" || act == "stop")
             {
                 return WorkAct(player, Jobs.Police, act);
+            }
+            if (act == "chief" || act == "nochief")
+            {
+                return Police.Act(player, act);
             }
             if (player.duty != Jobs.Police)
             {

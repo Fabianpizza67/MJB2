@@ -252,6 +252,10 @@ namespace CityGame.Housing
             {
                 life.Companies.BookTown(change, "home rent", d.price, 0, h.Address);
             }
+            else
+            {
+                life.Tax.Earned(h.owner, d.price, change);
+            }
             h.let = new Let { tenant = d.asker, rent = d.price, deposit = deposit, paintOk = d.paintOk, access = d.access, contract = d.contract, since = life.Now(), paidDay = Today };
             h.since = life.Now();
             h.rentCents = 0;

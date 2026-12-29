@@ -129,7 +129,10 @@ namespace CityGame.Companies
             }
             double days = Math.Max(0d, (life.Now() - v.since).TotalDays);
             double part = Math.Max(Rules.vehicle_least_percent, 100d - days * Rules.vehicle_loss_percent_per_day) / 100d;
-            long whole = (long)Math.Floor(v.paid * part * Rules.vehicle_trade_percent / 100d);
+            // Never more than a part of what a new one costs now, also when it was dearer once.
+            WorkVehiclePrice price = Array.Find(Rules.vehicles, p => p.model == car.saved.model);
+            long worth = Math.Min((long)Math.Floor(v.paid * part), price != null ? price.buy_cents : long.MaxValue);
+            long whole = (long)Math.Floor(worth * (double)Rules.vehicle_trade_percent / 100d);
             return Math.Max(0, whole - life.Cars.Cars().RepairCost(car));
         }
 

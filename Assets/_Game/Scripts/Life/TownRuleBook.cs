@@ -21,6 +21,9 @@ namespace CityGame.Life
 
             /// <summary>Told about every new number; null for a rule that is only asked for.</summary>
             public Action<double> apply;
+
+            /// <summary>What it really is now, when something else can put it back within its limits; null for the others.</summary>
+            public Func<double> now;
         }
 
         private readonly LifeWorld life;
@@ -60,7 +63,39 @@ namespace CityGame.Life
             }
         }
 
+        /// <summary>Every amount of money of life.config.json, and the prices of other files that it can set.</summary>
+        public void AddMoney(LifeConfig config, ServicePrices services)
+        {
+            List<MoneyNumbers.Entry> all = MoneyNumbers.Of(config);
+            all.AddRange(services.Numbers());
+            for (int i = 0; i < all.Count; i++)
+            {
+                MoneyNumbers.Entry entry = all[i];
+                double file = entry.get();
+                Add(entry.name, entry.about, entry.least, entry.most, () => file);
+                Rule rule = rules[entry.name];
+                rule.now = entry.get;
+                rule.apply = value =>
+                {
+                    entry.set(value);
+                    config.Limit();
+                    services.Apply();
+                };
+                if (changed.ContainsKey(entry.name))
+                {
+                    rule.apply(Wanted(entry.name));
+                }
+            }
+        }
+
         public double Get(string name)
+        {
+            Rule rule = rules[name];
+            return rule.now != null ? rule.now() : Wanted(name);
+        }
+
+        /// <summary>The number that was chosen, or else that of the file.</summary>
+        private double Wanted(string name)
         {
             Rule rule = rules[name];
             double value = changed.TryGetValue(name, out double own) ? own : rule.start();
@@ -101,13 +136,13 @@ namespace CityGame.Life
                 changed[name] = value;
                 change.Write(LifeTables.TownRules, name, value, by.Length > 64 ? by.Substring(0, 64) : by, life.Now());
             }
-            rule.apply?.Invoke(Get(name));
+            rule.apply?.Invoke(Wanted(name));
             life.Store(change);
             life.LogAdmin(by, "townrule " + name + " " + text);
             return name + " is " + Text(Get(name)) + " now.";
         }
 
-        /// <summary>All rules, or only those whose name starts like this. The long lists of the hospital and the drugs only come when they are asked for.</summary>
+        /// <summary>All rules, or only those whose name starts like this. The long lists of money, the hospital and the drugs only come when they are asked for.</summary>
         public string List(string front = "")
         {
             List<string> rows = new List<string>();

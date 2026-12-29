@@ -53,19 +53,9 @@ namespace CityGame.Life
 
         /// <summary>Somebody with less cash and bank money together than this may take free meals.</summary>
         public long food_bank_below_cents = 60000;
-        public int food_bank_meals_per_day = 3;
+        [Rule(0d, 20d, "Food bank: free meals for one person on a day")] public int food_bank_meals_per_day = 3;
         public string food_bank_food = "meal_box";
         public string food_bank_drink = "water";
-    }
-
-    [Serializable]
-    public sealed class JobRules
-    {
-        public int pay_cents = 10000;
-        public int daily_cap_cents = 20000;
-        public int minutes_needed = 15;
-        public float idle_minutes = 5f;
-        public int parcels_per_round = 3;
     }
 
     [Serializable]
@@ -156,7 +146,10 @@ namespace CityGame.Life
         public ItemRules items = new ItemRules();
         public NeedRules needs = new NeedRules();
         public ShopRulesConfig shops = new ShopRulesConfig();
+        public StartRules start = new StartRules();
         public JobRules jobs = new JobRules();
+        public IncomeTaxRules income_tax = new IncomeTaxRules();
+        public ServiceRules services = new ServiceRules();
         public LawRules law = new LawRules();
         public CompanyRules company = new CompanyRules();
         public KitchenRules kitchen = new KitchenRules();
@@ -224,11 +217,9 @@ namespace CityGame.Life
             shops.max_per_purchase = Mathf.Clamp(shops.max_per_purchase, 1, 50);
             shops.food_bank_below_cents = Math.Max(0, shops.food_bank_below_cents);
             shops.food_bank_meals_per_day = Mathf.Clamp(shops.food_bank_meals_per_day, 0, 20);
-            jobs.pay_cents = Mathf.Clamp(jobs.pay_cents, 0, 10000000);
-            jobs.daily_cap_cents = Mathf.Clamp(jobs.daily_cap_cents, 0, 10000000);
-            jobs.minutes_needed = Mathf.Clamp(jobs.minutes_needed, 1, 1440);
-            jobs.idle_minutes = Mathf.Clamp(jobs.idle_minutes, 0.5f, 60f);
-            jobs.parcels_per_round = Mathf.Clamp(jobs.parcels_per_round, 1, 6);
+            start.Limit();
+            jobs.Limit();
+            income_tax.Limit();
             law.fine_pay_minutes = Mathf.Clamp(law.fine_pay_minutes, 1f, 100000f);
             law.fine_remind_minutes = Mathf.Clamp(law.fine_remind_minutes, 1f, 1440f);
             law.detention_max_minutes = Mathf.Clamp(law.detention_max_minutes, 1f, 1440f);

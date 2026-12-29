@@ -39,29 +39,36 @@ namespace CityGame.Life
         public int key_copy_cents = 1000;
 
         /// <summary>How many of one thing fit on one place of a shelf, and of a storage crate.</summary>
-        public int shelf_place_amount = 20;
-        public int crate_place_amount = 60;
+        public int shelf_place_amount = 40;
+        public int crate_place_amount = 100;
 
         /// <summary>The most a price can be.</summary>
         public int max_price_cents = 100000;
 
-        public float wholesale_percent = 60f;
-        public int wholesale_crate_items = 10;
+        [Rule(1d, 500d, "Companies: what goods cost by the crate, in percent of what town people pay at most")] public float wholesale_percent = 50f;
+        public int wholesale_crate_items = 20;
 
         /// <summary>Crates of one thing per company and day.</summary>
-        public int wholesale_crates_per_day = 6;
-        public float delivery_percent = 5f;
+        public int wholesale_crates_per_day = 10;
+        [Rule(0d, 100d, "Companies: percent on top for bringing goods from the wholesale")] public float delivery_percent = 5f;
         public float delivery_minutes = 10f;
 
-        /// <summary>What all town people together spend in player shops on a day, and the most in one shop.</summary>
-        public int npc_city_cents_per_day = 150000;
-        public int npc_shop_cents_per_day = 30000;
+        /// <summary>What all town people together spend in player shops on a day at most.</summary>
+        [InTownRules] public int npc_city_cents_per_day = 3000000;
+
+        /// <summary>The most that they spend on a day in one shop: a new one, and one that people know after so many days with customers. It grows in between.</summary>
+        [InTownRules] public int npc_shop_cents_per_day = 60000;
+        [InTownRules] public int npc_shop_known_cents_per_day = 150000;
+        [Rule(0d, 365d, "Companies: days with customers until town people know a shop and spend the most there")] public int npc_known_after_days = 7;
+
+        /// <summary>A good shop sells all of that in so many hours of being open with somebody of the company online.</summary>
+        [Rule(0.1d, 24d, "Companies: hours online in which a good shop can sell all that town people spend there in a day")] public float npc_full_hours = 2f;
 
         /// <summary>The most that town people spend on a day in all companies of one owner together.</summary>
-        public int npc_owner_cents_per_day = 60000;
+        [InTownRules] public int npc_owner_cents_per_day = 250000;
 
         /// <summary>How much more people like goods for every star above the first.</summary>
-        public float npc_star_percent = 30f;
+        [Rule(0d, 200d, "Companies: percent more that people like goods for every star above the first")] public float npc_star_percent = 30f;
 
         /// <summary>The part of the normal customers that comes while the owner and all staff are offline, and how long it stays normal after the last one left.</summary>
         public float offline_customers_percent = 10f;
@@ -80,7 +87,7 @@ namespace CityGame.Life
         public float auction_hours = 24f;
 
         /// <summary>The first price of a lot, as a part of what the goods are worth in a shop. Without a bid the traders of the town pay this.</summary>
-        public float auction_start_percent = 25f;
+        [Rule(0d, 60d, "Companies: the first price of an auction, in percent of what the goods are worth")] public float auction_start_percent = 25f;
         public int auction_lot_items = 60;
 
         /// <summary>A bid has to be at least this much higher than the last one.</summary>
@@ -89,15 +96,15 @@ namespace CityGame.Life
         /// <summary>Vehicles for work: to buy, or to rent by the day.</summary>
         public WorkVehiclePrice[] vehicles =
         {
-            new WorkVehiclePrice { model = "akkra_tractor", buy_cents = 240000, rent_cents = 1200 }, new WorkVehiclePrice { model = "lindro_vrachter", buy_cents = 260000, rent_cents = 1200 },
-            new WorkVehiclePrice { model = "astrel_kolos", buy_cents = 560000, rent_cents = 2500 }
+            new WorkVehiclePrice { model = "akkra_tractor", buy_cents = 200000, rent_cents = 1200 }, new WorkVehiclePrice { model = "lindro_vrachter", buy_cents = 175000, rent_cents = 1200 },
+            new WorkVehiclePrice { model = "astrel_kolos", buy_cents = 500000, rent_cents = 2500 }
         };
         public int most_vehicles = 10;
 
         /// <summary>A bought one loses value every day, down to the least; the dealer gives a part of what it is still worth.</summary>
-        public float vehicle_loss_percent_per_day = 1f;
-        public float vehicle_least_percent = 30f;
-        public float vehicle_trade_percent = 70f;
+        [Rule(0d, 100d, "Companies: percent that a bought work vehicle loses every day")] public float vehicle_loss_percent_per_day = 1f;
+        [Rule(0d, 100d, "Companies: a work vehicle keeps at least this percent of its price")] public float vehicle_least_percent = 30f;
+        [Rule(0d, 90d, "Companies: percent of the value that the dealer gives back for a work vehicle")] public float vehicle_trade_percent = 60f;
 
         public void Limit()
         {
@@ -122,6 +129,9 @@ namespace CityGame.Life
             delivery_minutes = Mathf.Clamp(delivery_minutes, 0f, 1440f);
             npc_city_cents_per_day = Mathf.Clamp(npc_city_cents_per_day, 0, 100000000);
             npc_shop_cents_per_day = Mathf.Clamp(npc_shop_cents_per_day, 0, 100000000);
+            npc_shop_known_cents_per_day = Mathf.Clamp(npc_shop_known_cents_per_day, 0, 100000000);
+            npc_known_after_days = Mathf.Clamp(npc_known_after_days, 0, 365);
+            npc_full_hours = Mathf.Clamp(npc_full_hours, 0.1f, 24f);
             npc_owner_cents_per_day = Mathf.Clamp(npc_owner_cents_per_day, 0, 100000000);
             npc_star_percent = Mathf.Clamp(npc_star_percent, 0f, 200f);
             offline_customers_percent = Mathf.Clamp(offline_customers_percent, 0f, 100f);

@@ -120,6 +120,7 @@ namespace CityGame.Companies
             LoadLots(data);
             LoadWorkers(data);
             LoadVehicles(data);
+            LoadOwn(data);
             foreach (Company c in companies.Values)
             {
                 MakeRoles(c);
@@ -388,6 +389,7 @@ namespace CityGame.Companies
                 starting = new LifeChange();
             }
             GiveStorage();
+            KnowOwn();
             string today = Today;
             if (today != settledDay)
             {

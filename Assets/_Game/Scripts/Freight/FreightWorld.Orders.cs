@@ -346,6 +346,10 @@ namespace CityGame.Freight
             else if (earned > 0)
             {
                 CompanyWorld.Move(CompanyWorld.Escrow, MoneyKind.Bank, DriverAccount(f), MoneyKind.Bank, earned, "Delivery: " + what, change);
+                if (f.way != FreightWay.Carrier)
+                {
+                    life.Tax.Earned(f.driver, earned, change);
+                }
                 Companies.BookFreight(change, f.carrier, "delivery", earned, f.driver, what + " to " + NameOf(f.buyer));
                 Companies.SettleOwed(change, f.carrier);
             }

@@ -134,7 +134,7 @@ namespace CityGame.Companies
         public int unpaidDays;
         public bool open;
         public int from = 8;
-        public int until = 20;
+        public int until = 22;
     }
 
     public sealed class CompanyOrder
@@ -232,6 +232,13 @@ namespace CityGame.Companies
 
         /// <summary>What the town people would still like to spend here, in cents. Only in memory.</summary>
         public double appetite;
+
+        /// <summary>Money that people put in themselves and did not take out yet. Taking that out is no income. Null until it is known.</summary>
+        public long? own;
+
+        /// <summary>Days before <see cref="knownOn"/> on which town people bought here. Only in memory.</summary>
+        public int knownDays;
+        public string knownOn = string.Empty;
 
         public string Account => WalletAccounts.ForShop(AccountPrefix + id);
 

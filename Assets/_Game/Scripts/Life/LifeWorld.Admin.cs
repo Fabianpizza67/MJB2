@@ -28,7 +28,7 @@ namespace CityGame.Life
 
         public static bool IsAdminCommand(string name)
         {
-            return Array.IndexOf(Commands, name) >= 0 || Array.IndexOf(CityGame.Companies.CompanyWorld.Commands, name) >= 0
+            return Array.IndexOf(Commands, name) >= 0 || name == PoliceChief.Command || Array.IndexOf(CityGame.Companies.CompanyWorld.Commands, name) >= 0
                 || Array.IndexOf(CityGame.Papers.PaperWorld.Commands, name) >= 0
                 || Array.IndexOf(CityGame.Housing.HousingWorld.Commands, name) >= 0
                 || CityGame.Farms.FarmWorld.IsAdminCommand(name)

@@ -38,18 +38,18 @@ namespace CityGame.Life
         /// <summary>How long somebody can go on with a car they began with.</summary>
         public float busy_minutes = 30f;
 
-        public long alarm_cents = 35000;
-        public long immobiliser_cents = 30000;
-        public long tracker_cents = 20000;
+        public long alarm_cents = 15000;
+        public long immobiliser_cents = 12000;
+        public long tracker_cents = 10000;
 
         /// <summary>What the chop shop gives of the value of a car, and at most.</summary>
-        public float chop_percent = 12f;
+        [Rule(0d, 100d, "Theft: percent of the value that the chop shop pays for a stolen car")] public float chop_percent = 12f;
         public long chop_most_cents = 90000;
         public float chop_wait_hours = 20f;
         public int chop_cars_per_day = 4;
 
         /// <summary>What it costs an owner to get a stolen car back. Always more than the chop shop gave, so two friends never earn by it.</summary>
-        public float back_percent = 15f;
+        [Rule(0d, 100d, "Theft: percent of the value that an owner pays to get a stolen car back")] public float back_percent = 15f;
         public long back_least_cents = 2500;
         public long back_most_cents = 120000;
 

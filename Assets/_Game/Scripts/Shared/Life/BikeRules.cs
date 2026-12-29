@@ -31,7 +31,7 @@ namespace CityGame.Life
         public int max_bikes = 5;
 
         /// <summary>What the shop gives back of the price.</summary>
-        public float trade_in_percent = 50f;
+        [Rule(0d, 100d, "Bikes: percent of the price that the shop gives back")] public float trade_in_percent = 60f;
 
         /// <summary>Getting a bike back that is lost, sunk or far away.</summary>
         public int recovery_cents = 500;

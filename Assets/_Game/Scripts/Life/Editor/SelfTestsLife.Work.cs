@@ -206,7 +206,8 @@ namespace CityGame.Life.EditorTools
                 rig.life.Leave(Ann);
                 Flush(queue);
                 long start = store.LoadLife().people.Find(p => p.id == ann).bankCents;
-                long pay = rig.life.config.jobs.pay_cents;
+                // Twenty minutes: a little more than the pay of the shortest day.
+                const long pay = 11100;
                 for (int i = 0; i < 2; i++)
                 {
                     // Two starts, one and two days later. Nobody is connected.

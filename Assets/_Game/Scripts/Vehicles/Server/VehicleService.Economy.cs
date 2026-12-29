@@ -279,6 +279,17 @@ namespace CityGame.Vehicles
             }
         }
 
+        /// <summary>An old used car: every part has this health.</summary>
+        public void MakeOld(VehicleEntry entry, int health)
+        {
+            for (int i = 0; i < entry.saved.damage.Length; i++)
+            {
+                entry.saved.damage[i] = (byte)Mathf.Clamp(health, 1, 100);
+            }
+            AfterRepair(entry);
+            Save(entry);
+        }
+
         private void AfterRepair(VehicleEntry entry)
         {
             entry.dirty = true;

@@ -7,12 +7,14 @@ namespace CityGame.World.Interiors
     /// <summary>What sort of home it is: says how big it is, how many things fit in and what it costs.</summary>
     public enum HomeType : byte
     {
-        /// <summary>A small flat: one side of the ground floor of an apartment block.</summary>
+        /// <summary>An apartment: one side of the ground floor of an apartment block.</summary>
         Flat = 0,
         /// <summary>A row house or a canal house.</summary>
         Row = 1,
         /// <summary>A detached house with a garden and a garage.</summary>
-        Detached = 2
+        Detached = 2,
+        /// <summary>An apartment in one of the narrow blocks: about a metre less wide, and cheaper.</summary>
+        Small = 3
     }
 
     /// <summary>One home that can be rented or bought.</summary>
@@ -41,6 +43,12 @@ namespace CityGame.World.Interiors
     public static class HomeBook
     {
         public const int First = 1000;
+
+        /// <summary>The narrow apartment blocks are less wide than this.</summary>
+        private const float NarrowBlock = 23f;
+
+        /// <summary>Every sort of home, the cheapest first.</summary>
+        public static readonly HomeType[] Types = { HomeType.Small, HomeType.Flat, HomeType.Row, HomeType.Detached };
 
         private static List<HomeSpot> all;
         private static readonly Dictionary<int, HomeSpot> ByNumber = new Dictionary<int, HomeSpot>();
@@ -105,7 +113,7 @@ namespace CityGame.World.Interiors
         {
             HomeSpot spot = new HomeSpot
             {
-                number = NumberOf(index, side), side = side, building = b, type = side != 0 ? HomeType.Flat : b.kind == "villa" ? HomeType.Detached : HomeType.Row,
+                number = NumberOf(index, side), side = side, building = b, type = side != 0 ? (b.width < NarrowBlock ? HomeType.Small : HomeType.Flat) : b.kind == "villa" ? HomeType.Detached : HomeType.Row,
                 address = b.street + " " + b.number + (side < 0 ? " A" : side > 0 ? " B" : string.Empty), inside = HomeRooms.Inside(b, side), inward = side == 0 ? 180f : side > 0 ? 90f : 270f
             };
             list.Add(spot);

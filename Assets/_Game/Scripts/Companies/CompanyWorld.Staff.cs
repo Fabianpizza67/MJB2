@@ -432,6 +432,7 @@ namespace CityGame.Companies
             }
             change.Write(LifeTables.Pay, account, c.Duty, day, cents, life.Now(), string.Empty);
             Book(change, c, "pay", -cents, 0, account, life.NameOf(account) + ", " + day);
+            life.Tax.Earned(account, cents, day, change);
             CompanyDay total = DayOf(c.id, Today);
             total.wages += cents;
             WriteDay(change, total);

@@ -79,7 +79,7 @@ namespace CityGame.Bikes
                 }
                 else
                 {
-                    page.Button("Sell your " + Describe(b) + " for " + Money.Format(TradeIn(b)), "sell " + b.id + " " + TradeIn(b), true);
+                    page.Button(TradeIn(b) > 0 ? "Sell your " + Describe(b) + " for " + Money.Format(TradeIn(b)) : "Give away your old " + Describe(b) + " (it is worth nothing)", "sell " + b.id + " " + TradeIn(b), true);
                 }
             }
             return page;
@@ -143,6 +143,23 @@ namespace CityGame.Bikes
             return "It is yours! Frame " + FrameText(bike.id) + ", locked, " + (bike.place == BikePlace.Shed ? "in a bike shed." : Flat(bike.at, BikePlaces.Shop) < 20f ? "in the rack beside the shop." : "in the rack near " + LifeWorld.PlaceName(bike.at) + ".");
         }
 
+        /// <summary>The free old bike of a new player, in the rack nearest to them. Returns what to say, or null when there is none.</summary>
+        public string GiveOld(long owner, Vector3 near)
+        {
+            string model = life.config.start.free_bike;
+            BikeSpec spec = model.Length > 0 && model != BikeSpec.Rental ? BikeSpec.Of(model) : null;
+            if (spec == null)
+            {
+                return null;
+            }
+            BikeEntry b = Add(owner, model, (int)(owner % BikePaints.Names.Length), 0, near);
+            LifeChange change = new LifeChange();
+            Write(change, b);
+            life.Store(change);
+            LifeWorld.Log(life.Person(owner).username + " got the free old bike " + FrameText(b.id) + ".");
+            return "An old bike is yours, for free: frame " + FrameText(b.id) + ", " + (b.place == BikePlace.Shed ? "in a bike shed" : "in the rack near " + LifeWorld.PlaceName(b.at)) + ".";
+        }
+
         private BikeEntry Add(long owner, string model, int paint, long cents, Vector3 near)
         {
             BikeEntry b = new BikeEntry { id = nextBike++, model = model, paint = paint, owner = owner, locked = true, cents = cents, bought = life.Now() };
@@ -159,7 +176,9 @@ namespace CityGame.Bikes
 
         public long TradeIn(BikeEntry b)
         {
-            return (long)Math.Floor(b.cents * (double)Rules.trade_in_percent / 100d);
+            // Never more than a part of what a new one costs now, also when it was dearer once. The free old bike was not paid for.
+            long now = Rules.PriceOf(b.model);
+            return (long)Math.Floor((now > 0 ? Math.Min(b.cents, now) : b.cents) * (double)Rules.trade_in_percent / 100d);
         }
 
         private string WhyNotSell(LifePlayer player, BikeEntry b)
@@ -189,7 +208,7 @@ namespace CityGame.Bikes
             Forget(b, change);
             life.Store(change);
             LifeWorld.Log(life.Person(player.owner).username + " sold bike " + FrameText(b.id) + " for " + cents + " cents.");
-            return "Sold. " + Money.Format(cents) + " is on your bank account.";
+            return cents > 0 ? "Sold. " + Money.Format(cents) + " is on your bank account." : "Thank you. We take it to the scrap yard.";
         }
 
         private void Forget(BikeEntry b, LifeChange change)

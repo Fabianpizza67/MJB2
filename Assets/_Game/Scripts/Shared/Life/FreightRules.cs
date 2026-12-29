@@ -52,7 +52,7 @@ namespace CityGame.Life
         public float courier_minutes_per_km = 10f;
 
         /// <summary>The harbour never pays more than this part of what the same thing costs by the crate.</summary>
-        public float export_most_percent = 70f;
+        [Rule(0d, 90d, "Freight: the harbour never pays more than this percent of the price by the crate")] public float export_most_percent = 70f;
 
         public void Limit()
         {

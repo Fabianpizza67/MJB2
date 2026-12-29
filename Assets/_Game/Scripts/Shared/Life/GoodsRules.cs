@@ -44,8 +44,8 @@ namespace CityGame.Life
         public GoodsEntry[] list = Defaults();
 
         /// <summary>Two and three stars are worth this much more, in percent of one star.</summary>
-        public float star2_percent = 130f;
-        public float star3_percent = 170f;
+        [Rule(100d, 500d, "Goods: worth of two stars in percent of one star")] public float star2_percent = 130f;
+        [Rule(100d, 1000d, "Goods: worth of three stars in percent of one star")] public float star3_percent = 170f;
 
         /// <summary>Food lasts this many times longer in a fridge.</summary>
         public float fridge_factor = 4f;

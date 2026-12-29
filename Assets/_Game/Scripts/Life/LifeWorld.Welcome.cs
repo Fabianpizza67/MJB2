@@ -100,6 +100,11 @@ namespace CityGame.Life
                 hour.arrived = true;
                 SaveFirstHour(player.owner, hour);
                 Tell(clientId, "Welcome! The Welcome app on your phone has a few things to do first.");
+                string bike = Bikes.GiveOld(player.owner, Where(clientId) ?? UnityEngine.Vector3.zero);
+                if (bike != null)
+                {
+                    Tell(clientId, bike);
+                }
                 Notify(player.owner, LifeView.Task);
             }
             return null;

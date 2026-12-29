@@ -122,6 +122,10 @@ namespace CityGame.Life
                 change.Delete(LifeTables.Jobs, who.id, gone[i]);
             }
             Store(change);
+            if (gone.Contains(Jobs.Police))
+            {
+                Police.Quit(who.id);
+            }
             Notify(who.id, LifeView.Phone);
             string all = string.Join(", ", gone);
             TellOwner(who.id, "Your work as " + all + " has ended.");

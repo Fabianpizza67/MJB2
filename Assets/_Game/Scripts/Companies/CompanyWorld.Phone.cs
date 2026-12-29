@@ -351,6 +351,7 @@ namespace CityGame.Companies
                 return "You do not have " + Money.Format(cents) + " in your bank account.";
             }
             Book(change, c, "put in", cents, 0, player.owner, "From " + life.NameOf(player.owner));
+            PutOwn(c, cents, change);
             int paid = c.frozen ? 0 : PayOwed(c, change);
             if (c.premises != null && c.premises.unpaidDays > 0 && !c.frozen)
             {
@@ -396,6 +397,7 @@ namespace CityGame.Companies
                 return NotEnough(c, cents);
             }
             Book(change, c, "taken out", -cents, 0, player.owner, "To " + life.NameOf(player.owner));
+            TakeProfit(c, player.owner, cents, change);
             life.Store(change);
             Refresh(c);
             if (player.owner != c.owner)

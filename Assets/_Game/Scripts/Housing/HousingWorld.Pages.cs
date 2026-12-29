@@ -156,21 +156,21 @@ namespace CityGame.Housing
         private MenuPage FindPage()
         {
             MenuPage page = new MenuPage { title = "Find a home", text = "Homes of the town and of other players. Look at one first: go to the front door and ask to look inside." };
-            for (int type = 0; type < 3; type++)
+            foreach (HomeType type in HomeBook.Types)
             {
                 int rent = 0;
                 int sale = 0;
                 foreach (HomeSpot spot in HomeBook.All)
                 {
-                    if ((int)spot.type == type)
+                    if (spot.type == type)
                     {
                         rent += Offered(spot.number, true) > 0 ? 1 : 0;
                         sale += Offered(spot.number, false) > 0 ? 1 : 0;
                     }
                 }
-                string name = TypeName((HomeType)type) + "s";
-                page.Button("Rent: " + name + " (" + rent + ")", "go homelist:" + type + ".r.0");
-                page.Button("Buy: " + name + " (" + sale + ")", "go homelist:" + type + ".s.0");
+                string name = TypeName(type) + "s";
+                page.Button("Rent: " + name + " (" + rent + ")", "go homelist:" + (int)type + ".r.0");
+                page.Button("Buy: " + name + " (" + sale + ")", "go homelist:" + (int)type + ".s.0");
             }
             return page;
         }
@@ -202,7 +202,7 @@ namespace CityGame.Housing
             }
             // Homes of players come first, then the cheapest.
             found.Sort((a, b) => Order(a, rent).CompareTo(Order(b, rent)));
-            MenuPage page = new MenuPage { title = (rent ? "Rent: " : "Buy: ") + TypeName((HomeType)Math.Min(2, type)) + "s" };
+            MenuPage page = new MenuPage { title = (rent ? "Rent: " : "Buy: ") + TypeName((HomeType)Math.Min((int)HomeType.Small, type)) + "s" };
             for (int i = first; i < found.Count && i < first + OnPage; i++)
             {
                 homes.TryGetValue(found[i].number, out Home h);
@@ -232,7 +232,7 @@ namespace CityGame.Housing
             MenuPage page = new MenuPage { title = h.Address };
             long rent = RentOf(h);
             long price = PriceOf(h);
-            page.text = "A " + TypeName(h.Spot.type) + (h.owner == 0 ? " of the town" : " of " + life.NameOf(h.owner)) + ", room for " + TypeOf(h).most_pieces + " pieces of furniture."
+            page.text = (h.Spot.type == HomeType.Flat ? "An " : "A ") + TypeName(h.Spot.type) + (h.owner == 0 ? " of the town" : " of " + life.NameOf(h.owner)) + ", room for " + TypeOf(h).most_pieces + " pieces of furniture."
                 + (h.Empty || h.let == null && (rent > 0 || price > 0) ? string.Empty : h.let != null ? " It is rented." : " It is not for rent or for sale.");
             if (h.Lives(player.owner) || h.owner == player.owner)
             {

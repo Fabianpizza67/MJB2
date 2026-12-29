@@ -121,7 +121,7 @@ namespace CityGame.Life.EditorTools
             rig.life.Leave(again);
             rig.life.Join(again);
             rig.Pass(2f);
-            Check(wallet.GetBank(Wallets.PlayerAccount(Ann)) == rig.life.config.jobs.pay_cents, "and the day is paid once: " + wallet.GetBank(Wallets.PlayerAccount(Ann)));
+            Check(wallet.GetBank(Wallets.PlayerAccount(Ann)) == rig.life.config.jobs.PayFor(960d), "and the day is paid once: " + wallet.GetBank(Wallets.PlayerAccount(Ann)));
         }
 
         private static void StolenCarGone()

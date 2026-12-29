@@ -47,7 +47,7 @@ namespace CityGame.Life
             return all;
         }
 
-        private static object As(double value, Type type)
+        public static object As(double value, Type type)
         {
             if (type == typeof(int))
             {

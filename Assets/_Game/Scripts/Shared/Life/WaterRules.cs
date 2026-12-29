@@ -33,13 +33,13 @@ namespace CityGame.Life
         public int max_boats = 3;
 
         /// <summary>What the dealer gives back of the new price.</summary>
-        public float boat_trade_in_percent = 60f;
+        [Rule(0d, 100d, "Boats: percent of the price that the marina gives back")] public float boat_trade_in_percent = 60f;
         public int boat_fuel_cents_per_litre = 210;
         public int boat_key_cents = 1000;
 
         /// <summary>Getting an own boat back that sank or is lost: a part of its price, at least this much.</summary>
         public int recovery_least_cents = 2500;
-        public float recovery_percent = 2f;
+        [Rule(0d, 100d, "Boats: what getting a sunk boat back costs, in percent of its price")] public float recovery_percent = 2f;
 
         /// <summary>Chance per minute, in percent, that a small boat on the open sea capsizes in a storm.</summary>
         public float capsize_percent_per_minute = 25f;

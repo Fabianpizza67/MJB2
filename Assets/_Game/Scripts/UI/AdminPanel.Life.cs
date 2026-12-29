@@ -38,7 +38,7 @@ namespace CityGame.UI
                 buttons = new[]
                 {
                     new[] { "Jobs of this player", "jobs {0}" }, new[] { "Give the job", "setjob {0} {1}" }, new[] { "Take the job", "clearjob {0} {1}" },
-                    new[] { "Pay today now", "?forcepay {0}" }, new[] { "Everybody", "jobs" }
+                    new[] { "Pay today now", "?forcepay {0}" }, new[] { "Chief of police: this player", "?policechief {0}" }, new[] { "No chief", "?policechief none" }, new[] { "Everybody", "jobs" }
                 }
             },
             new LifeTab
@@ -172,6 +172,20 @@ namespace CityGame.UI
                 buttons = new[]
                 {
                     new[] { "Set this number", "?townrule {0} {1}" }, new[] { "Back to the config file", "?townrule {0} file" }, new[] { "All numbers", "townrules drugs_" }
+                }
+            },
+            // Amounts are in euros. Income tax and what town people spend are with the town rules.
+            new LifeTab
+            {
+                list = "townrules jobs_", first = 270f, fields = new[] { "Rule (select one)", "New number (euros)", string.Empty },
+                buttons = new[]
+                {
+                    new[] { "Set this number", "?townrule {0} {1}" }, new[] { "Back to the config file", "?townrule {0} file" }, new[] { "Pay of jobs", "townrules jobs_" },
+                    new[] { "New players", "townrules start_" }, new[] { "Cars", "townrules cars_" }, new[] { "Bikes", "townrules bikes_" }, new[] { "Boats", "townrules water_" },
+                    new[] { "Homes", "townrules housing_" }, new[] { "Companies", "townrules company_" }, new[] { "Goods", "townrules goods_" }, new[] { "Cafe, supermarket", "townrules shops_" },
+                    new[] { "Kitchens", "townrules kitchen_" }, new[] { "Farms", "townrules farm_" }, new[] { "Deliveries", "townrules freight_" }, new[] { "Fines, robbery", "townrules law_" },
+                    new[] { "Car theft", "townrules theft_" }, new[] { "Fuel, repairs, fees", "townrules services_" }, new[] { "Furniture", "townrules furniture_" },
+                    new[] { "Market", "townrules market_" }, new[] { "Races", "townrules races_" }, new[] { "Bus", "townrules transit_" }
                 }
             }
         };

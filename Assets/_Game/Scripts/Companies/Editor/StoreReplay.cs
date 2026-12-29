@@ -94,6 +94,24 @@ namespace CityGame.Companies.EditorTools
             return rows.TryGetValue(table, out Dictionary<string, object[]> list) ? list.Count : 0;
         }
 
+        /// <summary>The same store as it was before a table existed.</summary>
+        public LifeData Without(LifeTable gone)
+        {
+            LifeData less = new LifeData();
+            less.people.AddRange(data.people);
+            foreach (KeyValuePair<LifeTable, Dictionary<string, object[]>> table in rows)
+            {
+                foreach (object[] row in table.Value.Values)
+                {
+                    if (table.Key != gone)
+                    {
+                        less.Add(table.Key, row);
+                    }
+                }
+            }
+            return less;
+        }
+
         public IEnumerable<LifeRow> Rows(LifeTable table)
         {
             return data.Rows(table);

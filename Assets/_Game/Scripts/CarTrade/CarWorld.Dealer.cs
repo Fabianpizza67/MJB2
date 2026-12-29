@@ -15,6 +15,16 @@ namespace CityGame.CarTrade
         /// <summary>How near the dealer a car has to stand to be traded in: the car park across the street is near enough.</summary>
         public const float TradeReach = 75f;
 
+        /// <summary>Before the model of an old used car, in pages and buttons.</summary>
+        private const string OldFront = "old-";
+
+        private static bool IsOld(ref string id)
+        {
+            bool old = id.StartsWith(OldFront, StringComparison.Ordinal);
+            id = old ? id.Substring(OldFront.Length) : id;
+            return old;
+        }
+
         private void AddDealerMenus()
         {
             life.AddMenu("dealer", AtDealer, DealerPage, DealerAct);
@@ -30,7 +40,7 @@ namespace CityGame.CarTrade
         {
             MenuPage page = new MenuPage
             {
-                title = "Car dealer", text = "New cars. With every car come number plates in your name (" + Money.Format(Rules.registration_cents) + ") and the key. We bring it to the car park across the street."
+                title = "Car dealer", text = "New and used cars. With every car come number plates in your name (" + Money.Format(Rules.registration_cents) + ") and the key. We bring it to the car park across the street."
             };
             VehicleModelConfig[] models = VehicleConfigStore.Current.models;
             CarPrice[] prices = Rules.models ?? new CarPrice[0];
@@ -40,6 +50,15 @@ namespace CityGame.CarTrade
                 if (model != null)
                 {
                     page.Button(model.FullName + "   " + Money.Format(prices[i].cents), "model " + model.id);
+                }
+            }
+            CarPrice[] old = Rules.used ?? new CarPrice[0];
+            for (int i = 0; i < old.Length; i++)
+            {
+                VehicleModelConfig model = Array.Find(models, m => m.id == old[i].model);
+                if (model != null)
+                {
+                    page.Button("Used, old: " + model.FullName + "   " + Money.Format(old[i].cents), "model " + OldFront + model.id);
                 }
             }
             page.Button("Vans, trucks and tractors for companies", "work");
@@ -84,17 +103,22 @@ namespace CityGame.CarTrade
         private MenuPage ModelPage(LifePlayer player, string id)
         {
             MenuPage page = new MenuPage { title = "Car dealer" };
+            bool old = IsOld(ref id);
             int index = VehicleConfigStore.Current.ModelIndex(id);
-            long price = Rules.PriceOf(id);
+            long price = old ? Rules.UsedPriceOf(id) : Rules.PriceOf(id);
             if (index < 0 || price <= 0)
             {
                 return page.Line("That car is not for sale.").Button("Back", "back");
             }
             VehicleModelConfig m = VehicleConfigStore.Current.Model(index);
-            page.title = m.FullName;
+            page.title = m.FullName + (old ? ", old and used" : string.Empty);
             page.text = Money.Format(price) + " and " + Money.Format(Rules.registration_cents) + " for the papers: " + Money.Format(price + Rules.registration_cents) + ".";
             page.Line((m.UsesFuel && m.UsesBattery ? "Hybrid" : m.UsesBattery ? "Electric" : "Petrol") + ", " + Mathf.RoundToInt(m.power_kw * 1.36f) + " hp, " + m.top_speed_kmh.ToString("0") + " km/h, "
                 + m.seats + " seats.");
+            if (old)
+            {
+                page.Line("It has some wear, but it drives. The garage can make it like new.");
+            }
             page.Button(PayWith(player), "with");
             for (int i = 0; i < VehiclePaints.Count; i++)
             {
@@ -120,7 +144,8 @@ namespace CityGame.CarTrade
             {
                 return null;
             }
-            string answer = BuyNew(player, id, (int)Math.Min(paint, 1000), seen, out VehicleEntry car);
+            bool old = IsOld(ref id);
+            string answer = Buy(player, id, old, (int)Math.Min(paint, 1000), seen, out VehicleEntry car);
             if (car != null)
             {
                 life.GoTo("dealer");
@@ -128,13 +153,18 @@ namespace CityGame.CarTrade
             return answer;
         }
 
-        /// <summary>One new car: the money, the papers and the car are stored together. <paramref name="seen"/>: the price the player saw.</summary>
         public string BuyNew(LifePlayer player, string model, int paint, long seen, out VehicleEntry car)
+        {
+            return Buy(player, model, false, paint, seen, out car);
+        }
+
+        /// <summary>One car, new or old and used: the money, the papers and the car are stored together. <paramref name="seen"/>: the price the player saw.</summary>
+        public string Buy(LifePlayer player, string model, bool old, int paint, long seen, out VehicleEntry car)
         {
             car = null;
             VehicleService cars = Cars();
             int index = VehicleConfigStore.Current.ModelIndex(model);
-            long price = Rules.PriceOf(model);
+            long price = old ? Rules.UsedPriceOf(model) : Rules.PriceOf(model);
             if (cars == null || index < 0 || price <= 0 || paint < 0 || paint >= VehiclePaints.Count)
             {
                 return "That car is not for sale.";
@@ -153,7 +183,7 @@ namespace CityGame.CarTrade
             }
             LifeChange change = new LifeChange();
             long total = price + Rules.registration_cents;
-            string name = VehicleConfigStore.Current.Model(index).FullName;
+            string name = (old ? "old " : string.Empty) + VehicleConfigStore.Current.Model(index).FullName;
             // One payment, so it is all or nothing; the dealer passes the fee on to the town.
             string no = life.Companies.PlayerPays(player, total, player.payCash, WalletAccounts.External, "Car: " + name, change, out _);
             if (no != null)
@@ -162,10 +192,14 @@ namespace CityGame.CarTrade
             }
             FeeFromDealer(change, Rules.registration_cents, "Papers for a new car");
             car = cars.Create(player.owner, life.Person(player.owner).citizen, index, paint, new Vector3(bay.x, bay.y, bay.z), bay.w, true);
+            if (old)
+            {
+                cars.MakeOld(car, Rules.used_condition);
+            }
             DateTime now = life.Now();
             papers[car.saved.id] = new CarPapers { newCents = price, bought = now };
             change.Write(LifeTables.CarPapers, car.saved.id, price, now);
-            Book(change, "new", car, 0, player.owner, price, Rules.registration_cents);
+            Book(change, old ? "used" : "new", car, 0, player.owner, price, Rules.registration_cents);
             life.Store(change);
             LifeWorld.Log(life.Person(player.owner).username + " bought " + car.saved.plate + " (" + model + ") for " + total + " cents.");
             return "Congratulations! Your " + name + " has number plate " + car.saved.plate + ". It is in the car park across the street and you have the key.";
@@ -187,7 +221,9 @@ namespace CityGame.CarTrade
 
         public long TradeIn(VehicleEntry car)
         {
-            return (long)Math.Floor(ValueOf(car) * (double)Rules.trade_in_percent / 100d);
+            // Never more than a part of what a new one costs now, also when it was dearer once.
+            long now = Rules.PriceOf(car.saved.model);
+            return (long)Math.Floor((now > 0 ? Math.Min(ValueOf(car), now) : ValueOf(car)) * (double)Rules.trade_in_percent / 100d);
         }
 
         private bool Near(VehicleEntry car)

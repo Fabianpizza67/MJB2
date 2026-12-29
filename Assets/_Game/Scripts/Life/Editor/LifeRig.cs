@@ -44,7 +44,7 @@ namespace CityGame.Life.EditorTools
 
         public LifeRig(ILifePersistence persistence = null, LifeData data = null, LifeConfig config = null)
         {
-            life = new LifeWorld(new Keep { rig = this, next = persistence }, data, config)
+            life = new LifeWorld(new Keep { rig = this, next = persistence }, data, config ?? TestPrices.Make())
             {
                 OwnerOf = id => owners.TryGetValue(id, out long owner) ? owner : 0, CanReach = (id, kind) => desk == kind, InFrontOf = id => inFront,
                 Tell = (id, text) => told.Add(id + ": " + text), Now = () => now, Clock = () => clock, Collapsed = id => false,

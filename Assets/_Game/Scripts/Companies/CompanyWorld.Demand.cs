@@ -23,9 +23,10 @@ namespace CityGame.Companies
     }
 
     /// <summary>
-    /// Town people who buy in player shops. All of them together have a budget per day, spread over the hours; open shops share it with the supermarket by
-    /// how good their prices and choice are, and one shop never gets more than its own limit. Near players they are seen walking in; elsewhere the same
-    /// purchase happens at once. Both go through the same code, only take what is on the shelf, and are written in the books.
+    /// Town people who buy in player shops. They spend up to a limit per day in one shop: a new shop has a low one, and it grows with every day on which people
+    /// bought there. How fast a shop gets there depends on its prices and choice, compared with the other shops that are open, and on somebody of the company
+    /// being online. All shops together, and all companies of one owner, have a limit too. Near players the people are seen walking in; elsewhere the same purchase
+    /// happens at once. Both go through the same code, only take what is on the shelf, and are written in the books.
     /// </summary>
     public sealed partial class CompanyWorld
     {
@@ -39,8 +40,11 @@ namespace CityGame.Companies
         /// <summary>For furniture people save longer: about one dear piece. The limits of a day stay the same.</summary>
         private const double MostForFurniture = 30000d;
 
-        /// <summary>How busy the hours of the day are.</summary>
-        private static readonly float[] Busy = { 0f, 0f, 0f, 0f, 0f, 0f, 0.2f, 0.6f, 1f, 1.5f, 2f, 2.2f, 2.4f, 2f, 1.8f, 1.8f, 2.2f, 2.4f, 1.6f, 1f, 0.7f, 0.4f, 0.2f, 0f };
+        /// <summary>How busy the hours of the day are, 1 is normal. The evening counts as well: that is when most people play.</summary>
+        private static readonly float[] Busy = { 0f, 0f, 0f, 0f, 0f, 0f, 0.3f, 0.6f, 0.8f, 1f, 1f, 1.1f, 1.2f, 1.1f, 1f, 1f, 1.1f, 1.2f, 1.2f, 1.1f, 1f, 0.9f, 0.6f, 0.3f };
+
+        /// <summary>People take one more thing for every so many cents that they still want to spend, so a busy hour does not need more people.</summary>
+        private const long MoreThingsFor = 800;
 
         /// <summary>A shop or a stall where town people can buy now.</summary>
         private struct Seller
@@ -80,27 +84,6 @@ namespace CityGame.Companies
             }
             return false;
         }
-
-        // ---------------------------------------------------------------- the numbers that the town can change
-
-        public const string TownEuros = "town_spend_euros";
-        public const string ShopEuros = "town_spend_shop_euros";
-        public const string OwnerEuros = "town_spend_owner_euros";
-        public const string OfflinePercent = "offline_customers_percent";
-
-        private void AddTownRules()
-        {
-            life.TownRules.Add(TownEuros, "The most that all town people together spend in player shops on a day, in euros", 0d, 1000000d, () => Rules.npc_city_cents_per_day / 100d);
-            life.TownRules.Add(ShopEuros, "The most of that in one shop", 0d, 1000000d, () => Rules.npc_shop_cents_per_day / 100d);
-            life.TownRules.Add(OwnerEuros, "The most of that in all companies of one owner together", 0d, 1000000d, () => Rules.npc_owner_cents_per_day / 100d);
-            life.TownRules.Add(OfflinePercent, "Customers in percent of normal while the owner and all staff are offline", 0d, 100d, () => Rules.offline_customers_percent);
-            life.TownRules.Add(WorkersAllowed, "Companies can hire town workers: 1 yes, 0 no", 0d, 1d, () => 1d);
-            life.TownRules.Add(WorkerEuros, "What a full day of town workers costs at least, in euros", 0d, 100000d, () => Rules.workers.day_cents / 100d);
-        }
-
-        private long CityBudget => (long)Math.Round(life.TownRules.Get(TownEuros) * 100d);
-        private long ShopBudget => (long)Math.Round(life.TownRules.Get(ShopEuros) * 100d);
-        private long OwnerBudget => (long)Math.Round(life.TownRules.Get(OwnerEuros) * 100d);
 
         // ---------------------------------------------------------------- is somebody of the company here
 
@@ -162,79 +145,6 @@ namespace CityGame.Companies
             return false;
         }
 
-        // ---------------------------------------------------------------- limits per owner, and while nobody is here
-
-        private readonly Dictionary<long, long> ownerSpent = new Dictionary<long, long>();
-        private readonly Dictionary<long, long> aloneSpent = new Dictionary<long, long>();
-        private string spentDay = string.Empty;
-
-        /// <summary>
-        /// What town people spent today per owner. Also companies that were stopped today count, so stopping one and starting a new one does not begin the
-        /// day again; after a restart of the server only the companies that still exist are known.
-        /// </summary>
-        private Dictionary<long, long> OwnersToday()
-        {
-            string today = Today;
-            if (spentDay != today)
-            {
-                spentDay = today;
-                ownerSpent.Clear();
-                aloneSpent.Clear();
-                foreach (CompanyDay d in days.Values)
-                {
-                    Company c = d.day == today && d.npc > 0 ? Find(d.company) : null;
-                    if (c != null)
-                    {
-                        ownerSpent[c.owner] = (ownerSpent.TryGetValue(c.owner, out long before) ? before : 0) + d.npc;
-                        // What came while nobody was there is not written down apart: after a restart all of it counts, never less.
-                        aloneSpent[c.id] = d.npc;
-                    }
-                }
-            }
-            return ownerSpent;
-        }
-
-        private long OwnerLeft(Company c)
-        {
-            long left = OwnerBudget - (OwnersToday().TryGetValue(c.owner, out long spent) ? spent : 0);
-            for (int i = 0; i < visits.Count; i++)
-            {
-                left -= visits[i].company.owner == c.owner ? visits[i].basket.Total : 0;
-            }
-            return left - Promised(null, c.owner);
-        }
-
-        private void TownSpends(Company c, long cents)
-        {
-            Dictionary<long, long> owners = OwnersToday();
-            owners[c.owner] = (owners.TryGetValue(c.owner, out long spent) ? spent : 0) + cents;
-        }
-
-        /// <summary>While nobody of the company is here also the most of a day is only that small part.</summary>
-        private long AloneLeft(Company c)
-        {
-            OwnersToday();
-            return (long)(ShopBudget * life.TownRules.Get(OfflinePercent) / 100d) - (aloneSpent.TryGetValue(c.id, out long spent) ? spent : 0);
-        }
-
-        /// <summary>1, 2 or 3.</summary>
-        private static int StarsOf(string item)
-        {
-            ItemDef def = Items.Find(item);
-            return def != null ? def.star : 1;
-        }
-
-        private static string WithoutStars(string item)
-        {
-            ItemDef def = Items.Find(item);
-            return def != null ? def.plain : item;
-        }
-
-        private float StarPull(string item)
-        {
-            return 1f + Rules.npc_star_percent / 100f * (StarsOf(item) - 1);
-        }
-
         private void DemandSecond()
         {
             SeeWho();
@@ -272,7 +182,7 @@ namespace CityGame.Companies
 
         private long ShopLeft(Company c)
         {
-            long left = ShopBudget - DayOf(c.id, Today).npc;
+            long left = ShopBudget(c) - DayOf(c.id, Today).npc;
             for (int i = 0; i < visits.Count; i++)
             {
                 left -= visits[i].company == c ? visits[i].basket.Total : 0;
@@ -319,52 +229,55 @@ namespace CityGame.Companies
             return stall != null ? f == stall : Displays(f.kind) && f.placed;
         }
 
-        /// <summary>Adds who sells now. Returns its share in the wishes of the town.</summary>
-        private float AddSeller(Company c, MarketStall stall, float pull, float alone)
+        /// <summary>Adds who sells now. Returns how much people like to go there.</summary>
+        private float AddSeller(Company c, MarketStall stall, float pull)
         {
             if (pull <= 0f)
             {
                 return 0f;
             }
-            // Who does not come because nobody is there goes to the supermarket, not to another shop.
-            bool here = Attended(c);
-            sellers.Add(new Seller { company = c, stall = stall, pull = here ? pull : pull * alone, here = here });
+            sellers.Add(new Seller { company = c, stall = stall, pull = pull, here = Attended(c) });
             return pull;
         }
 
-        /// <summary>The wishes that belong to a piece of the day, shared by the shops that are open and the stalls where somebody sells.</summary>
+        /// <summary>
+        /// How fast people come, 1 at most. A shop as good as the others gets full speed with enough choice and good prices; a better one takes customers from a
+        /// worse one. More shops do not make every shop poorer: the town grows with them, up to the limit of the whole city.
+        /// </summary>
+        public static float Rush(float pull, float average)
+        {
+            return Mathf.Min(1f, 1.5f * pull / (1f + average));
+        }
+
+        /// <summary>The wishes that belong to a piece of the day, for the shops that are open and the stalls where somebody sells.</summary>
         public void DemandStep(float seconds)
         {
-            float all = 0f;
-            for (int i = 0; i < Busy.Length; i++)
-            {
-                all += Busy[i];
-            }
-            float busy = Busy[Mathf.Clamp(Mathf.FloorToInt(Hour()), 0, 23)] * Busy.Length / all;
             long city = CityBudget;
-            double budget = city * (double)seconds / 86400d * busy;
+            double piece = seconds / (Rules.npc_full_hours * 3600d) * Busy[Mathf.Clamp(Mathf.FloorToInt(Hour()), 0, 23)];
             float alone = life.TownRules.Number(OfflinePercent) / 100f;
             sellers.Clear();
-            float sum = 1f;
+            float sum = 0f;
             foreach (Company c in companies.Values)
             {
-                sum += AddSeller(c, null, IsOpen(c) ? Pull(c) : 0f, alone);
+                sum += AddSeller(c, null, IsOpen(c) ? Pull(c) : 0f);
             }
             for (int i = 0; i < stalls.Length; i++)
             {
                 MarketStall s = stalls[i];
-                sum += s != null && Tended(s) ? AddSeller(s.company, s, Pull(s.company, s.table) * Market.pull_percent / 100f, alone) : 0f;
+                sum += s != null && Tended(s) ? AddSeller(s.company, s, Pull(s.company, s.table) * Market.pull_percent / 100f) : 0f;
             }
-            if (sellers.Count == 0 || budget <= 0d)
+            if (sellers.Count == 0 || city <= 0 || piece <= 0d)
             {
                 return;
             }
+            float average = sum / sellers.Count;
             long cityLeft = city - TownSpent(Today);
             for (int i = 0; i < sellers.Count; i++)
             {
                 Company c = sellers[i].company;
                 MarketStall stall = sellers[i].stall;
-                double wants = Math.Min(c.Can(Ability.Builds) ? MostForFurniture : MostAppetite, (stall != null ? stall.appetite : c.appetite) + budget * sellers[i].pull / sum);
+                double more = ShopBudget(c) * piece * Rush(sellers[i].pull, average) * (sellers[i].here ? 1f : alone);
+                double wants = Math.Min(c.Can(Ability.Builds) ? MostForFurniture : MostAppetite, (stall != null ? stall.appetite : c.appetite) + more);
                 // A shop and a stall of one company share the limits of a day.
                 long today = Math.Min(OwnerLeft(c), Math.Min(sellers[i].here ? ShopLeft(c) : Math.Min(ShopLeft(c), AloneLeft(c)), cityLeft));
                 long most = Math.Min((long)wants, today);
@@ -395,11 +308,11 @@ namespace CityGame.Companies
             }
         }
 
-        /// <summary>One to three things that fit in the budget and are not dearer than in the supermarket, set apart. Null when nothing suits.</summary>
+        /// <summary>A few things that fit in the budget and are not dearer than in the supermarket, set apart. Null when nothing suits.</summary>
         private Basket Wish(Company c, long most, MarketStall stall)
         {
             Basket basket = null;
-            int wants = 1 + life.random.Next(3);
+            int wants = 1 + life.random.Next(3) + (int)(most / MoreThingsFor);
             for (int n = 0; n < wants; n++)
             {
                 Fitting shelf = null;

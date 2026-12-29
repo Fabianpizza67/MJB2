@@ -37,7 +37,7 @@ namespace CityGame.Life
         public int most_boxes = 12;
 
         /// <summary>The plain range of the harbour costs this much, in percent of what the same thing is worth in the town.</summary>
-        public float harbour_percent = 160f;
+        [Rule(100d, 1000d, "Furniture: what the harbour asks, in percent of the worth")] public float harbour_percent = 160f;
         public int delivery_cents = 1500;
         public float delivery_minutes = 10f;
 

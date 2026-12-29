@@ -39,7 +39,7 @@ namespace CityGame.Life
         public int fine_spoiled_cents = 10000;
 
         /// <summary>Guests at a table pay this much more than the price on the shelf.</summary>
-        public float table_extra_percent = 20f;
+        [Rule(0d, 200d, "Kitchens: percent on top of the price for a guest at a table")] public float table_extra_percent = 20f;
 
         /// <summary>About how long a table stays empty, how long a guest waits for the plate, and how long an order by phone waits.</summary>
         public float guest_every_seconds = 60f;

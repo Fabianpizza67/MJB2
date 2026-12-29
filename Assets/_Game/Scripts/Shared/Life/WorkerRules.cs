@@ -40,8 +40,8 @@ namespace CityGame.Life
     public sealed class WorkerRules
     {
         /// <summary>What a full day of town workers costs at least. They are always this much dearer than the best paid role of the company.</summary>
-        public int day_cents = 9000;
-        public float over_best_role_percent = 125f;
+        [InTownRules] public int day_cents = 9000;
+        [Rule(100d, 1000d, "Companies: a full day of town workers costs at least this percent of the best paid role")] public float over_best_role_percent = 125f;
 
         /// <summary>The hours of work in a full day. Only time in which there was something to do is paid.</summary>
         public float day_hours = 8f;

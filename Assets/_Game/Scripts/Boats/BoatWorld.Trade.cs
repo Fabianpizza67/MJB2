@@ -46,7 +46,9 @@ namespace CityGame.Boats
 
         public long TradeIn(BoatEntry b)
         {
-            return (long)Math.Floor(b.cents * (double)Rules.boat_trade_in_percent / 100d);
+            // Never more than a part of what a new one costs now, also when it was dearer once.
+            long now = Rules.PriceOf(b.model);
+            return (long)Math.Floor((now > 0 ? Math.Min(b.cents, now) : b.cents) * (double)Rules.boat_trade_in_percent / 100d);
         }
 
         private string WhyNotSell(LifePlayer player, BoatEntry b)
