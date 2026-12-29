@@ -220,6 +220,8 @@ namespace CityGame.Vehicles
             }
 
             VehicleState start = new VehicleState(transform.position, transform.eulerAngles.y);
+            firstYaw = start.yaw;
+            heard = false;
             Shown = VehicleSnapshot.From(start, default, 0f, 0f);
             seats.OnValueChanged += OnSeatsChanged;
             status.OnValueChanged += OnStatusChanged;

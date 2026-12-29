@@ -20,6 +20,10 @@ namespace CityGame.Vehicles
         private float shownPitch;
         private bool wasBehind;
 
+        /// <summary>How it stood when this computer first saw it, and whether anything was heard of this vehicle since.</summary>
+        private float firstYaw;
+        private bool heard;
+
         /// <summary>What it carries and pulls.</summary>
         public VehicleHaul Haul => haul.Value;
 
@@ -148,6 +152,12 @@ namespace CityGame.Vehicles
                 trailer.frameDistance += flat.magnitude;
             }
             VehicleSnapshot shown = Shown;
+            if (!IsServer && !heard)
+            {
+                // A parked truck says nothing about itself: for who just came in, the trailer hangs as it stood there.
+                shown.trailerYaw = trailer.firstYaw;
+                Shown = shown;
+            }
             VehicleState drawn = new VehicleState(visualRoot.position, shown.yaw) { pitch = shown.pitch, roll = shown.roll, trailerYaw = shown.trailerYaw };
             simulator.TrailerPose(drawn, out Vector3 place, out Quaternion turned);
             float pitch = simulator.TrailerPitch;

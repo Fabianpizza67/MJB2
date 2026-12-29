@@ -509,6 +509,7 @@ namespace CityGame.Vehicles
                 return;
             }
             heardAt = Time.unscaledTime;
+            heard = true;
             if (predictor == null || session != predictorSession)
             {
                 // First answer to this time behind the wheel: start predicting from the server's car.
@@ -555,6 +556,7 @@ namespace CityGame.Vehicles
             }
             bool placed = message.placement != sentPlacement;
             sentPlacement = message.placement;
+            heard = true;
             playback.Add(message.Time, message.Snapshot, placed, Time.unscaledTimeAsDouble);
         }
     }

@@ -727,13 +727,13 @@ namespace CityGame.Vehicles
             CaptureState(entry);
             entry.dirty = false;
             persistence?.SaveVehicle(entry.saved.Copy(), money);
-            // A truck and its trailer are always stored together, so they are found together.
-            VehicleEntry trailer = entry.net != null && entry.net.IsSpawned && entry.net.Haul.partner != 0 ? Find(entry.net.Trailer) : null;
-            if (trailer != null)
+            // A truck and its trailer are always stored together, whichever of the two asked for it, so they are found together.
+            VehicleEntry other = entry.net != null && entry.net.IsSpawned && entry.net.Haul.partner != 0 ? Find(entry.net.Partner) : null;
+            if (other != null)
             {
-                CaptureState(trailer);
-                trailer.dirty = false;
-                persistence?.SaveVehicle(trailer.saved.Copy(), null);
+                CaptureState(other);
+                other.dirty = false;
+                persistence?.SaveVehicle(other.saved.Copy(), null);
             }
         }
 
