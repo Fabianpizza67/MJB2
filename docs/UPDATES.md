@@ -228,3 +228,10 @@ The hospital of three floors, detailed medicine, the desk of the chief, and ride
 - `life.config.json` needs no change. New are the blocks `care` and `transport` and more numbers in `medical`; a file without them uses the numbers of the game.
 
 What to know when going back is in [SERVER.md](SERVER.md), "Going back to before build 26".
+
+## Next build, not published yet (protocol 30)
+
+No trailers without a truck in the traffic, heads that follow the look in every seat, and real people at the wheel of town cars, police cars, ambulances and buses. One new message (where somebody in a seat looks), so everybody needs the new client **and** the server has to be new: publish the clients first and deploy the server straight after.
+
+- No migration, and no change in `life.config.json`, `vehicles.config.json` or `server.config.json`.
+- Going back: the server of build 26 can be put back as it is, players then need the client of build 26 again.

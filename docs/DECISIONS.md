@@ -3794,3 +3794,4 @@ Not published and not deployed.
 - **The bus** has a driver as long as the computer drives it. When a player takes the wheel that driver is gone, and a bus out of service is empty. A player who drives the bus now holds the wheel too, instead of having the hands on the lap.
 - **Trucks:** semis with a trailer are not driven by the computer (see "Trailers in the traffic"), so only the closed trucks have a driver of the computer. Players in every truck were real people already.
 - **The helicopter** of the police keeps its dark windows: nobody sees who sits in it.
+- **Measured** on the development PC (a fast one, so only the difference counts), with 31 town cars around: drawing the drivers takes 0.02 to 0.05 ms per frame on Low, Medium and High. Dressing and moving them is not in that number.
