@@ -33,7 +33,7 @@ namespace CityGame.Town
                 for (int k = 0; k < VanCargo.MostPeople; k++)
                 {
                     LifePlayer p = cargo[k] != VehicleSeats.Empty ? life.Player(cargo[k]) : null;
-                    if (p == null || Exempt(p))
+                    if (p == null || Exempt(p) || Colleague(p))
                     {
                         continue;
                     }
@@ -54,7 +54,7 @@ namespace CityGame.Town
                     }
                 }
                 LifePlayer driver = seen ? life.Player(movers[i].driver) : null;
-                if (driver == null || Exempt(driver) || now < Of(driver.owner).cargoUntil)
+                if (driver == null || Exempt(driver) || Colleague(driver) || now < Of(driver.owner).cargoUntil)
                 {
                     continue;
                 }

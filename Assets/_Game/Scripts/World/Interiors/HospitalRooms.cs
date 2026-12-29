@@ -266,8 +266,9 @@ namespace CityGame.World.Interiors
             float x = OfficeDoor;
             const float right = HospitalPlaces.PharmacyX - 0.07f;
             k.FloorOn(-half, right, HospitalPlaces.HallZ + 0.07f, -In, new Look(168, 140, 108, RoomSkin.Parquet));
-            k.Desk(x, 0f, -3.6f, 180f, 2.0f, Birch);
-            desks.Add(new DeskSpec { kind = DeskKind.HospitalChief, min = new Vector3(x - 1.0f, 0f, -4.4f), max = new Vector3(x + 1.0f, 0.8f, -3.5f) });
+            // The computer on it looks at the chief, who sits with the back to the window.
+            k.Desk(x, 0f, -4.36f, 0f, 2.0f, Birch);
+            desks.Add(new DeskSpec { kind = DeskKind.HospitalChief, min = new Vector3(x - 1.0f, 0f, -4.42f), max = new Vector3(x + 1.0f, 0.8f, -3.62f) });
             k.OfficeChair(x, 0f, -2.65f, 180f, RoomKit.Black);
             k.ChairAt(x - 0.6f, 0f, -5.4f, 0f, Seat, true, RoomKit.Chrome);
             k.ChairAt(x + 0.6f, 0f, -5.4f, 0f, Seat, true, RoomKit.Chrome);
@@ -279,7 +280,7 @@ namespace CityGame.World.Interiors
             k.Plant(-half + 0.55f, 0f, -0.8f, 1.35f);
             k.Plant(right - 0.5f, 0f, -0.8f, 1.1f);
             k.FloorLamp(-half + 0.5f, 0f, -7.9f, new Look(240, 226, 192));
-            k.TableLamp(x + 0.8f, 0.76f, -3.85f, RoomKit.Brass, new Look(240, 226, 192));
+            k.TableLamp(x - 0.8f, 0.75f, -4.1f, RoomKit.Brass, new Look(240, 226, 192));
             k.FloorAgain();
         }
 
@@ -315,9 +316,8 @@ namespace CityGame.World.Interiors
             k.End();
             Trolley(k, at.x - 1.25f, at.z + 0.1f, 90f);
             k.Stool(at.x + 1.75f, 0f, at.z + 0.7f, 0.52f, Seat);
-            k.Desk(right - 0.36f, 0f, -7.2f, 270f, 1.3f, Birch);
-            k.Computer(right - 0.42f, 0.76f, -7.2f, 90f);
-            k.OfficeChair(right - 1.25f, 0f, -7.2f, 90f, Seat);
+            k.Desk(right, 0f, -7.2f, 270f, 1.3f, Birch);
+            k.OfficeChair(right - 1.05f, 0f, -7.2f, 90f, Seat);
             // The chart with letters, for the eyes, and a body on the wall.
             k.Begin(right, 0f, -4.3f, 270f);
             k.Box(-0.32f, 0.32f, 1.2f, 2.2f, 0f, 0.012f, RoomKit.White, false, Faces.Back);

@@ -33,6 +33,7 @@ namespace CityGame.Town.EditorTools
                 };
                 Accident(t);
                 Caught(t);
+                HitByOfficer(t);
                 PlayerOfficer(t);
                 Escaped(t);
                 Chased(t);
@@ -94,6 +95,29 @@ namespace CityGame.Town.EditorTools
             Pass(t, 40f, () => t.rig.life.IsDetained(1));
             SelfTests.Check(t.rig.life.IsDetained(1) && town.OpenCases == 0, "police: who stands still is arrested");
             t.rig.life.Admin("test", "release", new System.Collections.Generic.List<string> { "Ann" });
+            t.Town.Clear();
+        }
+
+        /// <summary>The siren excuses speed, never knocking somebody down.</summary>
+        private static void HitByOfficer(TownRig t)
+        {
+            TownWorld town = t.Town;
+            town.Rules.police_percent = 100;
+            // After an arrest they leave somebody alone for a minute.
+            t.clock += 90d;
+            LifePlayer ann = t.rig.life.Player(LifeRig.Ann);
+            ann.duty = Jobs.Police;
+            t.rig.life.SirenOf = id => SirenCar.Police;
+            TownAgent officer = town.PutAt(TownKind.Officer, Here);
+            Vector3 beside = officer.now.at + officer.Forward * 6f;
+            t.rig.places[LifeRig.Ann] = beside;
+            Pass(t, 0.1f);
+            t.rig.life.TownCrime("shots", beside, 1, "test");
+            SelfTests.Check(town.CaseOf(LifeRig.Ann) == null, "police: an officer who shoots at work is left alone");
+            t.rig.life.TownCrime("hit_person", beside, 1, "test");
+            SelfTests.Check(town.CaseOf(LifeRig.Ann) != null, "police: an officer who hits somebody is not, also with the siren on");
+            ann.duty = string.Empty;
+            t.rig.life.SirenOf = id => SirenCar.None;
             t.Town.Clear();
         }
 

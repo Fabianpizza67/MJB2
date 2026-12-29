@@ -35,8 +35,8 @@ namespace CityGame.Town
         {
             float metres = ScareMetres(kind, out float notice);
             LifePlayer player = life.Player(life.ClientOf(actor));
-            // What an officer does at work is no crime to be scared of.
-            if (metres <= 0f || !ready || player != null && player.duty == Jobs.Police)
+            // What an officer does at work is no crime to be scared of, except driving into somebody.
+            if (metres <= 0f || !ready || player != null && Colleague(player, kind))
             {
                 return;
             }

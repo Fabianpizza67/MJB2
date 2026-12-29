@@ -167,10 +167,16 @@ namespace CityGame.Town
             return null;
         }
 
-        /// <summary>Somebody the police of the town leave alone: other officers, people in a test, a cell or handcuffs.</summary>
+        /// <summary>Somebody the police of the town cannot do anything with now: in a cell, in handcuffs or on the ground.</summary>
         private bool Exempt(LifePlayer p)
         {
-            return p == null || p.duty == Jobs.Police || p.cuffed || life.IsDetained(p.owner) || life.Collapsed(p.client);
+            return p == null || p.cuffed || life.IsDetained(p.owner) || life.Collapsed(p.client);
+        }
+
+        /// <summary>An officer at work shoots, searches and takes cars because that is the work. Knocking somebody down with a car is not.</summary>
+        private static bool Colleague(LifePlayer p, string kind = null)
+        {
+            return p.duty == Jobs.Police && kind != "hit_person";
         }
 
         private void WatchTraffic(double now)
@@ -191,15 +197,16 @@ namespace CityGame.Town
                 Eyed e = Of(p.owner);
                 float kmh = m.speed * 3.6f;
                 int limit = SpeedZones.City.LimitAt(m.at.x, m.at.z);
-                bool fast = limit > 0 && life.SpeedingCents(kmh, limit) > 0;
+                bool run = life.OnSirenRun(p);
+                bool fast = !run && limit > 0 && life.SpeedingCents(kmh, limit) > 0;
                 e.topKmh = fast ? Mathf.Max(e.fast > 0f ? e.topKmh : 0f, kmh) : e.topKmh;
                 e.limit = limit;
                 e.fast = fast ? e.fast + EyeSeconds : 0f;
-                e.wrong = WrongSide(m) ? e.wrong + EyeSeconds : 0f;
+                e.wrong = !run && WrongSide(m) ? e.wrong + EyeSeconds : 0f;
                 bool dark = DayNightCycle.Instance != null && DayNightCycle.Instance.LampFactor > 0.6f;
-                e.dark = dark && kmh > 10f && (m.car.Lamps & (VehicleLamps.Headlights | VehicleLamps.Auto)) == 0 ? e.dark + EyeSeconds : 0f;
+                e.dark = !run && dark && kmh > 10f && (m.car.Lamps & (VehicleLamps.Headlights | VehicleLamps.Auto)) == 0 ? e.dark + EyeSeconds : 0f;
                 bool searched = now < e.searchedUntil;
-                bool stolen = life.IsStolen(car.saved.id) && car.saved.ownerAccountId != p.owner;
+                bool stolen = !Colleague(p) && life.IsStolen(car.saved.id) && car.saved.ownerAccountId != p.owner;
                 if (e.fast < 1f && e.wrong < 3.5f && e.dark < 6f && !searched && !stolen || now < e.quietUntil && !searched)
                 {
                     continue;
@@ -266,7 +273,7 @@ namespace CityGame.Town
                 }
                 Eyed e = Of(p.owner);
                 bool searched = now < e.searchedUntil;
-                if (!searched && !life.IsWanted(p.owner) || now < e.quietUntil && !searched)
+                if (!searched && (Colleague(p) || !life.IsWanted(p.owner)) || now < e.quietUntil && !searched)
                 {
                     continue;
                 }
@@ -284,7 +291,7 @@ namespace CityGame.Town
         public void RedLight(VehicleEntry car, ulong driver)
         {
             LifePlayer p = life.Player(driver);
-            if (!ready || p == null || Exempt(p) || car.net == null || life.Cars.IsTestCar(car))
+            if (!ready || p == null || Exempt(p) || life.OnSirenRun(p) || car.net == null || life.Cars.IsTestCar(car))
             {
                 return;
             }
@@ -316,7 +323,7 @@ namespace CityGame.Town
         private void PoliceSee(TownIncident incident)
         {
             LifePlayer p = life.Player(incident.client);
-            if (!ready || p == null || Exempt(p))
+            if (!ready || p == null || Exempt(p) || Colleague(p, incident.kind))
             {
                 return;
             }
@@ -344,7 +351,7 @@ namespace CityGame.Town
             }
             LifePlayer p = life.Player(incident.client);
             double now = Clock();
-            if (p != null && !Exempt(p) && !life.IsNewHere(p.owner) && incident.kind != "bike_theft" && !cases.ContainsKey(incident.client))
+            if (p != null && !Exempt(p) && !Colleague(p, incident.kind) && !life.IsNewHere(p.owner) && incident.kind != "bike_theft" && !cases.ContainsKey(incident.client))
             {
                 Vector3? at = life.Where(incident.client);
                 string offence = OffenceOf(incident.kind);

@@ -3685,3 +3685,15 @@ The request pointed to earlier decisions about the hospital, drugs and dying in 
 - **When the check does not work, nothing is pushed.** A missing local settings file or an error counts as "found".
 - **New commits have the noreply address of GitHub.** Older ones keep the address they had; no commit was rewritten.
 - **Not covered:** the password of the database on the live server is not on this computer, so it is only found when it is written down like a password.
+
+## Build 26: hospital, surgery and rides (decisions made while unattended, 29 December 2026)
+
+### Part 1 - Sirens and computers
+- **One rule for "on a run":** at work, at the wheel, in a police car (police) or an ambulance (doctor or chief), with the siren on. Then there is no camera fine, no stop and no chase for speed, red lights, the wrong side or lamps. It is in `LifeWorld.Sirens.cs`; cameras and the town police all ask it.
+- **Without the siren an officer at work is now treated like everybody else in traffic.** Before this, being at work was enough. Shooting, handcuffing and driving a stolen car back are still work.
+- **Hitting somebody always counts,** also with the siren on. Three places ignored everything an officer did, so before this the town police never acted on it.
+- **Computers in the hospital:** a desk already comes with a computer, so the treatment rooms and the scan room had two or three. The extra ones are gone, and the desk of the chief was the wrong way round.
+
+### Part 6 - The car that was missing on the live server
+- **No car was lost.** 19 cars were stored after build 24. On 29 December at 17:50 UTC the owner's account returned 2 cars of the test lot, and at 17:57 it bought one, sold it back and bought another. 19 - 2 + 1 = 18. The 19 in the list of build 25 is the new forklift.
+- Only the log and the table of cars were read. Nothing on the live server was changed.

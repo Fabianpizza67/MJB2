@@ -285,7 +285,17 @@ namespace CityGame.Life.EditorTools
             Fine fine = rig.life.CameraFine(7, 2, Bob, "speeding", 5000, "here", "Speed camera");
             Check(fine != null && rig.life.CameraFine(7, 2, Bob, "speeding", 5000, "here", "Speed camera") == null, "one photo gives one fine");
             rig.clock += rig.life.config.law.camera_wait_seconds + 1;
-            Check(rig.life.CameraFine(7, 2, Ann, "speeding", 5000, "here", "Speed camera") == null, "an officer at work is not fined");
+            SirenCar siren = SirenCar.Police;
+            rig.life.SirenOf = id => siren;
+            Check(rig.life.CameraFine(7, 2, Ann, "speeding", 5000, "here", "Speed camera") == null, "an officer on a run with the siren on is not fined");
+            Check(!rig.life.OnSirenRun(rig.life.Player(Bob)), "a siren in the hands of somebody else is no excuse");
+            siren = SirenCar.Ambulance;
+            Check(!rig.life.OnSirenRun(rig.life.Player(Ann)), "nor is an ambulance for an officer");
+            rig.life.Player(Bob).duty = Jobs.Doctor;
+            Check(rig.life.OnSirenRun(rig.life.Player(Bob)), "a doctor at work in an ambulance with the siren on may hurry");
+            rig.life.Player(Bob).duty = string.Empty;
+            siren = SirenCar.None;
+            Check(rig.life.CameraFine(7, 2, Ann, "speeding", 5000, "here", "Speed camera") != null, "without the siren an officer pays like everybody");
             rig.life.SetStolen(7, true, 3);
             Check(rig.life.IsStolen(7) && rig.life.CameraFine(7, 2, Cor, "speeding", 5000, "here", "Speed camera") == null, "the owner does not pay for the thief");
             Check(rig.life.CameraFine(8, 0, Bob, "speeding", 5000, "here", "Speed camera") == null, "a car of nobody gives no fine");

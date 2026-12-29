@@ -68,10 +68,8 @@ namespace CityGame.World.Interiors
             k.Box(right - 2.7f, right - 2.62f, 1.04f, 2.4f, -16.05f, -15.95f, RoomKit.Chrome);
             k.Box(right - 2.7f, right, 2.36f, 2.44f, -16.05f, -15.95f, RoomKit.Chrome);
             k.mesh.Solid(new Vector3(right - 2.7f, 1.0f, -16.05f), new Vector3(right, 2.4f, -15.95f));
-            k.Desk(right - 1.35f, 0f, -15.5f, 0f, 1.9f, Birch);
-            k.Computer(right - 1.8f, 0.76f, -15.55f, 0f);
-            k.Computer(right - 0.95f, 0.76f, -15.55f, 0f);
-            k.OfficeChair(right - 1.35f, 0f, -14.5f, 180f, Seat);
+            k.Desk(right - 1.35f, 0f, -15.9f, 0f, 1.9f, Birch);
+            k.OfficeChair(right - 1.35f, 0f, -14.75f, 180f, Seat);
             // Pictures of bones on a light box.
             k.Begin(left, 0f, -15.6f, 90f);
             k.Box(-1.1f, 1.1f, 1.2f, 2.1f, 0f, 0.07f, RoomKit.Steel, false, Faces.Back);

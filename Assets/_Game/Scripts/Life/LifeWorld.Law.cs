@@ -297,11 +297,11 @@ namespace CityGame.Life
 
         // ---------------------------------------------------------------- cameras
 
-        /// <summary>A camera saw a car: the owner of the plate gets the fine. Not for the police at work and not for a stolen car.</summary>
+        /// <summary>A camera saw a car: the owner of the plate gets the fine. Not for the police and the ambulance on a run with the siren on, and not for a stolen car.</summary>
         public Fine CameraFine(long car, long owner, ulong driver, string offence, long cents, string place, string officer)
         {
             LifePlayer who = Player(driver);
-            if (owner == 0 || cents <= 0 || stolen.ContainsKey(car) || who != null && who.duty == Jobs.Police)
+            if (owner == 0 || cents <= 0 || stolen.ContainsKey(car) || OnSirenRun(who))
             {
                 return null;
             }
