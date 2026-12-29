@@ -6,8 +6,8 @@ using UnityEngine;
 namespace CityGame.Medical
 {
     /// <summary>
-    /// The work of a doctor: scan somebody, choose an injury, and treat it with a steady hand. Stitches, setting a bone and bandages are each a few timing
-    /// bars of their own. How well it goes decides how long it takes to heal, whether it works at all, and what the doctor earns.
+    /// The work of a doctor, the part that everything shares: who may treat whom, the hands that are busy, what a finished treatment leads to, and the bill.
+    /// The pages are in the folder Care.
     /// </summary>
     public sealed partial class MedicalWorld
     {
@@ -19,9 +19,13 @@ namespace CityGame.Medical
 
             /// <summary>"p12" for a player, "t3" for somebody of the town.</summary>
             public string who;
-            public bool scanned;
-            public Injury injury;
+
+            /// <summary>Which part of the chart is open. Empty: the first page.</summary>
+            public string tab = string.Empty;
+
+            /// <summary>The bars of the thing that the hands do now.</summary>
             public SkillGame game;
+            public Procedure hands;
         }
 
         private readonly Dictionary<ulong, Treatment> treatments = new Dictionary<ulong, Treatment>();
@@ -108,179 +112,17 @@ namespace CityGame.Medical
             return t;
         }
 
-        // ---------------------------------------------------------------- the minigames
-
-        private static string StepOf(InjuryKind kind)
-        {
-            return kind == InjuryKind.Cut ? "Make a stitch" : kind == InjuryKind.Break ? "Set the bone" : kind == InjuryKind.Concussion ? "Test the eyes with the light" : "Put on the bandage";
-        }
-
-        private static string PressOf(InjuryKind kind)
-        {
-            return kind == InjuryKind.Cut ? "Needle through!" : kind == InjuryKind.Break ? "Pull now!" : kind == InjuryKind.Concussion ? "Light now!" : "Tighten!";
-        }
-
-        /// <summary>Cuts: many quick stitches. Bones: a few, and very precise. Bandages: easy. Worse injuries take more and go faster.</summary>
-        public SkillGame GameFor(Injury injury, float steady)
-        {
-            float slow = Rules.step_seconds * (injury.severity >= 3 ? 0.75f : injury.severity == 2 ? 0.88f : 1f);
-            switch (injury.kind)
-            {
-                case InjuryKind.Cut: return new SkillGame(life.random, 2 + injury.severity, slow * 0.85f, 0.11f, 0.24f, steady);
-                case InjuryKind.Break: return new SkillGame(life.random, 1 + injury.severity, slow, 0.08f, 0.19f, steady);
-                case InjuryKind.Concussion: return new SkillGame(life.random, 1 + injury.severity, slow, 0.12f, 0.26f, steady);
-                default: return new SkillGame(life.random, 1 + injury.severity, slow * 1.15f, 0.15f, 0.32f, steady);
-            }
-        }
-
-        private MenuPage TreatPage(LifePlayer doctor, string who)
-        {
-            FindPatient(who, out BodyState body, out string name, out _);
-            Treatment t = TreatmentOf(doctor, who);
-            MenuPage page = new MenuPage { title = name };
-            if (!t.scanned)
-            {
-                page.text = body.down ? "They lie on the ground. Look what is wrong first." : "Look what is wrong first.";
-                return page.Button("Scan the body", "scan");
-            }
-            if (t.game != null && !t.game.Done)
-            {
-                page.text = BodyText.Of(t.injury) + ". Press when the needle is in the green part.";
-                t.game.Show(page, StepOf(t.injury.kind), PressOf(t.injury.kind));
-                if (!t.game.Runs)
-                {
-                    page.Button("Do something else first", "back");
-                }
-                return page;
-            }
-            page.scan = new int[BodyState.Parts];
-            for (int i = 0; i < body.injuries.Count; i++)
-            {
-                Injury injury = body.injuries[i];
-                int part = (int)injury.part;
-                page.scan[part] = injury.treated ? page.scan[part] : Mathf.Max(page.scan[part], injury.severity);
-                if (injury.treated)
-                {
-                    page.Line(BodyText.Of(injury) + ", healed in " + BodyText.Minutes(injury.left) + ".");
-                }
-                else
-                {
-                    page.Button(BodyText.Of(injury), "injury " + injury.Key);
-                }
-            }
-            if (body.sickness != Sickness.None)
-            {
-                page.Button(BodyText.Of(body.sickness) + ": give medicine", "sick");
-            }
-            if (who[0] == 'p')
-            {
-                life.Drugs.DoctorRows(long.Parse(who.Substring(1)), page);
-            }
-            bool done = body.Untreated(false) == 0 && body.sickness == Sickness.None;
-            page.text = done ? "Everything is treated. The rest is time and sleep." : "The scan shows this. Treat the red parts first.";
-            if (body.down && body.Bleeding == 0)
-            {
-                page.Button("Bring them round", "wake");
-            }
-            return page;
-        }
-
-        private string TreatAct(LifePlayer doctor, string who, string act)
-        {
-            FindPatient(who, out BodyState body, out string name, out _);
-            Treatment t = TreatmentOf(doctor, who);
-            if (act == "scan")
-            {
-                t.scanned = true;
-                life.Act(doctor);
-                if (who[0] == 'p')
-                {
-                    life.TellOwner(long.Parse(who.Substring(1)), life.NameOf(doctor.owner) + " examines you.");
-                }
-                return body.injuries.Count == 0 && body.sickness == Sickness.None ? "There is nothing wrong." : null;
-            }
-            if (!t.scanned)
-            {
-                return null;
-            }
-            if (act == "back" && (t.game == null || !t.game.Runs))
-            {
-                t.game = null;
-                return null;
-            }
-            if (act.StartsWith("injury ", System.StringComparison.Ordinal) && int.TryParse(act.Substring(7), out int key) && key >= 0 && key < BodyState.Parts * 4)
-            {
-                Injury chosen = body.Find((BodyPart)(key / 4), (InjuryKind)(key % 4));
-                if (chosen == null || chosen.treated)
-                {
-                    return null;
-                }
-                t.injury = chosen;
-                t.game = GameFor(chosen, Steady(doctor));
-                return null;
-            }
-            if (act == "bar" && t.game != null)
-            {
-                t.game.Start(life.Clock());
-                return null;
-            }
-            if (act.StartsWith("stop ", System.StringComparison.Ordinal) && t.game != null)
-            {
-                string how = t.game.Stop(SkillGame.BarOf(act), life.Clock());
-                life.Act(doctor);
-                return t.game.Done ? how + " " + Finished(doctor, t, body) : how;
-            }
-            if (act == "sick" && body.sickness != Sickness.None)
-            {
-                body.sickness = Sickness.None;
-                Treated(doctor, who, "medicine", 1f, Rules.bill_minor_cents);
-                return "They get medicine and feel better.";
-            }
-            if (act == "wake" && body.down && body.Bleeding == 0)
-            {
-                LifePlayer patient = life.Player(life.ClientOf(long.Parse(who.Substring(1))));
-                BringRound(patient, Of(patient.owner), Mathf.Max(Rules.round_health, Rules.kit_health), "A doctor brought you round.");
-                Settle(Of(patient.owner));
-                return "They are awake.";
-            }
-            return who[0] == 'p' ? life.Drugs.DoctorAct(doctor, long.Parse(who.Substring(1)), act) : null;
-        }
-
         /// <summary>Shaking hands of the doctor make the work harder.</summary>
         private float Steady(LifePlayer doctor)
         {
             return Mathf.Clamp(1f - Shake(doctor.owner) * 0.08f, 0.5f, 1f);
         }
 
-        private string Finished(LifePlayer doctor, Treatment t, BodyState body)
-        {
-            float skill = t.game.Skill;
-            Injury injury = t.injury;
-            t.game = null;
-            if (!body.injuries.Contains(injury))
-            {
-                return "It healed already.";
-            }
-            if (skill < Rules.skill_needed)
-            {
-                if (injury.kind == InjuryKind.Cut)
-                {
-                    injury.bleeding = Mathf.Max(injury.bleeding, 1);
-                    injury.worseIn = Rules.bleed_worse_minutes * 60f;
-                }
-                CountWork(doctor, skill * 0.5f, false);
-                ShowPatient(t.who);
-                return "That went wrong. Take a breath and do it again.";
-            }
-            BodyState.Treat(Rules, injury, Mathf.Lerp(Rules.skill_worst_factor, Rules.skill_best_factor, Mathf.InverseLerp(Rules.skill_needed, 1f, skill)));
-            Treated(doctor, t.who, BodyText.Of(injury), skill, injury.Serious ? Rules.bill_serious_cents : Rules.bill_minor_cents);
-            return (skill >= 0.95f ? "Perfect work." : skill >= 0.7f ? "Good work." : "It holds, but it will take longer to heal.") + " Healed in " + BodyText.Minutes(injury.left) + ".";
-        }
-
         /// <summary>Somebody was treated: the bill, the work of the doctor, and what the patient sees.</summary>
         private void Treated(LifePlayer doctor, string who, string what, float skill, int cents)
         {
             CountWork(doctor, skill, true);
+            CountPatient(doctor);
             if (who[0] == 't')
             {
                 TownTreated(who, doctor);
@@ -331,6 +173,7 @@ namespace CityGame.Medical
             {
                 pays = 0;
             }
+            Earn(change, "bills", pays);
             Note(change, "bill", p.owner, 0, pays, "of " + cents);
             life.Store(change);
             life.TellOwner(p.owner, pays >= cents ? "Hospital bill: " + Money.Format(cents) + ", paid from your bank account."

@@ -35,6 +35,11 @@ namespace CityGame.Life.UI
         private Vector3 openedAt;
         private bool open;
 
+        /// <summary>When the page is asked for again by itself, and that this is what the window waits for now.</summary>
+        private float refreshAt;
+        private bool quiet;
+        private string pressed;
+
         public static bool IsOpen => instance != null && instance.open;
 
         /// <summary>For the tests: the page on the screen, or null.</summary>
@@ -91,12 +96,23 @@ namespace CityGame.Life.UI
                 close.Enable();
             }
             bool other = page == null || page.key != next.key;
+            bool same = quiet && !other;
+            quiet = false;
+            refreshAt = Time.unscaledTime + next.refresh;
+            string press = same ? pressed : null;
+            pressed = null;
+            if (same)
+            {
+                // Only newer numbers: what the last choice led to stays readable, and so does a question that was asked.
+                next.answer = string.IsNullOrEmpty(next.answer) ? page.answer : next.answer;
+            }
+            string sure = same && sureOf >= 0 && sureOf < page.rows.Count ? page.rows[sureOf].act : null;
             string was = !other && focus < page.rows.Count ? page.rows[focus].act : string.Empty;
             int before = other ? 0 : page.rows.Count;
             page = next;
             TimingBar.Came(next);
             WireBoard.Came(next);
-            sureOf = -1;
+            sureOf = sure != null ? next.rows.FindIndex(r => r.act == sure) : -1;
             if (other)
             {
                 focus = 0;
@@ -115,6 +131,10 @@ namespace CityGame.Life.UI
             if (!CanChoose(focus))
             {
                 Step(1);
+            }
+            if (press != null && page.rows.Exists(r => r.act == press))
+            {
+                LifeNet.Instance.Choose(false, page, press, typed);
             }
         }
 
@@ -185,6 +205,12 @@ namespace CityGame.Life.UI
             {
                 return;
             }
+            if (page.refresh > 0f && Time.unscaledTime >= refreshAt && !LifeClient.Waiting)
+            {
+                refreshAt = Time.unscaledTime + page.refresh;
+                quiet = true;
+                LifeNet.Instance.OpenPage(page.key);
+            }
             float y = navigate.ReadValue<Vector2>().y;
             if (Mathf.Abs(y) < 0.5f)
             {
@@ -217,6 +243,12 @@ namespace CityGame.Life.UI
                 return;
             }
             sureOf = -1;
+            if (LifeClient.Waiting && quiet)
+            {
+                // The page is being asked for again just now: this goes out as soon as it is here.
+                pressed = chosen.act;
+                return;
+            }
             LifeNet.Instance.Choose(false, page, chosen.act, typed);
         }
 
@@ -253,17 +285,18 @@ namespace CityGame.Life.UI
             {
                 inner += RowHeight(page.rows[i]);
             }
-            float tall = Mathf.Min(most, 156f + textTall + inner + (page.input.Length > 0 ? 40f : 0f) + (page.bar > 0f ? TimingBar.Height : 0f) + WireBoard.HeightOf(page) + BodyScan.HeightOf(page));
+            float tall = Mathf.Min(most, 156f + textTall + inner + (page.input.Length > 0 ? 40f : 0f) + (page.bar > 0f ? TimingBar.Height : 0f) + WireBoard.HeightOf(page) + BodyScan.HeightOf(page) + MonitorScreen.HeightOf(page));
             Rect place = new Rect((Screen.width / scale - Width) * 0.5f, (Screen.height / scale - tall) * 0.5f, Width, tall);
             UiTheme.Panel(place, 14f);
             GUILayout.BeginArea(new Rect(place.x + 20f, place.y + 14f, place.width - 40f, place.height - 28f));
             GUILayout.Label(page.title, LifeUi.Title);
-            GUILayout.Label(LifeClient.Waiting ? "One moment..." : TimingBar.Over(page) ? "Too late! Press it to go on: nothing is lost, it only gets less good." : string.IsNullOrEmpty(page.answer) ? " " : page.answer,
+            GUILayout.Label(LifeClient.Waiting && !quiet ? "One moment..." : TimingBar.Over(page) ? "Too late! Press it to go on: nothing is lost, it only gets less good." : string.IsNullOrEmpty(page.answer) ? " " : page.answer,
                 LifeUi.ButtonFocusText, GUILayout.Height(24f));
             if (textTall > 0f)
             {
                 GUILayout.Label(page.text, LifeUi.Text);
             }
+            MonitorScreen.Draw(page);
             TimingBar.Draw(page);
             WireBoard.Draw(page);
             BodyScan.Draw(page);

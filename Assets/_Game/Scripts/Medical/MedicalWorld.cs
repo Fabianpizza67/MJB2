@@ -30,6 +30,9 @@ namespace CityGame.Medical
         public readonly HashSet<int> stored = new HashSet<int>();
         public bool storedState;
         public Vector3? lastAt;
+
+        /// <summary>Seconds that a serious cut has been open without a doctor.</summary>
+        public float dirty;
         public float saveIn;
 
         /// <summary>The bed they lay in when they logged out, and what happened to their body since then.</summary>
@@ -66,6 +69,7 @@ namespace CityGame.Medical
         {
             this.life = life;
             life.TownRules.AddAll("medical_", life.config.medical);
+            life.TownRules.AddAll("medical_", life.config.care);
             foreach (LifeRow row in data.Rows(MedicalTables.Injuries))
             {
                 int key = row.Int(1);
@@ -85,7 +89,7 @@ namespace CityGame.Medical
             {
                 MedPerson p = Of(row.Long(0));
                 p.storedState = true;
-                p.body.sickness = (Sickness)Mathf.Clamp(row.Int(1), 0, 2);
+                p.body.sickness = (Sickness)Mathf.Clamp(row.Int(1), 0, (int)Sickness.WoundInfection);
                 p.body.sickLeft = row.Float(2);
                 if (row.Bool(3) && row.Time(4).HasValue)
                 {
@@ -152,6 +156,7 @@ namespace CityGame.Medical
             p.body.breath = 1f;
             p.body.winded = false;
             CuredInBed(player, p);
+            ReadPager(player);
             if (p.missed != null)
             {
                 life.Tell(player.client, p.missed);
@@ -236,7 +241,7 @@ namespace CityGame.Medical
                 DownSecond(player, p);
                 return;
             }
-            float strength = (body.sickness == Sickness.Stomach ? 0.5f : body.sickness == Sickness.Cold ? 0.65f : 1f) * life.Drugs.Strength(player.owner);
+            float strength = (body.sickness == Sickness.Cold ? 0.65f : body.sickness == Sickness.Pneumonia ? 0.35f : body.sickness != Sickness.None ? 0.5f : 1f) * life.Drugs.Strength(player.owner);
             bool endless = life.Drugs.Endless(player.owner);
             if (body.Run(Rules, 1f, Runs(player, p), strength, endless))
             {
@@ -273,6 +278,7 @@ namespace CityGame.Medical
                 life.Store(change);
             }
             Weather(player, p);
+            Infection(player, p);
             BedSecond(player, p);
         }
 
@@ -299,7 +305,8 @@ namespace CityGame.Medical
                 body.cold = Mathf.Max(0f, body.cold - 2f);
                 return;
             }
-            if (body.sickness != Sickness.None || IsNew(player.owner))
+            bool lungs = body.sickness == Sickness.Cold || body.sickness == Sickness.Flu;
+            if (body.sickness != Sickness.None && !lungs || IsNew(player.owner))
             {
                 return;
             }
@@ -313,9 +320,39 @@ namespace CityGame.Medical
             if (body.cold >= whole)
             {
                 body.cold = 0f;
-                Sicken(p, Sickness.Cold, Rules.cold_minutes);
-                life.Tell(player.client, "You caught a cold. Pills from the pharmacy help.");
+                if (lungs)
+                {
+                    Sicken(p, Sickness.Pneumonia, Rules.pneumonia_minutes);
+                    life.Tell(player.client, "You are ill and still in the rain: now you have pneumonia. Pills do not help, go to the hospital.");
+                    return;
+                }
+                bool flu = life.random.NextDouble() * 100d < Rules.flu_percent;
+                Sicken(p, flu ? Sickness.Flu : Sickness.Cold, flu ? Rules.flu_minutes : Rules.cold_minutes);
+                life.Tell(player.client, (flu ? "You caught the flu." : "You caught a cold.") + " Pills from the pharmacy help.");
             }
+        }
+
+        /// <summary>A serious cut that no doctor looked at for a long time can get infected.</summary>
+        private void Infection(LifePlayer player, MedPerson p)
+        {
+            BodyState body = p.body;
+            bool open = false;
+            for (int i = 0; i < body.injuries.Count; i++)
+            {
+                open |= body.injuries[i].kind == InjuryKind.Cut && body.injuries[i].Serious && !body.injuries[i].treated;
+            }
+            if (!open || player.bed >= 0 || body.sickness != Sickness.None || IsNew(player.owner))
+            {
+                p.dirty = open ? p.dirty : 0f;
+                return;
+            }
+            if ((p.dirty += 1f) < Rules.infection_minutes * 60f || Rules.infection_minutes <= 0f)
+            {
+                return;
+            }
+            p.dirty = 0f;
+            Sicken(p, Sickness.WoundInfection, Rules.pneumonia_minutes);
+            life.Tell(player.client, "Your wound is red and hot: it is infected. Go to the hospital.");
         }
 
         private void Sicken(MedPerson p, Sickness what, float minutes)

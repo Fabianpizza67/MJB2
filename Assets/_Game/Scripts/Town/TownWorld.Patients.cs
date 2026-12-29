@@ -152,6 +152,15 @@ namespace CityGame.Town
             }
         }
 
+        /// <summary>Into an ambulance, or anywhere else out of sight.</summary>
+        public void TakeAway(TownAgent a)
+        {
+            if (a != null)
+            {
+                Remove(a);
+            }
+        }
+
         /// <summary>Not a patient any more: somebody in the street walks on, somebody in a bed goes home.</summary>
         public void LetGo(TownAgent a)
         {

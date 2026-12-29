@@ -39,7 +39,7 @@ namespace CityGame.Life
             {
                 object block = field.GetValue(config);
                 // The hospital and the drugs have their own lists; services belong to other files.
-                if (block != null && !(block is MedicalRules) && !(block is DrugRules) && !(block is ServiceRules))
+                if (block != null && !(block is MedicalRules) && !(block is CareRules) && !(block is DrugRules) && !(block is ServiceRules))
                 {
                     Walk(block, field.Name + "_", all);
                 }

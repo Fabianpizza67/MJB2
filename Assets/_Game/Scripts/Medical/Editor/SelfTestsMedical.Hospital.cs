@@ -160,12 +160,13 @@ namespace CityGame.Medical.EditorTools
             Check(w.rig.Count(Ann, Items.FirstAidKit) == 1, "the pharmacy sells first aid kits (" + said + ")");
         }
 
+        /// <summary>A bad bruise on the leg of Ann: ibuprofen and a bandage. -1 when it is not treated.</summary>
         private static float Treat(Ward w, float beside)
         {
-            w.rig.Choose(Bob, "treat:p1", "Scan");
-            w.rig.Choose(Bob, "treat:p1", "Left leg");
-            w.Play(Bob, "treat:p1", beside);
-            Injury leg = w.Body(Ann).Find(BodyPart.LeftLeg, InjuryKind.Break);
+            CareCase c = w.Medical.CaseOf("p1");
+            c.allergy = null;
+            Cure(w, c, beside);
+            Injury leg = w.Body(Ann).Find(BodyPart.LeftLeg, InjuryKind.Bruise);
             return leg != null && leg.treated ? leg.left : -1f;
         }
 
@@ -173,26 +174,26 @@ namespace CityGame.Medical.EditorTools
         {
             Ward w = new Ward(Ann, Bob, Cor);
             MedicalRules rules = w.Medical.Rules;
-            w.Body(Ann).Add(rules, BodyPart.LeftLeg, InjuryKind.Break, 2);
+            w.Body(Ann).Add(rules, BodyPart.LeftLeg, InjuryKind.Bruise, 2);
             w.rig.places[Bob] = w.rig.places[Ann];
             Check(w.rig.Read(Bob, "treat:p1").StartsWith("(closed)", StringComparison.Ordinal), "only doctors at work can treat");
             w.MakeDoctor(Bob);
             Check(w.Medical.DoctorsAtWork() == 1, "a doctor at work counts");
             float bad = Treat(w, 1f);
             Check(bad < 0f && w.Body(Ann).NeedsDoctor, "somebody who misses everything treats nothing");
-            float weak = Treat(w, 0.15f);
+            float weak = Treat(w, 0.2f);
             Ward other = new Ward(Ann, Bob);
-            other.Body(Ann).Add(rules, BodyPart.LeftLeg, InjuryKind.Break, 2);
+            other.Body(Ann).Add(rules, BodyPart.LeftLeg, InjuryKind.Bruise, 2);
             other.rig.places[Bob] = other.rig.places[Ann];
             other.MakeDoctor(Bob);
             float perfect = Treat(other, 0f);
-            Check(weak > 0f && perfect > 0f && perfect * 1.5f < weak, "skill matters: perfect work heals in " + perfect.ToString("0") + " seconds, weak work in " + weak.ToString("0"));
+            Check(weak > 0f && perfect > 0f && perfect * 1.2f < weak, "skill matters: perfect work heals in " + perfect.ToString("0") + " seconds, weak work in " + weak.ToString("0"));
             string today = DutchTime.Day(other.rig.now);
             long pay = other.Medical.PayFor(2, Jobs.Doctor, today);
             Check(pay > rules.doctor_least_cents && pay < rules.doctor_most_cents, "good work pays more: " + pay + " cents for one treatment");
             for (int i = 0; i < 6; i++)
             {
-                other.Body(Ann).Add(rules, BodyPart.LeftLeg, InjuryKind.Break, 2);
+                other.Body(Ann).Add(rules, BodyPart.LeftLeg, InjuryKind.Bruise, 2);
                 Treat(other, 0f);
             }
             Check(other.Medical.PayFor(2, Jobs.Doctor, today) == rules.doctor_most_cents, "up to 200 a day");
@@ -212,17 +213,12 @@ namespace CityGame.Medical.EditorTools
 
             // Work when no player is hurt.
             TownPatient patient = w.Medical.NewTownPatient(false);
-            Check(patient != null && patient.bed >= 0 && patient.body.NeedsDoctor, "somebody of the town lies in a bed");
+            Check(patient != null && patient.bed >= 0 && !w.Medical.CaseOf("t" + patient.id).Solved, "somebody of the town lies in a bed");
             w.rig.places[Bob] = HospitalPlaces.BesideBed(patient.bed, out _);
-            w.rig.Choose(Bob, "treat:t" + patient.id, "Scan");
-            for (int i = 0; i < 8 && patient.body.NeedsDoctor; i++)
-            {
-                MenuPage page = w.rig.life.Open(Bob, "treat:t" + patient.id, out _);
-                MenuRow row = page.rows.Find(r => r.act.StartsWith("injury ", StringComparison.Ordinal));
-                w.rig.life.Choose(Bob, page.key, page.serial, row.act, string.Empty, out _);
-                w.Play(Bob, "treat:t" + patient.id, 0f);
-            }
-            Check(!patient.body.NeedsDoctor && patient.goesAt > 0d, "and goes home after the treatment");
+            CareCase chart = w.Medical.CaseOf("t" + patient.id);
+            chart.allergy = null;
+            Cure(w, chart, 0f);
+            Check(chart.Solved && patient.goesAt > 0d, "and goes home after the treatment");
             w.rig.Pass(40f);
             Check(!System.Linq.Enumerable.Contains(w.Medical.TownPatients, patient), "the bed is free again");
         }
@@ -276,7 +272,7 @@ namespace CityGame.Medical.EditorTools
             Check(!rig.Read(Bob, "hospitalchief").Contains("Hire"), "nobody else hires");
             rig.Choose(Ann, "hospitalchief", "Hire");
             Check(rig.life.HasJob(2, Jobs.Doctor), "the chief hires");
-            rig.Choose(Ann, "hospitalchief", "Let go");
+            rig.Choose(Ann, "hospitalchief:doctor.2", "Let go");
             Check(!rig.life.HasJob(2, Jobs.Doctor), "and lets go");
             rig.now = rig.now.AddDays(rules.chief_absent_days + 2);
             rig.Pass(70f);

@@ -51,6 +51,12 @@ namespace CityGame.Life
         /// <summary>A picture of a body, with how bad every part is (0 to 3, head, chest, arms, legs). Empty: nothing to draw.</summary>
         public int[] scan = new int[0];
 
+        /// <summary>The window asks for the same page again after this many seconds, as long as it is open. 0: never.</summary>
+        public float refresh;
+
+        /// <summary>The screen beside a hospital bed.</summary>
+        public MonitorView monitor = new MonitorView();
+
         /// <summary>The wires of a car, drawn above the choices. No left side: nothing to draw.</summary>
         public WireView wires = new WireView();
 
@@ -71,6 +77,23 @@ namespace CityGame.Life
             rows.Add(new MenuRow { text = line, act = act, icon = item.icon, colour = item.colour });
             return this;
         }
+    }
+
+    /// <summary>The numbers on the screen beside a hospital bed, and how the line has to look.</summary>
+    [Serializable]
+    public sealed class MonitorView
+    {
+        public bool on;
+        public int pulse;
+        public int high;
+        public int low;
+        public int oxygen;
+        public int breath;
+        public float heat;
+
+        /// <summary>0 normal, 1 irregular, 2 chaos, 3 a flat line.</summary>
+        public int rhythm;
+        public bool alarm;
     }
 
     /// <summary>Loose wires on the left and contacts on the right (numbers of <see cref="WireBook"/>), how many are joined, and the seconds that are left.</summary>

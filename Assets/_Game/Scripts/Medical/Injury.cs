@@ -29,7 +29,16 @@ namespace CityGame.Medical
     {
         None = 0,
         Stomach = 1,
-        Cold = 2
+        Cold = 2,
+
+        /// <summary>From a long time in cold rain.</summary>
+        Flu = 3,
+
+        /// <summary>A cold or the flu that went on in the rain.</summary>
+        Pneumonia = 4,
+
+        /// <summary>A bad wound that no doctor looked at for a long time.</summary>
+        WoundInfection = 5
     }
 
     /// <summary>One thing that is wrong with somebody. At most one of a kind on every part of the body: a second one makes it worse.</summary>
@@ -303,7 +312,15 @@ namespace CityGame.Medical
 
         public static string Of(Sickness sickness)
         {
-            return sickness == Sickness.Stomach ? "Stomach ache" : sickness == Sickness.Cold ? "A cold" : string.Empty;
+            switch (sickness)
+            {
+                case Sickness.Stomach: return "Stomach ache";
+                case Sickness.Cold: return "A cold";
+                case Sickness.Flu: return "Flu";
+                case Sickness.Pneumonia: return "Pneumonia";
+                case Sickness.WoundInfection: return "An infected wound";
+                default: return string.Empty;
+            }
         }
 
         public static string Minutes(float seconds)

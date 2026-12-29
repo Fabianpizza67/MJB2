@@ -57,6 +57,9 @@ namespace CityGame.Life
                         data[i] = 0.3f * (Mathf.Sin(6.283f * 82f * t) + 0.6f * Mathf.Sin(6.283f * 123.5f * t) + 0.3f * Mathf.Sin(6.283f * 165f * t)) * Mathf.Clamp01(t * 8f)
                             * Mathf.Clamp01((seconds - t) * 3f);
                         break;
+                    case "beep":
+                        data[i] = 0.35f * Mathf.Sin(6.283f * 880f * t) * Mathf.Clamp01(t * 400f) * Mathf.Clamp01((0.09f - t) * 200f);
+                        break;
                     default:
                         data[i] = 0.3f * Mathf.Sin(6.283f * 660f * t) * Mathf.Exp(-t * 14f);
                         break;

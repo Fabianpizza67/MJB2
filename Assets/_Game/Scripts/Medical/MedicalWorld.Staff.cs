@@ -210,9 +210,10 @@ namespace CityGame.Medical
             if (wait > 0d)
             {
                 page.Line("You follow the course for doctors. The exam is in " + BodyText.Minutes((float)wait) + ".");
-                page.Line("Lesson 1: scan first, and treat what bleeds before anything else.");
-                page.Line("Lesson 2: stitch cuts, set broken bones, bandage bruises. Press when the needle is in the green part.");
-                page.Line("Lesson 3: a treatment that is done well heals twice as fast.");
+                page.Line("Lesson 1: stop what bleeds, then ask, examine and test. Write down what you think it is.");
+                page.Line("Lesson 2: everything you need is in the medical handbook: what it is, which medicine and how much, and every step of an operation.");
+                page.Line("Lesson 3: press when the needle is in the green part. Good hands heal twice as fast.");
+                page.Button("Read the medical handbook", "book");
                 return;
             }
             page.Button("Do the exam for doctors", "exam");
@@ -224,6 +225,9 @@ namespace CityGame.Medical
             DoctorPaper p = PaperOf(me);
             switch (act)
             {
+                case "book":
+                    life.GoTo("handbook");
+                    return null;
                 case "course":
                     if (p.courseAt.HasValue)
                     {
@@ -325,7 +329,8 @@ namespace CityGame.Medical
         {
             life.AddMenu("doctorexam", (p, a) => exams.ContainsKey(p.owner) && life.CanReach(p.client, DeskKind.HospitalDesk) ? null : "The exam is at the reception.", ExamPage, (p, a, act, t) => ExamAct(p, act));
             life.AddMenu("hospitallocker", (p, a) => life.CanReach(p.client, DeskKind.HospitalLocker) ? life.Blocked(p.client) : "Walk up to the lockers first.", LockerPage, (p, a, act, t) => LockerAct(p, act));
-            life.AddMenu("hospitalchief", (p, a) => life.CanReach(p.client, DeskKind.HospitalChief) ? life.Blocked(p.client) : "Walk up to the desk first.", OfficePage, (p, a, act, t) => OfficeAct(p, act));
+            life.AddMenu("hospitalchief", (p, a) => life.CanReach(p.client, DeskKind.HospitalChief) ? life.Blocked(p.client) : "Walk up to the desk first.", OfficePage, OfficeAct);
+            life.AddMenu("hospitalstore", (p, a) => IsStaffJob(MyJob(p)) && (life.CanReach(p.client, DeskKind.HospitalChief) || life.CanReach(p.client, DeskKind.HospitalLocker)) ? life.Blocked(p.client) : "The store is only for people who work here.", StorePage, (p, a, act, t) => StoreAct(p, a, act));
         }
 
         private MenuPage ExamPage(LifePlayer player, string arg)
@@ -377,12 +382,15 @@ namespace CityGame.Medical
             if (player.duty != job)
             {
                 page.text = "Put on your white coat and start your work.";
-                return page.Button("Start work", "start");
+                page.Button("Start work", "start");
+                CardRows(player, page);
+                return page;
             }
             page.text = "At work today: " + life.MinutesToday(player.owner, job) + " minutes. Pay for today so far: " + Money.Format(PayFor(player.owner, job, DutchTime.Day(life.Now())))
                 + ", from " + life.config.jobs.minutes_needed + " minutes on.";
-            page.Line("Patients are in the ward and the treatment rooms. An emergency in town shows on your screen: take an ambulance.");
+            page.Line("New patients come to the emergency room. An emergency in town shows on your screen: take an ambulance.");
             page.Button("Put an ambulance in front of the door", "ambulance");
+            CardRows(player, page);
             return page.Button("Stop work", "stop");
         }
 
@@ -399,83 +407,13 @@ namespace CityGame.Medical
                 case "stop":
                     DropPatients(player);
                     return player.duty == job ? life.ClockOut(player) : null;
+                case "store":
+                case "book":
+                    life.GoTo(act == "book" ? "handbook" : "hospitalstore");
+                    return null;
                 case "ambulance": return AtWork(player) ? BringAmbulance() : null;
                 default: return null;
             }
-        }
-
-        private MenuPage OfficePage(LifePlayer player, string arg)
-        {
-            long chief = Chief();
-            MenuPage page = new MenuPage { title = "Chief of the hospital" };
-            if (chief != player.owner)
-            {
-                page.text = chief == 0 ? "The hospital has no chief now." : life.NameOf(chief) + " is the chief of the hospital and decides who works here.";
-                return page;
-            }
-            DoctorPaper mine = PaperOf(chief);
-            page.text = "Your pay: " + Money.Format(PayFor(chief, Jobs.Chief, string.Empty)) + " a day. It grows with every day you work, up to " + Money.Format(Rules.chief_most_cents)
-                + ". Days as chief: " + mine.chiefDays + ".";
-            foreach (DoctorPaper p in papers.Values)
-            {
-                if (p.askedAt.HasValue)
-                {
-                    page.Line(life.NameOf(p.owner) + " wants to work here.");
-                    page.Button("Hire " + life.NameOf(p.owner), "hire " + p.owner);
-                    page.Button("Say no to " + life.NameOf(p.owner), "refuse " + p.owner, true);
-                }
-            }
-            List<long> doctors = life.With(Jobs.Doctor);
-            page.Line(doctors.Count == 0 ? "No doctors work here yet." : "Doctors:");
-            for (int i = 0; i < doctors.Count; i++)
-            {
-                DoctorPaper p = PaperOf(doctors[i]);
-                page.Button("Let go: " + life.NameOf(doctors[i]) + " (" + p.days + " days, last: " + (p.lastDay.Length > 0 ? p.lastDay : "never") + ")", "fire " + doctors[i], true);
-            }
-            return page.Button("Stop as chief and become a doctor again", "resign", true);
-        }
-
-        private string OfficeAct(LifePlayer player, string act)
-        {
-            if (Chief() != player.owner)
-            {
-                return null;
-            }
-            if (act == "resign")
-            {
-                NoLongerChief(player.owner);
-                return "You are a doctor again.";
-            }
-            string[] parts = act.Split(' ');
-            if (parts.Length != 2 || !long.TryParse(parts[1], out long owner))
-            {
-                return null;
-            }
-            DoctorPaper p = PaperOf(owner);
-            if (parts[0] == "fire" && life.HasJob(owner, Jobs.Doctor))
-            {
-                StopJob(owner, Jobs.Doctor);
-                life.TellOwner(owner, "You do not work in the hospital any more.");
-                return life.NameOf(owner) + " does not work here any more.";
-            }
-            if (!p.askedAt.HasValue)
-            {
-                return null;
-            }
-            if (parts[0] == "refuse")
-            {
-                p.askedAt = null;
-                Keep(p);
-                life.TellOwner(owner, "The chief of the hospital said no this time.");
-                return "You said no.";
-            }
-            if (life.GovernmentJob(owner) != null)
-            {
-                return "They have another government job now.";
-            }
-            Hire(owner);
-            life.TellOwner(owner, "You are hired as a doctor! Your work clothes are in the lockers of the hospital.");
-            return "Hired.";
         }
 
         private void NoLongerChief(long owner)

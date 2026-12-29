@@ -3705,3 +3705,27 @@ The request pointed to earlier decisions about the hospital, drugs and dying in 
 - **The lifts are real for whoever uses them, but no cabin travels.** Every floor has the same cabin. The door shuts, it takes 2.2 seconds a floor, and everybody in the cabin stands at the same spot in the cabin on the other floor. A moving floor under networked players would shake and could drop somebody. The door waits for whoever stands in it, and there are always the stairs.
 - **Doors with staff behind them** (laboratory, operating rooms, staff rooms, office) open for doctors and the police, and for everybody from the inside.
 - **All ways through the walls are in one list** (`HospitalPlan.cs`): walls, doors, signs and rails come from it. A new test walks from the stairs to every bed, desk, lift and room on every floor, through everything that is solid.
+
+### Part 3 - Medicine
+- **One set of books for everything.** 38 conditions, 21 medicines, 14 things to do by hand and 9 operations stand in data files (`Medical/Care/*Book*.cs`). The questions, the findings, the tests, the treatment and the handbook all come from the same books, so the handbook is always right. The numbers are simplified for a game, and the handbook says so.
+- **A doctor asks, examines, tests, writes down a diagnosis and treats.** The game never says whether the diagnosis is right; the patient shows it. Curing somebody without the right diagnosis on the chart counts for 80 percent.
+- **X-rays, scans, plaster and operations need their own room.** A nurse pushes the bed there in 10 seconds and the doctor walks. This is the only place where somebody still changes position at once, inside the building. A patient who is done or left alone goes back by themselves, so the only X-ray table never stays blocked.
+- **An operation has 14 to 18 steps under sleep** (wristband, washing, a dose by weight, tools in the right order, counting the swabs, closing) and 8 for the two that are done awake. The page says what is seen, never which tool: that is in the handbook. Bad hands make trouble that has to be solved first.
+- **Patients get weaker with time,** faster with a dangerous condition, slower with oxygen, a drip or nurses only, and not at all when no doctor plays. At zero the heart stops: pushing, a shock or adrenaline, 120 seconds.
+- **People of the town can die; players cannot.** For a player a mistake means 20 percent longer healing (at most 2.5 times) and costs. The highest bill stays 150 euros, so a bad or nasty doctor can never ruin somebody. Players in the street are not getting weaker by this system: that is still the old clock of lying on the ground.
+- **Players can get three new illnesses:** flu (a quarter of the colds), pneumonia (staying in the rain while ill) and an infected wound (a serious cut without a doctor for 25 minutes).
+- **Half of the people who fall in the street need the hospital.** The doctor puts them in the ambulance and drives them to the door. When the ambulance is gone or stands still for ten minutes, they are brought in by somebody else.
+- **The doctor of the town still works** when no player is a doctor, with the same times and prices as before.
+- **The window asks for the page again every 3 seconds** while a chart is open, so numbers and alarms come by themselves. A click in that moment is kept.
+
+### Part 4 - The desk of the chief
+- **The money of the hospital is a number in its books, not an account.** Bills, the pharmacy, the town's payment for treated people (50 euros each) and the daily budget come in, orders go out. Nobody can take it out, so it cannot make or lose money of players.
+- **Normal delivery takes 60 real minutes,** also with the server off, emergency delivery 5 minutes for 2.5 times the price.
+- **Without a chief the town fills the store every ten minutes.** Also when the chief did not work for two days: else the hospital could stand empty for two weeks until the chief is replaced. The doctor of the town uses the same store but goes on when something is empty.
+- **Budget:** two rules in F10, `medical_budget_day_cents` and `medical_budget_normal_cents`. With half of the normal budget bills and pharmacy cost 50 percent more and 30 percent of every order is left out. The defaults are equal, so nothing changes now.
+- **Requests for money** go to the admins until there is a council: `hospitalbudget`, `hospitalbudget yes <number>`, `hospitalbudget no <number>`, also in F10 and the admin app.
+- **Rights** for operating, X-ray and scan, strong medicine and ordering, for every doctor. A new doctor has the first three.
+- **The duty roster** only reminds; it does not force or pay anything. The pager reaches doctors in the game at once, others when they come back.
+- **Database:** migration 041, seven new tables. No existing table changes.
+- **Tests:** a test doctor cures all 38 conditions by the handbook through the real pages without one mistake; wrong doses, allergies, wrong blood, a heart that stops, waking up in an operation, wrong tools, empty shelves, orders over a restart, rights, pager, roster and requests.
+

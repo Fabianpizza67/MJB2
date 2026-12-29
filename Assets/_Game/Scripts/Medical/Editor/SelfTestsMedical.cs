@@ -73,7 +73,7 @@ namespace CityGame.Medical.EditorTools
             public string Play(ulong who, string key, float beside)
             {
                 string last = null;
-                for (int i = 0; i < 12; i++)
+                for (int i = 0; i < 14; i++)
                 {
                     MenuPage page = rig.life.Open(who, key, out string no);
                     if (page == null)
@@ -113,6 +113,7 @@ namespace CityGame.Medical.EditorTools
                 Work();
                 Staff();
                 Stored();
+                CareTests();
             }
             Check(HospitalPlaces.Exists, "there is a hospital on the map");
             Wallets.SetService(null);
@@ -240,6 +241,7 @@ namespace CityGame.Medical.EditorTools
         {
             Ward w = new Ward(Ann);
             w.Medical.InRain = id => true;
+            w.Medical.Rules.flu_percent = 0f;
             w.rig.Pass(60f * 5f);
             Check(w.Body(Ann).sickness == Medical.Sickness.None, "a shower does nothing");
             w.rig.Pass(60f * 9f);

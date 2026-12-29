@@ -19,12 +19,17 @@ namespace CityGame.Medical
         public int bed = -1;
         public Vector3 place;
         public Town.TownAgent agent;
+
+        /// <summary>The ambulance of a player that brings them to the hospital.</summary>
+        public VehicleEntry car;
         public double since;
 
         /// <summary>On the clock of LifeWorld: when they are gone after the treatment; 0 = not treated yet.</summary>
         public double goesAt;
 
-        public Vector3 At => bed < 0 && agent != null && !agent.gone ? agent.now.at : place;
+        public float rideSeconds;
+
+        public Vector3 At => car != null && car.net != null ? car.net.transform.position : bed < 0 && agent != null && !agent.gone ? agent.now.at : place;
     }
 
     /// <summary>Work for doctors when no player is hurt, the ambulances of the hospital, what the corner of the screen says, and the commands for admins.</summary>
@@ -51,10 +56,14 @@ namespace CityGame.Medical
             }
             CheckAmbulances();
             StaffSecond();
+            StoreSecond();
+            RosterSecond();
+            CareSecond();
             double now = life.Clock();
             for (int i = townPatients.Count - 1; i >= 0; i--)
             {
                 TownPatient t = townPatients[i];
+                Riding(t);
                 bool over = t.goesAt > 0d ? now >= t.goesAt : now - t.since > WaitsAtMost || t.bed < 0 && t.agent != null && t.agent.gone;
                 if (over)
                 {
@@ -79,6 +88,7 @@ namespace CityGame.Medical
         private void Gone(TownPatient t)
         {
             townPatients.Remove(t);
+            cases.Remove("t" + t.id);
             life.Town.LetGo(t.agent);
             TaskForDoctors();
         }
@@ -86,7 +96,7 @@ namespace CityGame.Medical
         /// <summary>Somebody of the town needs a doctor. Null when there is no room.</summary>
         public TownPatient NewTownPatient(bool street)
         {
-            TownPatient t = new TownPatient { id = nextPatient, name = Names[life.random.Next(Names.Length)], body = HurtRules.Patient(Rules, life.random), since = life.Clock() };
+            TownPatient t = new TownPatient { id = nextPatient, name = Names[life.random.Next(Names.Length)], body = new BodyState(), since = life.Clock() };
             string where;
             if (street && life.Town.LieInStreet(HospitalPlaces.Hall(out _), 90f, 420f, out t.agent))
             {
@@ -106,6 +116,11 @@ namespace CityGame.Medical
             }
             nextPatient++;
             townPatients.Add(t);
+            // Half of the people in the street have something that can wait for the hospital: they need a ride.
+            Condition condition = ConditionBook.Draw(life.random, t.bed < 0 && life.random.NextDouble() < 0.5d);
+            CareCase chart = CaseOf("t" + t.id);
+            chart.problems.Add(new Problem { condition = condition });
+            chart.strength = 100f - condition.danger * 12f;
             for (int i = 0; i < life.Players.Count; i++)
             {
                 if (AtWork(life.Players[i]))
@@ -121,16 +136,17 @@ namespace CityGame.Medical
         private void TownTreated(string who, LifePlayer doctor)
         {
             TownPatient t = townPatients.Find(p => p.id == long.Parse(who.Substring(1)));
-            if (t == null || t.goesAt > 0d || t.body.NeedsDoctor)
+            if (t == null || t.goesAt > 0d || !CaseOf(who).Solved)
             {
                 return;
             }
             t.goesAt = life.Clock() + GoneAfter;
-            if (t.bed < 0)
+            if (t.bed < 0 && t.car == null)
             {
                 life.Town.StandUp(t.agent);
             }
             LifeChange change = new LifeChange();
+            Earn(change, "town patients", Care.town_patient_cents);
             Note(change, "town", 0, doctor.owner, 0, t.name);
             life.Store(change);
             life.Tell(doctor.client, t.name + ": \"Thank you, doctor!\"");
@@ -204,7 +220,7 @@ namespace CityGame.Medical
                 {
                     nearest = far;
                     place = t.At;
-                    text = t.bed >= 0 ? t.name + " is in " + BedName(t.bed) + "." : t.name + " fell at " + LifeWorld.PlaceName(place) + ". Press Q next to them.";
+                    text = t.bed >= 0 ? t.name + " is in " + BedName(t.bed) + "." : t.car != null ? t.name + " is in your ambulance. Drive to the hospital." : t.name + " fell at " + LifeWorld.PlaceName(place) + ". Press Q next to them.";
                 }
             }
             if (text == null)
@@ -245,6 +261,53 @@ namespace CityGame.Medical
         public bool HasKey(long person, VehicleEntry car)
         {
             return IsAmbulance(car) && AtWork(life.Player(life.ClientOf(person)));
+        }
+
+        /// <summary>From the pavement into the ambulance that a player drives.</summary>
+        private string IntoAmbulance(CareCase c, LifePlayer doctor)
+        {
+            TownPatient t = townPatients.Find(p => "t" + p.id == c.who);
+            if (t == null || t.bed >= 0 || t.car != null || t.goesAt > 0d)
+            {
+                return null;
+            }
+            VehicleEntry near = VehicleService.Exists ? Fleet().Find(a => a.net != null && (a.net.transform.position - t.At).sqrMagnitude < 20f * 20f) : null;
+            if (near == null)
+            {
+                return "There is no ambulance close by. Park it next to them.";
+            }
+            t.car = near;
+            life.Town.TakeAway(t.agent);
+            t.agent = null;
+            life.GoTo(string.Empty);
+            c.Note(life.Now(), "Into the ambulance");
+            TaskForDoctors();
+            return "They lie in the ambulance. Drive to the hospital, the nurses take over at the door.";
+        }
+
+        /// <summary>At the door of the hospital the nurses take over. When the ambulance is gone or stands still for too long, another one brings them.</summary>
+        private void Riding(TownPatient t)
+        {
+            if (t.car == null)
+            {
+                t.rideSeconds = 0f;
+                return;
+            }
+            t.rideSeconds += 1f;
+            bool gone = t.car.net == null || t.rideSeconds > 600f;
+            if (!gone && !HospitalPlaces.AtDoor(t.car.net.transform.position))
+            {
+                return;
+            }
+            int bed = FreeBed(true);
+            bed = bed >= 0 ? bed : FreeBed(false);
+            if (bed < 0)
+            {
+                return;
+            }
+            CareCase c = CaseOf("t" + t.id);
+            PutInBed(c, bed);
+            TellDoctors(c, t.name + " is in " + BedName(bed) + " now.");
         }
 
         private static List<VehicleEntry> Fleet()
@@ -333,15 +396,20 @@ namespace CityGame.Medical
             + "  injure <name> [part] [kind] [1-3]    an injury to try things out (part: head, chest, leftarm, rightarm, leftleg, rightleg; kind: bruise, cut, break, concussion)\n"
             + "  treat <name>                         takes all injuries and sickness away\n"
             + "  makedoctor|makechief <name>          gives the job without a course\n"
-            + "  townpatient [street]                 somebody of the town needs a doctor now\n";
+            + "  townpatient [street]                 somebody of the town needs a doctor now\n"
+            + "  hospitalbudget [yes|no <number>]     the money of the hospital, and what the chief asks for\n";
 
-        public static readonly string[] Commands = { "hospital", "injure", "treat", "makedoctor", "makechief", "townpatient" };
+        public static readonly string[] Commands = { BudgetCommand, "hospital", "injure", "treat", "makedoctor", "makechief", "townpatient" };
 
         public string Admin(string by, string name, List<string> args)
         {
             if (Array.IndexOf(Commands, name) < 0)
             {
                 return null;
+            }
+            if (name == BudgetCommand)
+            {
+                return AnswerBudget(by, args);
             }
             if (name == "hospital")
             {
@@ -424,6 +492,7 @@ namespace CityGame.Medical
             List<string> rows = new List<string>();
             long chief = Chief();
             rows.Add("Chief\t" + (chief != 0 ? life.Person(chief).username + ", " + PaperOf(chief).chiefDays + " days" : "nobody"));
+            rows.Add("Money\t" + Economy.Money.Format(HospitalCents) + (requests.Exists(q => q.state == "open") ? ", the chief asks for more: see hospitalbudget" : string.Empty));
             rows.Add("Doctors\t" + life.With(Jobs.Doctor).Count + ", at work now " + DoctorsAtWork());
             for (int i = 0; i < life.Players.Count; i++)
             {
@@ -441,7 +510,7 @@ namespace CityGame.Medical
             }
             for (int i = 0; i < townPatients.Count; i++)
             {
-                rows.Add(townPatients[i].name + " (town)\t" + (townPatients[i].bed >= 0 ? BedName(townPatients[i].bed) : "in the street") + (townPatients[i].goesAt > 0d ? ", treated" : string.Empty));
+                rows.Add(townPatients[i].name + " (town)\t" + (townPatients[i].bed >= 0 ? BedName(townPatients[i].bed) : "in the street") + (townPatients[i].goesAt > 0d ? ", treated" : string.Empty) + "; " + CaseOf("t" + townPatients[i].id).problems[0].condition.name);
             }
             return string.Join("\n", rows);
         }

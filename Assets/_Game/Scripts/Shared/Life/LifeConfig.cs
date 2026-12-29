@@ -178,6 +178,7 @@ namespace CityGame.Life
         public TransitRules transit = new TransitRules();
         public TownRules town = new TownRules();
         public MedicalRules medical = new MedicalRules();
+        public CareRules care = new CareRules();
         public DrugRules drugs = new DrugRules();
         public GarageRules garage = new GarageRules();
         public DealerRules dealers = new DealerRules();
@@ -274,6 +275,7 @@ namespace CityGame.Life
             transit.Limit();
             town.Limit();
             medical.Limit();
+            care.Limit();
             drugs.Limit();
             AddNewOffences();
             for (int i = 0; law.offences != null && i < law.offences.Length; i++)

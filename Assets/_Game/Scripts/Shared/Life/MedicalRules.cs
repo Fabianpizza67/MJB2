@@ -57,6 +57,14 @@ namespace CityGame.Life
         public float rain_minutes = 12f;
         [Rule(0.5, 240, "minutes that a cold lasts")]
         public float cold_minutes = 8f;
+        [Rule(0, 100, "percent chance that it is the flu instead of a cold")]
+        public float flu_percent = 25f;
+        [Rule(0.5, 240, "minutes that the flu lasts")]
+        public float flu_minutes = 12f;
+        [Rule(0.5, 1440, "minutes that pneumonia or an infected wound lasts without a doctor")]
+        public float pneumonia_minutes = 40f;
+        [Rule(0, 1440, "minutes that a serious cut can be open until it gets infected (0 = never)")]
+        public float infection_minutes = 25f;
 
         // ---------------------------------------------------------------- lying on the ground
 

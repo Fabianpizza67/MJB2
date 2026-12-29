@@ -148,7 +148,8 @@ namespace CityGame.UI
                 buttons = new[]
                 {
                     new[] { "Heal", "treat {0}" }, new[] { "Injure", "?injure {0} {1} {2}" }, new[] { "Make doctor", "?makedoctor {0}" }, new[] { "Make chief", "?makechief {0}" },
-                    new[] { "Patient of the town", "townpatient" }, new[] { "In the street", "townpatient street" }, new[] { "Hospital now", "hospital" }
+                    new[] { "Patient of the town", "townpatient" }, new[] { "In the street", "townpatient street" }, new[] { "Hospital now", "hospital" },
+                    new[] { "Money and requests", "hospitalbudget" }
                 }
             },
             new LifeTab

@@ -20,6 +20,9 @@ namespace CityGame.Medical
                 nextNote = Math.Max(nextNote, row.Long(0) + 1);
             }
             LoadStaff(data);
+            LoadStore(data);
+            LoadChief(data);
+            AddHandbook();
             AddTreatMenus();
             AddStaffMenus();
             life.AddMenu("hospital", (p, a) => life.CanReach(p.client, DeskKind.HospitalDesk) ? life.Blocked(p.client) : "Walk up to the reception first.", ReceptionPage, (p, a, act, t) => ReceptionAct(p, act));
@@ -147,12 +150,12 @@ namespace CityGame.Medical
 
         private int TownDoctorCents(BodyState body)
         {
-            int cents = body.sickness != Sickness.None ? Rules.bill_minor_cents : 0;
+            int cents = body.sickness != Sickness.None ? body.sickness >= Sickness.Pneumonia ? Rules.bill_serious_cents : Rules.bill_minor_cents : 0;
             for (int i = 0; i < body.injuries.Count; i++)
             {
                 cents += body.injuries[i].treated ? 0 : body.injuries[i].Serious ? Rules.bill_serious_cents : Rules.bill_minor_cents;
             }
-            return Mathf.RoundToInt(cents * (1f + Rules.npc_extra_percent * 0.01f));
+            return Priced(Mathf.RoundToInt(cents * (1f + Rules.npc_extra_percent * 0.01f)));
         }
 
         private void CallTownDoctor(MedPerson p)
@@ -170,6 +173,7 @@ namespace CityGame.Medical
         private void TownDoctorDone(MedPerson p)
         {
             Owe(p, TownDoctorCents(p.body));
+            TownDoctorUses(p.body);
             p.townDoctorUntil = 0d;
             p.note = string.Empty;
             p.body.sickness = Sickness.None;
@@ -179,6 +183,33 @@ namespace CityGame.Medical
                 {
                     BodyState.Treat(Rules, p.body.injuries[i], 1f);
                 }
+            }
+        }
+
+        /// <summary>The doctor of the town takes from the same store, but always finds a way when something is gone: nobody gets stuck.</summary>
+        private void TownDoctorUses(BodyState body)
+        {
+            OpenStore();
+            LifeChange change = new LifeChange();
+            for (int i = -1; i < body.injuries.Count; i++)
+            {
+                Condition c = i < 0 ? ConditionBook.Of(body.sickness) : body.injuries[i].treated ? null : ConditionBook.Of(body.injuries[i]);
+                for (int k = 0; c != null && k < c.plan.Length; k++)
+                {
+                    string id = c.plan[k].Substring(c.plan[k].IndexOf(':') + 1);
+                    string[] uses = c.plan[k].StartsWith("med:", StringComparison.Ordinal) ? new[] { id } : c.plan[k].StartsWith("op:", StringComparison.Ordinal) ? OperationBook.Find(id).uses : ProcedureBook.Find(id).uses;
+                    for (int u = 0; u < uses.Length; u++)
+                    {
+                        if (StockOf(uses[u]) > 0)
+                        {
+                            SetStock(change, uses[u], StockOf(uses[u]) - 1);
+                        }
+                    }
+                }
+            }
+            if (!change.Empty)
+            {
+                life.Store(change);
             }
         }
 
@@ -212,7 +243,7 @@ namespace CityGame.Medical
                 // No way out, and no way to die either: somebody who leaves is found and brought to the hospital.
                 p.body.down = false;
                 p.body.Bandage();
-                Owe(p, Rules.bill_visit_cents);
+                Owe(p, Priced(Rules.bill_visit_cents));
                 player.bed = 0;
             }
             if (player.bed < 0)
@@ -314,7 +345,7 @@ namespace CityGame.Medical
                 {
                     return bed < 0 ? "All beds are taken. Please wait a moment." : null;
                 }
-                Owe(p, Rules.bill_visit_cents);
+                Owe(p, Priced(Rules.bill_visit_cents));
                 life.GoTo(string.Empty);
                 IntoBed(player, p, bed);
                 LifePlayer doctor = AnyDoctor();
@@ -395,7 +426,7 @@ namespace CityGame.Medical
             {
                 if (p.body.NeedsDoctor)
                 {
-                    Owe(p, Rules.bill_visit_cents);
+                    Owe(p, Priced(Rules.bill_visit_cents));
                 }
                 life.GoTo(string.Empty);
                 IntoBed(player, p, bed);
@@ -410,16 +441,29 @@ namespace CityGame.Medical
 
         private int PriceOf(string item)
         {
-            return item == Items.FirstAidKit ? Rules.kit_cents : item == Items.Bandage ? Rules.bandage_cents : Rules.pills_cents;
+            return Priced(item == Items.FirstAidKit ? Rules.kit_cents : item == Items.Bandage ? Rules.bandage_cents : Rules.pills_cents);
+        }
+
+        private static string SupplyOf(string item)
+        {
+            return item == Items.FirstAidKit ? SupplyBook.Kits : item == Items.Bandage ? SupplyBook.Bandages : SupplyBook.Pills;
         }
 
         private MenuPage PharmacyPage(LifePlayer player, string arg)
         {
-            MenuPage page = new MenuPage { title = "Pharmacy", text = "A first aid kit stops bleeding and keeps you going, also for somebody else. A bandage only stops bleeding. Pills help against a cold and stomach ache. For the rest there is a doctor." };
+            MenuPage page = new MenuPage { title = "Pharmacy", text = "A first aid kit stops bleeding and keeps you going, also for somebody else. A bandage only stops bleeding. Pills help against a cold, the flu and stomach ache. For the rest there is a doctor." };
+            OpenStore();
             for (int i = 0; i < Shelf.Length; i++)
             {
                 ItemDef def = Items.Find(Shelf[i]);
-                page.Item(def.name + ", " + Economy.Money.Format(PriceOf(def.id)), "buy " + def.id, def);
+                if (StockOf(SupplyOf(def.id)) > 0)
+                {
+                    page.Item(def.name + ", " + Economy.Money.Format(PriceOf(def.id)), "buy " + def.id, def);
+                }
+                else
+                {
+                    page.Line(def.name + ": sold out. New ones are coming.");
+                }
             }
             return page;
         }
@@ -435,12 +479,18 @@ namespace CityGame.Medical
             {
                 return "Your pockets are full.";
             }
+            if (StockOf(SupplyOf(def.id)) < 1)
+            {
+                return "Sold out. New ones are coming.";
+            }
             LifeChange change = new LifeChange();
             string no = life.Pay(player.client, PriceOf(def.id), player.payCash, "Pharmacy", change);
             if (no != null)
             {
                 return no;
             }
+            SetStock(change, SupplyOf(def.id), StockOf(SupplyOf(def.id)) - 1);
+            Earn(change, "pharmacy", PriceOf(def.id));
             life.Items.Give(player.owner, def.id, 1, change);
             life.Items.Done(player.owner, change);
             return "Here you are: " + def.name.ToLowerInvariant() + ". Take it in your hand and use it with the left mouse button.";

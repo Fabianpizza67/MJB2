@@ -73,6 +73,10 @@ namespace CityGame.Medical
                 {
                     return other == null ? "You are not sick." : "They are not sick.";
                 }
+                if (p.body.sickness >= Sickness.Pneumonia)
+                {
+                    return "Pills do not help against that. A doctor has to look at it.";
+                }
                 life.Items.PackOf(player.owner).TakeFrom(slot, 1, change);
                 p.body.sickness = Sickness.None;
                 p.body.cold = 0f;
@@ -121,7 +125,7 @@ namespace CityGame.Medical
             if (other != null)
             {
                 BodyState body = Of(other.owner).body;
-                bool sick = def.id == Items.Pills && body.sickness != Sickness.None;
+                bool sick = def.id == Items.Pills && body.sickness != Sickness.None && body.sickness < Sickness.Pneumonia;
                 bool hurt = def.id != Items.Pills && (body.down || body.Bleeding > 0);
                 other = sick || hurt ? other : null;
             }

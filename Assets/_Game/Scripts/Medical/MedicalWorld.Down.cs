@@ -162,7 +162,7 @@ namespace CityGame.Medical
             }
             p.body.Bandage();
             Raise(player.client, Rules.hospital_health);
-            Owe(p, Rules.bill_visit_cents + (p.byAmbulance ? Rules.bill_ambulance_cents : 0));
+            Owe(p, Priced(Rules.bill_visit_cents + (p.byAmbulance ? Rules.bill_ambulance_cents : 0)));
             p.byAmbulance = false;
             life.Tell(player.client, words);
             int bed = FreeBed(false);
