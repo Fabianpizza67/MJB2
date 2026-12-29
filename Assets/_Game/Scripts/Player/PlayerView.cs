@@ -74,6 +74,17 @@ namespace CityGame.Player
         /// <summary>Current local look yaw in degrees (owner only).</summary>
         public float Yaw => yaw;
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        /// <summary>In a vehicle: how far the view is turned from straight ahead, right is positive (owner only).</summary>
+        public float SeatYaw => float.IsNaN(TestSeatYaw) ? mountYaw : TestSeatYaw;
+
+        /// <summary>Automatic test clients look aside in their seat with this (NaN = use the real look).</summary>
+        public static float TestSeatYaw { get; set; } = float.NaN;
+#else
+        /// <summary>In a vehicle: how far the view is turned from straight ahead, right is positive (owner only).</summary>
+        public float SeatYaw => mountYaw;
+#endif
+
         /// <summary>Current local look pitch in degrees, positive = down (owner only). Sent so others see the head follow.</summary>
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         public float Pitch => float.IsNaN(TestPitch) ? pitch : TestPitch;
@@ -256,7 +267,7 @@ namespace CityGame.Player
                 wasMounted = true;
                 lastMount = mount;
                 Transform eye = mount.EyeAnchor;
-                Show(eye.position, eye.rotation * Quaternion.Euler(pitch, mountYaw, 0f), mount.FieldOfView);
+                Show(eye.position, eye.rotation * Quaternion.Euler(Pitch, SeatYaw, 0f), mount.FieldOfView);
                 return;
             }
             if (wasMounted)

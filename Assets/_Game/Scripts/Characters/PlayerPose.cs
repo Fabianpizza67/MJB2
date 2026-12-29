@@ -14,7 +14,8 @@ namespace CityGame.Characters
     /// Sitting and emotes of one player, and the source of its animation. Everyone receives the seat (2 bytes) and the
     /// emote (1 byte) as network variables, so late joiners see them at once; movement and look come with the state
     /// messages (<see cref="AnimPack"/>). The own player animates at once from its own prediction.
-    /// This file: the state every peer sees and the own player's input. PlayerPose.Server.cs: requests and checks.
+    /// This file: the state every peer sees and the own player's input. PlayerPose.Server.cs: requests and checks. PlayerPose.Look.cs: where
+    /// somebody in a vehicle looks.
     /// </summary>
     public sealed partial class PlayerPose : NetworkBehaviour, IAnimSource
     {
@@ -131,6 +132,11 @@ namespace CityGame.Characters
             if (IsServer)
             {
                 ServerUpdate();
+                ServerLook();
+            }
+            if (IsOwner)
+            {
+                OwnerLook();
             }
             if (IsOwner && seat.Value >= 0 && !standingUp && !UiFocus.IsOpen && moveAction != null)
             {
@@ -258,6 +264,7 @@ namespace CityGame.Characters
                 inputs.seatYaw = mount.SeatYaw;
                 inputs.seatTurn = mount.Vehicle.rotation;
                 inputs.fit = FitIn(mount);
+                LookFromSeat(mount, ref inputs);
                 inputs.velocity = Vector2.zero;
                 inputs.verticalVelocity = 0f;
                 inputs.grounded = true;

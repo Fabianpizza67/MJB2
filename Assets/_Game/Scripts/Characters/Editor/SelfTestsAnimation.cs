@@ -23,6 +23,7 @@ namespace CityGame.Characters.EditorTools
             Continuity();
             Bodies();
             HeadLook();
+            SeatLooks();
             EmotePlayback();
             Levels();
             Network();
@@ -260,6 +261,76 @@ namespace CityGame.Characters.EditorTools
             Advance(a, 1f);
             Check.Check(Mathf.Abs(Mathf.DeltaAngle(a.BodyYaw, 150f)) < 1f && Mathf.Abs(a.HeadYaw) <= Look.HeadYawLimit + Look.SpineYawLimit + 0.01f,
                 "look: seated, the body stays on the seat and the head stays within its limits");
+        }
+
+        /// <summary>In a vehicle: two bytes over the network, the head goes along, the hands stay on the wheel and the head turns with the vehicle.</summary>
+        private static void SeatLooks()
+        {
+            for (int yaw = -150; yaw <= 150; yaw += 25)
+            {
+                ushort p = SeatLook.Pack(yaw, yaw * 0.4f);
+                Check.Check(Mathf.Abs(SeatLook.Yaw(p) - yaw) <= 1.01f && Mathf.Abs(SeatLook.Pitch(p) - yaw * 0.4f) <= 1.01f, "seat look: " + yaw + " degrees survives two bytes");
+            }
+            for (int i = 0; i <= ushort.MaxValue; i += 257)
+            {
+                ushort limited = SeatLook.Limit((ushort)i);
+                Check.Check(Mathf.Abs(SeatLook.Yaw(limited)) <= SeatLook.MostYaw && Mathf.Abs(SeatLook.Pitch(limited)) <= SeatLook.MostPitch, "seat look: whatever a client sends stays a look");
+            }
+            Check.Check(SeatLook.Pack(float.NaN, 0f) == 0 && SeatLook.Pack(0f, 0f) == 0, "seat look: nothing is straight ahead");
+            CityGame.Vehicles.VehicleConfig cars = CityGame.Vehicles.VehicleConfigStore.Current;
+            for (int m = 0; m < cars.models.Length; m += 3)
+            {
+                if (cars.models[m].OpenSeat)
+                {
+                    continue;
+                }
+                CityGame.Vehicles.CabinLayout cabin = new CityGame.Vehicles.CabinLayout(cars.models[m]);
+                for (byte body = 0; body < 3; body++)
+                {
+                    SeatPose fit = new SeatPose();
+                    CityGame.Vehicles.SeatFit.Solve(cabin, 0, body, Vector3.one, fit);
+                    CharacterAnimator a = new CharacterAnimator(1f) { Inputs = Standing() };
+                    a.Inputs.seated = true;
+                    a.Inputs.fit = fit;
+                    a.Inputs.seatTurn = Quaternion.identity;
+                    a.Snap();
+                    float slip = 0f;
+                    for (int side = -1; side <= 1; side += 2)
+                    {
+                        a.Inputs.lookYaw = side * 80f;
+                        Advance(a, 1f);
+                        slip = Mathf.Max(slip, Mathf.Max(fit.Slipped(a.Pose, 0), fit.Slipped(a.Pose, 1)));
+                        Check.Check(Mathf.Abs(a.HeadYaw - side * 80f) < 1f, "seat look: the head turns to the side window");
+                        Check.Check(Quaternion.Angle(a.Pose.rotations[(int)Bone.Spine], fit.pose.rotations[(int)Bone.Spine]) > 5f, "seat look: the upper body goes along a little");
+                    }
+                    Check.Check(slip < 0.05f, "seat look: the hands stay on the wheel in " + cars.models[m].id + " (" + (slip * 100f).ToString("0.0") + " cm)");
+                }
+            }
+            // A bend: the seat turns 60 degrees a second, somebody who looks straight ahead keeps doing that.
+            CharacterAnimator bend = new CharacterAnimator(1f) { Inputs = Standing() };
+            bend.Inputs.seated = true;
+            bend.Snap();
+            float worst = 0f;
+            for (int i = 0; i < 120; i++)
+            {
+                bend.Inputs.seatYaw = Mathf.Repeat(bend.Inputs.seatYaw + 60f * Frame, 360f);
+                bend.Inputs.lookYaw = bend.Inputs.seatYaw;
+                bend.Update(Frame, false);
+                worst = Mathf.Max(worst, Mathf.Abs(bend.HeadYaw));
+            }
+            Check.Check(worst < 0.5f, "seat look: the head does not stay behind in a bend (" + worst.ToString("0.0") + " degrees)");
+            Glance glance = new Glance();
+            glance.Begin(0f);
+            int looks = 0;
+            float before = 0f;
+            for (float t = 0f; t < 120f; t += 0.05f)
+            {
+                glance.Step(t, t > 100f ? 1 : 0);
+                looks += Mathf.Abs(glance.Yaw) > 20f && Mathf.Abs(before) <= 20f ? 1 : 0;
+                before = glance.Yaw;
+                Check.Check(Mathf.Abs(glance.Yaw) <= 70f, "glance: never further than a head turns");
+            }
+            Check.Check(looks >= 5 && looks <= 45, "glance: a driver looks aside now and then (" + looks + " times in two minutes)");
         }
 
         private static void EmotePlayback()

@@ -63,6 +63,7 @@ namespace CityGame.Bikes
                 into.pose.Set(Bone.ForearmLeft, sporty ? -12f : -26f, 0f, 0f);
                 into.pose.Set(Bone.ForearmRight, sporty ? -12f : -26f, 0f, 0f);
                 Pedal(0f, 0f);
+                into.Grip(bodyType);
                 return true;
             }
             into.pose.Set(Bone.Spine, 4f, 0f, 0f);
@@ -75,6 +76,7 @@ namespace CityGame.Bikes
             into.pose.Set(Bone.UpperArmRight, -40f, 0f, 8f);
             into.pose.Set(Bone.ForearmLeft, -42f, 0f, 0f);
             into.pose.Set(Bone.ForearmRight, -42f, 0f, 0f);
+            into.Grip(bodyType);
             return true;
         }
 

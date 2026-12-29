@@ -3774,3 +3774,13 @@ Not published and not deployed.
 - **Complete trucks or none: none.** The computer drives no semis at all. A right bend in the city has a radius of about 6 metres and a 10 metre trailer turns 6.9 metres behind its pin, so it would cut over the pavement and the people on it in every bend, and the "what is ahead" of the traffic only knows one box per vehicle. Vans and box trucks still drive around. The rule is `VehicleModelConfig.InTraffic`.
 - **The picture is safe too:** a town car without a cab never gets an inside, windows or a driver, whatever a server sends.
 - **Player trailers were already right:** a trailer without a truck always has its brake on, and letting go of it puts its speed at zero. New tests let all four kinds stand on a slope of 8% for 20 seconds and push them: they stay, and stop again after the push. A truck without the handbrake and out of P still rolls down a slope with its trailer, like every other vehicle without a handbrake: that is on purpose.
+
+### Heads follow the look
+
+- **Cause:** on foot the look travels with the movement, but whoever sits in a vehicle sends no movement, so the head of the body in the seat was simply told to look straight ahead.
+- **Two bytes from the seat.** The owner sends how far they look to the side and up or down, in steps of 2 degrees, at most ten times a second and only when it changed. The server checks who sends it, the number of messages, that they really sit somewhere, and limits the angles; then everybody sees it, also who comes in later. It only moves a head: nothing in the game is decided with it.
+- **This changes the protocol: 30.** Clients and server have to be replaced together.
+- **How far:** the head up to 70 degrees; the upper body goes along at most 12 degrees in a car or on a bike and 6 on a boat with a wheel or oars. The arms are worked out again so that the hands stay on the wheel, the handlebar or the lap. The view itself may still turn 150 degrees: further than 82 the head stays where it is.
+- **In a bend** the head turns with the vehicle at once. Before, it would have stayed behind a little.
+- **The own camera** cannot see the own body: that body is only drawn as a shadow, in every seat, and that did not change.
+- **Drivers of the computer** look at the road and every few seconds at a mirror, a side window or the dashboard, and over the shoulder on the side of the indicator before they turn. That is only on the screen; the server knows nothing about it.

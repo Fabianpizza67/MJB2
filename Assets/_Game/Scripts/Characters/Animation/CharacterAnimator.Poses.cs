@@ -155,9 +155,11 @@ namespace CityGame.Characters.Animation
         private void LookAround(bool simplified)
         {
             float yaw = Mathf.DeltaAngle(BodyYaw, lookYaw);
-            float limit = Look.SpineYawLimit + Look.HeadYawLimit;
+            bool steers = Inputs.stance == Stance.Helm || Inputs.stance == Stance.Row;
+            float spineLimit = !Inputs.seated ? Look.SpineYawLimit : Inputs.fit != null ? Look.SeatSpineYaw : steers ? Look.BoatSpineYaw : Look.SpineYawLimit;
+            float limit = spineLimit + Look.HeadYawLimit;
             yaw = Mathf.Clamp(yaw, -limit, limit);
-            float spineYaw = simplified ? 0f : Mathf.Clamp(yaw * 0.35f, -Look.SpineYawLimit, Look.SpineYawLimit);
+            float spineYaw = simplified ? 0f : Mathf.Clamp(yaw * 0.35f, -spineLimit, spineLimit);
             float headYaw = Mathf.Clamp(yaw - spineYaw, -Look.HeadYawLimit, Look.HeadYawLimit);
             float pitch = Mathf.Clamp(lookPitch, -Look.MaxPitch, Look.MaxPitch);
             float spinePitch = simplified ? 0f : Mathf.Clamp(pitch * 0.2f, -8f, 12f);
@@ -166,6 +168,17 @@ namespace CityGame.Characters.Animation
             pose.rotations[(int)Bone.Head] = pose.rotations[(int)Bone.Head] * Quaternion.Euler(headPitch, headYaw, 0f);
             HeadYaw = spineYaw + headYaw;
             HeadPitch = spinePitch + headPitch;
+        }
+
+        /// <summary>The upper body turned a little with the head: the hands stay on the wheel, the handlebar or the lap.</summary>
+        private void HoldOn(bool simplified)
+        {
+            if (simplified || Inputs.fit == null || sitWeight <= 0f)
+            {
+                return;
+            }
+            float free = Smooth(sitWeight) * (1f - Smooth(emoteWeight)) * (1f - stanceWeight);
+            Inputs.fit.Hold(pose, free, free * (1f - Smooth(holdWeight)));
         }
 
         /// <summary>How far the head is turned from the body (degrees), after the limits. For tests.</summary>

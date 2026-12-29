@@ -96,6 +96,7 @@ namespace CityGame.Vehicles
 
             Legs(cabin, rear, pose, hipsLocal, origin, scale, recline);
             Arms(cabin, seat, pose, hipsLocal, origin, scale, hipsTurn);
+            into.Grip(bodyType);
         }
 
         private static float HipHeight(float cushion, float scaleY)

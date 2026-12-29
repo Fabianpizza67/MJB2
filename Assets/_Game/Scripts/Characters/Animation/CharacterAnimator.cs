@@ -36,6 +36,8 @@ namespace CityGame.Characters.Animation
         private const float TurnSpeed = 260f;
         private const float TurnDoneAngle = 4f;
         private const float LookSmoothing = 0.06f;
+        /// <summary>In a vehicle the look of others comes a few times per second: a little softer.</summary>
+        private const float SeatLookSmoothing = 0.11f;
         private const float MaxLookSpeed = 720f;
 
         private readonly PoseBuffer pose = new PoseBuffer();
@@ -71,6 +73,8 @@ namespace CityGame.Characters.Animation
         private float hipsYaw;
         private bool wasCarried;
         private float lastCarry;
+        private bool wasSeated;
+        private float lastSeatYaw;
 
         public CharacterAnimator(float heightScale)
         {
@@ -118,6 +122,8 @@ namespace CityGame.Characters.Animation
             lookYaw = Inputs.lookYaw;
             lookPitch = Inputs.lookPitch;
             hasYaw = true;
+            wasSeated = Inputs.seated;
+            lastSeatYaw = Inputs.seatYaw;
             velocity = Inputs.velocity;
             speed = velocity.magnitude;
             sitWeight = Inputs.seated ? 1f : 0f;
@@ -151,13 +157,22 @@ namespace CityGame.Characters.Animation
                 BodyYaw += carried;
                 lookYaw += carried;
             }
+            if (Inputs.seated && wasSeated)
+            {
+                // The seat turns with its vehicle: the head comes along at once, instead of staying behind in every bend.
+                float turned = Mathf.DeltaAngle(lastSeatYaw, Inputs.seatYaw);
+                BodyYaw += turned;
+                lookYaw += turned;
+            }
+            wasSeated = Inputs.seated;
+            lastSeatYaw = Inputs.seatYaw;
             wasCarried = Inputs.carried;
             lastCarry = Inputs.carryYaw;
             float follow = 1f - Mathf.Exp(-dt / VelocitySmoothing);
             velocity = Vector2.Lerp(velocity, Inputs.velocity, follow);
             speed = velocity.magnitude;
             // The look is smoothed a little: a flick of the mouse turns the head fast, but never in a single frame.
-            float lookFollow = 1f - Mathf.Exp(-dt / LookSmoothing);
+            float lookFollow = 1f - Mathf.Exp(-dt / (Inputs.seated ? SeatLookSmoothing : LookSmoothing));
             float yawStep = Mathf.DeltaAngle(lookYaw, Inputs.lookYaw) * lookFollow;
             lookYaw += Mathf.Clamp(yawStep, -MaxLookSpeed * dt, MaxLookSpeed * dt);
             float pitchStep = (Inputs.lookPitch - lookPitch) * lookFollow;
@@ -187,6 +202,7 @@ namespace CityGame.Characters.Animation
                 }
             }
             LookAround(simplified);
+            HoldOn(simplified);
         }
 
         private void TrackGround(float dt)

@@ -123,6 +123,9 @@ namespace CityGame.Characters.Animation
         public const float TurnBodyAt = 70f;
         public const float HeadYawLimit = 70f;
         public const float SpineYawLimit = 30f;
+        /// <summary>In a car seat or on a saddle: the back stays against the seat and the hands stay where they are.</summary>
+        public const float SeatSpineYaw = 12f;
+        public const float BoatSpineYaw = 6f;
         public const float HeadPitchUp = -45f;
         public const float HeadPitchDown = 55f;
     }
