@@ -46,7 +46,7 @@ namespace CityGame.Life
         public int offers = 9;
 
         /// <summary>A job nobody takes makes room for another one after this long.</summary>
-        public float offer_minutes = 40f;
+        [Rule(1d, 1440d, "Freight jobs: minutes before a job that nobody takes makes room for another")] public float offer_minutes = 40f;
 
         public int start_cents = 4500;
         public int per_km_cents = 3000;
@@ -66,7 +66,7 @@ namespace CityGame.Life
         public int rent_damage_most_cents = 4000;
 
         /// <summary>After the job a hired truck is fetched when nobody sat in it for so long.</summary>
-        public float rent_wait_minutes = 3f;
+        [Rule(0.2d, 120d, "Freight jobs: minutes before a hired truck is fetched after the job")] public float rent_wait_minutes = 3f;
 
         /// <summary>The time for a job. Only counts while the driver is in the city.</summary>
         [Rule(1d, 600d, "Freight jobs: minutes for a job, before the kilometres")] public float start_minutes = 16f;
@@ -75,16 +75,16 @@ namespace CityGame.Life
         [Rule(0d, 100d, "Freight jobs: percent of the pay that lateness can cost at most")] public float late_most_percent = 50f;
 
         /// <summary>So long after the time is up the customer does not want it any more.</summary>
-        public float late_end_minutes = 60f;
+        [Rule(1d, 1440d, "Freight jobs: minutes after the time is up until the customer refuses the load")] public float late_end_minutes = 60f;
 
         /// <summary>A load of which less than this is still good is refused.</summary>
         [Rule(0d, 100d, "Freight jobs: a load below this quality is refused")] public float refuse_below_percent = 25f;
 
         /// <summary>A little damage is not seen: from here on the whole pay is given.</summary>
-        public float whole_from_percent = 95f;
+        [Rule(0d, 100d, "Freight jobs: from this quality on the whole pay is given")] public float whole_from_percent = 95f;
 
         /// <summary>Food in a trailer that does not cool: first nothing happens, then this much is lost every minute.</summary>
-        public float warm_free_minutes = 2f;
+        [Rule(0d, 600d, "Freight jobs: minutes that food stays good without cooling")] public float warm_free_minutes = 2f;
         [Rule(0d, 100d, "Freight jobs: percent of the food that goes bad every minute without cooling")] public float spoil_percent_per_minute = 4f;
 
         /// <summary>What the cooling of a trailer uses.</summary>
@@ -99,23 +99,23 @@ namespace CityGame.Life
 
         /// <summary>Liquid through a hose, and what one hand movement of the receiver takes.</summary>
         public float hose_kg_per_second = 260f;
-        public float unload_seconds = 12f;
+        [Rule(1d, 600d, "Freight jobs: seconds that the receiver needs for one piece")] public float unload_seconds = 12f;
 
         /// <summary>A bad moment with the crane costs this much of the quality.</summary>
-        public float crane_bump_percent = 10f;
+        [Rule(0d, 100d, "Freight jobs: percent of the quality that a bump with the crane costs")] public float crane_bump_percent = 10f;
 
         /// <summary>What a buyer who asks nothing gives for a stolen load, of its pay.</summary>
         [Rule(0d, 100d, "Theft: percent of its pay that a stolen load brings")] public float stolen_percent = 40f;
 
         /// <summary>The same driver is left alone for so long after a theft, and a thief can sell again after the other.</summary>
-        public float victim_wait_hours = 20f;
-        public float thief_wait_hours = 20f;
+        [Rule(0d, 720d, "Theft: hours before a load of the same driver can be stolen again")] public float victim_wait_hours = 20f;
+        [Rule(0d, 720d, "Theft: hours before the same thief can sell a load again")] public float thief_wait_hours = 20f;
 
         /// <summary>A stolen trailer can be fetched back after this long.</summary>
-        public float fetch_minutes = 10f;
+        [Rule(0d, 1440d, "Theft: minutes before a stolen trailer can be fetched back")] public float fetch_minutes = 10f;
 
         /// <summary>A job of somebody who stays away is closed after this long, with the deposit back.</summary>
-        public float forget_hours = 72f;
+        [Rule(1d, 8760d, "Freight jobs: hours before the job of somebody who stays away is closed")] public float forget_hours = 72f;
 
         /// <summary>The truck licence. Somebody has to have a driving licence already.</summary>
         public int course_cents = 20000;

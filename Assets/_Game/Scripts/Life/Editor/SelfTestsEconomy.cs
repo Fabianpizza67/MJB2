@@ -145,7 +145,9 @@ namespace CityGame.Life.EditorTools
             Check(all.Count > 150 && wrong.Length == 0, all.Count + " numbers can all be changed and put back:" + wrong);
             // Nothing with money is forgotten: each amount in the file is in this list or, with another name, in the town rules.
             foreach (string name in new[] { "start_money", "jobs_pay", "jobs_daily_cap", "jobs_police_chief_most", "cars_models_zeppa_uno", "cars_used_zeppa_uno", "bikes_bikes_granny", "water_boats_yacht", "housing_flat_rent",
-                "housing_small_flat_price", "company_founding", "company_rent_per_day", "company_vehicles_lindro_vrachter_buy", "goods_bread", "shops_cafe_coffee", "law_offences_speeding", "farm_rent_per_day", "freight_courier_start" })
+                "housing_small_flat_price", "company_founding", "company_rent_per_day", "company_vehicles_lindro_vrachter_buy", "goods_bread", "shops_cafe_coffee", "law_offences_speeding", "farm_rent_per_day", "freight_courier_start",
+                "haul_per_km", "haul_rent_truck", "haul_course", "haul_start_minutes", "haul_offer_minutes", "haul_rent_wait_minutes", "haul_late_end_minutes", "haul_warm_free_minutes", "haul_fetch_minutes", "haul_victim_wait_hours",
+                "haul_thief_wait_hours", "haul_forget_hours", "haul_unload_seconds" })
             {
                 Check(names.Contains(name), "the list has " + name);
             }
