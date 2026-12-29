@@ -175,3 +175,11 @@ Rain on every car window, dry buildings, and a new economy (see [ECONOMY.md](ECO
 - **Look at `life.config.json` on the server first:** blocks that are in it keep their old numbers. Take out `jobs`, `cars`, `company`, `housing` and the others that should follow the new prices, or copy them from `life.config.example.json`. Then look with `townrules` for numbers that were changed in F10 before.
 - New blocks: `start`, `income_tax` and `services`. Without them the server uses the numbers of the game.
 - Going back: see "Going back to before build 23" in [SERVER.md](SERVER.md). Nothing has to be run first.
+
+## Build 24 (protocol 27)
+
+Garages, car dealers, tuning, rides, 112 and things in the boot. **Not published yet.** New messages, so everybody needs the new client **and** the server has to be new: publish the clients first and deploy the server straight after it.
+
+- One migration, by itself at the start of the server: `039_garage_dealer_rides.sql` adds one column and eight tables. Nothing that exists changes.
+- No settings have to change. New blocks are in `life.config.example.json`: `garage`, `dealers`, `rides`, `emergency` and `boot`. New offences and tuning prices are added to an older file by themselves.
+- Going back: see "Going back to before build 24" in [SERVER.md](SERVER.md). Garages and car dealers have to be closed first.

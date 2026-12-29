@@ -3546,3 +3546,43 @@ The request pointed to earlier decisions about the hospital, drugs and dying in 
 - **On the live server:** money, wallets, shops, cars, homes and companies are the same as before, `townrules` shows the new prices, and every admin address refuses a request without a key or with a wrong one.
 - **Rollback copies:** see SERVER.md. `game.old` became `kept-protocol25-build20-gameold`, `previous5` became `kept-protocol22`, and the oldest nightly was renamed to `kept-city-20261226-040015.sql.gz`. The clients of build 22 are in `Builds\Build-22-kept`.
 - **Not tested:** logging in to the live server with build 23, the update from build 22 by the button, the Mac and Linux clients, the admin app on a phone, and the economy and the rain with real people.
+
+## Build 24: garages, car dealers, rides and 112 (decisions made while unattended, 29 December 2026)
+
+### Part 1 - Garage company
+- **A new kind of company, "garage"**, in the same system as shops and kitchens: founded at the town hall, own account, staff, stock and phone page.
+- **What a car needs is one list** for every garage: the parts with damage, and what somebody ordered from the tuning list. The customer sees the price, pays, and the money waits in the escrow account until the job is done. Not done after 24 hours: the money goes back.
+- **By hand:** the mechanic stands at the car and does three bars. Badly done costs nothing but time: they do it again. The server decides the bars and judges them, so a changed game cannot finish a job by itself. A player who leaves in the middle has done nothing yet.
+- **Parts** come from the harbour as goods of the wholesale, in crates. Damage below 50 of 100 is hammered and needs no part.
+- **Tuning has real effects** in the shared vehicle rules, the same on the server and in the game of the driver. The supercar has its wing from the factory now, with downforce, and keeps its speed: the wing also drags.
+- **Loud exhausts and dark windows** are forbidden by two town rules, `loud_exhausts_allowed` and `dark_windows_allowed`, both 0. An officer sees it on the plate page and can fine it once an hour per car (90 and 75). A council can set the rules to 1 later; then the button is gone.
+- **Towing:** a garage can fetch a car with any car of its mechanic and a tow bar. Nobody came in 10 minutes, or no garage is open: the town brings it, for 75.
+- **The garage of the town** works only when no player mechanic is on duty. It asks 150% and 5 a job on top, and takes 45 seconds for each job.
+
+### Part 2 - Car dealer company
+- **New cars** come from the harbour for 85% of the price in the town, after 10 minutes. That is always more than the 60% that anybody gives for a used one, so no round of buying and selling to the town makes money. A setting below that is refused.
+- **Used cars** are offered by their owner in person, for any price; the dealer accepts or not. A dealer can ask any price up to a million.
+- **A car of a dealer belongs to nobody and stands in the list of its company.** The sale moves money, owner, plate, keys and papers in one transaction, the same way as other sales. So after a crash it is before or after, never half.
+- **Display cars** are the real cars. Who works there drives them where they like within 45 metres, not on the road, and presses "show it here".
+- **Test drives:** 5 minutes, 2,500 metres, 45 seconds out of the car, and a deposit of 50 that comes back. After that, or when the driver leaves the game, the car is back at its place. After a restart of the server too.
+- **A company that stops** sells its cars to the harbour for half of their worth, never more than was paid.
+- The dealer of the town keeps its own display cars and menu.
+
+### Part 3 - Rides
+- **An app, "Rides".** Not a company: whoever has a car, a licence and is not on duty as police or doctor switches it on.
+- **Price:** 3 to start and 2.50 a kilometre, at least 5, at most 100. The server counts the metres that both sit in the car; a jump does not count. When the customer said where they go, a detour is only paid up to 1.8 times the straight line and 500 metres.
+- **Paid from bank to bank** when the customer is out for 15 seconds, or when one of them leaves the game. The customer needs the expected price on the bank before a driver comes. If they spent it meanwhile, the driver gets what is left. It counts as income for the tax.
+- **Waving:** the emote "wave" orders a ride when a driver sits in their car within 120 metres. Without one it is only waving. Getting in as a friend, without order or wave, is free.
+- **No taxis of the town,** as asked. Nobody drives: the app says so.
+
+### Part 4 - 112
+- **112 and 911** work in the Phone app, also written with spaces. There is also an app "112". Without the app the page still opens after calling.
+- **Dispatcher:** an officer or a doctor on duty who switches it on in the 112 app. It is not a job of its own, because a small server would rarely have somebody for it. The caller then has a real voice call, and the dispatcher sees where they are and sends police, an ambulance or both.
+- **Nobody waits for a sleeping dispatcher:** after 25 seconds without help the caller can choose themselves.
+- **Nobody on duty:** a police car or an ambulance of the town drives there.
+- **Calling for nothing** has a fine of its own (100), written by an officer. The game does not judge by itself.
+
+### Part 5 - Boot and the login screen
+- **Boot:** one place for every 50 litres, from 3 in the smallest car to 9 in the family car. Crates take the places of the litres they need. Vans and trucks keep crates only. The things belong to the car: they go along when it is sold, and lie on the ground when it does not exist any more. Whoever can open the car can take them out.
+- **The login screen is not too bright; my pictures of it were.** The check pictures of build 23 were made of the window on a monitor with Windows HDR on, and Windows makes such a window three times brighter (`SDRWhiteLevel` 3000). The menu itself was three times too bright in them as well. With that factor taken out, the login screen has the colours that the game itself draws at that place at half past twelve, within 4 of 255 on the street. So no light was changed. High is brighter by day than build 19, on purpose, since build 20; Low is exactly the same as in build 19.
+- Checking pictures of a window on this computer have to be divided by that factor first.

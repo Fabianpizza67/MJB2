@@ -552,6 +552,14 @@ Numbers in the block `furniture`: `workbench_cents` (18000), `showroom_cents` (8
 
 `town.escape_seconds` (25) and `town.hunt_seconds` (50) in `life.config.json`: somebody has escaped when no officer has seen them for the two together, 75 seconds. For serious crimes the second one counts one and a half times, so 100 seconds. Lower `hunt_seconds` for shorter chases; 0 is about as short as in build 15.
 
+### Garages, car dealers, rides, 112 and boots
+
+Blocks in `life.config.json`: `garage`, `dealers`, `rides`, `emergency` and `boot`. An older file without them uses the numbers of the game. All of them are in F10 too, tab "Money numbers". The town rules `loud_exhausts_allowed` and `dark_windows_allowed` are 0 (forbidden) or 1. `tunecar <plate> <part> <step>` changes a car for free; `closecompany` closes a garage or a car dealer.
+
+### Going back to before build 24
+
+Build 24 (protocol 27) is not published yet. It has migration 039, which adds one column (`vehicles.tuning`) and eight tables. Close all garages and car dealers first (`closecompany`), wait a minute so that waiting payments go back, and stop the server normally. Then put the old server back. Players need build 23 again, because of the protocol. Tuning and things in a boot stay in the database, but are not shown.
+
 ### Going back to before build 23
 
 Build 23 (protocol 26, like build 22) is live since 29 December 2026. `/opt/cityserver.previous` and `/opt/cityserver/game.old` are the server of build 22. It has migration 038, which only adds three tables: `police_papers`, `income_days` and `company_own`. Nothing has to be run first: stop the new server, put the old one back and

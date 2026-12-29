@@ -235,6 +235,24 @@
                 "serious": true
             },
             {
+                "id": "loud_exhaust",
+                "name": "Too loud an exhaust",
+                "cents": 9000,
+                "serious": false
+            },
+            {
+                "id": "dark_windows",
+                "name": "Too dark car windows",
+                "cents": 7500,
+                "serious": false
+            },
+            {
+                "id": "false_call",
+                "name": "Calling 112 for nothing",
+                "cents": 10000,
+                "serious": false
+            },
+            {
                 "id": "unpaid_fine",
                 "name": "Not paying a fine",
                 "cents": 0,
@@ -652,6 +670,102 @@
                 "cents": 880,
                 "town": true,
                 "import_percent": 0.0,
+                "export_percent": 0.0,
+                "export_per_day": 0
+            },
+            {
+                "item": "repair_kit",
+                "cents": 2200,
+                "town": true,
+                "import_percent": 65.0,
+                "export_percent": 0.0,
+                "export_per_day": 0
+            },
+            {
+                "item": "tyre",
+                "cents": 800,
+                "town": true,
+                "import_percent": 75.0,
+                "export_percent": 0.0,
+                "export_per_day": 0
+            },
+            {
+                "item": "lamp_set",
+                "cents": 650,
+                "town": true,
+                "import_percent": 75.0,
+                "export_percent": 0.0,
+                "export_per_day": 0
+            },
+            {
+                "item": "body_panel",
+                "cents": 900,
+                "town": false,
+                "import_percent": 75.0,
+                "export_percent": 0.0,
+                "export_per_day": 0
+            },
+            {
+                "item": "engine_parts",
+                "cents": 1000,
+                "town": false,
+                "import_percent": 75.0,
+                "export_percent": 0.0,
+                "export_per_day": 0
+            },
+            {
+                "item": "car_window",
+                "cents": 800,
+                "town": false,
+                "import_percent": 75.0,
+                "export_percent": 0.0,
+                "export_per_day": 0
+            },
+            {
+                "item": "paint_can",
+                "cents": 1200,
+                "town": false,
+                "import_percent": 75.0,
+                "export_percent": 0.0,
+                "export_per_day": 0
+            },
+            {
+                "item": "tint_film",
+                "cents": 1500,
+                "town": false,
+                "import_percent": 75.0,
+                "export_percent": 0.0,
+                "export_per_day": 0
+            },
+            {
+                "item": "body_kit",
+                "cents": 4500,
+                "town": false,
+                "import_percent": 75.0,
+                "export_percent": 0.0,
+                "export_per_day": 0
+            },
+            {
+                "item": "engine_kit",
+                "cents": 14000,
+                "town": false,
+                "import_percent": 75.0,
+                "export_percent": 0.0,
+                "export_per_day": 0
+            },
+            {
+                "item": "exhaust",
+                "cents": 5000,
+                "town": false,
+                "import_percent": 75.0,
+                "export_percent": 0.0,
+                "export_per_day": 0
+            },
+            {
+                "item": "interior_kit",
+                "cents": 11000,
+                "town": false,
+                "import_percent": 75.0,
                 "export_percent": 0.0,
                 "export_per_day": 0
             }
@@ -1317,5 +1431,117 @@
         "raid_minutes": 10.0,
         "dealing_from": 5,
         "lab_cell_minutes": 10.0
+    },
+    "garage": {
+        "labour_cents": 250,
+        "repair_percent": 100.0,
+        "tuning_percent": 100.0,
+        "tow_cents": 5000,
+        "most_labour_cents": 20000,
+        "most_tow_cents": 50000,
+        "town_percent": 150.0,
+        "town_labour_cents": 500,
+        "town_job_seconds": 45.0,
+        "town_tow_cents": 7500,
+        "town_tow_seconds": 120.0,
+        "tow_wait_minutes": 10.0,
+        "order_hours": 24.0,
+        "reach_metres": 25.0,
+        "part_from_points": 50,
+        "work_rounds": 3,
+        "work_seconds": 2.200000047683716,
+        "work_best_seconds": 0.09000000357627869,
+        "work_good_seconds": 0.20000000298023225,
+        "work_least_percent": 50.0,
+        "paint_cents": 7500,
+        "remove_cents": 1500,
+        "tuning": [
+            {
+                "id": "spoiler_1",
+                "cents": 6000
+            },
+            {
+                "id": "spoiler_2",
+                "cents": 12000
+            },
+            {
+                "id": "spoiler_3",
+                "cents": 20000
+            },
+            {
+                "id": "splitter_1",
+                "cents": 9000
+            },
+            {
+                "id": "skirts_1",
+                "cents": 8000
+            },
+            {
+                "id": "engine_1",
+                "cents": 30000
+            },
+            {
+                "id": "engine_2",
+                "cents": 65000
+            },
+            {
+                "id": "engine_3",
+                "cents": 120000
+            },
+            {
+                "id": "exhaust_1",
+                "cents": 9000
+            },
+            {
+                "id": "exhaust_2",
+                "cents": 16000
+            },
+            {
+                "id": "windows_1",
+                "cents": 5000
+            },
+            {
+                "id": "windows_2",
+                "cents": 9000
+            },
+            {
+                "id": "interior_1",
+                "cents": 18000
+            },
+            {
+                "id": "interior_2",
+                "cents": 26000
+            }
+        ]
+    },
+    "dealers": {
+        "order_percent": 85.0,
+        "order_minutes": 10.0,
+        "most_cars": 12,
+        "stop_percent": 50.0,
+        "most_price_cents": 100000000,
+        "reach_metres": 45.0,
+        "test_minutes": 5.0,
+        "test_metres": 2500.0,
+        "test_out_seconds": 45.0,
+        "test_deposit_cents": 5000
+    },
+    "rides": {
+        "start_cents": 300,
+        "per_km_cents": 250,
+        "least_cents": 500,
+        "most_cents": 10000,
+        "search_metres": 6000.0,
+        "wave_metres": 120.0,
+        "wait_minutes": 5.0,
+        "out_seconds": 15.0
+    },
+    "emergency": {
+        "open_minutes": 15.0,
+        "again_seconds": 20.0
+    },
+    "boot": {
+        "litres_per_place": 50.0,
+        "most_places": 24
     }
 }

@@ -22,6 +22,29 @@ Goal: nobody poor, not everybody rich, and a first car within a few days. All am
 
 Papers for a car: 25. A car loses 1% of its value a day, down to 30%, and damage comes off. Driving licence: 100 for the course and 50 for the test.
 
+**Garages, car dealers and rides** (build 24):
+
+| What | Costs |
+|---|---|
+| Repair at a garage of a player | what the owner asks: at first 100% of the damage (17 cents for every missing point, 17 for a part that is quite gone) and 2.50 of work a job |
+| Repair at the garage of the town | 150% of the damage, 5 a job, and 12.50 for the call. Only when no player mechanic is at work |
+| Towing | 50 at a garage of a player, 75 by the town |
+| Paint | 75 |
+| Spoiler, three steps | 60, 120, 200 |
+| Front splitter, side skirts | 90, 80 |
+| Engine, three steps | 300, 650, 1,200 |
+| Exhaust: sports, loud | 90, 160 |
+| Tinted windows: light, dark | 50, 90 |
+| Interior, two steps | 180, 260 |
+| Taking a part off | 15 |
+| Fine for a loud exhaust, dark windows, a false 112 call | 90, 75, 100 |
+| New car for a car dealer | 85% of the price above |
+| Test drive | free, with a deposit of 50 |
+| Ride with a player | 3 and 2.50 a kilometre, at least 5, at most 100 |
+
+The garage of the town asks 150% for tuning too. Parts at the wholesale: tyre 8, lamps 6.50, body panel 9, engine parts 10, window 8, paint 12, tint film 15, body kit 45, exhaust 50,
+interior kit 110, engine kit 140, before the discount of the wholesale.
+
 | Home | Rent a day | To buy | 20% down | Loan a day, 60 days |
 |---|---|---|---|---|
 | Starter apartment (first home) | free | - | - | - |
@@ -106,6 +129,8 @@ A loan needs an income: the bank lends 1,000 plus 30 days of what somebody earne
 - Everything that can be bought gives at most 60% back, of its worth or of today's new price, whichever is less. Repairing it first brings no extra. A test buys and sells every car.
 - Broke? The food bank gives three free meals a day, the starter apartment is free, and the harbour takes anybody at once: no licence, no course, no money needed.
 - Fines were not changed. The dearest, for a drug lab, is 350, about two days of work.
+- A car dealer pays 85% at the harbour for a car that gives at most 60% at the dealer of the town. The server refuses a setting that closes that gap. A dealer that stops gets at most half of what the cars are worth.
+- Garages, car dealers and rides only move money between players, apart from parts and new cars, which cost money that leaves the game.
 - Hospital and drug prices were not changed. A visit costs at most 150 and never takes the last 100 of somebody. Drugs can earn an evening's pay (at most 20 portions at 5 to the dealer and six
   at 11 on the street, 166 a day without stars), about the same as a side job, with the risk of a fine and a cell. That does not break the targets.
 

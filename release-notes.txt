@@ -1,5 +1,5 @@
-- Rain looks real on every window of the car: drops sit, grow and run, faster when you drive. Inside houses, garages and halls it is dry
-- New prices: a used car for 500, a new one from 900, homes to rent from 15 a day. You keep your money, cars and homes
-- Work pays 100 to 200 a day, more when you work longer. The police has a chief now, with pay that grows
-- Shops of players get more customers, and more again after a week. The wholesale is cheaper
-- New players start with 500 and an old bike. Income tax: 5%, only above 600 a day
+- Start a garage: repair cars by hand, fetch them with a tow bar, and tune them with spoilers, engines, exhausts, windows, interiors and paint
+- Start a car dealer: order new cars, buy and sell used ones for your own price, show them as you like and allow test drives
+- Drive others in your own car with the Rides app, or wave at a driver. The price goes by distance
+- 112 and 911 work: talk to a dispatcher, or choose police or ambulance. They see where you are
+- Put your things in the boot of your car. Watch out: a loud exhaust or dark windows can cost you a fine
