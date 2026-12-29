@@ -40,6 +40,10 @@ namespace CityGame.Life.EditorTools
                 Debug.LogError("Stop Play mode before running the daily life play test.");
                 return;
             }
+            if (Application.isBatchMode)
+            {
+                UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/_Game/Scenes/Neighbourhood.unity");
+            }
             SessionState.SetBool(RunningKey, true);
             EditorApplication.isPlaying = true;
         }
@@ -69,7 +73,7 @@ namespace CityGame.Life.EditorTools
                 await Until(() => CharacterService.Current.Find(Me) != null && CharacterService.Current.Find(Me).inWorld && Mine != null, "own character in the world");
                 // LIFE_PARTS=harbour,law runs only those parts.
                 string parts = Environment.GetEnvironmentVariable("LIFE_PARTS");
-                foreach ((string name, Func<Task> part) in new (string, Func<Task>)[] { ("pockets", Pockets), ("shops", Shops), ("work", Work), ("law", Law), ("harbour", Harbours), ("company", Company), ("kitchen", Kitchen), ("market", Market), ("crates", Crates), ("papers", Contracts), ("farm", Farm), ("cars", Cars), ("phone", Phone) })
+                foreach ((string name, Func<Task> part) in new (string, Func<Task>)[] { ("pockets", Pockets), ("shops", Shops), ("work", Work), ("law", Law), ("harbour", Harbours), ("company", Company), ("kitchen", Kitchen), ("market", Market), ("crates", Crates), ("papers", Contracts), ("farm", Farm), ("cars", Cars), ("haul", Haul), ("phone", Phone) })
                 {
                     if (string.IsNullOrEmpty(parts) || parts.Contains(name))
                     {
@@ -91,6 +95,10 @@ namespace CityGame.Life.EditorTools
                 Debug.LogError(text + "\n - " + string.Join("\n - ", Failures));
             }
             EditorApplication.isPlaying = false;
+            if (Application.isBatchMode)
+            {
+                EditorApplication.Exit(Failures.Count == 0 ? 0 : 1);
+            }
         }
 
         /// <summary>One part; the others still run when it fails.</summary>
@@ -140,8 +148,32 @@ namespace CityGame.Life.EditorTools
             string path = "Logs/life-" + name + ".png";
             File.Delete(path);
             await Frames(4);
+            if (Application.isBatchMode)
+            {
+                WorldPicture(path);
+                return;
+            }
             ScreenCapture.CaptureScreenshot(path);
             await Frames(3);
+        }
+
+        /// <summary>Without a window there is no screen to take a picture of: only the world, without the texts over it.</summary>
+        private static void WorldPicture(string path)
+        {
+            Camera eye = Camera.main;
+            RenderTexture target = new RenderTexture(1280, 720, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+            Texture2D picture = new Texture2D(target.width, target.height, TextureFormat.RGB24, false);
+            eye.targetTexture = target;
+            eye.Render();
+            eye.targetTexture = null;
+            RenderTexture.active = target;
+            picture.ReadPixels(new Rect(0, 0, target.width, target.height), 0, 0);
+            RenderTexture.active = null;
+            Directory.CreateDirectory("Logs");
+            File.WriteAllBytes(path, picture.EncodeToPNG());
+            UnityEngine.Object.Destroy(picture);
+            target.Release();
+            UnityEngine.Object.Destroy(target);
         }
 
         /// <summary>Puts the own player in a building, in the building's own space, and waits for the room.</summary>
