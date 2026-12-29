@@ -104,6 +104,12 @@ namespace CityGame.Vehicles
         /// <summary>Longer than a parking bay: it stands in the truck yard.</summary>
         public bool IsBig => IsSemi || IsTrailer;
 
+        /// <summary>
+        /// The computer may drive it through the town. Not a trailer (nothing pulls it), not a semi (its trailer would cut over the pavement in the narrow
+        /// bends of the city) and nothing without a cab: those belong to the harbour, the farms and players.
+        /// </summary>
+        public bool InTraffic => !HasSiren && !IsBig && !OpenSeat;
+
         /// <summary>none, small (clock, radio and speed), centre (tiles) or big (the same, larger). Empty: what fits the tier.</summary>
         public string screen = string.Empty;
         /// <summary>A digital display behind the steering wheel instead of round dials.</summary>

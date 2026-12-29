@@ -3762,3 +3762,15 @@ The request pointed to earlier decisions about the hospital, drugs and dying in 
 - **On the live server:** accounts, money, shops, homes, apartments, companies and the 20 cars are the same as before; 130 of 135 tables are identical and the others only changed in times and logs (and cars by a quarter of a millimetre in height). Every admin address refuses a request without a key or with a wrong one, the paired phone is still known, and a client with protocol 28 is told to update.
 - **Rollback copies:** see SERVER.md. `game.old` became `kept-protocol27-gameold`, `previous5` became `kept-protocol25-build19`, and the oldest nightly was renamed to `kept-city-20261228-040005.sql.gz`. The clients of build 25 are in `Builds\Build-25-kept`.
 - **Not tested:** logging in to the live server with build 26, the update from build 25 by the button, the Mac and Linux clients, the admin app on a phone, and everything under "Not tried" above.
+
+## Traffic, heads and people in vehicles (decisions made while unattended, 29 December 2026)
+
+Not published and not deployed.
+
+### Trailers in the traffic
+
+- **Cause of the loose trailers:** `TownWorld.OrdinaryModel` took any vehicle without a siren from the list. Since build 25 that list also has trailers, semis, the tractor and the harbour lifter, so a trailer got a lane and drove off like a car.
+- **Cause of the black "I":** within 38 metres (13 on Low) `TownCar` draws the inside of a car and a driver. For a trailer that is a car cabin blown up to the size of the trailer: a black wall in front, one behind and a floor between them. Seen from above that is a capital I. The vehicles of players never had it, because they skip the inside of anything without a cab.
+- **Complete trucks or none: none.** The computer drives no semis at all. A right bend in the city has a radius of about 6 metres and a 10 metre trailer turns 6.9 metres behind its pin, so it would cut over the pavement and the people on it in every bend, and the "what is ahead" of the traffic only knows one box per vehicle. Vans and box trucks still drive around. The rule is `VehicleModelConfig.InTraffic`.
+- **The picture is safe too:** a town car without a cab never gets an inside, windows or a driver, whatever a server sends.
+- **Player trailers were already right:** a trailer without a truck always has its brake on, and letting go of it puts its speed at zero. New tests let all four kinds stand on a slope of 8% for 20 seconds and push them: they stay, and stop again after the push. A truck without the handbrake and out of P still rolls down a slope with its trailer, like every other vehicle without a handbrake: that is on purpose.

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using CityGame.Core.EditorTools;
 using CityGame.Life;
+using CityGame.Vehicles;
 using CityGame.World.Roads;
 using Unity.Collections;
 using Unity.Netcode;
@@ -25,6 +26,7 @@ namespace CityGame.Town.EditorTools
                     return;
                 }
                 rig.Town.Prepare();
+                Models(rig.Town);
                 Pavements(rig.Town.Walks);
                 Lanes(rig.Town.Roads, "roads");
                 Lanes(rig.Town.BikeLanes, "bike lanes");
@@ -43,6 +45,25 @@ namespace CityGame.Town.EditorTools
             SelfTests.Check(TownRules.Share(44, 12, 1, 40, 0) == 0 && TownRules.Share(44, 12, 1, 40, 200) == 88, "town: the percent of an admin counts");
             SelfTests.Check(TownWorld.Bustle(3f) < 0.4f && TownWorld.Bustle(13f) == 1f && TownWorld.Bustle(23f) < 0.6f, "town: quiet at night");
             SelfTests.Check(TownSender.BeatsAt(true, 10f) < TownSender.BeatsAt(true, 90f) && TownSender.BeatsAt(false, 20f) < TownSender.BeatsAt(false, 200f), "town: near is sent more often than far");
+        }
+
+        /// <summary>What drives about in the town can drive alone: no trailers without a truck, no forklifts.</summary>
+        private static void Models(TownWorld town)
+        {
+            VehicleConfig config = VehicleConfigStore.Current;
+            bool[] seen = new bool[config.models.Length];
+            for (int i = 0; i < 4000; i++)
+            {
+                seen[town.OrdinaryModel()] = true;
+            }
+            int kinds = 0;
+            for (int i = 0; i < seen.Length; i++)
+            {
+                VehicleModelConfig m = config.models[i];
+                kinds += seen[i] ? 1 : 0;
+                SelfTests.Check(!seen[i] || !m.IsTrailer && !m.IsSemi && !m.OpenSeat && !m.HasSiren, "traffic: " + m.id + " does not drive about by itself");
+            }
+            SelfTests.Check(kinds > 8, "traffic: still many different cars (" + kinds + ")");
         }
 
         private static void Wire()

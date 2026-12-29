@@ -18,7 +18,7 @@ namespace CityGame.World.EditorTools
 {
     /// <summary>
     /// Pictures of the running game without a window, a sound or a frame rate test. The shots are lines in a text file, so another view needs no new code:
-    /// <c>name | level | hour | clear, rain, storm, wet or fog | x y z | yaw pitch | fov | seconds to wait | person, car, seat or nothing</c>.
+    /// <c>name | level | hour | clear, rain, storm, wet or fog | x y z | yaw pitch | fov | seconds to wait | person, car, town, seat or nothing</c>.
     /// Batch: Unity -batchmode -executeMethod CityGame.World.EditorTools.LookShots.Run -shots file.txt -shotfolder folder (without -quit).
     /// </summary>
     [InitializeOnLoad]
@@ -267,6 +267,16 @@ namespace CityGame.World.EditorTools
                 if (best != null)
                 {
                     Place(eye, best.transform, best.transform.position + Vector3.up * up, back, side);
+                }
+            }
+            else if (words[0] == "town")
+            {
+                CityGame.Town.Scene.TownView view = CityGame.Town.Scene.TownScene.Find(lastTown);
+                if (view != null)
+                {
+                    Place(eye, view.transform, view.transform.position + Vector3.up * up, back, side);
+                    eye.transform.position += Vector3.up * (words.Length > 4 ? Number(words[4]) : 0f);
+                    eye.transform.LookAt(view.transform.position + Vector3.up * up, Mathf.Abs(back) + Mathf.Abs(side) < 1f ? view.transform.forward : Vector3.up);
                 }
             }
             else

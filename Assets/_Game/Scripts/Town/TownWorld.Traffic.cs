@@ -171,20 +171,20 @@ namespace CityGame.Town
             return a;
         }
 
-        /// <summary>Mostly cheap and middle cars, now and then a dear one.</summary>
-        private int OrdinaryModel()
+        /// <summary>Mostly cheap and middle cars and vans, now and then a dear one. Never a loose trailer or anything else that does not drive about alone.</summary>
+        public int OrdinaryModel()
         {
             VehicleConfig config = VehicleConfigStore.Current;
             for (int tries = 0; tries < 20; tries++)
             {
                 int i = random.Next(config.models.Length);
                 VehicleTier tier = config.models[i].Tier;
-                if (!config.models[i].HasSiren && Chance(tier == VehicleTier.Super ? 0.04f : tier == VehicleTier.Top ? 0.3f : 1f))
+                if (config.models[i].InTraffic && Chance(tier == VehicleTier.Super ? 0.04f : tier == VehicleTier.Top ? 0.3f : 1f))
                 {
                     return i;
                 }
             }
-            return 0;
+            return Mathf.Max(0, System.Array.FindIndex(config.models, m => m.InTraffic));
         }
 
         private void MakeBody(TownAgent a, DriveBrain b)

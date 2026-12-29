@@ -35,6 +35,9 @@ namespace CityGame.Town.Scene
         private EngineKind sound;
         private CarDetail detail;
         private bool van;
+
+        /// <summary>A trailer, a tractor or a forklift has no cabin: the inside of a car would stick out of it.</summary>
+        private bool open;
         private Vector2 size;
         private float wheelRadius;
         private float spun;
@@ -115,6 +118,7 @@ namespace CityGame.Town.Scene
             van = Look.kind == TownKind.Ambulance;
             meshes = van ? null : VehicleModelMeshes.Get(Look.variant, Look.paint);
             VehicleModelConfig model = VehicleConfigStore.Current.Model(Look.variant);
+            open = !van && model.OpenSeat;
             sound = van ? EngineKind.SmoothPetrol : EngineVoices.KindOf(model);
             Vector3 box3 = van ? new Vector3(2f, 2.5f, 5.6f) : new Vector3(model.width, model.height, model.length);
             size = new Vector2(box3.x + 0.3f, box3.z + 0.3f);
@@ -127,13 +131,13 @@ namespace CityGame.Town.Scene
             }
             body.GetComponent<MeshRenderer>().sharedMaterial = van ? IslandWorld.Material : materials.body;
             glass.sharedMaterial = materials.glass;
-            glass.enabled = !van;
+            glass.enabled = !van && !open;
             inside.sharedMaterial = van ? IslandWorld.Material : materials.interior;
             if (van)
             {
                 inside.GetComponent<MeshFilter>().sharedMesh = AmbulanceMesh.Inside;
             }
-            if (!van)
+            else if (!open)
             {
                 glass.GetComponent<MeshFilter>().sharedMesh = meshes.glass;
                 InteriorMeshes cabin = InteriorMeshes.Get(Look.variant, default, InteriorMeshes.DetailFor(false));
@@ -212,7 +216,7 @@ namespace CityGame.Town.Scene
                 Wheels(speed, turn, dt);
             }
             // The windows of the ambulance are painted: only who lies in it sees the inside.
-            bool near = van ? Life.RideMount.Inside == Look.id : Distance < InsideMetres[(int)QualityTier.Current];
+            bool near = van ? Life.RideMount.Inside == Look.id : !open && Distance < InsideMetres[(int)QualityTier.Current];
             if (inside.enabled != near)
             {
                 inside.enabled = near;

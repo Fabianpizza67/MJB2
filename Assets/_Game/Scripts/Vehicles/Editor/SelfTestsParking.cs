@@ -208,6 +208,19 @@ namespace CityGame.Vehicles.EditorTools
             parked.Unattend(false);
             Roll(parked, 8f, false, false);
             Check(parked.State.position.magnitude < 0.3f, "in P it stays on the slope too");
+            foreach (string id in new[] { "trailer_box", "trailer_flat", "trailer_fridge", "trailer_tank" })
+            {
+                // As the server leaves it when the plate opens: out of gear, and its own brake always on (VehicleNet.ServerUpdate).
+                VehicleSimulator loose = new VehicleSimulator(VehicleConfigStore.Tuning(VehicleConfigStore.Current.ModelIndex(id), 3), hill);
+                VehicleAuthority trailer = new VehicleAuthority(loose, s);
+                Roll(trailer, 20f, true, false);
+                Check(trailer.State.position.magnitude < 0.3f && trailer.State.velocity.magnitude < 0.05f, id + ": uncoupled on a slope it stays (" + trailer.State.position.magnitude.ToString("0.00") + " m)");
+                trailer.Push(new Vector2(0.4f, 1.5f));
+                Roll(trailer, 6f, true, false);
+                Vector3 pushed = trailer.State.position;
+                Roll(trailer, 10f, true, false);
+                Check(pushed.magnitude < 2f && (trailer.State.position - pushed).magnitude < 0.05f, id + ": after a push it stops again (" + pushed.magnitude.ToString("0.00") + " m)");
+            }
         }
 
         private static void Manual()
