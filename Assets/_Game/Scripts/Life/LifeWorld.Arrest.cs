@@ -90,6 +90,10 @@ namespace CityGame.Life
         /// <summary>From now on this person comes along: on their feet, in somebody's arms, or on a stretcher. Null when it worked.</summary>
         public string TakeAlong(LifePlayer officer, LifePlayer target, bool stretcher)
         {
+            if (target.Riding)
+            {
+                return "The town takes care of them already.";
+            }
             for (int i = 0; i < list.Count; i++)
             {
                 if (list[i].escortedBy == officer.client)
@@ -164,13 +168,15 @@ namespace CityGame.Life
             return best;
         }
 
-        public Detention Detain(long owner, string reason, float minutes, string officer, bool alwaysPrison)
+        /// <param name="direct">For admins: in the cell at once, without a ride.</param>
+        public Detention Detain(long owner, string reason, float minutes, string officer, bool alwaysPrison, bool direct = false)
         {
             Detention old = DetentionOf(owner);
             if (old != null)
             {
                 Close(old);
             }
+            Town.EndRide(ClientOf(owner));
             int station = alwaysPrison || minutes > 10f ? 0 : FreeStationCell();
             Detention d = new Detention
             {
@@ -204,7 +210,10 @@ namespace CityGame.Life
             Items.Done(owner, change);
             if (player != null)
             {
-                Place(player.client, LawRooms.Cell(d.cell), 0f);
+                if (direct || !Transport(player, d))
+                {
+                    IntoCell(player, d);
+                }
                 Tell(player.client, "You are detained for " + Mathf.CeilToInt(minutes) + " minutes: " + d.reason + ". The time also runs when you are not playing.");
                 Notify(owner, LifeView.Task);
                 Notify(owner, LifeView.Phone);
@@ -237,7 +246,7 @@ namespace CityGame.Life
             LifePlayer player = Player(ClientOf(owner));
             if (player != null)
             {
-                Place(player.client, d.place == Detention.InPrison ? LawRooms.PrisonGate : LawRooms.StationFront, 0f);
+                SetFree(player, d);
                 Tell(player.client, text);
                 Notify(owner, LifeView.Task);
                 Notify(owner, LifeView.Phone);
@@ -299,6 +308,12 @@ namespace CityGame.Life
         private void LawLeave(LifePlayer player)
         {
             LetGoAll(player);
+            Town.EndRide(player.client);
+            if (IsDetained(player.owner))
+            {
+                // The time runs on, and they are in the cell when they come back.
+                player.cuffed = false;
+            }
             if (player.cuffed)
             {
                 // Pulling the plug is no way out of an arrest.
@@ -337,11 +352,7 @@ namespace CityGame.Life
                 }
                 else if (d != null && here.HasValue)
                 {
-                    if (!InCell(d, here.Value))
-                    {
-                        Place(player.client, LawRooms.Cell(d.cell), 0f);
-                        Tell(player.client, "You have to stay here until your time is over.");
-                    }
+                    PrisonerSecond(player, d, here.Value);
                     // There is food in a cell.
                     Citizen c = Of(player.owner);
                     c.hunger = Mathf.Max(c.hunger, 30f);

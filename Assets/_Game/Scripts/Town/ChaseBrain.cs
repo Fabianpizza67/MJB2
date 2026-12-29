@@ -37,6 +37,9 @@ namespace CityGame.Town
         public Vector3? look;
         public double lookUntil;
 
+        /// <summary>It brings somebody to a door that no lane goes past: calmly, over the last bit of road.</summary>
+        public Vector3? drop;
+
         /// <summary>Officers in the car besides the driver, who always stays behind the wheel.</summary>
         public int crew = Crew;
         public const int Crew = 2;

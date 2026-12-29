@@ -213,10 +213,11 @@ namespace CityGame.Town.EditorTools
             SelfTests.Check(t.rig.life.IsDetained(1), "chase: whoever stops in the end is arrested");
             town.LookForMovers = list => { };
             Pass(t, 60f);
+            TownRide ride = town.RideOf(LifeRig.Ann);
             int waits = 0;
             foreach (TownAgent a in town.Agents)
             {
-                waits += a.busy ? 1 : 0;
+                waits += a.busy && (ride == null || ride.car != a && ride.leader != a) ? 1 : 0;
             }
             SelfTests.Check(town.OpenCases == 0 && waits == 0, "chase: afterwards everybody goes back to work (" + waits + " do not)");
             t.rig.life.Admin("test", "release", new System.Collections.Generic.List<string> { "Ann" });

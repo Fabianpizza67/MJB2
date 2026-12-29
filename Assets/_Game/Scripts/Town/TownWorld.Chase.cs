@@ -32,8 +32,8 @@ namespace CityGame.Town
             {
                 return;
             }
-            bool parked = b.blocks || b.work == null && !b.returns || now < b.waitsUntil && !b.returns;
-            Vector3 goal = parked || b.work == null && !b.returns ? a.now.at : b.returns ? LaneAhead(a) : b.look ?? b.work.lastPlace;
+            bool parked = b.blocks || b.work == null && !b.returns && !b.drop.HasValue || now < b.waitsUntil && !b.returns;
+            Vector3 goal = !b.returns && b.drop.HasValue ? b.drop.Value : parked || b.work == null && !b.returns ? a.now.at : b.returns ? LaneAhead(a) : b.look ?? b.work.lastPlace;
             if ((b.thinkIn -= dt) <= 0f)
             {
                 b.thinkIn = ThinkSeconds;
@@ -54,7 +54,7 @@ namespace CityGame.Town
             a.now.yaw = b.state.yaw;
             a.now.speed = Mathf.Abs(b.state.speed);
             a.drive.speed = a.now.speed;
-            int lamps = b.returns ? 0 : TownLamps.Blue;
+            int lamps = b.returns || b.drop.HasValue ? 0 : TownLamps.Blue;
             lamps |= b.work != null && b.work.step == CaseStep.Chase ? TownLamps.Siren : 0;
             lamps |= command.brake || a.now.speed < 0.3f ? TownLamps.Brake : 0;
             a.now.extra = (byte)lamps;
@@ -91,7 +91,7 @@ namespace CityGame.Town
             // The sharper what comes, the slower; and slower close to the end.
             float top = Mathf.Lerp(ChaseBrain.Spec.topSpeed * Mathf.Lerp(0.55f, 1f, b.effort), 6.5f, Mathf.Clamp01((Mathf.Max(bend, Mathf.Abs(angle)) - 4f) / 50f));
             top = Mathf.Min(top, Mathf.Sqrt(2f * 6.5f * Mathf.Max(0f, end - keep)) + TargetSpeed(b));
-            top = b.returns ? Mathf.Min(top, 9f) : top;
+            top = b.returns ? Mathf.Min(top, 9f) : b.drop.HasValue ? Mathf.Min(top, 12f) : top;
             top = Mathf.Min(top, PeopleAhead(a, v));
             b.stuck = Mathf.Abs(v) < 0.5f && top > 1f ? b.stuck + dt : 0f;
             // Turning round in a street: a little back with the wheel the other way, and on.

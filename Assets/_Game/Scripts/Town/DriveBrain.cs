@@ -85,6 +85,9 @@ namespace CityGame.Town
         public bool arrived;
         public bool urgent;
 
+        /// <summary>In a hurry with blue lights but without the siren.</summary>
+        public bool quiet;
+
         public BoxCollider body;
     }
 

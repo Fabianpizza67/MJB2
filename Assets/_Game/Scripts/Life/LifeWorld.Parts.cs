@@ -163,6 +163,7 @@ namespace CityGame.Life
             Races.Second();
             Drugs.Second();
             Medical.Second();
+            Town.RidesSecond();
         }
 
         partial void AtSpot(LifePlayer player, int spot, ref string answer)
@@ -219,6 +220,8 @@ namespace CityGame.Life
             Detention d = DetentionOf(player.owner);
             string more = d != null ? "Detained: " + UnityEngine.Mathf.CeilToInt((float)(d.until - Now()).TotalMinutes) + " minutes left"
                 : player.doing == null ? string.Empty : player.doing.kind == "steal" ? "Picking a pocket. Stay behind them." : "Robbery: stay at the counter with the gun in your hand.";
+            string ride = d != null ? Town.RideText(player.client) : string.Empty;
+            more = ride.Length > 0 ? ride + ".\n" + more : more;
             more = more.Length > 0 ? more : Town.CaseText(player.client);
             view.text += (view.text.Length > 0 && more.Length > 0 ? "\n" : string.Empty) + more;
         }

@@ -41,6 +41,10 @@ namespace CityGame.Life
         /// <summary>0 = none, else the number of the hospital bed plus one.</summary>
         public byte bed;
 
+        /// <summary>The officer, medic or car of the town that somebody goes along with, and how (see RideSeat).</summary>
+        public ushort rideId;
+        public Town.RideSeat rideSeat;
+
         public const byte LimpLeftMark = 1;
         public const byte LimpRightMark = 2;
 
@@ -60,7 +64,7 @@ namespace CityGame.Life
         {
             get
             {
-                if (bed != 0 || Marked(StretcherMark))
+                if (bed != 0 || Marked(StretcherMark) || rideSeat == Town.RideSeat.Stretcher || rideSeat == Town.RideSeat.Rolled)
                 {
                     return Stance.Bed;
                 }
@@ -91,7 +95,8 @@ namespace CityGame.Life
         public bool Equals(LifeStatus other)
         {
             return escortPlusOne == other.escortPlusOne && item == other.item && flags == other.flags && uniform == other.uniform && action == other.action
-                && marks == other.marks && paceChange == other.paceChange && wounds == other.wounds && bed == other.bed;
+                && marks == other.marks && paceChange == other.paceChange && wounds == other.wounds && bed == other.bed
+                && rideId == other.rideId && rideSeat == other.rideSeat;
         }
     }
 }

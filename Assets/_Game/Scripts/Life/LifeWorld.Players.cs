@@ -55,6 +55,11 @@ namespace CityGame.Life
         /// <summary>Whoever carries this player has a stretcher.</summary>
         public bool stretcher;
 
+        /// <summary>With the police or the ambulance of the town: whom or what they go along with, and how.</summary>
+        public ushort rideId;
+        public Town.RideSeat rideSeat;
+
+        public bool Riding { get; set; }
         public bool Led => escortedBy != ulong.MaxValue;
     }
 
@@ -168,7 +173,7 @@ namespace CityGame.Life
             LifeStatus status = new LifeStatus
             {
                 item = plate != null ? (byte)(plate.index + 1) : def != null && flags == 0 ? (byte)(def.index + 1) : (byte)0, flags = flags, uniform = player.uniform, action = player.action,
-                escortPlusOne = player.Led ? player.escortedBy + 1 : 0
+                escortPlusOne = player.Led ? player.escortedBy + 1 : 0, rideId = player.rideId, rideSeat = player.rideSeat
             };
             status.marks |= player.pallet ? LifeStatus.PalletMark : (byte)0;
             Medical.Show(player, ref status);

@@ -122,6 +122,10 @@ namespace CityGame.Medical
 
         private string OutOfBed(LifePlayer player, MedPerson p)
         {
+            if (life.IsDetained(player.owner))
+            {
+                return "You are handcuffed to the bed. The police bring you to your cell when the doctor is done.";
+            }
             int bed = player.bed;
             player.bed = -1;
             p.townDoctorUntil = 0d;
@@ -238,6 +242,7 @@ namespace CityGame.Medical
         private void LeaveHospital(LifePlayer player, MedPerson p)
         {
             life.Town.EndAmbulance(player.client);
+            life.Town.EndRide(player.client);
             if (p.body.down)
             {
                 // No way out, and no way to die either: somebody who leaves is found and brought to the hospital.

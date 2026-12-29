@@ -215,7 +215,7 @@ namespace CityGame.Characters
             inputs.carried = false;
             IPlayerMount mount = controller != null ? controller.Mount : null;
             bool bunk = mount is Vehicles.VehicleSeatMount place && place.Resting;
-            if (bunk || mount is Medical.BedMount || mount is Life.EscortMount lies && lies.Lies)
+            if (bunk || mount is Medical.BedMount || mount is Life.EscortMount lies && lies.Lies || mount is Life.RideMount rides && rides.Lies)
             {
                 // Lying in a bed, on a stretcher or in somebody's arms.
                 inputs.lookYaw = mount.SeatYaw;
@@ -230,6 +230,14 @@ namespace CityGame.Characters
                 // Led by an officer: on their feet, walking along.
                 inputs.lookYaw = escort.SeatYaw;
                 inputs.velocity = escort.Velocity;
+                inputs.verticalVelocity = 0f;
+                inputs.grounded = true;
+                inputs.sprint = false;
+            }
+            else if (mount is Life.RideMount officer && officer.Walks)
+            {
+                inputs.lookYaw = officer.SeatYaw;
+                inputs.velocity = officer.Velocity;
                 inputs.verticalVelocity = 0f;
                 inputs.grounded = true;
                 inputs.sprint = false;

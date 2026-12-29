@@ -48,6 +48,9 @@ namespace CityGame.Town.Scene
         protected override float IdleFrom => (Settings.GraphicsSettings.Instance != null ? Settings.GraphicsSettings.Instance.ViewDistance : 600f) + 25f;
         public override Vector2 Footprint => size;
 
+        /// <summary>The body on its wheels: whoever rides along moves with it.</summary>
+        public Transform Hull => hull;
+
         public void Shadows(bool on)
         {
             hull.GetChild(0).GetComponent<MeshRenderer>().shadowCastingMode = on ? ShadowCastingMode.On : ShadowCastingMode.Off;
@@ -125,7 +128,11 @@ namespace CityGame.Town.Scene
             body.GetComponent<MeshRenderer>().sharedMaterial = van ? IslandWorld.Material : materials.body;
             glass.sharedMaterial = materials.glass;
             glass.enabled = !van;
-            inside.sharedMaterial = materials.interior;
+            inside.sharedMaterial = van ? IslandWorld.Material : materials.interior;
+            if (van)
+            {
+                inside.GetComponent<MeshFilter>().sharedMesh = AmbulanceMesh.Inside;
+            }
             if (!van)
             {
                 glass.GetComponent<MeshFilter>().sharedMesh = meshes.glass;
@@ -204,10 +211,12 @@ namespace CityGame.Town.Scene
             {
                 Wheels(speed, turn, dt);
             }
-            bool near = Distance < InsideMetres[(int)QualityTier.Current] && !van;
+            // The windows of the ambulance are painted: only who lies in it sees the inside.
+            bool near = van ? Life.RideMount.Inside == Look.id : Distance < InsideMetres[(int)QualityTier.Current];
             if (inside.enabled != near)
             {
-                inside.enabled = driver.enabled = near;
+                inside.enabled = near;
+                driver.enabled = near && !van;
             }
             ShowLamps();
             Sound(speed);

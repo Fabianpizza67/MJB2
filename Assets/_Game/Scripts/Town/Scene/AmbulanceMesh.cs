@@ -33,6 +33,120 @@ namespace CityGame.Town.Scene
         public static Mesh Shell => shell != null ? shell : shell = MakeShell().ToMesh("Ambulance_Shell");
         public static Mesh Wheel => wheel != null ? wheel : wheel = MakeWheel().ToMesh("Ambulance_Wheel");
 
+        /// <summary>The middle of somebody on the stretcher. The head is to the front, so they look out of the back windows.</summary>
+        public static readonly Vector3 Patient = new Vector3(-0.38f, 1.3f, -1.35f);
+
+        private static Mesh inside;
+
+        public static Mesh Inside => inside != null ? inside : inside = MakeInside().ToMesh("Ambulance_Inside");
+
+        /// <summary>
+        /// The room in the back. The outside is only painted on one side, so whoever is in here looks through it: where the lining leaves a hole there is a window.
+        /// </summary>
+        private static CityMesh MakeInside()
+        {
+            CityMesh m = New();
+            m.Kind = SurfaceKind.Room;
+            m.Value = 0.85f;
+            const float x = 0.93f;
+            const float low = 0.8f;
+            const float top = 2.3f;
+            const float back = Back + 0.05f;
+            const float front = 0.98f;
+            Color32 lining = new Color32(226, 230, 228, 0);
+            Color32 floor = new Color32(92, 104, 112, 0);
+            Color32 door = new Color32(206, 212, 214, 0);
+            Color32 cupboard = new Color32(196, 206, 214, 0);
+            Color32 orange = new Color32(230, 122, 40, 0);
+            Color32 green = new Color32(40, 132, 92, 0);
+            Box(m, -x, x, low, low + 0.03f, back, front, floor);
+            Box(m, -x, x, top, top + 0.03f, back, front, lining);
+            for (int s = -1; s <= 1; s += 2)
+            {
+                float a = s < 0 ? -x - 0.03f : x;
+                Box(m, a, a + 0.03f, low, top, back, front, lining);
+                Box(m, s < 0 ? -x : x - 0.012f, s < 0 ? -x + 0.012f : x, 1.36f, 1.42f, back, front, green);
+            }
+            // The back doors with their two windows.
+            Box(m, -x, x, low, 1.36f, back - 0.03f, back, door);
+            Box(m, -x, x, 2f, top, back - 0.03f, back, door);
+            Box(m, -x, -0.78f, 1.36f, 2f, back - 0.03f, back, door);
+            Box(m, 0.78f, x, 1.36f, 2f, back - 0.03f, back, door);
+            Box(m, -0.07f, 0.07f, 1.36f, 2f, back - 0.03f, back, door);
+            Box(m, -0.02f, 0.02f, low + 0.05f, 1.36f, back, back + 0.012f, Black);
+            Box(m, 0.1f, 0.24f, 1.12f, 1.17f, back, back + 0.04f, Grey);
+            // The wall to the cab with a hatch to look through.
+            Box(m, -x, x, low, 1.42f, front, front + 0.03f, lining);
+            Box(m, -x, x, 2.02f, top, front, front + 0.03f, lining);
+            Box(m, -x, -0.42f, 1.42f, 2.02f, front, front + 0.03f, lining);
+            Box(m, 0.42f, x, 1.42f, 2.02f, front, front + 0.03f, lining);
+            // The cab beyond it: dashboard, wheel and the back of the driver.
+            Box(m, -0.9f, 0.9f, 1.05f, 1.36f, 1.75f, 2f, Black);
+            Box(m, -0.62f, -0.2f, 1f, 1.66f, 1.12f, 1.3f, new Color32(48, 54, 70, 0));
+            Box(m, -0.51f, -0.31f, 1.68f, 1.94f, 1.14f, 1.32f, new Color32(70, 50, 38, 0));
+            // The stretcher.
+            Box(m, -0.66f, -0.1f, 1.18f, 1.24f, -2.35f, -0.35f, orange);
+            Box(m, -0.64f, -0.12f, 1.24f, 1.28f, -2.3f, -0.4f, White);
+            Box(m, -0.6f, -0.16f, 1.28f, 1.34f, -0.72f, -0.42f, White);
+            Box(m, -0.58f, -0.52f, low, 1.18f, -2f, -0.7f, Grey);
+            Box(m, -0.24f, -0.18f, low, 1.18f, -2f, -0.7f, Grey);
+            // The other side: a seat with the medic, cupboards and things.
+            Box(m, 0.42f, x, low, 1.22f, -1.5f, -0.6f, new Color32(58, 78, 104, 0));
+            Box(m, 0.83f, x, 1.22f, 1.86f, -1.5f, -0.6f, new Color32(58, 78, 104, 0));
+            Medic(m);
+            Box(m, 0.5f, x, low, 2.24f, 0.1f, front, cupboard);
+            for (int i = 0; i < 4; i++)
+            {
+                Box(m, 0.485f, 0.5f, 0.88f + i * 0.34f, 1.18f + i * 0.34f, 0.14f, 0.52f, White);
+                Box(m, 0.485f, 0.5f, 0.88f + i * 0.34f, 1.18f + i * 0.34f, 0.56f, 0.94f, White);
+                Box(m, 0.47f, 0.485f, 1f + i * 0.34f, 1.04f + i * 0.34f, 0.42f, 0.5f, Grey);
+            }
+            Box(m, 0.62f, x, 1.9f, 2.24f, -2.6f, -0.2f, cupboard);
+            Box(m, 0.605f, 0.62f, 1.93f, 2.21f, -2.55f, -1.45f, new Color32(150, 190, 214, 0));
+            Box(m, 0.605f, 0.62f, 1.93f, 2.21f, -1.35f, -0.25f, new Color32(150, 190, 214, 0));
+            Box(m, 0.55f, x, low, 1.3f, -2.6f, -1.75f, cupboard);
+            Box(m, 0.62f, 0.86f, 1.3f, 1.44f, -2.4f, -2.05f, orange);
+            // Oxygen, a drip and the monitor.
+            Box(m, -x, -0.78f, 1.5f, 2.02f, 0.2f, 0.36f, green);
+            Box(m, -x, -0.78f, 1.5f, 2.02f, 0.42f, 0.58f, green);
+            Box(m, -0.72f, -0.7f, 1.95f, 2.3f, -0.95f, -0.93f, Grey);
+            Box(m, -0.77f, -0.65f, 1.76f, 1.97f, -0.98f, -0.9f, new Color32(206, 222, 232, 0));
+            Box(m, -x, -0.76f, 1.52f, 1.84f, -2.2f, -1.76f, Black);
+            m.Kind = SurfaceKind.Lit;
+            Box(m, -0.76f, -0.75f, 1.56f, 1.8f, -2.16f, -1.8f, new Color32(18, 44, 34, 0));
+            for (int i = 0; i < 9; i++)
+            {
+                float high = i == 3 ? 0.15f : i == 4 ? 0.02f : 0.07f;
+                Box(m, -0.75f, -0.745f, 1.6f + high, 1.615f + high, -2.14f + i * 0.036f, -2.105f + i * 0.036f, new Color32(90, 240, 130, 0));
+            }
+            Box(m, -0.3f, 0.3f, top - 0.02f, top, -2.3f, -1.5f, White);
+            Box(m, -0.3f, 0.3f, top - 0.02f, top, -0.9f, -0.1f, White);
+            return m;
+        }
+
+        /// <summary>Somebody who sits with the patient the whole way.</summary>
+        private static void Medic(CityMesh m)
+        {
+            Color32 coat = new Color32(226, 206, 60, 0);
+            Color32 trousers = new Color32(38, 58, 96, 0);
+            Color32 skin = new Color32(198, 152, 122, 0);
+            Color32 hair = new Color32(48, 36, 30, 0);
+            Box(m, 0.5f, 0.76f, 1.22f, 1.74f, -1.26f, -0.84f, coat);
+            Box(m, 0.495f, 0.765f, 1.4f, 1.45f, -1.265f, -0.835f, White);
+            Box(m, 0.2f, 0.62f, 1.22f, 1.37f, -1.24f, -1.09f, trousers);
+            Box(m, 0.2f, 0.62f, 1.22f, 1.37f, -1.01f, -0.86f, trousers);
+            Box(m, 0.2f, 0.33f, 0.86f, 1.22f, -1.24f, -1.09f, trousers);
+            Box(m, 0.2f, 0.33f, 0.86f, 1.22f, -1.01f, -0.86f, trousers);
+            Box(m, 0.58f, 0.68f, 1.74f, 1.8f, -1.1f, -1f, skin);
+            Box(m, 0.52f, 0.72f, 1.8f, 2.04f, -1.14f, -0.96f, skin);
+            Box(m, 0.55f, 0.74f, 1.96f, 2.07f, -1.15f, -0.95f, hair);
+            Box(m, 0.68f, 0.74f, 1.82f, 2f, -1.15f, -0.95f, hair);
+            Box(m, 0.505f, 0.52f, 1.93f, 1.95f, -1.1f, -1.07f, Black);
+            Box(m, 0.505f, 0.52f, 1.93f, 1.95f, -1.03f, -1f, Black);
+            Box(m, 0.24f, 0.62f, 1.42f, 1.52f, -1.36f, -1.26f, coat);
+            Box(m, 0.24f, 0.62f, 1.42f, 1.52f, -0.84f, -0.74f, coat);
+        }
+
         public static Mesh Lamp(LampGroup group)
         {
             int g = (int)group;
@@ -72,6 +186,12 @@ namespace CityGame.Town.Scene
             return new Vector3(x, zy.y, zy.x);
         }
 
+        /// <summary>Something flat on the outside, without the side that looks inwards: from the inside a window is a hole.</summary>
+        private static void Outer(CityMesh m, float x0, float x1, float y0, float y1, float z0, float z1, Color32 colour, Faces inner)
+        {
+            m.Box(new Vector3(x0, y0, z0), new Vector3(x1, y1, z1), colour, false, inner);
+        }
+
         private static CityMesh MakeShell()
         {
             CityMesh m = New();
@@ -94,7 +214,7 @@ namespace CityGame.Town.Scene
                 float a = s > 0 ? X : -X - 0.012f;
                 float b = s > 0 ? X + 0.012f : -X;
                 // Side windows of the cab, a white field and the slanted stripes of Dutch rescue cars.
-                Box(m, a, b, Belt, 1.96f, 0.35f, cab, Window);
+                Outer(m, a, b, Belt, 1.96f, 0.35f, cab, Window, s > 0 ? Faces.Left : Faces.Right);
                 Box(m, a, b, 1.7f, 1.98f, -2.3f, -0.25f, White);
                 Box(m, a, b, 0.98f, 1.1f, Back + 0.05f, 1.9f, Blue);
                 for (float z = Back + 0.1f; z < 1.6f; z += 0.52f)
@@ -109,9 +229,9 @@ namespace CityGame.Town.Scene
                 Box(m, s > 0 ? X : -X - 0.2f, s > 0 ? X + 0.2f : -X, 1.4f, 1.68f, 1.42f, 1.52f, Black);
             }
             // The back doors.
-            Box(m, -0.8f, -0.05f, 1.35f, 2f, Back - 0.012f, Back, Window);
-            Box(m, 0.05f, 0.8f, 1.35f, 2f, Back - 0.012f, Back, Window);
-            Box(m, -0.012f, 0.012f, 0.55f, 2.25f, Back - 0.014f, Back, Black);
+            Outer(m, -0.8f, -0.05f, 1.35f, 2f, Back - 0.012f, Back, Window, Faces.Front);
+            Outer(m, 0.05f, 0.8f, 1.35f, 2f, Back - 0.012f, Back, Window, Faces.Front);
+            Outer(m, -0.012f, 0.012f, 0.55f, 2.25f, Back - 0.014f, Back, Black, Faces.Front);
             Box(m, 0.08f, 0.2f, 1.05f, 1.1f, Back - 0.04f, Back, Grey);
             for (int i = 0; i < 6; i++)
             {

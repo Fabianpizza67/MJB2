@@ -25,6 +25,7 @@ namespace CityGame.Medical.UI
         private float dark;
         private bool wasDown;
         private bool wasBed;
+        private bool rides;
         private int second = -1;
         private string clock = string.Empty;
         private string hint = string.Empty;
@@ -46,7 +47,9 @@ namespace CityGame.Medical.UI
         {
             bool down = Down;
             bool bed = PlayerLife.Local != null && PlayerLife.Local.Status.bed != 0;
-            shade = Mathf.MoveTowards(shade, down ? 1f : 0f, Time.unscaledDeltaTime / 0.8f);
+            rides = down && PlayerLife.Local != null && PlayerLife.Local.Status.rideSeat != Town.RideSeat.None;
+            // In the ambulance there is something to see.
+            shade = Mathf.MoveTowards(shade, down ? rides ? 0.35f : 1f : 0f, Time.unscaledDeltaTime / 0.8f);
             if (wasDown && !down && bed || bed && !wasBed && dark <= 0f && wasDown)
             {
                 // Out like a light, and awake in a bed.
@@ -70,7 +73,7 @@ namespace CityGame.Medical.UI
                 }
                 return;
             }
-            if (!down || GiveUpIn() > 0f)
+            if (!down || rides || GiveUpIn() > 0f)
             {
                 held = 0f;
                 return;
@@ -118,7 +121,15 @@ namespace CityGame.Medical.UI
                 GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
                 GUI.color = new Color(1f, 1f, 1f, shade);
                 float width = Screen.width / scale;
-                Texts(width);
+                if (rides)
+                {
+                    GUI.color = Color.white;
+                    GUI.Label(new Rect(0f, ReferenceHeight - 130f, width, 34f), GuiText.Of(LifeClient.Body.note), line);
+                }
+                else
+                {
+                    Texts(width);
+                }
                 float part = held / HoldSeconds;
                 if (part > 0f)
                 {

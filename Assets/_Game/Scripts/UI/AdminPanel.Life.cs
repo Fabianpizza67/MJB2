@@ -187,7 +187,7 @@ namespace CityGame.UI
                     new[] { "Homes", "townrules housing_" }, new[] { "Companies", "townrules company_" }, new[] { "Goods", "townrules goods_" }, new[] { "Cafe, supermarket", "townrules shops_" },
                     new[] { "Kitchens", "townrules kitchen_" }, new[] { "Farms", "townrules farm_" }, new[] { "Deliveries", "townrules freight_" }, new[] { "Fines, robbery", "townrules law_" },
                     new[] { "Car theft", "townrules theft_" }, new[] { "Fuel, repairs, fees", "townrules services_" }, new[] { "Furniture", "townrules furniture_" },
-                    new[] { "Market", "townrules market_" }, new[] { "Races", "townrules races_" }, new[] { "Bus", "townrules transit_" }
+                    new[] { "Market", "townrules market_" }, new[] { "Races", "townrules races_" }, new[] { "Bus", "townrules transit_" }, new[] { "Police rides", "townrules transport_" }
                 }
             }
         };

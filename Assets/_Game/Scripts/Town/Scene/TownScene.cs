@@ -58,6 +58,12 @@ namespace CityGame.Town.Scene
             }
         }
 
+        /// <summary>The picture of somebody or something of the town, or null when this computer does not know it (yet).</summary>
+        public static TownView Find(ushort id)
+        {
+            return instance != null && instance.shown.TryGetValue(id, out TownView view) ? view : null;
+        }
+
         public static void Went(ushort id)
         {
             if (instance != null && instance.shown.TryGetValue(id, out TownView view))

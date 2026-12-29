@@ -57,6 +57,18 @@ namespace CityGame.Town
         public TownRules Rules => life.config.town;
         public TownAgent InSlot(int slot) => slots[slot];
 
+        public TownAgent Find(ushort id)
+        {
+            for (int i = 0; i < agents.Count; i++)
+            {
+                if (agents[i].look.id == id)
+                {
+                    return agents[i];
+                }
+            }
+            return null;
+        }
+
         private static double SharedClock()
         {
             Unity.Netcode.NetworkManager manager = Unity.Netcode.NetworkManager.Singleton;
@@ -164,6 +176,7 @@ namespace CityGame.Town
                 UnitRuns(now);
                 Police(dt, now);
                 Wrap(now);
+                Rides(now);
             }
             Sweep();
             watch.Stop();

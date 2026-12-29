@@ -65,7 +65,7 @@ namespace CityGame.Life
                     }
                     string reason = string.Join(" ", args.GetRange(2, args.Count - 2));
                     AddRecord(who.id, "sentence", minutes.ToString("0.#", CultureInfo.InvariantCulture) + " minutes: " + reason, by);
-                    Detain(who.id, reason, minutes, by, true);
+                    Detain(who.id, reason, minutes, by, true, true);
                     LogAdmin(by, "sentence " + who.username + " " + minutes.ToString("0.#", CultureInfo.InvariantCulture) + " min: " + reason);
                     return who.username + " is in prison for " + minutes.ToString("0.#", CultureInfo.InvariantCulture) + " minutes.";
                 default:

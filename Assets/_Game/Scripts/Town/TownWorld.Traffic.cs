@@ -266,6 +266,7 @@ namespace CityGame.Town
             a.drive.goalLane = -1;
             a.drive.arrived = false;
             a.drive.urgent = false;
+            a.drive.quiet = false;
             a.drive.standsUntil = 0d;
             a.busy = false;
         }
@@ -383,7 +384,7 @@ namespace CityGame.Town
             }
             lamps |= b.speed < was - 1.2f * dt || b.speed < 0.2f ? TownLamps.Brake : 0;
             lamps |= now < b.standsUntil && !b.urgent && a.look.kind == TownKind.Car ? TownLamps.Hazard : 0;
-            lamps |= b.urgent ? TownLamps.Blue | (b.arrived ? 0 : TownLamps.Siren) : 0;
+            lamps |= b.urgent ? TownLamps.Blue | (b.arrived || b.quiet ? 0 : TownLamps.Siren) : 0;
             lamps |= now < b.hornAt ? TownLamps.Horn : 0;
             a.now.extra = (byte)lamps;
         }

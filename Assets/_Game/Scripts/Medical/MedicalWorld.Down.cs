@@ -57,6 +57,16 @@ namespace CityGame.Medical
         private void DownSecond(LifePlayer player, MedPerson p)
         {
             double now = life.Clock();
+            if (player.Riding)
+            {
+                string way = life.Town.RideText(player.client) + ".";
+                if (way != p.note)
+                {
+                    p.note = way;
+                    life.Notify(p.owner, LifeView.Body);
+                }
+                return;
+            }
             Vector3? at = life.Where(player.client);
             bool rides = InCar(player.client);
             bool helped = player.Led || rides || BeingTreated(player.owner);
@@ -90,13 +100,13 @@ namespace CityGame.Medical
                 }
                 else if (p.byAmbulance && (life.Town.AmbulanceReady(player.client) || now > p.downSince + Rules.npc_ambulance_after_seconds + Rules.npc_ambulance_seconds))
                 {
-                    Admit(player, p, "The ambulance brought you to the hospital.");
+                    Fetch(player, p, "The ambulance brought you to the hospital.");
                     return;
                 }
             }
             if (now >= p.downUntil)
             {
-                Admit(player, p, "You are in the hospital. The ambulance found you.");
+                Fetch(player, p, "You are in the hospital. The ambulance found you.");
                 return;
             }
             if (note != p.note || helped && (int)p.extra % 5 == 0)
@@ -124,14 +134,85 @@ namespace CityGame.Medical
             MedPerson p = Of(player.owner);
             if (p.body.down)
             {
-                if (life.Clock() < p.downSince + Rules.give_up_seconds)
+                if (life.Clock() < p.downSince + Rules.give_up_seconds || player.Riding)
                 {
                     return null;
                 }
-                Admit(player, p, "You gave up waiting. The ambulance brought you to the hospital.");
+                Fetch(player, p, "You gave up waiting. The ambulance brought you to the hospital.");
                 return null;
             }
             return player.bed >= 0 ? OutOfBed(player, p) : null;
+        }
+
+        /// <summary>The ambulance of the town takes somebody along. Only when it cannot come, or when they are in a car or in somebody's arms, they are there at once.</summary>
+        private void Fetch(LifePlayer player, MedPerson p, string words)
+        {
+            p.arrivalWords = words;
+            if (player.Led || InCar(player.client) || !life.Town.StartRide(player, Town.RideGoal.Hospital, true))
+            {
+                Admit(player, p, words);
+                return;
+            }
+            p.byAmbulance = true;
+        }
+
+        /// <summary>The ambulance is there. False for somebody who does not lie on a stretcher.</summary>
+        public bool ArrivesDown(LifePlayer player)
+        {
+            MedPerson p = Of(player.owner);
+            if (!p.body.down)
+            {
+                return false;
+            }
+            Admit(player, p, p.arrivalWords);
+            return true;
+        }
+
+        /// <summary>Hurt so badly that a prisoner sees a doctor before the cell.</summary>
+        public bool NeedsHospital(long owner)
+        {
+            BodyState body = Of(owner).body;
+            return HospitalPlaces.Exists && (body.down || body.sickness >= Sickness.Pneumonia || body.injuries.Exists(n => n.Serious && !n.treated));
+        }
+
+        public bool NeedsDoctor(long owner)
+        {
+            return Of(owner).body.NeedsDoctor;
+        }
+
+        /// <summary>A prisoner at the hospital: into a bed, handcuffed to it. False without a free bed.</summary>
+        public bool PrisonerArrives(LifePlayer player)
+        {
+            int bed = FreeBed(false);
+            if (bed < 0)
+            {
+                return false;
+            }
+            MedPerson p = Of(player.owner);
+            Owe(p, Priced(Rules.bill_visit_cents));
+            IntoBed(player, p, bed);
+            player.cuffed = true;
+            life.ShowStatus(player);
+            life.Tell(player.client, "You are handcuffed to the bed. When the doctor is done the police bring you to your cell. Your time runs.");
+            LifePlayer doctor = AnyDoctor();
+            if (doctor != null)
+            {
+                life.Tell(doctor.client, "The police brought a prisoner: " + life.NameOf(player.owner) + " is in " + BedName(bed) + " and needs you.");
+            }
+            return true;
+        }
+
+        /// <summary>Out of the bed without a place to stand yet.</summary>
+        public void LeaveBed(LifePlayer player)
+        {
+            MedPerson p = Of(player.owner);
+            player.bed = -1;
+            p.townDoctorUntil = 0d;
+            p.note = string.Empty;
+            life.ShowStatus(player);
+            life.FreeBody(player.client);
+            Settle(p);
+            Changed(p);
         }
 
         /// <summary>Back on their feet without a hospital.</summary>
@@ -140,6 +221,13 @@ namespace CityGame.Medical
             p.body.down = false;
             p.note = string.Empty;
             life.Town.EndAmbulance(player.client);
+            Vector3? beside = life.Town.BesideRide(player.client);
+            if (life.Town.EndRide(player.client))
+            {
+                Vector3? here = beside ?? life.Where(player.client);
+                life.FreeBody(player.client);
+                life.Place(player.client, here ?? HospitalPlaces.Hall(out _), 0f);
+            }
             if (player.Led)
             {
                 life.StopLeading(player, true);
@@ -156,6 +244,7 @@ namespace CityGame.Medical
             p.body.down = false;
             p.note = string.Empty;
             life.Town.EndAmbulance(player.client);
+            life.Town.EndRide(player.client);
             if (player.Led)
             {
                 life.StopLeading(player, false);

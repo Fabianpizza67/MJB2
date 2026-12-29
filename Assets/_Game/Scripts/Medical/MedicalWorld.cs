@@ -33,6 +33,9 @@ namespace CityGame.Medical
 
         /// <summary>Seconds that a serious cut has been open without a doctor.</summary>
         public float dirty;
+
+        /// <summary>What somebody hears when the ambulance is at the hospital.</summary>
+        public string arrivalWords = "You are in the hospital.";
         public float saveIn;
 
         /// <summary>The bed they lay in when they logged out, and what happened to their body since then.</summary>
@@ -70,6 +73,7 @@ namespace CityGame.Medical
             this.life = life;
             life.TownRules.AddAll("medical_", life.config.medical);
             life.TownRules.AddAll("medical_", life.config.care);
+            life.TownRules.AddAll("transport_", life.config.transport);
             foreach (LifeRow row in data.Rows(MedicalTables.Injuries))
             {
                 int key = row.Int(1);

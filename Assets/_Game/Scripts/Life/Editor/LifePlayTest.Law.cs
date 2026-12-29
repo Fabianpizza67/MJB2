@@ -92,7 +92,7 @@ namespace CityGame.Life.EditorTools
             await Picture("window");
 
             // A cell.
-            Life.Detain(Mine.owner, "play test", 30f, "test", true);
+            Life.Detain(Mine.owner, "play test", 30f, "test", true, true);
             await Task.Delay(1500);
             Check(LawRooms.InPrisonBlock(Player.transform.position), "prison: in a cell");
             await Picture("cell");

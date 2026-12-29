@@ -3729,3 +3729,17 @@ The request pointed to earlier decisions about the hospital, drugs and dying in 
 - **Database:** migration 041, seven new tables. No existing table changes.
 - **Tests:** a test doctor cures all 38 conditions by the handbook through the real pages without one mistake; wrong doses, allergies, wrong blood, a heart that stops, waking up in an operation, wrong tools, empty shelves, orders over a restart, rights, pager, roster and requests.
 
+### Part 5 - No more jumping to the cell or the hospital
+- **A police car of the town drives prisoners, an ambulance drives patients,** over the normal streets. An officer walks along to the car, a medic rolls the stretcher. From the back seat and from the stretcher you see the inside and can look around. Other players see the ride too.
+- **The sentence runs from the moment of the arrest,** so the drive counts. When it is over on the way, the car lets the prisoner out right there.
+- **Player officers** keep driving their prisoners themselves. For more than ten minutes of cell the prison is needed; a car of the town drives there from the station.
+- **Blue lights, no siren:** with ordinary traffic a drive took up to four minutes. With blue lights the police car does not wait for a red light and it takes one to three minutes. Rule `transport_blue_lights`.
+- **A badly hurt prisoner goes to the hospital first:** a serious wound that nobody treated, pneumonia or worse, or lying down. Handcuffed to the bed, sentence running, and afterwards the police drive on to the cell.
+- **The road to the prison is a dead end that town cars did not know.** The police car drives the last part by itself.
+- **"Stop waiting" and the end of the waiting time call the ambulance now** instead of a jump to the hospital.
+- **The last metres** from the front door to the cell or bed go with a short dark screen. There is no ride inside one building (desk of the station to a cell of the station).
+- **An admin's `sentence`** still puts somebody in the cell at once: it is a tool of the admin.
+- **Nobody gets stuck.** A car that does not come in 40 seconds is put in the nearest street; 20 seconds without getting closer and it pushes through, 40 seconds and the siren goes on; after 90 seconds, or 8 minutes in total, somebody is placed at the end. A car that disappears is replaced three times. With the town switched off people are placed at once.
+- **Leaving the game on the way:** a prisoner is in the cell when they come back, without the fine for leaving. A patient is in the hospital. The same after a restart of the server.
+- **All numbers** are the block `transport` in `life.config.json`, and `townrules transport_` or "Police rides" in F10.
+- **Found on the way:** an ambulance that stopped behind a parked car waited too long before the medic got out (repaired); the windows of the ambulance were closed on the inside (repaired). Some made-up decorative rooms (`MadeUpRooms.cs`) have two computers on one desk too; left alone, they are not in the hospital.

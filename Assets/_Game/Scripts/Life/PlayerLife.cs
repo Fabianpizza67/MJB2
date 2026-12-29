@@ -16,6 +16,7 @@ namespace CityGame.Life
         private EscortMount escort;
         private HeldModel held;
         private Medical.BedMount bed;
+        private RideMount ride;
         private Medical.Scene.WoundModel wounds;
 
         public static PlayerLife Local { get; private set; }
@@ -46,6 +47,7 @@ namespace CityGame.Life
             status.OnValueChanged -= OnStatus;
             EndEscort();
             EndBed();
+            EndRide();
             if (Local == this)
             {
                 Local = null;
@@ -111,6 +113,7 @@ namespace CityGame.Life
             held?.Tick();
             wounds?.Tick();
             Bed();
+            Ride();
         }
 
         /// <summary>Into a hospital bed and out of it, on every computer.</summary>
@@ -142,6 +145,50 @@ namespace CityGame.Life
             bed = null;
         }
 
+        /// <summary>With an officer, in a police car or in an ambulance of the town. From one to the next without standing in the street in between.</summary>
+        private void Ride()
+        {
+            LifeStatus now = status.Value;
+            if (ride != null && !ReferenceEquals(controller.Mount, ride))
+            {
+                EndRide();
+            }
+            if (ride != null && (ride.Id != now.rideId || ride.Seat != now.rideSeat))
+            {
+                if (now.rideSeat == Town.RideSeat.None)
+                {
+                    EndRide();
+                }
+                else
+                {
+                    RideMount old = ride;
+                    ride = new RideMount(now.rideId, now.rideSeat, transform, IsOwner);
+                    controller.SetMount(ride);
+                    old.End();
+                }
+            }
+            if (ride == null && now.rideSeat != Town.RideSeat.None && controller.Mount == null)
+            {
+                ride = new RideMount(now.rideId, now.rideSeat, transform, IsOwner);
+                controller.SetMount(ride);
+            }
+            ride?.Tick();
+        }
+
+        private void EndRide()
+        {
+            if (ride == null)
+            {
+                return;
+            }
+            if (controller != null && ReferenceEquals(controller.Mount, ride))
+            {
+                controller.SetMount(null);
+            }
+            ride.End();
+            ride = null;
+        }
+
         private void EndEscort()
         {
             if (escort == null)
@@ -161,6 +208,7 @@ namespace CityGame.Life
         {
             EndEscort();
             EndBed();
+            EndRide();
         }
     }
 }
