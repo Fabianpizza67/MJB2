@@ -17,6 +17,10 @@ namespace CityGame.World.Island
         private const float RoofLow = 4.3f;
         private const float RoofTop = 4.85f;
 
+        /// <summary>The ground under the roof in the station's own space (x, z), and how high the roof is.</summary>
+        public static Rect RoofArea => Rect.MinMaxRect(-7.4f, -12.2f, 7.4f, -2.8f);
+        public static float RoofHeight => RoofLow;
+
         /// <summary>Where the light under the roof comes from, on one side of the pumps.</summary>
         public static Vector3 LampLight(FillingStation s, float side)
         {

@@ -109,7 +109,10 @@ Shader "CityGame/Island"
                 #if !defined(UNITY_COLORSPACE_GAMMA)
                 c.rgb = SRGBToLinear(c.rgb);
                 #endif
-                output.color = half4(c.rgb * _Tint.rgb * (1.0h - 0.14h * c.a * _CityWetness), c.a);
+                // 10, 11 and 12 are rooms: always dry.
+                int kind = (int)(input.uv.x + 0.5) & 31;
+                half open = kind >= 10 && kind < 13 ? 0.0h : 1.0h;
+                output.color = half4(c.rgb * _Tint.rgb * (1.0h - 0.14h * c.a * _CityWetness * open), c.a);
                 output.uv = input.uv;
                 #if defined(_CITY_LIGHT)
                 output.ambient = CityAmbient(output.normalWS);

@@ -278,11 +278,15 @@ namespace CityGame.World.EditorTools
                 }
                 if (words[0] == "seat")
                 {
+                    // After the way to look: how fast the rain thinks it goes in m/s, and the wipers (0, 1 or 2).
                     CityGame.Vehicles.VehicleVisual.ForPictures = true;
+                    CityGame.Vehicles.VehicleVisual.PictureSpeed = up;
+                    CityGame.Vehicles.VehicleVisual.PictureWipers = words.Length > 4 ? (int)Number(words[4]) : 0;
                     Transform seat = car.MountOf(0).EyeAnchor;
                     eye.transform.SetPositionAndRotation(seat.position, seat.rotation * Quaternion.Euler(back, side, 0f));
                     return;
                 }
+                CityGame.Vehicles.VehicleVisual.PictureSpeed = 0f;
                 Place(eye, car.transform, car.transform.position + Vector3.up * up, back, side);
             }
         }

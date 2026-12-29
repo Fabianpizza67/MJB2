@@ -126,13 +126,13 @@ namespace CityGame.World
                 Emitting = true;
             }
             splashes.Fall(camera.transform, storm);
-            if (DryRoom != null)
-            {
-                KeepDry();
-            }
+            KeepDry();
         }
 
-        /// <summary>Takes away the drops that fell through a car roof. One array that is kept, at most as many as in a storm on Ultra.</summary>
+        /// <summary>
+        /// Takes away the drops that fell through a roof: of a building, or of the car or bus the player is in. One array that is kept, at most as many
+        /// as in a storm on Ultra.
+        /// </summary>
         private void KeepDry()
         {
             if (drops == null)
@@ -141,18 +141,22 @@ namespace CityGame.World
             }
             int count = system.GetParticles(drops);
             bool changed = false;
-            Vector3 room = DryRoom.TransformPoint(DryCentre);
+            bool riding = DryRoom != null;
+            Vector3 room = riding ? DryRoom.TransformPoint(DryCentre) : Vector3.zero;
             float far = DryHalf.sqrMagnitude;
             for (int i = 0; i < count; i++)
             {
                 Vector3 at = drops[i].position;
-                if ((at - room).sqrMagnitude > far)
+                bool dry = false;
+                if (riding && (at - room).sqrMagnitude <= far)
                 {
-                    continue;
+                    Vector3 local = DryRoom.InverseTransformPoint(at) - DryCentre;
+                    dry = Mathf.Abs(local.x) < DryHalf.x && Mathf.Abs(local.y) < DryHalf.y && Mathf.Abs(local.z) < DryHalf.z;
                 }
-                Vector3 local = DryRoom.InverseTransformPoint(at) - DryCentre;
-                if (Mathf.Abs(local.x) < DryHalf.x && Mathf.Abs(local.y) < DryHalf.y && Mathf.Abs(local.z) < DryHalf.z)
+                if (dry || RainRoofs.Covers(at))
                 {
+                    // Without a size it is not seen in this frame either.
+                    drops[i].startSize = 0f;
                     drops[i].remainingLifetime = 0f;
                     changed = true;
                 }

@@ -111,9 +111,25 @@ namespace CityGame.Transit
             }
         }
 
+        /// <summary>No rain falls through the roof around who rides along.</summary>
+        private void StayDry()
+        {
+            if (Local == this)
+            {
+                RainEffect.DryRoom = transform;
+                RainEffect.DryCentre = new Vector3(0f, (BusBody.Floor + BusBody.Roof) * 0.5f, (BusBody.Spec.nose + BusBody.Spec.back) * 0.5f);
+                RainEffect.DryHalf = new Vector3(BusBody.HalfWidth, (BusBody.Roof - BusBody.Floor) * 0.5f, (BusBody.Spec.nose - BusBody.Spec.back) * 0.5f);
+            }
+            else if (RainEffect.DryRoom == transform)
+            {
+                RainEffect.DryRoom = null;
+            }
+        }
+
         /// <summary>A few times per second: the texts, the light in the cabin, and the inside only close by.</summary>
         private void Signs()
         {
+            StayDry();
             int sign = off.Value ? -2 : BusLine.City.Destination(next.Value);
             if (sign != signFor)
             {

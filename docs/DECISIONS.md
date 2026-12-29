@@ -3487,3 +3487,15 @@ The request pointed to earlier decisions about the hospital, drugs and dying in 
 - **The admin API** was tried on a copy with a made up owner. On the live server every admin address refuses a request without a key or with a wrong one. A game of protocol 25 gets "update the game".
 - **Rollback copies:** see SERVER.md. `game.old` became `kept-protocol25-build19-gameold`, `previous5` became `kept-protocol21`, and the oldest nightly was renamed to `kept-city-20261225-181326.sql.gz`. The clients of build 21 are in `Builds\Build-21-kept`.
 - **Not tested:** logging in to the live server with build 22, the Mac and Linux clients, the update from build 21 by the button, the admin app on a phone, and the hospital and drugs with real people.
+
+## Build 23: rain fixes and the economy (decisions made while unattended, 29 December 2026)
+
+### Part 1 - Rain
+- **One rule for "is it dry here":** `RainRoofs` knows every building of the map as an upright box, plus the roofs of the petrol stations, the hospital entrance and ambulance bays, the bus shelters and the bus depot. It is worked out from the map, so it is right before a house is drawn and also on Low. Rain particles, splashes and cars all ask it. For anything else (a bridge, a hall) a car looks straight up at two places.
+- **No rain in buildings:** drops inside a building are taken away in the same frame. Rooms were already drawn without puddles; the slight darkening on their edges by wet weather is gone too. In the bus no rain falls through the roof any more.
+- **Every car remembers how wet it is** (`CarRain`, only on the client, nothing is sent). Outdoors nothing changed: windows wet in 5 s and dry in 25 s, paint dries in 3 minutes like the street. Indoors nothing new falls on a car; its windows dry in 2 minutes and its paint in 3. A car that comes into view starts as if it had stood there all the time.
+- **The drops** sit, grow, get too heavy and go; some run down and leave a trail of small beads. From about 18 km/h the wind takes over: at 85 km/h drops go up the windscreen and nearly straight back along the sides. The car counts the metres they went, so nothing jumps when it speeds up. Where a wiper passed, drops only come back while it rains.
+- **All windows:** the rain is drawn over the same glass mesh, so a window that is down, broken out or gone with its door has no rain. A swinging door has none for its one second.
+- **High and Ultra:** a drop shows the picture of the frame before upside down, like a real one. **Medium:** the same drops with the colour of the sky. **Low:** only a thin film on the car you sit in, still wiped by the wipers. Other cars get drops to 12, 25 and 40 m on Medium, High and Ultra.
+- **Not done:** drops on the windows of buses and boats: a bus has no glass (it was left out on purpose) and boats have painted windows.
+- The picture tool (`LookShots`) can now show a speed and wipers in the seat of a car, to look at the rain without driving.

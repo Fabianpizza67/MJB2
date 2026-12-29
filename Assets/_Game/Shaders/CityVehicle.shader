@@ -8,6 +8,8 @@ Shader "CityGame/Vehicle"
     {
         _Tint ("Tint", Color) = (1, 1, 1, 1)
         [HDR] _Emission ("Emission", Color) = (0, 0, 0, 0)
+        // How wet this car is when that is something else than the street: after standing indoors. Below 0 it is as wet as the street.
+        _OwnWet ("Own wetness", Float) = -1
     }
 
     SubShader
@@ -19,6 +21,7 @@ Shader "CityGame/Vehicle"
         CBUFFER_START(UnityPerMaterial)
             half4 _Tint;
             half4 _Emission;
+            half _OwnWet;
         CBUFFER_END
         float4 _CarGlow; // y = night (0..1), set by CarBeams
         ENDHLSL
@@ -89,9 +92,13 @@ Shader "CityGame/Vehicle"
                 s.emission = _Emission.rgb;
                 s.mirror = input.color.a > 0.7h ? 0.85h : 0.0h;
                 // Drops that stand on the paint.
-                [branch] if (_CityWetness > 0.05h && n.y > 0.2h && distance(input.positionWS, _WorldSpaceCameraPos) < 12.0)
+                half wet = _OwnWet < 0.0h ? _CityWetness : _OwnWet;
+                [branch] if (wet > 0.05h && n.y > 0.2h && distance(input.positionWS, _WorldSpaceCameraPos) < 12.0)
                 {
-                    s.normal = normalize(n + half3((half2)CityNoise2(input.positionWS.xz * 95.0).xy - 0.5h, 0.0h).xzy * (0.16h * _CityWetness));
+                    // Along the car, so they do not swim over it when it drives.
+                    float2 on = TransformWorldToObject(input.positionWS).xz;
+                    half2 bead = half2((half)CityNoise2(on * 95.0).x, (half)CityNoise2(on * 95.0 + 41.0).x) - 0.5h;
+                    s.normal = normalize(n + half3(bead.x, 0.0h, bead.y) * (0.16h * wet));
                 }
                 half3 paint = CityLit(s, input.positionWS, input.positionCS);
                 return half4(CityHaze(paint, input.positionWS, ComputeFogFactor(TransformWorldToHClip(input.positionWS).z)), 1.0h);

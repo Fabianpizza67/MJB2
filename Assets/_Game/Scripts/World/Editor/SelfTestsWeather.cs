@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using CityGame.Core.EditorTools;
 using CityGame.Settings;
 using Unity.Netcode;
@@ -22,6 +23,8 @@ namespace CityGame.World.EditorTools
             Asphalt();
             DryMaterials();
             Rules();
+            Roofs();
+            Cars();
             SceneObject();
         }
 
@@ -103,6 +106,68 @@ namespace CityGame.World.EditorTools
                 "dry again after 3 in-game minutes");
             SelfTests.Check(WeatherRules.StateFor(true, 0f) == WeatherKind.Raining && WeatherRules.StateFor(false, 0.3f) == WeatherKind.Wet
                 && WeatherRules.StateFor(false, 0f) == WeatherKind.Dry, "states: Raining, then Wet, then Dry");
+        }
+
+        /// <summary>No rain in any building, on any of its floors, and none kept away outside of it.</summary>
+        private static void Roofs()
+        {
+            Island.IslandBuilding[] all = Island.IslandData.Current.buildings;
+            int wetInside = 0;
+            int dryOutside = 0;
+            for (int i = 0; i < all.Length; i++)
+            {
+                Island.IslandBuilding b = all[i];
+                for (int floor = 0; floor < b.floors; floor++)
+                {
+                    for (int k = 0; k < 9; k++)
+                    {
+                        Vector3 at = new Vector3((k % 3 - 1) * (b.width * 0.5f - 0.3f), floor * b.floorHeight + 1.2f, -0.3f - k / 3 * 0.5f * (b.depth - 0.6f));
+                        wetInside += RainRoofs.Covers(b.World(at)) ? 0 : 1;
+                    }
+                }
+                dryOutside += RainRoofs.Covers(b.World(new Vector3(0f, b.Height + 1f, -b.depth * 0.5f))) ? 1 : 0;
+            }
+            SelfTests.Check(all.Length > 100 && wetInside == 0, "no rain in any of the " + all.Length + " buildings (" + wetInside + " wet places)");
+            SelfTests.Check(dryOutside == 0, "rain does fall on the roofs (" + dryOutside + " stay dry)");
+            IReadOnlyList<Transit.BusStop> stops = Transit.BusLine.City.stops;
+            SelfTests.Check(stops.Count > 0 && !RainRoofs.Covers(stops[0].Waiting + Vector3.up * 5f), "rain falls in the street");
+        }
+
+        /// <summary>A car stays dry indoors, stays wet for a while when it drives in wet, and dries as before in the open air.</summary>
+        private static void Cars()
+        {
+            CarRain dry = CarRain.Now(true, 1f, true);
+            Steps(ref dry, true, true, 60f);
+            SelfTests.Check(dry.glass == 0f && dry.paint == 0f, "a car in a garage gets no rain");
+            CarRain car = CarRain.Now(false, 0f, false);
+            Steps(ref car, true, false, 30f);
+            SelfTests.Check(car.glass >= 1f && car.paint >= 1f, "a car in the rain gets wet all over");
+            CarRain inside = car;
+            float clock = inside.falling;
+            Steps(ref inside, true, true, 30f);
+            SelfTests.Check(inside.glass > 0.7f && inside.paint > 0.8f && inside.falling == clock, "driven in wet it stays wet, without new drops (" + inside.glass.ToString("F2") + ")");
+            Steps(ref inside, true, true, 160f);
+            SelfTests.Check(inside.glass == 0f && inside.paint == 0f, "and dries slowly");
+            Steps(ref car, false, false, 24f);
+            SelfTests.Check(car.glass > 0f && Mathf.Abs(car.paint - (1f - 24f / WeatherRules.DrySeconds)) < 0.02f, "outside the paint dries as slowly as the street");
+            Steps(ref car, false, false, 3f);
+            SelfTests.Check(car.glass == 0f, "outside the windows are dry after " + CarRain.GlassDry + " s");
+            CarRain fast = CarRain.Now(true, 1f, false);
+            CarRain still = fast;
+            for (int i = 0; i < 100; i++)
+            {
+                fast.Step(true, false, 30f, 0.05f);
+                still.Step(true, false, 0f, 0.05f);
+            }
+            SelfTests.Check(fast.up > 1f && fast.side > still.side * 3f && fast.down < still.down && still.up == 0f, "wind at speed pushes the drops up the windscreen and back along the sides");
+        }
+
+        private static void Steps(ref CarRain rain, bool raining, bool covered, float seconds)
+        {
+            for (float t = 0f; t < seconds; t += 0.05f)
+            {
+                rain.Step(raining, covered, 0f, 0.05f);
+            }
         }
 
         private static void SceneObject()

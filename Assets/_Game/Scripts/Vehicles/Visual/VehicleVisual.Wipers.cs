@@ -1,34 +1,26 @@
-using CityGame.Settings;
-using CityGame.World;
 using UnityEngine;
 using UnityEngine.Rendering;
 
 namespace CityGame.Vehicles
 {
-    /// <summary>The wipers, and the rain on the windscreen of the car the local player sits in.</summary>
+    /// <summary>The wipers. The rain they clear away is in VehicleVisual.Rain.cs.</summary>
     public sealed partial class VehicleVisual
     {
         private const float RestDegrees = 86f;
         private const float FarDegrees = 4f;
         private static readonly float[] WipePeriod = { 0f, 2.6f, 1.15f };
         private static readonly float[] WipeSweep = { 0.6f, 0.6f, 0.45f };
-        private static readonly int RainId = Shader.PropertyToID("_RainOnGlass");
-        private static readonly int WiperId = Shader.PropertyToID("_Wiper");
-        private static readonly int WiperShapeId = Shader.PropertyToID("_WiperShape");
         /// <summary>For the hidden picture tool of the editor: every car as its driver sees it.</summary>
         public static bool ForPictures { get; set; }
-
-        private const string DropsKeyword = "_RAIN_DROPS";
+        public static float PictureSpeed { get; set; }
+        public static int PictureWipers { get; set; }
 
         private readonly Transform[] wiperArms = new Transform[2];
         private readonly MeshRenderer[] wiperRenderers = new MeshRenderer[2];
-        private MeshRenderer rainRenderer;
         private Quaternion wiperBase;
         private float wipePhase;
         private float wipeIdle = 1000f;
-        private float wetGlass;
         private bool wiping;
-        private int dropsOn = -1;
         private Vector4 wiperShape;
 
         /// <summary>Degrees the arms are away from lying down (0 = at rest).</summary>
@@ -73,12 +65,6 @@ namespace CityGame.Vehicles
             wiperShape = new Vector4(left, right, length, high);
             WiperDegrees = -1f;
             TurnWipers(0f);
-            if (rainRenderer != null)
-            {
-                Destroy(rainRenderer.GetComponent<MeshFilter>().sharedMesh);
-                Destroy(rainRenderer.gameObject);
-                rainRenderer = null;
-            }
         }
 
         private void TurnWipers(float up)
@@ -97,9 +83,9 @@ namespace CityGame.Vehicles
 
         private float WiperSide => (wiperBase * Vector3.right).x > 0f ? -1f : 1f;
 
-        private void ShowWipers(bool localInside)
+        private void ShowWipers(bool localInside, float carSpeed)
         {
-            int speed = Mathf.Clamp(net.Cabin.wipers, 0, CabinRules.MaxWipers);
+            int speed = Mathf.Clamp(ForPictures ? PictureWipers : net.Cabin.wipers, 0, CabinRules.MaxWipers);
             float dt = Time.deltaTime;
             bool near = bodyDetail != CarDetail.Far && !net.Model.OpenSeat;
             if (wiperRenderers[0].enabled != near)
@@ -131,74 +117,7 @@ namespace CityGame.Vehicles
             {
                 TurnWipers(wiping ? WipeAt(wipePhase, sweep) : 0f);
             }
-            ShowRain(localInside, speed, sweep);
-        }
-
-        private void ShowRain(bool localInside, int speed, float sweep)
-        {
-            if (localInside && RainEffect.DryRoom != transform)
-            {
-                VehicleStyle s = meshes.style;
-                RainEffect.DryRoom = transform;
-                RainEffect.DryCentre = new Vector3(0f, (s.bottomY + s.roofY) * 0.5f, (s.windshieldBottomZ + s.rearGlassBottomZ) * 0.5f);
-                RainEffect.DryHalf = new Vector3(s.halfWidth, (s.roofY - s.bottomY) * 0.5f, (s.windshieldBottomZ - s.rearGlassBottomZ) * 0.5f);
-            }
-            else if (!localInside && RainEffect.DryRoom == transform)
-            {
-                RainEffect.DryRoom = null;
-            }
-            bool raining = WeatherService.IsRaining;
-            wetGlass = localInside ? Mathf.MoveTowards(wetGlass, raining ? 1f : 0f, Time.deltaTime / (raining ? 5f : 25f)) : 0f;
-            bool want = localInside && wetGlass > 0f && !WindscreenGone && materials != null && materials.rain != null;
-            if (!want)
-            {
-                if (rainRenderer != null && rainRenderer.enabled)
-                {
-                    rainRenderer.enabled = false;
-                }
-                return;
-            }
-            if (rainRenderer == null)
-            {
-                rainRenderer = Part("RainOnGlass", out MeshFilter filter, transform);
-                rainRenderer.shadowCastingMode = ShadowCastingMode.Off;
-                rainRenderer.reflectionProbeUsage = ReflectionProbeUsage.Off;
-                rainRenderer.sharedMaterial = materials.rain;
-                filter.sharedMesh = meshes.RainGlass();
-            }
-            rainRenderer.enabled = true;
-            int drops = QualityTier.Current == GraphicsPreset.Low ? 0 : 1;
-            if (dropsOn != drops)
-            {
-                dropsOn = drops;
-                if (drops == 1)
-                {
-                    Shader.EnableKeyword(DropsKeyword);
-                }
-                else
-                {
-                    Shader.DisableKeyword(DropsKeyword);
-                }
-            }
-            Shader.SetGlobalFloat(RainId, wetGlass);
-            Shader.SetGlobalVector(WiperId, new Vector4(wiping ? wipePhase : 2f * sweep, sweep, speed > 0 ? WipePeriod[speed] : 1000f, wiping ? 0f : wipeIdle));
-            Shader.SetGlobalVector(WiperShapeId, wiperShape);
-        }
-
-        private void ForgetRain()
-        {
-            if (RainEffect.DryRoom == transform)
-            {
-                RainEffect.DryRoom = null;
-            }
-            if (rainRenderer != null)
-            {
-                MeshFilter filter = rainRenderer.GetComponent<MeshFilter>();
-                if (filter.sharedMesh != null)
-                {
-                    Destroy(filter.sharedMesh);
-                }
-            }
+            ShowRain(localInside, carSpeed, speed, sweep);
         }
     }
 }

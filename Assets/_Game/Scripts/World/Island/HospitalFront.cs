@@ -19,6 +19,15 @@ namespace CityGame.World.Island
         private static readonly Color32 Yellow = new Color32(226, 186, 52, 0);
         private static readonly Color32 Letters = new Color32(255, 252, 244, 255);
 
+        // The roof over the entrance (from the middle of the door) and the one over the ambulances: also where it stays dry (RainRoofs).
+        public const float PorchWide = 6.2f;
+        public const float PorchDeep = 5.4f;
+        public const float PorchLow = 3.35f;
+        public const float BayLeft = 10.2f;
+        public const float BayRight = 23.0f;
+        public const float BayDeep = 9.9f;
+        public const float BayLow = 3.75f;
+
         public static void Build(CityMesh m, IslandBuilding b, float half, float h)
         {
             m.Kind = SurfaceKind.Plain;
@@ -69,9 +78,9 @@ namespace CityGame.World.Island
 
         private static void Entrance(CityMesh m, IslandBuilding b)
         {
-            const float wide = 6.2f;
-            const float deep = 5.4f;
-            const float low = 3.35f;
+            const float wide = PorchWide;
+            const float deep = PorchDeep;
+            const float low = PorchLow;
             m.Kind = SurfaceKind.Plain;
             m.Box(new Vector3(b.door - wide, low, 0.05f), new Vector3(b.door + wide, low + 0.5f, deep), White, false, Faces.Back);
             m.Box(new Vector3(b.door - wide - 0.02f, low + 0.06f, 0.06f), new Vector3(b.door + wide + 0.02f, low + 0.44f, deep + 0.03f), Teal, false, Faces.Back | Faces.Top | Faces.Bottom);
@@ -109,10 +118,10 @@ namespace CityGame.World.Island
         /// <summary>A roof over the three bays, with yellow marks on the ground and a board above each bay.</summary>
         private static void Ambulances(CityMesh m)
         {
-            const float left = 10.2f;
-            const float right = 23.0f;
-            const float deep = 9.9f;
-            const float low = 3.75f;
+            const float left = BayLeft;
+            const float right = BayRight;
+            const float deep = BayDeep;
+            const float low = BayLow;
             m.Kind = SurfaceKind.Plain;
             m.Box(new Vector3(left, low, 0.05f), new Vector3(right, low + 0.32f, deep), White, false, Faces.Back);
             m.Box(new Vector3(left - 0.02f, low + 0.05f, 0.06f), new Vector3(right + 0.02f, low + 0.27f, deep + 0.03f), Yellow, false, Faces.Back | Faces.Top | Faces.Bottom);

@@ -64,7 +64,7 @@ namespace CityGame.World
                 due -= 1f;
                 Vector2 beside = Random.insideUnitCircle * Reach;
                 Vector3 from = new Vector3(middle.x + beside.x, eye.position.y + From, middle.z + beside.y);
-                if (Physics.Raycast(from, Vector3.down, out RaycastHit hit, Down, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) && hit.normal.y > 0.5f)
+                if (Physics.Raycast(from, Vector3.down, out RaycastHit hit, Down, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) && hit.normal.y > 0.5f && !RainRoofs.Covers(hit.point - Vector3.up * 0.05f))
                 {
                     Burst(hit.point);
                 }

@@ -17,9 +17,9 @@ namespace CityGame.Vehicles
         private readonly bool[] paneGone = new bool[6];
         private bool panesKnown;
         private MaterialPropertyBlock paneBlock;
-
-        /// <summary>No glass in front of the driver any more: no rain on it either.</summary>
-        private bool WindscreenGone => paneGone[0];
+        /// <summary>How whole every window is, 0..1, for the rain on it: nothing hangs on glass that fell out.</summary>
+        private Vector4 wholeA = Vector4.one;
+        private Vector4 wholeB = Vector4.one;
 
         private void ShowPanes(VehicleStatus status, ushort missing, in VehicleSnapshot shown)
         {
@@ -46,6 +46,8 @@ namespace CityGame.Vehicles
                 paneGone[i] = gone;
             }
             panesKnown = true;
+            wholeA = a;
+            wholeB = b;
             if (materials == null)
             {
                 return;

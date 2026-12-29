@@ -146,7 +146,7 @@ namespace CityGame.Vehicles
             ShowOpenings();
             ShowCargo();
             ShowDamage(status, shown);
-            ShowWipers(localInside);
+            ShowWipers(localInside, shown.speed);
             ShowMirrors(localInside);
         }
 

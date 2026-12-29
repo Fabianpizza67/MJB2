@@ -113,26 +113,6 @@ namespace CityGame.Vehicles
             return wiper;
         }
 
-        /// <summary>The windscreen just inside the glass, with the place on it in metres as texture coordinates (x from the middle, y from below).</summary>
-        public Mesh RainGlass()
-        {
-            Vector3[] corners = { glassVertices[0], glassVertices[1], glassVertices[2], glassVertices[3] };
-            Vector3 bottom = (corners[0] + corners[3]) * 0.5f;
-            Vector3 up = ((corners[1] + corners[2]) * 0.5f - bottom).normalized;
-            Vector3 inward = Vector3.Cross(Vector3.right, up).normalized;
-            inward *= inward.z > 0f ? -0.006f : 0.006f;
-            Vector2[] at = new Vector2[4];
-            for (int i = 0; i < 4; i++)
-            {
-                at[i] = new Vector2(corners[i].x, Vector3.Dot(corners[i] - bottom, up));
-                corners[i] += inward;
-            }
-            Mesh mesh = new Mesh { name = "RainGlass", vertices = corners, uv = at, triangles = new[] { 0, 1, 2, 0, 2, 3 } };
-            mesh.RecalculateNormals();
-            mesh.RecalculateBounds();
-            return mesh;
-        }
-
         public bool HasPart(int part, CarDetail detail = CarDetail.Simple)
         {
             byte[] bodyParts = Body(detail).parts;

@@ -53,9 +53,11 @@ namespace CityGame.Transit
             uses = new GameObject("BusPlaces");
             uses.AddComponent<BusHud>();
             BusLine line = BusLine.City;
+            RainRoofs.Add(Depot, 0f, -3.9f, 3.9f, -2.5f, 3f, 2.7f);
             for (int i = 0; i < line.stops.Length; i++)
             {
                 BusStop stop = line.stops[i];
+                RainRoofs.Add(stop.shelter, stop.yaw, -0.7f, 0.8f, -1.8f, 1.8f, 2.3f);
                 Use("busstop:" + i, "E: Timetable", stop.Beside(0.45f, 1.42f, 1.1f), new Vector3(0.5f, 1.1f, 1f), stop.yaw);
                 WorldSign.Make(uses.transform, "BUS " + BusLine.Name, stop.Beside(-1.04f, 2.55f, 1.84f), stop.yaw, 0.2f);
                 WorldSign.Make(uses.transform, "BUS " + BusLine.Name, stop.Beside(-1.04f, 2.55f, 1.74f), stop.yaw + 180f, 0.2f);
