@@ -16,6 +16,10 @@ A multiplayer city roleplay and economy game. Unity 6.3 LTS, URP, C#.
 - This repo is PUBLIC. Never write passwords, API keys, tokens, database logins, admin secrets or IP addresses into any file that gets committed.
 - Secrets and local settings are read at runtime from `secrets.json` or environment variables; both are in .gitignore. Commit only a `secrets.example.json` with fake values.
 - Downloaded or paid asset packs go in Assets/ThirdParty/ (git-ignored). Never copy their files into other folders.
+- Pushing: every commit on `feature/online-server` goes to GitHub by itself, after a secret check (`tools/check_secrets.py`, started by the post-commit hook). So a commit is public at once. Never push another branch or a tag, never touch `main`, never force, never go around the check. This replaces the old rule "never push".
+- When the check stops a push: tell the user the file and the commit, never the value. Do not rewrite commits without asking.
+- Publishing a release and deploying the server are something else: only when the user asks for it.
+- `Assets/_Game/Net/ServerEndpoint.cs` stays uncommitted: it has the real domain.
 - Never trust the client: assume anyone can read the code, so all rules are enforced on the server.
 
 ## Folders

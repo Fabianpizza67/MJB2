@@ -31,9 +31,27 @@ This builds the three clients, makes the archives, publishes the release, checks
 
 ## What is public
 
-Everything in a release: the three game archives (with the server's domain in them), the notes and `latest.json`. Anybody can download them without logging in. The script never uploads your settings, logins or the Discord address. The release's tag is made on the main branch on GitHub; your own branch is not pushed, so the source code next to a release can be older than the game.
+Everything in a release: the three game archives (with the server's domain in them), the notes and `latest.json`. Anybody can download them without logging in. The script never uploads your settings, logins or the Discord address. The release's tag is made on the main branch on GitHub, so the source code next to a release is older than the game. The newest code is in the branch `feature/online-server`, see "The code on GitHub" below.
 
 `latest.json` has the build number, the protocol, the notes, and for each kind of computer the file name, address, size and sha256. The game always reads it from the newest release and refuses a download that does not match.
+
+## The code on GitHub
+
+Since 29 December 2026 every commit on `feature/online-server` is pushed to this public project by itself. Other branches, `main` and tags are never pushed, and nothing is ever forced.
+
+- **How:** `.git\hooks\post-commit` starts `tools\auto_push.py`. That first runs `tools\check_secrets.py` over everything that is not on GitHub yet, and pushes only when it finds nothing.
+- **What the check looks for:** the real values of this computer (`server.config.json`, `Assets\_Game\Settings\Local`, the domain in `ServerEndpoint.cs`), files that must stay here, and everything that looks like a key, token, webhook, login, password, IP address or mail address. It tells the file and the commit, never the value. It cannot know a secret that is only on the server and looks like ordinary text.
+- **"NOT PUSHED":** the commit is made and safe. After a failed connection the next commit tries again (details in `.git\auto-push.log`). When something was found, a new commit that takes it out is not enough, because the old commit would still show it: the commit itself has to be made again.
+- **By hand:** `python tools\check_secrets.py`, and `python tools\auto_push.py` to check and push.
+- **Harmless but found:** add it to the exceptions at the top of `check_secrets.py`.
+- **Switching it off:** remove the last lines of `.git\hooks\post-commit`. Git does not keep hooks in the project: after a new clone, add these lines to that file again (after the lines of Git LFS):
+
+```sh
+if [ -f tools/auto_push.py ]; then
+    if command -v py >/dev/null 2>&1; then py -3 tools/auto_push.py; else python tools/auto_push.py; fi || true
+fi
+exit 0
+```
 
 ## Something is wrong with an update
 

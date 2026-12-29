@@ -3677,3 +3677,11 @@ The request pointed to earlier decisions about the hospital, drugs and dying in 
 - **On the live server:** accounts, money, shops, homes, apartments, companies and the 18 cars are the same as before; 123 of 128 tables are identical and the others only changed in times and logs, and by the last save of the old server (0.005 litre in one truck). One vehicle is new: the forklift of the harbour. Every admin address refuses a request without a key or with a wrong one.
 - **Rollback copies:** see SERVER.md. `game.old` became `kept-protocol26-build23-gameold`, `previous5` became `kept-protocol24`, and the oldest nightly was renamed to `kept-city-20261227-154929.sql.gz`. The clients of build 24 are in `Builds\Build-24-kept`.
 - **Not tested:** logging in to the live server with build 25, the update from build 24 by the button, the Mac and Linux clients, the admin app on a phone, and everything in the list of Part 6 above.
+
+## Code goes to GitHub by itself (29 December 2026)
+
+- **The owner decided** that `feature/online-server` is pushed to the public project after every commit. This replaces "never push" in the older sections; `main`, tags and other branches are still never pushed. How it works: "The code on GitHub" in UPDATES.md.
+- **Before the first push** all 200 commits that were only on the computer were checked, 4,580 files, also against the real local values. Nothing was found. The check itself was tried with planted secrets of every kind: all were found and none was printed.
+- **When the check does not work, nothing is pushed.** A missing local settings file or an error counts as "found".
+- **New commits have the noreply address of GitHub.** Older ones keep the address they had; no commit was rewritten.
+- **Not covered:** the password of the database on the live server is not on this computer, so it is only found when it is written down like a password.
