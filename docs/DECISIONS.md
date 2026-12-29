@@ -3605,7 +3605,52 @@ The request pointed to earlier decisions about the hospital, drugs and dying in 
 - The public `latest.json` showed build 24, protocol 27 at the first look; size and sha256 of all three archives are right. There is no Discord webhook on this computer, so nothing was posted.
 - **The builds match the committed code,** also for the road materials that are open in the project. The domain in `ServerEndpoint.cs` and `m_Enabled` in `UnityConnectSettings.asset` are the only differences. The server is the same build that was tried on the copy of the live database.
 - **Nothing overrides the new prices.** No number was saved in F10. The live `life.config.json` has the blocks `items`, `needs`, `shops`, `jobs` and `law`, none of the new ones. The old `vehicles.config.json` (version 1) is raised to version 9 in memory: the wing of the supercar, the car prices, the tuning and half the repair prices count.
-- **Two older numbers in that file still count,** as before build 24: `points_per_kmh` 2.2 (the game now has 1.1) and `glass_breaks_kmh` 35 (now 45). So a crash above 25 km/h does more damage on the live server, and costs more at the garage. Left alone, because it is the owner's choice.
+- **Corrected in build 25: crashes did not do double damage.** This line said that `points_per_kmh` 2.2 and `glass_breaks_kmh` 35 of the old file still counted. They did not. The file is version 1, and for a file older than version 5 the server takes both numbers from the game at every start (`VehicleConfig.Upgrade`), so 1.1 and 45 counted all the time. On 29 December 2026 both were also set to 1.1 and 45 in the live file, at the wish of the owner; that changed nothing in the game.
 - **On the live server:** money, wallets, shops, cars, homes, apartments and companies are the same as before; 115 of 120 tables are identical and the others only changed in times and logs. Every admin address refuses a request without a key or with a wrong one; pairing and reading were tried on a separate copy with a made up owner, which was removed.
 - **Rollback copies:** see SERVER.md. `game.old` became `kept-protocol26-build22-gameold`, `previous5` became `kept-protocol23`, and the oldest nightly was renamed to `kept-city-20261227-040002.sql.gz`. The clients of build 23 are in `Builds\Build-23-kept`.
 - **Not tested:** logging in to the live server with build 24, the update from build 23 by the button, the Mac and Linux clients, the admin app on a phone, and everything in the list of Part 6 above.
+
+## Build 25: trucks, trailers and freight (decisions made while unattended, 29 December 2026)
+
+### Part 1 - Trucks
+- **The tractor unit is 5.9 m with two axles and the city trailers are 10 m,** not 16.5 m together with 13.6 m of trailer: the streets are 6 m wide. It still has to swing wide at every right-hand corner with traffic lights.
+- **One rule for both:** the trailer hangs on a hinge in the same simulation as the truck, on the server and in the game of the driver. Reversing, cutting corners and the weight come from it. It never pushes the truck sideways (no jackknife by itself) and does not tip over by itself. A truck on its side lets go of the trailer.
+- **Weight counts:** measured 0 to 60 km/h in 5.6 s alone, 8.7 s with an empty trailer and 19.3 s with a full one; stopping from 60 in 19, 22 and 36 m; a circle of 11.2 m.
+- **Seven gears,** so an H-shifter with seven gears and reverse reaches all of them. Automatic stays the default. Coupling is `]`, "Vehicle/Coupling" in the controls, so it can go on a wheel button.
+- **No table for "this trailer hangs behind that truck":** both are saved at their place together, and after a restart they are coupled again when the pin is still within 35 cm of the plate.
+- **Mirrors:** the two take turns, one small picture each time, and on Low they are plain glass. There is no inner mirror: behind the cab is a wall.
+- **Bunk:** a button on the roof console, only with the handbrake on. One person at a time. Whoever leaves the game in it wakes up there, if they still have the key and the truck still exists; otherwise at home as before.
+- **The old truck** (`astrel_kolos`) keeps its price, its crates and its owners. It has a back with doors to walk into now.
+- **Big vehicles are delivered to the truck yard** at the harbour (ten places for trailers, eight for trucks), also those of a company. A tow bar refuses them. A car dealer of a player cannot order them: only the town sells them.
+
+### Part 2 - Trailers and cargo
+- **Four trailers:** closed box, fridge, flatbed, tank. Eight kinds of load, all numbers in the block `haul` of `life.config.json`.
+- **Pallets by hand with a pallet truck,** one by one. What somebody carries counts when it is put down; after a crash it lies at the place it came from. The pile on the ground is only a marker.
+- **Sea container: only the harbour crane.** Machine: the yellow forklift or the crane. The customer takes big loads off by itself.
+- **One forklift, of the yard.** It drives back by itself when nobody uses it. Its forks are simple: standing still against the load is enough.
+- **Hose:** connect it at the side of the tank and wait. Driving off tears it loose and costs quality.
+- **Fridge:** the cooling uses diesel and stops with the doors open. After 2 minutes warm it costs 4% a minute.
+
+### Part 3 - Jobs and owning
+- **The freight board** is in the harbour office. The offers are only in memory (new ones after a restart); a job that was taken is stored. One job for each person.
+- **Orders of player companies** stand on the same board, behind one button: it opens the list of orders that look for a driver, which was already there. Those go in crates as before. A crate now weighs 60 kg, and a box trailer takes 48 of them, the fridge 40.
+- **For yourself or for your company:** the company then pays the deposit and the hire and gets the pay. It needs the right to spend money.
+- **Hiring** gives a real truck and a real trailer without an owner. They are fetched 3 minutes after the job when nobody sits in them. A new job in time keeps the same ones.
+- **The day limit** is the same as the 200 of the side jobs, but counted apart: 200 for a person, 300 for a company.
+- **Truck licence:** needs the driving licence, a course (200) and a test (75): couple, a round over the road, back the trailer between the lines, let go. Three tries for the parking. Driving a truck without it is possible but costs a fine; taking a freight job is not possible.
+- **The test route was driven by a program** with a real truck and trailer. That found two corners where the first route led into a traffic light. The marker now leads wide.
+
+### Part 4 - Risks
+- **Damage** comes from the crashes of the truck and trailer and from the kind of load; from 95% on it is whole, under 25% it is refused. **Late** costs 2% a minute, at most half. The clock stands still while the driver is not in the game.
+- **Theft:** somebody can couple a loaded trailer that is not locked and drive off. Not with new players on either side, not when the driver is offline, and 20 hours apart for the same driver and the same thief. The driver never loses more than the pay: the deposit comes back in full, the trailer always returns, and the harbour fetches it back after 10 minutes for whoever asks. The thief gets 40% of the pay in cash at the scrapyard.
+- **Police:** weight, papers and licence at every truck (page of the plate, or in the tablet), three new fines, once an hour each. In three places the road has scales; an overloaded truck is caught there one time in three.
+- **Money and things move in one transaction,** so after a crash a job is before or after every step. The deposit waits in the account that already exists for this. When the trailer of a job is gone, the job ends and the deposit goes back.
+- **A test truck that a restart leaves behind** is put away and the fee comes back, from the outside when the town has no money.
+
+### Part 5 - The old vehicle settings
+- `server/vehicles.config.build25.json` is the file of the live server, written again in full as version 10. It was made with the code that raises the old file in memory, and that code gives the same numbers for both. So nothing changes in the game, but from then on every edit counts. The live file was only read. The step is in UPDATES.md.
+- It only works with build 25: build 24 does not know the trailers. Going back needs the backup of the old file.
+- "City/Vehicles/Write an Old vehicles.config.json as a Current One" makes such a file again, for when the live file is changed before the update.
+
+### Found on the way
+- **"Deliveries" did not open since build 24.** The page with the delivery orders of companies and the new app "Rides" had the same name inside, so the button "Deliveries" in the freight app opened "Rides", and nobody could take a delivery order there. This is in the live build 24. It has a name of its own now, two pages with one name give an error in the log, and there is a test.

@@ -119,7 +119,7 @@ namespace CityGame.Haulage
                 HaulOffer o = offers[i];
                 page.Button(Capital(o.cargo.name) + " to " + o.place.name + ", " + Km(o.km) + "   " + Money.Format(Rules.Pay(o.cargo, o.km, false)), "offer " + o.id);
             }
-            page.Button("Orders of companies that look for a driver", "rides");
+            page.Button("Orders of companies that look for a driver", "deliveries");
             return page.Button("Back", "back");
         }
 
@@ -136,8 +136,8 @@ namespace CityGame.Haulage
                     }
                     life.GoTo("port");
                     return null;
-                case "rides":
-                    life.GoTo("rides");
+                case "deliveries":
+                    life.GoTo("deliveries");
                     return null;
                 case "close":
                     life.GoTo("port");

@@ -229,6 +229,7 @@ namespace CityGame.Haulage.EditorTools
             rig.Pass(1f);
             Check(h.Offers.Count == rig.life.config.haul.offers, "and stays full");
             Check(rig.Read(Ann, "haulboard").Contains("Freight board") && rig.Read(Ann, "port").Contains("Freight board"), "the desk leads to it");
+            Check(rig.Read(Ann, "haulboard").Contains("Orders of companies") && rig.Read(Ann, "deliveries").StartsWith("Deliveries") && !rig.Read(Ann, "rides").StartsWith("Deliveries"), "the orders of companies and the app Rides have their own page");
             Check(rig.Read(Bob, "haulboard").Contains("need a truck licence"), "without a licence it says so");
             HaulOffer o = h.Offers[0];
             string page = rig.Read(Ann, "hauloffer:" + o.id);

@@ -104,7 +104,7 @@ namespace CityGame.Freight
                     page.Button((store.Main ? "Pack a crate from the storage of " : "Pack a crate from ") + store.Name, "pack");
                 }
             }
-            page.Button("Deliveries", "rides");
+            page.Button("Deliveries", "deliveries");
             foreach (Company c in Companies.With(player.owner, Rights.Order | Rights.Prices))
             {
                 if (c.May(player.owner, Rights.Order))
@@ -137,7 +137,7 @@ namespace CityGame.Freight
                 case "unpack": return life.Housing.Unpack(player);
                 case "cargo":
                 case "pack":
-                case "rides": return Go(act);
+                case "deliveries": return Go(act);
                 default:
                     return act.StartsWith("pick ", StringComparison.Ordinal) ? PickUp(player, Number(act, 5))
                         : act.StartsWith("trade ", StringComparison.Ordinal) ? Go("cotrade:" + act.Substring(6))

@@ -247,6 +247,30 @@
                 "serious": false
             },
             {
+                "id": "overloaded",
+                "name": "Driving with too heavy a load",
+                "cents": 15000,
+                "serious": false
+            },
+            {
+                "id": "no_truck_licence",
+                "name": "Driving a truck without a truck licence",
+                "cents": 15000,
+                "serious": false
+            },
+            {
+                "id": "no_freight_papers",
+                "name": "A load without papers",
+                "cents": 7500,
+                "serious": false
+            },
+            {
+                "id": "cargo_theft",
+                "name": "Stealing a load",
+                "cents": 20000,
+                "serious": true
+            },
+            {
                 "id": "false_call",
                 "name": "Calling 112 for nothing",
                 "cents": 10000,
@@ -1543,5 +1567,129 @@
     "boot": {
         "litres_per_place": 50.0,
         "most_places": 24
+    },
+    "haul": {
+        "cargos": [
+            {
+                "id": "groceries",
+                "name": "dry groceries",
+                "body": "box",
+                "look": 1,
+                "units": 6,
+                "unit_kg": 1100.0,
+                "extra_cents": 1500,
+                "fragile": 0.800000011920929
+            },
+            {
+                "id": "furniture",
+                "name": "flat-pack furniture",
+                "body": "box",
+                "look": 1,
+                "units": 8,
+                "unit_kg": 700.0,
+                "extra_cents": 2000,
+                "fragile": 1.2000000476837159
+            },
+            {
+                "id": "bottles",
+                "name": "drinks in glass bottles",
+                "body": "box",
+                "look": 1,
+                "units": 6,
+                "unit_kg": 1900.0,
+                "extra_cents": 2800,
+                "fragile": 2.0
+            },
+            {
+                "id": "vegetables",
+                "name": "fresh vegetables",
+                "body": "fridge",
+                "look": 2,
+                "units": 6,
+                "unit_kg": 900.0,
+                "extra_cents": 2500,
+                "fragile": 1.0
+            },
+            {
+                "id": "frozen",
+                "name": "frozen fish",
+                "body": "fridge",
+                "look": 2,
+                "units": 8,
+                "unit_kg": 1000.0,
+                "extra_cents": 3200,
+                "fragile": 0.800000011920929
+            },
+            {
+                "id": "container",
+                "name": "a sea container",
+                "body": "flat",
+                "look": 3,
+                "units": 1,
+                "unit_kg": 12500.0,
+                "extra_cents": 2800,
+                "fragile": 0.6000000238418579
+            },
+            {
+                "id": "machine",
+                "name": "a heavy pump set",
+                "body": "flat",
+                "look": 4,
+                "units": 1,
+                "unit_kg": 9000.0,
+                "extra_cents": 3500,
+                "fragile": 1.7999999523162842
+            },
+            {
+                "id": "fuel",
+                "name": "fuel for a petrol station",
+                "body": "tank",
+                "look": 5,
+                "units": 1,
+                "unit_kg": 13000.0,
+                "extra_cents": 4000,
+                "fragile": 1.0
+            }
+        ],
+        "offers": 9,
+        "offer_minutes": 40.0,
+        "start_cents": 4500,
+        "per_km_cents": 3000,
+        "day_most_cents": 20000,
+        "company_day_most_cents": 30000,
+        "deposit_percent": 50.0,
+        "rent_truck_cents": 3000,
+        "rent_trailer_cents": 1200,
+        "rent_damage_most_cents": 4000,
+        "rent_wait_minutes": 3.0,
+        "start_minutes": 16.0,
+        "minutes_per_km": 9.0,
+        "late_percent_per_minute": 2.0,
+        "late_most_percent": 50.0,
+        "late_end_minutes": 60.0,
+        "refuse_below_percent": 25.0,
+        "whole_from_percent": 95.0,
+        "warm_free_minutes": 2.0,
+        "spoil_percent_per_minute": 4.0,
+        "cooling_litres_per_hour": 8.0,
+        "overload_percent": 25.0,
+        "overload_pay_percent": 30.0,
+        "scales_percent": 35.0,
+        "hose_kg_per_second": 260.0,
+        "unload_seconds": 12.0,
+        "crane_bump_percent": 10.0,
+        "stolen_percent": 40.0,
+        "victim_wait_hours": 20.0,
+        "thief_wait_hours": 20.0,
+        "fetch_minutes": 10.0,
+        "forget_hours": 72.0,
+        "course_cents": 20000,
+        "test_cents": 7500,
+        "test_minor_faults": 5,
+        "park_side_metres": 1.100000023841858,
+        "park_deep_metres": 2.5,
+        "park_degrees": 12.0,
+        "jobs_need_licence": true,
+        "dealer_sells": true
     }
 }

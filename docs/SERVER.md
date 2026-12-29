@@ -556,6 +556,33 @@ Numbers in the block `furniture`: `workbench_cents` (18000), `showroom_cents` (8
 
 Blocks in `life.config.json`: `garage`, `dealers`, `rides`, `emergency` and `boot`. An older file without them uses the numbers of the game. All of them are in F10 too, tab "Money numbers". The town rules `loud_exhausts_allowed` and `dark_windows_allowed` are 0 (forbidden) or 1. `tunecar <plate> <part> <step>` changes a car for free; `closecompany` closes a garage or a car dealer.
 
+### Trucks and freight
+
+The block `haul` in `life.config.json` has every number: loads, pay, hire, time, theft, scales and the truck test. An older file without it uses the numbers of the game. All of them are in F10 too, tab "Money numbers".
+
+- `haul` shows the jobs that are going on and what is hired out.
+- `endhaul <player>` ends a job and gives the deposit back.
+- `trucklicence <player> <give|take>` gives or takes a truck licence.
+- `haulday <player> [euros]` shows or sets what somebody earned with freight today.
+
+### Going back to before build 25
+
+Build 25 has protocol 28 and migration 040, which only adds seven tables. The old server does not know the trucks and trailers and would load them as a small car, so they are set aside first.
+
+1. While build 25 still runs: end every job (`haul`, then `endhaul <player>`), wait five minutes so that the harbour fetches what it hired out, and stop the server normally. Make a backup.
+2. Set the new vehicles aside (their keys and papers stay where they are):
+
+```sql
+SET foreign_key_checks = 0;
+CREATE TABLE IF NOT EXISTS vehicles_build25 LIKE vehicles;
+REPLACE INTO vehicles_build25 SELECT * FROM vehicles WHERE model IN ('astrel_titan','trailer_box','trailer_fridge','trailer_flat','trailer_tank','yard_lifter');
+DELETE FROM vehicles WHERE id IN (SELECT id FROM vehicles_build25);
+SET foreign_key_checks = 1;
+```
+
+3. Put the old server back, **and the backup of `vehicles.config.json`** when that was replaced. Players need build 24 again.
+4. Going forward again: stop the server, `INSERT INTO vehicles SELECT * FROM vehicles_build25;` and `DROP TABLE vehicles_build25;`, then start build 25.
+
 ### Going back to before build 24
 
 Build 24 (protocol 27) is live since 29 December 2026. It has migration 039, which adds one column (`vehicles.tuning`) and eight tables. Close all garages and car dealers first (`closecompany`), wait a minute so that waiting payments go back, and stop the server normally. Then put the old server back. Players need build 23 again, because of the protocol. Tuning and things in a boot stay in the database, but are not shown.

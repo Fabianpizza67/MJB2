@@ -11,7 +11,7 @@ namespace CityGame.Freight
     {
         private void AddRideMenus()
         {
-            life.AddMenu("rides", null, (p, a) => RidesPage(p), (p, a, act, t) => RidesAct(p, act));
+            life.AddMenu("deliveries", null, (p, a) => RidesPage(p), (p, a, act, t) => RidesAct(p, act));
             life.AddMenu("ride", null, (p, a) => RidePage(p, Order(Number(a, 0))), (p, a, act, t) => RideAct(p, Order(Number(a, 0)), act));
         }
 
@@ -82,7 +82,7 @@ namespace CityGame.Freight
 
         private string RideAct(LifePlayer player, FreightOrder f, string act)
         {
-            life.GoTo("rides");
+            life.GoTo("deliveries");
             return act == "take" ? TakeRide(player, f) : null;
         }
     }

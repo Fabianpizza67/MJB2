@@ -55,11 +55,23 @@ interior kit 110, engine kit 140, before the discount of the wholesale.
 
 Renting asks a deposit of 7 days, which comes back.
 
+**Trucks and freight** (build 25), all in the blocks `haul`, `cars` and `law`:
+
+| What | Costs |
+|---|---|
+| Tractor unit | 6,000 (used 3,600) |
+| Trailer: box, flatbed, fridge, tank | 1,500, 1,400, 2,200, 2,500 |
+| Hiring for one job | 30 for the truck, 12 for the trailer, and at most 40 for damage |
+| Truck licence | 200 for the course, 75 for each test |
+| Deposit of a job | half of the pay, back when it is delivered |
+| Fine: too heavy, no truck licence, no papers | 150, 150, 75 |
+
 ## Pay
 
 | Work | A day |
 |---|---|
 | Officer, harbour, courier, bus and the other side jobs | 100 at 15 minutes, growing to 200 at 60 minutes. 200 is the most for all of them together |
+| Freight with a truck | 45 to start, 30 a kilometre and 15 to 40 for the kind of load. At most 200 a day for a person and 300 for a company |
 | Doctor | 100 to 200 |
 | Chief of police, chief of the hospital | 500, and 25 more for every day worked, up to 850 |
 | New company (a shop) | about 115 to 210 |

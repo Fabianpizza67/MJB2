@@ -183,3 +183,21 @@ Garages, car dealers, tuning, rides, 112 and things in the boot. Live since 29 D
 - One migration, by itself at the start of the server: `039_garage_dealer_rides.sql` adds one column and eight tables. Nothing that exists changes.
 - No settings have to change. New blocks are in `life.config.example.json`: `garage`, `dealers`, `rides`, `emergency` and `boot`. New offences and tuning prices are added to an older file by themselves.
 - Going back: see "Going back to before build 24" in [SERVER.md](SERVER.md). Garages and car dealers have to be closed first.
+
+## Build 25 (protocol 28)
+
+Trucks with trailers, freight jobs and the truck licence. New messages, so everybody needs the new client **and** the server has to be new: publish the clients first and deploy the server straight after it. **Not published yet.**
+
+- One migration, by itself at the start of the server: `040_trucks_freight.sql` adds seven tables. Nothing that exists changes.
+- `life.config.json` needs no change. The new block is `haul`; new offences and the prices of the trucks are added to an older file by themselves.
+- **Replace the old `vehicles.config.json`,** once, while the server is stopped for this update. The live file is version 1, and with such an old file many edits are ignored. `server/vehicles.config.build25.json` has the same numbers that the server uses now, in full. On the VM, after copying that file next to the build:
+
+```bash
+cd /opt/cityserver/game
+sudo cp -p vehicles.config.json /opt/cityserver/vehicles.config.before-build25.json      # the backup: keep it
+sudo install -o root -g cityserver -m 640 ~/build/vehicles.config.build25.json vehicles.config.json
+```
+
+  Start the server and look in its log: the line "is from an older version" is gone. Was the live file edited after 29 December 2026? Then make the new one again with "City/Vehicles/Write an Old vehicles.config.json as a Current One" in Unity.
+- To undo only this step: `sudo cp -p /opt/cityserver/vehicles.config.before-build25.json /opt/cityserver/game/vehicles.config.json` and restart. Build 24 cannot read the new file.
+- Going back: see "Going back to before build 25" in [SERVER.md](SERVER.md).

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using UnityEngine;
 
 namespace CityGame.Life
 {
@@ -29,6 +30,10 @@ namespace CityGame.Life
 
         public void AddMenu(string kind, Func<LifePlayer, string, string> check, Func<LifePlayer, string, MenuPage> make, Func<LifePlayer, string, string, string, string> act)
         {
+            if (menus.ContainsKey(kind))
+            {
+                Debug.LogError("Two menus are called \"" + kind + "\": the first one cannot be opened any more.");
+            }
             menus[kind] = new Menu { check = check, make = make, act = act };
         }
 
