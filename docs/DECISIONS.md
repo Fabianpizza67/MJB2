@@ -3529,7 +3529,9 @@ The request pointed to earlier decisions about the hospital, drugs and dying in 
 ### Part 4 - Tests
 - Only the groups that this build touches were run, never the full suites. All of them pass. The group `Repository` was run in a copy that is no git repository, so its five checks about git could not pass there.
 - **Migration 038** was run by the server of build 23 on a local scratch database with the tables of build 22 and made up people. Money, cars, car papers, homes, rents and loans were the same before and after, line by line. The chief and a changed price were still there after a restart.
-- **Not done: the same on a copy of the live database, and a start of the Linux server.** The Linux server was built, but it did not run: that needs the VM, and this job had no access to it. The same server code started as a Windows build. Do both before build 23 goes live.
+- **The same on a copy of the live database,** with the Linux server on local ports of the VM: it started, ran 038 by itself, and 112 of 117 tables stayed the same, row by row. The other five are the time of day, the save times of the 19 cars, the log of console commands, the list of migrations and the marker of the last write. No money, car or home changed. A second start and the live build 22 on the migrated copy went without errors too, so going back works.
+- **The live `life.config.json` needs no change:** its blocks (`items`, `needs`, `shops`, `jobs`, `law`) have no other price or pay than build 23, and nothing was changed in F10 before.
+- The copy, its database user and its folder were removed afterwards. The live server kept running and was not touched.
 - **The Windows release client** reaches the login screen, on Low and on High, as build 23. It was built with another product name, so the saved settings of the real game were not touched. At noon the city behind the login screen looks very bright; nothing in this build changes that light.
 - **The admin app** needs no change: its groups pass, and `policechief` asks for a confirmation there like other commands that are not on its list.
 - Nothing was published, deployed or pushed.
