@@ -1,5 +1,5 @@
-- Injuries: cuts, broken bones and head injuries now slow you down, shake your aim or blur your view. There is no health bar any more: a red glow shows how bad it is
-- A hospital on the Postlaan with a pharmacy, ambulances and beds. Become a doctor, or the one chief of the hospital
-- Badly hurt? Lie down and wait for help, get carried to a car, or give up and wake up in the hospital. New players are safe for their first hour
-- Three invented drugs to grow, cook and sell: a short boost, then a long crash. Too much makes you addicted
-- Police can test, search and raid, with sniffer dogs. "Less visual effects" in the settings makes them calmer
+- Rain looks real on every window of the car: drops sit, grow and run, faster when you drive. Inside houses, garages and halls it is dry
+- New prices: a used car for 500, a new one from 900, homes to rent from 15 a day. You keep your money, cars and homes
+- Work pays 100 to 200 a day, more when you work longer. The police has a chief now, with pay that grows
+- Shops of players get more customers, and more again after a week. The wholesale is cheaper
+- New players start with 500 and an old bike. Income tax: 5%, only above 600 a day

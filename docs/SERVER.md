@@ -354,8 +354,9 @@ cafe and the supermarket, hunger and thirst, the food bank, pay, fines and times
 | `setjob <name> <job>` | `police`, `port`, `cafe`, `market` or `courier` |
 | `clearjob <name> [job]` | takes one job away, or all |
 | `forcepay <name>` | pays the work of today now; that day is then not paid again at midnight |
+| `policechief [name or none]` | who is the chief of police, makes an officer the chief, or takes the title away |
 
-The pay goes to the bank at midnight Dutch time. A server that was off then pays the missed days at its next start, once.
+All prices and pay are in [ECONOMY.md](ECONOMY.md). The pay goes to the bank at midnight Dutch time. A server that was off then pays the missed days at its next start, once.
 
 ### Police and law
 
@@ -417,19 +418,21 @@ Rent and wages are paid at midnight Dutch time, also for the days a server was o
 | `tax_percent` | 5 | sales tax in every sale; it goes to the account of the town. `salestax` and F10 "Town rules" change it for good |
 | `rent_per_day_cents`, `rent_unpaid_days`, `storage_fee_cents` | 2000, 3, 2500 | rent, days until a shop is closed, price of getting the goods back |
 | `shelf_cents`, `register_cents`, `crate_cents`, `sign_cents`, `key_copy_cents` | 4000, 6000, 2500, 3000, 1000 | prices at the locksmith and hardware shop |
-| `shelf_place_amount`, `crate_place_amount`, `max_price_cents` | 20, 60, 100000 | things in one place, highest price |
-| `wholesale_percent` | 60 | part of the supermarket price |
-| `wholesale_crate_items`, `wholesale_crates_per_day` | 10, 6 | size of a crate, crates per kind per company per day |
+| `shelf_place_amount`, `crate_place_amount`, `max_price_cents` | 40, 100, 100000 | things in one place, highest price |
+| `wholesale_percent` | 50 | part of the supermarket price |
+| `wholesale_crate_items`, `wholesale_crates_per_day` | 20, 10 | size of a crate, crates per kind per company per day |
 | `delivery_percent`, `delivery_minutes` | 5, 10 | delivery to the back of the shop |
-| `npc_city_cents_per_day`, `npc_shop_cents_per_day` | 150000, 30000 | the most that town people spend in a day: in all shops, in one shop |
+| `npc_city_cents_per_day`, `npc_shop_cents_per_day` | 3000000, 60000 | the most that town people spend in a day: in all shops, in one new shop |
+| `npc_shop_known_cents_per_day`, `npc_known_after_days` | 150000, 7 | the same for a shop that people know, and after how many days with customers that is |
+| `npc_full_hours` | 1.5 | hours with somebody online in which a good shop sells all of that |
 | `wage_cents`, `max_wage_cents`, `most_roles` | 6000, 50000, 8 | daily pay: the first proposal and the highest; roles per company |
 | `wage_unpaid_days` | 3 | days that pay may stay owed before the company closes |
 | `auction_hours`, `auction_lot_items` | 24, 60 | how long a lot can be bid on, things in one lot |
 | `auction_start_percent`, `auction_step_percent` | 25, 5 | first price as part of the shop price, least step of a next bid |
-| `npc_owner_cents_per_day`, `npc_star_percent` | 60000, 30 | the most that town people spend in all companies of one owner; how many more of them come for each extra star |
+| `npc_owner_cents_per_day`, `npc_star_percent` | 250000, 30 | the most that town people spend in all companies of one owner; how many more of them come for each extra star |
 | `offline_customers_percent`, `offline_after_minutes` | 10, 5 | customers in percent of normal when nobody of the company is online, and after how many minutes that starts |
 | `vehicles`, `most_vehicles` | see the file, 10 | tractor, van and truck with their price and their rent per day; vehicles per company |
-| `vehicle_loss_percent_per_day`, `vehicle_least_percent`, `vehicle_trade_percent` | 1, 30, 70 | value that a bought vehicle loses a day, the least it keeps, and the part of it that the dealer pays |
+| `vehicle_loss_percent_per_day`, `vehicle_least_percent`, `vehicle_trade_percent` | 1, 30, 60 | value that a bought vehicle loses a day, the least it keeps, and the part of it that the dealer pays |
 | `workers` | see below | the town workers |
 
 **Town workers** (block `company.workers`) are people of the town who work for a company without a player: `day_cents` (9000, a full day costs at least this) and `over_best_role_percent` (125: always this much
@@ -549,6 +552,12 @@ Numbers in the block `furniture`: `workbench_cents` (18000), `showroom_cents` (8
 
 `town.escape_seconds` (25) and `town.hunt_seconds` (50) in `life.config.json`: somebody has escaped when no officer has seen them for the two together, 75 seconds. For serious crimes the second one counts one and a half times, so 100 seconds. Lower `hunt_seconds` for shorter chases; 0 is about as short as in build 15.
 
+### Going back to before build 23
+
+Build 23 (protocol 26, like build 22) has migration 038, which only adds three tables: `police_papers`, `income_days` and `company_own`. Nothing has to be run first: stop the new server, put the old one back and
+start it. Players can keep build 23. The chief of police is an ordinary officer there, there is no income tax, and all old prices are back. Homes and cars that were bought stay; a loan that was made with
+build 23 keeps its terms.
+
 ### Going back to before build 22
 
 Build 22 (protocol 26) is live since 28 December 2026. It has migration 037, which only adds six tables. Players need build 21 again after going back. Make a backup first. Stop the new server, then run this line, because an older server does not know the jobs of the hospital and gets an error in the daily pay when such a day is not paid yet (pay those days by hand if there are any). Both were tried on a copy of the live database: without the line the error comes, with it the server of build 20 runs:
@@ -604,8 +613,8 @@ with stars, new kinds of food, paper contracts) are not shown there and their pl
 | `carsales` | the last sales |
 | `stations` | what every petrol station and charger sold |
 
-Numbers in the block `cars` of `life.config.json`: `models` (new price of every model; a model that is not in the list is not for sale), `registration_cents` (5000),
-`transfer_cents` (2500), `max_bought` (5), `value_loss_percent_per_day` (1), `least_value_percent` (30), `trade_in_percent` (60), `max_advert_cents` (10000000),
+Numbers in the block `cars` of `life.config.json`: `models` (new price of every model; a model that is not in the list is not for sale), `used` (old cars that the dealer sells) with `used_condition` (80, the health of their parts), `registration_cents` (2500),
+`transfer_cents` (1500), `max_bought` (5), `value_loss_percent_per_day` (1), `least_value_percent` (30), `trade_in_percent` (60), `max_advert_cents` (10000000),
 `garage_callout_cents` (1250), `pump_litres_per_second` (2.5), `charger_kwh_per_second` (1.5), `course_cents` (10000), `test_cents` (5000), `theory_questions` (15),
 `theory_pass_percent` (80), `test_minor_faults` (4) and `police_requires_licence` (true). The price of a litre and a kWh stays where it was, with the other settings of cars.
 

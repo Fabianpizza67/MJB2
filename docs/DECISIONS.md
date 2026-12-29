@@ -3519,3 +3519,17 @@ The request pointed to earlier decisions about the hospital, drugs and dying in 
 - **Tests:** the tests of the rules now count with fixed prices of their own (`TestPrices`), so a new price does not break a test about how buying works. The new group `Economy` checks the real numbers, and plays a shop for two weeks.
 - **No network message changed:** the protocol stays 26. Migration 038 adds three tables.
 - **Known limit:** when a fee of the town hall is changed in F10, the server asks the new one, but the text in the menu of the player shows the one that came with their game.
+
+### Part 3 - The numbers
+- `docs/ECONOMY.md` has every price and all pay, and sums per day for a new player, a side-job worker, a new and an established company, and a chief. The days of companies come from the new test `Economy`, which plays a shop for two weeks with the rules of the server.
+- **Changed because of the sums:** with one hour online a shop stayed at 240 a day after a week, below the target. A shop now needs 1.5 hours with somebody there for its whole day, instead of 2.5: 300 with one hour, 560 with two or more. The wholesale went from 55% to 50% for the same reason.
+- **Hospital and drugs** stay as they are: a doctor earns 100 to 200, a visit costs at most 150, and drugs bring in about as much as a side job.
+- **A kitchen** that cooks well can earn somewhat more than 600 a day. It is more work, and it was not simulated.
+
+### Part 4 - Tests
+- Only the groups that this build touches were run, never the full suites. All of them pass. The group `Repository` was run in a copy that is no git repository, so its five checks about git could not pass there.
+- **Migration 038** was run by the server of build 23 on a local scratch database with the tables of build 22 and made up people. Money, cars, car papers, homes, rents and loans were the same before and after, line by line. The chief and a changed price were still there after a restart.
+- **Not done: the same on a copy of the live database, and a start of the Linux server.** The Linux server was built, but it did not run: that needs the VM, and this job had no access to it. The same server code started as a Windows build. Do both before build 23 goes live.
+- **The Windows release client** reaches the login screen, on Low and on High, as build 23. It was built with another product name, so the saved settings of the real game were not touched. At noon the city behind the login screen looks very bright; nothing in this build changes that light.
+- **The admin app** needs no change: its groups pass, and `policechief` asks for a confirmation there like other commands that are not on its list.
+- Nothing was published, deployed or pushed.

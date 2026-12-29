@@ -291,7 +291,7 @@
         "npc_shop_cents_per_day": 60000,
         "npc_shop_known_cents_per_day": 150000,
         "npc_known_after_days": 7,
-        "npc_full_hours": 2.0,
+        "npc_full_hours": 1.5,
         "npc_owner_cents_per_day": 250000,
         "npc_star_percent": 30.0,
         "offline_customers_percent": 10.0,

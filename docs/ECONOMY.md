@@ -1,0 +1,125 @@
+# The economy: prices, pay and how fast people get on
+
+Goal: nobody poor, not everybody rich, and a first car within a few days. All amounts are in euros. The numbers are in `life.config.json` and in F10, tab
+"Money numbers" (see "Changing the numbers" at the end). One day in the game is one real day; pay and rent come at midnight, Dutch time.
+
+## Prices
+
+| Vehicle | New | Back when sold at once (60%) |
+|---|---|---|
+| Old used car (Zeppa Uno, parts at 80%) | 500 | less than 300 |
+| Zeppa Uno | 900 | 540 |
+| Orvik E | 1,200 | 720 |
+| Lindro Familia | 1,500 | 900 |
+| Lindro Sedan | 2,500 | 1,500 |
+| Astrel Terra | 3,500 | 2,100 |
+| Corvane Halden | 5,000 | 3,000 |
+| Corvane EQ | 6,000 | 3,600 |
+| Velcore Fulmine (supercar) | 10,000 | 6,000 |
+| Rowing boat / motorboat / yacht | 250 / 1,500 / 15,000 | 150 / 900 / 9,000 |
+| Bikes: granny, city, electric | 30, 70, 200 | 18, 42, 120 |
+| Van / tractor / truck (companies) | 1,750 / 2,000 / 5,000 | 1,050 / 1,200 / 3,000 |
+
+Papers for a car: 25. A car loses 1% of its value a day, down to 30%, and damage comes off. Driving licence: 100 for the course and 50 for the test.
+
+| Home | Rent a day | To buy | 20% down | Loan a day, 60 days |
+|---|---|---|---|---|
+| Starter apartment (first home) | free | - | - | - |
+| Small apartment (4 of them) | 15 | 1,100 | 220 | 15.40 |
+| Apartment | 20 | 1,500 | 300 | 21 |
+| Row house | 40 | 3,500 | 700 | 49 |
+| Detached house | 40 | 9,000 | 1,800 | 126 |
+
+Renting asks a deposit of 7 days, which comes back.
+
+## Pay
+
+| Work | A day |
+|---|---|
+| Officer, harbour, courier, bus and the other side jobs | 100 at 15 minutes, growing to 200 at 60 minutes. 200 is the most for all of them together |
+| Doctor | 100 to 200 |
+| Chief of police, chief of the hospital | 500, and 25 more for every day worked, up to 850 |
+| New company (a shop) | about 115 to 210 |
+| The same shop after a week with customers | about 300 with one hour online a day, 560 with two or more |
+| Shop without anybody online | about 10 |
+| Wage at a company of a player | what the owner offers, first proposal 60, at most 500 |
+
+**Income tax:** 5% of what is above 600 on one day. Somebody who earns 850 pays 12.50. Own money that is moved is not income.
+
+## Day by day
+
+Money after midnight. Food is counted as 5 a day (the food bank is free under 600), fuel as 5.
+
+**New player**, 500 and an old bike. Takes the licence on day 1, lives in the free apartment.
+
+| | Day 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+|---|---|---|---|---|---|---|---|
+| Works an hour a day | 545 | 740 | 935 | 1,130 | 1,325 | 1,520 | 1,715 |
+| Works 15 minutes a day | 445 | 540 | 635 | 730 | 825 | 920 | 1,015 |
+
+The used car costs 525 with papers: on day 2 with an hour of work a day, on day 3 with 15 minutes.
+
+**Side-job worker** with nothing saved, 200 a day, rent of an apartment 20, food and fuel: 170 left every day.
+
+| Day 1 | 2 | 3 | 4 | 5 | 6 | 7 | 14 | 30 |
+|---|---|---|---|---|---|---|---|---|
+| 170 | 340 | 510 | 680 | 850 | 1,020 | 1,190 | 2,380 | 5,100 |
+
+**New company.** Starting costs: 50 for the company, 20 for the first day of rent, about 150 for goods; the first shelf, register and crate come with the building. The
+owner starts with 300 left, rents an apartment, and is online for two hours in the evening.
+
+| | Day 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|
+| Profit of the day | 212 | 263 | 313 | 363 | 413 | 463 | 513 | 561 |
+| Money of the owner | 482 | 715 | 998 | 1,331 | 1,714 | 2,147 | 2,630 | 3,161 |
+| Profit with one hour online | 116 | 145 | 171 | 196 | 223 | 250 | 278 | 303 |
+
+**Established company:** 562 a day, house of 40, food and fuel: 512 left a day. After a week 3,584, after a month 15,360. A second shop is possible, but all shops of one
+owner together sell for at most 2,500 a day, and somebody has to fill them.
+
+**Chief**, house of 40, food and fuel.
+
+| Day as chief | 1 | 2 | 3 | 5 | 7 | 10 | 15 |
+|---|---|---|---|---|---|---|---|
+| Pay before tax | 500 | 525 | 550 | 600 | 650 | 725 | 850 |
+| Tax | 0 | 0 | 0 | 0 | 2.50 | 6.25 | 12.50 |
+| Money | 450 | 925 | 1,425 | 2,500 | 3,671 | 5,606 | 9,306 |
+
+Before that comes at least a week as an officer (chief of police).
+
+## How long until
+
+Days of saving for one thing, with nothing else bought. The new player and the company start with what is said above; the others with nothing.
+
+| | Used car | New small car (925) | Middle car (2,525) | Supercar | Apartment, 20% down | Apartment, paid | Row house, 20% down | Row house, paid | Detached, 20% down |
+|---|---|---|---|---|---|---|---|---|---|
+| New player, an hour a day | 1 | 3 | 12 | 50 | 1 | 6 | 2 | 17 | 8 |
+| Side-job worker | 4 | 6 | 15 | 59 | 2 | 9 | 5 | 21 | 11 |
+| New company | 2 | 3 | 7 | 21 | 1 | 5 | 2 | 9 | 6 |
+| Established company | 2 | 2 | 5 | 20 | 1 | 3 | 2 | 7 | 4 |
+| Chief | 2 | 2 | 6 | 16 | 1 | 4 | 2 | 7 | 4 |
+
+A loan needs an income: the bank lends 1,000 plus 30 days of what somebody earned on average in the last week.
+
+## Why nobody gets rich by a trick, or stays poor
+
+- Everything that can be bought gives at most 60% back, of its worth or of today's new price, whichever is less. Repairing it first brings no extra. A test buys and sells every car.
+- Broke? The food bank gives three free meals a day, the starter apartment is free, and the harbour takes anybody at once: no licence, no course, no money needed.
+- Fines were not changed. The dearest, for a drug lab, is 350, about two days of work.
+- Hospital and drug prices were not changed. A visit costs at most 150 and never takes the last 100 of somebody. Drugs can earn an evening's pay (at most 20 portions at 5 to the dealer and six
+  at 11 on the street, 166 a day without stars), about the same as a side job, with the risk of a fine and a cell. That does not break the targets.
+
+## What these numbers are
+
+The rows about pay, tax and rent are plain sums. Those about companies come from the test `Economy`, which plays a shop with the real rules of the server for two weeks: one shelf with
+sandwiches, cheese, soda, water and bread rolls at 95% of the supermarket price, never empty. A shop with less on the shelf, higher prices or staff earns less; a kitchen that makes good
+food itself pays less for its goods and can earn somewhat more than 600. That was not simulated. Nobody has played this economy yet.
+
+## Changing the numbers
+
+- **F10, "Money numbers":** choose a group, type the new number (euros) and it counts at once, also after a restart. `file` goes back to the number of the file. On the console: `townrules cars_`
+  and `townrule cars_models_zeppa_uno 950`.
+- **`life.config.json`:** the same numbers in cents; restart the server after a change. What was set in F10 goes before the file.
+- **An older `life.config.json` on the server keeps its own numbers.** Blocks that are in it (for example `jobs`, `shops` or `housing`) win over the new ones above. Take the blocks out, or copy the new ones from
+  `server/life.config.example.json`. The same goes for numbers that were changed in F10 before: `townrules` shows them.
+- **Taxes:** `income_tax_percent`, `income_tax_free_euros` and the sales tax are town rules, ready for a council.

@@ -62,7 +62,7 @@ namespace CityGame.Life
         [Rule(0d, 365d, "Companies: days with customers until town people know a shop and spend the most there")] public int npc_known_after_days = 7;
 
         /// <summary>A good shop sells all of that in so many hours of being open with somebody of the company online.</summary>
-        [Rule(0.1d, 24d, "Companies: hours online in which a good shop can sell all that town people spend there in a day")] public float npc_full_hours = 2f;
+        [Rule(0.1d, 24d, "Companies: hours online in which a good shop can sell all that town people spend there in a day")] public float npc_full_hours = 1.5f;
 
         /// <summary>The most that town people spend on a day in all companies of one owner together.</summary>
         [InTownRules] public int npc_owner_cents_per_day = 250000;

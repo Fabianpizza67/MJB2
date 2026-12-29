@@ -166,3 +166,12 @@ Injuries, the hospital and drugs. Published and deployed on 28 December 2026. Ne
 - No settings have to change. New ones are in `life.config.example.json` under `medical` and `drugs`; a server without them uses the same numbers. New offences are added to an older list by themselves.
 - `vehicles.config.example.json` has the ambulance. A server with its own older file gets it from the built-in list.
 - Going back: see "Going back to before build 22" in [SERVER.md](SERVER.md). One line has to be run first.
+
+## Build 23 (protocol 26)
+
+Rain on every car window, dry buildings, and a new economy (see [ECONOMY.md](ECONOMY.md)). No network message changed, so build 22 and build 23 can play together; with an older game somebody only misses the new rain and the tab "Money numbers" in F10.
+
+- One migration, by itself at the start of the server: `038_pay_and_tax.sql` adds three tables. Nothing that exists changes: everybody keeps their money, cars and homes.
+- **Look at `life.config.json` on the server first:** blocks that are in it keep their old numbers. Take out `jobs`, `cars`, `company`, `housing` and the others that should follow the new prices, or copy them from `life.config.example.json`. Then look with `townrules` for numbers that were changed in F10 before.
+- New blocks: `start`, `income_tax` and `services`. Without them the server uses the numbers of the game.
+- Going back: see "Going back to before build 23" in [SERVER.md](SERVER.md). Nothing has to be run first.
