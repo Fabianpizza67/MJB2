@@ -97,6 +97,9 @@ namespace CityGame.Life
             new OffenceEntry { id = "drug_use", name = "Being under the influence in public", cents = 5000 },
             new OffenceEntry { id = "drug_dealing", name = "Selling drugs", cents = 22500, serious = true },
             new OffenceEntry { id = "drug_lab", name = "Having a drug lab", cents = 35000, serious = true },
+            new OffenceEntry { id = "loud_exhaust", name = "Too loud an exhaust", cents = 9000 },
+            new OffenceEntry { id = "dark_windows", name = "Too dark car windows", cents = 7500 },
+            new OffenceEntry { id = "false_call", name = "Calling 112 for nothing", cents = 10000 },
             new OffenceEntry { id = "unpaid_fine", name = "Not paying a fine", cents = 0, serious = true }
         };
 
@@ -169,6 +172,11 @@ namespace CityGame.Life
         public TownRules town = new TownRules();
         public MedicalRules medical = new MedicalRules();
         public DrugRules drugs = new DrugRules();
+        public GarageRules garage = new GarageRules();
+        public DealerRules dealers = new DealerRules();
+        public RideRules rides = new RideRules();
+        public EmergencyRules emergency = new EmergencyRules();
+        public BootRules boot = new BootRules();
 
         public static LifeConfig Parse(string json)
         {
@@ -237,9 +245,14 @@ namespace CityGame.Life
             company.Limit();
             kitchen.Limit();
             goods.Limit();
+            garage.Limit();
+            rides.Limit();
+            emergency.Limit();
+            boot.Limit();
             papers.Limit();
             farm.Limit();
             cars.Limit();
+            dealers.Limit(cars);
             theft.Limit();
             water.Limit();
             freight.Limit();

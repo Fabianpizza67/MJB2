@@ -27,6 +27,9 @@ namespace CityGame.Vehicles
         public Material smoke;
         public Material rain;
 
+        /// <summary>Something dark that every build has, for the bar behind a tow truck.</summary>
+        public static Material TowBar => Get().lampDead;
+
         private static VehicleMaterials loaded;
 
         /// <summary>Light, dark, and dark seen from the inside: whole and broken glass. Made once and shared by all cars.</summary>

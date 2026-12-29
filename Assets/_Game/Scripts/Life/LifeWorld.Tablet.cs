@@ -27,6 +27,7 @@ namespace CityGame.Life
             List<Fine> open = OpenFines(owner);
             page.Line("Owner: " + NameOf(owner) + ", citizen " + (Person(owner).citizen.Length > 0 ? Person(owner).citizen : car.saved.ownerCitizen) + "\nUnpaid fines: " + open.Count
                 + (IsWanted(owner) ? ". WANTED." : ".") + "\n" + Cars.LicenceLine(owner));
+            TuningRows(car, page);
             page.Button("Write a fine for the owner", "fine");
             page.Button("Look at the file of the owner", "file");
             page.Button(stolen.ContainsKey(car.saved.id) ? "The car is found" : "Report as stolen", "stolen");
@@ -39,6 +40,10 @@ namespace CityGame.Life
             if (car == null || car.saved.ownerAccountId == 0)
             {
                 return null;
+            }
+            if (act.StartsWith("part ", System.StringComparison.Ordinal))
+            {
+                return FineTuning(player, car, act);
             }
             switch (act)
             {

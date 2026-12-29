@@ -264,6 +264,7 @@ namespace CityGame.Vehicles
             // Nobody stays mounted on a car that is gone.
             ApplySeats(VehicleSeats.None);
             EndCargo();
+            EndTow();
             VehiclePhysicsWorld.UnregisterVehicle(box);
             EndDriving();
         }
@@ -336,6 +337,7 @@ namespace CityGame.Vehicles
                 ShowOnServer();
             }
             UpdateCargo();
+            ShowTowBar();
         }
 
         /// <summary>Puts the car (collider) and its picture where they belong this frame.</summary>

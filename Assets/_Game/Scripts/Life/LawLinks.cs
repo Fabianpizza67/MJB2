@@ -27,7 +27,10 @@ namespace CityGame.Life
             VehicleService.DriverRule = client => life.Medical.WhyNoDriving(life.OwnerOf(client));
             VehicleService.NoKeyRule = life.Cars.Theft.NoKey;
             VehicleService.AwayRule = car => life.Cars.Theft.IsAway(car.saved.id);
+            VehicleService.EnterInstead = life.Companies.InsteadOfSeat;
             PhoneService.HandsRule = PhoneHands;
+            PhoneService.HelpRule = life.Emergency.Dial;
+            PlayerPose.Emoted += OnEmote;
             VehicleService.Removed += OnCarGone;
             life.Cars.Begin();
             CharacterLicences.Since = LicenceTicks;
@@ -44,7 +47,10 @@ namespace CityGame.Life
             VehicleService.DriverRule = null;
             VehicleService.NoKeyRule = null;
             VehicleService.AwayRule = null;
+            VehicleService.EnterInstead = null;
             PhoneService.HandsRule = null;
+            PhoneService.HelpRule = null;
+            PlayerPose.Emoted -= OnEmote;
             VehicleService.Removed -= OnCarGone;
             life.Cars.End();
             CharacterLicences.Since = null;
@@ -104,6 +110,14 @@ namespace CityGame.Life
         {
             System.DateTime? since = life.Cars.LicenceSince(life.OwnerOf(client));
             return since.HasValue ? since.Value.Ticks : 0;
+        }
+
+        private void OnEmote(ulong client, byte emote)
+        {
+            if (emote == CityGame.Characters.Animation.Emotes.Wave)
+            {
+                life.Hailing.Waved(client);
+            }
         }
 
         private void OnCarGone(VehicleEntry car)

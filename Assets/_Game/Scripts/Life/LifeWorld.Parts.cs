@@ -28,6 +28,15 @@ namespace CityGame.Life
         /// <summary>The car dealer, used cars, pumps, the garage and the driving school.</summary>
         public CarWorld Cars { get; private set; }
 
+        /// <summary>Things in the boot of a car.</summary>
+        public BootWorld Boot { get; private set; }
+
+        /// <summary>People who drive others in their own car.</summary>
+        public CityGame.Hailing.HailWorld Hailing { get; private set; }
+
+        /// <summary>112 and 911.</summary>
+        public CityGame.Emergency.EmergencyWorld Emergency { get; private set; }
+
         /// <summary>Boats of players and rented ones.</summary>
         public BoatWorld Boats { get; private set; }
 
@@ -68,6 +77,7 @@ namespace CityGame.Life
             AddWaterMenus();
             LoadWelcome(data);
             TownRules = new TownRuleBook(this, data);
+            AddTuningRules();
             services = new ServicePrices(config);
             TownRules.AddMoney(config, services);
             Tax = new IncomeTax(this, data);
@@ -80,6 +90,9 @@ namespace CityGame.Life
             Housing = new CityGame.Housing.HousingWorld(this, data);
             Cars = new CarWorld(this, data);
             LoadFreight(data);
+            Boot = new BootWorld(this, data);
+            Hailing = new CityGame.Hailing.HailWorld(this, data);
+            Emergency = new CityGame.Emergency.EmergencyWorld(this);
             Boats = new BoatWorld(this, data);
             Bikes = new BikeWorld(this, data);
             Transit = new CityGame.Transit.TransitWorld(this);
@@ -102,6 +115,8 @@ namespace CityGame.Life
         {
             Medical.Leave(player);
             Drugs.Leave(player);
+            Hailing.Leave(player);
+            Emergency.Leave(player);
             Freight.Leave(player);
             Companies.Leave(player);
             Papers.Leave(player);
@@ -127,6 +142,8 @@ namespace CityGame.Life
             CheckPoliceCars();
             WelcomeSecond();
             Companies.Second();
+            Hailing.Second();
+            Emergency.Second();
             Papers.Second();
             Farms.Second();
             Housing.Second();
@@ -142,7 +159,7 @@ namespace CityGame.Life
 
         partial void AtSpot(LifePlayer player, int spot, ref string answer)
         {
-            answer = spot == CityGame.Freight.FreightWorld.StepSpot ? Freight.UseStep(player) : WorkSpot(player, spot);
+            answer = spot == CityGame.Freight.FreightWorld.StepSpot ? Freight.UseStep(player) : spot == CompanyWorld.TowSpot ? Companies.UseTow(player) : WorkSpot(player, spot);
         }
 
         partial void FillTask(LifePlayer player, TaskView view)
@@ -151,6 +168,10 @@ namespace CityGame.Life
             LawTask(player, view);
             Medical.FillTask(player, view);
             Companies.FillTask(player, view);
+            Companies.TowTask(player, view);
+            Companies.TestDriveTask(player, view);
+            Hailing.FillTask(player, view);
+            Emergency.FillTask(player, view);
             Freight.FillTask(player, view);
             Farms.FillTask(player, view);
             WelcomeTask(player, view);

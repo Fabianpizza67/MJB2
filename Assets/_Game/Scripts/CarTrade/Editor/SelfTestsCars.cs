@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using CityGame.Companies;
 using CityGame.Companies.EditorTools;
 using CityGame.Core.EditorTools;
 using CityGame.Economy;
@@ -374,6 +375,19 @@ namespace CityGame.CarTrade.EditorTools
             Check(wallet.GetBank(Bank(Ann)) == bank, "a car that is gone costs nothing");
         }
 
+        /// <summary>What the garage of the town asks for everything that is broken, with the call-out.</summary>
+        private static long TownRepair(LifeRig rig, VehicleEntry car)
+        {
+            List<VehicleService.Broken> all = new List<VehicleService.Broken>();
+            VehicleService.BrokenOf(car, all);
+            long sum = all.Count > 0 ? rig.life.config.cars.garage_callout_cents : 0;
+            for (int i = 0; i < all.Count; i++)
+            {
+                sum += rig.life.Companies.JobPrice(null, car, all[i].kind, 0);
+            }
+            return sum;
+        }
+
         private static void Repairs()
         {
             LifeRig rig = Open(out TestWalletService wallet, out CarWorld cars);
@@ -385,14 +399,16 @@ namespace CityGame.CarTrade.EditorTools
             rig.desk = DeskKind.Garage;
             Check(rig.Read(Ann, "garage").Contains("no car of yours"), "the car has to stand at the garage");
             PutCar(car, front);
-            Check(rig.Read(Ann, "garage").Contains("nothing is broken") && cars.GarageCost(car) == 0, "a whole car costs nothing, also not the visit");
+            Check(rig.Read(Ann, "carjobs:0." + car.saved.id).Contains("Nothing is broken"), "a whole car costs nothing, also not the visit");
             car.saved.damage[1] = 50;
             car.saved.engineBroken = true;
-            long cost = cars.Cars().RepairCost(car) + new CarTradeRules().garage_callout_cents;
+            CompanyWorld garages = rig.life.Companies;
+            long cost = garages.JobPrice(null, car, "h1", 0) + garages.JobPrice(null, car, "h0", 0) + new CarTradeRules().garage_callout_cents;
             long bank = wallet.GetBank(Bank(Ann));
             Check(rig.Read(Bob, "garage").Contains("no car of yours"), "nobody else can have it repaired");
-            string done = rig.Choose(Ann, "garage", "Repair ");
-            string again = cars.Fix(rig.life.Player(Ann), car.saved.id, cost);
+            string done = rig.Choose(Ann, "carjobs:0." + car.saved.id, "Repair everything");
+            string again = garages.OrderAll(rig.life.Player(Ann), null, car, cost);
+            rig.Pass(100f);
             Check(bank - wallet.GetBank(Bank(Ann)) == cost && car.saved.damage[1] == 100 && !car.saved.engineBroken, "repaired for the damage and the work, once: " + done + " / " + again);
         }
     }

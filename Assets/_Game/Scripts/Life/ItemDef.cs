@@ -33,6 +33,9 @@ namespace CityGame.Life
         /// <summary>Too big for a pocket or a backpack: it only goes in boxes, from hand to hand and in cars.</summary>
         public bool big;
 
+        /// <summary>How many the harbour packs in one crate; 0 = the usual number.</summary>
+        public int crate;
+
         [NonSerialized] public int index;
 
         /// <summary>1 to 3; everything without stars counts as one.</summary>

@@ -21,7 +21,13 @@ namespace CityGame.Companies
         Delivers = 8,
 
         /// <summary>Makes furniture at a workbench and shows it on platforms.</summary>
-        Builds = 16
+        Builds = 16,
+
+        /// <summary>Repairs and tunes cars, and fetches cars that cannot drive.</summary>
+        Repairs = 32,
+
+        /// <summary>Buys cars at the harbour and from people, shows them and sells them.</summary>
+        SellsCars = 64
     }
 
     /// <summary>A role that a new company starts with.</summary>
@@ -65,6 +71,8 @@ namespace CityGame.Companies
         public const string Restaurant = "restaurant";
         public const string Delivery = "delivery";
         public const string Furniture = "furniture";
+        public const string Garage = "garage";
+        public const string Dealer = "dealer";
 
         public static readonly CompanyType[] All =
         {
@@ -99,6 +107,17 @@ namespace CityGame.Companies
                 id = Furniture, name = "Furniture company", about = "Makes furniture from wood and metal at a workbench, and sells it from a showroom and on order. People take it home as a flat-pack box, or have it brought.",
                 can = Ability.Builds,
                 roles = new[] { new FirstRole("Furniture maker", Rights.Build | Rights.Restock, 110), new FirstRole("Shop assistant", Rights.Restock | Rights.Register, 100), new FirstRole("Manager", Rights.Manage, 150) }
+            },
+            new CompanyType
+            {
+                id = Garage, name = "Garage", about = "Repairs cars by hand, gives them another colour and tunes them: spoilers, engines, exhausts, windows and interiors. The parts come from the harbour. Fetches cars that cannot drive.",
+                can = Ability.Repairs,
+                roles = new[] { new FirstRole("Mechanic", Rights.Repair | Rights.Restock | Rights.Drive, 110), new FirstRole("Shop assistant", Rights.Restock | Rights.Register, 100), new FirstRole("Manager", Rights.Manage, 150) }
+            },
+            new CompanyType
+            {
+                id = Dealer, name = "Car dealer", about = "Buys new cars at the harbour and used ones from people, shows them outside the building and sells them for its own price.", can = Ability.SellsCars,
+                roles = new[] { new FirstRole("Salesperson", Rights.SellCars | Rights.Register, 110), new FirstRole("Manager", Rights.Manage, 150) }
             }
         };
 
@@ -141,6 +160,8 @@ namespace CityGame.Companies
         /// <summary>Sees the account and can take money out of it. Not part of <see cref="Manage"/>.</summary>
         public const int Money = 512;
         public const int Build = 1024;
+        public const int Repair = 2048;
+        public const int SellCars = 4096;
 
         /// <summary>Boxes that only the owner ticks: with them somebody could give themselves more.</summary>
         public const int OwnerOnly = Manage | Hire | Money;
@@ -169,7 +190,8 @@ namespace CityGame.Companies
         public static readonly Box[] Boxes =
         {
             new Box(Register, "Till", "help customers, open and close"), new Box(Order, "Ordering", "buy goods for the company"), new Box(Restock, "Stock", "fill shelves, crates and the fridge"),
-            new Box(Prices, "Prices", "change what things cost"), new Box(Cook, "Cooking", "bake, cook and clean"), new Box(Build, "Workshop", "make furniture at the workbench"), new Box(Farm, "Farming", "fields and animals"),
+            new Box(Prices, "Prices", "change what things cost"), new Box(Cook, "Cooking", "bake, cook and clean"), new Box(Build, "Workshop", "make furniture at the workbench"), new Box(Repair, "Garage", "repair and tune cars"),
+            new Box(SellCars, "Car sales", "show, sell and buy cars"), new Box(Farm, "Farming", "fields and animals"),
             new Box(Drive, "Driving", "drive the cars of the company, carry deliveries"), new Box(Hire, "Hiring", "hire, fire and give roles"),
             new Box(Money, "Money", "see the account and take money out"), new Box(Manage, "Manager", "everything except the money")
         };

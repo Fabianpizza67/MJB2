@@ -16,7 +16,7 @@ namespace CityGame.Companies
 
         private int CrateSize(ItemDef def)
         {
-            return def.stack == 1 ? 1 : Rules.wholesale_crate_items;
+            return def.stack == 1 ? 1 : def.crate > 0 ? def.crate : Rules.wholesale_crate_items;
         }
 
         private int CratesLeft(Company c, string item)

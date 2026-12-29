@@ -63,7 +63,11 @@ namespace CityGame.Life
                 new GoodsEntry("cheese", 240, true), new GoodsEntry("bread_roll", 60, true), new GoodsEntry("bread", 260, true, 0f, 30f, 40), new GoodsEntry("croissant", 160, true, 0f, 30f, 40),
                 new GoodsEntry("pancake", 240, true), new GoodsEntry("apple_pie", 380, true, 0f, 30f, 30), new GoodsEntry("pear_tart", 420, true, 0f, 30f, 30),
                 new GoodsEntry("carrot_cake", 420, true, 0f, 30f, 30), new GoodsEntry("sandwich", 260, true), new GoodsEntry("tomato_soup", 520, true), new GoodsEntry("vegetable_soup", 560, true),
-                new GoodsEntry("wood", 400, false, 130f), new GoodsEntry("metal", 700, false, 130f), new GoodsEntry("omelette", 620, true), new GoodsEntry("fries", 380, true), new GoodsEntry("hutspot", 880, true)
+                new GoodsEntry("wood", 400, false, 130f), new GoodsEntry("metal", 700, false, 130f), new GoodsEntry("omelette", 620, true), new GoodsEntry("fries", 380, true), new GoodsEntry("hutspot", 880, true),
+                // For garages. Town people buy the small ones too.
+                new GoodsEntry("repair_kit", 2200, true, 65f), new GoodsEntry("tyre", 800, true, 75f), new GoodsEntry("lamp_set", 650, true, 75f), new GoodsEntry("body_panel", 900, false, 75f),
+                new GoodsEntry("engine_parts", 1000, false, 75f), new GoodsEntry("car_window", 800, false, 75f), new GoodsEntry("paint_can", 1200, false, 75f), new GoodsEntry("tint_film", 1500, false, 75f),
+                new GoodsEntry("body_kit", 4500, false, 75f), new GoodsEntry("engine_kit", 14000, false, 75f), new GoodsEntry("exhaust", 5000, false, 75f), new GoodsEntry("interior_kit", 11000, false, 75f)
             };
         }
 

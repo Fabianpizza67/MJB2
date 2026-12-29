@@ -174,6 +174,7 @@ namespace CityGame.CarTrade
         public void CarGone(long car)
         {
             Theft.CarGone(car);
+            life.Companies.CarGone(car);
             LifeChange change = new LifeChange();
             if (papers.Remove(car))
             {

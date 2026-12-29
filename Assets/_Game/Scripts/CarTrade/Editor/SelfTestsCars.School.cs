@@ -326,9 +326,12 @@ namespace CityGame.CarTrade.EditorTools
                         car.saved.damage[luck.Next(car.saved.damage.Length)] = (byte)luck.Next(100);
                         PutCar(car, garage.World(new Vector3(garage.door, 0f, 5f)));
                         s.GiveKey(car.saved.id, p.owner);
-                        long cost = cars.GarageCost(car);
-                        cars.Fix(p, car.saved.id, cost);
-                        repairs += cost;
+                        long cost = TownRepair(rig, car);
+                        long had = wallet.GetBank(Bank(id)) + wallet.GetCash(Bank(id));
+                        rig.life.config.garage.town_job_seconds = 1f;
+                        rig.life.Companies.OrderAll(p, null, car, cost);
+                        rig.Pass(12f);
+                        repairs += had - wallet.GetBank(Bank(id)) - wallet.GetCash(Bank(id));
                         break;
                     default:
                         rig.now = rig.now.AddHours(luck.Next(12));
@@ -349,8 +352,7 @@ namespace CityGame.CarTrade.EditorTools
                 count++;
             }
             Check(count > 0 && replay.Count(LifeTables.CarPapers) == count && replay.low >= 0, "as many papers stored as there are cars: " + count);
-            // The garage stores its payment with the car, not here.
-            long books = replay.Of(WalletAccounts.External) + repairs;
+            long books = replay.Of(WalletAccounts.External);
             Check(books == outside && replay.Of(WalletAccounts.Government) == wallet.GetBank(WalletAccounts.Government), "what is stored is what happened: " + books + " and " + outside);
             long papersMoney = 0;
             long trade = 0;
@@ -366,7 +368,7 @@ namespace CityGame.CarTrade.EditorTools
             {
                 earned += row.Long(4);
             }
-            Check(trade == replay.Of(WalletAccounts.External) && papersMoney + earned == wallet.GetBank(WalletAccounts.Government) && sales > 30, "the books of sales and stations add up, " + sales + " sales");
+            Check(trade + repairs == replay.Of(WalletAccounts.External) && papersMoney + earned == wallet.GetBank(WalletAccounts.Government) && sales > 30, "the books of sales and stations add up, " + sales + " sales: " + trade + " and " + repairs + " is " + replay.Of(WalletAccounts.External) + ", " + papersMoney + " and " + earned + " is " + wallet.GetBank(WalletAccounts.Government));
         }
 
         /// <summary>Cars do not stay on the places of the dealer.</summary>

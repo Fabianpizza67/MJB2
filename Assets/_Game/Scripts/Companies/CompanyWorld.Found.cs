@@ -298,6 +298,10 @@ namespace CityGame.Companies
                     life.EndDuty(life.Players[i]);
                 }
             }
+            LifeChange garage = new LifeChange();
+            EndGarage(c, garage);
+            life.Store(garage);
+            EndDealer(c);
             TakeVehicles(c, "The company stopped");
             life.Farms.LeaveAll(c, "The company stopped");
             life.Freight.EndAll(c.id, "ended: " + c.name + " has stopped");

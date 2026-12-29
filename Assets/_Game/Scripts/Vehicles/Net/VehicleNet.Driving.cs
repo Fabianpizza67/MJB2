@@ -375,8 +375,9 @@ namespace CityGame.Vehicles
         private void ServerUpdate()
         {
             bool hasDriver = Driver != VehicleSeats.Empty;
+            bool towed = ServerFollow(Time.unscaledDeltaTime);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-            if (!hasDriver && TestAutopilot)
+            if (!hasDriver && !towed && TestAutopilot)
             {
                 // Performance tests: empty cars drive slow circles on the server as if someone drove them.
                 simulator.Condition = ConditionNow;
@@ -389,7 +390,7 @@ namespace CityGame.Vehicles
             }
             else
 #endif
-            if (!(hasDriver && Driver == NetworkManager.LocalClientId))
+            if (!towed && !(hasDriver && Driver == NetworkManager.LocalClientId))
             {
                 authority.Elapse(Time.unscaledDeltaTime, hasDriver, cabin.Value.Handbrake, cabin.Value.EngineOn);
             }

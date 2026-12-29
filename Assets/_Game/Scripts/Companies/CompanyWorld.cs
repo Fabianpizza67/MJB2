@@ -59,6 +59,8 @@ namespace CityGame.Companies
             AddKitchen(data);
             AddMarket(data);
             AddWorkshop(data);
+            AddGarage(data);
+            AddDealer(data);
         }
 
         private CompanyRules Rules => life.config.company;
@@ -403,6 +405,8 @@ namespace CityGame.Companies
             WorkersSecond();
             KitchenSecond();
             FurnitureSecond();
+            GarageSecond();
+            DealerSecond();
             SpoilSecond();
         }
 
@@ -411,6 +415,12 @@ namespace CityGame.Companies
             EmptyBasket(player.client, null);
             trials.Remove(player.client);
             nextClean.Remove(player.client);
+            handwork.Remove(player.client);
+            TestDrive drive = TestDriveOf(player.owner);
+            if (drive != null)
+            {
+                EndTestDrive(drive.car, "the driver left", true);
+            }
         }
 
         /// <summary>The server stops: whoever is on the way to the till puts it back.</summary>

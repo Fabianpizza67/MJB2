@@ -52,6 +52,8 @@ namespace CityGame.Phones
         public const string Homes = "homes";
         public const string Farm = "farm";
         public const string Freight = "freight";
+        public const string Rides = "rides";
+        public const string Emergency = "emergency";
         public const string NeedsCarText = "Needs a compatible car";
 
         public static readonly PhoneAppInfo[] All =
@@ -73,6 +75,8 @@ namespace CityGame.Phones
             Life(Freight, "Freight", "box", 0x8A6A3C, "Crates, orders between companies, and deliveries that you can take."),
             Life(CarMarket, "Used cars", "carmarket", 0x4B6F9E, "Buy a car from somebody else, or sell your own."),
             Life(Tow, "Tow service", "tow", 0x2D6E8E, "Brings a car or boat back that lies in the water."),
+            Life(Rides, "Rides", "ride", 0x3A7D5C, "Somebody drives you in their own car, or you drive others."),
+            Life(Emergency, "112", "emergency", 0xB3322E, "Police or ambulance. 112 and 911 also work in the Phone app."),
             Life(Races, "Races", "races", 0x8E2D3A, "The racetrack: races, bets, records and your pit stop."),
             Life(Welcome, "Welcome", "welcome", 0xD07A2E, "Your first hour in the city."),
             Fixed(Store, "App store", 0x5B55B8, "Add and remove apps."),

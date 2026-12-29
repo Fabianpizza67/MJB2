@@ -174,6 +174,11 @@ namespace CityGame.Vehicles
                 return;
             }
             VehicleService service = VehicleService.Current;
+            if (action == 0 && Life.LifeWorld.Exists)
+            {
+                PlayerMessages.Send(sender, "The garage in the town repairs cars now.");
+                return;
+            }
             if (action == 1)
             {
                 PlayerMessages.Send(sender, service.TryBuyRepairKit(sender));

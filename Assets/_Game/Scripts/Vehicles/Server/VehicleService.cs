@@ -393,6 +393,25 @@ namespace CityGame.Vehicles
         /// <summary>The enter key on a car. Returns null when the player sits down, otherwise why not.</summary>
         public string TryEnter(VehicleNet net, ulong clientId, int requestedLevel)
         {
+            return TryEnter(net, clientId, requestedLevel, false);
+        }
+
+        /// <summary>
+        /// Somebody at a car who does not want a seat now: a mechanic at work, or a customer beside a car that is for sale. An answer (also an empty one)
+        /// means that something else happened; null lets them get in.
+        /// </summary>
+        public static System.Func<ulong, VehicleEntry, string> EnterInstead;
+
+        private readonly Dictionary<ulong, int> askedLevels = new Dictionary<ulong, int>();
+
+        /// <param name="anyway">They chose to get in: nothing else happens, and the level they drive at is the one they asked for last.</param>
+        public string TryEnter(VehicleNet net, ulong clientId, int requestedLevel, bool anyway)
+        {
+            if (anyway)
+            {
+                requestedLevel = askedLevels.TryGetValue(clientId, out int asked) ? asked : requestedLevel;
+            }
+            askedLevels[clientId] = requestedLevel;
             VehicleEntry entry = Find(net);
             if (entry == null || !ServerChecks.TryGetPlayer(clientId, out NetworkObject player))
             {
@@ -427,6 +446,15 @@ namespace CityGame.Vehicles
             if (net.Authority.State.tumbling)
             {
                 return "Push the car back onto its wheels first.";
+            }
+            if (net.IsTowed)
+            {
+                return "It hangs on a tow truck.";
+            }
+            string instead = anyway ? null : EnterInstead?.Invoke(clientId, entry);
+            if (instead != null)
+            {
+                return instead;
             }
             long ownerId = OwnerIdOf(clientId);
             if (TestCar != null && TestCar(entry) && !HasKey(ownerId, entry.saved.id))

@@ -22,7 +22,7 @@ namespace CityGame.Freight
         public int RoomOf(VehicleEntry e)
         {
             VehicleModelConfig model = VehicleConfigStore.Current.Model(e.modelIndex);
-            return model.crates > 0 ? Mathf.Max(0, model.crates - (e.net != null ? e.net.Cargo.Count * VanCargo.CratesPerPerson : 0)) : Mathf.FloorToInt(model.boot_litres / Rules.car_litres_per_crate);
+            return model.crates > 0 ? Mathf.Max(0, model.crates - (e.net != null ? e.net.Cargo.Count * VanCargo.CratesPerPerson : 0)) : Mathf.FloorToInt(Mathf.Max(0f, model.boot_litres - life.Boot.LitresUsed(e.saved.id)) / Rules.car_litres_per_crate);
         }
 
         private bool DefaultKey(long owner, long vehicle)
@@ -123,7 +123,31 @@ namespace CityGame.Freight
                 VehicleService.Current.LeaveCargo(net, client, true);
                 space = SpaceOf(player, e);
             }
+            if (CarriedBy(player.owner) == null && BootWorld.HasBoot(VehicleConfigStore.Current.Model(e.modelIndex)))
+            {
+                page = "boot:" + e.saved.id;
+                return null;
+            }
             return CarriedBy(player.owner) != null ? LoadInto(player, space) : TakeOut(player, space, out page);
+        }
+
+        /// <summary>Why somebody cannot reach into the boot of a car now, or null.</summary>
+        public string WhyBootShut(LifePlayer player, long car)
+        {
+            VehicleEntry e = VehicleService.Exists ? VehicleService.Current.FindId(car) : null;
+            Vector3? here = life.Where(player.client);
+            if (e == null || e.net == null || !here.HasValue || (BackOf(e) - here.Value).sqrMagnitude > UseReach * UseReach)
+            {
+                return "Walk to the back of the car first.";
+            }
+            return e.net.Authority != null && Mathf.Abs(e.net.Authority.State.SpeedKmh) > StillKmh ? "Wait until it stands still." : !SpaceOf(player, e).open ? "It is locked." : life.Blocked(player.client);
+        }
+
+        /// <summary>A crate out of the boot, from the page of the boot.</summary>
+        public string CrateFromBoot(LifePlayer player, VehicleEntry e, out string page)
+        {
+            page = null;
+            return CarriedBy(player.owner) != null ? "You carry a crate already." : TakeOut(player, SpaceOf(player, e), out page);
         }
 
         /// <summary>True when lifting this crate would be theft.</summary>

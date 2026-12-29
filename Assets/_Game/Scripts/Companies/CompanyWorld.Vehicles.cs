@@ -95,7 +95,7 @@ namespace CityGame.Companies
         public bool? VehicleKey(long person, VehicleEntry car)
         {
             Company c = CompanyOfVehicle(car.saved.id);
-            return c == null ? (bool?)null : person != 0 && c.May(person, ModelOf(car).kind == "tractor" ? Rights.Drive | Rights.Farm : Rights.Drive);
+            return c == null ? DealerKey(person, car) : person != 0 && c.May(person, ModelOf(car).kind == "tractor" ? Rights.Drive | Rights.Farm : Rights.Drive);
         }
 
         /// <summary>The vehicle does not exist any more.</summary>

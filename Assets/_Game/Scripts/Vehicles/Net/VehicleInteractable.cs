@@ -16,6 +16,7 @@ namespace CityGame.Vehicles
         private static string pushPrompt;
 
         private const string FullPrompt = "No free seat";
+        private const string TowedPrompt = "Hangs on a tow truck";
         private const string PushingPrompt = "Pushing the car back";
         private const string TogetherPrompt = "Pushing the car back together";
 
@@ -56,6 +57,10 @@ namespace CityGame.Vehicles
                 {
                     int people = net.PushPeople;
                     return people == 0 ? pushPrompt : people == 1 ? PushingPrompt : TogetherPrompt;
+                }
+                if (net.IsTowed)
+                {
+                    return TowedPrompt;
                 }
                 if (net.Seats.Count >= net.Layout.seats)
                 {

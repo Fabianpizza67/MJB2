@@ -120,6 +120,10 @@ namespace CityGame.Companies
                 GiveUp(c, "Closed: " + why);
             }
             LeaveMarket(c, "The company is closed");
+            LifeChange garage = new LifeChange();
+            EndGarage(c, garage);
+            life.Store(garage);
+            EndDealer(c);
             TakeVehicles(c, "The company closed");
             life.Farms.LeaveAll(c, "The company is closed");
             for (int i = c.staff.Count - 1; i >= 0; i--)

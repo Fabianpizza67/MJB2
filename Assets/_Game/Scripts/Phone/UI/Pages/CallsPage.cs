@@ -103,7 +103,7 @@ namespace CityGame.Phones.UI
             string before = typed;
             if (Ui.Entered("phone.number"))
             {
-                Call(typed);
+                Dial();
             }
             string now = Ui.Field("phone.number", new Rect(Pad, area.y + 6f, area.width - 2f * Pad - 54f, 44f), typed, 14, "06-...");
             if (now != before)
@@ -122,13 +122,23 @@ namespace CityGame.Phones.UI
             }
             if (Ui.IconButton(new Rect(area.center.x - 34f, area.y + 392f, 68f, 68f), "phone", Theme.good, Theme.contrast ? Color.black : Color.white, 34f))
             {
-                Call(typed);
+                Dial();
             }
         }
 
         public static void Call(string number)
         {
             PhoneClient.AskNumber(PhoneOp.Call, number);
+        }
+
+        /// <summary>112 and 911 also open their page, where somebody without a dispatcher chooses who has to come.</summary>
+        private void Dial()
+        {
+            Call(typed);
+            if (EmergencyNumbers.Is(typed))
+            {
+                Phone.OpenAnyway(PhoneApps.Emergency);
+            }
         }
 
         private void DrawRecents(Rect area)

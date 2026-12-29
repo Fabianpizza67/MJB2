@@ -161,6 +161,7 @@ namespace CityGame.Town
                 }
                 Accidents(dt, now);
                 Ambulances(now);
+                UnitRuns(now);
                 Police(dt, now);
                 Wrap(now);
             }

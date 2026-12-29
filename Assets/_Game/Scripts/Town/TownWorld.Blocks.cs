@@ -65,6 +65,12 @@ namespace CityGame.Town
             life.TownRadio((strip ? "Spike strip" : "Road block") + " at " + LifeWorld.PlaceName(blocks[blocks.Count - 1].at) + ".");
         }
 
+        /// <summary>In the way of the traffic.</summary>
+        public bool OnRoad(Vector3 at)
+        {
+            return roads != null && roads.Nearest(new Vector2(at.x, at.z), out _, out float off) >= 0 && off < 2.2f;
+        }
+
         /// <summary>A place on a lane the driver will probably come along: mostly straight on at a crossing.</summary>
         private bool AheadOnRoad(Vector3 at, Vector3 velocity, out int lane, out float s)
         {

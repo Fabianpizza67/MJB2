@@ -232,7 +232,7 @@ namespace CityGame.CarTrade
         }
 
         /// <summary>Why somebody cannot sell a car now, or null. The same for the dealer and for other players.</summary>
-        private string WhyNotSell(long owner, VehicleEntry car)
+        internal string WhyNotSell(long owner, VehicleEntry car)
         {
             return car.saved.ownerAccountId != owner || owner == 0 ? "it is not your car" : !IsBought(car) ? "it is lent by the test lot" : life.IsStolen(car.saved.id) || Theft.IsAway(car.saved.id) || Theft.IsTaken(car.saved.id) ? "it is reported stolen"
                 : InUse(car) ? "somebody sits in it" : IsTestCar(car) ? "it is used for a test" : null;

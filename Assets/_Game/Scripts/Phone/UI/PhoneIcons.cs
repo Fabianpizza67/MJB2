@@ -133,6 +133,26 @@ namespace CityGame.Phones.UI
                     CutBox(16, 30, 26, 39);
                     CutBox(36, 30, 46, 39);
                     break;
+                case "ride":
+                    // A car from the side with somebody who gets in.
+                    Box(8, 16, 56, 32, 5);
+                    Triangle(16, 31, 48, 31, 40, 46);
+                    Triangle(16, 31, 40, 46, 24, 46);
+                    Disc(19, 16, 7);
+                    Disc(45, 16, 7);
+                    Cut(19, 16, 3);
+                    Cut(45, 16, 3);
+                    CutBox(26, 32, 37, 41);
+                    break;
+                case "emergency":
+                    // A cross between two arcs of a siren.
+                    Box(27, 16, 37, 48, 1);
+                    Box(16, 27, 48, 37, 1);
+                    Line(8, 22, 5, 32, 2.4f);
+                    Line(5, 32, 8, 42, 2.4f);
+                    Line(56, 22, 59, 32, 2.4f);
+                    Line(59, 32, 56, 42, 2.4f);
+                    break;
                 case "tow":
                     // A hook on a cable above waves.
                     Box(29, 40, 35, 60, 0);

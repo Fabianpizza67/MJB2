@@ -239,6 +239,14 @@ namespace CityGame.Companies
                 page.text = Cashier(c) ?? "Take something from a shelf first. You can pay here yourself.";
             }
             GuestRows(page, player, c);
+            if (c.Can(Ability.Repairs))
+            {
+                page.Button("Have a car repaired or tuned", "cars");
+            }
+            if (c.Can(Ability.SellsCars))
+            {
+                page.Button("Sell my car to " + c.name, "sellcar");
+            }
             if (c.Works(player.owner))
             {
                 if (player.duty == c.Duty)
@@ -289,6 +297,12 @@ namespace CityGame.Companies
                 case "back":
                     EmptyBasket(player.client, null);
                     return "You put everything back.";
+                case "cars":
+                    life.GoTo("cargarage:" + c.id);
+                    return null;
+                case "sellcar":
+                    life.GoTo("dealersell:" + c.id);
+                    return null;
                 case "start": return StartWork(player, c);
                 case "stop": return player.duty == c.Duty ? life.ClockOut(player) : null;
                 case "sign": return SetOpen(player, c, !c.premises.open);

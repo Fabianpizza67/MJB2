@@ -41,6 +41,9 @@ namespace CityGame.Vehicles
         /// <summary>How many crates fit now, in every kind of vehicle. 0 when none do.</summary>
         public int CrateRoom => crateRoom.Value;
 
+        /// <summary>A car with a boot for loose things.</summary>
+        public bool HasBoot => BootWorld.HasBoot(Model);
+
         /// <summary>What E does with crates at the back now, or null.</summary>
         public string CargoText => (words = words ?? new CargoPrompts(this)).Now;
         public bool HasCargoSpace => hasCargo;

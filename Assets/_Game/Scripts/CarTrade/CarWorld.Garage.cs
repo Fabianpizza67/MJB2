@@ -5,10 +5,11 @@ using CityGame.Life;
 using CityGame.Vehicles;
 using CityGame.World.Interiors;
 using CityGame.World.Island;
+using UnityEngine;
 
 namespace CityGame.CarTrade
 {
-    /// <summary>The garage: everything whole again, for the damage and a fixed amount for the work. Also repair kits, and a mechanic for a car that cannot drive.</summary>
+    /// <summary>The desk of the town garage: cars that stand in front of it, repair kits, alarms, and a mechanic for a car that cannot drive. The work itself is in CompanyWorld.Garage.</summary>
     public sealed partial class CarWorld
     {
         public const float GarageReach = 28f;
@@ -35,31 +36,18 @@ namespace CityGame.CarTrade
             return found;
         }
 
-        /// <summary>What the garage asks, or 0 when there is nothing to do.</summary>
-        public long GarageCost(VehicleEntry car)
-        {
-            long damage = Cars().RepairCost(car);
-            return damage > 0 ? damage + Rules.garage_callout_cents : 0;
-        }
-
         private MenuPage GaragePage(LifePlayer player, string arg)
         {
+            string closed = life.Companies.WhyNoTownGarage();
+            GarageRules town = life.config.garage;
             MenuPage page = new MenuPage
             {
-                title = "Garage", text = "Park the car in front of the garage. Every repair costs " + Money.Format(Rules.garage_callout_cents) + " for the work, and what the damage costs."
+                title = "Garage", text = closed ?? "Park the car in front of the garage and leave it here: every job takes about " + Mathf.CeilToInt(town.town_job_seconds) + " seconds. A garage of players is cheaper and quicker."
             };
             List<VehicleEntry> here = CarsAtGarage(player);
             for (int i = 0; i < here.Count; i++)
             {
-                long cost = GarageCost(here[i]);
-                if (cost > 0)
-                {
-                    page.Button("Repair " + About(here[i]) + "   " + Money.Format(cost), "fix " + here[i].saved.id + " " + cost, true);
-                }
-                else
-                {
-                    page.Line(About(here[i]) + ": nothing is broken.");
-                }
+                page.Button(About(here[i]) + ": repair, paint and tuning", "car " + here[i].saved.id);
                 SecurityRows(here[i], page);
             }
             if (here.Count == 0)
@@ -68,7 +56,10 @@ namespace CityGame.CarTrade
             }
             VehicleEconomyConfig prices = VehicleConfigStore.Current.economy;
             page.Button("Buy a repair kit   " + Money.Format(prices.repair_kit_cents), "kit");
-            page.Button("Send a mechanic to my car with a broken engine   " + Money.Format(prices.mechanic_cents) + " and the repair", "mechanic", true);
+            if (closed == null)
+            {
+                page.Button("Send a mechanic to my car with a broken engine   " + Money.Format(prices.mechanic_cents) + " and the repair", "mechanic", true);
+            }
             return page;
         }
 
@@ -85,29 +76,19 @@ namespace CityGame.CarTrade
             }
             if (act == "mechanic")
             {
-                return cars.TryMechanic(player.client) ?? "None of your cars has a broken engine.";
+                return life.Companies.WhyNoTownGarage() ?? cars.TryMechanic(player.client) ?? "None of your cars has a broken engine.";
+            }
+            if (act.StartsWith("car ", StringComparison.Ordinal))
+            {
+                life.GoTo("carjobs:0." + act.Substring(4));
+                return null;
             }
             string[] parts = act.Split(' ');
             if (parts.Length != 3 || !NumberOf(parts[1], out long id) || !NumberOf(parts[2], out long seen))
             {
                 return null;
             }
-            return parts[0] == "fix" ? Fix(player, id, seen) : BuySecurity(player, parts[0], id, seen);
-        }
-
-        public string Fix(LifePlayer player, long id, long seen)
-        {
-            VehicleEntry car = CarsAtGarage(player).Find(c => c.saved.id == id);
-            if (car == null)
-            {
-                return "That car is not in front of the garage.";
-            }
-            long cost = GarageCost(car);
-            if (cost != seen)
-            {
-                return cost == 0 ? "Nothing is broken." : "The repair costs " + Money.Format(cost) + " now. Have another look.";
-            }
-            return Cars().TryGarageRepair(player.client, car, Rules.garage_callout_cents);
+            return BuySecurity(player, parts[0], id, seen);
         }
     }
 }

@@ -73,6 +73,10 @@ namespace CityGame.Phones
             {
                 return No("You are already in a call.");
             }
+            if (EmergencyNumbers.Is(request.number))
+            {
+                return CallForHelp(entry);
+            }
             string problem = FindOther(entry, request.number, out PhoneRecord record);
             if (problem != null)
             {
@@ -104,6 +108,12 @@ namespace CityGame.Phones
                 LogCall(entry, record, now, CallOutcome.Busy, 0);
                 return No("The line is busy.");
             }
+            Ring(entry, callee, now);
+            return null;
+        }
+
+        private void Ring(PhoneEntry entry, PhoneEntry callee, DateTime now)
+        {
             CallSession call = new CallSession { id = ++lastCallId, caller = entry, startedAt = now };
             call.members.Add(new CallMember { entry = entry, connected = true, joinedAt = now });
             call.members.Add(new CallMember { entry = callee, ringingSince = now, invitedBy = entry });
@@ -112,8 +122,33 @@ namespace CityGame.Phones
             callee.call = call;
             ResetCallOptions(entry);
             ResetCallOptions(callee);
-            SendCall(entry, CallPhase.Outgoing, record.number, string.Empty);
+            SendCall(entry, CallPhase.Outgoing, callee.record.number, string.Empty);
             SendCall(callee, CallPhase.Incoming, entry.record.number, string.Empty);
+        }
+
+        /// <summary>Who answers 112 for somebody now, or null: then the caller chooses police or ambulance on the page. Set by the daily life service.</summary>
+        public static Func<ulong, ulong?> HelpRule { get; set; }
+
+        /// <summary>112 and 911: a real call with the dispatcher when one is at work. Blocked numbers do not count here.</summary>
+        private PhoneResultView CallForHelp(PhoneEntry entry)
+        {
+            DateTime now = UtcNow();
+            if (now < entry.nextCall)
+            {
+                return No("Wait a moment before you call again.");
+            }
+            entry.nextCall = now.AddSeconds(CallPauseSeconds);
+            ulong? dispatcher = HelpRule?.Invoke(entry.clientId);
+            PhoneEntry other = dispatcher.HasValue ? Find(dispatcher.Value) : null;
+            if (other == null || other == entry)
+            {
+                return Yes("Police or ambulance?");
+            }
+            if (other.call != null)
+            {
+                return Yes("The dispatcher is on another call, but sees where you are.");
+            }
+            Ring(entry, other, now);
             return null;
         }
 

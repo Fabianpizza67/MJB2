@@ -207,6 +207,15 @@ namespace CityGame.Vehicles
             silent = 0f;
         }
 
+        /// <summary>Another car pulls it: this is where it stands after so many seconds.</summary>
+        public void Drag(in VehicleState state, float seconds)
+        {
+            State = state;
+            Last = default;
+            MoveTime += seconds;
+            silent = Mathf.Min(silent, MaxSilence);
+        }
+
         /// <summary>Nobody is behind the wheel any more: the lever goes to P and the car holds still.</summary>
         public void Park()
         {

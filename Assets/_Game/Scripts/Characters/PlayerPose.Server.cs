@@ -145,6 +145,9 @@ namespace CityGame.Characters
             }
         }
 
+        /// <summary>Server: somebody started an emote (their client, which one).</summary>
+        public static event System.Action<ulong, byte> Emoted;
+
         /// <summary>Server: starts an emote. False when it comes too soon after the last one.</summary>
         public bool ServerEmote(byte id)
         {
@@ -163,6 +166,7 @@ namespace CityGame.Characters
             emoteSerial = (byte)((emoteSerial + 1) & 31);
             emote.Value = (byte)(id | (emoteSerial << 3));
             emoteEndsAt = now + Emotes.Duration(id);
+            Emoted?.Invoke(OwnerClientId, id);
             return true;
         }
 

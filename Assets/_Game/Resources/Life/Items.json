@@ -11,7 +11,7 @@
     { "id": "coffee", "name": "Coffee", "icon": "cup", "colour": "#8A5A3A", "stack": 2, "use": "drink", "hunger": 0, "thirst": 25 },
     { "id": "milk", "name": "Carton of milk", "icon": "carton", "colour": "#E8EEF2", "stack": 5, "use": "drink", "hunger": 8, "thirst": 30, "keeps": 168, "stars": true },
     { "id": "backpack", "name": "Backpack", "icon": "backpack", "colour": "#4F78A8", "stack": 1, "use": "wear", "hunger": 0, "thirst": 0 },
-    { "id": "repair_kit", "name": "Repair kit", "icon": "toolbox", "colour": "#C9483B", "stack": 5, "use": "", "hunger": 0, "thirst": 0 },
+    { "id": "repair_kit", "name": "Repair kit", "icon": "toolbox", "colour": "#C9483B", "stack": 5, "use": "", "hunger": 0, "thirst": 0, "crate": 5 },
     { "id": "handcuffs", "name": "Handcuffs", "icon": "cuffs", "colour": "#B9C1C9", "stack": 1, "use": "hold", "hunger": 0, "thirst": 0, "police": true },
     { "id": "taser", "name": "Taser", "icon": "taser", "colour": "#E8C531", "stack": 1, "use": "hold", "hunger": 0, "thirst": 0, "police": true, "weapon": true },
     { "id": "baton", "name": "Baton", "icon": "baton", "colour": "#50565E", "stack": 1, "use": "hold", "hunger": 0, "thirst": 0, "police": true, "weapon": true },
@@ -56,6 +56,17 @@
     { "id": "lumo_leaves", "name": "Glowbell leaves", "icon": "leaves", "colour": "#CDB93E", "stack": 20, "use": "", "hunger": 0, "thirst": 0, "illegal": true },
     { "id": "zwirl", "name": "Zwirl", "icon": "drops", "colour": "#E05FA8", "stack": 20, "use": "hold", "hunger": 0, "thirst": 0, "stars": true, "illegal": true },
     { "id": "grumm", "name": "Grumm", "icon": "drops", "colour": "#7C93AB", "stack": 20, "use": "hold", "hunger": 0, "thirst": 0, "stars": true, "illegal": true },
-    { "id": "lumo", "name": "Lumo", "icon": "drops", "colour": "#F2DB4B", "stack": 20, "use": "hold", "hunger": 0, "thirst": 0, "stars": true, "illegal": true }
+    { "id": "lumo", "name": "Lumo", "icon": "drops", "colour": "#F2DB4B", "stack": 20, "use": "hold", "hunger": 0, "thirst": 0, "stars": true, "illegal": true },
+    { "id": "tyre", "name": "Car tyre", "icon": "box", "colour": "#2C2E31", "stack": 2, "use": "", "hunger": 0, "thirst": 0, "crate": 4 },
+    { "id": "lamp_set", "name": "Set of car lamps", "icon": "box", "colour": "#E8D9A0", "stack": 5, "use": "", "hunger": 0, "thirst": 0, "crate": 5 },
+    { "id": "body_panel", "name": "Body panel", "icon": "metal", "colour": "#9AA3AD", "stack": 5, "use": "", "hunger": 0, "thirst": 0, "crate": 5 },
+    { "id": "engine_parts", "name": "Engine parts", "icon": "toolbox", "colour": "#6E7780", "stack": 10, "use": "", "hunger": 0, "thirst": 0, "crate": 5 },
+    { "id": "car_window", "name": "Car window", "icon": "box", "colour": "#9CC4CC", "stack": 5, "use": "", "hunger": 0, "thirst": 0, "crate": 5 },
+    { "id": "paint_can", "name": "Can of car paint", "icon": "can", "colour": "#C2452D", "stack": 5, "use": "", "hunger": 0, "thirst": 0, "crate": 4 },
+    { "id": "tint_film", "name": "Roll of window film", "icon": "box", "colour": "#3A3F47", "stack": 5, "use": "", "hunger": 0, "thirst": 0, "crate": 2 },
+    { "id": "body_kit", "name": "Body kit", "icon": "box", "colour": "#B8322A", "stack": 1, "use": "", "hunger": 0, "thirst": 0 },
+    { "id": "engine_kit", "name": "Engine tuning kit", "icon": "toolbox", "colour": "#B8322A", "stack": 1, "use": "", "hunger": 0, "thirst": 0 },
+    { "id": "exhaust", "name": "Exhaust", "icon": "metal", "colour": "#5C6064", "stack": 1, "use": "", "hunger": 0, "thirst": 0 },
+    { "id": "interior_kit", "name": "Car interior set", "icon": "box", "colour": "#6B4A34", "stack": 1, "use": "", "hunger": 0, "thirst": 0 }
   ]
 }

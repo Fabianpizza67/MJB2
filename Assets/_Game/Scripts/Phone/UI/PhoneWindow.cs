@@ -83,6 +83,8 @@ namespace CityGame.Phones.UI
             Add(PhoneApps.Freight, new Life.UI.LifePhonePage("freight", "Freight"));
             Add(PhoneApps.CarMarket, new Life.UI.LifePhonePage("carmarket", "Used cars"));
             Add(PhoneApps.Tow, new Life.UI.LifePhonePage("tow", "Tow service"));
+            Add(PhoneApps.Rides, new Life.UI.LifePhonePage("rides", "Rides"));
+            Add(PhoneApps.Emergency, new Life.UI.LifePhonePage("emergency", "112"));
             Add(PhoneApps.Races, new Life.UI.LifePhonePage("races", "Races"));
             Add(PhoneApps.Welcome, new Life.UI.LifePhonePage("welcome", "Welcome"));
             Add(PhoneApps.Store, new StorePage());
@@ -118,11 +120,18 @@ namespace CityGame.Phones.UI
         /// <summary>Opens an app and returns its page, or null when it is not installed.</summary>
         public PhonePage Open(string app)
         {
-            if (!pages.TryGetValue(app, out PhonePage next) || !PhoneClient.Installed.Contains(app))
+            if (!pages.ContainsKey(app) || !PhoneClient.Installed.Contains(app))
             {
                 Toast(PhoneApps.Find(app)?.name + " is not installed. Get it in the App store.");
                 return null;
             }
+            return OpenAnyway(app);
+        }
+
+        /// <summary>Opens a page that also works without its app: help is never something to install first.</summary>
+        internal PhonePage OpenAnyway(string app)
+        {
+            PhonePage next = pages[app];
             if (page != next)
             {
                 page?.Closed();

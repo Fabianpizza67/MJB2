@@ -13,6 +13,7 @@ namespace CityGame.Vehicles
         private bool locked;
         private string load;
         private string take;
+        private string boot;
 
         public CargoPrompts(VehicleNet net)
         {
@@ -35,8 +36,9 @@ namespace CityGame.Vehicles
                     string more = locked ? ", locked" : string.Empty;
                     load = crates >= room ? "It is full (" + crates + " of " + room + " crates)" : "E: Load the crate (" + crates + " of " + room + " inside" + more + ")";
                     take = "E: Take out a crate (" + crates + " inside" + more + ")";
+                    boot = "E: Boot" + (crates > 0 ? " (" + crates + (crates == 1 ? " crate" : " crates") + " inside" + more + ")" : locked ? " (locked)" : string.Empty);
                 }
-                return room <= 0 ? null : Carries ? load : crates > 0 ? take : null;
+                return Carries ? room > 0 ? load : null : net.HasBoot ? boot : room > 0 && crates > 0 ? take : null;
             }
         }
     }
@@ -60,7 +62,7 @@ namespace CityGame.Vehicles
         /// <summary>Every frame, from the vehicle.</summary>
         public void Refresh()
         {
-            bool on = net.CrateRoom > 0 && (net.Crates > 0 || CargoPrompts.Carries) && !net.HasLocalPlayer;
+            bool on = (net.HasBoot && !CargoPrompts.Carries || net.CrateRoom > 0 && (net.Crates > 0 || CargoPrompts.Carries)) && !net.HasLocalPlayer;
             if (box.enabled != on)
             {
                 box.enabled = on;

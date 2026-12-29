@@ -51,6 +51,10 @@ namespace CityGame.Companies
                     }
                     page.Button("Quit at " + c.name, "quit " + c.id, true);
                 }
+                if (c.Can(Ability.Repairs) && c.May(player.owner, Rights.Repair) && c.owner != player.owner)
+                {
+                    page.Button("Cars to repair at " + c.name, "garage " + c.id);
+                }
                 if (HasKey(player.owner, c))
                 {
                     page.Button("Give a key of " + c.name + " (you have " + c.keys[player.owner] + ") to the person in front of you", "key " + c.id);
@@ -81,6 +85,12 @@ namespace CityGame.Companies
             if (c != null)
             {
                 return GiveKey(player, c);
+            }
+            c = Chosen(act, "garage ");
+            if (c != null)
+            {
+                life.GoTo("cogarage:" + c.id);
+                return null;
             }
             c = Chosen(act, "stop ");
             if (c != null)
@@ -146,6 +156,14 @@ namespace CityGame.Companies
             {
                 page.Button("Staff and roles", "staff");
             }
+            if (c.Can(Ability.Repairs))
+            {
+                page.Button("Garage: cars, towing and what you ask", "garage");
+            }
+            if (c.Can(Ability.SellsCars) && c.May(player.owner, Rights.SellCars))
+            {
+                page.Button("Cars: order, show and sell", "dealer");
+            }
             page.Button("Vehicles", "vehicles");
             if (money)
             {
@@ -183,6 +201,8 @@ namespace CityGame.Companies
                 case "stock": life.GoTo("costock:" + c.id); return null;
                 case "staff": life.GoTo("costaff:" + c.id); return null;
                 case "vehicles": life.GoTo("covehicles:" + c.id); return null;
+                case "garage": life.GoTo("cogarage:" + c.id); return null;
+                case "dealer": life.GoTo("codealer:" + c.id); return null;
                 case "money": life.GoTo("comoney:" + c.id); return null;
                 case "books": life.GoTo("cobooks:" + c.id); return null;
                 case "workers": life.GoTo("coworkers:" + c.id); return null;

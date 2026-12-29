@@ -168,6 +168,7 @@ namespace CityGame.Freight
         public void OnVehicleGone(VehicleEntry entry)
         {
             VehicleGone(entry.saved.id, VehicleService.PlaceOf(entry));
+            life.Boot.CarGone(entry.saved.id, VehicleService.PlaceOf(entry));
         }
 
         public void VehicleGone(long vehicle, Vector3 at)

@@ -58,6 +58,10 @@ namespace CityGame.CarTrade
             {
                 return "\"One of the test lot? Everybody knows those. No.\"";
             }
+            if (car.saved.ownerAccountId == 0)
+            {
+                return "\"That one is from a showroom. They count those. No.\"";
+            }
             if (life.Cars.InUse(car))
             {
                 return "\"Everybody out of the car first.\"";
