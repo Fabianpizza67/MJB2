@@ -3752,3 +3752,13 @@ The request pointed to earlier decisions about the hospital, drugs and dying in 
 - **The admin app** paired and read all its pages from the new server.
 - **A test that depends on chance:** "Force" for the police dog fails now and then (13 and 9 failures in 40 rounds, with this build and with build 25), because an officer sometimes catches the runner before the dog does. Left as it is.
 - **Not tried:** two players in one ride scene looking at each other, the new hospital with several doctors at once, and how all of this runs on the slow laptop.
+
+## Build 26 published and twenty-ninth deployment: the hospital and the rides are live (decisions made while unattended)
+
+- **Published** on 29 December 2026 as release v26 with `tools\publish-update.cmd`, and **deployed** right after it with migration 041. Nobody was online; the server was away for about 8 seconds. Nothing was pushed by hand; firewall, nginx, router, Docker and all four settings files were left alone.
+- **Nothing on the live server overrides the new numbers.** Its `life.config.json` only has `items`, `needs`, `shops`, `jobs` and `law`, and no number was changed in F10. Its `law` has 13 of the 28 offences and one old number the game does not use (`car_break_wait_minutes`); both were like that before.
+- **GitHub was slow with `latest.json` again,** so the script stopped at its last check. Half a minute later it showed build 26, protocol 29, and size and sha256 of all three archives are right. Because the script stopped there, nothing was posted on Discord; the text is in `Builds\discord-message.txt`.
+- **Fresh builds** from exactly the committed code, with the domain in `ServerEndpoint.cs` as the only difference. This server was first tried on a copy of the live database, also going back to build 25, and the admin API on a second copy; both were removed. The Windows client reaches the login screen.
+- **On the live server:** accounts, money, shops, homes, apartments, companies and the 20 cars are the same as before; 130 of 135 tables are identical and the others only changed in times and logs (and cars by a quarter of a millimetre in height). Every admin address refuses a request without a key or with a wrong one, the paired phone is still known, and a client with protocol 28 is told to update.
+- **Rollback copies:** see SERVER.md. `game.old` became `kept-protocol27-gameold`, `previous5` became `kept-protocol25-build19`, and the oldest nightly was renamed to `kept-city-20261228-040005.sql.gz`. The clients of build 25 are in `Builds\Build-25-kept`.
+- **Not tested:** logging in to the live server with build 26, the update from build 25 by the button, the Mac and Linux clients, the admin app on a phone, and everything under "Not tried" above.

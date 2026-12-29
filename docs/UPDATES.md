@@ -219,3 +219,12 @@ sudo install -o root -g cityserver -m 640 ~/build/vehicles.config.build25.json v
   Start the server and look in its log: the line "is from an older version" is gone. Was the live file edited after 29 December 2026? Then make the new one again with "City/Vehicles/Write an Old vehicles.config.json as a Current One" in Unity.
 - To undo only this step: `sudo cp -p /opt/cityserver/vehicles.config.before-build25.json /opt/cityserver/game/vehicles.config.json` and restart. Build 24 cannot read the new file.
 - Going back: see "Going back to before build 25" in [SERVER.md](SERVER.md).
+
+## Build 26 (protocol 29)
+
+The hospital of three floors, detailed medicine, the desk of the chief, and rides with the police and the ambulance. New messages, so everybody needs the new client **and** the server has to be new: publish the clients first and deploy the server straight after it. Live since 29 December 2026.
+
+- One migration, by itself at the start of the server: `041_hospital_care.sql` adds seven tables. Nothing that exists changes.
+- `life.config.json` needs no change. New are the blocks `care` and `transport` and more numbers in `medical`; a file without them uses the numbers of the game.
+
+What to know when going back is in [SERVER.md](SERVER.md), "Going back to before build 26".
