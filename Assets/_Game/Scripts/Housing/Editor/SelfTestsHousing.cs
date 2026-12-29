@@ -27,11 +27,25 @@ namespace CityGame.Housing.EditorTools
             SelfTests.Check(ok, "housing: " + what);
         }
 
+        private static void SignOfEveryHome()
+        {
+            Scene.HomeSigns.Clear();
+            Scene.HomeSigns.SetTown(new[] { 1, 2, 3, 4 }, new[] { 10, 20, 30, 40 });
+            int right = 0;
+            foreach (HomeSpot spot in HomeBook.All)
+            {
+                right += Scene.HomeSigns.AskedFor(spot.number) == new Vector2Int((int)spot.type + 1, ((int)spot.type + 1) * 10) ? 1 : 0;
+            }
+            Scene.HomeSigns.Clear();
+            SelfTests.Check(right == HomeBook.All.Count && right > 0, "homes: every kind of home has its price on the sign (" + right + ")");
+        }
+
         public static void Run()
         {
             IWalletService before = Wallets.Current;
             try
             {
+                SignOfEveryHome();
                 RentFromTown();
                 RentDays();
                 Evicted();

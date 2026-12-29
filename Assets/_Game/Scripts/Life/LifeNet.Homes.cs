@@ -139,7 +139,7 @@ namespace CityGame.Life
                 if (toldHomes.Add(id))
                 {
                     HousingRules r = life.config.housing;
-                    HomePricesRpc(new[] { r.flat.rent_cents, r.row_house.rent_cents, r.detached.rent_cents }, new[] { r.flat.price_cents, r.row_house.price_cents, r.detached.price_cents },
+                    HomePricesRpc(new[] { r.flat.rent_cents, r.row_house.rent_cents, r.detached.rent_cents, r.small_flat.rent_cents }, new[] { r.flat.price_cents, r.row_house.price_cents, r.detached.price_cents, r.small_flat.price_cents },
                         RpcTarget.Single(id, RpcTargetUse.Temp));
                     HomeStatesRpc(life.Housing.StatesOf(null, true), RpcTarget.Single(id, RpcTargetUse.Temp));
                 }

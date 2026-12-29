@@ -13,12 +13,28 @@ namespace CityGame.World.EditorTools
     /// <summary>
     /// What a line that starts with "!" puts into the pictures after it:
     /// <c>! hurt wounds x y z yaw</c> somebody with injuries, <c>! lab look x y z yaw</c> a tent or table, <c>! patient</c> somebody in a hospital bed,
-    /// <c>! drug number</c> (minus = the crash after it, 0 = off), <c>! health part</c> (0 to 1, 2 = off), <c>! reduce 0 or 1</c>.
+    /// <c>! drug number</c> (minus = the crash after it, 0 = off), <c>! health part</c> (0 to 1, 2 = off), <c>! reduce 0 or 1</c>,
+    /// <c>! car model paint x y z yaw spoiler splitter skirts engine exhaust windows interior</c>, <c>! icon name name ...</c> phone icons as files.
     /// </summary>
     public static partial class LookShots
     {
         private static float red = -1f;
         private static long nextLab = 1000;
+
+        /// <summary>The icons are only on the graphics card, so by way of a picture there.</summary>
+        private static void Icon(string name)
+        {
+            Texture2D icon = CityGame.Phones.UI.PhoneIcons.Get(name);
+            RenderTexture there = RenderTexture.GetTemporary(icon.width, icon.height, 0, RenderTextureFormat.ARGB32);
+            Graphics.Blit(icon, there);
+            RenderTexture.active = there;
+            Texture2D here = new Texture2D(icon.width, icon.height, TextureFormat.RGBA32, false);
+            here.ReadPixels(new Rect(0, 0, icon.width, icon.height), 0, 0);
+            RenderTexture.active = null;
+            RenderTexture.ReleaseTemporary(there);
+            System.IO.File.WriteAllBytes(System.IO.Path.Combine(Argument("-shotfolder") ?? "Logs/look", "icon_" + name + ".png"), here.EncodeToPNG());
+            UnityEngine.Object.DestroyImmediate(here);
+        }
 
         private static void Command(string line)
         {
@@ -43,6 +59,20 @@ namespace CityGame.World.EditorTools
                     break;
                 case "health":
                     red = Number(w[1]) <= 1f ? HealthHud.GlowOf(Number(w[1])) : -1f;
+                    break;
+                case "car":
+                    CityGame.Vehicles.VehicleService cars = CityGame.Vehicles.VehicleService.Current;
+                    CityGame.Vehicles.VehicleEntry made = cars.Create(0, "100000001", CityGame.Vehicles.VehicleConfigStore.Current.ModelIndex(w[1]), (int)Number(w[2]), new Vector3(Number(w[3]), Number(w[4]), Number(w[5])), Number(w[6]), false);
+                    for (int i = 7; i < w.Length; i++)
+                    {
+                        cars.SetTuning(made, (CityGame.Vehicles.TuningPart)(i - 7), (int)Number(w[i]));
+                    }
+                    break;
+                case "icon":
+                    for (int i = 1; i < w.Length; i++)
+                    {
+                        Icon(w[i]);
+                    }
                     break;
                 default: throw new ArgumentException("Unknown: " + line);
             }

@@ -3554,9 +3554,9 @@ The request pointed to earlier decisions about the hospital, drugs and dying in 
 - **What a car needs is one list** for every garage: the parts with damage, and what somebody ordered from the tuning list. The customer sees the price, pays, and the money waits in the escrow account until the job is done. Not done after 24 hours: the money goes back.
 - **By hand:** the mechanic stands at the car and does three bars. Badly done costs nothing but time: they do it again. The server decides the bars and judges them, so a changed game cannot finish a job by itself. A player who leaves in the middle has done nothing yet.
 - **Parts** come from the harbour as goods of the wholesale, in crates. Damage below 50 of 100 is hammered and needs no part.
-- **Tuning has real effects** in the shared vehicle rules, the same on the server and in the game of the driver. The supercar has its wing from the factory now, with downforce, and keeps its speed: the wing also drags.
+- **Tuning has real effects** in the shared vehicle rules, the same on the server and in the game of the driver. The wing that the supercar always had now presses it down, with more than 400 kg at 150 km/h.
 - **Loud exhausts and dark windows** are forbidden by two town rules, `loud_exhausts_allowed` and `dark_windows_allowed`, both 0. An officer sees it on the plate page and can fine it once an hour per car (90 and 75). A council can set the rules to 1 later; then the button is gone.
-- **Towing:** a garage can fetch a car with any car of its mechanic and a tow bar. Nobody came in 10 minutes, or no garage is open: the town brings it, for 75.
+- **Towing:** a mechanic fetches a car with a van or truck of the garage, on a tow bar. Nobody came in 10 minutes, or no garage is open: the town brings it, for 75.
 - **The garage of the town** works only when no player mechanic is on duty. It asks 150% and 5 a job on top, and takes 45 seconds for each job.
 
 ### Part 2 - Car dealer company
@@ -3586,3 +3586,15 @@ The request pointed to earlier decisions about the hospital, drugs and dying in 
 - **Boot:** one place for every 50 litres, from 3 in the smallest car to 9 in the family car. Crates take the places of the litres they need. Vans and trucks keep crates only. The things belong to the car: they go along when it is sold, and lie on the ground when it does not exist any more. Whoever can open the car can take them out.
 - **The login screen is not too bright; my pictures of it were.** The check pictures of build 23 were made of the window on a monitor with Windows HDR on, and Windows makes such a window three times brighter (`SDRWhiteLevel` 3000). The menu itself was three times too bright in them as well. With that factor taken out, the login screen has the colours that the game itself draws at that place at half past twelve, within 4 of 255 on the street. So no light was changed. High is brighter by day than build 19, on purpose, since build 20; Low is exactly the same as in build 19.
 - Checking pictures of a window on this computer have to be divided by that factor first.
+
+### Found on the way
+- **Car windows were milky since the first cars:** the glass took the wrong number for its distance, so all windows were painted in the colour of the fog. Dark windows came out white because of it. One line in `CityVehicleGlass.shader`; clear windows are clear now, also from the seat, and dark ones are dark.
+- **Signs at small apartments:** build 23 brought a fourth kind of home, but the signs "for rent" had room for three. Near one the game of a player wrote an error several times a second and left out other small updates of that moment. This is in the live build 23; it is repaired here, with a test.
+
+### Part 6 - Tests
+- Only the groups that this build touches were run, by name, never the full suites. All of them pass: Tuning, Garage, Dealer, Rides, Help112, Boot, Companies, Cars, Theft, Freight, Housing, Phone, PhoneScreens, Medical, TownLaw, Life, LifeStore, Money, Store, AdminApp, AdminMoney, Economy, Settings, Scripts, and the groups of the cars (VehicleRules, VehiclePhysics, Handling, CarBodies, CarSound).
+- **Migration 039 on a copy of the live database,** with the new Linux server on local ports of the VM: accounts, money, homes, apartments and companies are the same, and 115 of 120 tables are identical row by row. The other five are the save times of the 19 cars, the time of day, the log of console commands, the list of migrations and the marker of the last write. Build 23 runs on the migrated copy as well.
+- **The admin API** was tried on a second copy with a made up owner. Both copies, their users and the folder were removed. The live server was not restarted or changed.
+- **The Windows release client** reaches the login screen as build 24. It was built with another product name, so the saved settings of the real game were not touched.
+- Nothing was published, deployed or pushed.
+- **Not tested:** anything with two real players, the bars of the mechanic by mouse, towing over the network, a real voice call with a dispatcher, the sound of the exhausts, the Mac and Linux clients, and the frame rate. The tuning parts, the windows and the phone icons were only looked at in pictures of the running game.

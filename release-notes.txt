@@ -1,4 +1,4 @@
-- Start a garage: repair cars by hand, fetch them with a tow bar, and tune them with spoilers, engines, exhausts, windows, interiors and paint
+- Start a garage: repair cars by hand, fetch them with your van, and tune them with spoilers, engines, exhausts, windows, interiors and paint
 - Start a car dealer: order new cars, buy and sell used ones for your own price, show them as you like and allow test drives
 - Drive others in your own car with the Rides app, or wave at a driver. The price goes by distance
 - 112 and 911 work: talk to a dispatcher, or choose police or ambulance. They see where you are

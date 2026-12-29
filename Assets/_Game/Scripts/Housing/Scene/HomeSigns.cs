@@ -22,8 +22,8 @@ namespace CityGame.Housing.Scene
         private static readonly Dictionary<int, Vector2Int> Asked = new Dictionary<int, Vector2Int>();
         private static readonly Dictionary<int, GameObject> Signs = new Dictionary<int, GameObject>();
         private static readonly List<int> Gone = new List<int>();
-        private static readonly int[] townRents = new int[3];
-        private static readonly int[] townPrices = new int[3];
+        private static readonly int[] townRents = new int[4];
+        private static readonly int[] townPrices = new int[4];
         private static bool known;
         private static float nextLook;
         private static int next;
@@ -41,9 +41,10 @@ namespace CityGame.Housing.Scene
             nextLook = 0f;
         }
 
+        /// <summary>What the town asks, in the order of <see cref="HomeType"/>.</summary>
         public static void SetTown(int[] rents, int[] prices)
         {
-            for (int i = 0; i < 3 && i < rents.Length && i < prices.Length; i++)
+            for (int i = 0; i < townRents.Length && i < rents.Length && i < prices.Length; i++)
             {
                 townRents[i] = rents[i];
                 townPrices[i] = prices[i];

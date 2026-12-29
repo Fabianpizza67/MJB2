@@ -169,7 +169,8 @@ Shader "CityGame/VehicleGlass"
                 half4 near = CityMirrorOf(input.positionWS + n * 0.02, way, input.positionCS.xy, 0.4);
                 seen = lerp(seen, near.rgb, near.a * 0.85h);
                 half mirror = 0.05h + 0.75h * pow(1.0h - saturate(dot(n, viewDir)), 4.0h);
-                half cover = _Tint.a * 0.75h;
+                // Dark windows of a garage really cover what is behind them.
+                half cover = _Tint.a * (0.75h + 0.25h * saturate(_Tint.a * 2.0h - 1.0h));
                 half alpha = saturate(cover + mirror);
                 half3 color = (_Tint.rgb * SampleSH(half3(0.0h, 1.0h, 0.0h)) * cover + seen * mirror) / max(alpha, 0.01h);
                 #else
@@ -183,7 +184,7 @@ Shader "CityGame/VehicleGlass"
                 color = lerp(color, bright, crack);
                 alpha = lerp(alpha, 0.9h, crack);
                 #endif
-                color = MixFog(color, ComputeFogFactor(input.positionCS.z));
+                color = MixFog(color, ComputeFogFactor(TransformWorldToHClip(input.positionWS).z));
                 return half4(color, alpha);
             }
             ENDHLSL
