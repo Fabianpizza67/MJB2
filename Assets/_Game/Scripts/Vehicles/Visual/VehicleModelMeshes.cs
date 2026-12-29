@@ -57,10 +57,10 @@ namespace CityGame.Vehicles
         private Color32 paint;
 
         private static readonly CarMeshBuilder Builder = new CarMeshBuilder();
-        private static readonly Dictionary<long, VehicleModelMeshes> Cache = new Dictionary<long, VehicleModelMeshes>();
+        private static readonly Dictionary<(int model, int paint, ulong kit), VehicleModelMeshes> Cache = new Dictionary<(int, int, ulong), VehicleModelMeshes>();
         private static int cacheGeneration = -1;
 
-        public static VehicleModelMeshes Get(int modelIndex, int paint)
+        public static VehicleModelMeshes Get(int modelIndex, int paint, CarTuning tuning = default)
         {
             if (cacheGeneration != VehicleConfigStore.Generation)
             {
@@ -73,19 +73,21 @@ namespace CityGame.Vehicles
             {
                 paint = 0;
             }
-            long key = ((long)modelIndex << 8) | (long)(paint & 0xFF);
+            CarTuning kit = CarTuningRules.Clean(model, tuning.Shape);
+            (int, int, ulong) key = (modelIndex, paint, kit.Pack());
             // The editor throws meshes away when Play mode ends, but keeps this list.
             if (!Cache.TryGetValue(key, out VehicleModelMeshes meshes) || meshes.glass == null)
             {
-                meshes = Build(model, paint);
+                meshes = Build(model, paint, kit);
                 Cache[key] = meshes;
             }
             return meshes;
         }
 
-        private static VehicleModelMeshes Build(VehicleModelConfig model, int paintIndex)
+        private static VehicleModelMeshes Build(VehicleModelConfig model, int paintIndex, CarTuning kit)
         {
             VehicleStyle s = VehicleStyle.For(model, new VehicleLayout(model));
+            s.tuned = kit;
             Color32 paint = s.ambulance ? AmbulanceBox.Yellow : VehiclePaints.Color(paintIndex);
             paint.a = s.paintGloss;
             CarBodyShape shape = new CarBodyShape(model, s);

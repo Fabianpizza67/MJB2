@@ -10,7 +10,7 @@ namespace CityGame.Vehicles
 
         public static CabinLevel LevelOf(VehicleEntry entry)
         {
-            return CabinLayout.LevelOf(VehicleConfigStore.Current.Model(entry.modelIndex).Tier);
+            return CarTuningRules.InteriorLevel(VehicleConfigStore.Current.Model(entry.modelIndex), TuningOf(entry));
         }
 
         /// <summary>What is inside this car now; anything it may not have is replaced by the standard.</summary>

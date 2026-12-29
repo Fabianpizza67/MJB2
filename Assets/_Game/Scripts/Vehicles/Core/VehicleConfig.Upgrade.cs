@@ -25,7 +25,7 @@ namespace CityGame.Vehicles
             {
                 UpgradeRepairs(defaults);
             }
-            if (version < 8)
+            if (version < 9)
             {
                 UpgradeDownforce(defaults);
             }
@@ -55,7 +55,7 @@ namespace CityGame.Vehicles
             damage.lights_break_kmh = Mathf.Max(damage.lights_break_kmh, defaults.damage.lights_break_kmh);
         }
 
-        /// <summary>Version 8: a spoiler that can be seen presses the car down. A file that already asks for more keeps its number.</summary>
+        /// <summary>Versions 8 and 9: a spoiler that can be seen presses the car down, and since 9 enough to feel it. A file that already asks for more keeps its number.</summary>
         private void UpgradeDownforce(VehicleConfig defaults)
         {
             for (int i = 0; i < models.Length; i++)

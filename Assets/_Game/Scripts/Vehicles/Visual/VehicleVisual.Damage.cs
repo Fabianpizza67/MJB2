@@ -69,6 +69,11 @@ namespace CityGame.Vehicles
             {
                 key = key * 31UL + status.Part(i);
             }
+            byte windows = net.Tuning[TuningPart.Windows];
+            if (windows != 0)
+            {
+                key = key * 31UL + windows * 2UL + (net.HasLocalPlayer ? 1UL : 0UL);
+            }
             if (key == appliedDamage)
             {
                 return;

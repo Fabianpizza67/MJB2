@@ -199,7 +199,7 @@ namespace CityGame.Vehicles
             car.name = "Car " + v.plate;
             VehicleNet net = car.GetComponent<VehicleNet>();
             net.ServerId = v.id;
-            net.ServerSetup(entry.modelIndex, v.paint, v.plate, v.locked, StatusOf(entry, VehicleConfig.MinLevel), v.missingParts, InteriorOf(entry));
+            net.ServerSetup(entry.modelIndex, v.paint, v.plate, v.locked, StatusOf(entry, VehicleConfig.MinLevel), v.missingParts, InteriorOf(entry), TuningOf(entry));
             car.GetComponent<NetworkObject>().Spawn(true);
             entry.net = net;
             byNetwork[net.NetworkObjectId] = entry;

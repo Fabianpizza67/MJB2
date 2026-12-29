@@ -52,6 +52,8 @@ namespace CityGame.Vehicles
         /// <summary>The top of the closed box behind the cab; 0 without one.</summary>
         public float boxTop;
         public bool spoiler;
+        /// <summary>What a garage hung on it (only the parts that change the shape).</summary>
+        public CarTuning tuned;
         public bool police;
         public bool lightBar;
 

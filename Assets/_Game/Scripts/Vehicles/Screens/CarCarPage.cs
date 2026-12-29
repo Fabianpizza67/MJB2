@@ -127,7 +127,7 @@ namespace CityGame.Vehicles.Screens
                     car.RequestCabin(CabinAction.Find);
                 }
             }
-            CabinLevel level = CabinLayout.LevelOf(car.Model.Tier);
+            CabinLevel level = car.InteriorLevel;
             ListRow(ui, Line(row++, width), "Tracker", level == CabinLevel.Cheap ? "None" : "Working");
             ListRow(ui, Line(row++, width), "Boot", boot.Of(VehicleBoot.Litres(car.Model)));
             if (owner && level != CabinLevel.Cheap)
@@ -163,7 +163,7 @@ namespace CityGame.Vehicles.Screens
 
         private void DrawInterior(PhoneUi ui, VehicleNet car, float width)
         {
-            CabinLevel level = CabinLayout.LevelOf(car.Model.Tier);
+            CabinLevel level = car.InteriorLevel;
             if (!IsOwner(car))
             {
                 ui.Label(Line(0, width), "Only the owner can change the interior.", ui.Theme.label);

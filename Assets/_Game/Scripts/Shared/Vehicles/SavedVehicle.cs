@@ -35,6 +35,8 @@ namespace CityGame.Vehicles
         public bool autoUnlock;
         /// <summary>What the inside is made of (see <see cref="CarInterior"/>); empty is the model's standard.</summary>
         public string interior = string.Empty;
+        /// <summary>What a garage changed (see CarTuning); empty is a car as it left the factory.</summary>
+        public string tuning = string.Empty;
         /// <summary>The engine broke in a rollover: it does not start until a garage (or an admin) repaired it.</summary>
         public bool engineBroken;
         /// <summary>The handbrake is set: it stays set when the driver gets out, and after a restart.</summary>

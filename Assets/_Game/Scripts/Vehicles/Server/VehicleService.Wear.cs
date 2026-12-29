@@ -109,6 +109,7 @@ namespace CityGame.Vehicles
             VehicleModelConfig model = net.Model;
             VehicleTuning t = net.Simulator.Tuning;
             SavedVehicle v = entry.saved;
+            joules *= t.thirst;
             float v100 = 100f / 3.6f;
             float work100 = (t.dragK * v100 * v100 * v100 + t.rolling * v100) * 3600f;
             float speed = net.Authority.State.velocity.magnitude;

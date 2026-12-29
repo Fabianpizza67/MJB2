@@ -52,7 +52,7 @@ namespace CityGame.Vehicles
             {
                 return;
             }
-            glassRenderer.sharedMaterial = broken ? materials.glassBroken : materials.glass;
+            glassRenderer.sharedMaterial = materials.GlassOf(broken, net.Tuning[TuningPart.Windows], net.HasLocalPlayer);
             if (broken)
             {
                 // The same car always has the same cracks.

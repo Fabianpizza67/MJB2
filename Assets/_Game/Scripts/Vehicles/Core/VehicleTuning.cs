@@ -64,6 +64,8 @@ namespace CityGame.Vehicles
         public float steerAssist;
         public float maxSteer;
         public float dragK;
+        /// <summary>How much more fuel or energy a tuned engine uses, 1 for none.</summary>
+        public float thirst = 1f;
         public float rolling;
         /// <summary>Share of the driving force on the front axle.</summary>
         public float frontDrive;
@@ -82,14 +84,21 @@ namespace CityGame.Vehicles
         public Vector3 BoxHalf => new Vector3(width * 0.5f - 0.02f, (height - Clearance) * 0.5f, length * 0.5f - 0.02f);
         public float BoxCentreY => Clearance + (height - Clearance) * 0.5f;
 
-        public static VehicleTuning From(VehicleConfig config, int modelIndex, int level)
+        public static VehicleTuning From(VehicleConfig config, int modelIndex, int level, CarTuning tuned = default)
         {
             VehicleModelConfig m = config.Model(modelIndex);
+            TuningConfig extra = config.tuning;
+            tuned = CarTuningRules.Clean(m, tuned);
+            float mass = m.mass_kg * (tuned[TuningPart.Interior] == CarTuning.InteriorRace ? 1f - extra.race_interior_weight_percent / 100f : 1f);
+            float drag = m.drag_area + CarTuningRules.SpoilerArea(m, extra.spoiler_drag, tuned[TuningPart.Spoiler]) + tuned[TuningPart.Splitter] * extra.splitter_drag
+                + tuned[TuningPart.Skirts] * extra.skirts_drag;
+            float down = m.downforce_area + CarTuningRules.SpoilerArea(m, extra.spoiler_downforce, tuned[TuningPart.Spoiler]) + tuned[TuningPart.Splitter] * extra.splitter_downforce
+                + tuned[TuningPart.Skirts] * extra.skirts_downforce;
             HandlingLevelConfig h = config.Level(level);
             VehicleTuning t = new VehicleTuning();
             t.modelIndex = Mathf.Clamp(modelIndex, 0, config.models.Length - 1);
             t.level = Mathf.Clamp(level, VehicleConfig.MinLevel, VehicleConfig.MaxLevel);
-            t.mass = m.mass_kg;
+            t.mass = mass;
             t.wheelbase = m.wheelbase;
             // A little more weight on the front, like most cars.
             t.a = m.wheelbase * 0.47f;
@@ -101,9 +110,10 @@ namespace CityGame.Vehicles
             t.width = m.width;
             t.height = m.height;
             // Real cars turn about as if their mass sat at the axles; a solid box would be a quarter lazier and swing on after a turn.
-            t.inertia = m.mass_kg * t.a * t.b * h.inertia;
-            t.power = m.power_kw * 1000f;
-            t.topSpeed = m.top_speed_kmh / 3.6f;
+            t.inertia = mass * t.a * t.b * h.inertia;
+            t.power = m.power_kw * 1000f * (1f + TuningConfig.Step(extra.engine_power_percent, tuned[TuningPart.Engine]) / 100f);
+            t.thirst = 1f + TuningConfig.Step(extra.engine_use_percent, tuned[TuningPart.Engine]) / 100f;
+            t.topSpeed = m.top_speed_kmh / 3.6f * (1f + TuningConfig.Step(extra.engine_top_speed_percent, tuned[TuningPart.Engine]) / 100f);
             t.grip = m.grip * h.grip;
             const float from100 = 100f / 3.6f;
             t.brakeDecel = from100 * from100 / (2f * m.stop_from_100_m * h.stop_factor);
@@ -123,7 +133,7 @@ namespace CityGame.Vehicles
             // Near its top the grip curve is 1 - 1.5 (1 - slip)²: that gives the rear's slip while the front is at the top.
             t.limitSlip = t.peakFront - t.peakRear * (1f - Mathf.Sqrt(Mathf.Max(0f, 1f - 1f / h.rear_grip) / 1.5f));
             t.understeer = (t.peakFront / t.frontBalance - t.peakRear / t.rearBalance) / (VehicleSimulator.CurveStart * Gravity);
-            t.downforceK = 0.5f * 1.2f * m.downforce_area;
+            t.downforceK = 0.5f * 1.2f * down;
             t.weightTransfer = h.weight_transfer;
             t.assist = h.stability_assist;
             t.wetSensitivity = h.wet_sensitivity;
@@ -134,8 +144,8 @@ namespace CityGame.Vehicles
             t.steerAssist = h.steer_assist;
             t.steerRate = 1f / h.steer_time;
             t.maxSteer = m.max_steer_deg * Mathf.Deg2Rad;
-            t.dragK = 0.5f * 1.2f * m.drag_area;
-            t.rolling = 0.012f * m.mass_kg * Gravity;
+            t.dragK = 0.5f * 1.2f * Mathf.Max(0.2f, drag);
+            t.rolling = 0.012f * mass * Gravity;
             t.frontDrive = m.Drive == DriveKind.Front ? 1f : m.Drive == DriveKind.Rear ? 0f : 0.45f;
             t.electric = m.Energy == EnergyKind.Electric;
             t.gears = m.gears;

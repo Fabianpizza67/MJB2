@@ -31,6 +31,7 @@ namespace CityGame.Vehicles
         private readonly NetworkVariable<VehicleStatus> status = new NetworkVariable<VehicleStatus>();
         private readonly NetworkVariable<ushort> missingParts = new NetworkVariable<ushort>();
         private readonly NetworkVariable<ulong> interior = new NetworkVariable<ulong>();
+        private readonly NetworkVariable<ulong> tuned = new NetworkVariable<ulong>();
         private readonly NetworkVariable<bool> examiner = new NetworkVariable<bool>();
 
         /// <summary>Every spawned car on this computer.</summary>
@@ -48,6 +49,7 @@ namespace CityGame.Vehicles
         private VehicleVisual visual;
         private int tuningGeneration = -1;
         private int tuningLevel = -1;
+        private ulong tuningTuned;
         private VehicleSeats appliedSeats = VehicleSeats.None;
 
         /// <summary>What is drawn this frame (for the visuals, the sound and the HUD).</summary>
@@ -88,6 +90,12 @@ namespace CityGame.Vehicles
         public ushort MissingParts => missingParts.Value;
         /// <summary>What the inside is made of.</summary>
         public CarInterior Interior => CarInterior.Unpack(interior.Value);
+
+        /// <summary>What a garage changed about it.</summary>
+        public CarTuning Tuning => CarTuning.Unpack(tuned.Value);
+
+        /// <summary>How rich the choices for the inside of this car are.</summary>
+        public CabinLevel InteriorLevel => CarTuningRules.InteriorLevel(Model, Tuning);
 
         public VehicleLayout Layout => layout;
 
@@ -132,10 +140,11 @@ namespace CityGame.Vehicles
         private System.Action setup;
 
         /// <summary>Server: sets what the car is before it is spawned. The values are written at the spawn: a network variable only knows its car from then on.</summary>
-        public void ServerSetup(int modelIndex, int paintIndex, string plateText, bool isLocked, VehicleStatus startStatus, ushort partsGone, CarInterior inside)
+        public void ServerSetup(int modelIndex, int paintIndex, string plateText, bool isLocked, VehicleStatus startStatus, ushort partsGone, CarInterior inside, CarTuning worked = default)
         {
             setup = () =>
             {
+                tuned.Value = worked.Pack();
                 interior.Value = inside.Pack();
                 missingParts.Value = partsGone;
                 model.Value = (byte)Mathf.Clamp(modelIndex, 0, 255);
@@ -144,6 +153,15 @@ namespace CityGame.Vehicles
                 locked.Value = isLocked;
                 status.Value = startStatus;
             };
+        }
+
+        /// <summary>Server: a garage changed something.</summary>
+        public void ServerSetTuning(CarTuning value)
+        {
+            if (IsServer)
+            {
+                tuned.Value = value.Pack();
+            }
         }
 
         /// <summary>Server: parts came off or were put back.</summary>
@@ -259,14 +277,15 @@ namespace CityGame.Vehicles
         private void RefreshTuning(bool force)
         {
             int level = Mathf.Clamp(status.Value.level, VehicleConfig.MinLevel, VehicleConfig.MaxLevel);
-            if (!force && tuningGeneration == VehicleConfigStore.Generation && tuningLevel == level && simulator != null)
+            if (!force && tuningGeneration == VehicleConfigStore.Generation && tuningLevel == level && tuningTuned == tuned.Value && simulator != null)
             {
                 simulator.Condition = ConditionNow;
                 return;
             }
             tuningGeneration = VehicleConfigStore.Generation;
             tuningLevel = level;
-            VehicleTuning tuning = VehicleConfigStore.Tuning(model.Value, level);
+            tuningTuned = tuned.Value;
+            VehicleTuning tuning = VehicleConfigStore.Tuning(model.Value, level, Tuning);
             if (simulator == null)
             {
                 simulator = new VehicleSimulator(tuning, world) { Water = World.MapLayout.WaterLevel };
@@ -294,7 +313,7 @@ namespace CityGame.Vehicles
             {
                 return;
             }
-            if (tuningGeneration != VehicleConfigStore.Generation)
+            if (tuningGeneration != VehicleConfigStore.Generation || tuningTuned != tuned.Value)
             {
                 RefreshTuning(true);
             }

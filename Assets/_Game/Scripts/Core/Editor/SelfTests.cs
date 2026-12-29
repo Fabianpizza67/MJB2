@@ -155,6 +155,7 @@ namespace CityGame.Core.EditorTools
             Run("VehiclePhysics", CityGame.Vehicles.EditorTools.SelfTestsVehiclePhysics.Run);
             Run("VehicleRules", CityGame.Vehicles.EditorTools.SelfTestsVehicleRules.Run);
             Run("Handling", CityGame.Vehicles.EditorTools.SelfTestsHandling.Run);
+            Run("Tuning", CityGame.Vehicles.EditorTools.SelfTestsTuning.Run);
             Run("Brakes", CityGame.Vehicles.EditorTools.SelfTestsBrakes.Run);
             Run("Gears", CityGame.Vehicles.EditorTools.SelfTestsGears.Run);
             Run("Rollover", CityGame.Vehicles.EditorTools.SelfTestsRollover.Run);

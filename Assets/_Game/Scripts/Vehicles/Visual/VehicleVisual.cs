@@ -18,6 +18,7 @@ namespace CityGame.Vehicles
         private VehicleModelMeshes meshes;
         private VehicleMaterials materials;
         private int builtPaint = -1;
+        private CarTuning builtTuning;
         private string builtPlate;
         private int builtGeneration = -1;
 
@@ -46,8 +47,9 @@ namespace CityGame.Vehicles
 
         private void Rebuild()
         {
-            meshes = VehicleModelMeshes.Get(net.ModelIndex, net.Paint);
+            meshes = VehicleModelMeshes.Get(net.ModelIndex, net.Paint, net.Tuning);
             builtPaint = net.Paint;
+            builtTuning = net.Tuning;
             builtGeneration = VehicleConfigStore.Generation;
             if (bodyRenderer == null)
             {
@@ -118,7 +120,7 @@ namespace CityGame.Vehicles
             {
                 return;
             }
-            if (builtPaint != net.Paint || builtGeneration != VehicleConfigStore.Generation)
+            if (builtPaint != net.Paint || !builtTuning.Equals(net.Tuning) || builtGeneration != VehicleConfigStore.Generation)
             {
                 Rebuild();
             }

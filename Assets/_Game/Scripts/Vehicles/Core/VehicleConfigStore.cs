@@ -18,6 +18,7 @@ namespace CityGame.Vehicles
         private static VehicleConfig current;
         private static string currentJson;
         private static VehicleTuning[,] tunings;
+        private static readonly System.Collections.Generic.Dictionary<(int model, int level, ulong tuned), VehicleTuning> tuned = new System.Collections.Generic.Dictionary<(int, int, ulong), VehicleTuning>();
 
         /// <summary>Raised after new numbers were applied (reloadconfig, or the server's copy arrived on a client).</summary>
         public static event Action Changed;
@@ -141,6 +142,7 @@ namespace CityGame.Vehicles
             current = parsed;
             currentJson = json;
             tunings = new VehicleTuning[parsed.models.Length, VehicleConfig.MaxLevel];
+            tuned.Clear();
             Generation++;
             error = null;
             Changed?.Invoke();
@@ -160,6 +162,24 @@ namespace CityGame.Vehicles
                 tunings[modelIndex, level - 1] = tuning;
             }
             return tuning;
+        }
+
+        /// <summary>The same for a car that a garage worked on. Cars that were tuned alike share their numbers.</summary>
+        public static VehicleTuning Tuning(int modelIndex, int level, CarTuning tuning)
+        {
+            CarTuning driving = tuning.Driving;
+            if (driving.IsStandard)
+            {
+                return Tuning(modelIndex, level);
+            }
+            VehicleConfig config = Current;
+            (int, int, ulong) key = (Mathf.Clamp(modelIndex, 0, config.models.Length - 1), Mathf.Clamp(level, VehicleConfig.MinLevel, VehicleConfig.MaxLevel), driving.Pack());
+            if (!tuned.TryGetValue(key, out VehicleTuning numbers))
+            {
+                numbers = VehicleTuning.From(config, key.Item1, key.Item2, driving);
+                tuned[key] = numbers;
+            }
+            return numbers;
         }
 
         public static uint Fingerprint(string text)

@@ -28,10 +28,7 @@ namespace CityGame.Vehicles
             b.Region = 2;
             CarLampMeshes.AddUnlit(b, c, detail, -1);
             b.Region = 0;
-            if (s.spoiler)
-            {
-                Spoiler();
-            }
+            Kit();
             for (int side = -1; side <= 1; side += 2)
             {
                 b.Region = (byte)(side < 0 ? 3 : 4);
@@ -281,24 +278,6 @@ namespace CityGame.Vehicles
 
         // ---------------------------------------------------------------- tail
 
-        private void Spoiler()
-        {
-            float y = c.tailY;
-            float back = -s.halfLength + 0.06f;
-            float x = s.halfWidth - 0.17f;
-            b.SetPart(VehicleLooseParts.Boot);
-            b.Hexahedron(new Vector3(-x, y + 0.16f, back), new Vector3(x, y + 0.16f, back), new Vector3(x, y + 0.14f, back + 0.26f), new Vector3(-x, y + 0.14f, back + 0.26f),
-                new Vector3(-x, y + 0.19f, back), new Vector3(x, y + 0.19f, back), new Vector3(x, y + 0.16f, back + 0.26f), new Vector3(-x, y + 0.16f, back + 0.26f), Trim);
-            for (int side = -1; side <= 1 && detail != CarDetail.Far; side += 2)
-            {
-                float a = side * (x - 0.22f);
-                b.Box(new Vector3(a - 0.015f, y - 0.03f, back + 0.1f), new Vector3(a + 0.015f, y + 0.155f, back + 0.2f), Trim);
-                float end = side * x;
-                b.Box(new Vector3(end - 0.008f, y + 0.1f, back - 0.01f), new Vector3(end + 0.008f, y + 0.21f, back + 0.27f), Trim);
-            }
-            b.SetPart(-1);
-        }
-
         private void Exhausts()
         {
             if (c.exhausts == 0)
@@ -312,7 +291,7 @@ namespace CityGame.Vehicles
             {
                 float side = c.exhausts == 1 ? -1f : i < (c.exhausts + 1) / 2 ? -1f : 1f;
                 float x = side * (c.exhausts > 2 ? 0.3f + i % 2 * 0.11f : s.halfWidth * 0.58f);
-                Pipe(new Vector3(x, y, c.End(-1, x / s.halfWidth, 0.1f).z), c.exhausts > 2 ? 0.045f : 0.035f);
+                Pipe(new Vector3(x, y, c.End(-1, x / s.halfWidth, 0.1f).z), (c.exhausts > 2 ? 0.045f : 0.035f) * (1f + 0.35f * s.tuned[TuningPart.Exhaust]));
             }
             b.SetPart(-1);
             b.Region = 0;

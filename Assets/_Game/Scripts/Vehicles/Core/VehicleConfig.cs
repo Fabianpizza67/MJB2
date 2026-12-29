@@ -225,8 +225,9 @@ namespace CityGame.Vehicles
     {
         /// <summary>2 brought the tyre curve, the steering help and the downforce; 3 the brands, the screens and the loose
         /// parts; 4 the seatbelt; 5 the brakes, the gears, tipping over and the gentler damage; 6 the size of the boot and catalogue prices;
-        /// 7 repairs at half the price and bumps that do nothing; 8 more downforce for cars with a spoiler.</summary>
-        public const int CurrentVersion = 8;
+        /// 7 repairs at half the price and bumps that do nothing; 8 more downforce for cars with a spoiler;
+        /// 9 tuning, and a spoiler that can be felt from about 100 km/h.</summary>
+        public const int CurrentVersion = 9;
 
         public int version = 1;
         public VehicleEconomyConfig economy = new VehicleEconomyConfig();
@@ -234,6 +235,7 @@ namespace CityGame.Vehicles
         public RolloverConfig rollover = new RolloverConfig();
         public LoosePartsConfig loose_parts = new LoosePartsConfig();
         public CabinConfig cabin = new CabinConfig();
+        public TuningConfig tuning = new TuningConfig();
         public VehicleBrandConfig[] brands = new VehicleBrandConfig[0];
         public HandlingLevelConfig[] handling_levels = new HandlingLevelConfig[0];
         public SurfaceConfig[] surfaces = new SurfaceConfig[0];
@@ -328,6 +330,8 @@ namespace CityGame.Vehicles
                     }
                 }
             }
+            tuning = tuning ?? new TuningConfig();
+            tuning.Limit();
             economy.fuel_cents_per_litre = Mathf.Clamp(economy.fuel_cents_per_litre, 0, 100000);
             economy.charge_cents_per_kwh = Mathf.Clamp(economy.charge_cents_per_kwh, 0, 100000);
             economy.repair_cents_per_point = Mathf.Clamp(economy.repair_cents_per_point, 0, 100000);
@@ -361,7 +365,7 @@ namespace CityGame.Vehicles
             m.grip = Mathf.Clamp(m.grip, 0.5f, 2f);
             m.stop_from_100_m = Mathf.Clamp(m.stop_from_100_m, 18f, 120f);
             m.drag_area = Mathf.Clamp(m.drag_area, 0.2f, 3f);
-            m.downforce_area = Mathf.Clamp(m.downforce_area, 0f, 4f);
+            m.downforce_area = Mathf.Clamp(m.downforce_area, 0f, 8f);
             m.wheelbase = Mathf.Clamp(m.wheelbase, 1.8f, 4f);
             m.track = Mathf.Clamp(m.track, 1.1f, 2.1f);
             m.length = Mathf.Clamp(m.length, m.wheelbase + 0.4f, 6.5f);

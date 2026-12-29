@@ -78,6 +78,9 @@ namespace CityGame.Vehicles
                 Mathf.Clamp(0.12f + turns, 0.12f, 2.4f) * doppler);
         }
 
+        /// <summary>1 for a car as it left the factory; a sport exhaust and a loud one are louder.</summary>
+        private float ExhaustLoudness => VehicleConfigStore.Current.tuning.Loudness(car.Tuning[TuningPart.Exhaust]);
+
         private void Combustion(in VehicleSnapshot shown, float sound, float doppler)
         {
             float part = revs / model.redline_rpm;
@@ -93,7 +96,7 @@ namespace CityGame.Vehicles
             {
                 sound *= 0.55f;
             }
-            sound *= voice.loud * CarSoundRules.EngineVolume(load, part) * CarSoundRules.Limiter(shown.rpm, model.redline_rpm, shown.load, Time.time) * muffleFade;
+            sound *= voice.loud * ExhaustLoudness * CarSoundRules.EngineVolume(load, part) * CarSoundRules.Limiter(shown.rpm, model.redline_rpm, shown.load, Time.time) * muffleFade;
             Overrun(shown, part, sound);
 
             int lower = CarSoundRules.Band(voice, revs, out float toNext);
@@ -129,7 +132,7 @@ namespace CityGame.Vehicles
                 return;
             }
             float rpm = Mathf.Max(shown.rpm, voice.idle * 0.85f);
-            engineA.Play(CarSoundBank.Engine(kind, SimpleStep, false), sound * voice.loud * CarSoundRules.EngineVolume(shown.load, rpm / model.redline_rpm),
+            engineA.Play(CarSoundBank.Engine(kind, SimpleStep, false), sound * voice.loud * ExhaustLoudness * CarSoundRules.EngineVolume(shown.load, rpm / model.redline_rpm),
                 CarSoundRules.Pitch(rpm, CarSoundBank.EngineRpm(kind, SimpleStep)) * doppler);
         }
 
@@ -166,10 +169,10 @@ namespace CityGame.Vehicles
             third.Play(CarSoundBank.Get(CarSound.Turbo), 0.3f * spool * spool * sound, (0.55f + 0.65f * spool) * doppler);
         }
 
-        /// <summary>Off the throttle at high revs the supercar spits a few times.</summary>
+        /// <summary>Off the throttle at high revs the supercar, and every car with a loud exhaust, spits a few times.</summary>
         private void Overrun(in VehicleSnapshot shown, float part, float sound)
         {
-            if (!voice.crackle)
+            if (!voice.crackle && car.Tuning[TuningPart.Exhaust] != CarTuning.ExhaustLoud)
             {
                 return;
             }
