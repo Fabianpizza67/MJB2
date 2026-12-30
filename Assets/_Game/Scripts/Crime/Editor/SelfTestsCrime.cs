@@ -35,6 +35,7 @@ namespace CityGame.Crime.EditorTools
                 Throwing();
                 Breaking();
                 Climbing();
+                Market();
                 RunMore();
             }
             finally
@@ -325,6 +326,35 @@ namespace CityGame.Crime.EditorTools
             long before = (wallet.GetCash(Wallets.PlayerAccount(Bob)) + wallet.GetBank(Wallets.PlayerAccount(Bob)));
             string said = rig.Choose(Bob, "person", "Repair");
             Check(!crime.IsBroken(spot) && before - (wallet.GetCash(Wallets.PlayerAccount(Bob)) + wallet.GetBank(Wallets.PlayerAccount(Bob))) == rig.life.config.combat.repair_window_cents, "and the repair costs a little (" + said + ")");
+        }
+
+        private static void Market()
+        {
+            LifeRig rig = Open(out TestWalletService wallet);
+            rig.places[Ann] = Drugs.DealerSpot.Place;
+            wallet.AddCash(Wallets.PlayerAccount(Ann), 2000000, "test");
+            CrimeRules rules = rig.life.config.crime;
+            long before = wallet.GetCash(Wallets.PlayerAccount(Ann));
+            string said = rig.Choose(Ann, "docks", "Dock pistol");
+            Check(rig.Count(Ann, Items.DockPistol) == 1 && before - wallet.GetCash(Wallets.PlayerAccount(Ann)) == rules.PriceOf(Items.DockPistol), "the dealer sells a pistol (" + said + ")");
+            rig.Choose(Ann, "docks", "pump shotgun");
+            Check(rig.Count(Ann, Items.Shotgun) == 0, "but not more than one gun a day");
+            rig.now = rig.now.AddDays(1);
+            rig.Choose(Ann, "docks", "pump shotgun");
+            rig.now = rig.now.AddDays(1);
+            said = rig.Choose(Ann, "docks", "hunting rifle");
+            Check(rig.Count(Ann, Items.Shotgun) == 1 && rig.Count(Ann, Items.Rifle) == 0, "nobody carries two long guns (" + said + ")");
+            for (int i = 0; i < 20; i++)
+            {
+                rig.Choose(Ann, "docks", "Shotgun shells");
+            }
+            int shells = rig.Count(Ann, Items.Shells);
+            Check(shells > 0 && shells <= rules.carry_rounds, "or more rounds than allowed (" + shells + ")");
+            rig.life.Of(1).onlineSeconds = 60;
+            Check(!rig.Read(Ann, "docks").Contains("pistol"), "new players do not get weapons");
+            rig.life.Of(1).onlineSeconds = 1000000;
+            rig.life.Player(Ann).duty = Jobs.Police;
+            Check(rig.Read(Ann, "docks").Contains("(closed)"), "and the police does not either");
         }
 
         /// <summary>A wall that can be reached, one that cannot, and every drainpipe and ladder of the town, with the real simulation.</summary>

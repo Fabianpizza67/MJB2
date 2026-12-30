@@ -29,6 +29,10 @@ namespace CityGame.Crime
             {
                 return Repair(player, rest);
             }
+            if (parts[0] == "officergun")
+            {
+                return TakeOfficerGun(player);
+            }
             string answer = null;
             MoreActs(player, parts[0], rest, ref answer);
             return answer;

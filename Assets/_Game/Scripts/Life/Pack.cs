@@ -93,8 +93,11 @@ namespace CityGame.Life
             {
                 room += item[i] == null ? def.stack : item[i] == def.id ? def.stack - count[i] : 0;
             }
-            return room;
+            return More == null ? room : Math.Min(room, More(this, def));
         }
+
+        /// <summary>A second limit besides the free places: how many weapons somebody can carry. Set by the server.</summary>
+        public static Func<Pack, ItemDef, int> More { get; set; }
 
         /// <summary>
         /// Puts all of it in, first on stacks that are there. False (and nothing done) when it does not fit. Without a mark, food is as fresh as can be.

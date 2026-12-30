@@ -217,7 +217,23 @@ namespace CityGame.Town
         {
             if (a.look.kind != TownKind.Person)
             {
-                a.Emote(Emotes.ShakeHead);
+                // Officers stay on their feet, unless somebody goes on with a weapon.
+                a.punches += fist ? 0 : cause == CityGame.Crime.Weapons.ShotCause ? 2 : 1;
+                if (a.look.kind == TownKind.Officer && a.punches >= OfficerFalls)
+                {
+                    a.punches = 0;
+                    a.robbed = false;
+                    Fall(a, Vector3.zero, Clock());
+                    if (random.NextDouble() * 100d < damage * 0.5f)
+                    {
+                        life.Crime.Killed(by, a.now.at, 0, "an officer, " + cause);
+                        return;
+                    }
+                }
+                else
+                {
+                    a.Emote(Emotes.ShakeHead);
+                }
                 life.TownCrime("assault", a.now.at, by.owner, cause);
                 return;
             }
@@ -249,6 +265,21 @@ namespace CityGame.Town
         }
 
         private const int PunchesToFall = 7;
+        private const int OfficerFalls = 4;
+
+        /// <summary>An officer of the town who lies on the ground here and still has a gun, or null.</summary>
+        public TownAgent OfficerDown(Vector3 at, float metres)
+        {
+            for (int i = 0; i < agents.Count; i++)
+            {
+                TownAgent a = agents[i];
+                if (a.look.kind == TownKind.Officer && !a.gone && !a.robbed && a.walk != null && a.walk.state == WalkState.Down && Flat(a.now.at, at) < metres * metres)
+                {
+                    return a;
+                }
+            }
+            return null;
+        }
 
         /// <summary>Somebody of the town whose body is at this point, or null.</summary>
         public TownAgent PersonAt(Vector3 at, float metres)

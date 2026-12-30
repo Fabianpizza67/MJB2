@@ -107,7 +107,7 @@ namespace CityGame.Town
             c.before = at;
             float speed = velocity.magnitude;
             c.units.RemoveAll(IsGone);
-            c.officers.RemoveAll(IsGone);
+            c.officers.RemoveAll(IsOut);
             Disguise(c, now);
             if (SeesAnyone(c, at, drives, now) || SeenByOthers(c, at) || SeenFromAbove(c, at))
             {
@@ -133,6 +133,9 @@ namespace CityGame.Town
         }
 
         private static readonly System.Predicate<TownAgent> IsGone = a => a.gone;
+
+        /// <summary>Knocked down: a medic takes care of them, the others go on.</summary>
+        private static readonly System.Predicate<TownAgent> IsOut = a => a.gone || a.walk != null && a.walk.state == WalkState.Down;
 
         private bool SeesAnyone(TownCase c, Vector3 at, bool drives, double now)
         {

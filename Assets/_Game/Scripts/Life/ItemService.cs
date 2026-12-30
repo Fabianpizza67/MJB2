@@ -243,7 +243,7 @@ namespace CityGame.Life
             int part = Math.Min(drop.count, PackOf(owner).Room(def));
             if (part == 0)
             {
-                return "Your pockets are full.";
+                return life.Crime.WhyNotCarry(PackOf(owner), def) ?? "Your pockets are full.";
             }
             LifeChange change = new LifeChange();
             PackOf(owner).Put(def, part, change, drop.mark);

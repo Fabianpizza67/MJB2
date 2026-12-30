@@ -107,6 +107,7 @@ namespace CityGame.Life
             Races = new RaceWorld(this, data);
             Town = new CityGame.Town.TownWorld(this);
             Crime = new CityGame.Crime.CrimeWorld(this, data);
+            Pack.More = Crime.CarryRoom;
         }
 
         partial void OnJoin(LifePlayer player)

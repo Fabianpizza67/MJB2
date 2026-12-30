@@ -332,6 +332,7 @@ namespace CityGame.Drugs
                 ItemDef def = Items.Find(DealerGoods[i]);
                 page.Item(def.name + ": " + Money.Format(GoodsCents(def.id)), "buy " + def.id, def);
             }
+            life.Crime.MarketRows(player, page);
             return page;
         }
 
@@ -363,6 +364,10 @@ namespace CityGame.Drugs
                 return "\"Good. Here: " + Money.Format(cents) + ".\"";
             }
             bool seeds = def != null && Array.Exists(DrugBook.All, d => d.Seeds == def.id);
+            if (def != null && parts[0].EndsWith("weapon", StringComparison.Ordinal))
+            {
+                return life.Crime.MarketAct(player, act);
+            }
             if (def == null || parts[0] != "buy" || !seeds && Array.IndexOf(DealerGoods, def.id) < 0)
             {
                 return null;

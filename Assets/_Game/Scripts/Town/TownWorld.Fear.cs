@@ -163,7 +163,7 @@ namespace CityGame.Town
             {
                 TownWatcher w = watchers[i];
                 LifePlayer player = w.rides ? null : life.Player(w.client);
-                if (player == null || player.duty.Length > 0 || life.Held(player)?.id != Life.Items.Pistol)
+                if (player == null || player.duty.Length > 0 || !CityGame.Crime.Weapons.Threatens(life.Held(player)?.id))
                 {
                     continue;
                 }
