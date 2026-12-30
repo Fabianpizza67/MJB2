@@ -251,6 +251,15 @@ trees = villas.without(trees)
 import island_hospital as hospital
 
 buildings.append(hospital.place(east, far.numbers, trees, lamps, signs))
+
+# Two things that stood in a bend, where bikes and trucks drive (the self-test group Bends looks at all of them): from, to.
+for sign in signs:
+    if (sign["street"], sign["x"], sign["z"]) == ("Bloemstraat", 320.7, -61.9):
+        sign["x"] = 318.9
+for i in range(0, len(trees), 3):
+    if (trees[i], trees[i + 1]) == (56, -165.0):
+        trees[i] = 53
+
 places = [("Town hall", -35, 80), ("Bank", 13, -19), ("Cafe", 231.5, 19.5), ("Apartment block", 276, -19.5), ("Locksmith", 255.5, 19.5), ("Church", 336, 64)] + far.places + [(k["name"], k["x"], k["z"] + 3 if k["number"] else k["z"]) for k in filling] + coast.places + hospital.places
 data = {
     "about": "Made by tools/make_island.py. Streets, districts, house numbers and places of the whole map, and the buildings of the new island.",

@@ -207,6 +207,11 @@ namespace CityGame.Town
 
         private void AlongTheWay(TownAgent a, WalkBrain b, float speed, float dt)
         {
+            if (b.from < 0 || b.to < 0)
+            {
+                Leave(a, b);
+                return;
+            }
             Vector3 from = walks.places[b.from];
             Vector3 to = walks.places[b.to];
             Vector3 way = to - from;
@@ -421,6 +426,8 @@ namespace CityGame.Town
             b.nextIdea = Clock() + Rand(6f, 25f);
             a.now.pose = TownPose.Free;
             int place = walks.Nearest(a.now.at, 40f);
+            // Who got out of a car has no place of their own yet: then the nearest one will do, however far it is.
+            place = place < 0 && b.to < 0 ? walks.Nearest(a.now.at, 5000f) : place;
             if (place >= 0)
             {
                 b.from = b.to = place;

@@ -160,17 +160,15 @@ namespace CityGame.Town
                     {
                         continue;
                     }
-                    if (a.walk != null)
+                    try
                     {
-                        Walk(a, a.walk, dt, now);
+                        Move(a, dt, now);
                     }
-                    else if (a.chase != null)
+                    catch (System.Exception e)
                     {
-                        DriveFree(a, a.chase, dt, now);
-                    }
-                    else if (a.drive != null)
-                    {
-                        Drive(a, a.drive, dt, now);
+                        // One of them that goes wrong is taken away. It must not keep the others, the police and the rides from moving, frame after frame.
+                        LifeWorld.Log("ERROR: town " + a.look.kind + " " + a.look.id + " at " + a.now.at + " is taken away: " + e);
+                        Remove(a);
                     }
                 }
                 Accidents(dt, now);
@@ -183,6 +181,30 @@ namespace CityGame.Town
             Sweep();
             watch.Stop();
             Milliseconds = Mathf.Lerp(Milliseconds, (float)watch.Elapsed.TotalMilliseconds, 0.05f);
+        }
+
+        private void Move(TownAgent a, float dt, double now)
+        {
+            if (a.walk != null)
+            {
+                Walk(a, a.walk, dt, now);
+            }
+            else if (a.chase != null)
+            {
+                DriveFree(a, a.chase, dt, now);
+            }
+            else if (a.drive != null)
+            {
+                Drive(a, a.drive, dt, now);
+            }
+        }
+
+        /// <summary>For the self-tests: an officer who got out of a car here and has nothing to do any more.</summary>
+        internal TownAgent TestOfficer(Vector3 at)
+        {
+            TownAgent a = AddPerson(TownKind.Officer, at, -1);
+            Leave(a, a.walk);
+            return a;
         }
 
         // ---------------------------------------------------------------- how many, and where they appear
