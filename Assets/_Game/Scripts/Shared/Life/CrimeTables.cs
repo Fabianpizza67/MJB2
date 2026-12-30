@@ -15,6 +15,6 @@ namespace CityGame.Crime
         public static readonly LifeTable Waits = new LifeTable("crime_waits", 1, false, 0, "name", "until_at");
 
         /// <summary>Money that was cleaned, as an officer finds it in the books of a company.</summary>
-        public static readonly LifeTable Washed = new LifeTable("crime_washed", 1, true, 1000, "id", "at", "company_id", "account_id", "cents", "noticed");
+        public static readonly LifeTable Washed = new LifeTable("crime_washed", 1, false, 1000, "id", "at", "company_id", "account_id", "cents", "noticed");
     }
 }

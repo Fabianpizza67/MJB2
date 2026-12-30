@@ -5,12 +5,20 @@ namespace CityGame.Town
     /// <summary>How much police a crime is worth: how many cars come at once, how many more when somebody keeps running, and what else they bring.</summary>
     public static class PoliceForce
     {
-        /// <summary>1 a small offence, 2 a theft, 3 somebody got hurt, 4 a gun or a robbery.</summary>
+        /// <summary>Somebody was killed, or the bank.</summary>
+        public const int WorstLevel = 5;
+        public const int ArmyLevel = 6;
+
+        /// <summary>1 a small offence, 2 a theft, 3 somebody got hurt, 4 a gun or a robbery, 5 a killing or the bank. 6 is the army.</summary>
         public static int Level(string kind)
         {
             switch (kind)
             {
+                case "murder":
+                case "bank_robbery": return WorstLevel;
                 case "robbery":
+                case "captive":
+                case "hijacking":
                 case "shots":
                 case "weapon": return 4;
                 case "hit_person":
@@ -18,6 +26,8 @@ namespace CityGame.Town
                 case "car_theft":
                 case "car_alarm":
                 case "burglary":
+                case "vandalism":
+                case "dirty_money":
                 case "bike_theft":
                 case "drug_dealing":
                 case "pickpocket":
@@ -52,7 +62,7 @@ namespace CityGame.Town
 
         public static bool RoadBlock(int level, float ran)
         {
-            return level >= 3 ? ran > 25f : level == 2 ? ran > 60f : ran > 100f;
+            return level >= WorstLevel ? ran > 8f : level >= 3 ? ran > 25f : level == 2 ? ran > 60f : ran > 100f;
         }
 
         public static bool Spikes(int level, float ran)
@@ -62,13 +72,13 @@ namespace CityGame.Town
 
         public static bool Helicopter(int level, float ran)
         {
-            return level >= 4 ? ran > 35f : level == 3 && ran > 80f;
+            return level >= WorstLevel ? ran > 10f : level >= 4 ? ran > 35f : level == 3 && ran > 80f;
         }
 
         /// <summary>Part of the search time before somebody has got away: for something small they give up sooner.</summary>
         public static float Patience(int level)
         {
-            return level <= 1 ? 0.5f : level == 2 ? 1f : 1.5f;
+            return level <= 1 ? 0.5f : level == 2 ? 1f : level >= WorstLevel ? 2.5f : 1.5f;
         }
     }
 }

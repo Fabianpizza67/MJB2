@@ -17,9 +17,11 @@ namespace CityGame.Crime.EditorTools
             StolenMoney();
             Vault();
             RunLaw();
+            RunRestart();
         }
 
         static partial void RunLaw();
+        static partial void RunRestart();
 
         private static long Cash(ulong who)
         {

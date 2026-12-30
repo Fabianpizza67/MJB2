@@ -70,7 +70,8 @@ namespace CityGame.Town
                     c.backupAt = System.Math.Min(c.backupAt, now);
                 }
             }
-            int wanted = c.step == CaseStep.Chase ? PoliceForce.Cars(c.level, c.ran, Rules.chase_cars_most) : Mathf.Min(PoliceForce.First(c.level), Rules.chase_cars_most);
+            SendArmy(c, now);
+            int wanted = c.step == CaseStep.Chase ? CarsOf(c) : Mathf.Min(FirstOf(c), Rules.chase_cars_most);
             if (c.units.Count >= wanted || now < c.backupAt || Rules.police_percent == 0)
             {
                 return;
@@ -81,7 +82,7 @@ namespace CityGame.Town
                 all += open[i].units.Count;
             }
             TownAgent unit = all < Rules.chase_cars_total ? TakeUnit(c.lastPlace) : null;
-            c.backupAt = now + (unit == null ? 0.5d : c.units.Count + 1 < PoliceForce.First(c.level) ? 0.3d : 4d);
+            c.backupAt = now + (unit == null ? 0.5d : c.units.Count + 1 < FirstOf(c) ? 0.3d : 4d);
             AddUnit(c, unit);
         }
 
@@ -93,7 +94,7 @@ namespace CityGame.Town
                 return;
             }
             c.joinAt = now + 1.5d;
-            for (int i = 0; i < agents.Count && c.officers.Count < PoliceForce.OnFoot(c.level); i++)
+            for (int i = 0; i < agents.Count && c.officers.Count < OnFootOf(c); i++)
             {
                 TownAgent a = agents[i];
                 if (a.look.kind == TownKind.Officer && !a.busy && !a.gone && a.walk.state != WalkState.Down && Flat(a.now.at, c.lastPlace) < JoinMetres * JoinMetres)
@@ -116,7 +117,7 @@ namespace CityGame.Town
         /// <summary>Cars that are close stop for a moment and let somebody out, one at a time.</summary>
         private void LetOut(TownCase c, Vector3 at, double now)
         {
-            for (int i = 0; i < c.units.Count && c.officers.Count < PoliceForce.OnFoot(c.level); i++)
+            for (int i = 0; i < c.units.Count && c.officers.Count < OnFootOf(c); i++)
             {
                 TownAgent car = c.units[i];
                 ChaseBrain b = car.chase;
@@ -193,6 +194,7 @@ namespace CityGame.Town
                 o.walk.hurry = Mathf.Min(RunSpeed, 2.5f + Mathf.Sqrt(far));
                 o.walk.faceYaw = Yaw(at - o.now.at);
                 o.now.pose = (p.handsUp || c.door > 0) && far < 64f ? TownPose.Aim : TownPose.Free;
+                Shoots(c, p, o, at, far, drives, now);
                 float reach = drives ? 3.6f : GrabMetres;
                 bool here = far < reach * reach && Mathf.Abs(o.now.at.y - at.y) < 2.2f && (!drives || slow);
                 grabs |= here;

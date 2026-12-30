@@ -74,7 +74,7 @@ namespace CityGame.Town
             e.hitKmh = 0f;
             e.quietUntil = Clock() + 60d;
             Close(c);
-            life.TownArrest(p, c.offences, reason, Mathf.Min(minutes, Rules.arrest_most_minutes), Name);
+            life.TownArrest(p, c.offences, reason, Mathf.Max(Mathf.Min(minutes, Rules.arrest_most_minutes), life.Crime.JailMinutes(c.offences)), Name);
         }
 
         private void Close(TownCase c)

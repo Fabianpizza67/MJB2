@@ -77,7 +77,7 @@ namespace CityGame.Town
             if (!where.HasValue || Exempt(p))
             {
                 // Gone home, in a cell already or taken over by a player officer. Whoever leaves the game in the middle of a chase is still searched for later.
-                if (p == null && c.step == CaseStep.Chase)
+                if ((p == null || c.serious && life.Collapsed(p.client)) && c.step == CaseStep.Chase)
                 {
                     Search(c.owner, c.offences[0], c.level, now, c);
                 }

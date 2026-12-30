@@ -135,7 +135,13 @@ namespace CityGame.Life
             return NameOf(target.owner) + " got the fine and may go.";
         }
 
-        private static readonly int[] HoldMinutes = { 5, 10, 20, 30, 60 };
+        private static readonly int[] HoldMinutes = { 5, 10, 20, 30, 60, 90 };
+
+        /// <summary>The longest that an officer can give: more for the worst crimes, but only with evidence.</summary>
+        private float MostHold(long owner, string offence)
+        {
+            return Crime.HasProof(owner, offence) ? Mathf.Max(config.law.detention_max_minutes, Crime.JailMinutes(offence)) : config.law.detention_max_minutes;
+        }
 
         private MenuPage HoldPage(LifePlayer player, string arg)
         {
@@ -143,7 +149,7 @@ namespace CityGame.Life
             MenuPage page = new MenuPage { title = "Detain " + NameOf(target.owner), text = OffenceName(offence) + ". For how long? Longer than 10 minutes is in the prison." };
             for (int i = 0; i < HoldMinutes.Length; i++)
             {
-                if (HoldMinutes[i] <= config.law.detention_max_minutes)
+                if (HoldMinutes[i] <= MostHold(target.owner, offence))
                 {
                     page.Button(HoldMinutes[i] + " minutes", HoldMinutes[i].ToString(), true);
                 }
@@ -155,7 +161,7 @@ namespace CityGame.Life
         {
             LifePlayer target = Booked(arg, out string id);
             OffenceEntry offence = config.Offence(id);
-            if (offence == null || !offence.serious || !int.TryParse(act, out int minutes) || minutes <= 0 || minutes > config.law.detention_max_minutes)
+            if (offence == null || !offence.serious || !int.TryParse(act, out int minutes) || minutes <= 0 || minutes > MostHold(target.owner, id))
             {
                 return "That is not possible.";
             }

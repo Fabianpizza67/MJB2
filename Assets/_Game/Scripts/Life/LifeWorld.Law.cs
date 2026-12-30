@@ -279,6 +279,7 @@ namespace CityGame.Life
             if (where.HasValue && Town != null && detail != "by an officer at work")
             {
                 Town.Crime(kind, at, actor);
+                Crime?.Noted(kind, at, actor);
             }
         }
 

@@ -431,6 +431,7 @@ namespace CityGame.Town
             TownAgent a = AddPerson(kind, spot, -1);
             if (a != null)
             {
+                a.look.variant = kind == TownKind.Officer && IsArmy(car.look) ? Characters.Body.CharacterMeshBuilder.Soldier : a.look.variant;
                 a.now.yaw = car.now.yaw + 90f;
                 a.walk.state = WalkState.Orders;
                 a.walk.goal = spot;
@@ -454,7 +455,7 @@ namespace CityGame.Town
         }
 
         /// <summary>A vehicle on a lane at some distance, where nobody sees it come. Null when there is no such place now.</summary>
-        private TownAgent Appear(TownKind kind, Vector3 near, float from, float to)
+        private TownAgent Appear(TownKind kind, Vector3 near, float from, float to, int model = -1)
         {
             for (int tries = 0; tries < 60; tries++)
             {
@@ -465,7 +466,7 @@ namespace CityGame.Town
                 float far = Flat(at, near);
                 if (far > from * from && far < to * to && (kind != TownKind.PoliceCar || PoliceMayAppear(at)) && Hidden(at, false) && !Crowded(at, 10f))
                 {
-                    TownAgent a = AddVehicle(kind, roads, lane, s);
+                    TownAgent a = AddVehicle(kind, roads, lane, s, model);
                     if (a != null)
                     {
                         a.busy = true;

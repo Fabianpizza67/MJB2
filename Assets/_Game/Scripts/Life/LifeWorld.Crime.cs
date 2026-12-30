@@ -164,6 +164,7 @@ namespace CityGame.Life
             Notify(player.owner, LifeView.Task);
             AlertPolice("Silent alarm: robbery in " + (shop == Jobs.Cafe ? "Cafe De Linde, Lindenkade 13" : "the supermarket, Marktstraat 14") + ".");
             WriteCrime("robbery", Where(player.client), player.owner, 0, shop + ", started");
+            Town.Alarm("robbery", Where(player.client) ?? Vector3.zero, player);
             goTo = string.Empty;
             return "\"Please don't shoot! I'll open the register...\" Stay here with the weapon in your hand.";
         }

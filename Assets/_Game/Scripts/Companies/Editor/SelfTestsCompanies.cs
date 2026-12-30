@@ -56,6 +56,7 @@ namespace CityGame.Companies.EditorTools
             InWhichShop();
             Market();
             Robbed();
+            Washing();
             WholeDay();
         }
 

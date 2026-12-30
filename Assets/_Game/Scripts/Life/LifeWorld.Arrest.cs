@@ -199,6 +199,8 @@ namespace CityGame.Life
             Write(change, d);
             TakePoliceThings(owner, change);
             Drugs.TakeIllegal(owner, change);
+            Crime.Confiscate(owner, change, out _);
+            Crime.CloseCase(owner, change);
             // Somebody who sits for unpaid fines has settled the ones that were too late.
             for (int i = 0; i < fines.Count; i++)
             {

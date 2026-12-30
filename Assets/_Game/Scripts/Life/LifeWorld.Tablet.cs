@@ -98,6 +98,7 @@ namespace CityGame.Life
             {
                 page.Line("Unpaid: " + OffenceName(f.offence) + ", " + Money.Format(f.cents) + (f.secondsLeft <= 0f ? ", too late" : string.Empty));
             }
+            Crime.FileRows(owner, page);
             List<CrimeRecord> mine = records.FindAll(r => r.owner == owner);
             page.Line(mine.Count == 0 ? "No criminal record." : "Criminal record:");
             for (int i = mine.Count - 1; i >= 0 && i >= mine.Count - 12; i--)
@@ -135,6 +136,7 @@ namespace CityGame.Life
                     page.Button("WANTED: " + NameOf(fines[i].owner), "file " + fines[i].owner);
                 }
             }
+            Crime.SuspectRows(page);
             Bikes.StolenRows(page);
             page.Line("Last reports:");
             int shown = 0;

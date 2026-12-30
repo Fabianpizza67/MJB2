@@ -1,5 +1,4 @@
 using System;
-using System.Globalization;
 using CityGame.Economy;
 using CityGame.Life;
 using CityGame.Town;
@@ -37,8 +36,6 @@ namespace CityGame.Crime
             return CarryRoom(pack, def) > 0 ? null : Weapons.IsRounds(def.id) ? "You cannot carry more than " + Rules.carry_rounds + " rounds." : Weapons.IsLong(def.id)
                 ? "You cannot carry more long guns." : "You cannot carry more pistols.";
         }
-
-        private string Today => life.Now().ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
         private void NewGunDay(CrimePerson p)
         {

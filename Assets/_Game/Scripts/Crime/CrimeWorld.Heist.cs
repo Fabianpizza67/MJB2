@@ -130,6 +130,7 @@ namespace CityGame.Crime
                 {
                     heist.team.Add(p.owner);
                     life.WriteCrime("bank_robbery", life.Where(p.client), p.owner, 0, "at the vault");
+                    life.Town.Alarm("bank_robbery", life.Where(p.client) ?? Vector3.zero, p);
                     life.Notify(p.owner, LifeView.Task);
                 }
             }

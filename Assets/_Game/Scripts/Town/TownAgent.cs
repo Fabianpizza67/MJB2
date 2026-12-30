@@ -101,6 +101,9 @@ namespace CityGame.Town
         /// <summary>Somebody took their gun.</summary>
         public bool robbed;
 
+        /// <summary>An officer: when they can shoot again.</summary>
+        public double shootAt;
+
         /// <summary>The seat in the tables of who knows whom (see TownSender).</summary>
         public int slot;
         public WalkBrain walk;

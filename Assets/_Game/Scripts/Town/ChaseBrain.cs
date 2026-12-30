@@ -89,6 +89,11 @@ namespace CityGame.Town
         public int level = 1;
         public float ran;
 
+        /// <summary>Cars of the army that were sent, when the next one may come, and when they last warned that they shoot.</summary>
+        public int army;
+        public double armyAt;
+        public double warnedAt = -1000d;
+
         // How they looked when somebody last saw them: another car or other clothes help when nobody was looking.
         public long carSeen;
         public int clothesSeen;

@@ -29,7 +29,8 @@ namespace CityGame.Crime
                     page.Button(near.escortedBy == player.client ? "Let them stand here" : "Take them along", "crime lead " + near.owner);
                 }
             }
-            else if (CanTie(player, near) && life.Items.Has(player.owner, Items.Rope))
+            HoldRow(player, near, page);
+            if (CanTie(player, near) && life.Items.Has(player.owner, Items.Rope))
             {
                 page.Button("Tie their hands with a rope", "crime tie " + near.owner);
             }
@@ -69,20 +70,29 @@ namespace CityGame.Crime
             {
                 return "It did not work.";
             }
-            CrimePerson p = Of(other.owner);
-            p.tiedUntil = life.Now().AddMinutes(Rules.tie_minutes);
-            p.tiedBy = player.owner;
-            Write(p, change);
+            Bind(other, Rules.tie_minutes, player.owner, change, false);
             life.Items.Done(player.owner, change);
+            life.Tell(other.client, "Your hands are tied. Keep pressing the key for punching to work the rope loose, or wait for somebody who cuts it.");
+            life.WriteCrime("captive", life.Where(other.client), player.owner, other.owner, "tied up");
+            return "They are tied. It holds for " + Mathf.RoundToInt(Rules.tie_minutes) + " minutes at most.";
+        }
+
+        private void Bind(LifePlayer other, float minutes, long by, LifeChange change, bool store)
+        {
+            CrimePerson p = Of(other.owner);
+            p.tiedUntil = life.Now().AddMinutes(minutes);
+            p.tiedBy = by;
+            Write(p, change);
+            if (store)
+            {
+                life.Store(change);
+            }
             KnockDown(other, 0f);
             other.parcel = false;
             other.pallet = false;
             other.tied = true;
             life.ShowStatus(other);
             life.Notify(other.owner, LifeView.Task);
-            life.Tell(other.client, "Your hands are tied. Keep pressing the key for punching to work the rope loose, or wait for somebody who cuts it.");
-            life.WriteCrime("captive", life.Where(other.client), player.owner, other.owner, "tied up");
-            return "They are tied. It holds for " + Mathf.RoundToInt(Rules.tie_minutes) + " minutes at most.";
         }
 
         /// <summary>The rope is off, whatever the reason.</summary>

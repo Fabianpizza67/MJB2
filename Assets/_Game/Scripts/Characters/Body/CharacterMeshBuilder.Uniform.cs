@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace CityGame.Characters.Body
 {
-    /// <summary>Work clothes, drawn over the basic outfit: 1 police, 2 port, 3 cafe, 4 supermarket, 5 post, 6 bus, 7 ambulance, 8 doctor. From 32 on: ordinary clothes of the people of the town.</summary>
+    /// <summary>Work clothes, drawn over the basic outfit: 1 police, 2 port, 3 cafe, 4 supermarket, 5 post, 6 bus, 7 ambulance, 8 doctor, 9 soldier. From 32 on: ordinary clothes of the people of the town.</summary>
     public static partial class CharacterMeshBuilder
     {
         public const byte Police = 1;
@@ -14,6 +14,7 @@ namespace CityGame.Characters.Body
         public const byte Bus = 6;
         public const byte Medic = 7;
         public const byte Doctor = 8;
+        public const byte Soldier = 9;
 
         public static readonly Color32 Navy = new Color32(30, 38, 62, 255);
         public static readonly Color32 Lime = new Color32(214, 226, 64, 255);
@@ -25,6 +26,8 @@ namespace CityGame.Characters.Body
         public static readonly Color32 White = new Color32(232, 230, 224, 255);
 
         public static readonly Color32 Teal = new Color32(28, 122, 128, 255);
+
+        public static readonly Color32 Olive = new Color32(74, 82, 54, 255);
 
         private static void Dress(byte uniform)
         {
@@ -38,6 +41,12 @@ namespace CityGame.Characters.Body
             {
                 Shirt = Yellow;
                 Trousers = new Color32(28, 52, 92, 255);
+                return;
+            }
+            if (uniform == Soldier)
+            {
+                Shirt = Olive;
+                Trousers = new Color32(66, 72, 50, 255);
                 return;
             }
             if (uniform == Doctor)
@@ -87,6 +96,11 @@ namespace CityGame.Characters.Body
                         Kit.Box(new Vector3(s * (b.waist + 0.02f), 0.95f, 0.02f), new Vector3(0.045f, 0.12f, 0.08f), Belt);
                     }
                     Cap(Navy, new Color32(16, 18, 28, 255));
+                    break;
+                case Soldier:
+                    Band(b, 1.24f, 0.3f, new Color32(58, 62, 42, 255));
+                    Kit.SetBone((int)Bone.Head);
+                    Kit.Tapered(new Vector3(0f, 1.67f, -0.005f), new Vector2(0.12f, 0.135f), new Vector3(0f, 1.8f, -0.005f), new Vector2(0.075f, 0.085f), new Color32(62, 68, 46, 255));
                     break;
                 case Port:
                     Band(b, 1.24f, 0.3f, Orange);

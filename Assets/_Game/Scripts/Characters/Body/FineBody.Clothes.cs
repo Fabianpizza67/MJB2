@@ -49,6 +49,10 @@ namespace CityGame.Characters.Body
                     }
                     Peaked(navy, new Color32(16, 18, 28, 255));
                     break;
+                case CharacterMeshBuilder.Soldier:
+                    Vest(new Color32(58, 62, 42, 255), 1.03f, 1.415f);
+                    Helmet(new Color32(62, 68, 46, 255));
+                    break;
                 case CharacterMeshBuilder.Port:
                     Vest(CharacterMeshBuilder.Orange, 1.03f, 1.415f);
                     Band(1.15f, 1.19f, 0.0125f, silver);

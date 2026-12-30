@@ -73,8 +73,31 @@ namespace CityGame.Companies
             Vector3 at = life.Where(player.client) ?? Vector3.zero;
             life.AlertPolice("Silent alarm: robbery at " + c.name + ", " + LifeWorld.PlaceName(at) + ".");
             life.WriteCrime("robbery", at, player.owner, c.owner, c.name + ", started");
+            life.Town.Alarm("robbery", at, player);
             life.TellOwner(c.owner, "Alarm! Somebody robs " + c.name + ".");
             return life.Crime.StartAt(player, life.config.law.robbery_seconds, at, RegisterMetres, "The register opens. Stay here with the weapon in your hand.", "You left too early. There is no money.", () => Robbed(player, c));
+        }
+
+        /// <summary>Sales that never happened: the money is in the account, and looks like any other day.</summary>
+        internal void CashSales(Company c, long cents, LifeChange change)
+        {
+            Ready(c.Account);
+            Move(WalletAccounts.External, MoneyKind.Bank, c.Account, MoneyKind.Bank, cents, "Shop: " + c.name, change);
+            Book(change, c, "sale", cents, 0, 0, "Cash sales");
+            life.Notify(c.owner, LifeView.Phone);
+        }
+
+        /// <summary>The police takes stolen money out of a company, as much as there is.</summary>
+        internal long TakeStolen(Company c, long cents, LifeChange change)
+        {
+            cents = Math.Min(cents, Funds(c));
+            if (cents <= 0 || !Move(c.Account, MoneyKind.Bank, WalletAccounts.External, MoneyKind.Bank, cents, "Taken by the police", change))
+            {
+                return 0;
+            }
+            Book(change, c, "taken", -cents, 0, 0, "Stolen money, taken by the police");
+            life.Notify(c.owner, LifeView.Phone);
+            return cents;
         }
 
         private string Robbed(LifePlayer player, Company c)

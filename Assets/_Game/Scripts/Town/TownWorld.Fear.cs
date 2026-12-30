@@ -17,7 +17,12 @@ namespace CityGame.Town
             notice = 1f;
             switch (kind)
             {
-                case "shots": return 60f;
+                case "shots":
+                case "murder": return 60f;
+                case "bank_robbery": return 30f;
+                case "hijacking": return 24f;
+                case "captive": notice = 0.6f; return 14f;
+                case "vandalism": notice = 0.5f; return 14f;
                 case "robbery": return 18f;
                 case "assault": return 18f;
                 case "hit_person": return 24f;
@@ -254,7 +259,9 @@ namespace CityGame.Town
         /// <summary>The call reached the station: player officers hear it on the radio with what the witness saw, and the police of the town drive there.</summary>
         private void Reported(TownIncident incident)
         {
-            string what = incident.kind == "shots" ? "shots" : incident.kind == "robbery" ? "a robbery" : incident.kind == "assault" ? "somebody being attacked" : incident.kind == "hit_person" ? "somebody hit by a car"
+            life.Crime?.Witnessed(incident.kind, incident.at, incident.client);
+            string what = incident.kind == "murder" ? "somebody who was killed" : incident.kind == "bank_robbery" ? "the bank being robbed" : incident.kind == "hijacking" ? "a driver who was forced out" : incident.kind == "captive" ? "somebody being tied up"
+                : incident.kind == "vandalism" ? "somebody who breaks things" : incident.kind == "burglary" ? "a burglar" : incident.kind == "shots" ? "shots" : incident.kind == "robbery" ? "a robbery" : incident.kind == "assault" ? "somebody being attacked" : incident.kind == "hit_person" ? "somebody hit by a car"
                 : incident.kind == "car_theft" ? "a car being broken open" : incident.kind == "car_alarm" ? "a car alarm" : incident.kind == "bike_theft" ? "a bike being stolen" : incident.kind == "weapon" ? "somebody with a gun" : incident.kind == "drug_dealing" ? "somebody who sells drugs" : "a pickpocket";
             life.TownRadio("Somebody called about " + what + ", " + LifeWorld.PlaceName(incident.at) + Describe(incident.client) + ".");
             CallPolice(incident);

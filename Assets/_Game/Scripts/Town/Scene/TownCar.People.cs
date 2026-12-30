@@ -51,7 +51,7 @@ namespace CityGame.Town.Scene
         public static CharacterLooks DriverLooks(in TownLook car)
         {
             TownLook person = car;
-            person.variant = car.kind == TownKind.PoliceCar ? CharacterMeshBuilder.Police : car.kind == TownKind.Ambulance ? CharacterMeshBuilder.Medic : (byte)(TownWorld.FirstClothes + car.seed % 200);
+            person.variant = car.kind == TownKind.PoliceCar ? TownWorld.IsArmy(car) ? CharacterMeshBuilder.Soldier : CharacterMeshBuilder.Police : car.kind == TownKind.Ambulance ? CharacterMeshBuilder.Medic : (byte)(TownWorld.FirstClothes + car.seed % 200);
             return TownFigure.LooksOf(person);
         }
 

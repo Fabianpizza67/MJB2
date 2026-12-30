@@ -42,7 +42,7 @@ namespace CityGame.Crime.Scene
                 instance.Make();
             }
             instance.Burst(kind, at, way);
-            string sound = kind == HitKind.Thud || kind == HitKind.Blood ? "thud" : kind == HitKind.Glass ? "glass" : "knock";
+            string sound = kind == HitKind.Shot ? "shot" : kind == HitKind.Thud || kind == HitKind.Blood ? "thud" : kind == HitKind.Glass ? "glass" : "knock";
             AudioSource.PlayClipAtPoint(LifeSounds.Get(sound), at, kind == HitKind.Dust ? 0.35f : 0.8f);
             if (kind == HitKind.Blood && seconds > 0f)
             {
@@ -123,6 +123,21 @@ namespace CityGame.Crime.Scene
         {
             if (kind == HitKind.Thud)
             {
+                return;
+            }
+            if (kind == HitKind.Shot)
+            {
+                // The flash: a few bright bits that are gone at once.
+                for (int i = 0; i < 5; i++)
+                {
+                    ParticleSystem.EmitParams f = default;
+                    f.position = at + way * (0.04f * i);
+                    f.velocity = way * Random.Range(1f, 4f);
+                    f.startColor = new Color32(255, 214, 130, 255);
+                    f.startSize = Random.Range(0.04f, 0.11f);
+                    f.startLifetime = 0.05f;
+                    particles.Emit(f, 1);
+                }
                 return;
             }
             Color32 colour = kind == HitKind.Blood ? new Color32(110, 14, 14, 220) : kind == HitKind.Glass ? new Color32(206, 224, 224, 220) : kind == HitKind.Wood ? new Color32(150, 112, 72, 255)

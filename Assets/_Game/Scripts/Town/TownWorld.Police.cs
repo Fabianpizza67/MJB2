@@ -87,6 +87,7 @@ namespace CityGame.Town
                 eyesIn = EyeSeconds;
                 WatchTraffic(now);
                 WatchPeople(now);
+                WatchGuns(now);
                 WatchCargo(now);
                 WatchParked(now);
             }

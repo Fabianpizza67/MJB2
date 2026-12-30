@@ -224,6 +224,9 @@ namespace CityGame.Crime
         Dust = 2,
         Glass = 3,
         Wood = 4,
-        Metal = 5
+        Metal = 5,
+
+        /// <summary>A shot of an officer of the town: a flash and a bang.</summary>
+        Shot = 6
     }
 }

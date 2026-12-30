@@ -240,6 +240,7 @@ namespace CityGame.Companies
             }
             GuestRows(page, player, c);
             RobRow(player, c, page);
+            life.Crime.TillRows(player, c, page);
             if (c.Can(Ability.Repairs))
             {
                 page.Button("Have a car repaired or tuned", "cars");
@@ -305,6 +306,8 @@ namespace CityGame.Companies
                     life.GoTo("dealersell:" + c.id);
                     return null;
                 case "rob": return StartRobbery(player, c);
+                case "wash": return life.Crime.Wash(player, c);
+                case "audit": return life.Crime.Audit(player, c);
                 case "start": return StartWork(player, c);
                 case "stop": return player.duty == c.Duty ? life.ClockOut(player) : null;
                 case "sign": return SetOpen(player, c, !c.premises.open);

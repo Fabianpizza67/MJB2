@@ -99,6 +99,11 @@ namespace CityGame.Crime
 
         partial void TownRows(LifePlayer player, MenuPage page)
         {
+            if (player.duty == Jobs.Police)
+            {
+                OfficerRows(player, page);
+                return;
+            }
             OfficerRow(player, page);
             CitizenRow(player, page);
             TruckRows(player, page);
