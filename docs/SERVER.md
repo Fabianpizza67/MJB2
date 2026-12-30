@@ -573,13 +573,17 @@ The blocks `care` and `transport` in `life.config.json` are new, and `medical` h
 - `sentence <player> ...` puts somebody in the cell at once, without a ride.
 - The log says for every ride how long it took. "put there because ..." means that the car did not make it.
 
+### Going back to before build 27
+
+Build 27 (protocol 30) is live since 30 December 2026. It has no migration and no changed settings. `/opt/cityserver.previous` and `/opt/cityserver/game.old` are the server of build 26. Nothing has to be run first: stop the new server normally, put the old one back and start it. That was tried on a copy of the live database. Players need build 26 again, because of the protocol: delete release v27 (see [UPDATES.md](UPDATES.md), "Something is wrong with an update"), and who already has build 27 needs the archive from `Builds\Build-26-kept`. Publishing a repaired build 28 is easier for players.
+
 ### Going back to before build 26
 
-Build 26 (protocol 29) is live since 29 December 2026. It has migration 041, which only adds seven tables. `/opt/cityserver.previous` and `/opt/cityserver/game.old` are the server of build 25. Nothing has to be run first: stop the new server normally, put the old one back and start it. That was tried on a copy of the live database. Players need build 25 again, because of the protocol. Flu, pneumonia and an infected wound are shown as a cold there and go away by themselves. The store and the money of the hospital stay in the database, but are not used.
+Build 26 (protocol 29) was live from 29 December 2026 until build 27 replaced it on 30 December. It has migration 041, which only adds seven tables. `/opt/cityserver.previous2` is the server of build 25. Nothing has to be run first: stop the new server normally, put the old one back and start it. That was tried on a copy of the live database. Players need build 25 again, because of the protocol. Flu, pneumonia and an infected wound are shown as a cold there and go away by themselves. The store and the money of the hospital stay in the database, but are not used.
 
 ### Going back to before build 25
 
-Build 25 (protocol 28) was live on 29 December 2026 until build 26 replaced it the same day. It has migration 040, which only adds seven tables. `/opt/cityserver.previous2` is the server of build 24, with the old `vehicles.config.json` in it. The old server does not know the trucks and trailers and would load them as a small car, so they are set aside first.
+Build 25 (protocol 28) was live on 29 December 2026 until build 26 replaced it the same day. It has migration 040, which only adds seven tables. `/opt/cityserver.previous3` is the server of build 24, with the old `vehicles.config.json` in it. The old server does not know the trucks and trailers and would load them as a small car, so they are set aside first.
 
 1. While build 25 still runs: end every job (`haul`, then `endhaul <player>`), wait five minutes so that the harbour fetches what it hired out, and stop the server normally. Make a backup.
 2. Set the new vehicles aside (their keys and papers stay where they are):
@@ -611,7 +615,7 @@ Build 22 (protocol 26) was live from 28 December 2026 until build 23 replaced it
 
     UPDATE duty_days SET paid = 1 WHERE job IN ('doctor', 'chief') AND paid = 0;
 
-Then put the old server back as described under "Rollback copies on the VM" further down (`/opt/cityserver.previous5` is build 20) and start it. Everybody is simply healthy there. First aid kits, seeds and drugs wait in the database, and ambulances are not there.
+Then put the old server back as described under "Rollback copies on the VM" further down (`/opt/cityserver.kept-protocol25-build20` is build 20) and start it. Everybody is simply healthy there. First aid kits, seeds and drugs wait in the database, and ambulances are not there.
 
 ### Going back to before build 20
 
@@ -674,10 +678,11 @@ This is game protocol 17 (build 8) with migrations `016_companies.sql` and `017_
 **Going back:** put the old server program and the old clients back; companies, shops and licences then wait in the database. On the old server "Return my cars" at the
 test lot also takes cars that were bought. Every file has the `DROP TABLE` line for when you want the tables gone, after a backup. Tried on a copy of the real database: the protocol 16 server runs on it.
 
-Live from 23 December 2026 until protocol 19 replaced it the same day. Rollback copies on the VM, since build 26:
-`/opt/cityserver.previous` is protocol 28 (build 25), `previous2` protocol 27 (build 24), `previous3` protocol 26 (build 23), `previous4` protocol 26 (build 22), `previous5` protocol 25 (build 20). Older ones:
+Live from 23 December 2026 until protocol 19 replaced it the same day. Rollback copies on the VM, since build 27:
+`/opt/cityserver.previous` is protocol 29 (build 26), `previous2` protocol 28 (build 25), `previous3` protocol 27 (build 24), `previous4` protocol 26 (build 23), `previous5` protocol 26 (build 22). Older ones:
+`/opt/cityserver.kept-protocol25-build20` (build 20),
 `/opt/cityserver.kept-protocol25-build19` (build 19), `kept-protocol24` (build 18), `kept-protocol23` (build 17), `kept-protocol22` (build 15), `kept-protocol21` (build 14), `kept-protocol20` (build 13), `kept-protocol19`, `kept-protocol17-admin` (with the admin API), `kept-protocol17` (without it), `kept-protocol16`, `kept-protocol15`, `kept-protocol14`, `kept-protocol13`, `kept-protocol12`, `kept-protocol11`, `kept-protocol10`, `kept-protocol8` and `kept-protocol7`. The names with
-`-gameold` are second copies of the version in their name. The backup from just before build 26 is `predeploy-build26-20261229-220655.sql.gz` (with the settings in `config.predeploy-build26-20261229-220655`), the one of the moment of the update `city-20261229-220707.sql.gz`, from just before build 25 `predeploy-build25-20261229-190428.sql.gz` (with the settings in `config.predeploy-build25-20261229-190428`), the one of the moment of the update `city-20261229-190440.sql.gz`, from just before build 24 `predeploy-build24-20261229-135646.sql.gz` (with the settings in `config.predeploy-build24-20261229-135646`), the one of the moment of the update `city-20261229-135655.sql.gz`, from just before build 23 `predeploy-build23-20261229-114459.sql.gz` (with the settings in `config.predeploy-build23-20261229-114459`), the one of the moment of the update
+`-gameold` are second copies of the version in their name. The backup from just before build 27 is `predeploy-build27-20261230-113635.sql.gz` (with the settings in `config.predeploy-build27-20261230-113635`), the one of the moment of the update `city-20261230-113648.sql.gz`, from just before build 26 `predeploy-build26-20261229-220655.sql.gz` (with the settings in `config.predeploy-build26-20261229-220655`), the one of the moment of the update `city-20261229-220707.sql.gz`, from just before build 25 `predeploy-build25-20261229-190428.sql.gz` (with the settings in `config.predeploy-build25-20261229-190428`), the one of the moment of the update `city-20261229-190440.sql.gz`, from just before build 24 `predeploy-build24-20261229-135646.sql.gz` (with the settings in `config.predeploy-build24-20261229-135646`), the one of the moment of the update `city-20261229-135655.sql.gz`, from just before build 23 `predeploy-build23-20261229-114459.sql.gz` (with the settings in `config.predeploy-build23-20261229-114459`), the one of the moment of the update
 `city-20261229-114511.sql.gz`, from just before build 22 `predeploy-build22-20261228-193058.sql.gz`, all in `/var/backups/cityserver`. **Before every update:** `update-server.sh` throws `/opt/cityserver/game.old` away, so move that folder first if it has to stay.
 To go back: stop the service, move `/opt/cityserver/game` aside, copy `/opt/cityserver.previous` to `/opt/cityserver/game` with `cp -a`,
 and start the service. The database can stay as it is, but from build 22 to an older one run the line under "Going back to before build 22" first. Players then also need the old client.
