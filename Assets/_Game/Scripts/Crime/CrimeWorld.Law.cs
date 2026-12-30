@@ -140,7 +140,10 @@ namespace CityGame.Crime
             {
                 washes.Add(new WashLine { id = Seen(r.Long(0)), at = r.Time(1) ?? DateTime.UtcNow, company = r.Long(2), account = r.Long(3), cents = r.Long(4) });
             }
+            LoadDrawers(data);
         }
+
+        partial void LoadDrawers(LifeData data);
 
         partial void MoneySecond()
         {
@@ -161,24 +164,29 @@ namespace CityGame.Crime
 
         private string Today => DutchTime.Day(life.Now());
 
-        /// <summary>What somebody can still put through a register now.</summary>
-        private long Washable(LifePlayer player)
+        /// <summary>What somebody can still put through a register now: the notes in their pocket, or those in the drawer of the supermarket.</summary>
+        private long Washable(LifePlayer player, Till till)
         {
             CrimePerson p = Of(player.owner);
             long today = p.washDay == Today ? p.washed : 0;
-            return Math.Max(0, Math.Min(Math.Min(DirtyOf(player.owner), Rules.launder_most_cents), Rules.launder_day_cents - today));
+            return Math.Max(0, Math.Min(Math.Min(till.company != null ? DirtyOf(player.owner) : DrawerOf(till.id), Rules.launder_most_cents), Rules.launder_day_cents - today));
         }
 
         /// <summary>At the register of a company of a player.</summary>
         public void TillRows(LifePlayer player, Company c, MenuPage page)
         {
+            TillRows(player, Till.Of(c), page);
+        }
+
+        private void TillRows(LifePlayer player, Till till, MenuPage page)
+        {
             if (player.duty == Jobs.Police)
             {
                 page.Button("Check the books for stolen money", "audit");
             }
-            else if (c.May(player.owner, Rights.Register) && DirtyOf(player.owner) > 0)
+            else if (till.May(player.owner) && (till.company != null ? DirtyOf(player.owner) : DrawerOf(till.id)) > 0)
             {
-                long cents = Washable(player);
+                long cents = Washable(player, till);
                 if (cents > 0)
                 {
                     page.Button("Put " + Money.Format(cents) + " of stolen money through the register (" + Mathf.RoundToInt(Rules.launder_cost_percent) + "% is lost)", "wash");
@@ -197,7 +205,12 @@ namespace CityGame.Crime
 
         public string Wash(LifePlayer player, Company c)
         {
-            if (player.duty == Jobs.Police || !c.May(player.owner, Rights.Register) || c.frozen || Washable(player) <= 0)
+            return Wash(player, Till.Of(c));
+        }
+
+        private string Wash(LifePlayer player, Till c)
+        {
+            if (player.duty == Jobs.Police || !c.May(player.owner) || c.Frozen || Washable(player, c) <= 0)
             {
                 return "That is not possible now.";
             }
@@ -205,16 +218,18 @@ namespace CityGame.Crime
             return Start(player, 8f, "You write sales that never happened. Stay at the register.", "You stopped. Nothing is booked.", () => Stays(player, at), () => Washed(player, c));
         }
 
-        private string Washed(LifePlayer player, Company c)
+        private string Washed(LifePlayer player, Till c)
         {
-            long cents = Washable(player);
+            long cents = Washable(player, c);
             LifeChange change = new LifeChange();
             CrimePerson p = Of(player.owner);
-            if (cents <= 0 || c.frozen || !c.May(player.owner, Rights.Register) || !Wallets.Service.TryTransferBundled(life.WalletOf(player.client), MoneyKind.Cash, WalletAccounts.External, MoneyKind.Cash, cents, "Into the register", change.money.Add))
+            bool pocket = c.company != null;
+            if (cents <= 0 || c.Frozen || !c.May(player.owner)
+                || !(pocket ? Wallets.Service.TryTransferBundled(life.WalletOf(player.client), MoneyKind.Cash, WalletAccounts.External, MoneyKind.Cash, cents, "Into the register", change.money.Add) : TakeFromDrawer(c.id, cents, change)))
             {
                 return "That is not possible now.";
             }
-            p.dirty = Math.Max(0, p.dirty - cents);
+            p.dirty = pocket ? Math.Max(0, p.dirty - cents) : p.dirty;
             p.washed = (p.washDay == Today ? p.washed : 0) + cents;
             p.washDay = Today;
             Write(p, change);
@@ -228,7 +243,14 @@ namespace CityGame.Crime
                 return "The tax office calls: these sales never happened! The money is gone, and the police know it.";
             }
             long clean = cents - (long)Math.Round(cents * (double)Rules.launder_cost_percent / 100d);
-            life.Companies.CashSales(c, clean, change);
+            if (pocket)
+            {
+                life.Companies.CashSales(c.company, clean, change);
+            }
+            else if (clean > 0)
+            {
+                Wallets.Service.TryTransferBundled(WalletAccounts.External, MoneyKind.Bank, c.account, MoneyKind.Bank, clean, "sale", change.money.Add);
+            }
             WashLine line = new WashLine { id = nextId++, at = life.Now(), company = c.id, account = player.owner, cents = cents };
             washes.Add(line);
             change.Write(CrimeTables.Washed, line.id, line.at, line.company, line.account, line.cents, false);
@@ -239,6 +261,11 @@ namespace CityGame.Crime
 
         public string Audit(LifePlayer officer, Company c)
         {
+            return Audit(officer, Till.Of(c));
+        }
+
+        private string Audit(LifePlayer officer, Till c)
+        {
             if (officer.duty != Jobs.Police)
             {
                 return "Only for police officers at work.";
@@ -248,7 +275,7 @@ namespace CityGame.Crime
             return Start(officer, 8f, "You compare the books with the shelves.", "You stopped looking.", () => Stays(officer, at) && officer.duty == Jobs.Police, () => Audited(officer, c, at));
         }
 
-        private string Audited(LifePlayer officer, Company c, Vector3 at)
+        private string Audited(LifePlayer officer, Till c, Vector3 at)
         {
             LifeChange change = new LifeChange();
             long sum = 0;
@@ -264,14 +291,29 @@ namespace CityGame.Crime
                 change.Delete(CrimeTables.Washed, line.id);
                 washes.RemoveAt(i);
             }
-            if (sum == 0)
+            long notes = DrawerOf(c.id);
+            string payers = EmptyDrawer(c.id, change);
+            if (sum == 0 && payers == null)
             {
                 return "The books of " + c.name + " are in order.";
             }
-            long taken = life.Companies.TakeStolen(c, sum, change);
+            long taken = sum == 0 ? 0 : c.company != null ? life.Companies.TakeStolen(c.company, sum, change) : TakeCleaned(c.account, sum, change);
             life.Store(change);
-            life.TellOwner(c.owner, "The police found stolen money in the books of " + c.name + " and took " + Money.Format(taken) + ".");
-            return "Sales of " + Money.Format(sum) + " never happened. " + Money.Format(taken) + " is taken from the account of the company, and who did it is in the files.";
+            LifeWorld.Log("Crime: officer " + officer.owner + " took " + (taken + notes) + " cents at " + c.name + ".");
+            life.TellOwner(c.owner, "The police found stolen money in the books of " + c.name + " and took " + Money.Format(taken + notes) + ".");
+            string found = payers != null ? Money.Format(notes) + " of stolen notes from the drawer is taken. The receipts say who paid with them: " + payers + "." : string.Empty;
+            if (sum == 0)
+            {
+                return found;
+            }
+            return "Sales of " + Money.Format(sum) + " never happened. " + Money.Format(taken) + " is taken from the account of the company, and who did it is in the files." + (found.Length > 0 ? " " + found : string.Empty);
+        }
+
+        /// <summary>The police takes cleaned money out of the account of the supermarket, as much as there is.</summary>
+        private static long TakeCleaned(string account, long cents, LifeChange change)
+        {
+            cents = Math.Min(cents, Wallets.Service.GetBank(account));
+            return cents > 0 && Wallets.Service.TryTransferBundled(account, MoneyKind.Bank, WalletAccounts.External, MoneyKind.Bank, cents, "Taken by the police", change.money.Add) ? cents : 0;
         }
     }
 }

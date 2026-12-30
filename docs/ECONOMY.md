@@ -192,6 +192,7 @@ food itself pays less for its goods and can earn somewhat more than 600. That wa
 | Register of a player's shop | 25% of the sales of today, at most 300 |
 | The vault of the bank | 1,800 to 3,200 for the whole team, once in 24 hours |
 | Cleaning stolen money | 25% is lost, 400 at a time, 1,500 a day |
+| Stolen notes paid to a player cashier | stay in the drawer, not in the account; cleaning them costs the same |
 | Fines: killing, the bank | 350 |
 | Fines: captive, forcing a driver out | 250 |
 | Fines: stolen money, breaking things | 150, 75 |

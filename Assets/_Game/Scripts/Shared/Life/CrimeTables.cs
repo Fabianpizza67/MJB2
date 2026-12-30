@@ -16,5 +16,8 @@ namespace CityGame.Crime
 
         /// <summary>Money that was cleaned, as an officer finds it in the books of a company.</summary>
         public static readonly LifeTable Washed = new LifeTable("crime_washed", 1, false, 1000, "id", "at", "company_id", "account_id", "cents", "noticed");
+
+        /// <summary>Migration 043: stolen notes that a player as cashier took, by who paid with them. company_id 0: the supermarket that is no company.</summary>
+        public static readonly LifeTable Drawers = new LifeTable("crime_drawers", 2, false, 0, "company_id", "account_id", "cents");
     }
 }

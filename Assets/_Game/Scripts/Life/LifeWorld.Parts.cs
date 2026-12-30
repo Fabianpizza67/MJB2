@@ -109,6 +109,9 @@ namespace CityGame.Life
             Crime = new CityGame.Crime.CrimeWorld(this, data);
             Pack.More = Crime.CarryRoom;
             Economy.DirtyCash.Holds = Crime.Marked;
+            Economy.DirtyCash.Cashier = Crime.PayCashier;
+            Economy.DirtyCash.Dropped = Crime.TakeDropped;
+            Economy.DirtyCash.Found = Crime.FoundStolen;
             Economy.CashMachines.Refuse = Crime.WhyNoDeposit;
         }
 

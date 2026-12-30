@@ -3900,3 +3900,17 @@ Protocol 31, migration 042. The code is in `Assets/_Game/Scripts/Crime` (`CrimeW
 - **Windows of houses that nobody can go into did not break,** because only windows with a room behind them were written down. `WindowPlan.AllOf` has them all.
 - **Somebody with full pockets takes only the cash** in a hold-up: the victim keeps the thing.
 - **An officer who sees a gun in the hand acts at once.** Walking around with one is a crime by itself.
+
+## Stolen cash at a player cashier (decisions made while unattended, 30 December 2026)
+
+Not published yet. Protocol 31 stays, migration 043 is new (one table, `crime_drawers`). No new settings: the numbers of cleaning are the same `launder_...` ones.
+
+- **The hole:** the supermarket that players can claim took cash without a look at the notes, and all of it was clean in the account of the shop. It is the only place where a player is paid that did not use `CompanyWorld.Move`.
+- **How bad it was:** nothing takes money out of that account, so nobody could get the clean money back as cash or on a card.
+- **The sale goes on.** The clean notes go first and go to the account. The stolen ones stay in the drawer. They are in no account, so nothing can spend them by mistake. The cashier is told, the customer is not.
+- **Cleaning the drawer** is the work of the owner, in the books at the sign of the shop, with the rules of every register: 25% is lost, 400 at a time, 1,500 a day for each person together with other registers, and the chance that the tax office notices.
+- **The police** opens the books at the same sign. An officer takes what was cleaned from the account, with evidence against who did it, and the notes in the drawer. The receipts name who paid with them, but that alone is no evidence: they may not have known it.
+- **Companies keep refusing stolen notes.** Shops, garages, towing, dealers, furniture, stalls, stations, races and the car market all go through `CompanyWorld.Move`, which does not put stolen notes in an account. The bank card pays, or nothing is sold. Rides, contracts, freight, auctions and pay go from account to account, so no cash gets in.
+- **From hand to hand** stolen notes stay stolen for who gets them.
+- **A second, smaller hole:** all cash on the ground shared one number. Who picked up clean cash first got the stolen part of another heap, and that other heap was then clean. Every heap now has its own number.
+- **Not changed:** shops of the town (they look from 100 euros) and the dealer at the docks.

@@ -225,7 +225,8 @@ namespace CityGame.Shop
 
         /// <summary>
         /// Server: the customer pays the scanned total from payerAccount (cash or card). Everything goes into the shop
-        /// funds; a card payment then costs the shop 1 % (max 0,50). Only possible while a cashier is clocked in.
+        /// funds; a card payment then costs the shop 1 % (max 0,50). Stolen notes stay in the drawer and are not in the funds. Only possible while a
+        /// cashier is clocked in.
         /// </summary>
         public bool ServerPay(ulong customer, string payerAccount, MoneyKind kind)
         {
@@ -240,7 +241,9 @@ namespace CityGame.Shop
                 return false;
             }
             long total = Total(customer, BasketState.Scanned);
-            if (!Wallets.Service.TryTransfer(payerAccount, kind, account, MoneyKind.Bank, total, "sale"))
+            long stolen = kind == MoneyKind.Cash ? DirtyCash.PayCashier(payerAccount, account, total, "sale")
+                : Wallets.Service.TryTransfer(payerAccount, kind, account, MoneyKind.Bank, total, "sale") ? 0 : -1;
+            if (stolen < 0)
             {
                 Tell(customer, kind == MoneyKind.Cash ? "Not enough cash." : "Card declined: not enough money in your bank.");
                 return false;
@@ -265,6 +268,10 @@ namespace CityGame.Shop
             string paid = Money.Format(total) + (kind == MoneyKind.Bank ? " by card" : " in cash");
             Tell(customer, "Paid " + paid + ". Thank you!");
             Tell(cashier.Value, "Sale: " + paid + (fee > 0 ? " (card fee " + Money.Format(fee) + ")" : string.Empty) + ".");
+            if (stolen > 0)
+            {
+                Tell(cashier.Value, Money.Format(stolen) + " of that is stolen notes. They stay in the drawer: the bank does not take them. See the books at the sign of the shop.");
+            }
             Sold?.Invoke(customer, total, fee);
             return true;
         }

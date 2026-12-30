@@ -62,7 +62,7 @@ namespace CityGame.Shop
                     {
                         return "[E] Claim this shop (test)";
                     }
-                    return LocalIsOwner ? "You own this shop" : "Owned by " + OwnerName;
+                    return LocalIsOwner ? "[E] The books of your shop" : "[E] Owned by " + OwnerName;
                 default:
                     return BuildPartPrompt(target);
             }

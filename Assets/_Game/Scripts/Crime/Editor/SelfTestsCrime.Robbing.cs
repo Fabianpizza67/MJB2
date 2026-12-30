@@ -18,10 +18,12 @@ namespace CityGame.Crime.EditorTools
             Vault();
             RunLaw();
             RunRestart();
+            RunDrawer();
         }
 
         static partial void RunLaw();
         static partial void RunRestart();
+        static partial void RunDrawer();
 
         private static long Cash(ulong who)
         {
@@ -166,7 +168,9 @@ namespace CityGame.Crime.EditorTools
             wallet.TryTransfer(mine, MoneyKind.Cash, Wallets.PlayerAccount(Bob), MoneyKind.Cash, 25000, "test");
             Check(crime.DirtyOf(1) == 15000 && crime.DirtyOf(2) == 15000, "given to somebody else it stays stolen (" + crime.DirtyOf(1) + ", " + crime.DirtyOf(2) + ")");
             wallet.TryTransfer(mine, MoneyKind.Cash, WalletAccounts.External, MoneyKind.Cash, 15000, "dropped cash");
+            long heap = crime.TakeDropped();
             wallet.AddCash(Wallets.PlayerAccount(Cor), 15000, "found cash");
+            crime.FoundStolen(Wallets.PlayerAccount(Cor), heap);
             Check(crime.DirtyOf(3) == 15000, "and also when it lay on the ground (" + crime.DirtyOf(3) + ")");
             wallet.Moved -= crime.CashMoved;
         }

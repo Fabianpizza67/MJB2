@@ -1,5 +1,7 @@
 using System.Text;
 using CityGame.Economy;
+using CityGame.Health;
+using CityGame.Life;
 using CityGame.Player;
 using Unity.Netcode;
 using UnityEditor;
@@ -107,7 +109,7 @@ namespace CityGame.Shop.EditorTools
             }
             catch (System.Exception e)
             {
-                Fail("test threw " + e.GetType().Name + ": " + e.Message);
+                Fail("test threw " + e.GetType().Name + ": " + e.Message + "\n" + e.StackTrace);
                 Finish();
             }
         }
@@ -116,7 +118,8 @@ namespace CityGame.Shop.EditorTools
         {
             NetworkManager manager = NetworkManager.Singleton;
             return manager != null && manager.IsHost && manager.LocalClient != null && manager.LocalClient.PlayerObject != null
-                   && ShopController.Instance != null && ShopController.Instance.IsSpawned;
+                   && ShopController.Instance != null && ShopController.Instance.IsSpawned
+                   && LifeWorld.Current != null && LifeWorld.Current.Player(manager.LocalClientId) != null;
         }
 
         private static void RunShopFlow()
@@ -221,12 +224,51 @@ namespace CityGame.Shop.EditorTools
             Check(wallet.Cash == startCash - 150 && shop.Funds == fundsBeforeCash + 150, "cash: 1,50 paid in cash, no fee");
             Check(shop.GetSlot(TestSlot).count == 6 && shop.GetSlot(TestSlot).reserved == 0, "cash: shelf shows 6 left");
 
+            StolenNotes(shop, slot, wallet, me);
+
             // Take two and walk out of the shop: they must come back after 10 s (checked in the next step).
             MoveTo(slot.transform.position + slot.transform.forward * 0.9f + Vector3.down * 0.6f);
             slot.Interact(false);
             slot.Interact(false);
-            Check(shop.CountItems(me) == 2 && shop.GetSlot(TestSlot).count == 4, "take 2 before leaving");
+            Check(shop.CountItems(me) == 2 && shop.GetSlot(TestSlot).count == 3, "take 2 before leaving");
             MoveTo(root.TransformPoint(new Vector3(0f, 0.2f, -8f)));
+        }
+
+        /// <summary>One more, paid with stolen notes: they stay in the drawer, and the sign of the shop shows the books.</summary>
+        private static void StolenNotes(ShopController shop, ShopInteractable slot, PlayerWallet wallet, ulong me)
+        {
+            LifeWorld life = LifeWorld.Current;
+            LifePlayer player = life.Player(me);
+            Wallets.Service.TryTransfer(Wallets.PlayerAccount(me), MoneyKind.Cash, Wallets.External, MoneyKind.Cash, wallet.Cash, "test");
+            LifeChange change = new LifeChange();
+            Check(life.Crime.StolenCash(Wallets.External, MoneyKind.Cash, player, 1000, "test", change) && wallet.Cash == 1000, "stolen: the customer has only stolen cash");
+            life.Store(change);
+            long funds = shop.Funds;
+            MoveTo(slot.transform.position + slot.transform.forward * 0.9f + Vector3.down * 0.6f);
+            slot.Interact(false);
+            MoveTo(shop.CashierSpot.position + Vector3.up * 0.05f);
+            if (shop.CashierId != me)
+            {
+                shop.FindTarget(ShopTargetKind.Register).Interact(false);
+            }
+            shop.FindTarget(ShopTargetKind.Counter).Interact(false);
+            shop.FindTarget(ShopTargetKind.Counter).Interact(false);
+            shop.RequestPay(MoneyKind.Cash);
+            Check(wallet.Cash == 850 && shop.CountItems(me) == 0 && shop.GetSlot(TestSlot).count == 5, "stolen: the sale goes on");
+            Check(shop.Funds == funds && life.Crime.DrawerOf(CityGame.Crime.Till.CashierShop) == 150, "stolen: the notes are in the drawer and not in the funds");
+            MenuPage page = null;
+            System.Action<bool, MenuPage> came = (phone, shown) => page = shown;
+            LifeClient.PageCame += came;
+            MoveTo(shop.transform.TransformPoint(new Vector3(-2f, 0.2f, 0.8f)));
+            shop.FindTarget(ShopTargetKind.ClaimSign).Interact(false);
+            LifeClient.PageCame -= came;
+            Check(page != null && page.rows.Exists(r => r.act == "wash"), "stolen: the sign shows the owner the books, and the notes can be cleaned (" + (page != null ? page.title + ", " + page.rows.Count + " rows" : "no page") + ")");
+
+            // On the ground and up again: it is still stolen.
+            Check(CashPickup.Drop(Wallets.PlayerAccount(me), 850, NetworkManager.Singleton.LocalClient.PlayerObject.transform.position) && wallet.Cash == 0 && life.Crime.DirtyOf(player.owner) == 0, "stolen: dropped");
+            CashPickup heap = Object.FindFirstObjectByType<CashPickup>();
+            Physics.SyncTransforms();
+            Check(heap != null && heap.ServerTake(me) && wallet.Cash == 850 && life.Crime.DirtyOf(player.owner) == 850, "stolen: picked up it is still stolen (" + life.Crime.DirtyOf(player.owner) + ")");
         }
 
         private static void CheckAbandoned()
@@ -234,7 +276,7 @@ namespace CityGame.Shop.EditorTools
             ShopController shop = ShopController.Instance;
             ulong me = NetworkManager.Singleton.LocalClientId;
             Check(shop.CountItems(me) == 0, "leaving the shop for more than 10 s empties the basket");
-            Check(shop.GetSlot(TestSlot).count == 6 && shop.GetSlot(TestSlot).reserved == 0, "the 2 items went back to their slot");
+            Check(shop.GetSlot(TestSlot).count == 5 && shop.GetSlot(TestSlot).reserved == 0, "the 2 items went back to their slot");
             Check(shop.CashierId == ShopController.NoClient, "the cashier was clocked out after leaving the mat");
             MoveTo(shop.transform.TransformPoint(new Vector3(0f, 0.2f, -1.5f)));
         }

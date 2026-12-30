@@ -12,13 +12,12 @@ namespace CityGame.Crime
     public sealed partial class CrimeWorld
     {
         private const string Dropped = "dropped cash";
-        private const string FoundCash = "found cash";
 
         /// <summary>We move stolen money ourselves and count it there.</summary>
         private bool counts;
 
-        /// <summary>Stolen money that lies somewhere on the ground.</summary>
-        private long ground;
+        /// <summary>How much of the cash that was dropped last is stolen. Every heap on the ground remembers its own.</summary>
+        private long dropped;
 
         private long CashOf(LifePlayer player)
         {
@@ -97,17 +96,9 @@ namespace CityGame.Crime
             {
                 return;
             }
-            if (move.reason == FoundCash)
+            if (move.reason == Dropped)
             {
-                LifePlayer finder = ground > 0 ? PlayerWith(move.to) : null;
-                if (finder != null)
-                {
-                    long found = Math.Min(ground, move.amountCents);
-                    ground -= found;
-                    Of(finder.owner).dirty += found;
-                    Store(Of(finder.owner));
-                }
-                return;
+                dropped = 0;
             }
             LifePlayer giver = move.fromKind == MoneyKind.Cash ? PlayerWith(move.from) : null;
             if (giver == null || !people.TryGetValue(giver.owner, out CrimePerson p) || p.dirty <= CashOf(giver))
@@ -125,7 +116,26 @@ namespace CityGame.Crime
             }
             else if (move.reason == Dropped)
             {
-                ground += over;
+                dropped = over;
+            }
+        }
+
+        /// <summary>See <see cref="DirtyCash.Dropped"/>.</summary>
+        public long TakeDropped()
+        {
+            long cents = dropped;
+            dropped = 0;
+            return cents;
+        }
+
+        /// <summary>See <see cref="DirtyCash.Found"/>: what was stolen when it was dropped is still stolen.</summary>
+        public void FoundStolen(string account, long cents)
+        {
+            LifePlayer finder = cents > 0 ? PlayerWith(account) : null;
+            if (finder != null)
+            {
+                Of(finder.owner).dirty = Math.Min(CashOf(finder), Of(finder.owner).dirty + cents);
+                Store(Of(finder.owner));
             }
         }
 

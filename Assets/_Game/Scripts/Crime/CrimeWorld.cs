@@ -82,11 +82,13 @@ namespace CityGame.Crime
             LoadEvidence(data);
             LoadMoney(data);
             AddMenus();
+            AddBooks();
         }
 
         partial void LoadEvidence(LifeData data);
         partial void LoadMoney(LifeData data);
         partial void AddMenus();
+        partial void AddBooks();
 
         private long Seen(long id)
         {

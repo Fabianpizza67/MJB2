@@ -573,6 +573,10 @@ The blocks `care` and `transport` in `life.config.json` are new, and `medical` h
 - `sentence <player> ...` puts somebody in the cell at once, without a ride.
 - The log says for every ride how long it took. "put there because ..." means that the car did not make it.
 
+### Going back to before migration 043
+
+Migration 043 is not live yet; it comes with the first server after build 28. It only adds the table `crime_drawers`: stolen notes in the drawer of the supermarket with a player as cashier. Nothing has to be run first. An older server does not know the table and leaves it alone, and no balance changes. That is from reading the code: it was not tried on a copy of the live database.
+
 ### Going back to before build 28
 
 Build 28 (protocol 31) is live since 30 December 2026. `/opt/cityserver.previous` and `/opt/cityserver/game.old` are the server of build 27. It has migration 042, which only adds five tables: `crime_people`, `broken_things`, `crime_evidence`, `crime_waits` and `crime_washed`. Nothing has to be run first: stop the new server normally, put the old one back and start it. That was tried on a copy of the live database, on Linux, also with new weapons in a pocket, a home, a car and on the street. The server of build 27 starts, does not know them and leaves the rows alone, and they are there again with build 28. A player who logs in to build 27 with such a thing in a pocket was not tried. Players need build 27 again, because of the protocol: delete release v28 (see [UPDATES.md](UPDATES.md), "Something is wrong with an update"), and who already has build 28 needs the archive from `Builds\Build-27-kept`. Publishing a repaired build 29 is easier for players. Stolen cash is ordinary cash there.

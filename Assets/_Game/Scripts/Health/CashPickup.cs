@@ -18,6 +18,9 @@ namespace CityGame.Health
         /// <summary>Server: the amount until it is spawned.</summary>
         private long dropped;
 
+        /// <summary>Server: how much of it is stolen. That goes to whoever picks it up.</summary>
+        private long stolen;
+
         private Collider box;
         private float goneAt;
         private string prompt;
@@ -40,12 +43,14 @@ namespace CityGame.Health
             {
                 return false;
             }
+            long stolen = DirtyCash.Dropped != null ? DirtyCash.Dropped() : 0;
             if (Physics.Raycast(position + Vector3.up * 0.5f, Vector3.down, out RaycastHit hit, GroundSearch, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
             {
                 position = hit.point;
             }
             CashPickup pickup = Instantiate(prefab, position, Quaternion.identity).GetComponent<CashPickup>();
             pickup.dropped = amount;
+            pickup.stolen = stolen;
             pickup.goneAt = Time.unscaledTime + PlayerConfigStore.Current.health.cash_pickup_seconds;
             pickup.NetworkObject.Spawn(true);
             return true;
@@ -93,10 +98,12 @@ namespace CityGame.Health
                 return false;
             }
             long amount = cents.Value;
-            if (!Wallets.Service.AddCash(Wallets.PlayerAccount(clientId), amount, "found cash"))
+            string account = Wallets.PlayerAccount(clientId);
+            if (!Wallets.Service.AddCash(account, amount, "found cash"))
             {
                 return false;
             }
+            DirtyCash.Found?.Invoke(account, stolen);
             NetworkObject.Despawn(true);
             PlayerMessages.Send(clientId, "You picked up " + Money.Format(amount) + ".");
             return true;

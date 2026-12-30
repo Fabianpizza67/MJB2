@@ -35,6 +35,9 @@ namespace CityGame.Shop
         private string account;
         private int version;
 
+        /// <summary>Server: somebody wants to see the books of the shop. The online part of the game shows the page.</summary>
+        public static System.Action<ulong> Books { get; set; }
+
         /// <summary>The shop in the scene (null until it spawns).</summary>
         public static ShopController Instance { get; private set; }
 
@@ -228,7 +231,11 @@ namespace CityGame.Shop
             switch (target.Kind)
             {
                 case ShopTargetKind.ClaimSign:
-                    if (!repeat)
+                    if (!repeat && IsOwned && Books != null)
+                    {
+                        Books(sender);
+                    }
+                    else if (!repeat)
                     {
                         ServerClaim(sender);
                     }

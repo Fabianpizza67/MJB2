@@ -244,3 +244,11 @@ Fighting, weapons, robberies, safes, the bank, evidence, soldiers and stolen mon
 - One migration, by itself at the start of the server: `042_crime.sql` adds five tables. Nothing that exists changes.
 - `life.config.json` needs no change. New are the blocks `combat`, `guns` and `crime`; a file without them uses the numbers of the game. A file with its own list for the supermarket gets the five new tools by itself; a price of 0 takes one off the shelf.
 - Going back: see "Going back to before build 28" in [SERVER.md](SERVER.md).
+
+## After build 28, not published yet (protocol 31)
+
+Stolen cash that is paid to a player cashier stays stolen. The messages did not change, so build 28 can stay online with the new server. Only the text at the sign of the shop needs a new client.
+
+- One migration, by itself at the start of the server: `043_drawers.sql` adds one table. Nothing that exists changes.
+- `life.config.json` needs no change.
+- Going back: see "Going back to before migration 043" in [SERVER.md](SERVER.md).

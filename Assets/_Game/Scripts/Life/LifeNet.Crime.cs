@@ -39,6 +39,7 @@ namespace CityGame.Life
             life.Crime.BrokenChanged += OnBroken;
             Economy.Wallets.Service.Moved += life.Crime.CashMoved;
             World.Interiors.CityDoorsNet.BrokenDoor = life.Crime.IsDoorBroken;
+            Shop.ShopController.Books = client => life.ShowPage(client, CityGame.Crime.CrimeWorld.BooksPage);
         }
 
         private void EndCrime()
@@ -52,6 +53,7 @@ namespace CityGame.Life
                 Economy.Wallets.Current.Moved -= life.Crime.CashMoved;
             }
             World.Interiors.CityDoorsNet.BrokenDoor = null;
+            Shop.ShopController.Books = null;
             toldBroken.Clear();
         }
 
