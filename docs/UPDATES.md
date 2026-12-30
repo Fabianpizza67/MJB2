@@ -239,7 +239,7 @@ Tractors and a few complete semis in the traffic, no trailers without a truck, h
 
 ## Build 28 (protocol 31)
 
-Fighting, weapons, robberies, safes, the bank, evidence, soldiers and stolen money. New messages and new things in the pockets, so everybody needs the new client **and** the server has to be new: publish the clients first and deploy the server straight after. Not published yet.
+Fighting, weapons, robberies, safes, the bank, evidence, soldiers and stolen money. New messages and new things in the pockets, so everybody needs the new client **and** the server has to be new: publish the clients first and deploy the server straight after. Release v28 and the server are live since 30 December 2026.
 
 - One migration, by itself at the start of the server: `042_crime.sql` adds five tables. Nothing that exists changes.
 - `life.config.json` needs no change. New are the blocks `combat`, `guns` and `crime`; a file without them uses the numbers of the game. A file with its own list for the supermarket gets the five new tools by itself; a price of 0 takes one off the shelf.
