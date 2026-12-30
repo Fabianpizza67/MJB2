@@ -1,10 +1,4 @@
-- Fight with your fists: the right mouse button to punch, left Ctrl to block, B to throw what is in your hand
-- Climb fences, walls, low roofs, ladders and drainpipes: walk against them and hold the jump key
-- Windows, doors, street lamps, bins and furniture can break. Repairing your own costs little
-- New tools in the supermarket, and a man at the docks who sells more than he should. R reloads
-- Aim at somebody to hold them up. Hands up is Z. You only lose the cash you carry and one thing, never money in the bank
-- Rob a register, crack a safe, stop a truck, or rob the bank together. All of it is dangerous
-- Cameras, witnesses, fingerprints and DNA tell the police who it was. The worse the crime, the more police
-- Stolen money is not welcome at the bank
-- New players are safe in their first hour, and a victim is left alone for five minutes
-- Fixed: cars and bikes that got stuck at a pole near the Bloemstraat
+- Stolen cash stays stolen when it is paid to a player who works as cashier in the supermarket: it stays in the drawer and is not in the account of the shop
+- The books of that shop are at its sign. The owner can clean stolen notes there, with the same loss and the same limit for a day as at any register
+- The police can check those books
+- Cash on the ground: whoever picks up clean cash has clean cash, and stolen cash stays stolen

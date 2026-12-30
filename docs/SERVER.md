@@ -573,9 +573,9 @@ The blocks `care` and `transport` in `life.config.json` are new, and `medical` h
 - `sentence <player> ...` puts somebody in the cell at once, without a ride.
 - The log says for every ride how long it took. "put there because ..." means that the car did not make it.
 
-### Going back to before migration 043
+### Going back to before build 29
 
-Migration 043 is not live yet; it comes with the first server after build 28. It only adds the table `crime_drawers`: stolen notes in the drawer of the supermarket with a player as cashier. Nothing has to be run first. An older server does not know the table and leaves it alone, and no balance changes. That is from reading the code: it was not tried on a copy of the live database.
+Build 29 (protocol 31) is not live yet. It has migration 043, which only adds the table `crime_drawers`: stolen notes in the drawer of the supermarket with a player as cashier. Nothing has to be run first. An older server does not know the table and leaves it alone, and no balance changes. That is from reading the code: it was not tried on a copy of the live database.
 
 ### Going back to before build 28
 
