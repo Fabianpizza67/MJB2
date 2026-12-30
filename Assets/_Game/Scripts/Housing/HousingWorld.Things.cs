@@ -56,7 +56,7 @@ namespace CityGame.Housing
             {
                 return null;
             }
-            if (MaySteal(player, p, d))
+            if (MaySteal(player, p, d) || MayCrack(player, p, d))
             {
                 return null;
             }
@@ -118,6 +118,10 @@ namespace CityGame.Housing
             if (MaySteal(player, p, d))
             {
                 return StealPage(player, p);
+            }
+            if (MayCrack(player, p, d))
+            {
+                return new MenuPage { title = FurnitureBook.NameOf(p.item), text = "It is locked. Six numbers, a very fine ear and a lot of luck." }.Button("Try to open it", "go safe:" + p.id, true);
             }
             int used = 0;
             for (int i = 0; i < p.things.Length; i++)

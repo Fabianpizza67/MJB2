@@ -126,7 +126,7 @@ namespace CityGame.CarTrade
                 return "\"Something fell off. " + Money.Format(cents) + " now.\"";
             }
             LifeChange change = new LifeChange();
-            if (cents > 0 && !Companies.CompanyWorld.Move(WalletAccounts.External, MoneyKind.Bank, life.WalletOf(player.client), MoneyKind.Cash, cents, "Chop shop", change))
+            if (cents > 0 && !life.Crime.StolenCash(WalletAccounts.External, MoneyKind.Bank, player, cents, "Chop shop", change))
             {
                 return "\"Not now.\"";
             }

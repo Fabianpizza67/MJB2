@@ -302,6 +302,7 @@ namespace CityGame.World.EditorTools
             SelfTests.Check(Goes(IslandData.Current.Find("cafe"), new List<Vector3> { new Vector3(0f, 0f, 2f), new Vector3(0f, 0f, -6.4f), new Vector3(0.4f, 0f, -6.4f), new Vector3(0.4f, 0f, -8.6f) }, out stuck),
                 "cafe: from the street into the kitchen" + stuck);
             SelfTests.Check(Goes(IslandData.Current.Find("bank"), new List<Vector3> { new Vector3(0f, 0f, 2f), new Vector3(0f, 0f, -4f), new Vector3(-3.5f, 0f, -4.8f) }, out stuck), "bank: from the street to the machines" + stuck);
+            SelfTests.Check(Goes(IslandData.Current.Find("bank"), new List<Vector3> { new Vector3(0f, 0f, 2f), new Vector3(0f, 0f, -3.2f), new Vector3(3.25f, 0f, -5f), new Vector3(3.25f, 0f, -7.3f), new Vector3(-3.3f, 0f, -8f) }, out stuck), "bank: and past the counter to the vault" + stuck);
             SelfTests.Check(Goes(IslandData.Current.Find("keys"), new List<Vector3> { new Vector3(-2.2f, 0f, 2f), new Vector3(-2.2f, 0f, -4.2f), new Vector3(2f, 0f, -4.2f) }, out stuck), "locksmith: from the street to the counter" + stuck);
             SelfTests.Check(Goes(IslandData.Current.Find("hall"), new List<Vector3> { new Vector3(0f, -0.5f, 4.4f), new Vector3(0f, 0f, -4.5f), new Vector3(3f, 0f, -4.5f), new Vector3(4.4f, 0f, -4.5f) }, out stuck),
                 "town hall: from the square into the council room" + stuck);

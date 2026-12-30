@@ -142,11 +142,11 @@ namespace CityGame.Life
         public long pickpocket_most_cents = 5000;
         public long pickpocket_poor_below_cents = 2000;
         public float pickpocket_notice_seconds = 6f;
-        public float robbery_seconds = 20f;
+        [Rule(3d, 300d, "Seconds that robbing a register takes")] public float robbery_seconds = 20f;
         public long robbery_least_cents = 8000;
         public long robbery_most_cents = 20000;
-        public float robbery_shop_wait_minutes = 60f;
-        public float robbery_player_wait_minutes = 120f;
+        [Rule(1d, 10080d, "Minutes before the same register can be robbed again")] public float robbery_shop_wait_minutes = 60f;
+        [Rule(1d, 10080d, "Minutes before the same robber can rob a register or a truck again")] public float robbery_player_wait_minutes = 120f;
 
         /// <summary>The cameras: how much too fast is let go, and the extra cents for every km/h above that.</summary>
         public int camera_margin_kmh = 5;

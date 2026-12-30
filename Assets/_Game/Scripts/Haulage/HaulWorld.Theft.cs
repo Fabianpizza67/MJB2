@@ -138,6 +138,33 @@ namespace CityGame.Haulage
             life.Notify(j.owner, LifeView.Task);
         }
 
+        /// <summary>Something that drives freight around, with or without a trailer.</summary>
+        public bool IsTruck(VehicleEntry car)
+        {
+            return ModelOf(car).IsSemi || ModelOf(car).kind == "truck" || ModelOf(car).kind == "van";
+        }
+
+        /// <summary>A driver who lost a load not long ago is left alone. Null when there is nothing against it.</summary>
+        public string WhyNotHijack(VehicleEntry truck)
+        {
+            VehicleEntry trailer = PartnerOf(truck);
+            HaulJob j = trailer != null ? JobWith(trailer.saved.id) : null;
+            return j != null && j.InTrailer > 0 && Since(TakenKind, Rules.victim_wait_hours, t => t.owner == j.owner) ? "Somebody took a load of this driver not long ago. Leave them alone." : null;
+        }
+
+        /// <summary>Somebody forced the driver out: the load behind the truck is theirs now, as if they had coupled it. What it is, or null.</summary>
+        public string TakeOver(VehicleEntry truck, ulong client)
+        {
+            VehicleEntry trailer = PartnerOf(truck);
+            HaulJob j = trailer != null ? JobWith(trailer.saved.id) : null;
+            if (j == null || j.InTrailer <= 0)
+            {
+                return null;
+            }
+            Coupled(trailer, client);
+            return j.What;
+        }
+
         private void Recovered(HaulJob j)
         {
             j.thief = 0;
@@ -212,7 +239,7 @@ namespace CityGame.Haulage
             }
             VehicleEntry trailer = Vehicle(j.trailer);
             LifeChange change = new LifeChange();
-            if (!CompanyWorld.Move(WalletAccounts.External, MoneyKind.Bank, life.WalletOf(player.client), MoneyKind.Cash, cents, "Chop shop", change))
+            if (cents > 0 && !life.Crime.StolenCash(WalletAccounts.External, MoneyKind.Bank, player, cents, "Chop shop", change))
             {
                 return "\"Not now.\"";
             }

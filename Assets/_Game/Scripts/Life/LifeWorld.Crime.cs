@@ -12,8 +12,6 @@ namespace CityGame.Life
     {
         private const float StealReach = 2f;
 
-        private readonly Dictionary<string, DateTime> robbedAgain = new Dictionary<string, DateTime>();
-        private readonly Dictionary<long, DateTime> robberAgain = new Dictionary<long, DateTime>();
         private readonly Dictionary<long, double> stealAgain = new Dictionary<long, double>();
         private readonly List<Notice> notices = new List<Notice>();
 
@@ -87,11 +85,10 @@ namespace CityGame.Life
         private void FinishStealing(LifePlayer thief, LifePlayer victim)
         {
             string from = WalletOf(victim.client);
-            string to = WalletOf(thief.client);
             LifeChange change = new LifeChange();
             long cash = Math.Min(config.law.pickpocket_most_cents, Wallets.Service.GetCash(from));
             cash = cash > 0 ? Math.Max(1, (long)(cash * (0.4d + random.NextDouble() * 0.6d))) : 0;
-            if (cash > 0 && !Wallets.Service.TryTransferBundled(from, MoneyKind.Cash, to, MoneyKind.Cash, cash, "Pickpocket", change.money.Add))
+            if (cash > 0 && !Crime.StolenCash(from, MoneyKind.Cash, thief, cash, "Pickpocket", change))
             {
                 cash = 0;
             }
@@ -135,8 +132,7 @@ namespace CityGame.Life
 
         private void RobRow(LifePlayer player, MenuPage page)
         {
-            ItemDef held = Held(player);
-            if (held != null && held.id == Life.Items.Pistol && player.duty.Length == 0)
+            if (CityGame.Crime.Weapons.Threatens(Held(player)?.id) && player.duty.Length == 0)
             {
                 page.Button("Threaten the cashier", "rob", true);
             }
@@ -144,16 +140,15 @@ namespace CityGame.Life
 
         public string StartRobbery(LifePlayer player, string shop)
         {
-            ItemDef held = Held(player);
-            if (held == null || held.id != Life.Items.Pistol || player.duty.Length > 0)
+            if (!CityGame.Crime.Weapons.Threatens(Held(player)?.id) || player.duty.Length > 0)
             {
                 return "\"Very funny.\"";
             }
-            if (robbedAgain.TryGetValue(shop, out DateTime again) && Now() < again)
+            if (Crime.WaitMinutes("register:" + shop) > 0)
             {
                 return "\"The register is empty! Somebody was here before you.\"";
             }
-            if (robberAgain.TryGetValue(player.owner, out again) && Now() < again)
+            if (Crime.WaitMinutes("robber:" + player.owner) > 0)
             {
                 return "They know your face now. Not again so soon.";
             }
@@ -161,14 +156,16 @@ namespace CityGame.Life
             {
                 return "You are new here. Look around first.";
             }
-            robbedAgain[shop] = Now().AddMinutes(config.law.robbery_shop_wait_minutes);
-            robberAgain[player.owner] = Now().AddMinutes(config.law.robbery_player_wait_minutes);
+            LifeChange change = new LifeChange();
+            Crime.SetWait("register:" + shop, config.law.robbery_shop_wait_minutes, change);
+            Crime.SetWait("robber:" + player.owner, config.law.robbery_player_wait_minutes, change);
+            Store(change);
             player.doing = new Doing { kind = "rob", shop = shop, until = Clock() + config.law.robbery_seconds };
             Notify(player.owner, LifeView.Task);
             AlertPolice("Silent alarm: robbery in " + (shop == Jobs.Cafe ? "Cafe De Linde, Lindenkade 13" : "the supermarket, Marktstraat 14") + ".");
             WriteCrime("robbery", Where(player.client), player.owner, 0, shop + ", started");
             goTo = string.Empty;
-            return "\"Please don't shoot! I'll open the register...\" Stay here with the gun in your hand.";
+            return "\"Please don't shoot! I'll open the register...\" Stay here with the weapon in your hand.";
         }
 
         private void FinishRobbery(LifePlayer player, string shop)
@@ -176,10 +173,11 @@ namespace CityGame.Life
             LifeChange change = new LifeChange();
             long least = config.law.robbery_least_cents;
             long cents = least + (long)(random.NextDouble() * Math.Max(0, config.law.robbery_most_cents - least));
-            if (Wallets.Service.TryTransferBundled(WalletAccounts.External, MoneyKind.Bank, WalletOf(player.client), MoneyKind.Cash, cents, "Robbery", change.money.Add))
+            if (Crime.StolenCash(WalletAccounts.External, MoneyKind.Bank, player, cents, "Robbery", change))
             {
-                Store(change);
-                Tell(player.client, "The cashier gives you " + Money.Format(cents) + ". Run!");
+                string goods = Crime.Goods(player, PricesOf(shop), config.crime.company_stock, change);
+                Items.Done(player.owner, change);
+                Tell(player.client, "The cashier gives you " + Money.Format(cents) + ". " + (goods != null ? "You also grab " + goods + ". " : string.Empty) + "Run!");
                 WriteCrime("robbery", Where(player.client), player.owner, 0, shop + ", " + Money.Format(cents));
             }
         }
@@ -272,7 +270,7 @@ namespace CityGame.Life
                 LifePlayer victim = doing.kind == "steal" ? Player(doing.target) : null;
                 bool still = Blocked(player.client) == null && (doing.kind == "steal"
                     ? victim != null && WhyNoTheft(player, victim) == null
-                    : Held(player)?.id == Life.Items.Pistol && CanReach(player.client, doing.shop == Jobs.Cafe ? DeskKind.CafeCounter : DeskKind.MarketTill));
+                    : CityGame.Crime.Weapons.Threatens(Held(player)?.id) && CanReach(player.client, doing.shop == Jobs.Cafe ? DeskKind.CafeCounter : DeskKind.MarketTill));
                 if (still && Clock() < doing.until)
                 {
                     continue;

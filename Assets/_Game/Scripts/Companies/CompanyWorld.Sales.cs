@@ -239,6 +239,7 @@ namespace CityGame.Companies
                 page.text = Cashier(c) ?? "Take something from a shelf first. You can pay here yourself.";
             }
             GuestRows(page, player, c);
+            RobRow(player, c, page);
             if (c.Can(Ability.Repairs))
             {
                 page.Button("Have a car repaired or tuned", "cars");
@@ -303,6 +304,7 @@ namespace CityGame.Companies
                 case "sellcar":
                     life.GoTo("dealersell:" + c.id);
                     return null;
+                case "rob": return StartRobbery(player, c);
                 case "start": return StartWork(player, c);
                 case "stop": return player.duty == c.Duty ? life.ClockOut(player) : null;
                 case "sign": return SetOpen(player, c, !c.premises.open);
@@ -337,7 +339,7 @@ namespace CityGame.Companies
             LifeChange change = new LifeChange();
             if (!Move(life.WalletOf(player.client), cash ? MoneyKind.Cash : MoneyKind.Bank, c.Account, MoneyKind.Bank, total, "Shop: " + c.name, change))
             {
-                return cash ? "You do not have " + Money.Format(total) + " in cash." : "Your card is refused: there is not " + Money.Format(total) + " in your bank account.";
+                return cash && DirtyCash.In(life.WalletOf(player.client), total) ? "The register does not take these notes: they are stolen." : cash ? "You do not have " + Money.Format(total) + " in cash." : "Your card is refused: there is not " + Money.Format(total) + " in your bank account.";
             }
             Pack pack = life.Items.PackOf(player.owner);
             for (int i = 0; i < basket.lines.Count; i++)

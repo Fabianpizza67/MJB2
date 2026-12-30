@@ -123,6 +123,12 @@ namespace CityGame.Crime
             return waits.TryGetValue(name, out DateTime until) && until > life.Now() ? Mathf.CeilToInt((float)(until - life.Now()).TotalMinutes) : 0;
         }
 
+        /// <summary>For the other parts of the game: this cannot happen again for so long, also after a restart.</summary>
+        public void SetWait(string name, float minutes, LifeChange change)
+        {
+            Wait(name, minutes, change);
+        }
+
         private void Wait(string name, float minutes, LifeChange change)
         {
             DateTime until = life.Now().AddMinutes(minutes);

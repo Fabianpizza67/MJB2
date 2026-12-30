@@ -35,6 +35,10 @@ namespace CityGame.Housing
             public long victim;
             public DateTime until;
             public int left;
+
+            /// <summary>The safe that is open, and how much of it goes along.</summary>
+            public long safe;
+            public int safeLeft;
             public string loot = string.Empty;
         }
 
@@ -47,6 +51,7 @@ namespace CityGame.Housing
 
         private void AddBreakMenu()
         {
+            AddSafeMenu();
             life.AddMenu("break", (p, a) => WhyNoBreak(p, Look(NumberIn(a))), (p, a) => PickPage(p, Look(NumberIn(a))), (p, a, act, t) => PickAct(p, Look(NumberIn(a)), act));
         }
 
@@ -259,21 +264,22 @@ namespace CityGame.Housing
 
         private bool MaySteal(LifePlayer player, HomePiece p, FurnitureDesign d)
         {
-            return raids.Count > 0 && d.Stores && d.kind != "safe" && p.number >= HomeBook.First && !HomeAt(p.number).Lives(player.owner) && RaidOf(player, p.number) != null;
+            return raids.Count > 0 && d.Stores && p.number >= HomeBook.First && !HomeAt(p.number).Lives(player.owner) && RaidOf(player, p.number) is Raid raid && (d.kind != "safe" || raid.safe == p.id);
         }
 
         private MenuPage StealPage(LifePlayer player, HomePiece p)
         {
             Raid raid = RaidOf(player, p.number);
-            MenuPage page = new MenuPage { title = FurnitureBook.NameOf(p.item), text = raid.left > 0 ? "Quick! You can take " + raid.left + " more." : "You cannot carry more. Get out!" };
-            for (int i = 0; i < p.things.Length && raid.left > 0; i++)
+            int left = raid.safe == p.id ? raid.safeLeft : raid.left;
+            MenuPage page = new MenuPage { title = FurnitureBook.NameOf(p.item), text = left > 0 ? "Quick! You can take " + left + " more." : "You cannot carry more. Get out!" };
+            for (int i = 0; i < p.things.Length && left > 0; i++)
             {
                 if (p.things[i] != null)
                 {
                     page.Item("Take " + ItemService.Amount(p.things[i].item, 1), "steal " + i + " " + p.things[i].item, Items.Find(p.things[i].item));
                 }
             }
-            return page.rows.Count > 0 || raid.left <= 0 ? page : page.Line("It is empty.");
+            return page.rows.Count > 0 || left <= 0 ? page : page.Line("It is empty.");
         }
 
         private string Steal(LifePlayer player, HomePiece p, string act)
@@ -281,7 +287,7 @@ namespace CityGame.Housing
             Raid raid = RaidOf(player, p.number);
             string[] parts = act.Split(' ');
             StockPlace s = parts.Length == 3 && parts[0] == "steal" && int.TryParse(parts[1], out int place) && place >= 0 && place < p.things.Length ? p.things[place] : null;
-            if (raid.left <= 0 || s == null || s.item != parts[2])
+            if ((raid.safe == p.id ? raid.safeLeft : raid.left) <= 0 || s == null || s.item != parts[2])
             {
                 return null;
             }
@@ -291,7 +297,14 @@ namespace CityGame.Housing
             {
                 return "Your pockets are full.";
             }
-            raid.left--;
+            if (raid.safe == p.id)
+            {
+                raid.safeLeft--;
+            }
+            else
+            {
+                raid.left--;
+            }
             string item = s.item;
             raid.loot += (raid.loot.Length > 0 ? ", " : string.Empty) + ItemService.Amount(item, 1);
             s.amount--;

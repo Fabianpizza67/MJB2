@@ -208,6 +208,15 @@ namespace CityGame.Housing.EditorTools
             return answer;
         }
 
+        /// <summary>One number of a safe, this many seconds off the right place.</summary>
+        private static string Dial(Rig r, ulong who, long safe, double late)
+        {
+            r.rig.Choose(who, "safe:" + safe, "Turn");
+            MenuPage page = r.rig.life.Open(who, "safe:" + safe, out _);
+            r.rig.clock += (page != null ? page.bar * 0.5d : 0d) + late;
+            return r.rig.Choose(who, "safe:" + safe, "Stop");
+        }
+
         private static void Burgling()
         {
             Rig r = Make(500000);
@@ -219,8 +228,8 @@ namespace CityGame.Housing.EditorTools
             r.rig.Give(Ann, "soda", 5);
             r.rig.Choose(Ann, "piece:" + closet.id, "Put in 5");
             HomePiece safe = PutDown(r, Ann, row, "f_safe");
-            r.rig.Give(Ann, "cheese", 1);
-            r.rig.Choose(Ann, "piece:" + safe.id, "Put in 1");
+            r.rig.Give(Ann, "cheese", 3);
+            r.rig.Choose(Ann, "piece:" + safe.id, "Put in 3");
             Vector3 door = HousingWorld.Outside(row, out _);
             r.rig.places[Bob] = door;
             r.rig.places[Ann] = Vector3.zero;
@@ -236,7 +245,25 @@ namespace CityGame.Housing.EditorTools
             r.rig.now = r.rig.now.AddMinutes(11);
             Check(PickLock(r, Bob, row).StartsWith("The door is open") && r.homes.WhyShut(Bob, row) == null, "the lock gives way while Ann is in the city");
             r.rig.places[Bob] = HousingWorld.PlaceOf(safe) + Vector3.right * 0.5f;
-            Check(r.rig.Read(Bob, "piece:" + safe.id).StartsWith("(closed)"), "a safe stays shut");
+            Check(r.rig.Read(Bob, "piece:" + safe.id).Contains("It is locked"), "a safe is locked, also for a burglar");
+            for (int i = 0; i < 2; i++)
+            {
+                Dial(r, Bob, safe.id, 0.3d);
+            }
+            Check(r.rig.Read(Bob, "safe:" + safe.id).Contains("blocked"), "two mistakes and its lock is blocked for hours");
+            r.rig.life.Crime.SetWait("safe:" + safe.id, 0f, new LifeChange());
+            string open = null;
+            int numbers = r.rig.life.config.crime.safe_numbers;
+            for (int i = 0; i < numbers; i++)
+            {
+                open = Dial(r, Bob, safe.id, 0.02d);
+            }
+            Check(open != null && open.Contains("swings open"), "with " + numbers + " numbers in a row right it opens (" + open + ")");
+            for (int i = 0; i < 4; i++)
+            {
+                r.rig.Choose(Bob, "piece:" + safe.id, "Take");
+            }
+            Check(r.rig.Count(Bob, "cheese") == 2 && safe.things[0].amount == 1, "and only a part of what is in it goes along (" + r.rig.Count(Bob, "cheese") + ")");
             r.rig.places[Bob] = HousingWorld.PlaceOf(closet) + Vector3.right * 0.5f;
             for (int i = 0; i < 8; i++)
             {

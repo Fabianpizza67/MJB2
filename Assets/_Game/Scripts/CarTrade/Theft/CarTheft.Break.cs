@@ -231,6 +231,24 @@ namespace CityGame.CarTrade
             return why + (Alarm(player, car, g) ? " And the alarm goes off!" : " Start again in a moment.");
         }
 
+        /// <summary>The driver was forced out at gunpoint: no wires needed, and everybody knows at once.</summary>
+        public void Hijacked(LifePlayer player, VehicleEntry car)
+        {
+            CarGuard g = Of(car.saved.id);
+            g.takenBy = player.owner;
+            g.takenAt = life.Now();
+            g.lastBy = player.owner;
+            g.lastAt = life.Now();
+            g.heard = true;
+            g.told = false;
+            LifeChange change = new LifeChange();
+            Write(change, g);
+            Line(change, Taken, car, player.owner, 0);
+            life.Store(change);
+            Cars?.SetLocked(car, false);
+            life.SetStolen(car.saved.id, true, player.owner);
+        }
+
         private string Started(LifePlayer player, VehicleEntry car)
         {
             games.Remove(player.client);

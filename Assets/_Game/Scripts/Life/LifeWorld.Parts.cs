@@ -108,6 +108,8 @@ namespace CityGame.Life
             Town = new CityGame.Town.TownWorld(this);
             Crime = new CityGame.Crime.CrimeWorld(this, data);
             Pack.More = Crime.CarryRoom;
+            Economy.DirtyCash.Holds = Crime.Marked;
+            Economy.CashMachines.Refuse = Crime.WhyNoDeposit;
         }
 
         partial void OnJoin(LifePlayer player)
@@ -200,6 +202,7 @@ namespace CityGame.Life
             Transit.FillTask(player, view);
             Races.FillTask(player, view);
             Housing.FillTask(player, view);
+            Crime.FillTask(player, view);
         }
 
         partial void MoreAdmin(string by, string name, List<string> args, ref string answer)

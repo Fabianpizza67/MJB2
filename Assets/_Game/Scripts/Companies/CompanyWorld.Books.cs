@@ -30,7 +30,8 @@ namespace CityGame.Companies
         /// <summary>Money as part of a change. True for nothing at all.</summary>
         internal static bool Move(string from, MoneyKind fromKind, string to, MoneyKind toKind, long cents, string reason, LifeChange change)
         {
-            return cents <= 0 || Wallets.Service.TryTransferBundled(from, fromKind, to, toKind, cents, reason, change.money.Add);
+            // The register of a company looks at the notes: stolen ones only get in by cleaning them.
+            return cents <= 0 || !(fromKind == MoneyKind.Cash && toKind == MoneyKind.Bank && DirtyCash.In(from, cents)) && Wallets.Service.TryTransferBundled(from, fromKind, to, toKind, cents, reason, change.money.Add);
         }
 
         /// <summary>A player pays in the way they like best, or else in the other. Null when paid.</summary>

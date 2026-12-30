@@ -28,6 +28,9 @@ namespace CityGame.Economy
         /// <summary>Whether a player stands at a machine or at the bank counter. Replaceable for the self-tests.</summary>
         public static Func<ulong, bool> CanReach = AtMachine;
 
+        /// <summary>Why this much cash of this player cannot be put in the bank, or null.</summary>
+        public static Func<ulong, long, string> Refuse { get; set; }
+
         /// <summary>The clock. Replaceable for the self-tests.</summary>
         public static Func<float> Now = Clock;
 
@@ -80,6 +83,12 @@ namespace CityGame.Economy
             if (Now() - last.at < SecondsBetween)
             {
                 answer = "One moment, the machine is busy.";
+                return false;
+            }
+            string no = deposit ? Refuse?.Invoke(clientId, cents) : null;
+            if (no != null)
+            {
+                answer = no;
                 return false;
             }
             string account = Wallets.PlayerAccount(clientId);

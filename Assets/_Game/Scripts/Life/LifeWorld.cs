@@ -308,6 +308,12 @@ namespace CityGame.Life
             IWalletService wallet = Wallets.Service;
             MoneyKind first = cashFirst ? MoneyKind.Cash : MoneyKind.Bank;
             MoneyKind second = cashFirst ? MoneyKind.Bank : MoneyKind.Cash;
+            if (cents >= config.crime.check_from_cents && DirtyCash.In(account, cents))
+            {
+                // Nobody takes that much in notes without looking at them.
+                return wallet.TryTransferBundled(account, MoneyKind.Bank, WalletAccounts.External, MoneyKind.Bank, cents, reason, change.money.Add) ? null
+                    : Fees.NotEnough(cents) + " Stolen notes are not taken here.";
+            }
             bool paid = wallet.TryTransferBundled(account, first, WalletAccounts.External, MoneyKind.Bank, cents, reason, change.money.Add)
                 || wallet.TryTransferBundled(account, second, WalletAccounts.External, MoneyKind.Bank, cents, reason, change.money.Add);
             return paid ? null : Fees.NotEnough(cents);

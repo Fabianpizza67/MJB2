@@ -121,7 +121,7 @@ namespace CityGame.Life
 
         // ---------------------------------------------------------------- the food bank
 
-        private long WealthOf(LifePlayer player)
+        internal long WealthOf(LifePlayer player)
         {
             string account = WalletOf(player.client);
             return Wallets.Service.GetCash(account) + Wallets.Service.GetBank(account) + Companies.MoneyOf(player.owner);

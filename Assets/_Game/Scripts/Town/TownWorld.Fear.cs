@@ -190,6 +190,67 @@ namespace CityGame.Town
             }
         }
 
+        /// <summary>Somebody of the town with their hands up because of this player, or null.</summary>
+        public TownAgent HeldUpBy(ulong client, float metres)
+        {
+            Vector3? at = life.Where(client);
+            for (int i = 0; i < agents.Count && at.HasValue; i++)
+            {
+                TownAgent a = agents[i];
+                if (a.walk != null && a.walk.state == WalkState.Scared && a.walk.incident != null && a.walk.incident.client == client && Flat(a.now.at, at.Value) < metres * metres)
+                {
+                    return a;
+                }
+            }
+            return null;
+        }
+
+        /// <summary>Robbed: they run, and call the police as soon as they dare.</summary>
+        public void RunsOff(TownAgent a, LifePlayer from)
+        {
+            Leave(a, a.walk);
+            a.walk.incident = new TownIncident { kind = "robbery", at = a.now.at, time = Clock(), actor = from.owner, client = from.client, witnesses = 1 };
+            a.walk.calls = true;
+            a.walk.danger = life.Where(from.client) ?? a.now.at;
+            a.walk.state = WalkState.Flee;
+            a.walk.until = Clock() + Rand(6f, 11f);
+            a.now.pose = TownPose.Free;
+        }
+
+        /// <summary>A truck with a trailer of the town that stands here, or null.</summary>
+        public TownAgent TruckAt(Vector3 at, float metres)
+        {
+            for (int i = 0; i < agents.Count; i++)
+            {
+                TownAgent a = agents[i];
+                if (a.drive != null && a.drive.tow != null && !a.gone && !a.robbed && a.drive.speed < 1.5f && Flat(a.now.at, at) < metres * metres)
+                {
+                    return a;
+                }
+            }
+            return null;
+        }
+
+        /// <summary>The driver does not dare to drive on for a while.</summary>
+        public void HoldTruck(TownAgent truck, float seconds)
+        {
+            truck.drive.speed = 0f;
+            truck.drive.standsUntil = Clock() + seconds;
+        }
+
+        /// <summary>The driver gets out and runs; the truck stands there with its hazard lights on until somebody of the town comes for it.</summary>
+        public void DriverRuns(TownAgent truck, LifePlayer from)
+        {
+            truck.robbed = true;
+            HoldTruck(truck, 90f);
+            TownAgent driver = StepOut(truck, TownKind.Person);
+            if (driver != null)
+            {
+                driver.busy = false;
+                RunsOff(driver, from);
+            }
+        }
+
         /// <summary>The call reached the station: player officers hear it on the radio with what the witness saw, and the police of the town drive there.</summary>
         private void Reported(TownIncident incident)
         {

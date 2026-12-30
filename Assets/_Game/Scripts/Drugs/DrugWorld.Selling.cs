@@ -275,7 +275,7 @@ namespace CityGame.Drugs
             long cents = PriceOf(def, false);
             LifeChange change = new LifeChange();
             if (!life.Items.PackOf(player.owner).Take(def.id, 1, change)
-                || !Wallets.Service.TryTransferBundled(WalletAccounts.External, MoneyKind.Cash, life.WalletOf(player.client), MoneyKind.Cash, cents, "From hand to hand", change.money.Add))
+                || !life.Crime.StolenCash(WalletAccounts.External, MoneyKind.Cash, player, cents, "From hand to hand", change))
             {
                 life.Items.Done(player.owner, change);
                 return "They changed their mind.";
@@ -353,7 +353,7 @@ namespace CityGame.Drugs
                 NewDay(u);
                 int n = Math.Min(pack.Count(def.id), Rules.dealer_per_day - u.soldDealer);
                 long cents = n * PriceOf(def, true);
-                if (n <= 0 || cents <= 0 || !Wallets.Service.TryTransferBundled(WalletAccounts.External, MoneyKind.Cash, life.WalletOf(player.client), MoneyKind.Cash, cents, "At the docks", change.money.Add))
+                if (n <= 0 || cents <= 0 || !life.Crime.StolenCash(WalletAccounts.External, MoneyKind.Cash, player, cents, "At the docks", change))
                 {
                     return n <= 0 ? "\"Enough for today.\"" : null;
                 }

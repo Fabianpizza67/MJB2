@@ -25,6 +25,10 @@ namespace CityGame.Crime
         public string Punch(ulong client)
         {
             LifePlayer player = life.Player(client);
+            if (player != null && player.tied && !life.Collapsed(client))
+            {
+                return Struggle(player);
+            }
             string no = life.Blocked(client);
             if (no != null || player == null)
             {

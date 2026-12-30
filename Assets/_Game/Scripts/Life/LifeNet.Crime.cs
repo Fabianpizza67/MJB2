@@ -37,6 +37,7 @@ namespace CityGame.Life
             life.Crime.Thrown += OnThrown;
             life.Crime.Kicked += OnKick;
             life.Crime.BrokenChanged += OnBroken;
+            Economy.Wallets.Service.Moved += life.Crime.CashMoved;
             World.Interiors.CityDoorsNet.BrokenDoor = life.Crime.IsDoorBroken;
         }
 
@@ -46,6 +47,10 @@ namespace CityGame.Life
             life.Crime.Thrown -= OnThrown;
             life.Crime.Kicked -= OnKick;
             life.Crime.BrokenChanged -= OnBroken;
+            if (Economy.Wallets.Current != null)
+            {
+                Economy.Wallets.Current.Moved -= life.Crime.CashMoved;
+            }
             World.Interiors.CityDoorsNet.BrokenDoor = null;
             toldBroken.Clear();
         }

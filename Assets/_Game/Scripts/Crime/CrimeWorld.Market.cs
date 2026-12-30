@@ -85,7 +85,7 @@ namespace CityGame.Crime
 
         private long BackCents(long cents)
         {
-            return (long)(cents * Rules.market_buy_percent * 0.01f);
+            return (long)Math.Round(cents * (double)Rules.market_buy_percent / 100d);
         }
 
         /// <summary>One choice at the dealer. Null when it is not about weapons.</summary>
@@ -118,11 +118,14 @@ namespace CityGame.Crime
             }
             LifeChange change = new LifeChange();
             long price = cents * box;
+            if (CashOf(player) < price)
+            {
+                return "\"Cash only. Come back when you have it.\"";
+            }
             SpendDirty(player, price, change);
             if (!Wallets.Service.TryTransferBundled(life.WalletOf(player.client), MoneyKind.Cash, WalletAccounts.External, MoneyKind.Cash, price, "At the docks", change.money.Add))
             {
-                Clamp(player);
-                return "\"Cash only. Come back when you have it.\"";
+                return "\"Not now.\"";
             }
             pack.Put(def, box, change);
             p.guns += gun ? 1 : 0;
@@ -148,31 +151,15 @@ namespace CityGame.Crime
             return "\"I will find somebody for it. Here: " + Money.Format(price) + ".\"";
         }
 
-        /// <summary>Money that is stolen goes first where nobody asks.</summary>
-        private void SpendDirty(LifePlayer player, long cents, LifeChange change)
-        {
-            CrimePerson p = Of(player.owner);
-            if (p.dirty > 0)
-            {
-                p.dirty = Math.Max(0, p.dirty - cents);
-                Write(p, change);
-            }
-        }
-
-        partial void Clamp(LifePlayer player);
-
         // ---------------------------------------------------------------- the gun of an officer
 
-        partial void TownRows(LifePlayer player, MenuPage page)
+        private void OfficerRow(LifePlayer player, MenuPage page)
         {
             if (player.duty.Length == 0 && life.Town.OfficerDown(life.Where(player.client) ?? Vector3.zero, OfficerReach) != null)
             {
                 page.Button("Take the gun of the officer on the ground", "crime officergun", true);
             }
-            MoreTownRows(player, page);
         }
-
-        partial void MoreTownRows(LifePlayer player, MenuPage page);
 
         private string TakeOfficerGun(LifePlayer player)
         {

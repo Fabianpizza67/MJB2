@@ -27,6 +27,11 @@ namespace CityGame.World.Island
             ladder = b.floors > 2;
             x = b.width * 0.5f - (ladder ? 0.4f : 0.22f);
             top = b.Height + 0.55f;
+            if (SignAt(b.World(new Vector3(x, 0f, -b.depth - 0.35f))))
+            {
+                // The pole of a street sign would be in the way: the other corner.
+                x = -x;
+            }
             switch (b.kind)
             {
                 case "shop":
@@ -41,6 +46,21 @@ namespace CityGame.World.Island
                 case "harbour": return b.Height < 13f;
                 default: return false;
             }
+        }
+
+        private static bool SignAt(Vector3 foot)
+        {
+            StreetSign[] signs = IslandData.Current.signs;
+            for (int i = 0; i < signs.Length; i++)
+            {
+                float x = signs[i].x - foot.x;
+                float z = signs[i].z - foot.z;
+                if (x * x + z * z < 0.8f)
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         /// <summary>How high the line goes that is within reach, or minus infinity. <paramref name="wall"/> is the way to face.</summary>

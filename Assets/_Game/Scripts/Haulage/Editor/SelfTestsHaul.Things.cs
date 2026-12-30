@@ -244,6 +244,42 @@ namespace CityGame.Haulage.EditorTools
         }
 
         /// <summary>What the coupling of the server does, without a network: Bob couples it.</summary>
+        /// <summary>A gun at the window: the driver gets out, and truck and load go with somebody else.</summary>
+        private static void Hijack()
+        {
+            LifeRig rig = Open(out TestWalletService wallet, out _);
+            HaulWorld h = rig.life.Haul;
+            HaulJob j = Take(rig, "furniture");
+            VehicleEntry t = Trailer(rig, j);
+            Load(rig, j);
+            VehicleEntry truck = Truck(rig);
+            Join(truck, t);
+            driver[truck.saved.id] = Ann;
+            rig.life.CarNear = client => client == Bob ? truck : null;
+            rig.life.Crime.PutOut = (car, client) => driver.Remove(car.saved.id);
+            rig.places[Bob] = VehicleService.PlaceOf(truck);
+            Check(!rig.Read(Bob, "person").Contains("get out"), "nobody gets out for bare hands");
+            rig.Give(Bob, Items.Shotgun);
+            Pack pack = rig.life.Items.PackOf(2);
+            for (int i = 0; i < Pack.Most; i++)
+            {
+                rig.life.Player(Bob).heldSlot = pack.ItemAt(i) == Items.Shotgun ? i : rig.life.Player(Bob).heldSlot;
+            }
+            rig.Choose(Bob, "person", "get out");
+            speed[truck.saved.id] = 40f;
+            rig.Pass(8f);
+            Check(driver.ContainsKey(truck.saved.id) && !j.Stolen, "a driver who drives away keeps everything");
+            speed[truck.saved.id] = 0f;
+            rig.Choose(Bob, "person", "get out");
+            rig.Pass(8f);
+            Check(!driver.ContainsKey(truck.saved.id) && j.thief == 2 && rig.life.Cars.Theft.MayDrive(2, truck.saved.id), "whoever stays gets out, and truck and load are gone");
+            Check(rig.life.Crime.IsSafe(1) && rig.life.IsStolen(truck.saved.id), "the driver is left alone after that, and the truck is known as stolen");
+            Put(t, ChopYard.Bell + new Vector3(12f, 0f, 0f));
+            rig.places[Bob] = ChopYard.Bell;
+            rig.Choose(Bob, "chop", "Sell the load");
+            Check(wallet.GetCash(Account(Bob)) == rig.life.Crime.DirtyOf(2) && wallet.GetCash(Account(Bob)) > 0, "the buyer pays for the load, with money that is not clean");
+        }
+
         private static void Steal(LifeRig rig, HaulJob j, VehicleEntry t, VehicleService cars)
         {
             Check(rig.life.Haul.WhyNotCouple(Bob, t) == null, "it can be taken");

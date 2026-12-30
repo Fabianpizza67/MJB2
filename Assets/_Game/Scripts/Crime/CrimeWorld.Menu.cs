@@ -12,6 +12,10 @@ namespace CityGame.Crime
 
         public void PersonRows(LifePlayer player, LifePlayer near, MenuPage page)
         {
+            for (int i = 0; i < life.Players.Count && near == null; i++)
+            {
+                near = life.Players[i].tied && life.Players[i].escortedBy == player.client ? life.Players[i] : null;
+            }
             if (near != null)
             {
                 RobRows(player, near, page);

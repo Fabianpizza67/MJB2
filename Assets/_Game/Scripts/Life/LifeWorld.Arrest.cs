@@ -49,10 +49,11 @@ namespace CityGame.Life
             {
                 return "They are already handcuffed.";
             }
-            if (!target.handsUp && target.downUntil <= Clock())
+            if (!target.handsUp && !target.tied && target.downUntil <= Clock())
             {
                 return "They have to put their hands up first, or lie on the ground.";
             }
+            Crime.Untie(target, null);
             target.cuffed = true;
             target.handsUp = false;
             target.downUntil = 0d;
@@ -186,6 +187,7 @@ namespace CityGame.Life
             LifePlayer player = Player(ClientOf(owner));
             if (player != null)
             {
+                Crime.Untie(player, null);
                 EndDuty(player);
                 TakeCuffsOff(player, false);
                 player.handsUp = false;

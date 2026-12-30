@@ -22,14 +22,9 @@ namespace CityGame.Life
         [Rule(1d, 600d, "Tries to get loose before a rope gives way, on average")] public float struggle_tries = 45f;
 
         // ---- shops and registers
-        public long register_least_cents = 6000;
-        public long register_most_cents = 16000;
         [Rule(0d, 100d, "Percent of the money in the register of a player's shop that a robber gets")] public float company_percent = 25f;
         public long company_most_cents = 30000;
         [Rule(0d, 50d, "Things out of the stock that a robber gets as well")] public int company_stock = 3;
-        [Rule(3d, 600d, "Seconds that robbing a register takes")] public float register_seconds = 25f;
-        [Rule(1d, 10080d, "Minutes before the same register can be robbed again")] public float register_wait_minutes = 180f;
-        [Rule(1d, 10080d, "Minutes before the same robber can rob a register again")] public float robber_wait_minutes = 60f;
 
         // ---- safes in homes
         [Rule(2d, 12d, "Numbers of a safe that have to be found")] public int safe_numbers = 6;
@@ -49,9 +44,12 @@ namespace CityGame.Life
 
         // ---- trucks
         [Rule(1d, 60d, "Seconds that a driver has to get out when somebody points a gun at them")] public float truck_out_seconds = 5f;
+        [Rule(0d, 20d, "Things that a robber takes out of a truck of the town")] public int truck_things = 4;
 
         // ---- dirty money
         [Rule(0d, 90d, "Percent that is lost when dirty money goes through the register of a company")] public float launder_cost_percent = 25f;
+        /// <summary>From this amount on everybody who is paid in cash looks at the notes.</summary>
+        public long check_from_cents = 10000;
         public long launder_day_cents = 150000;
         public long launder_most_cents = 40000;
         [Rule(0d, 100d, "Percent chance that the tax office notices one time of cleaning money")] public float launder_notice_percent = 6f;
@@ -94,7 +92,6 @@ namespace CityGame.Life
         {
             RuleFields.Limit(this);
             citizen_most_cents = Math.Max(citizen_least_cents, citizen_most_cents);
-            register_most_cents = Math.Max(register_least_cents, register_most_cents);
             heist_most_cents = Math.Max(heist_least_cents, heist_most_cents);
             market = market ?? new BlackMarketPrice[0];
             for (int i = 0; i < market.Length; i++)

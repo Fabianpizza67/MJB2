@@ -49,6 +49,7 @@ namespace CityGame.Haulage.EditorTools
             OwnThings();
             Hired();
             Theft();
+            Hijack();
             Police();
             Bunk();
             TestRules();

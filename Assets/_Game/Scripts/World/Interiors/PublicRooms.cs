@@ -149,6 +149,10 @@ namespace CityGame.World.Interiors
             }
         }
 
+        /// <summary>The opening in the counter of the bank.</summary>
+        private const float StaffFrom = 2.65f;
+        private const float StaffTo = 3.85f;
+
         public static void Bank(CityMesh m, IslandBuilding b, List<DeskSpec> desks)
         {
             RoomKit k = new RoomKit(m, b, 0.54f);
@@ -169,9 +173,10 @@ namespace CityGame.World.Interiors
             k.LowerZ(-5.8f, -In, 0f, 0.95f, -half, 1f, panel);
             k.LowerZ(-5.8f, -In, 0f, 0.95f, half, -1f, panel);
             k.Box(-1.1f, 1.1f, 0.013f, 0.022f, -5.4f, -1.2f, new Look(44, 88, 148, RoomSkin.Carpet), false, Faces.Bottom);
-            // The counter with glass, right across the room.
-            k.Counter(-half, half, 0f, -6.6f, -5.9f, 1.06f, panel, RoomKit.White);
-            for (int i = 0; i < 4; i++)
+            // The counter with glass, across the room, with an opening for the staff: that is also the way to the vault.
+            k.Counter(-half, StaffFrom, 0f, -6.6f, -5.9f, 1.06f, panel, RoomKit.White);
+            k.Counter(StaffTo, half, 0f, -6.6f, -5.9f, 1.06f, panel, RoomKit.White);
+            for (int i = 0; i < 3; i++)
             {
                 float x = -3.9f + i * 2.6f;
                 k.Computer(x + 0.5f, 1.06f, -6.42f, 180f);
@@ -180,10 +185,11 @@ namespace CityGame.World.Interiors
                 k.OfficeChair(x, 0f, -7.4f, 0f, blue);
                 m.Text((i + 1).ToString(), new Vector3(x, 2.3f, -6.15f), 0f, new Vector2(0.3f, 0.2f), Ink);
             }
-            m.Solid(new Vector3(-half, 1.06f, -6.3f), new Vector3(half, 2.1f, -6.2f));
+            m.Solid(new Vector3(-half, 1.06f, -6.3f), new Vector3(StaffFrom, 2.1f, -6.2f));
+            m.Solid(new Vector3(StaffTo, 1.06f, -6.3f), new Vector3(half, 2.1f, -6.2f));
             k.Box(-half, half, 2.1f, 2.18f, -6.33f, -6.17f, RoomKit.Steel);
             m.Text("Bank", new Vector3(0f, 2.62f, back + 0.08f), 0f, new Vector2(2.4f, 0.4f), Gold);
-            desks.Add(new DeskSpec { kind = DeskKind.BankCounter, min = new Vector3(-half, 0f, -6.6f), max = new Vector3(half, 1.06f, -5.9f) });
+            desks.Add(new DeskSpec { kind = DeskKind.BankCounter, min = new Vector3(-half, 0f, -6.6f), max = new Vector3(StaffFrom, 1.06f, -5.9f) });
             // Behind the counter: the safe and the files.
             k.VaultDoor(-half + 1.45f, back, 0f, 1.0f);
             k.DepositBoxes(half - 1.3f, back, 0f, 2.4f, 1.95f, new Look(176, 166, 140, RoomSkin.Metal));
