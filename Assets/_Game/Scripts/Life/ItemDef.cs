@@ -24,6 +24,9 @@ namespace CityGame.Life
         /// <summary>The police takes it away: drugs and what they are made of.</summary>
         public bool illegal;
 
+        /// <summary>A weapon or a tool for thieves: no shop may sell it, and the police takes it from somebody who has no business with it.</summary>
+        public bool contraband;
+
         /// <summary>Hours that food stays good outside a fridge; 0 = it never goes off.</summary>
         public float keeps;
 
@@ -61,6 +64,19 @@ namespace CityGame.Life
         public const string Pistol = "pistol";
         public const string Ammo = "ammo";
         public const string Radar = "radar";
+        public const string Knife = "knife";
+        public const string Bat = "bat";
+        public const string Crowbar = "crowbar";
+        public const string Hammer = "hammer";
+        public const string Rope = "rope";
+        public const string Gloves = "gloves";
+        public const string Drill = "lockdrill";
+        public const string DockPistol = "dock_pistol";
+        public const string Shotgun = "shotgun";
+        public const string Rifle = "rifle";
+        public const string Carbine = "carbine";
+        public const string Shells = "shells";
+        public const string RifleRounds = "rifle_rounds";
         public const string FirstAidKit = "first_aid_kit";
         public const string Bandage = "bandage";
         public const string Pills = "pills";

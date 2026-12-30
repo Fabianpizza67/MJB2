@@ -330,6 +330,16 @@ namespace CityGame.Life.UI
                 }
                 return goodFor;
             }
+            if (CityGame.Crime.Weapons.IsGun(def.id))
+            {
+                if (goodFor == null || goodForHours != mark || goodForItem != def.id)
+                {
+                    goodForHours = mark;
+                    goodForItem = def.id;
+                    goodFor = def.name + ". Rounds in it: " + mark + ".";
+                }
+                return goodFor;
+            }
             if (def.use != "read")
             {
                 return def.name;

@@ -85,6 +85,13 @@ namespace CityGame.Player
         public float SeatYaw => mountYaw;
 #endif
 
+        /// <summary>The recoil of a gun: degrees up and to the side.</summary>
+        public void Kick(float up, float side)
+        {
+            pitch = Mathf.Clamp(pitch - up, minPitch, maxPitch);
+            yaw = Mathf.Repeat(yaw + side, 360f);
+        }
+
         /// <summary>Current local look pitch in degrees, positive = down (owner only). Sent so others see the head follow.</summary>
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         public float Pitch => float.IsNaN(TestPitch) ? pitch : TestPitch;

@@ -175,7 +175,12 @@ namespace CityGame.Life.EditorTools
             int rounds = rig.Count(Ann, "ammo");
             float before = rig.hurt.TryGetValue(Bob, out float h) ? h : 0f;
             Use(rig, Ann, "pistol");
-            Check(rig.Count(Ann, "ammo") == rounds - 1 && rig.hurt[Bob] >= before + rig.life.config.law.gun_damage, "a shot costs a round and hurts");
+            int full = rig.life.config.guns.pistol.magazine;
+            rig.clock += rig.life.config.guns.pistol.reload_seconds + 0.1d;
+            rig.life.Crime.Step();
+            Check(rig.Count(Ann, "ammo") == rounds - full, "an empty gun is loaded first");
+            Use(rig, Ann, "pistol");
+            Check(rig.life.Items.PackOf(1).MarkAt(Slot(rig, Ann, "pistol")) == full - 1 && rig.hurt[Bob] >= before + rig.life.config.law.gun_damage, "a shot costs a round and hurts");
         }
 
         private static void Cells()

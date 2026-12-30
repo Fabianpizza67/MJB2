@@ -43,6 +43,7 @@ namespace CityGame.Player
         public static Vector2 TestMove { get; set; }
         public static bool TestSprint { get; set; }
         public static bool TestJump { get; set; }
+        public static bool TestClimb { get; set; }
 #endif
 
         /// <summary>A place to put a player instead of the default spawn point. False = use the spawn point.</summary>
@@ -167,15 +168,17 @@ namespace CityGame.Player
             }
         }
 
-        private void ReadInput(out Vector2 move, out bool jump, out bool sprint)
+        private void ReadInput(out Vector2 move, out bool jump, out bool sprint, out bool climb)
         {
             move = Vector2.zero;
             jump = false;
             sprint = false;
+            climb = false;
             if ((view.HasControl || Core.PhoneFocus.CanMove) && !Health.PlayerHealth.LocalCollapsed)
             {
                 move = moveAction.ReadValue<Vector2>();
                 jump = jumpAction.WasPressedThisFrame();
+                climb = jumpAction.IsPressed();
                 sprint = sprintAction.IsPressed();
             }
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -185,6 +188,7 @@ namespace CityGame.Player
                 sprint = TestSprint;
                 jump = TestJump;
                 TestJump = false;
+                climb = TestClimb;
             }
 #endif
         }

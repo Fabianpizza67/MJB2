@@ -28,6 +28,14 @@ namespace CityGame.Life
         public byte uniform;
         public byte action;
 
+        /// <summary>Counts up with every punch, stroke, throw and reload, and which of them it was.</summary>
+        public byte blow;
+        public CityGame.Crime.BlowKind blowKind;
+        public readonly CityGame.Crime.Fighter fighter = new CityGame.Crime.Fighter();
+
+        /// <summary>Hands on the back with a rope.</summary>
+        public bool tied;
+
         /// <summary>The page this player looks at, and its number: a click on an older one is not done.</summary>
         public string page = string.Empty;
         public int pageSerial;
@@ -176,6 +184,10 @@ namespace CityGame.Life
                 escortPlusOne = player.Led ? player.escortedBy + 1 : 0, rideId = player.rideId, rideSeat = player.rideSeat
             };
             status.marks |= player.pallet ? LifeStatus.PalletMark : (byte)0;
+            status.marks |= player.tied ? LifeStatus.TiedMark : (byte)0;
+            status.flags |= player.fighter.blocks && flags == 0 ? LifeStatus.BlockFlag : (byte)0;
+            status.blow = player.blow;
+            status.blowKind = player.blowKind;
             Medical.Show(player, ref status);
             return status;
         }
@@ -188,7 +200,7 @@ namespace CityGame.Life
             {
                 return "Not now.";
             }
-            string why = player.cuffed ? "You are handcuffed." : player.bed >= 0 ? "You are lying in bed." : player.downUntil > Clock() ? "You are lying on the ground." : null;
+            string why = player.cuffed ? "You are handcuffed." : player.tied ? "Your hands are tied." : player.bed >= 0 ? "You are lying in bed." : player.downUntil > Clock() ? "You are lying on the ground." : null;
             if (why == null)
             {
                 WhyBlocked(player, ref why);

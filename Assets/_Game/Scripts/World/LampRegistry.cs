@@ -18,6 +18,23 @@ namespace CityGame.World
 
         public static IReadOnlyList<Vector3> Positions => positions;
 
+        /// <summary>A broken lamp is not on the list until it is repaired.</summary>
+        public static void SetBroken(Vector3 position, bool broken)
+        {
+            if (!broken)
+            {
+                Add(position);
+                return;
+            }
+            for (int i = positions.Count - 1; i >= 0; i--)
+            {
+                if ((positions[i] - position).sqrMagnitude < 0.04f)
+                {
+                    positions.RemoveAt(i);
+                }
+            }
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetOnPlay()
         {

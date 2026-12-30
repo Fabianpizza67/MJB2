@@ -95,6 +95,9 @@ namespace CityGame.Town
         public TownMove now;
         public bool gone;
 
+        /// <summary>Punches they got from players before they fell.</summary>
+        public int punches;
+
         /// <summary>The seat in the tables of who knows whom (see TownSender).</summary>
         public int slot;
         public WalkBrain walk;

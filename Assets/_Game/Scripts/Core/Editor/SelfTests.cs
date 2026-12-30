@@ -60,6 +60,7 @@ namespace CityGame.Core.EditorTools
             Run("Freight", CityGame.Freight.EditorTools.SelfTestsFreight.Run);
             Run("Cars", CityGame.CarTrade.EditorTools.SelfTestsCars.Run);
             Run("Theft", CityGame.CarTrade.EditorTools.SelfTestsTheft.Run);
+            Run("Crime", CityGame.Crime.EditorTools.SelfTestsCrime.Run);
             Run("Homes", CityGame.Homes.EditorTools.SelfTestsHomes.Run);
             Run("Quality", CityGame.World.EditorTools.SelfTestsQuality.Run);
             Run("Weather", CityGame.World.EditorTools.SelfTestsWeather.Run);

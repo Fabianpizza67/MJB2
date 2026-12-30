@@ -42,7 +42,18 @@ namespace CityGame.Life
                     Hit(player, PersonAimedAt(player.client, BatonReach), 1, 8f, "baton", ref answer);
                     break;
                 case Life.Items.Pistol:
-                    Shoot(player, ref answer);
+                case Life.Items.DockPistol:
+                case Life.Items.Shotgun:
+                case Life.Items.Rifle:
+                case Life.Items.Carbine:
+                    answer = Crime.Trigger(player.client, true);
+                    Crime.Trigger(player.client, false);
+                    break;
+                case Life.Items.Knife:
+                case Life.Items.Bat:
+                case Life.Items.Crowbar:
+                case Life.Items.Hammer:
+                    Crime.Swing(player, held.id);
                     break;
                 case Life.Items.Radar:
                     Measure(player, ref answer);
@@ -84,6 +95,12 @@ namespace CityGame.Life
             {
                 return;
             }
+            string no = player.duty == Jobs.Police ? null : Crime.WhyNot(player, target.owner);
+            if (no != null)
+            {
+                answer = no;
+                return;
+            }
             target.strokes = Clock() < target.strokesUntil ? target.strokes + strokes : strokes;
             target.strokesUntil = Clock() + 6d;
             if (target.strokes >= 2)
@@ -101,41 +118,6 @@ namespace CityGame.Life
             if (player.duty != Jobs.Police)
             {
                 WriteCrime("assault", Where(player.client), player.owner, target.owner, cause);
-            }
-        }
-
-        private void Shoot(LifePlayer player, ref string answer)
-        {
-            LifeChange change = new LifeChange();
-            if (!Items.PackOf(player.owner).Take(Life.Items.Ammo, 1, change))
-            {
-                player.gearReadyAt = Clock() + 0.5d;
-                answer = "Click. No more rounds.";
-                return;
-            }
-            player.gearReadyAt = Clock() + 0.45d;
-            Items.Done(player.owner, change);
-            Act(player);
-            LifePlayer target = Player(PersonAimedAt(player.client, config.law.gun_range));
-            if (Clock() > player.shotNoteAt || target != null)
-            {
-                player.shotNoteAt = Clock() + 20d;
-                WriteCrime("shots", Where(player.client), player.owner, target != null ? target.owner : 0, player.duty == Jobs.Police ? "by an officer at work" : "with a stolen gun");
-                if (player.duty != Jobs.Police)
-                {
-                    AlertPolice("Shots fired at " + PlaceName(Where(player.client)) + ".");
-                }
-            }
-            if (target == null)
-            {
-                if (!HitTown(player, config.law.gun_range, "a gunshot"))
-                {
-                    Medical.HitAbsent(player, config.law.gun_range);
-                }
-            }
-            else if (!IsDetained(target.owner))
-            {
-                Hurt(target.client, config.law.gun_damage, "a gunshot");
             }
         }
 
@@ -237,6 +219,7 @@ namespace CityGame.Life
             AddRescues(player, page);
             Medical.PersonRows(player, page);
             Drugs.PersonRows(player, page);
+            Crime.PersonRows(player, near, page);
             VehicleEntry car = CarNear(player.client);
             if (car != null)
             {
@@ -274,6 +257,8 @@ namespace CityGame.Life
                     return Medical.PersonAct(player, rest);
                 case "drug":
                     return Drugs.PersonAct(player, rest);
+                case "crime":
+                    return Crime.PersonAct(player, rest);
                 case "rescue":
                     return Rescue(player, rest);
                 case "smash":

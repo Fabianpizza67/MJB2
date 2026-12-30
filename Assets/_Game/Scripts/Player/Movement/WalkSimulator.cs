@@ -56,6 +56,12 @@ namespace CityGame.Player.Movement
             bool swims = SwimRules.Swimming(state.position.y, Water);
             next.verticalVelocity = swims ? SwimRules.Vertical(state, command, Water, gravity) : next.verticalVelocity - gravity * seconds;
 
+            if (command.Climb && !swims && Pace >= 0.7f)
+            {
+                float climbs = ClimbRules.Speed(state.position, command);
+                next.verticalVelocity = climbs != 0f ? climbs : next.verticalVelocity;
+            }
+
             Vector2 move = command.Move;
             Vector3 velocity = Quaternion.Euler(0f, command.Yaw, 0f) * new Vector3(move.x, 0f, move.y);
             velocity *= (command.Sprint && Pace >= 1f && !swims ? sprintSpeed : walkSpeed) * SwimRules.Pace(state.position.y, Water) * Pace * Cheat;

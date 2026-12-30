@@ -14,7 +14,10 @@ namespace CityGame.Life
         private const float BodyRadius = 0.42f;
         private const float BodyHeight = 1.85f;
 
-        private static bool Eye(ulong clientId, out Vector3 from, out Vector3 way)
+        /// <summary>Degrees that the next look is off, set by a gun just before it asks who is hit.</summary>
+        public static float Spread { get; set; }
+
+        public static bool Eye(ulong clientId, out Vector3 from, out Vector3 way)
         {
             from = way = Vector3.zero;
             if (!ServerChecks.TryGetPlayer(clientId, out NetworkObject player))
@@ -25,6 +28,7 @@ namespace CityGame.Life
             from = player.transform.position + Vector3.up * ServerChecks.EyeHeight;
             // A hurt arm or the shakes: nobody can aim straight with those, and it is the server that says where the shot goes.
             float shake = LifeWorld.Exists ? LifeWorld.Current.Medical.Shake(LifeWorld.Current.OwnerOf(clientId)) : 0f;
+            shake += Spread;
             Vector2 off = shake > 0f ? Random.insideUnitCircle * shake : Vector2.zero;
             way = Quaternion.Euler(controller.LookPitch + off.y, player.transform.eulerAngles.y + off.x, 0f) * Vector3.forward;
             return true;
@@ -83,6 +87,25 @@ namespace CityGame.Life
                 }
             }
             return best;
+        }
+
+        /// <summary>The first wall, car or thing that somebody looks at.</summary>
+        public static bool Look(ulong clientId, float range, out RaycastHit hit)
+        {
+            hit = default;
+            return Eye(clientId, out Vector3 from, out Vector3 way) && Physics.Raycast(from, way, out hit, range, VehiclePhysicsWorld.Mask, QueryTriggerInteraction.Ignore);
+        }
+
+        /// <summary>Somebody has another in front of them.</summary>
+        public static bool Faces(ulong clientId, ulong other)
+        {
+            if (!ServerChecks.TryGetPlayer(clientId, out NetworkObject me) || !ServerChecks.TryGetPlayer(other, out NetworkObject them))
+            {
+                return false;
+            }
+            Vector3 to = them.transform.position - me.transform.position;
+            to.y = 0f;
+            return to.sqrMagnitude < 0.01f || Vector3.Dot(to.normalized, me.transform.forward) > 0.3f;
         }
 
         public static VehicleEntry Car(ulong clientId, float range)

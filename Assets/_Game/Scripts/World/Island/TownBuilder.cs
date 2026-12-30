@@ -102,6 +102,7 @@ namespace CityGame.World.Island
                     Block(m, b, random);
                     break;
             }
+            ClimbPlan.Draw(m, b);
             m.Kind = SurfaceKind.Plain;
         }
 

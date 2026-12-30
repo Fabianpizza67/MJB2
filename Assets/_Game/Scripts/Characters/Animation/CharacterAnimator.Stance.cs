@@ -30,7 +30,16 @@ namespace CityGame.Characters.Animation
         Row = 9,
 
         /// <summary>Straight on the back: in a hospital bed, on a stretcher or in somebody's arms.</summary>
-        Bed = 10
+        Bed = 10,
+
+        /// <summary>Both arms in front of the face.</summary>
+        Block = 11,
+
+        /// <summary>Up a wall, a ladder or a drainpipe. Follows from the movement, it is never sent.</summary>
+        Climb = 12,
+
+        /// <summary>A gun for two hands.</summary>
+        LongGun = 13
     }
 
     /// <summary>Hands up, handcuffs, lying down, carrying and aiming.</summary>
@@ -48,6 +57,57 @@ namespace CityGame.Characters.Animation
             pose.Add(Bone.Spine, 5f + carries * 5f, 0f, side * -carries * 9f);
             pose.Add(Bone.Head, 0f, 0f, side * carries * 6f);
             pose.hipsOffset += new Vector3(0f, -0.045f * carries, 0f);
+        }
+
+        private byte shownBlow;
+        private bool knowsBlow;
+        private Crime.BlowKind blowNow;
+        private float blowPart = 1f;
+        private bool blowLeft;
+
+        /// <summary>One punch, stroke, throw or reload: a quick movement of an arm over everything else.</summary>
+        private void Blows(float dt)
+        {
+            if (Inputs.blow != shownBlow || !knowsBlow)
+            {
+                blowPart = knowsBlow ? 0f : 1f;
+                blowNow = Inputs.blowKind;
+                blowLeft = !blowLeft || Inputs.holding;
+                knowsBlow = true;
+                shownBlow = Inputs.blow;
+            }
+            if (blowPart >= 1f)
+            {
+                return;
+            }
+            blowPart = Mathf.Min(1f, blowPart + dt / (blowNow == Crime.BlowKind.Reload ? 1.4f : 0.38f));
+            float hit = Mathf.Sin(blowPart * Mathf.PI);
+            layer.CopyFrom(pose);
+            switch (blowNow)
+            {
+                case Crime.BlowKind.Punch:
+                    layer.Set(blowLeft ? Bone.UpperArmLeft : Bone.UpperArmRight, -88f, 0f, blowLeft ? 14f : -14f);
+                    layer.Set(blowLeft ? Bone.ForearmLeft : Bone.ForearmRight, -4f, 0f, 0f);
+                    layer.Add(Bone.Spine, 8f, blowLeft ? 18f : -18f, 0f);
+                    break;
+                case Crime.BlowKind.Reload:
+                    layer.Set(Bone.UpperArmLeft, -46f, 0f, 30f);
+                    layer.Set(Bone.ForearmLeft, -72f + Mathf.Sin(blowPart * 18f) * 14f, 0f, 20f);
+                    layer.Add(Bone.Head, 16f, 0f, 0f);
+                    break;
+                case Crime.BlowKind.Stab:
+                    layer.Set(Bone.UpperArmRight, -70f, 0f, -8f);
+                    layer.Set(Bone.ForearmRight, -10f, 0f, 0f);
+                    layer.Add(Bone.Spine, 12f, -12f, 0f);
+                    break;
+                default:
+                    // Up over the shoulder first, and then down.
+                    layer.Set(Bone.UpperArmRight, Mathf.Lerp(-165f, -45f, Smooth(blowPart)), 0f, 6f);
+                    layer.Set(Bone.ForearmRight, Mathf.Lerp(-70f, -6f, Smooth(blowPart)), 0f, 0f);
+                    layer.Add(Bone.Spine, Mathf.Lerp(-10f, 16f, blowPart), -10f, 0f);
+                    break;
+            }
+            pose.BlendTowards(layer, Mathf.Clamp01(hit * 1.4f));
         }
 
         private void Stances(float dt)
@@ -160,6 +220,33 @@ namespace CityGame.Characters.Animation
                     layer.Set(Bone.ForearmRight, -58f + reach * 26f, 0f, 0f);
                     layer.Add(Bone.Spine, 6f + reach * 11f, 0f, 0f);
                     layer.Add(Bone.Head, -reach * 8f, 0f, 0f);
+                    break;
+                case Stance.Block:
+                    layer.Set(Bone.UpperArmLeft, -72f, 0f, 14f);
+                    layer.Set(Bone.UpperArmRight, -72f, 0f, -14f);
+                    layer.Set(Bone.ForearmLeft, -92f, 0f, 16f);
+                    layer.Set(Bone.ForearmRight, -92f, 0f, -16f);
+                    layer.Add(Bone.Spine, 9f, 0f, 0f);
+                    layer.Add(Bone.Head, 8f, 0f, 0f);
+                    break;
+                case Stance.Climb:
+                    float pull = Mathf.Sin(time * 6f);
+                    layer.Set(Bone.UpperArmLeft, -148f + pull * 22f, 0f, -8f);
+                    layer.Set(Bone.UpperArmRight, -148f - pull * 22f, 0f, 8f);
+                    layer.Set(Bone.ForearmLeft, -28f - pull * 18f, 0f, 0f);
+                    layer.Set(Bone.ForearmRight, -28f + pull * 18f, 0f, 0f);
+                    layer.Set(Bone.ThighLeft, -46f - pull * 28f, 0f, -8f);
+                    layer.Set(Bone.ThighRight, -46f + pull * 28f, 0f, 8f);
+                    layer.Set(Bone.ShinLeft, 74f + pull * 22f, 0f, 0f);
+                    layer.Set(Bone.ShinRight, 74f - pull * 22f, 0f, 0f);
+                    layer.Add(Bone.Head, -18f, 0f, 0f);
+                    break;
+                case Stance.LongGun:
+                    float up = Mathf.Clamp(lookPitch, -40f, 40f);
+                    layer.Set(Bone.UpperArmRight, -52f + up, 0f, -14f);
+                    layer.Set(Bone.ForearmRight, -44f, 0f, -10f);
+                    layer.Set(Bone.UpperArmLeft, -74f + up, 0f, 26f);
+                    layer.Set(Bone.ForearmLeft, -22f, 0f, 24f);
                     break;
                 case Stance.Aim:
                     layer.Set(Bone.UpperArmRight, -82f + Mathf.Clamp(lookPitch, -40f, 40f), 0f, -6f);

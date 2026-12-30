@@ -15,7 +15,8 @@ namespace CityGame.Medical
             Crash,
             CarHit,
             Shot,
-            Stroke
+            Stroke,
+            Stab
         }
 
         /// <summary>The words that the parts of the game use for what happened (see PlayerHealth.Hurt).</summary>
@@ -37,14 +38,14 @@ namespace CityGame.Medical
             {
                 return Way.Crash;
             }
-            return cause == "a gunshot" ? Way.Shot : cause == "baton" || cause == "a punch" ? Way.Stroke : Way.None;
+            return cause == "a gunshot" ? Way.Shot : cause == "a knife" || cause == "broken glass" ? Way.Stab : cause == "baton" || cause == "a punch" || cause == "a stroke" || cause == "something that was thrown" ? Way.Stroke : Way.None;
         }
 
         /// <summary>True for damage that somebody else does. New players do not feel that at all.</summary>
         public static bool ByOthers(string cause)
         {
             Way way = Of(cause);
-            return way == Way.CarHit || way == Way.Shot || way == Way.Stroke || cause == "taser";
+            return way == Way.CarHit || way == Way.Shot || way == Way.Stroke || cause == "a knife" || cause == "taser";
         }
 
         private static readonly BodyPart[] Legs = { BodyPart.LeftLeg, BodyPart.RightLeg };
@@ -94,7 +95,7 @@ namespace CityGame.Medical
 
         private static InjuryKind KindFor(MedicalRules rules, Way way, BodyPart part, int severity, Random random)
         {
-            if (way == Way.Shot)
+            if (way == Way.Shot || way == Way.Stab)
             {
                 return InjuryKind.Cut;
             }

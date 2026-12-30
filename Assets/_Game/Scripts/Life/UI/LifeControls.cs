@@ -17,6 +17,12 @@ namespace CityGame.Life.UI
         private InputAction handsUp;
         private InputAction drop;
         private InputAction show;
+        private InputAction punch;
+        private InputAction block;
+        private InputAction throws;
+        private InputAction reload;
+        private bool blocks;
+        private bool trigger;
         private PlayerController controller;
         private PlayerView view;
         private float useStarted = -1f;
@@ -45,6 +51,10 @@ namespace CityGame.Life.UI
             handsUp = Find(asset, "Player/HandsUp");
             drop = Find(asset, "Player/DropItem");
             show = Find(asset, "Player/ShowItem");
+            punch = Find(asset, "Player/Punch");
+            block = Find(asset, "Player/Block");
+            throws = Find(asset, "Player/Throw");
+            reload = Find(asset, "Player/Reload");
             LifeWindow.Ensure();
             Papers.UI.PaperWindow.Ensure();
             Scene.TaskMarker.Ensure();
@@ -63,6 +73,11 @@ namespace CityGame.Life.UI
             if (net == null || PlayerHealth.LocalCollapsed || UiFocus.IsOpen || PhoneFocus.Active || Companies.UI.ShopPlacing.Active || !OnFoot)
             {
                 useStarted = -1f;
+                LetGo(net);
+                return;
+            }
+            if (Fight(net))
+            {
                 return;
             }
             if (useStarted >= 0f)
@@ -119,6 +134,71 @@ namespace CityGame.Life.UI
                 {
                     net.Ask(LifeAsk.UseHeld);
                 }
+            }
+        }
+
+        /// <summary>The keys for fighting. True when one of them was pressed now.</summary>
+        private bool Fight(LifeNet net)
+        {
+            if (!view.HasControl)
+            {
+                LetGo(net);
+                return false;
+            }
+            if (block.IsPressed() != blocks)
+            {
+                blocks = !blocks;
+                net.Fight(FightAsk.Block, blocks);
+            }
+            ItemDef held = HeldSlot >= 0 ? LifeClient.ItemAt(heldSlot) : null;
+            bool gun = held != null && CityGame.Crime.Weapons.IsGun(held.id);
+            if (trigger && (!gun || !interact.IsPressed()))
+            {
+                trigger = false;
+                net.Fight(FightAsk.Trigger, false);
+            }
+            if (punch.WasPressedThisFrame())
+            {
+                useStarted = -1f;
+                net.Fight(FightAsk.Punch);
+                return true;
+            }
+            if (held != null && throws.WasPressedThisFrame())
+            {
+                useStarted = -1f;
+                net.Fight(FightAsk.Throw);
+                return true;
+            }
+            if (gun && reload.WasPressedThisFrame())
+            {
+                net.Fight(FightAsk.Reload);
+                return true;
+            }
+            if (gun && interact.WasPressedThisFrame() && (PlayerInteractor.Local == null || !PlayerInteractor.Local.TakesInteract(true)))
+            {
+                trigger = true;
+                net.Fight(FightAsk.Trigger, true);
+                return true;
+            }
+            return false;
+        }
+
+        /// <summary>A window opens or somebody gets into a car: no key is held any more.</summary>
+        private void LetGo(LifeNet net)
+        {
+            if (net == null)
+            {
+                return;
+            }
+            if (blocks)
+            {
+                blocks = false;
+                net.Fight(FightAsk.Block, false);
+            }
+            if (trigger)
+            {
+                trigger = false;
+                net.Fight(FightAsk.Trigger, false);
             }
         }
 

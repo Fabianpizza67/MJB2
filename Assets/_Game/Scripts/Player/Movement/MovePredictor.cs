@@ -76,7 +76,7 @@ namespace CityGame.Player.Movement
         }
 
         /// <summary>Runs this frame's input. The player has moved when this returns.</summary>
-        public void Advance(float seconds, Vector2 move, float yaw, bool jump, bool sprint)
+        public void Advance(float seconds, Vector2 move, float yaw, bool jump, bool sprint, bool climb = false)
         {
             openJump |= jump;
             float left = Mathf.Min(seconds, LongestFrame);
@@ -89,7 +89,7 @@ namespace CityGame.Player.Movement
                 {
                     simulator.Restore(finished);
                 }
-                open = new MoveCommand(Newest + 1, openSeconds, move, yaw, openJump, sprint);
+                open = new MoveCommand(Newest + 1, openSeconds, move, yaw, openJump, sprint, climb);
                 hasOpen = true;
                 Current = simulator.Step(finished, open);
                 if (openSeconds >= MinSeconds)

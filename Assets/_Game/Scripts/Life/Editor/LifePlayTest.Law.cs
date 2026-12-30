@@ -53,7 +53,8 @@ namespace CityGame.Life.EditorTools
             await Picture("gun");
             int rounds = Count("ammo");
             LifeNet.Instance.Ask(LifeAsk.UseHeld);
-            await Until(() => Count("ammo") == rounds - 1, "one shot");
+            await Until(() => Count("ammo") < rounds, "the gun is loaded");
+            LifeNet.Instance.Ask(LifeAsk.UseHeld);
             Check(Voice.VoiceClient.RadioAllowed, "police: the radio works at work");
             int cars = 0;
             foreach (VehicleEntry car in VehicleService.Current.Entries)

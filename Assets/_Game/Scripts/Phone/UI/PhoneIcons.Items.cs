@@ -106,6 +106,70 @@ namespace CityGame.Phones.UI
                         CutBox(8, 38, 16, 42);
                     }
                     break;
+                case "knife":
+                    Line(12, 12, 26, 26, 4.5f);
+                    Triangle(24, 30, 30, 24, 56, 56);
+                    break;
+                case "bat":
+                    Line(12, 10, 30, 30, 2.6f);
+                    Line(30, 30, 50, 52, 6);
+                    break;
+                case "crowbar":
+                    Line(14, 10, 44, 50, 3);
+                    Line(44, 50, 54, 46, 3);
+                    Line(14, 10, 8, 14, 2.4f);
+                    break;
+                case "hammer":
+                    Line(16, 8, 38, 44, 3.4f);
+                    Line(26, 52, 50, 38, 6.5f);
+                    break;
+                case "rope":
+                    Ring(32, 34, 20, 4);
+                    Ring(32, 34, 12, 3);
+                    Line(44, 18, 56, 8, 3);
+                    break;
+                case "gloves":
+                    Box(18, 8, 44, 36, 5);
+                    Line(23, 34, 23, 54, 4);
+                    Line(31, 34, 31, 57, 4);
+                    Line(39, 34, 39, 53, 4);
+                    Line(46, 20, 53, 36, 4);
+                    CutLine(18, 15, 44, 15, 1.6f);
+                    break;
+                case "drill":
+                    Box(10, 30, 42, 50, 4);
+                    Line(42, 40, 60, 40, 2.4f);
+                    Line(20, 30, 17, 14, 5);
+                    Box(8, 6, 30, 14, 2);
+                    break;
+                case "shotgun":
+                    Line(20, 40, 60, 40, 2.6f);
+                    Line(20, 34, 54, 34, 2);
+                    Line(36, 34, 46, 34, 4.4f);
+                    Line(4, 24, 20, 37, 5);
+                    break;
+                case "rifle":
+                    Line(22, 34, 62, 34, 1.8f);
+                    Line(4, 24, 24, 34, 4.4f);
+                    Line(24, 33, 42, 33, 3);
+                    Line(20, 43, 36, 43, 2.6f);
+                    break;
+                case "carbine":
+                    Box(20, 32, 42, 43, 2);
+                    Line(42, 38, 60, 38, 2.2f);
+                    Line(32, 32, 28, 14, 4);
+                    Line(21, 32, 17, 20, 3);
+                    Line(4, 42, 20, 40, 2);
+                    Line(4, 42, 5, 26, 2.4f);
+                    Line(5, 27, 20, 35, 2);
+                    break;
+                case "shells":
+                    for (int i = 0; i < 3; i++)
+                    {
+                        Box(11 + i * 15, 22, 23 + i * 15, 52, 1);
+                        Box(10 + i * 15, 10, 24 + i * 15, 19, 1);
+                    }
+                    break;
                 case "baton":
                     Line(14, 12, 50, 52, 3.6f);
                     CutLine(20, 26, 28, 19, 1.4f);

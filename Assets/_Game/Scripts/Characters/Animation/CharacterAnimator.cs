@@ -190,6 +190,7 @@ namespace CityGame.Characters.Animation
             Holding();
             Emote(dt);
             Stances(dt);
+            Blows(dt);
             for (int i = 0; i < extraLayers.Count; i++)
             {
                 IPoseLayer extra = extraLayers[i];

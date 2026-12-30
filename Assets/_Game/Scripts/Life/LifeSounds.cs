@@ -13,7 +13,7 @@ namespace CityGame.Life
         public static AudioClip For(string item)
         {
             ItemDef def = Items.Find(item);
-            string kind = def == null ? "pop" : def.use == "eat" ? "bite" : def.use == "drink" ? "sip" : def.id == Items.Pistol ? "shot" : def.id == Items.Taser ? "taser"
+            string kind = def == null ? "pop" : def.use == "eat" ? "bite" : def.use == "drink" ? "sip" : CityGame.Crime.Weapons.IsGun(def.id) ? def.id == Items.Pistol || def.id == Items.DockPistol ? "shot" : "bigshot" : def.id == Items.Taser ? "taser"
                 : def.id == Items.Baton ? "stroke" : "pop";
             return Get(kind);
         }
@@ -24,7 +24,7 @@ namespace CityGame.Life
             {
                 return clip;
             }
-            float seconds = kind == "sip" ? 0.7f : kind == "taser" ? 0.6f : kind == "shot" ? 0.5f : kind == "horn" ? 2.4f : 0.3f;
+            float seconds = kind == "sip" ? 0.7f : kind == "taser" ? 0.6f : kind == "shot" ? 0.5f : kind == "bigshot" ? 0.8f : kind == "glass" ? 0.6f : kind == "reload" ? 0.9f : kind == "horn" ? 2.4f : 0.3f;
             float[] data = new float[(int)(Rate * seconds)];
             System.Random random = new System.Random(7);
             float low = 0f;
@@ -45,6 +45,24 @@ namespace CityGame.Life
                     case "shot":
                         low += (noise - low) * 0.5f;
                         data[i] = Mathf.Clamp(low * 2.2f * Mathf.Exp(-t * 16f), -1f, 1f);
+                        break;
+                    case "bigshot":
+                        low += (noise - low) * 0.3f;
+                        data[i] = Mathf.Clamp(low * 3.4f * Mathf.Exp(-t * 9f), -1f, 1f);
+                        break;
+                    case "thud":
+                        low += (noise - low) * 0.2f;
+                        data[i] = (0.7f * Mathf.Sin(6.283f * (95f - 160f * t) * t) + low * 0.8f) * Mathf.Exp(-t * 24f);
+                        break;
+                    case "knock":
+                        low += (noise - low) * 0.6f;
+                        data[i] = low * Mathf.Exp(-t * 38f);
+                        break;
+                    case "glass":
+                        data[i] = 0.35f * noise * Mathf.Exp(-t * 9f) * (0.4f + 0.6f * Mathf.Abs(Mathf.Sin(t * 71f) * Mathf.Sin(t * 127f)));
+                        break;
+                    case "reload":
+                        data[i] = noise * 0.6f * (Mathf.Exp(-Mathf.Abs(t - 0.08f) * 120f) + Mathf.Exp(-Mathf.Abs(t - 0.5f) * 110f) + 0.8f * Mathf.Exp(-Mathf.Abs(t - 0.72f) * 140f));
                         break;
                     case "taser":
                         data[i] = 0.35f * noise * (Mathf.Repeat(t * 46f, 1f) < 0.35f ? 1f : 0.1f) * (1f - t / seconds);

@@ -111,6 +111,7 @@ namespace CityGame.Life
                 Instance = null;
                 LifeClient.Clear();
                 Scene.DroppedItems.Clear();
+                CityGame.Crime.Scene.BrokenScene.Clear();
                 ForgetShops();
             }
         }

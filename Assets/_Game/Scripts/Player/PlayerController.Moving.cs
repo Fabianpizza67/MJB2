@@ -202,7 +202,7 @@ namespace CityGame.Player
 
         private void MoveOwn()
         {
-            ReadInput(out Vector2 move, out bool jump, out bool sprint);
+            ReadInput(out Vector2 move, out bool jump, out bool sprint, out bool climb);
             bool wantsToMove = move != Vector2.zero;
             ownSprint = sprint && wantsToMove;
             lookPitch = Mathf.Clamp(view.Pitch, -Look.MaxPitch, Look.MaxPitch);
@@ -217,7 +217,7 @@ namespace CityGame.Player
             {
                 for (float left = seconds; left > 0f; left -= MoveCommand.MaxSeconds)
                 {
-                    Walking.RunOwn(new MoveCommand(0, Mathf.Min(left, MoveCommand.MaxSeconds), move, yaw, jump, sprint));
+                    Walking.RunOwn(new MoveCommand(0, Mathf.Min(left, MoveCommand.MaxSeconds), move, yaw, jump, sprint, climb));
                     jump = false;
                 }
             }
@@ -233,7 +233,7 @@ namespace CityGame.Player
                 seconds *= TestClockCheat;
                 simulator.Cheat = TestSpeedCheat;
 #endif
-                predictor.Advance(seconds, move, yaw, jump, sprint);
+                predictor.Advance(seconds, move, yaw, jump, sprint, climb);
                 glide *= Mathf.Exp(-Time.unscaledDeltaTime / GlideSeconds);
             }
             MoveDelayMeter.Local.Sample(wantsToMove && deck == null, transform.position, Time.frameCount, Time.unscaledTime, Time.unscaledDeltaTime);

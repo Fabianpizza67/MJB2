@@ -20,6 +20,7 @@ namespace CityGame.Player.Movement
         private const ushort MaxTime = 500;
         private const byte JumpFlag = 1;
         private const byte SprintFlag = 2;
+        private const byte ClimbFlag = 4;
 
         public uint sequence;
         private ushort time;
@@ -28,7 +29,7 @@ namespace CityGame.Player.Movement
         private sbyte y;
         private byte flags;
 
-        public MoveCommand(uint sequence, float seconds, Vector2 move, float yawDegrees, bool jump, bool sprint)
+        public MoveCommand(uint sequence, float seconds, Vector2 move, float yawDegrees, bool jump, bool sprint, bool climb = false)
         {
             this.sequence = sequence;
             time = (ushort)Mathf.Clamp(Mathf.RoundToInt(seconds * TimeScale), 1, MaxTime);
@@ -36,13 +37,16 @@ namespace CityGame.Player.Movement
             x = (sbyte)Mathf.RoundToInt(move.x * 127f);
             y = (sbyte)Mathf.RoundToInt(move.y * 127f);
             yaw = PackYaw(yawDegrees);
-            flags = (byte)((jump ? JumpFlag : 0) | (sprint ? SprintFlag : 0));
+            flags = (byte)((jump ? JumpFlag : 0) | (sprint ? SprintFlag : 0) | (climb ? ClimbFlag : 0));
         }
 
         public float Seconds => time / TimeScale;
         public float Yaw => UnpackYaw(yaw);
         public bool Jump => (flags & JumpFlag) != 0;
         public bool Sprint => (flags & SprintFlag) != 0;
+
+        /// <summary>The jump key is held: hands go to whatever can be climbed.</summary>
+        public bool Climb => (flags & ClimbFlag) != 0;
 
         /// <summary>Never longer than 1, whatever was received.</summary>
         public Vector2 Move => Vector2.ClampMagnitude(new Vector2(x / 127f, y / 127f), 1f);

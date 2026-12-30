@@ -208,6 +208,7 @@ namespace CityGame.Characters
                 inputs.velocity = new Vector2(local.x, local.z);
                 inputs.verticalVelocity = state.verticalVelocity;
                 inputs.grounded = state.grounded;
+                inputs.climbing = Player.Movement.ClimbRules.IsClimbing(state.verticalVelocity, state.grounded);
                 inputs.sprint = sprint;
                 inputs.lookPitch = view != null ? Mathf.Clamp(view.Pitch, -Look.MaxPitch, Look.MaxPitch) : 0f;
             }
@@ -285,6 +286,13 @@ namespace CityGame.Characters
             inputs.holding = character != null && character.Holding || life != null && life.Status.item != 0;
             inputs.stance = life != null ? life.Status.Stance : Stance.None;
             inputs.limp = life == null || mount != null ? (sbyte)0 : life.Status.Marked(Life.LifeStatus.LimpLeftMark) ? (sbyte)-1 : life.Status.Marked(Life.LifeStatus.LimpRightMark) ? (sbyte)1 : (sbyte)0;
+            inputs.blow = life != null ? life.Status.blow : (byte)0;
+            inputs.blowKind = life != null ? life.Status.blowKind : Crime.BlowKind.Punch;
+            inputs.climbing &= mount == null;
+            if (inputs.climbing && inputs.stance != Stance.Down)
+            {
+                inputs.stance = Stance.Climb;
+            }
             if (bunk)
             {
                 inputs.stance = Stance.Bed;

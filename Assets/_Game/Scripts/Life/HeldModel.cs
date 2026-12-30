@@ -11,7 +11,7 @@ namespace CityGame.Life
     /// The thing in somebody's hand: small shapes made once per kind of item, in the material of the people. Others see it in the right hand, the player
     /// at the bottom of the own view. Also the flash of a shot.
     /// </summary>
-    public sealed class HeldModel
+    public sealed partial class HeldModel
     {
         private static readonly Dictionary<string, Mesh> Meshes = new Dictionary<string, Mesh>();
 
@@ -171,6 +171,11 @@ namespace CityGame.Life
             {
                 return;
             }
+            Sound(LifeSounds.For(item), 0.7f);
+        }
+
+        private void Sound(AudioClip clip, float volume)
+        {
             if (sound == null)
             {
                 sound = owner.gameObject.AddComponent<AudioSource>();
@@ -180,11 +185,12 @@ namespace CityGame.Life
                 sound.minDistance = 3f;
                 sound.rolloffMode = AudioRolloffMode.Linear;
             }
-            sound.PlayOneShot(LifeSounds.For(item), 0.7f);
+            sound.PlayOneShot(clip, volume);
         }
 
         public void Tick()
         {
+            TickBlow();
             if (kick <= 0f || hand == null || !owner.IsOwner)
             {
                 return;
@@ -343,6 +349,19 @@ namespace CityGame.Life
                     kit.Tapered(new Vector3(0f, -0.04f, 0f), Vector2.one * 0.019f, new Vector3(0f, 0.018f, 0f), Vector2.one * 0.019f, c);
                     kit.Tapered(new Vector3(0f, 0.018f, 0f), Vector2.one * 0.019f, new Vector3(0f, 0.034f, 0f), Vector2.one * 0.008f, light);
                     kit.Box(new Vector3(0f, 0.042f, 0f), new Vector3(0.018f, 0.016f, 0.018f), dark);
+                    break;
+                case "knife":
+                case "bat":
+                case "crowbar":
+                case "hammer":
+                case "rope":
+                case "gloves":
+                case "drill":
+                case "shotgun":
+                case "rifle":
+                case "carbine":
+                case "shells":
+                    WeaponShape(kit, def.icon, c, dark, light);
                     break;
                 case "cuffs":
                     kit.Box(new Vector3(-0.045f, 0f, 0f), new Vector3(0.07f, 0.07f, 0.012f), c);

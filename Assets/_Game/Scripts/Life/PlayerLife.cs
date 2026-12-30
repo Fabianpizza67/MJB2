@@ -94,6 +94,10 @@ namespace CityGame.Life
                 {
                     held.Act();
                 }
+                if (after.blow != before.blow)
+                {
+                    held.Blow(after.blowKind);
+                }
             }
         }
 

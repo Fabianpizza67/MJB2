@@ -35,6 +35,7 @@ namespace CityGame.Life
             BeginFreight();
             BeginMarket();
             BeginHomes();
+            BeginCrime();
         }
 
         partial void EndParts()
@@ -50,6 +51,7 @@ namespace CityGame.Life
             EndMarket();
             EndHomes();
             EndDrugs();
+            EndCrime();
             toldCustomers.Clear();
         }
 
@@ -57,6 +59,7 @@ namespace CityGame.Life
         {
             // A tractor crosses a square in less than a second.
             life.Farms.Step(Time.deltaTime);
+            life.Crime.Step();
         }
 
         partial void TickParts()
@@ -68,6 +71,7 @@ namespace CityGame.Life
             TickMarket();
             TickHomes();
             TickDrugs();
+            TickCrime();
             byte now = 0;
             for (int i = 0; i < life.Players.Count; i++)
             {

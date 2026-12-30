@@ -190,6 +190,14 @@ namespace CityGame.CarTrade
         }
 
         /// <summary>Why somebody has nothing to look for in this car, or null. The same for breaking in and for the wires.</summary>
+        /// <summary>Why nobody may break the windows of this car, or null. A car of somebody who is away is left alone.</summary>
+        public string WhyNotHarm(LifePlayer player, VehicleEntry car)
+        {
+            long owner = car.saved.ownerAccountId;
+            return life.IsNewHere(player.owner) ? "You are new here. Look around first." : owner == 0 || owner == player.owner ? null : life.IsNewHere(owner) ? "The owner is new here. Leave it alone."
+                : !life.Online(owner) || life.Crime.IsSafe(owner) ? "The owner had enough trouble. Leave it alone." : null;
+        }
+
         public string WhyNot(LifePlayer player, VehicleEntry car)
         {
             long owner = car.saved.ownerAccountId;

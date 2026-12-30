@@ -209,18 +209,59 @@ namespace CityGame.Town
             return null;
         }
 
-        /// <summary>Knocked down by a player. An officer of the town stays on their feet, but does remember it.</summary>
-        public void Struck(TownAgent a, LifePlayer by, string cause)
+        /// <summary>
+        /// Something a player did to somebody of the town. A few punches only make them run; anything harder knocks them down, and a weapon can be the end of
+        /// them. An officer of the town stays on their feet, but does remember it.
+        /// </summary>
+        public void Struck(TownAgent a, LifePlayer by, string cause, float damage, bool fist)
         {
-            if (a.look.kind == TownKind.Person)
+            if (a.look.kind != TownKind.Person)
             {
-                Fall(a, Vector3.zero, Clock());
+                a.Emote(Emotes.ShakeHead);
+                life.TownCrime("assault", a.now.at, by.owner, cause);
+                return;
+            }
+            if (fist && ++a.punches < PunchesToFall)
+            {
+                if (a.punches == 1)
+                {
+                    life.TownCrime("assault", a.now.at, by.owner, cause);
+                }
+                if (a.walk.state != WalkState.Flee)
+                {
+                    Leave(a, a.walk);
+                    a.walk.state = WalkState.Flee;
+                }
+                a.walk.danger = life.Where(by.client) ?? a.now.at;
+                a.walk.until = Clock() + 8d;
+                return;
+            }
+            a.punches = 0;
+            Fall(a, Vector3.zero, Clock());
+            if (!fist && random.NextDouble() * 100d < damage)
+            {
+                life.Crime.Killed(by, a.now.at, 0, cause);
             }
             else
             {
-                a.Emote(Emotes.ShakeHead);
+                life.TownCrime("assault", a.now.at, by.owner, cause);
             }
-            life.TownCrime("assault", a.now.at, by.owner, cause);
+        }
+
+        private const int PunchesToFall = 7;
+
+        /// <summary>Somebody of the town whose body is at this point, or null.</summary>
+        public TownAgent PersonAt(Vector3 at, float metres)
+        {
+            for (int i = 0; i < agents.Count; i++)
+            {
+                TownAgent a = agents[i];
+                if (a.look.IsPerson && a.walk != null && a.walk.state != WalkState.Down && a.walk.state != WalkState.Bed && at.y > a.now.at.y && at.y < a.now.at.y + 1.9f && Flat(a.now.at, at) < metres * metres)
+                {
+                    return a;
+                }
+            }
+            return null;
         }
 
         // ---------------------------------------------------------------- help

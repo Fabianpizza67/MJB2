@@ -45,6 +45,15 @@ namespace CityGame.Life.Scene
             Shown[id] = go;
         }
 
+        /// <summary>A thing that is still in the air lies there already, but is not to be seen yet.</summary>
+        public static void Seen(long id, bool on)
+        {
+            if (Shown.TryGetValue(id, out GameObject go) && go != null && go.activeSelf != on)
+            {
+                go.SetActive(on);
+            }
+        }
+
         public static void Hide(long id)
         {
             if (Shown.TryGetValue(id, out GameObject go))

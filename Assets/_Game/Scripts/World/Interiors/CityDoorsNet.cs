@@ -45,6 +45,9 @@ namespace CityGame.World.Interiors
 
         public static IDoorLocks Locks { get; set; }
 
+        /// <summary>A door that was broken open: it stays open until it is repaired.</summary>
+        public static System.Func<int, bool> BrokenDoor { get; set; }
+
         /// <summary>The same question for the cells and staff doors of the police and the prison. Without it they stay shut.</summary>
         public static IDoorLocks LawLocks { get; set; }
 
@@ -55,6 +58,7 @@ namespace CityGame.World.Interiors
         private static void ResetOnPlay()
         {
             Locks = null;
+            BrokenDoor = null;
             LawLocks = null;
             ShopLocks = null;
         }
@@ -115,6 +119,14 @@ namespace CityGame.World.Interiors
             if (door.kind == DoorKind.Lift)
             {
                 return open.Value.Get(index) ? null : LiftsNow.Call(door);
+            }
+            if (BrokenDoor != null && BrokenDoor(index))
+            {
+                if (!open.Value.Get(index))
+                {
+                    ServerOpen(door);
+                }
+                return "This door is broken. It does not shut any more.";
             }
             if (open.Value.Get(index))
             {
@@ -220,7 +232,7 @@ namespace CityGame.World.Interiors
                     continue;
                 }
                 DoorSpec door = DoorPlan.All[i];
-                if (door.kind == DoorKind.Lift)
+                if (door.kind == DoorKind.Lift || BrokenDoor != null && BrokenDoor(i))
                 {
                     continue;
                 }

@@ -136,7 +136,7 @@ namespace CityGame.Life.EditorTools
             {
                 MoneyNumbers.Entry e = all[i];
                 double file = e.get();
-                double other = file >= 2d ? file - 1d : file + 1d;
+                double other = file >= 2d || file + 1d > e.most ? file - 1d : file + 1d;
                 rig.life.TownRules.Set("test", e.name, other.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture));
                 bool ok = names.Add(e.name) && e.name.Length <= MoneyNumbers.LongestName && Math.Abs(e.get() - other) < 0.006d;
                 rig.life.TownRules.Set("test", e.name, "file");

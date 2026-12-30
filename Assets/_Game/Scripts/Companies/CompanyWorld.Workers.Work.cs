@@ -130,7 +130,7 @@ namespace CityGame.Companies
             {
                 WorkerRecipe r = Workers.recipes[i];
                 ItemDef def = r.company == c.type.id && r.needs.Length > 0 ? Items.Find(r.product) : null;
-                if (def == null || def.police)
+                if (def == null || def.police || def.contraband)
                 {
                     continue;
                 }

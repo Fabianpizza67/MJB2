@@ -83,6 +83,17 @@ namespace CityGame.Housing
             {
                 return "Stand at the front door first.";
             }
+            return WhyNoHarm(player, h.number) ?? life.Blocked(player.client);
+        }
+
+        /// <summary>Why nobody may break into this home now, or break something of it: who is new or away is left alone. Null when it is possible.</summary>
+        public string WhyNoHarm(LifePlayer player, int number)
+        {
+            Home h = Look(number);
+            if (h.Lives(player.owner) || h.Empty)
+            {
+                return null;
+            }
             if (player.duty.Length > 0)
             {
                 return "Not while you are at work.";
@@ -94,6 +105,10 @@ namespace CityGame.Housing
             if (life.IsNewHere(h.Head) || h.mates.Exists(life.IsNewHere))
             {
                 return "The people who live here are new in the city. Leave it alone.";
+            }
+            if (RaidOf(player, h.number) != null)
+            {
+                return null;
             }
             if (pickAgain.TryGetValue(player.owner, out DateTime again) && again > life.Now())
             {
@@ -109,7 +124,41 @@ namespace CityGame.Housing
             {
                 return "Nobody is home, and the shutters are down. There is no way in today.";
             }
-            return life.Blocked(player.client);
+            return null;
+        }
+
+        /// <summary>The door or a window at the street gave way: the same few minutes inside as after picking the lock, but everybody heard it.</summary>
+        public string ForcedIn(LifePlayer player, int number)
+        {
+            Home h = HomeAt(number);
+            return h.Empty || h.Lives(player.owner) || RaidOf(player, number) != null ? "It is open." : BrokenIn(player, h);
+        }
+
+        /// <summary>The piece of furniture that stands at this point, or null.</summary>
+        public HomePiece PieceAt(int number, UnityEngine.Vector3 world)
+        {
+            HomeSpot spot = HomeBook.Of(number);
+            if (spot == null)
+            {
+                return null;
+            }
+            UnityEngine.Vector3 p = spot.building.Local(world);
+            Home h = HomeAt(number);
+            for (int i = 0; i < h.pieces.Count; i++)
+            {
+                HomePiece one = h.pieces[i];
+                FurnitureDesign d = one.state == PieceState.Placed ? FurnitureBook.Of(one.item) : null;
+                if (d == null)
+                {
+                    continue;
+                }
+                UnityEngine.Vector3 q = UnityEngine.Quaternion.Euler(0f, -one.turn, 0f) * new UnityEngine.Vector3(p.x - one.x, 0f, p.z - one.z);
+                if (UnityEngine.Mathf.Abs(q.x) < d.width * 0.5f + 0.1f && UnityEngine.Mathf.Abs(q.z) < d.depth * 0.5f + 0.1f && p.y < d.height + 0.25f)
+                {
+                    return one;
+                }
+            }
+            return null;
         }
 
         private MenuPage PickPage(LifePlayer player, Home h)

@@ -40,6 +40,11 @@ namespace CityGame.Characters.Animation
         public sbyte limp;
         /// <summary>With an oar or a wheel in the hands: where these are now.</summary>
         public float arms;
+        /// <summary>On a wall, a ladder or a drainpipe.</summary>
+        public bool climbing;
+        /// <summary>Counts up with every punch, stroke, throw and reload, and which of them it was.</summary>
+        public byte blow;
+        public Crime.BlowKind blowKind;
     }
 
     /// <summary>
@@ -53,6 +58,7 @@ namespace CityGame.Characters.Animation
         private const byte Sprint = 2;
         private const byte Rising = 4;
         private const byte Falling = 8;
+        private const byte Climbing = 16;
         /// <summary>Always set by the server, so an all-zero pack means "nothing received yet".</summary>
         private const byte Valid = 128;
         public const float RisingSpeed = 0.5f;
@@ -70,7 +76,8 @@ namespace CityGame.Characters.Animation
                 forward = Quantize(velocity.y),
                 side = Quantize(velocity.x),
                 flags = (byte)(Valid | (grounded ? Grounded : 0) | (sprint ? Sprint : 0)
-                    | (!grounded && verticalVelocity > RisingSpeed ? Rising : 0) | (!grounded && verticalVelocity < FallingSpeed ? Falling : 0)),
+                    | (!grounded && verticalVelocity > RisingSpeed ? Rising : 0) | (!grounded && verticalVelocity < FallingSpeed ? Falling : 0)
+                    | (Player.Movement.ClimbRules.IsClimbing(verticalVelocity, grounded) ? Climbing : 0)),
                 pitch = PackPitch(pitchDegrees)
             };
         }
@@ -102,6 +109,7 @@ namespace CityGame.Characters.Animation
             inputs.grounded = IsGrounded;
             inputs.sprint = IsSprinting;
             inputs.lookPitch = Pitch;
+            inputs.climbing = (flags & Climbing) != 0;
         }
 
         public uint ToUInt()

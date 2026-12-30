@@ -58,6 +58,9 @@ namespace CityGame.Life
         /// <summary>The invented drugs: labs, selling, addiction and what the police does about it.</summary>
         public CityGame.Drugs.DrugWorld Drugs { get; private set; }
 
+        /// <summary>Fighting, guns, robberies, evidence and dirty money.</summary>
+        public CityGame.Crime.CrimeWorld Crime { get; private set; }
+
         /// <summary>The tax on what somebody earns on a day.</summary>
         public IncomeTax Tax { get; private set; }
 
@@ -103,6 +106,7 @@ namespace CityGame.Life
             Transit = new CityGame.Transit.TransitWorld(this);
             Races = new RaceWorld(this, data);
             Town = new CityGame.Town.TownWorld(this);
+            Crime = new CityGame.Crime.CrimeWorld(this, data);
         }
 
         partial void OnJoin(LifePlayer player)
@@ -115,10 +119,12 @@ namespace CityGame.Life
             Papers.Join(player);
             Boats.Join(player);
             Haul.Join(player);
+            Crime.Join(player);
         }
 
         partial void OnLeave(LifePlayer player)
         {
+            Crime.Leave(player);
             Medical.Leave(player);
             Drugs.Leave(player);
             Hailing.Leave(player);
@@ -163,6 +169,7 @@ namespace CityGame.Life
             Races.Second();
             Drugs.Second();
             Medical.Second();
+            Crime.Second();
             Town.RidesSecond();
         }
 

@@ -265,7 +265,7 @@ namespace CityGame.Life
 
         // ---------------------------------------------------------------- the crime log and the police
 
-        private void WriteCrime(string kind, Vector3? where, long actor, long victim, string detail)
+        internal void WriteCrime(string kind, Vector3? where, long actor, long victim, string detail)
         {
             Vector3 at = where ?? Vector3.zero;
             Crime crime = new Crime { id = nextLawId++, at = Now(), kind = kind, x = at.x, z = at.z, actor = actor, victim = victim, detail = Cut(detail, 160) };
@@ -283,7 +283,7 @@ namespace CityGame.Life
         }
 
         /// <summary>A message on the radio of every officer at work.</summary>
-        private void AlertPolice(string text)
+        internal void AlertPolice(string text)
         {
             for (int i = 0; i < list.Count; i++)
             {

@@ -67,7 +67,7 @@ namespace CityGame.Life
             {
                 return false;
             }
-            Town.Struck(target, player, cause);
+            Town.Struck(target, player, cause, 0f, false);
             return true;
         }
     }

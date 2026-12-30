@@ -46,8 +46,13 @@ namespace CityGame.Life
         {
             new PriceEntry { item = "bread_roll", cents = 60 }, new PriceEntry { item = "sandwich", cents = 260 }, new PriceEntry { item = "apple", cents = 45 },
             new PriceEntry { item = "cheese", cents = 240 }, new PriceEntry { item = "water", cents = 65 }, new PriceEntry { item = "soda", cents = 110 },
-            new PriceEntry { item = "milk", cents = 125 }, new PriceEntry { item = "backpack", cents = 1500 }
+            new PriceEntry { item = "milk", cents = 125 }, new PriceEntry { item = "backpack", cents = 1500 },
+            new PriceEntry { item = "hammer", cents = 1200 }, new PriceEntry { item = "crowbar", cents = 1900 }, new PriceEntry { item = "bat", cents = 2200 },
+            new PriceEntry { item = "rope", cents = 600 }, new PriceEntry { item = "gloves", cents = 900 }
         };
+
+        /// <summary>What a list in a file from before build 28 misses. Take one off the shelf with a price of 0.</summary>
+        public static readonly string[] NewTools = { "hammer", "crowbar", "bat", "rope", "gloves" };
 
         public int max_per_purchase = 10;
 
@@ -106,6 +111,12 @@ namespace CityGame.Life
             new OffenceEntry { id = NoTruckLicence, name = "Driving a truck without a truck licence", cents = 15000 },
             new OffenceEntry { id = NoFreightPapers, name = "A load without papers", cents = 7500 },
             new OffenceEntry { id = "cargo_theft", name = "Stealing a load", cents = 20000, serious = true },
+            new OffenceEntry { id = "murder", name = "Killing somebody", cents = 35000, serious = true },
+            new OffenceEntry { id = "bank_robbery", name = "Robbing the bank", cents = 35000, serious = true },
+            new OffenceEntry { id = "captive", name = "Holding somebody captive", cents = 25000, serious = true },
+            new OffenceEntry { id = "hijacking", name = "Forcing a driver out of a vehicle", cents = 25000, serious = true },
+            new OffenceEntry { id = "vandalism", name = "Breaking things of somebody else", cents = 7500 },
+            new OffenceEntry { id = "dirty_money", name = "Having stolen money", cents = 15000, serious = true },
             new OffenceEntry { id = "false_call", name = "Calling 112 for nothing", cents = 10000 },
             new OffenceEntry { id = "unpaid_fine", name = "Not paying a fine", cents = 0, serious = true }
         };
@@ -187,6 +198,9 @@ namespace CityGame.Life
         public EmergencyRules emergency = new EmergencyRules();
         public BootRules boot = new BootRules();
         public HaulRules haul = new HaulRules();
+        public CombatRules combat = new CombatRules();
+        public GunList guns = new GunList();
+        public CrimeRules crime = new CrimeRules();
 
         public static LifeConfig Parse(string json)
         {
@@ -279,6 +293,10 @@ namespace CityGame.Life
             care.Limit();
             transport.Limit();
             drugs.Limit();
+            combat.Limit();
+            guns.Limit();
+            crime.Limit();
+            AddNewGoods();
             AddNewOffences();
             for (int i = 0; law.offences != null && i < law.offences.Length; i++)
             {
@@ -300,6 +318,20 @@ namespace CityGame.Life
                 }
             }
             law.offences = all.Count == had ? law.offences : all.ToArray();
+        }
+
+        /// <summary>The same for the shelves of the supermarket: the tools of build 28.</summary>
+        private void AddNewGoods()
+        {
+            System.Collections.Generic.List<PriceEntry> all = new System.Collections.Generic.List<PriceEntry>(shops.supermarket ?? new PriceEntry[0]);
+            foreach (PriceEntry one in new ShopRulesConfig().supermarket)
+            {
+                if (System.Array.IndexOf(ShopRulesConfig.NewTools, one.item) >= 0 && !all.Exists(p => p.item == one.item))
+                {
+                    all.Add(one);
+                }
+            }
+            shops.supermarket = all.ToArray();
         }
 
         private static void LimitPrices(PriceEntry[] list)

@@ -150,6 +150,15 @@ namespace CityGame.Life
             return true;
         }
 
+        /// <summary>Changes only the mark of what is in a place: the rounds in a gun.</summary>
+        public void SetMark(int slot, int sign, LifeChange change)
+        {
+            if (slot >= 0 && slot < Most && item[slot] != null)
+            {
+                Set(slot, item[slot], count[slot], sign, change);
+            }
+        }
+
         /// <summary>Everything that went off becomes spoiled food in its place. True when there was any.</summary>
         public bool Spoil(int nowMinute, LifeChange change)
         {

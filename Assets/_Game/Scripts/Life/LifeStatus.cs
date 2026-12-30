@@ -16,6 +16,9 @@ namespace CityGame.Life
         /// <summary>A plate for a guest in both hands; <see cref="item"/> is what lies on it.</summary>
         public const byte PlateFlag = 32;
 
+        /// <summary>Both arms in front of the face.</summary>
+        public const byte BlockFlag = 64;
+
         /// <summary>0 nobody.</summary>
         public ulong escortPlusOne;
 
@@ -28,6 +31,10 @@ namespace CityGame.Life
 
         /// <summary>Counts up with every shot or stroke, so everybody sees and hears it.</summary>
         public byte action;
+
+        /// <summary>The same for a punch, a stroke, a throw and reloading; <see cref="blowKind"/> says which.</summary>
+        public byte blow;
+        public CityGame.Crime.BlowKind blowKind;
 
         /// <summary>How the body is: see the Marks below.</summary>
         public byte marks;
@@ -57,6 +64,9 @@ namespace CityGame.Life
         /// <summary>Not a crate in the arms but a pallet on a pallet truck.</summary>
         public const byte PalletMark = 16;
 
+        /// <summary>Tied up with a rope.</summary>
+        public const byte TiedMark = 32;
+
         public bool Has(byte flag) => (flags & flag) != 0;
         public bool Marked(byte mark) => (marks & mark) != 0;
 
@@ -72,7 +82,7 @@ namespace CityGame.Life
                 {
                     return escortPlusOne != 0 ? Stance.Bed : Stance.Down;
                 }
-                if (Has(CuffedFlag))
+                if (Has(CuffedFlag) || Marked(TiedMark))
                 {
                     return Stance.Cuffed;
                 }
@@ -84,17 +94,22 @@ namespace CityGame.Life
                 {
                     return Stance.HandsUp;
                 }
+                if (Has(BlockFlag))
+                {
+                    return Stance.Block;
+                }
                 ItemDef held = item == 0 ? null : Items.At(item - 1);
-                return held != null && (held.id == Items.Pistol || held.id == Items.Taser || held.id == Items.Radar) ? Stance.Aim : Stance.None;
+                return held == null ? Stance.None : CityGame.Crime.Weapons.IsLong(held.id) ? Stance.LongGun
+                    : held.id == Items.Pistol || held.id == Items.DockPistol || held.id == Items.Taser || held.id == Items.Radar ? Stance.Aim : Stance.None;
             }
         }
 
         /// <summary>See PlayerController.Pace.</summary>
-        public float Pace => Has(DownFlag) || bed != 0 ? 0f : (Has(CuffedFlag) ? 0.5f : Has(CrateFlag) ? 0.55f : Has(HandsUpFlag) ? 0.6f : 1f) * (1f + paceChange * 0.01f);
+        public float Pace => Has(DownFlag) || bed != 0 ? 0f : (Has(CuffedFlag) ? 0.5f : Marked(TiedMark) ? 0f : Has(BlockFlag) ? 0.65f : Has(CrateFlag) ? 0.55f : Has(HandsUpFlag) ? 0.6f : 1f) * (1f + paceChange * 0.01f);
 
         public bool Equals(LifeStatus other)
         {
-            return escortPlusOne == other.escortPlusOne && item == other.item && flags == other.flags && uniform == other.uniform && action == other.action
+            return escortPlusOne == other.escortPlusOne && item == other.item && flags == other.flags && uniform == other.uniform && action == other.action && blow == other.blow && blowKind == other.blowKind
                 && marks == other.marks && paceChange == other.paceChange && wounds == other.wounds && bed == other.bed
                 && rideId == other.rideId && rideSeat == other.rideSeat;
         }
