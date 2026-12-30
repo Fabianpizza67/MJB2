@@ -192,7 +192,7 @@ namespace CityGame.Town
                 }
                 Vector3 eye = w.at + Vector3.up * w.eye;
                 Vector3 way = Quaternion.Euler(w.pitch, w.yaw, 0f) * Vector3.forward;
-                float nearest = Physics.Raycast(eye, way, out RaycastHit hit, range, VehiclePhysicsWorld.Mask, QueryTriggerInteraction.Ignore) ? hit.distance : range;
+                float nearest = LifeAim.Solid(eye, way, range, out RaycastHit hit) ? hit.distance : range;
                 TownAgent best = null;
                 for (int k = 0; k < agents.Count; k++)
                 {

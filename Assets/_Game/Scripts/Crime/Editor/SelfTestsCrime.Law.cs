@@ -13,6 +13,7 @@ namespace CityGame.Crime.EditorTools
             Frisked();
             HeldByCitizen();
             Shot();
+            Bodies();
         }
 
         private static LifeRig Sure()
@@ -95,6 +96,25 @@ namespace CityGame.Crime.EditorTools
             rig.Pass(2f);
             Check(!bob.tied, "and ends by itself when the police does not come");
             LifeDatabase.Same("holding somebody", rig);
+        }
+
+        /// <summary>On a real server every player has a solid shape: it must not stop the line that looks for the player.</summary>
+        private static void Bodies()
+        {
+            Vector3 far = new Vector3(0f, 500f, 0f);
+            GameObject body = new GameObject("Body");
+            GameObject wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            body.transform.position = far + Vector3.forward * 1.2f;
+            CharacterController shape = body.AddComponent<CharacterController>();
+            shape.center = Vector3.up * 0.9f;
+            shape.height = 1.8f;
+            wall.transform.position = far + new Vector3(0f, 1.6f, 4f);
+            Physics.SyncTransforms();
+            Vector3 eye = far + Vector3.up * 1.5f;
+            Check(LifeAim.Solid(eye, Vector3.forward, 10f, out RaycastHit hit) && hit.collider.gameObject == wall, "a line to a body goes through the shape of a player and stops at the wall");
+            Check(LifeAim.Along(eye, Vector3.forward, body.transform.position, 2f) > 0f && !LifeAim.Solid(eye, Vector3.forward, 2f, out _), "so a punch at arm's length lands");
+            Object.DestroyImmediate(body);
+            Object.DestroyImmediate(wall);
         }
 
         private static void Shot()

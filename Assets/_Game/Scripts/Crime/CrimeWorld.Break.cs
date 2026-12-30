@@ -76,7 +76,7 @@ namespace CityGame.Crime
             {
                 case BreakKind.Window:
                     IslandBuilding[] all = IslandData.Current.buildings;
-                    if (place < 0 || place >= all.Length || part < 0 || part >= WindowPlan.Of(all[place]).Count)
+                    if (place < 0 || place >= all.Length || part < 0 || part >= WindowPlan.AllOf(all[place]).Count)
                     {
                         return false;
                     }

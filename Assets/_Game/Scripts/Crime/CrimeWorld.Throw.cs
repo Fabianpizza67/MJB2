@@ -92,7 +92,7 @@ namespace CityGame.Crime
             for (seconds = 0f; seconds < FlySeconds; seconds += FlyStep)
             {
                 Vector3 step = speed * FlyStep;
-                if (Physics.Raycast(at, step.normalized, out hit, step.magnitude, VehiclePhysicsWorld.Mask, QueryTriggerInteraction.Ignore))
+                if (LifeAim.Solid(at, step.normalized, step.magnitude, out hit))
                 {
                     return hit.point + hit.normal * 0.15f;
                 }

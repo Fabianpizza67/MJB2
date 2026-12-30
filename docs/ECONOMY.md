@@ -176,3 +176,25 @@ food itself pays less for its goods and can earn somewhat more than 600. That wa
 - **An older `life.config.json` on the server keeps its own numbers.** Blocks that are in it (for example `jobs`, `shops` or `housing`) win over the new ones above. Take the blocks out, or copy the new ones from
   `server/life.config.example.json`. The same goes for numbers that were changed in F10 before: `townrules` shows them.
 - **Taxes:** `income_tax_percent`, `income_tax_free_euros` and the sales tax are town rules, ready for a council.
+
+## Crime (build 28)
+
+| What | Euros |
+|---|---|
+| Hammer, crowbar, baseball bat, rope, work gloves (shop) | 12, 19, 22, 6, 9 |
+| At the docks: knife, rope, gloves, heavy drill | 25, 9, 15, 450 |
+| At the docks: dock pistol, shotgun, rifle, carbine | 950, 1,800, 2,600, 4,200 |
+| 12 pistol rounds, 8 shells, 12 rifle rounds | 30, 32, 60 |
+| Selling a gun to him | 30% of the price |
+| Repair of a window, a door, furniture | 15, 25, 8% of the price |
+| Hold-up of somebody of the town | 8 to 45, every 4 minutes at most |
+| Register of a shop of the town | 80 to 200, that shop once an hour, that robber once in two hours |
+| Register of a player's shop | 25% of the sales of today, at most 300 |
+| The vault of the bank | 1,800 to 3,200 for the whole team, once in 24 hours |
+| Cleaning stolen money | 25% is lost, 400 at a time, 1,500 a day |
+| Fines: killing, the bank | 350 |
+| Fines: captive, forcing a driver out | 250 |
+| Fines: stolen money, breaking things | 150, 75 |
+
+The bank gives a team of two about 900 to 1,600 each, minus 450 for the drill and a quarter to make it clean: some days of work, against a day of waiting, eight officers and an hour in prison. That is a guess and was not simulated.
+The rules start with `combat_`, `guns_` and `crime_`.

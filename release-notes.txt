@@ -1,8 +1,10 @@
-- Complete trucks with a trailer drive through the city and the polder: box, fridge, flatbed and tank. They swing wide in a bend, so keep some room
-- Tractors are back on the road, mostly outside the city
-- No more loose trailers, forklifts or strange black shapes in the traffic
-- Real people sit at the wheel of town cars, police cars, ambulances, buses, trucks and tractors
-- Your head follows where you look, in every seat, and others see it
-- The ambulance has an open cab with real windows
-- Town cars no longer block a crossing or drive through red after a short street
-- People no longer stop for a chat in the middle of the road, and cyclists no longer get stuck at the lights in the city centre
+- Fight with your fists: the right mouse button to punch, left Ctrl to block, B to throw what is in your hand
+- Climb fences, walls, low roofs, ladders and drainpipes: walk against them and hold the jump key
+- Windows, doors, street lamps, bins and furniture can break. Repairing your own costs little
+- New tools in the supermarket, and a man at the docks who sells more than he should. R reloads
+- Aim at somebody to hold them up. Hands up is Z. You only lose the cash you carry and one thing, never money in the bank
+- Rob a register, crack a safe, stop a truck, or rob the bank together. All of it is dangerous
+- Cameras, witnesses, fingerprints and DNA tell the police who it was. The worse the crime, the more police
+- Stolen money is not welcome at the bank
+- New players are safe in their first hour, and a victim is left alone for five minutes
+- Fixed: cars and bikes that got stuck at a pole near the Bloemstraat

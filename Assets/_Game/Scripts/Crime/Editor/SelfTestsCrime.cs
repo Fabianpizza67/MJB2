@@ -281,9 +281,12 @@ namespace CityGame.Crime.EditorTools
             // Every front door and window can be found from its own place, and nothing else than itself.
             int doors = 0;
             int windows = 0;
+            int houses = 0;
             for (int i = 0; i < IslandData.Current.buildings.Length; i++)
             {
-                List<WindowPlan.Spot> all = WindowPlan.Of(IslandData.Current.buildings[i]);
+                List<WindowPlan.Spot> all = WindowPlan.AllOf(IslandData.Current.buildings[i]);
+                string kind = IslandData.Current.buildings[i].kind;
+                houses += all.Count == 0 && (kind == "canal" || kind == "row" || kind == "canalhome" || kind == "rowhome" || kind == "shop") ? 1 : 0;
                 if (all.Count > 0)
                 {
                     BreakSpot w = BreakSpots.OfWindow(i, 0);
@@ -299,6 +302,7 @@ namespace CityGame.Crime.EditorTools
                     doors += BreakSpots.Door(d.at + Vector3.up, out BreakSpot found) && found.Same(d) ? 0 : 1;
                 }
             }
+            Check(houses == 0, "every house and shop has windows that can break (" + houses + " do not)");
             Check(windows == 0 && doors == 0, "a stroke finds the right window (" + windows + " wrong) and door (" + doors + " wrong)");
             // The window of a home is for whoever lives there to repair.
             int number = 0;

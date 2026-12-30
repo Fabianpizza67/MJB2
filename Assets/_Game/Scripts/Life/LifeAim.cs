@@ -17,6 +17,28 @@ namespace CityGame.Life
         /// <summary>Degrees that the next look is off, set by a gun just before it asks who is hit.</summary>
         public static float Spread { get; set; }
 
+        private static readonly RaycastHit[] Hits = new RaycastHit[24];
+
+        /// <summary>
+        /// The first wall, car or thing on a line. The solid shapes of players do not count, the own one either: bodies are measured by <see cref="Along"/>, and
+        /// their shape would stop the line just before the body that it should find.
+        /// </summary>
+        public static bool Solid(Vector3 from, Vector3 way, float range, out RaycastHit hit)
+        {
+            hit = default;
+            int count = Physics.RaycastNonAlloc(from, way, Hits, range, VehiclePhysicsWorld.Mask, QueryTriggerInteraction.Ignore);
+            float nearest = float.MaxValue;
+            for (int i = 0; i < count; i++)
+            {
+                if (Hits[i].distance < nearest && !(Hits[i].collider is CharacterController))
+                {
+                    nearest = Hits[i].distance;
+                    hit = Hits[i];
+                }
+            }
+            return nearest < float.MaxValue;
+        }
+
         public static bool Eye(ulong clientId, out Vector3 from, out Vector3 way)
         {
             from = way = Vector3.zero;
@@ -61,7 +83,7 @@ namespace CityGame.Life
             {
                 return -1f;
             }
-            float free = Physics.Raycast(from, way, out RaycastHit hit, range, VehiclePhysicsWorld.Mask, QueryTriggerInteraction.Ignore) ? hit.distance : range;
+            float free = Solid(from, way, range, out RaycastHit hit) ? hit.distance : range;
             return Along(from, way, feet, free);
         }
 
@@ -72,7 +94,7 @@ namespace CityGame.Life
                 return ulong.MaxValue;
             }
             ulong best = ulong.MaxValue;
-            float nearest = Physics.Raycast(from, way, out RaycastHit hit, range, VehiclePhysicsWorld.Mask, QueryTriggerInteraction.Ignore) ? hit.distance : range;
+            float nearest = Solid(from, way, range, out RaycastHit hit) ? hit.distance : range;
             foreach (NetworkClient other in NetworkManager.Singleton.ConnectedClientsList)
             {
                 if (other.PlayerObject == null || other.ClientId == clientId)
@@ -93,7 +115,7 @@ namespace CityGame.Life
         public static bool Look(ulong clientId, float range, out RaycastHit hit)
         {
             hit = default;
-            return Eye(clientId, out Vector3 from, out Vector3 way) && Physics.Raycast(from, way, out hit, range, VehiclePhysicsWorld.Mask, QueryTriggerInteraction.Ignore);
+            return Eye(clientId, out Vector3 from, out Vector3 way) && Solid(from, way, range, out hit);
         }
 
         /// <summary>Somebody has another in front of them.</summary>
@@ -126,7 +148,7 @@ namespace CityGame.Life
                 float distance = to.magnitude;
                 // A little wider far away: a radar gun is not a sniper rifle.
                 if (distance < nearest && Vector3.Angle(way, to) < Mathf.Max(3f, Mathf.Atan2(1.6f, distance) * Mathf.Rad2Deg)
-                    && (!Physics.Raycast(from, to / distance, out RaycastHit hit, distance - 3f, VehiclePhysicsWorld.Mask, QueryTriggerInteraction.Ignore)))
+                    && (!Solid(from, to / distance, distance - 3f, out RaycastHit hit)))
                 {
                     nearest = distance;
                     best = car;

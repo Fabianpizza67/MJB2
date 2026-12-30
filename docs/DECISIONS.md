@@ -3824,7 +3824,7 @@ Not published and not deployed. This replaces "Complete trucks or none: none" an
 - A car that turned into a street shorter than itself kept the crossing behind it for ever and then drove through every red light. It now lets go of it.
 - People on both sides of a street could meet for a chat in the middle of the road, and everybody waited for them. They now only do that where no cars drive.
 - Cyclists who went straight on at the crossing in the middle of the city looked 42 cm to the side, and a pole stands 38 cm beside their lane. They stopped there and blocked the crossing. A bike now looks as wide as it is.
-- **Left as it is:** the bend from lane 74 to 149, near (321, -62), goes past a pole that is too close. Cars and bikes stop there until they are taken away or go through it. Semis do not come there. It needs another bend or another place for the pole.
+- **Left as it is (repaired in build 28):** the bend from lane 74 to 149, near (321, -62), goes past a pole that is too close. Cars and bikes stop there until they are taken away or go through it. Semis do not come there. It needs another bend or another place for the pole.
 
 ### Checked
 
@@ -3839,3 +3839,64 @@ Not published and not deployed. This replaces "Complete trucks or none: none" an
 - **On the live server:** accounts, money, shops, homes, apartments, companies and the 21 cars are the same as before; 138 of 142 tables are identical and the others only changed in times and logs. Every admin address refuses a request without a key or with a wrong one, the paired phone is still known, and a client with protocol 29 is told to update.
 - **Rollback copies:** see SERVER.md. `game.old` became `kept-protocol28-gameold`, `previous5` became `kept-protocol25-build20`, and the oldest nightly was renamed to `kept-city-20261228-193734.sql.gz`. The clients of build 26 are in `Builds\Build-26-kept`.
 - **Not tested:** logging in to the live server with build 27, the update from build 26 by the button, the Mac and Linux clients, the admin app on a phone, and everything under "Not tried" above.
+
+## Build 28: fighting, weapons, crimes and what the police does about them (decisions made while unattended)
+
+Protocol 31, migration 042. The code is in `Assets/_Game/Scripts/Crime` (`CrimeWorld`, one file for each subject) with small hooks in the parts that were there. The numbers are the blocks `combat`, `guns` and `crime` of `life.config.json`, and all of them are in F10.
+
+### Body and world
+
+- **One place decides who may hurt whom:** `CrimeWorld.WhyNot`. Not by somebody new, not against somebody new, and not against somebody who was a victim in the last five minutes. Whoever does something wrong loses their own protection.
+- **Fighting has no health bar of its own.** Every hit goes to the medical part, with wounds and the hospital that were there. Nobody dies for good. Many punches knock somebody down for a few seconds.
+- **Climbing is part of walking,** so it is decided on the server and by the client with the same rule. Drainpipes and ladders are marked places. A drainpipe goes to the other corner of the house when a street sign stands in front of it.
+- **Throwing** gives a thing that lies on the ground afterwards: it is never copied and never lost.
+- **Breaking:** the town repairs its own things after 12 minutes. A window of a player costs 15 and a door 25, furniture 8% of its price. A broken door does not close.
+- **Blood** is one dark spot that dries up in a minute. `combat_blood_seconds 0` switches it off.
+
+### Weapons
+
+- **Names and shapes are our own:** dock pistol, Dorsman pump shotgun, Heidhoorn hunting rifle, Veldhark K7 carbine. Built in code, like everything in the hand.
+- **The dealer is the man who was already at the docks,** with more rows. One gun a day for each person, cash only, stolen money welcome.
+- **Officers of the town fall after a few hits with a weapon** and then somebody can take the pistol once. A player who is an officer loses it in a hold-up; it then becomes a dock pistol, so police things never get into the market.
+- **Carrying:** one long gun, two pistols, 96 rounds of one kind.
+
+### Crimes
+
+- **A hold-up is aiming at somebody.** People of the town put their hands up or run. A player chooses: only with the hands up is there a row "Rob them".
+- **The victim loses carried cash and one thing,** never bank money. Below 50 euros it is 10% and no thing.
+- **A rope holds for 30 minutes at most** and is stored, so logging out does not help. The punch key struggles. Somebody who is tied can be led along. In a cell the rope is off.
+- **The register of a player's shop** holds 25% of the sales of that day, at most 300, and only while somebody of the shop is in the city. So nobody finds an empty company in the morning.
+- **Safes** ask six numbers, each within 0.16 seconds. Two mistakes close it for 20 hours. Only while somebody of the home is in the city, and at most 35% of the things.
+- **The bank:** two people or more, a heavy drill that is worn out afterwards, about four minutes, and the drill gets stuck. The money is the bank's own: accounts of players are not involved anywhere in that code. The vault waits 24 hours from the start of the drilling, also after a restart.
+- **One counter in the bank became an opening for the staff,** because there was no way to the vault.
+- **Forcing a driver out** is for trucks, vans and semis with a load only. A car can already be stolen. A semi of the town gives some cash and four things.
+
+### Police
+
+- **What they know:** a camera (70%, in and at shops, the bank and public buildings, and at the grey boxes along the road) and a witness (40%) recognise somebody at once. Fingerprints (60%, not with gloves) and DNA (45%) stay on the place for 45 minutes and have to be found by an officer who is a player: people menu, "Look for traces here".
+- **With a name** every patrol that sees that person acts. It is also in the file on the tablet. An arrest closes the case and removes the evidence. Without an arrest it goes away after 14 days.
+- **Levels:** 1 to 4 as before. New are 5 (somebody killed, or the bank) with eight officers at once, and 6, the army.
+- **The police shoot** only at somebody with a gun in the hand, on foot, from level 4, after a warning and four seconds. Their bullets do 60% of the damage. Putting the gun away or the hands up stops it.
+- **The army** comes after three people killed within 20 minutes: six soldiers in green off-road cars. They use the brains of the police, so there is one kind of chase.
+- **Prison:** killing 90 minutes, the bank 60, holding somebody captive or forcing a driver out 25. The maximum of the town for other things did not change. A player who is an officer can also give those long times, but only with evidence in the file.
+- **Citizens can hold somebody** who did something serious in the last 15 minutes and lies down or has the hands up. It needs no rope, is no crime, calls the police, and ends after 10 minutes.
+- **An arrest takes** weapons that are not allowed, and the stolen part of the cash. "Search" by an officer does the same with a fine.
+
+### Stolen money
+
+- **It is ordinary cash with a number beside it** (`crime_people.dirty_cents`), never more than the cash somebody has. So no money can be made or lost by a mistake in it.
+- **From:** hold-ups, pickpocketing, registers, the bank, stolen loads, the chop shop and drugs. It stays stolen when it is given away, dropped or found.
+- **The bank refuses it, and everybody who gets 100 euros or more in cash looks at the notes.** Clean notes are spent first. The dealer at the docks takes the stolen notes first.
+- **Cleaning:** at the register of a company, by somebody with the right to use it. 400 at a time, 1,500 a day, 25% is lost. The tax office notices 6 out of 100 times: then the money is gone and it is evidence. The books show it for seven days; an officer at the register can find it and takes it from the company.
+
+### Old issues
+
+- **The pole near (321, -62).** The sign of the Bloemstraat stood in the path of the bend from lane 74 to 149, and a tree at (56, -165) in the one from lane 114 to 189. Both moved about two metres. A new test, `Bends`, drives every bend past every pole and tree. This replaces "Left as it is" under build 27.
+- **The server error of 29 December, 19:40 UTC** was `ArgumentOutOfRangeException` in `TownWorld.AlongTheWay`. Officers and medics who were let go far from any pavement had no place to walk to and threw an error in every frame, which stopped the rest of the town in that frame. On 27 and 28 December that was about 27,600 lines in the log. They now get the nearest pavement, and one person of the town with a mistake is logged once and taken away.
+
+### Found by playing it with two real clients
+
+- **Aiming at a player never worked on a real server.** The line that looks for somebody stopped at the solid shape of that player, or of the shooter, just before it reached them. The tests of the rules have no such shapes. Punches, strokes and bullets now go through `LifeAim.Solid`, which leaves those shapes out. The same code is used by the gun, the taser and the baton of the police since the first version, so those most likely never hit a player on the live server either.
+- **Windows of houses that nobody can go into did not break,** because only windows with a room behind them were written down. `WindowPlan.AllOf` has them all.
+- **Somebody with full pockets takes only the cash** in a hold-up: the victim keeps the thing.
+- **An officer who sees a gun in the hand acts at once.** Walking around with one is a crime by itself.

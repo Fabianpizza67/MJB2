@@ -41,6 +41,9 @@ namespace CityGame.World.Island
         /// <summary>The windows with a real room behind them (HomeBuilder.Window), in the space of their building.</summary>
         public readonly List<WindowPlan.Spot> windows = new List<WindowPlan.Spot>();
 
+        /// <summary>Every window, also the ones without a room behind them: what can break.</summary>
+        public readonly List<WindowPlan.Spot> panes = new List<WindowPlan.Spot>();
+
         public bool HasClearGlass => clear.Count > 0;
 
         /// <summary>Where a corner lies in its window (0 to 1, seen from the side of the glass), and the size of the window.</summary>

@@ -488,6 +488,7 @@ namespace CityGame.World.Island
             float middle = y + height * 0.62f;
             m.Face(new Vector3(x - w, y, z), new Vector3(x + w, y, z), new Vector3(x + w, middle - 0.03f, z), new Vector3(x - w, middle - 0.03f, z), outward, Glass);
             m.Face(new Vector3(x - w, middle + 0.03f, z), new Vector3(x + w, middle + 0.03f, z), new Vector3(x + w, y + height, z), new Vector3(x - w, y + height, z), outward, Glass);
+            m.panes.Add(new WindowPlan.Spot { x = x, y = y, width = width, height = height, front = front });
             if (m.Open)
             {
                 m.Jamb(x - w, x + w, y, y + height, wallZ + s * 0.05f, wallZ - s * (Wall + 0.035f), White);

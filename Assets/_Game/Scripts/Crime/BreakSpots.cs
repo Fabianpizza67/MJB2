@@ -96,7 +96,7 @@ namespace CityGame.Crime
                 {
                     continue;
                 }
-                List<WindowPlan.Spot> windows = WindowPlan.Of(b);
+                List<WindowPlan.Spot> windows = WindowPlan.AllOf(b);
                 for (int w = 0; w < windows.Count; w++)
                 {
                     WindowPlan.Spot s = windows[w];
@@ -113,7 +113,7 @@ namespace CityGame.Crime
         public static BreakSpot OfWindow(int building, int window)
         {
             IslandBuilding b = IslandData.Current.buildings[building];
-            WindowPlan.Spot s = WindowPlan.Of(b)[window];
+            WindowPlan.Spot s = WindowPlan.AllOf(b)[window];
             return new BreakSpot
             {
                 kind = BreakKind.Window, place = building, part = window, at = b.World(new Vector3(s.x, s.y, s.front ? 0.05f : -b.depth - 0.05f)), yaw = b.yaw + (s.front ? 0f : 180f), width = s.width,

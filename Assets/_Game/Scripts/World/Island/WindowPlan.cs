@@ -22,22 +22,36 @@ namespace CityGame.World.Island
         private const float Aside = 1.25f;
         private const float Above = 0.9f;
 
-        private static readonly ConcurrentDictionary<IslandBuilding, List<Spot>> Known = new ConcurrentDictionary<IslandBuilding, List<Spot>>();
-
-        public static List<Spot> Of(IslandBuilding b)
+        private struct Both
         {
-            return Known.GetOrAdd(b, Make);
+            public List<Spot> open;
+            public List<Spot> all;
         }
 
-        private static List<Spot> Make(IslandBuilding b)
+        private static readonly ConcurrentDictionary<IslandBuilding, Both> Known = new ConcurrentDictionary<IslandBuilding, Both>();
+
+        /// <summary>The windows with a real room behind them.</summary>
+        public static List<Spot> Of(IslandBuilding b)
+        {
+            return Known.GetOrAdd(b, Make).open;
+        }
+
+        /// <summary>Every window of a building, also those of houses that nobody can go into: what can break.</summary>
+        public static List<Spot> AllOf(IslandBuilding b)
+        {
+            return Known.GetOrAdd(b, Make).all;
+        }
+
+        private static Both Make(IslandBuilding b)
         {
             if (b.kind == "hall")
             {
-                return Hall(b);
+                List<Spot> hall = Hall(b);
+                return new Both { open = hall, all = hall };
             }
             CityMesh m = new CityMesh();
             HomeBuilder.Build(m, b);
-            return m.windows;
+            return new Both { open = m.windows, all = m.panes };
         }
 
         /// <summary>The town hall is made by PublicBuilding: eleven columns, a door in the middle.</summary>

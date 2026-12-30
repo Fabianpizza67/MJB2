@@ -236,3 +236,11 @@ Tractors and a few complete semis in the traffic, no trailers without a truck, h
 - New numbers in `life.config.json`, part `town`: `semis_percent`, `semis_most`, `tractors_percent`. A file without them uses the numbers of the game.
 - No migration, and no needed change in `life.config.json`, `vehicles.config.json` or `server.config.json`.
 - Going back: see "Going back to before build 27" in [SERVER.md](SERVER.md). The server of build 26 can be put back as it is, players then need the client of build 26 again.
+
+## Build 28 (protocol 31)
+
+Fighting, weapons, robberies, safes, the bank, evidence, soldiers and stolen money. New messages and new things in the pockets, so everybody needs the new client **and** the server has to be new: publish the clients first and deploy the server straight after. Not published yet.
+
+- One migration, by itself at the start of the server: `042_crime.sql` adds five tables. Nothing that exists changes.
+- `life.config.json` needs no change. New are the blocks `combat`, `guns` and `crime`; a file without them uses the numbers of the game. A file with its own list for the supermarket gets the five new tools by itself; a price of 0 takes one off the shelf.
+- Going back: see "Going back to before build 28" in [SERVER.md](SERVER.md).
