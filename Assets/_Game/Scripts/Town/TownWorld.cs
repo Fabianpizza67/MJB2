@@ -48,6 +48,7 @@ namespace CityGame.Town
         public TownWorld(LifeWorld life)
         {
             this.life = life;
+            AddTrafficRules();
         }
 
         public IReadOnlyList<TownAgent> Agents => agents;
@@ -150,6 +151,7 @@ namespace CityGame.Town
             {
                 double now = Clock();
                 FindMovers();
+                FindRigs();
                 Honks(now);
                 for (int i = 0; i < agents.Count; i++)
                 {
@@ -217,7 +219,7 @@ namespace CityGame.Town
             {
                 TownAgent a = agents[i];
                 float away = a.look.IsPerson ? PeopleAway : CarsAway;
-                if (!a.busy && NearestWatcher(a.now.at) > away)
+                if (!a.busy && NearestWatcher(a.now.at) > away && (a.drive == null || a.drive.tow == null || NearestWatcher(a.drive.tow.at) > away))
                 {
                     Remove(a);
                 }

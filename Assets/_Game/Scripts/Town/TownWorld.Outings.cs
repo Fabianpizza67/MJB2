@@ -105,7 +105,7 @@ namespace CityGame.Town
             for (int i = 0; i < agents.Count; i++)
             {
                 TownAgent o = agents[i];
-                if (o != a && o.walk != null && !o.busy && o.look.kind == TownKind.Person && o.walk.state == WalkState.Walk && !o.walk.crossing && Flat(o.now.at, a.now.at) < 20f)
+                if (o != a && o.walk != null && !o.busy && o.look.kind == TownKind.Person && o.walk.state == WalkState.Walk && !o.walk.crossing && Flat(o.now.at, a.now.at) < 20f && MayMeet(a, o))
                 {
                     TownGroup group = new TownGroup { middle = (a.now.at + o.now.at) * 0.5f, until = now + Rand(15f, 55f) };
                     Join(group, a, 0, 2);
@@ -131,12 +131,50 @@ namespace CityGame.Town
 
         // ---------------------------------------------------------------- a talk
 
+        private const float BesideLane = 2.1f;
+        private const float NearCrossing = 9f;
+
+        /// <summary>Nothing of the way between them is road. From both sides of a street they would meet in the middle of it.</summary>
+        private bool MayMeet(TownAgent a, TownAgent o)
+        {
+            for (int i = 0; i <= 4; i++)
+            {
+                if (!OffTheRoad(Vector3.Lerp(a.now.at, o.now.at, i * 0.25f)))
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        /// <summary>Not where cars drive: beside the lanes, and near a crossing only on the pavement.</summary>
+        private bool OffTheRoad(Vector3 at)
+        {
+            Vector2 p = new Vector2(at.x, at.z);
+            bool pavement = TownWalks.Stands(p, true, out _);
+            for (int i = 0; i < roads.all.Count; i++)
+            {
+                DrivePiece line = roads.lanes[roads.all[i]];
+                Vector2 end = line.points[line.points.Length - 1];
+                Vector2 way = end - line.points[0];
+                float along = Mathf.Clamp01(Vector2.Dot(p - line.points[0], way) / Mathf.Max(0.01f, way.sqrMagnitude));
+                if ((line.points[0] + way * along - p).sqrMagnitude < BesideLane * BesideLane || !pavement && (end - p).sqrMagnitude < NearCrossing * NearCrossing)
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+
         private void Join(TownGroup group, TownAgent a, int index, int count)
         {
             WalkBrain b = a.walk;
             float angle = index * Mathf.PI * 2f / count + 0.6f;
             Vector3 spot = group.middle + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * (count > 2 ? 0.75f : 0.6f);
-            b.spot = TownWalks.Stands(new Vector2(spot.x, spot.z), false, out Vector3 good) ? good : a.now.at;
+            // Who meets on the pavement stays on it, also on a corner.
+            bool pavement = TownWalks.Stands(new Vector2(group.middle.x, group.middle.z), true, out _);
+            b.spot = TownWalks.Stands(new Vector2(spot.x, spot.z), pavement, out Vector3 good) ? good
+                : pavement && TownWalks.Stands(new Vector2(spot.x + group.middle.x, spot.z + group.middle.z) * 0.5f, true, out good) ? good : a.now.at;
             b.group = group;
             b.state = WalkState.Chat;
             group.members.Add(a);

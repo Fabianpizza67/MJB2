@@ -13,8 +13,11 @@ namespace CityGame.Town
         /// <summary>Unreliable: the newest places.</summary>
         public const string MovesMessage = "CityTownMoves";
 
-        public const int LookBytes = 6;
+        public const int LookBytes = 7;
         public const int MoveBytes = 9;
+        /// <summary>A truck with a trailer has one more.</summary>
+        public const int MostMoveBytes = MoveBytes + 1;
+        private const float BendStep = 0.7f;
 
         /// <summary>Fits in one packet, also on a phone line: nothing has to be cut in pieces.</summary>
         public const int MostMoves = 95;
@@ -34,6 +37,7 @@ namespace CityGame.Town
             w.WriteValueSafe(look.seed);
             w.WriteValueSafe(look.variant);
             w.WriteValueSafe(look.paint);
+            w.WriteValueSafe(look.trailer);
         }
 
         public static TownLook ReadLook(ref FastBufferReader r)
@@ -45,6 +49,7 @@ namespace CityGame.Town
             r.ReadValueSafe(out look.seed);
             r.ReadValueSafe(out look.variant);
             r.ReadValueSafe(out look.paint);
+            r.ReadValueSafe(out look.trailer);
             return look;
         }
 
@@ -58,6 +63,10 @@ namespace CityGame.Town
             w.WriteValueSafe((ushort)(yaw << 4 | (int)move.pose));
             w.WriteValueSafe((byte)Mathf.Clamp(Mathf.RoundToInt(move.speed / SpeedStep), 0, 255));
             w.WriteValueSafe(move.extra);
+            if (move.pose == TownPose.Tows)
+            {
+                w.WriteValueSafe((sbyte)Mathf.Clamp(Mathf.RoundToInt(move.bend / BendStep), -127, 127));
+            }
         }
 
         public static TownMove ReadMove(ref FastBufferReader r)
@@ -73,6 +82,11 @@ namespace CityGame.Town
             move.yaw = (yaw >> 4) / 4096f * 360f;
             move.pose = (TownPose)(yaw & 15);
             move.speed = speed * SpeedStep;
+            if (move.pose == TownPose.Tows)
+            {
+                r.ReadValueSafe(out sbyte bend);
+                move.bend = bend * BendStep;
+            }
             return move;
         }
 

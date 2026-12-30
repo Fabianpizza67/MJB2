@@ -228,6 +228,11 @@ namespace CityGame.Town.Scene
                 if (low && v.Distance < spots && v.Footprint.x > 0f)
                 {
                     TownBlobs.Add(v.transform.position, v.transform.eulerAngles.y, v.Footprint.x, v.Footprint.y);
+                    TownTrailer behind = v is TownCar car ? car.Trailer : null;
+                    if (behind != null)
+                    {
+                        TownBlobs.Add(behind.Place.position, behind.Place.eulerAngles.y, behind.Footprint.x, behind.Footprint.y);
+                    }
                 }
             }
             TownBlobs.Draw();

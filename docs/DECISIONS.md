@@ -3795,3 +3795,38 @@ Not published and not deployed.
 - **Trucks:** semis with a trailer are not driven by the computer (see "Trailers in the traffic"), so only the closed trucks have a driver of the computer. Players in every truck were real people already.
 - **The helicopter** of the police keeps its dark windows: nobody sees who sits in it.
 - **Measured** on the development PC (a fast one, so only the difference counts), with 31 town cars around: drawing the drivers takes 0.02 to 0.05 ms per frame on Low, Medium and High. Dressing and moving them is not in that number.
+
+## Semis and tractors in the traffic (decisions made while unattended, 30 December 2026)
+
+Not published and not deployed. This replaces "Complete trucks or none: none" and the note about trucks of 29 December.
+
+### Tractors
+
+- **Back in the traffic** with the same real driver as the cars (`SeatedFigure`), with both hands on a steering wheel that turns. Only the inside of a car stays away: that was the black "I". Because nothing hides the driver, the real body is drawn 1.7 times as far as in a car.
+- **5% of the new cars, three times that on roads of 60 km/h or more,** and never faster than the tractor itself can go. The big rear wheels have their own size and turn slower than the front wheels.
+
+### Semis
+
+- **One vehicle with two halves.** The server moves the truck along its lane and lets the trailer roll behind the pin, with the same sums as the trailers of players. It cannot come loose because there is no moment at which it is not on the pin.
+- **Fixed routes.** `City > Traffic > Work out the routes of semis` tries every turn of the city with a truck of 14.1 metres on the real ground and keeps what fits: no wheel off the asphalt, nothing over a kerb, the body at most 30 cm over flat grass. The result is `Resources/World/SemiRoutes.json`. **After a change of the streets this has to be run again**; the test group `Semis` fails when a route does not fit any more.
+- **What is too tight is not used.** No right turn in the city fits, and many left turns do not either. What is left are two rounds: the outer ring through the polder (2.8 km) and one through the city over the bridges (1.3 km), together 42 lanes. The double lanes at the side roads of the polder are left out.
+- **Swinging out:** most left turns need a piece of the other lane (up to 11 metres). Cars of the town stop that much further back, and a semi only goes when that piece is empty. For players it only goes when nobody is near.
+- **Never on a crossing without a way out:** it goes when all of it fits behind the crossing. Two crossings close to each other are taken together or not at all, and only when the second light will be green too.
+- **Going first:** after four seconds of waiting the other cars let it go. Without that it never got a chance on a busy crossing.
+- **No overtaking.** It follows cyclists and slow cars, and only goes round something that really stands still, with 90 metres of free road. Cars do not start to overtake near a semi, and no new car appears within 36 metres of one.
+- **Not too many:** 7% of the new cars, at most 2 around one player and 6 in the whole city. Box, fridge, flat and tank each as often; the flat one carries a container, a machine, pallets or nothing.
+- **Never through anything:** a car that is stuck for 40 seconds may go through others very slowly; a semi may not. It is taken away when nobody can see it.
+- **Settings:** `semis_percent`, `semis_most` and `tractors_percent` in the part `town` of `life.config.json`, and in F10 `traffic_semis_percent`, `traffic_semis_most` and `traffic_tractors_percent`.
+- **On the line:** one byte more when a vehicle appears, and one more per place for a truck with a trailer. **The protocol stays 30**, because 30 was never published.
+
+### Old mistakes that came out of this
+
+- A car that turned into a street shorter than itself kept the crossing behind it for ever and then drove through every red light. It now lets go of it.
+- People on both sides of a street could meet for a chat in the middle of the road, and everybody waited for them. They now only do that where no cars drive.
+- Cyclists who went straight on at the crossing in the middle of the city looked 42 cm to the side, and a pole stands 38 cm beside their lane. They stopped there and blocked the crossing. A bike now looks as wide as it is.
+- **Left as it is:** the bend from lane 74 to 149, near (321, -62), goes past a pole that is too close. Cars and bikes stop there until they are taken away or go through it. Semis do not come there. It needs another bend or another place for the pole.
+
+### Checked
+
+- More than 150 drives of 5 minutes with two semis in a busy town, in the editor, with repairs in between. In the last 54, all after the last repairs that touch semis, there was no overlap with another vehicle, no kerb and no loose trailer. The longest wait was 115 seconds, at a traffic light in the city; in the polder mostly under 20. The test allows 100 seconds, so one of those drives failed it: the group `Semis` can fail now and then on such a wait.
+- **Not tried:** semis with real players around them, and over a real connection with delay. Nobody looked at the trailer of a moving semi on a second computer, or measured what a semi costs in frames on a slow laptop.

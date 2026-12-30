@@ -82,7 +82,7 @@ namespace CityGame.Town.EditorTools
                 SelfTests.Check((m.at - move.at).magnitude < 0.08f && Mathf.Abs(Mathf.DeltaAngle(m.yaw, move.yaw)) < 1.5f && Mathf.Abs(m.speed - move.speed) < 0.2f && m.pose == move.pose && m.extra == move.extra,
                     "town: a place survives the trip, " + (m.at - move.at).magnitude.ToString("0.000", CultureInfo.InvariantCulture) + " m off");
             }
-            int most = 5 + TownWire.MostMoves * (2 + TownWire.MoveBytes);
+            int most = 5 + TownWire.MostMoves * (2 + TownWire.MostMoveBytes);
             SelfTests.Check(most < 1200, "town: a message of places fits in one packet (" + most + " bytes)");
         }
 

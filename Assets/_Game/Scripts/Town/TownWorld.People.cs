@@ -23,7 +23,7 @@ namespace CityGame.Town
             {
                 return 0;
             }
-            int n = most >= 3 && Chance(0.16f) ? Chance(0.4f) ? 3 : 2 : 1;
+            int n = most >= 3 && Chance(0.16f) && OffTheRoad(walks.places[place]) ? Chance(0.4f) ? 3 : 2 : 1;
             TownGroup group = n > 1 ? new TownGroup { middle = walks.places[place], until = Clock() + Rand(25f, 90f) } : null;
             for (int i = 0; i < n; i++)
             {
@@ -300,6 +300,10 @@ namespace CityGame.Town
                 TownAgent o = agents[i];
                 // After a while they step out, when the driver can still stop easily.
                 if (o.drive != null && o.now.speed > 0.8f && Comes(o.now.at, o.Forward * o.now.speed, middle, patient ? 4f : 2.2f))
+                {
+                    return false;
+                }
+                if (o.drive != null && o.drive.tow != null && TrailerThere(o, a.now.at, walks.places[b.to]))
                 {
                     return false;
                 }

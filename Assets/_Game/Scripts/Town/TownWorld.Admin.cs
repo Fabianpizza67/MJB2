@@ -105,7 +105,7 @@ namespace CityGame.Town
             }
             return "Settings\t" + Settings()
                 + "\nPeople\t" + n[(int)TownKind.Person] + " (around each player: " + Wanted(true) + ")"
-                + "\nCars\t" + n[(int)TownKind.Car]
+                + "\nCars\t" + n[(int)TownKind.Car] + ", " + Semis + " of them with a trailer"
                 + "\nBikes\t" + n[(int)TownKind.Bike]
                 + "\nPolice\t" + n[(int)TownKind.PoliceCar] + " cars, " + n[(int)TownKind.Officer] + " officers, busy with " + open.Count + " player(s), " + n[(int)TownKind.Dog] + " dogs, " + n[(int)TownKind.Helicopter] + " helicopters, " + n[(int)TownKind.Spikes] + " spike strips"
                 + "\nAmbulance\t" + n[(int)TownKind.Ambulance] + ", " + casualties.Count + " hurt"

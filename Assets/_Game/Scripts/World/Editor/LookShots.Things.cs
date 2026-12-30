@@ -14,7 +14,7 @@ namespace CityGame.World.EditorTools
     /// What a line that starts with "!" puts into the pictures after it:
     /// <c>! hurt wounds x y z yaw</c> somebody with injuries, <c>! lab look x y z yaw</c> a tent or table, <c>! patient</c> somebody in a hospital bed,
     /// <c>! drug number</c> (minus = the crash after it, 0 = off), <c>! health part</c> (0 to 1, 2 = off), <c>! reduce 0 or 1</c>,
-    /// <c>! town kind model paint x y z yaw [seed]</c> a vehicle of the town traffic that stands there, only in the picture (look at it with <c>town back side up higher</c>),
+    /// <c>! town kind model paint x y z yaw [seed [trailer degrees]]</c> a vehicle of the town traffic that stands there, only in the picture (look at it with <c>town back side up higher</c>),
     /// <c>! ride</c> the view of who lies in the last one, for the lines after it with <c>ride pitch yaw</c>; <c>bus back side up</c> looks at the nearest city bus,
     /// <c>! car model paint x y z yaw spoiler splitter skirts engine exhaust windows interior</c>, <c>! icon name name ...</c> phone icons as files.
     /// </summary>
@@ -79,8 +79,9 @@ namespace CityGame.World.EditorTools
                 case "town":
                     CityGame.Town.TownKind kind = (CityGame.Town.TownKind)Enum.Parse(typeof(CityGame.Town.TownKind), w[1]);
                     byte variant = byte.TryParse(w[2], out byte number) ? number : (byte)Mathf.Max(0, CityGame.Vehicles.VehicleConfigStore.Current.ModelIndex(w[2]));
-                    CityGame.Town.Scene.TownScene.Came(new CityGame.Town.TownLook { id = ++lastTown, kind = kind, variant = variant, paint = (byte)Number(w[3]), seed = (byte)(w.Length > 8 ? Number(w[8]) : 7f) },
-                        new CityGame.Town.TownMove { at = new Vector3(Number(w[4]), Number(w[5]), Number(w[6])), yaw = Number(w[7]) });
+                    int tows = w.Length > 9 ? CityGame.Vehicles.VehicleConfigStore.Current.ModelIndex(w[9]) + 1 : 0;
+                    CityGame.Town.Scene.TownScene.Came(new CityGame.Town.TownLook { id = ++lastTown, kind = kind, variant = variant, paint = (byte)Number(w[3]), seed = (byte)(w.Length > 8 ? Number(w[8]) : 7f), trailer = (byte)tows },
+                        new CityGame.Town.TownMove { at = new Vector3(Number(w[4]), Number(w[5]), Number(w[6])), yaw = Number(w[7]), bend = w.Length > 10 ? Number(w[10]) : 0f, pose = tows > 0 ? CityGame.Town.TownPose.Tows : CityGame.Town.TownPose.Free });
                     break;
                 case "icon":
                     for (int i = 1; i < w.Length; i++)

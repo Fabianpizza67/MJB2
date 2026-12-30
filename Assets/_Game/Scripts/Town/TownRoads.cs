@@ -22,6 +22,13 @@ namespace CityGame.Town
         /// <summary>Degrees to the right.</summary>
         public float turn;
 
+        /// <summary>For the turn of a semi: it ends this far into the next lane, and these points along its middle it comes over (see SemiRoads).</summary>
+        public float skip;
+        public Vector2[] swept;
+
+        /// <summary>So many metres before the stop line of the lane that comes the other way have to be empty while a semi turns, or 0.</summary>
+        public float clear;
+
         public Vector2 At(float s)
         {
             if (s <= 0f)

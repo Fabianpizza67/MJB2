@@ -152,6 +152,10 @@ namespace CityGame.Town
             }
             // Also just behind and in front of it: half of it may still stick out from behind a house.
             Vector3 half = a.Forward * (a.look.IsPerson ? 0.4f : a.drive != null ? a.drive.length * 0.5f : 1f);
+            if (a.drive != null && a.drive.tow != null && !HiddenRig(a.drive.tow.at, a.drive.tow.Forward * a.drive.tow.HalfLength))
+            {
+                return false;
+            }
             return Hidden(a.now.at, a.look.IsPerson) && Hidden(a.now.at - half, a.look.IsPerson) && Hidden(a.now.at + half, a.look.IsPerson);
         }
 

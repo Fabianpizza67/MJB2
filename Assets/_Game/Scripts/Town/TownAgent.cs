@@ -33,7 +33,9 @@ namespace CityGame.Town
         Aim = 7,
         Kneel = 8,
         /// <summary>Straight on the back, in a hospital bed.</summary>
-        Bed = 9
+        Bed = 9,
+        /// <summary>A truck with a trailer: how far that is turned comes along (see <see cref="TownMove.bend"/>).</summary>
+        Tows = 10
     }
 
     /// <summary>Lamps and sounds of a vehicle: these bits take the place of the emote.</summary>
@@ -61,6 +63,9 @@ namespace CityGame.Town
         public byte variant;
         public byte paint;
 
+        /// <summary>A truck: the model of the trailer behind it plus one, or 0 without.</summary>
+        public byte trailer;
+
         public bool IsPerson => kind <= TownKind.Medic;
         public bool IsCar => kind == TownKind.Car || kind == TownKind.PoliceCar || kind == TownKind.Ambulance;
     }
@@ -72,6 +77,9 @@ namespace CityGame.Town
         public float yaw;
         public float speed;
         public TownPose pose;
+
+        /// <summary>Only with <see cref="TownPose.Tows"/>: degrees the trailer is turned against the truck.</summary>
+        public float bend;
 
         /// <summary>People: the emote in the low three bits and a counter above. Vehicles: <see cref="TownLamps"/>.</summary>
         public byte extra;

@@ -45,7 +45,8 @@ namespace CityGame.Town
                 for (int k = 0; k < agents.Count; k++)
                 {
                     TownAgent a = agents[k];
-                    if (a.gone || Mathf.Abs(a.now.at.x - m.at.x) > 9f || Mathf.Abs(a.now.at.z - m.at.z) > 9f || Mathf.Abs(a.now.at.y - m.at.y) > 1.7f)
+                    float near = a.drive != null && a.drive.tow != null ? 20f : 9f;
+                    if (a.gone || Mathf.Abs(a.now.at.x - m.at.x) > near || Mathf.Abs(a.now.at.z - m.at.z) > near || Mathf.Abs(a.now.at.y - m.at.y) > 1.7f)
                     {
                         continue;
                     }
@@ -144,7 +145,7 @@ namespace CityGame.Town
         {
             DriveBrain b = a.drive;
             float hard = (m.velocity - a.Forward * b.speed).magnitude;
-            if (hard < 2.2f || !Touch(a.now.at, a.now.yaw, b.length * 0.5f - 0.5f, b.width * 0.5f, m))
+            if (hard < 2.2f || !Touch(a.now.at, a.now.yaw, b.length * 0.5f - 0.5f, b.width * 0.5f, m) && (b.tow == null || !Touch(b.tow.at, b.tow.yaw, b.tow.HalfLength - 0.5f, b.tow.HalfWidth, m)))
             {
                 return;
             }

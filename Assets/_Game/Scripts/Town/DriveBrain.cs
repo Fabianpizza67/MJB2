@@ -44,6 +44,23 @@ namespace CityGame.Town
         public float frontOver;
         public float wheelbase;
 
+        /// <summary>What it can reach at most, and how quickly it speeds up.</summary>
+        public float top = 1000f;
+        public float push = 2.1f;
+
+        /// <summary>A trailer behind it, and the nose of the truck to the tail of that.</summary>
+        public TownTow tow;
+        public float Whole => tow != null ? tow.rig.Whole : length;
+
+        /// <summary>A semi: the turn after the next, taken together with it because there is no room to wait in between.</summary>
+        public DrivePiece then;
+        /// <summary>A semi: metres since the bend that it holds ended.</summary>
+        public float past;
+        /// <summary>Until then the others let it go first at a crossing: it can go now, and that does not last.</summary>
+        public double first;
+        /// <summary>How long it waits for somebody beside its trailer.</summary>
+        public float squeezed;
+
         /// <summary>Metres to the left of the line, now and where it wants to be.</summary>
         public float aside;
         public float wantAside;

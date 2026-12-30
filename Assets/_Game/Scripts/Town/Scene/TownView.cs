@@ -20,6 +20,9 @@ namespace CityGame.Town.Scene
         /// <summary>Metres from the camera.</summary>
         public float Distance { get; private set; }
 
+        /// <summary>Where the camera is.</summary>
+        protected Vector3 Eye { get; private set; }
+
         /// <summary>One of the few that may make a sound now.</summary>
         public bool Heard { get; set; }
         public abstract bool MakesSound { get; }
@@ -96,6 +99,7 @@ namespace CityGame.Town.Scene
             {
                 Velocity = jumps ? Vector3.zero : Vector3.Lerp(Velocity, (next - was) / dt, 1f - Mathf.Exp(-10f * dt));
             }
+            Eye = eye;
             Distance = Vector3.Distance(eye, next);
             Show(dt);
         }

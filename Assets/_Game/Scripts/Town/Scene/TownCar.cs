@@ -36,11 +36,16 @@ namespace CityGame.Town.Scene
         private CarDetail detail;
         private bool van;
 
-        /// <summary>A trailer, a tractor or a forklift has no cabin: the inside of a car would stick out of it.</summary>
+        /// <summary>A tractor has no cabin: the inside of a car would stick out of it.</summary>
         private bool open;
+
+        /// <summary>Made for the first truck with a trailer that this one is.</summary>
+        private TownTrailer trailer;
+        private bool tows;
         private Vector2 size;
         private float wheelRadius;
         private float spun;
+        private float rearSpun;
         private float steer;
         private float pitch;
         private float yawBefore;
@@ -53,8 +58,12 @@ namespace CityGame.Town.Scene
         /// <summary>The body on its wheels: whoever rides along moves with it.</summary>
         public Transform Hull => hull;
 
+        /// <summary>The trailer behind it, or null.</summary>
+        public TownTrailer Trailer => tows ? trailer : null;
+
         public void Shadows(bool on)
         {
+            trailer?.Shadows(on);
             hull.GetChild(0).GetComponent<MeshRenderer>().shadowCastingMode = on ? ShadowCastingMode.On : ShadowCastingMode.Off;
         }
 
@@ -157,6 +166,12 @@ namespace CityGame.Town.Scene
             pitch = steer = 0f;
             yawBefore = Look.IsCar ? Now.yaw : 0f;
             Draw(CarDetail.Far);
+            tows = !van && Look.trailer > 0 && model.IsSemi && Look.trailer <= VehicleConfigStore.Current.models.Length && VehicleConfigStore.Current.Model(Look.trailer - 1).IsTrailer;
+            if (tows)
+            {
+                trailer = trailer ?? new TownTrailer(transform.parent);
+                trailer.Begin(Look, Now, LampMaterial);
+            }
         }
 
         private Material LampMaterial(LampGroup group)
@@ -177,6 +192,11 @@ namespace CityGame.Town.Scene
         {
             atWheel?.Leave();
             medic?.Leave();
+            if (tows)
+            {
+                trailer.End();
+                tows = false;
+            }
             attended = false;
             engine?.Stop();
             siren?.Stop();
@@ -195,7 +215,7 @@ namespace CityGame.Town.Scene
             Material material = van ? IslandWorld.Material : materials.body;
             for (int i = 0; i < 4; i++)
             {
-                wheels[i].GetComponent<MeshFilter>().sharedMesh = wheel;
+                wheels[i].GetComponent<MeshFilter>().sharedMesh = i > 1 && !van ? meshes.RearWheel(wanted) : wheel;
                 wheels[i].sharedMaterial = material;
                 wheels[i].enabled = wheel != null;
             }
@@ -230,9 +250,14 @@ namespace CityGame.Town.Scene
             {
                 room.enabled = lies;
             }
-            ShowPeople(near);
+            ShowPeople();
             ShowLamps();
             Sound(speed);
+            if (tows)
+            {
+                Vector3 at = transform.position;
+                trailer.Show(new Vector2(at.x, at.z), at.y, yaw, Now, speed, dt, Eye);
+            }
         }
 
         private void Wheels(float speed, float turn, float dt)
@@ -240,13 +265,15 @@ namespace CityGame.Town.Scene
             float aim = speed > 0.8f ? Mathf.Clamp(Mathf.Atan2(turn * Mathf.Deg2Rad * 2.6f, speed) * Mathf.Rad2Deg, -30f, 30f) : steer;
             steer = Mathf.Lerp(steer, aim, 1f - Mathf.Exp(-8f * dt));
             spun = Mathf.Repeat(spun + speed / wheelRadius * Mathf.Rad2Deg * dt, 360f);
+            rearSpun = van ? spun : Mathf.Repeat(rearSpun + speed / Mathf.Max(0.1f, meshes.style.rearRadius) * Mathf.Rad2Deg * dt, 360f);
             for (int i = 0; i < 4; i++)
             {
                 bool left = (i & 1) == 0;
+                float angle = i < 2 ? spun : rearSpun;
                 Vector3 at = van ? new Vector3(left ? -AmbulanceMesh.WheelX : AmbulanceMesh.WheelX, wheelRadius, i < 2 ? AmbulanceMesh.FrontAxle : AmbulanceMesh.RearAxle)
                     : CarDrawRules.WheelAt(meshes.style, i, steer, 0f);
                 wheels[i].transform.localPosition = at;
-                wheels[i].transform.localRotation = CarDrawRules.WheelTurn(i, steer) * Quaternion.Euler(left ? -spun : spun, 0f, 0f);
+                wheels[i].transform.localRotation = CarDrawRules.WheelTurn(i, steer) * Quaternion.Euler(left ? -angle : angle, 0f, 0f);
             }
         }
 
@@ -257,6 +284,10 @@ namespace CityGame.Town.Scene
             {
                 lamps[g].enabled = on;
                 glows[g].enabled = on && !van;
+            }
+            if (tows)
+            {
+                trailer.Lamp(group, on);
             }
         }
 

@@ -231,7 +231,8 @@ What to know when going back is in [SERVER.md](SERVER.md), "Going back to before
 
 ## Next build, not published yet (protocol 30)
 
-No trailers without a truck in the traffic, heads that follow the look in every seat, and real people at the wheel of town cars, police cars, ambulances and buses. One new message (where somebody in a seat looks), so everybody needs the new client **and** the server has to be new: publish the clients first and deploy the server straight after.
+Tractors and a few complete semis in the traffic, no trailers without a truck, heads that follow the look in every seat, and real people at the wheel of town cars, police cars, ambulances and buses. One new message (where somebody in a seat looks), so everybody needs the new client **and** the server has to be new: publish the clients first and deploy the server straight after.
 
-- No migration, and no change in `life.config.json`, `vehicles.config.json` or `server.config.json`.
+- New numbers in `life.config.json`, part `town`: `semis_percent`, `semis_most`, `tractors_percent`. A file without them uses the numbers of the game.
+- No migration, and no needed change in `life.config.json`, `vehicles.config.json` or `server.config.json`.
 - Going back: the server of build 26 can be put back as it is, players then need the client of build 26 again.

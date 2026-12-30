@@ -13,6 +13,8 @@ namespace CityGame.Town.Scene
         /// <summary>Up to here a simple driver is drawn behind the glass: Low, Medium, High.</summary>
         private static readonly float[] DriverMetres = { 28f, 60f, 75f };
 
+        private const float OutInTheOpen = 1.7f;
+
         private SeatedFigure atWheel;
         private SeatedFigure medic;
         private MeshRenderer wheelInside;
@@ -31,12 +33,6 @@ namespace CityGame.Town.Scene
         private void Man()
         {
             medic?.Leave();
-            if (open)
-            {
-                atWheel.Leave();
-                wheelInside.GetComponent<MeshFilter>().sharedMesh = null;
-                return;
-            }
             InteriorMeshes inside = InteriorMeshes.Get(van ? AmbulanceMesh.CabModel : Look.variant, default, InteriorMeshes.DetailFor(false));
             CabinLayout cabin = inside.cabin;
             Vector3 moved = van ? AmbulanceMesh.CabOffset : Vector3.zero;
@@ -59,16 +55,15 @@ namespace CityGame.Town.Scene
             return TownFigure.LooksOf(person);
         }
 
-        private void ShowPeople(bool insideSeen)
+        private void ShowPeople()
         {
-            if (open)
-            {
-                return;
-            }
             int quality = (int)QualityTier.Current;
             byte bits = Now.extra;
             int turns = (bits & TownLamps.Hazard) != 0 ? 0 : (bits & TownLamps.Left) != 0 ? -1 : (bits & TownLamps.Right) != 0 ? 1 : 0;
-            atWheel.Show(Distance, InsideMetres[quality], DriverMetres[quality], turns);
+            // On a tractor nothing is in front of the driver: a real body and a wheel from further away.
+            float near = InsideMetres[quality] * (open ? OutInTheOpen : 1f);
+            bool insideSeen = Distance < near;
+            atWheel.Show(Distance, near, DriverMetres[quality] * (open ? OutInTheOpen : 1f), turns);
             if (wheelInside.enabled != insideSeen)
             {
                 wheelInside.enabled = insideSeen;

@@ -152,7 +152,7 @@ namespace CityGame.Town
             }
             if (came.Count > 0)
             {
-                FastBufferWriter writer = new FastBufferWriter(2 + came.Count * (TownWire.LookBytes + TownWire.MoveBytes), Allocator.Temp);
+                FastBufferWriter writer = new FastBufferWriter(2 + came.Count * (TownWire.LookBytes + TownWire.MostMoveBytes), Allocator.Temp);
                 writer.WriteValueSafe((ushort)came.Count);
                 for (int i = 0; i < came.Count; i++)
                 {
@@ -189,7 +189,7 @@ namespace CityGame.Town
                 }
                 if (n == 0)
                 {
-                    writer = new FastBufferWriter(5 + TownWire.MostMoves * (2 + TownWire.MoveBytes), Allocator.Temp);
+                    writer = new FastBufferWriter(5 + TownWire.MostMoves * (2 + TownWire.MostMoveBytes), Allocator.Temp);
                     writer.WriteValueSafe(beat);
                 }
                 writer.WriteValueSafe(a.look.id);

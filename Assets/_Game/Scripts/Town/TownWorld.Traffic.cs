@@ -11,7 +11,6 @@ namespace CityGame.Town
     public sealed partial class TownWorld
     {
         private const float Braking = 3.2f;
-        private const float Pushing = 2.1f;
         private const float BendCar = 5.4f;
         private const float BendBike = 3.4f;
         private const float BikeLaneOffset = 4f;
@@ -31,6 +30,7 @@ namespace CityGame.Town
                 openRoads[i] = IsRoad(g, i);
             }
             roads = new TownRoads(g, i => TownRoads.CarOffset, i => openRoads[i]);
+            semis = SemiRoads.OfCity(roads);
             lanes = new TownRoads(g, i => HasBikeLane(g, i) ? BikeLaneOffset : BikeRoadOffset, i => openRoads[i]);
         }
 
@@ -86,6 +86,10 @@ namespace CityGame.Town
 
         private int AddTraffic(in TownWatcher w)
         {
+            if (AddSemi(w))
+            {
+                return 1;
+            }
             bool bike = Chance(0.3f);
             TownRoads net = bike ? lanes : roads;
             if (net.all.Count == 0)
@@ -109,11 +113,13 @@ namespace CityGame.Town
             return 0;
         }
 
+        /// <summary>A semi needs a long way to stop, so nothing appears close in front of one.</summary>
         private bool Crowded(Vector3 at, float metres)
         {
             for (int i = 0; i < agents.Count; i++)
             {
-                if (agents[i].drive != null && Flat(agents[i].now.at, at) < metres * metres)
+                float near = agents[i].drive != null && agents[i].drive.tow != null ? metres + 24f : metres;
+                if (agents[i].drive != null && (Flat(agents[i].now.at, at) < near * near || agents[i].drive.tow != null && Flat(agents[i].drive.tow.at, at) < (metres + 4f) * (metres + 4f)))
                 {
                     return true;
                 }
@@ -128,7 +134,7 @@ namespace CityGame.Town
             return Physics.CheckBox(at + Vector3.up * 1.3f, new Vector3(1.3f, 0.7f, 1.3f), Quaternion.identity, VehiclePhysicsWorld.Mask, QueryTriggerInteraction.Ignore);
         }
 
-        private TownAgent AddVehicle(TownKind kind, TownRoads net, int lane, float s)
+        private TownAgent AddVehicle(TownKind kind, TownRoads net, int lane, float s, int model = -1)
         {
             Vector2 p = net.lanes[lane].At(s);
             TownAgent a = Make(kind, new Vector3(p.x, 0.02f, p.y), 0f);
@@ -153,7 +159,7 @@ namespace CityGame.Town
             }
             else
             {
-                int model = kind == TownKind.PoliceCar ? VehicleConfigStore.Current.ModelIndex(Life.LifeWorld.PoliceModel) : OrdinaryModel();
+                model = model >= 0 ? model : kind == TownKind.PoliceCar ? VehicleConfigStore.Current.ModelIndex(Life.LifeWorld.PoliceModel) : kind == TownKind.Car && WantsTractor(net.lanes[lane].At(s)) ? TractorModel : OrdinaryModel();
                 VehicleModelConfig config = VehicleConfigStore.Current.Model(model);
                 a.look.variant = (byte)model;
                 a.look.paint = (byte)random.Next(VehiclePaints.Count);
@@ -163,6 +169,8 @@ namespace CityGame.Town
                 b.height = van ? 2.5f : config.height;
                 b.wheelbase = van ? 3.5f : config.wheelbase;
                 b.frontOver = (b.length - b.wheelbase) * 0.5f;
+                b.top = van ? b.top : config.top_speed_kmh / 3.6f * 0.95f;
+                b.push = config.kind == "tractor" ? 1.1f : b.push;
             }
             Choose(b);
             b.speed = Mathf.Min(6f, Limit(b, a));
@@ -187,41 +195,17 @@ namespace CityGame.Town
             return Mathf.Max(0, System.Array.FindIndex(config.models, m => m.InTraffic));
         }
 
-        private void MakeBody(TownAgent a, DriveBrain b)
-        {
-            if (b.bike || !Application.isPlaying)
-            {
-                return;
-            }
-            GameObject go = new GameObject("TownVehicle");
-            Object.DontDestroyOnLoad(go);
-            Rigidbody rigid = go.AddComponent<Rigidbody>();
-            rigid.isKinematic = true;
-            b.body = go.AddComponent<BoxCollider>();
-            b.body.center = new Vector3(0f, VehicleTuning.Clearance + (b.height - VehicleTuning.Clearance) * 0.5f, 0f);
-            b.body.size = new Vector3(b.width - 0.04f, b.height - VehicleTuning.Clearance, b.length - 0.04f);
-            VehiclePhysicsWorld.RegisterVehicle(b.body, 0);
-            bodies[b.body.GetInstanceID()] = a;
-        }
-
-        private void EndDrive(DriveBrain b)
-        {
-            b.holds = null;
-            if (b.body != null)
-            {
-                bodies.Remove(b.body.GetInstanceID());
-                VehiclePhysicsWorld.UnregisterVehicle(b.body);
-                Object.Destroy(b.body.gameObject);
-                b.body = null;
-            }
-        }
-
         // ---------------------------------------------------------------- the way
 
         /// <summary>Which way after this lane: any, or the shortest to where it has to be.</summary>
         private void Choose(DriveBrain b)
         {
             int lane = b.on.lane;
+            if (b.tow != null)
+            {
+                ChooseSemi(b);
+                return;
+            }
             int n = b.net.Choices(lane);
             int to = b.net.Next(lane, n > 0 ? random.Next(n) : 0);
             if (b.plan != null)
@@ -279,7 +263,7 @@ namespace CityGame.Town
             }
             int kmh = SpeedZones.City.LimitAt(a.now.at.x, a.now.at.z);
             float allowed = (kmh > 0 ? kmh : 50) / 3.6f;
-            return b.urgent ? Mathf.Max(allowed * 1.35f, 16f) : allowed * b.eager + (b.slip == DriveSlip.Speeds ? 5f : 0f);
+            return b.urgent ? Mathf.Max(allowed * 1.35f, 16f) : Mathf.Min(b.top, allowed * b.eager + (b.slip == DriveSlip.Speeds ? 5f : 0f));
         }
 
         private void Drive(TownAgent a, DriveBrain b, float dt, double now)
@@ -296,8 +280,8 @@ namespace CityGame.Town
             }
             float left = b.on.length - b.s;
             float top = Limit(b, a);
-            float bend = b.bike ? BendBike : BendCar * (b.urgent ? 1.25f : 1f);
-            if (b.on.lane < 0 && Mathf.Abs(b.on.turn) > 25f)
+            float bend = b.tow != null ? BendSemi : b.bike ? BendBike : BendCar * (b.urgent ? 1.25f : 1f);
+            if (b.on.lane < 0 && Mathf.Abs(b.on.turn) > 25f || b.tow != null && b.holds != null && b.holds.to == b.on.lane && Mathf.Abs(b.holds.turn) > 25f)
             {
                 top = Mathf.Min(top, bend);
             }
@@ -321,7 +305,7 @@ namespace CityGame.Town
             top = Mathf.Min(top, Mathf.Sqrt(2f * Braking * (b.slip == DriveSlip.BrakesLate ? 1.7f : 1f) * Mathf.Max(0f, room - 0.05f)));
             top = b.ghost ? Mathf.Min(top, 2.6f) : b.passing ? Mathf.Min(top, b.urgent ? 11f : 6.5f) : top;
             float was = b.speed;
-            float push = b.bike ? 1.3f : b.urgent ? 3.6f : Pushing;
+            float push = b.bike ? 1.3f : b.urgent ? 3.6f : b.push;
             // Something suddenly in front: the brakes to the floor.
             float brake = room < b.speed * b.speed / (2f * Braking) * 0.7f ? 8.5f : Braking * 1.5f;
             b.speed = top > b.speed ? Mathf.Min(top, b.speed + push * dt) : Mathf.Max(top, b.speed - brake * dt);
@@ -330,6 +314,7 @@ namespace CityGame.Town
                 b.speed = 0f;
             }
             b.s += b.speed * dt;
+            b.past += b.speed * dt;
             float drift = b.slip == DriveSlip.Wanders ? Mathf.Sin((float)(now % 1000d) * 1.1f) * 0.32f : 0f;
             b.aside = Mathf.MoveTowards(b.aside, b.wantAside + drift, Mathf.Clamp(b.speed * 0.35f, 0f, 1.8f) * dt);
             if (b.s >= b.on.length)
@@ -339,6 +324,8 @@ namespace CityGame.Town
                 b.on = b.next ?? b.net.lanes[b.net.all[0]];
                 if (b.on.lane >= 0)
                 {
+                    b.s += b.before.skip;
+                    b.past = b.before == b.holds ? b.s - b.before.skip : b.past;
                     b.next = null;
                     Choose(b);
                 }
@@ -348,7 +335,11 @@ namespace CityGame.Town
                 }
             }
             // The tail left the crossing: the next may go.
-            if (b.holds != null && b.on.lane >= 0 && b.on.lane == b.holds.to && b.s > b.length + 0.5f)
+            if (b.tow != null)
+            {
+                LeaveCrossing(b);
+            }
+            else if (b.holds != null && b.on.lane >= 0 && b.on.lane != b.holds.from && (b.on.lane != b.holds.to || b.s > Mathf.Min(b.length + 0.5f, b.on.length * 0.33f)))
             {
                 b.holds = null;
             }
@@ -363,7 +354,7 @@ namespace CityGame.Town
                 b.slip = DriveSlip.None;
                 b.nextSlip = now + Rand(50f, 200f);
             }
-            else if (b.slip == DriveSlip.None && now > b.nextSlip && !b.urgent)
+            else if (b.slip == DriveSlip.None && now > b.nextSlip && !b.urgent && b.tow == null)
             {
                 b.slip = (DriveSlip)(1 + random.Next(5));
                 b.slipUntil = now + Rand(8f, 20f);
@@ -387,50 +378,6 @@ namespace CityGame.Town
             lamps |= b.urgent ? TownLamps.Blue | (b.arrived || b.quiet ? 0 : TownLamps.Siren) : 0;
             lamps |= now < b.hornAt ? TownLamps.Horn : 0;
             a.now.extra = (byte)lamps;
-        }
-
-        // ---------------------------------------------------------------- where the wheels are
-
-        private static Vector2 PointAt(DriveBrain b, float s)
-        {
-            if (s < 0f && b.before != null)
-            {
-                return b.before.At(b.before.length + s);
-            }
-            return s > b.on.length && b.next != null ? b.next.At(s - b.on.length) : b.on.At(s);
-        }
-
-        private void Pose(TownAgent a, DriveBrain b, float dt)
-        {
-            Vector2 front = PointAt(b, b.s - b.frontOver);
-            Vector2 rear = PointAt(b, b.s - b.frontOver - b.wheelbase);
-            Vector2 way = front - rear;
-            way = way.sqrMagnitude > 0.001f ? way.normalized : Vector2.up;
-            Vector2 left = new Vector2(-way.y, way.x) * b.aside;
-            Vector2 middle = (front + rear) * 0.5f + left;
-            a.now.yaw = Mathf.Atan2(way.x, way.y) * Mathf.Rad2Deg + (b.wantAside - b.aside) * -2.2f * Mathf.Clamp01(b.speed * 0.3f);
-            a.now.speed = b.speed;
-            a.now.at.x = middle.x;
-            a.now.at.z = middle.y;
-            Settle(a, b, dt);
-        }
-
-        private static void Settle(TownAgent a, DriveBrain b, float dt)
-        {
-            if ((b.feelIn -= dt) <= 0f)
-            {
-                b.feelIn = 0.1f;
-                if (StandSpots.Floor(new Vector3(a.now.at.x, Mathf.Max(a.now.at.y, 0f), a.now.at.z), 1.3f, 2.5f, out float y))
-                {
-                    b.floor = y;
-                }
-            }
-            a.now.at.y = dt >= 1f ? b.floor : Mathf.MoveTowards(a.now.at.y, b.floor, Mathf.Max(1f, b.speed * 0.4f) * dt);
-            if (b.body != null)
-            {
-                b.body.enabled = !b.ghost;
-                b.body.transform.SetPositionAndRotation(a.now.at, Quaternion.Euler(0f, a.now.yaw, 0f));
-            }
         }
 
         // ---------------------------------------------------------------- the others on the road

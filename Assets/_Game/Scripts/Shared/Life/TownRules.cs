@@ -26,6 +26,12 @@ namespace CityGame.Life
         public int people_most = 220;
         public int traffic_most = 60;
 
+        /// <summary>Of the new cars, in percent: trucks with a trailer (only on streets where they fit) and tractors (three times as many on country roads).</summary>
+        public int semis_percent = 7;
+        public int tractors_percent = 5;
+        /// <summary>Never more trucks with a trailer than this in the whole city.</summary>
+        public int semis_most = 6;
+
         /// <summary>How long nobody of the police may see somebody before they escaped: this, and then the search of the area. One and a half times that search for something serious.</summary>
         public float escape_seconds = 25f;
         public float hunt_seconds = 50f;
@@ -65,6 +71,9 @@ namespace CityGame.Life
             crowded_from = Mathf.Clamp(crowded_from, 2, 500);
             people_most = Mathf.Clamp(people_most, 0, 300);
             traffic_most = Mathf.Clamp(traffic_most, 0, 100);
+            semis_percent = Mathf.Clamp(semis_percent, 0, 100);
+            tractors_percent = Mathf.Clamp(tractors_percent, 0, 100);
+            semis_most = Mathf.Clamp(semis_most, 0, 20);
             escape_seconds = Mathf.Clamp(escape_seconds, 5f, 600f);
             hunt_seconds = Mathf.Clamp(hunt_seconds, 0f, 600f);
             search_minutes = Mathf.Clamp(search_minutes, 0f, 120f);
