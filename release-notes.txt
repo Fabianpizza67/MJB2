@@ -1,7 +1,8 @@
-- The hospital is new: three floors with an emergency room, operating rooms, intensive care, patient rooms, a pharmacy, and lifts that work
-- Doctors ask, examine and test before they treat: 38 illnesses and injuries, medicine by dose, and operations step by step. The handbook explains it all
-- Chief of the hospital: order supplies, manage staff and rosters, read patient files and ask the town for money
-- No more jumping to a cell or bed: the police and the ambulance drive you there, and you can look around on the way
-- Badly hurt and arrested? You go to the hospital first, and your time already runs
-- Police and ambulance with the siren on get no fines for speeding or red lights. Hitting somebody still counts
-- Town cars no longer drive round the same block for ever
+- Complete trucks with a trailer drive through the city and the polder: box, fridge, flatbed and tank. They swing wide in a bend, so keep some room
+- Tractors are back on the road, mostly outside the city
+- No more loose trailers, forklifts or strange black shapes in the traffic
+- Real people sit at the wheel of town cars, police cars, ambulances, buses, trucks and tractors
+- Your head follows where you look, in every seat, and others see it
+- The ambulance has an open cab with real windows
+- Town cars no longer block a crossing or drive through red after a short street
+- People no longer stop for a chat in the middle of the road, and cyclists no longer get stuck at the lights in the city centre
