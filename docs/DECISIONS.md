@@ -3903,7 +3903,7 @@ Protocol 31, migration 042. The code is in `Assets/_Game/Scripts/Crime` (`CrimeW
 
 ## Stolen cash at a player cashier (decisions made while unattended, 30 December 2026)
 
-Not published yet. Protocol 31 stays, migration 043 is new (one table, `crime_drawers`). No new settings: the numbers of cleaning are the same `launder_...` ones.
+Live since 30 December 2026 as build 29. Protocol 31 stays, migration 043 is new (one table, `crime_drawers`). No new settings: the numbers of cleaning are the same `launder_...` ones.
 
 - **The hole:** the supermarket that players can claim took cash without a look at the notes, and all of it was clean in the account of the shop. It is the only place where a player is paid that did not use `CompanyWorld.Move`.
 - **How bad it was:** nothing takes money out of that account, so nobody could get the clean money back as cash or on a card.

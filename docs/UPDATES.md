@@ -247,7 +247,7 @@ Fighting, weapons, robberies, safes, the bank, evidence, soldiers and stolen mon
 
 ## Build 29 (protocol 31)
 
-Stolen cash that is paid to a player cashier stays stolen. Not published yet. The messages did not change, so build 28 can play on the new server and gets the update offered. Only the text at the sign of the shop needs a new client.
+Stolen cash that is paid to a player cashier stays stolen. Release v29 and the server are live since 30 December 2026. The messages did not change, so build 28 can play on the new server and gets the update offered. Only the text at the sign of the shop needs a new client.
 
 - One migration, by itself at the start of the server: `043_drawers.sql` adds one table. Nothing that exists changes.
 - `life.config.json` needs no change.
