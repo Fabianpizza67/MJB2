@@ -260,13 +260,13 @@ namespace CityGame.Medical.EditorTools
         {
             Ward w = new Ward(Ann);
             w.rig.life.Of(1).onlineSeconds = 60;
-            Check(w.Medical.Soften(Ann, 80f, "hit by a car", 100f) == 0f && w.Medical.Soften(Ann, 80f, "a gunshot", 100f) == 0f, "nobody can hurt somebody in their first hour");
+            Check(w.Medical.Soften(Ann, 80f, "hit by a car", 100f) == 0f && w.Medical.Soften(Ann, 80f, "a gunshot", 100f) == 0f, "nobody can hurt somebody who has just begun");
             Check(w.Medical.Soften(Ann, 200f, "a fall", 100f) <= 100f - w.Medical.Rules.new_player_least_health + 0.01f, "and they always survive a fall");
             w.Medical.Hurt(Ann, 60f, "a fall");
             Check(w.Body(Ann).injuries.Count == 0, "without injuries");
             Check(!w.Medical.Falls(Ann, "drowning", out bool safe) && safe, "they are never carried to the hospital");
-            w.rig.life.Of(1).onlineSeconds = 3700;
-            Check(w.Medical.Soften(Ann, 80f, "hit by a car", 100f) == 80f, "after the first hour it is over");
+            w.rig.life.Of(1).onlineSeconds = 1801;
+            Check(w.Medical.Soften(Ann, 80f, "hit by a car", 100f) == 80f, "after half an hour it is over");
         }
     }
 }

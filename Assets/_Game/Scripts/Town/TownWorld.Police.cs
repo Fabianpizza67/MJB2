@@ -426,6 +426,10 @@ namespace CityGame.Town
                 }
                 return;
             }
+            if (serious)
+            {
+                life.EndProtection(p.owner);
+            }
             if (life.IsNewHere(p.owner))
             {
                 e.searchedUntil = 0d;

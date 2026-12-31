@@ -8,8 +8,6 @@ namespace CityGame.Life
     {
         // ---------------------------------------------------------------- injuries
 
-        [Rule(0, 1440, "minutes of playing in which a new player cannot get injured or knocked out")]
-        public float new_player_minutes = 60f;
         [Rule(1, 100, "health that a new player always keeps")]
         public float new_player_least_health = 25f;
         [Rule(1, 100, "damage from which a hit leaves an injury")]

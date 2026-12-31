@@ -72,11 +72,11 @@ namespace CityGame.Crime
                 Show(HitKind.Thud, end, -way);
                 Note(player, target.owner, Weapons.ThrowCause);
             }
-            else if (agent != null && !life.IsNewHere(player.owner))
+            else if (agent != null)
             {
                 life.Town.Struck(agent, player, Weapons.ThrowCause, Combat.throw_damage, true);
             }
-            else if (hit.collider != null && Weapons.IsMelee(held.id) && !life.IsNewHere(player.owner))
+            else if (hit.collider != null && Weapons.IsMelee(held.id))
             {
                 BreakAt(player, hit, 2, false);
             }

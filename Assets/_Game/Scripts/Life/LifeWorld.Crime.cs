@@ -25,11 +25,6 @@ namespace CityGame.Life
         /// <summary>Is somebody looking away from another? Replaceable for the self-tests.</summary>
         public Func<ulong, ulong, bool> IsBehind = LifeAim.IsBehind;
 
-        private bool IsNew(long owner)
-        {
-            return Of(owner).onlineSeconds < config.law.new_player_minutes * 60f;
-        }
-
         /// <summary>Somebody broke into a home, or tried to. With an alarm the police hear it at once.</summary>
         public void BurglaryCrime(int number, LifePlayer burglar, long victim, string detail, bool alarm)
         {
@@ -53,6 +48,7 @@ namespace CityGame.Life
             {
                 return "Your hands are still shaking. Wait a few minutes.";
             }
+            EndProtection(thief.owner);
             stealAgain[thief.owner] = Clock() + config.law.pickpocket_wait_minutes * 60f;
             thief.doing = new Doing { kind = "steal", target = victim.client, until = Clock() + config.law.pickpocket_seconds };
             Notify(thief.owner, LifeView.Task);
@@ -71,9 +67,9 @@ namespace CityGame.Life
             {
                 return "You have to stand close behind them.";
             }
-            if (IsNew(victim.owner) || IsNew(thief.owner))
+            if (IsNew(victim.owner))
             {
-                return IsNew(victim.owner) ? "They are new here. Leave them alone." : "You are new here. Look around first.";
+                return "They are new here. Leave them alone.";
             }
             if (WealthOf(victim) < config.law.pickpocket_poor_below_cents || IsDetained(victim.owner) || victim.cuffed || Collapsed(victim.client))
             {
@@ -151,10 +147,6 @@ namespace CityGame.Life
             if (Crime.WaitMinutes("robber:" + player.owner) > 0)
             {
                 return "They know your face now. Not again so soon.";
-            }
-            if (IsNew(player.owner))
-            {
-                return "You are new here. Look around first.";
             }
             LifeChange change = new LifeChange();
             Crime.SetWait("register:" + shop, config.law.robbery_shop_wait_minutes, change);

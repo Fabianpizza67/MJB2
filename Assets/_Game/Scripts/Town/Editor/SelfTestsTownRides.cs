@@ -23,8 +23,7 @@ namespace CityGame.Town.EditorTools
                 }
                 LifeRig rig = t.rig;
                 rig.Join(LifeRig.Ann, LifeRig.Bob);
-                rig.life.config.law.new_player_minutes = 0;
-                rig.life.config.medical.new_player_minutes = 0;
+                rig.life.config.law.protected_minutes = 0;
                 t.Town.Rules.people_percent = 0;
                 t.Town.Rules.traffic_percent = 0;
                 t.Town.LookForPlayers = list =>

@@ -29,7 +29,7 @@ namespace CityGame.Town.EditorTools
                 }
                 t.rig.Join(LifeRig.Ann);
                 t.Town.Prepare();
-                t.rig.life.config.law.new_player_minutes = 0;
+                t.rig.life.config.law.protected_minutes = 0;
                 t.Town.Rules.people_percent = 0;
                 t.Town.Rules.traffic_percent = 0;
                 t.Town.Rules.police_percent = 100;

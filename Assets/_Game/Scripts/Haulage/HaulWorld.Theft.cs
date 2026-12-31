@@ -79,9 +79,9 @@ namespace CityGame.Haulage
             {
                 return "Not while you are at work.";
             }
-            if (life.IsNewHere(p.owner) || life.IsNewHere(j.owner))
+            if (life.IsNewHere(j.owner))
             {
-                return life.IsNewHere(p.owner) ? "You are new here. Look around first." : "The driver is new here. Leave it alone.";
+                return "The driver is new here. Leave it alone.";
             }
             if (!life.Online(j.owner))
             {

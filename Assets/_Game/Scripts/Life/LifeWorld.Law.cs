@@ -267,6 +267,10 @@ namespace CityGame.Life
 
         internal void WriteCrime(string kind, Vector3? where, long actor, long victim, string detail)
         {
+            if (kind != "gear_lost")
+            {
+                EndProtection(actor);
+            }
             Vector3 at = where ?? Vector3.zero;
             Crime crime = new Crime { id = nextLawId++, at = Now(), kind = kind, x = at.x, z = at.z, actor = actor, victim = victim, detail = Cut(detail, 160) };
             crimes.Add(crime);

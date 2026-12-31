@@ -180,9 +180,6 @@ namespace CityGame.CarTrade.EditorTools
             LifePlayer bob = rig.life.Player(Bob);
             MenuPage page = rig.life.Open(Bob, "person", out _);
             Check(car.saved.locked, "it is locked");
-            rig.life.Of(2).onlineSeconds = 0;
-            Check(t.Smash(bob, car.saved.plate).Contains("new here") && car.saved.locked, "a new player cannot steal");
-            rig.life.Of(2).onlineSeconds = 1000000;
             rig.life.Of(1).onlineSeconds = 0;
             Check(t.Smash(bob, car.saved.plate).Contains("new here") && car.saved.locked, "the car of a new player is safe");
             rig.life.Of(1).onlineSeconds = 1000000;

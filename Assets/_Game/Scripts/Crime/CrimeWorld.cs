@@ -169,10 +169,6 @@ namespace CityGame.Crime
         /// <summary>Why this person cannot do somebody anything now, or null. An officer at work who uses the gear of the police is never asked.</summary>
         public string WhyNot(LifePlayer actor, long victim)
         {
-            if (life.IsNewHere(actor.owner))
-            {
-                return "You are new here. Look around first.";
-            }
             if (victim == 0 || victim == actor.owner)
             {
                 return null;
@@ -213,6 +209,7 @@ namespace CityGame.Crime
         /// <summary>Whoever does something to others is not protected any more.</summary>
         private void Attacks(LifePlayer actor)
         {
+            life.EndProtection(actor.owner);
             if (IsSafe(actor.owner))
             {
                 CrimePerson p = Of(actor.owner);

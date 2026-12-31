@@ -3941,3 +3941,11 @@ Live since 30 December 2026 as build 29. Protocol 31 stays, migration 043 is new
 - The key for the clutch goes up quickly to where it bites and then in a good second through there. Between gears, while rolling, it comes up in a third of a second.
 - The clutch pedal of a wheel: when "Set" was pressed before the wheel had sent anything, its rest was stored as halfway, and only half the way worked. Fixed. A pedal that goes deeper than during the setup now counts to its real floor. Whoever has an odd clutch pedal should press "Set again" once.
 - Test group Clutch: every car and truck, first and reverse, slow, dropped, with the key and with throttle; uphill; a truck with a full trailer; the whole way of a 16 bit pedal.
+
+### Part 5 - New players are left alone
+- It is over after 30 minutes of playing, or at once when they take a pistol, long gun, knife or bat in the hand, or do something that the crime log writes down. Beginning to pick a lock, a pocket or a car counts too. It does not come back, also not after a restart. Nobody gets a message.
+- So somebody new can now do crimes from the first minute. Until now the game answered "You are new here. Look around first."; that is gone, otherwise there was nothing that could end it early. Only the dealer at the docks still sells no weapons to somebody who is protected.
+- A hammer and a crowbar are tools: they count when somebody or something is hit with them, not when they are carried in the hand.
+- The police still only warn about small things (red light, no lights) while it lasts. Something serious ends it and is treated like that of anybody else. Driving into a person is in the crime log, so that ends it too: otherwise a car would be a weapon without a risk.
+- One setting now instead of two: `law.protected_minutes` (30). The old `law.new_player_minutes` and `medical.new_player_minutes` (60) are not read any more, so an existing `life.config.json` gets the new half hour by itself. In F10 the line about new players in the list of the hospital is gone.
+- Migration 044 adds `citizen_life.unprotected`.

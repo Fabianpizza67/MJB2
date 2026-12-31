@@ -34,6 +34,9 @@ namespace CityGame.Life
         public float hunger = 100f;
         public float thirst = 100f;
         public double onlineSeconds;
+
+        /// <summary>Drew a weapon or committed a crime: not left alone any more, however new.</summary>
+        public bool unprotected;
         public bool kitsMoved;
 
         /// <summary>The Dutch day of the last free meal, and how many there were on it.</summary>
@@ -97,7 +100,7 @@ namespace CityGame.Life
                 citizens[row.Long(0)] = new Citizen
                 {
                     id = row.Long(0), hunger = Mathf.Clamp(row.Float(1), 0f, 100f), thirst = Mathf.Clamp(row.Float(2), 0f, 100f), onlineSeconds = row.Double(3),
-                    kitsMoved = row.Bool(5), foodDay = row.Text(6), foodTaken = row.Int(7)
+                    kitsMoved = row.Bool(5), foodDay = row.Text(6), foodTaken = row.Int(7), unprotected = row.Bool(8)
                 };
                 Items.PackOf(row.Long(0)).Backpack = row.Bool(4);
             }
@@ -283,7 +286,7 @@ namespace CityGame.Life
         {
             Citizen c = Of(owner);
             change.Write(LifeTables.Citizens, owner, Math.Round(c.hunger, 2), Math.Round(c.thirst, 2), Math.Floor(c.onlineSeconds), Items.PackOf(owner).Backpack, c.kitsMoved,
-                c.foodDay, c.foodTaken);
+                c.foodDay, c.foodTaken, c.unprotected);
         }
 
         public void LogAdmin(string by, string action)

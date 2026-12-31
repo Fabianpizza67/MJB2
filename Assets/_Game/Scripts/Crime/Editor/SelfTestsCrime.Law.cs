@@ -58,7 +58,7 @@ namespace CityGame.Crime.EditorTools
             LifeDatabase.Same("a closed case", rig);
             rig.life.Of(3).onlineSeconds = 60d;
             rig.life.WriteCrime("robbery", at, 3, 2, "test");
-            Check(!rig.Read(Bob, "person").Contains("Look for traces"), "nothing is kept about somebody new");
+            Check(!rig.life.IsNewHere(3) && rig.Read(Bob, "person").Contains("Look for traces"), "a crime of somebody new counts like any other");
         }
 
         private static void Frisked()

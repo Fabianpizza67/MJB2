@@ -224,6 +224,10 @@ namespace CityGame.Life
             }
             player.heldSlot = slot == player.heldSlot || slot < 0 ? -1 : slot;
             player.handsUp = false;
+            if (IsDrawn(Held(player)?.id))
+            {
+                EndProtection(player.owner);
+            }
             ShowStatus(player);
             return null;
         }

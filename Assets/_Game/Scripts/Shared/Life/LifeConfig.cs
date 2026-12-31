@@ -135,8 +135,7 @@ namespace CityGame.Life
         public float gun_range = 60f;
         public int gun_ammo = 24;
 
-        /// <summary>Somebody who played shorter than this is not robbed by other players.</summary>
-        public float new_player_minutes = 60f;
+        [Rule(0d, 1440d, "Minutes of playing in which nobody can rob or hurt a new player, unless they do something wrong themselves")] public float protected_minutes = 30f;
         public float pickpocket_seconds = 4f;
         public float pickpocket_wait_minutes = 5f;
         public long pickpocket_most_cents = 5000;

@@ -22,12 +22,6 @@ namespace CityGame.Life
             return offence != null ? offence.cents : 0;
         }
 
-        /// <summary>The first hour of playing: warnings only.</summary>
-        public bool IsNewHere(long owner)
-        {
-            return IsNew(owner);
-        }
-
         public bool NeedsDrivingLicence(long owner)
         {
             return !Cars.HasLicence(owner);

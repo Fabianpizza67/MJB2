@@ -121,10 +121,10 @@ namespace CityGame.Medical
             return player != null ? Of(player.owner).body : null;
         }
 
-        /// <summary>The first hour of playing: nothing serious happens to somebody.</summary>
+        /// <summary>Nothing serious happens to somebody who has just begun.</summary>
         public bool IsNew(long owner)
         {
-            return life.Of(owner).onlineSeconds < Rules.new_player_minutes * 60f;
+            return life.IsNewHere(owner);
         }
 
         // ---------------------------------------------------------------- the outside world

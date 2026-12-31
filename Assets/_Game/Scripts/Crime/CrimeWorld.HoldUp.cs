@@ -23,7 +23,7 @@ namespace CityGame.Crime
             {
                 LifePlayer robber = life.Players[i];
                 string held = robber.duty == Jobs.Police ? null : life.Held(robber)?.id;
-                if (!Weapons.Threatens(held) || life.Blocked(robber.client) != null || life.IsNewHere(robber.owner))
+                if (!Weapons.Threatens(held) || life.Blocked(robber.client) != null)
                 {
                     continue;
                 }

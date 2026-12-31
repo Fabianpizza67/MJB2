@@ -212,6 +212,53 @@ namespace CityGame.Crime.EditorTools
             }
         }
 
+        /// <summary>One minute in the city, and nothing done wrong.</summary>
+        private static void Beginner(LifeRig rig, long owner)
+        {
+            rig.life.Of(owner).onlineSeconds = 60;
+            rig.life.Of(owner).unprotected = false;
+        }
+
+        /// <summary>What ends being left alone, and what does not.</summary>
+        private static void Ends()
+        {
+            LifeRig rig = Open(out _);
+            float minutes = rig.life.config.law.protected_minutes;
+            Beginner(rig, 1);
+            rig.life.Of(1).onlineSeconds = minutes * 60f - 1f;
+            bool until = rig.life.IsNewHere(1);
+            rig.life.Of(1).onlineSeconds = minutes * 60f;
+            Check(minutes == 30f && until && !rig.life.IsNewHere(1), "after half an hour of playing it is over");
+            foreach (string item in new[] { Items.Pistol, Items.Knife, Items.Bat, Items.Crowbar, Items.Hammer })
+            {
+                Beginner(rig, 1);
+                rig.Give(Ann, item);
+                int slot = 0;
+                Pack pack = rig.life.Items.PackOf(1);
+                while (pack.ItemAt(slot) != item)
+                {
+                    slot++;
+                }
+                bool carried = rig.life.IsNewHere(1);
+                rig.told.Clear();
+                string said = rig.life.Hold(Ann, slot);
+                bool weapon = item != Items.Crowbar && item != Items.Hammer;
+                Check(said == null && carried && rig.life.IsNewHere(1) == !weapon && rig.told.Count == 0, "taking a " + item + " in the hand " + (weapon ? "ends it, without a word" : "does not end it"));
+                rig.life.Hold(Ann, -1);
+                pack.Take(item, 1, new LifeChange());
+            }
+            Beginner(rig, 1);
+            rig.told.Clear();
+            rig.life.WriteCrime("bike_theft", Vector3.zero, 1, 2, "test");
+            Check(!rig.life.IsNewHere(1) && !rig.told.Exists(line => line.Contains("rotect") || line.Contains("new here")), "a crime ends it, without a word");
+            LifeDatabase.Same("not left alone any more", rig);
+            rig.life.Of(1).onlineSeconds = 0;
+            Check(!rig.life.IsNewHere(1), "and it does not come back");
+            Beginner(rig, 2);
+            rig.life.WriteCrime("pickpocket", Vector3.zero, 1, 2, "test");
+            Check(rig.life.IsNewHere(2), "the victim keeps it");
+        }
+
         private static void Protection()
         {
             LifeRig rig = Open(out _);
@@ -219,11 +266,14 @@ namespace CityGame.Crime.EditorTools
             rig.life.Crime.Punch(Ann);
             Check(HurtOf(rig, Bob) == 0f, "nobody can hit somebody in their first hour");
             rig.life.Of(2).onlineSeconds = 1000000;
-            rig.life.Of(1).onlineSeconds = 60;
+            Beginner(rig, 1);
+            Check(rig.life.IsNewHere(1), "Ann has just begun");
             rig.clock += 2d;
             rig.life.Crime.Punch(Ann);
-            Check(HurtOf(rig, Bob) == 0f, "and somebody in their first hour cannot hit anybody");
+            Check(HurtOf(rig, Bob) > 0f && !rig.life.IsNewHere(1), "somebody who has just begun can hit, and is not left alone any more");
             rig.life.Of(1).onlineSeconds = 1000000;
+            rig.hurt.Clear();
+            Ends();
             CrimePerson bob = rig.life.Crime.Of(2);
             bob.safeUntil = rig.now.AddMinutes(5);
             rig.clock += 2d;

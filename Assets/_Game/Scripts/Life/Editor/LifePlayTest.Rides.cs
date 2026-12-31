@@ -13,8 +13,7 @@ namespace CityGame.Life.EditorTools
         private static async Task Rides()
         {
             Vector3 street = new Vector3(231f, 0.3f, 24f);
-            Life.config.law.new_player_minutes = 0;
-            Life.config.medical.new_player_minutes = 0;
+            Life.config.law.protected_minutes = 0;
             Life.Of(Mine.owner).onlineSeconds = 100000d;
             await GoTo(street, 0f);
             await Task.Delay(1500);
@@ -34,7 +33,6 @@ namespace CityGame.Life.EditorTools
 
         private static async Task ByAmbulance()
         {
-            Life.config.medical.new_player_minutes = 0;
             Life.config.medical.npc_ambulance_after_seconds = 1f;
             Life.Of(Mine.owner).onlineSeconds = 100000d;
             await GoTo(new Vector3(300f, 0.3f, 24f), 0f);

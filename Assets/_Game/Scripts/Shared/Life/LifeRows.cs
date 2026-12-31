@@ -31,7 +31,7 @@ namespace CityGame.Life
     {
         // Migration 012.
         public static readonly LifeTable Citizens = new LifeTable("citizen_life", 1, false, 0,
-            "account_id", "hunger", "thirst", "online_seconds", "backpack", "kits_moved", "food_day", "food_taken");
+            "account_id", "hunger", "thirst", "online_seconds", "backpack", "kits_moved", "food_day", "food_taken", "unprotected");
         public static readonly LifeTable Slots = new LifeTable("item_slots", 2, false, 0, "account_id", "slot", "item", "amount", "mark");
         public static readonly LifeTable Drops = new LifeTable("dropped_items", 1, false, 0, "id", "item", "amount", "x", "y", "z", "dropped_at", "mark");
 

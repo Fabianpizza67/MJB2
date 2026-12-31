@@ -84,6 +84,7 @@ namespace CityGame.CarTrade
         /// <summary>Written down before anything else, so the limits hold after a restart as well.</summary>
         private CarGuard Begin(LifePlayer player, VehicleEntry car)
         {
+            life.EndProtection(player.owner);
             CarGuard g = Of(car.saved.id);
             bool goesOn = g.lastBy == player.owner && g.lastAt.HasValue && g.lastAt.Value.AddMinutes(Rules.busy_minutes) > life.Now();
             if (!goesOn)

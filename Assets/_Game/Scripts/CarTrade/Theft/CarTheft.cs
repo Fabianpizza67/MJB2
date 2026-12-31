@@ -194,7 +194,7 @@ namespace CityGame.CarTrade
         public string WhyNotHarm(LifePlayer player, VehicleEntry car)
         {
             long owner = car.saved.ownerAccountId;
-            return life.IsNewHere(player.owner) ? "You are new here. Look around first." : owner == 0 || owner == player.owner ? null : life.IsNewHere(owner) ? "The owner is new here. Leave it alone."
+            return owner == 0 || owner == player.owner ? null : life.IsNewHere(owner) ? "The owner is new here. Leave it alone."
                 : !life.Online(owner) || life.Crime.IsSafe(owner) ? "The owner had enough trouble. Leave it alone." : null;
         }
 
@@ -209,9 +209,9 @@ namespace CityGame.CarTrade
             {
                 return "Not while you are at work.";
             }
-            if (life.IsNewHere(player.owner) || life.IsNewHere(owner))
+            if (life.IsNewHere(owner))
             {
-                return life.IsNewHere(player.owner) ? "You are new here. Look around first." : "The owner is new here. Leave it alone.";
+                return "The owner is new here. Leave it alone.";
             }
             CarGuard g = Look(car.saved.id);
             if (g != null && g.takenBy != 0)

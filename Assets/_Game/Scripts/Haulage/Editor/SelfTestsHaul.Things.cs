@@ -194,11 +194,8 @@ namespace CityGame.Haulage.EditorTools
                 t.saved.locked = true;
                 Check(h.WhyNotCouple(Bob, t).Contains("lock"), "a lock helps");
                 t.saved.locked = false;
-                rig.life.Of(2).onlineSeconds = 10;
-                Check(h.WhyNotCouple(Bob, t).Contains("new here"), "not by somebody who is new");
-                rig.life.Of(2).onlineSeconds = 1000000;
                 rig.life.Of(1).onlineSeconds = 10;
-                Check(h.WhyNotCouple(Bob, t).Contains("new here"), "and not from somebody who is new");
+                Check(h.WhyNotCouple(Bob, t).Contains("new here"), "but not from somebody who is new");
                 rig.life.Of(1).onlineSeconds = 1000000;
 
                 Steal(rig, j, t, cars);

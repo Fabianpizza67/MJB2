@@ -103,10 +103,6 @@ namespace CityGame.Housing
             {
                 return "Not while you are at work.";
             }
-            if (life.IsNewHere(player.owner))
-            {
-                return "You are new here. Look around first.";
-            }
             if (life.IsNewHere(h.Head) || h.mates.Exists(life.IsNewHere))
             {
                 return "The people who live here are new in the city. Leave it alone.";
@@ -205,6 +201,7 @@ namespace CityGame.Housing
             }
             if (act == "feel" && pick.started < 0d)
             {
+                life.EndProtection(player.owner);
                 pick.started = life.Clock();
                 pick.bar = nextBar++;
                 life.Act(player);

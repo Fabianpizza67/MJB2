@@ -257,10 +257,6 @@ namespace CityGame.Crime
 
         private string WhyNotBreak(LifePlayer player, in BreakSpot spot)
         {
-            if (life.IsNewHere(player.owner))
-            {
-                return "You are new here. Look around first.";
-            }
             if (spot.kind == BreakKind.Door)
             {
                 string kind = DoorPlan.All[(int)spot.place].building.kind;

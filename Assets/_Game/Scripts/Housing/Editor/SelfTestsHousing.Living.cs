@@ -233,7 +233,6 @@ namespace CityGame.Housing.EditorTools
             Vector3 door = HousingWorld.Outside(row, out _);
             r.rig.places[Bob] = door;
             r.rig.places[Ann] = Vector3.zero;
-            Check(r.rig.Read(Bob, "break:" + row).Contains("new here"), "new players do not break in");
             foreach (long owner in new[] { 1L, 2L, 3L })
             {
                 r.rig.life.Of(owner).onlineSeconds = owner == 1 ? 0d : 1e6;

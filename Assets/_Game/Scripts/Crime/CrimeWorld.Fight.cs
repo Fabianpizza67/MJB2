@@ -96,7 +96,7 @@ namespace CityGame.Crime
                 Mark(player, there, blow);
                 return;
             }
-            if (life.IsNewHere(player.owner) || life.Medical.HitAbsent(player, blow.reach))
+            if (life.Medical.HitAbsent(player, blow.reach))
             {
                 return;
             }

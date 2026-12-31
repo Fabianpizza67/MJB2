@@ -69,12 +69,9 @@ namespace CityGame.Crime.EditorTools
             wallet.AddCash(Wallets.PlayerAccount(Bob), 5000, "test");
             Check(rig.Choose(Ann, "person", "Rob them").Contains("Leave them alone") && Cash(Bob) == 5000, "not twice: the victim is left alone for a while");
             rig.now = rig.now.AddMinutes(rig.life.config.crime.safe_minutes + 1f);
-            rig.life.Of(1).onlineSeconds = 60d;
             bob.handsUp = true;
-            Check(rig.Choose(Ann, "person", "Rob them").Contains("new here") && Cash(Bob) == 5000, "new players cannot rob");
-            rig.life.Of(1).onlineSeconds = 1000000d;
             rig.life.Of(2).onlineSeconds = 60d;
-            Check(rig.Choose(Ann, "person", "Rob them").Contains("new here") && Cash(Bob) == 5000, "and are not robbed");
+            Check(rig.Choose(Ann, "person", "Rob them").Contains("new here") && Cash(Bob) == 5000, "new players are not robbed");
             rig.life.Of(2).onlineSeconds = 1000000d;
             LifePlayer officer = rig.life.Player(Bob);
             officer.duty = Jobs.Police;

@@ -49,7 +49,7 @@ namespace CityGame.Crime
 
         private bool InTeam(LifePlayer player)
         {
-            return player.duty.Length == 0 && !life.IsNewHere(player.owner) && life.Blocked(player.client) == null && AtVault(player, TeamMetres);
+            return player.duty.Length == 0 && life.Blocked(player.client) == null && AtVault(player, TeamMetres);
         }
 
         private int TeamNow()
