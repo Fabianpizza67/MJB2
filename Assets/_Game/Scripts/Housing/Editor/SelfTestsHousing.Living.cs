@@ -176,13 +176,22 @@ namespace CityGame.Housing.EditorTools
             r.rig.Give(Ann, "potato.3", 1);
             r.rig.desk = DeskKind.HomeKitchen;
             r.rig.Choose(Ann, "homecook:" + flat, "Fries (2)");
-            for (int step = 0; step < 2; step++)
+            void Perfect()
             {
-                r.rig.Choose(Ann, "homecook:" + flat, "Start");
-                r.rig.clock += step == 0 ? r.rig.life.config.kitchen.cut_seconds : r.rig.life.config.kitchen.cook_seconds;
-                r.rig.Choose(Ann, "homecook:" + flat, "Now!");
+                for (int step = 0; step < 2; step++)
+                {
+                    r.rig.Choose(Ann, "homecook:" + flat, "Start");
+                    r.rig.clock += step == 0 ? r.rig.life.config.kitchen.cut_seconds : r.rig.life.config.kitchen.cook_seconds;
+                    r.rig.Choose(Ann, "homecook:" + flat, "Now!");
+                }
             }
-            Check(r.rig.Count(Ann, "fries") == 2 && r.rig.Count(Ann, "fries.3") == 0 && !fridge.HasThings && r.rig.Count(Ann, "potato.3") == 0, "perfect cooking at home gives one star, from the fridge and the pockets");
+            Perfect();
+            Check(r.rig.Count(Ann, "fries.2") == 2 && r.rig.Count(Ann, "fries.3") == 0 && !fridge.HasThings && r.rig.Count(Ann, "potato.3") == 0, "perfect cooking at home with fresh potatoes gives two stars, never three, from the fridge and the pockets");
+            r.rig.Give(Ann, "potato", 3);
+            Check(!r.rig.Read(Ann, "homecook:" + flat).Contains(")   with fresh ingredients"), "plain ones are not fresh");
+            r.rig.Choose(Ann, "homecook:" + flat, "Fries (2)");
+            Perfect();
+            Check(r.rig.Count(Ann, "fries") == 2 && r.rig.Count(Ann, "fries.2") == 2, "and with plain potatoes one star");
             Check(!r.rig.Read(Ann, "homecook:" + flat).Contains("Apple pie"), "only recipes she knows");
             r.rig.desk = DeskKind.HomeBath;
             r.rig.Choose(Ann, "homebath:" + flat, "Take a shower");

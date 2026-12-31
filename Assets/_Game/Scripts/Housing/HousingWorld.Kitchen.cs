@@ -88,33 +88,80 @@ namespace CityGame.Housing
             return text;
         }
 
-        /// <summary>From the closets first, then from the pockets; the plain ones first, because the best ones are wasted at home.</summary>
-        private void TakeAtHome(LifeChange change, LifePlayer player, Home h, string plain, int amount)
+        /// <summary>The best ones first, because they make a better dish; from the closets before the pockets. Returns the stars of all of them together.</summary>
+        private int TakeAtHome(LifeChange change, LifePlayer player, Home h, string plain, int amount)
         {
-            foreach (HomePiece p in Larder(h, player.owner))
-            {
-                for (int i = 0; i < p.things.Length && amount > 0; i++)
-                {
-                    StockPlace s = p.things[i];
-                    if (s != null && Items.Find(s.item).plain == plain)
-                    {
-                        int part = Math.Min(amount, s.amount);
-                        s.amount -= part;
-                        amount -= part;
-                        WriteThing(change, p, i);
-                    }
-                }
-            }
+            int stars = 0;
             Pack pack = life.Items.PackOf(player.owner);
-            for (int star = 1; star <= Items.MostStars && amount > 0; star++)
+            for (int star = Items.MostStars; star >= 1 && amount > 0; star--)
             {
                 ItemDef def = Items.WithStars(plain, star);
-                int part = star == 1 || def.star == star ? Math.Min(amount, pack.Count(def.id)) : 0;
+                if (star > 1 && def.star != star)
+                {
+                    continue;
+                }
+                foreach (HomePiece p in Larder(h, player.owner))
+                {
+                    for (int i = 0; i < p.things.Length && amount > 0; i++)
+                    {
+                        StockPlace s = p.things[i];
+                        if (s != null && s.item == def.id)
+                        {
+                            int some = Math.Min(amount, s.amount);
+                            s.amount -= some;
+                            amount -= some;
+                            stars += some * star;
+                            WriteThing(change, p, i);
+                        }
+                    }
+                }
+                int part = Math.Min(amount, pack.Count(def.id));
                 if (part > 0 && pack.Take(def.id, part, change))
                 {
                     amount -= part;
+                    stars += part * star;
                 }
             }
+            return stars;
+        }
+
+        /// <summary>The stars that the ingredients would have on average, without taking them: 1 for plain ones.</summary>
+        private float FreshAtHome(LifePlayer player, Home h, Recipe r)
+        {
+            int stars = 0;
+            int things = 0;
+            Pack pack = life.Items.PackOf(player.owner);
+            for (int n = 0; n < r.needs.Length; n++)
+            {
+                int left = r.needs[n].amount;
+                things += left;
+                for (int star = Items.MostStars; star >= 1 && left > 0; star--)
+                {
+                    ItemDef def = Items.WithStars(r.needs[n].item, star);
+                    if (star > 1 && def.star != star)
+                    {
+                        continue;
+                    }
+                    int there = pack.Count(def.id);
+                    foreach (HomePiece p in Larder(h, player.owner))
+                    {
+                        for (int i = 0; i < p.things.Length; i++)
+                        {
+                            there += p.things[i] != null && p.things[i].item == def.id ? p.things[i].amount : 0;
+                        }
+                    }
+                    int part = Math.Min(left, there);
+                    left -= part;
+                    stars += part * star;
+                }
+            }
+            return things == 0 ? 1f : stars / (float)things;
+        }
+
+        /// <summary>Better than plain only counts when the ingredients have one and a half star on average.</summary>
+        private int MostAtHome(float fresh)
+        {
+            return fresh >= 1.5f ? Rules.home_fresh_stars : Rules.home_cook_stars;
         }
 
         private double StepSeconds(string step)
@@ -149,7 +196,8 @@ namespace CityGame.Housing
             {
                 Spoil(p);
             }
-            page.text = "Cook with what is in your pockets, closets and fridge. It is cheaper than a restaurant, but it never gets better than " + Rules.home_cook_stars + (Rules.home_cook_stars == 1 ? " star." : " stars.");
+            page.text = "Cook with what is in your pockets, closets and fridge. It is cheaper than a restaurant, but it never gets better than " + Rules.home_cook_stars + (Rules.home_cook_stars == 1 ? " star" : " stars")
+                + (Rules.home_fresh_stars > Rules.home_cook_stars ? ", or " + Rules.home_fresh_stars + " with fresh ingredients of a farm (2 or 3 stars)." : ".");
             for (int i = 0; i < Recipes.All.Length; i++)
             {
                 Recipe r = Recipes.All[i];
@@ -161,7 +209,7 @@ namespace CityGame.Housing
                 string missing = MissingAtHome(player, h, r);
                 if (missing == null)
                 {
-                    page.Item(def.name + " (" + r.makes + ")", "make " + r.id, def);
+                    page.Item(def.name + " (" + r.makes + ")" + (FreshAtHome(player, h, r) >= 1.5f ? "   with fresh ingredients" : string.Empty), "make " + r.id, def);
                 }
                 else
                 {
@@ -237,7 +285,8 @@ namespace CityGame.Housing
                 return "There is no " + missing + " any more.";
             }
             float skill = (job.points + points) / (float)r.steps.Length;
-            ItemDef dish = Items.WithStars(r.id, Math.Min(Rules.home_cook_stars, Recipes.Stars(skill, 1f)));
+            float fresh = FreshAtHome(player, h, r);
+            ItemDef dish = Items.WithStars(r.id, Math.Min(MostAtHome(fresh), Recipes.Stars(skill, fresh)));
             Pack pack = life.Items.PackOf(player.owner);
             if (pack.Room(dish) < r.makes)
             {

@@ -53,6 +53,7 @@ namespace CityGame.Freight.EditorTools
             Limits();
             AtTheMarket();
             AnyDay();
+            FromTheFarm();
         }
 
         /// <summary>Ann sells flour, Bob buys, Cor drives for a company of their own. All three have a building with a storage crate.</summary>

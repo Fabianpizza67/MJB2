@@ -81,6 +81,24 @@
     { "id": "carbine", "name": "Veldhark K7 carbine", "icon": "carbine", "colour": "#3C4247", "stack": 1, "use": "hold", "hunger": 0, "thirst": 0, "weapon": true, "contraband": true },
     { "id": "shells", "name": "Shotgun shells", "icon": "shells", "colour": "#B0342C", "stack": 24, "use": "", "hunger": 0, "thirst": 0, "contraband": true },
     { "id": "rifle_rounds", "name": "Rifle rounds", "icon": "ammo", "colour": "#B08A3C", "stack": 60, "use": "", "hunger": 0, "thirst": 0, "contraband": true },
-    { "id": "id_card", "name": "ID card", "icon": "card", "colour": "#28468C", "stack": 1, "use": "hold", "hunger": 0, "thirst": 0 }
+    { "id": "id_card", "name": "ID card", "icon": "card", "colour": "#28468C", "stack": 1, "use": "hold", "hunger": 0, "thirst": 0 },
+    { "id": "rice", "name": "Bag of rice", "icon": "sack", "colour": "#F1EBD8", "stack": 10, "use": "", "hunger": 0, "thirst": 0 },
+    { "id": "pasta", "name": "Pack of pasta", "icon": "box", "colour": "#E3C068", "stack": 10, "use": "", "hunger": 0, "thirst": 0 },
+    { "id": "olive_oil", "name": "Bottle of olive oil", "icon": "bottle", "colour": "#A9A53A", "stack": 5, "use": "", "hunger": 0, "thirst": 0 },
+    { "id": "spices", "name": "Pot of spices", "icon": "can", "colour": "#B5481E", "stack": 10, "use": "", "hunger": 0, "thirst": 0 },
+    { "id": "chocolate", "name": "Bar of chocolate", "icon": "box", "colour": "#5B3422", "stack": 10, "use": "eat", "hunger": 14, "thirst": 0 },
+    { "id": "vanilla", "name": "Vanilla pods", "icon": "box", "colour": "#8A6A3C", "stack": 10, "use": "", "hunger": 0, "thirst": 0 },
+    { "id": "saffron", "name": "Box of saffron", "icon": "box", "colour": "#D4691E", "stack": 10, "use": "", "hunger": 0, "thirst": 0 },
+    { "id": "truffle", "name": "Truffle", "icon": "root", "colour": "#4A3A2E", "stack": 10, "use": "", "hunger": 0, "thirst": 0, "keeps": 336 },
+    { "id": "crisps", "name": "Bag of crisps", "icon": "sack", "colour": "#D9A72E", "stack": 5, "use": "eat", "hunger": 14, "thirst": 0 },
+    { "id": "biscuits", "name": "Pack of biscuits", "icon": "box", "colour": "#C48A4E", "stack": 5, "use": "eat", "hunger": 16, "thirst": 0 },
+    { "id": "mixed_nuts", "name": "Bag of nuts", "icon": "sack", "colour": "#A8743C", "stack": 5, "use": "eat", "hunger": 18, "thirst": 0 },
+    { "id": "orange_juice", "name": "Orange juice", "icon": "carton", "colour": "#F0932B", "stack": 5, "use": "drink", "hunger": 6, "thirst": 34, "keeps": 240 },
+    { "id": "pasta_tomato", "name": "Pasta with tomato sauce", "icon": "box", "colour": "#D4552F", "stack": 3, "use": "eat", "hunger": 48, "thirst": 4, "keeps": 24, "stars": true },
+    { "id": "curry", "name": "Vegetable curry", "icon": "box", "colour": "#D79A2B", "stack": 3, "use": "eat", "hunger": 50, "thirst": 4, "keeps": 24, "stars": true },
+    { "id": "chocolate_cake", "name": "Chocolate cake", "icon": "pie", "colour": "#6A3D28", "stack": 5, "use": "eat", "hunger": 36, "thirst": 0, "keeps": 96, "stars": true },
+    { "id": "vanilla_custard", "name": "Vanilla custard", "icon": "cup", "colour": "#EFD98A", "stack": 3, "use": "eat", "hunger": 28, "thirst": 12, "keeps": 48, "stars": true },
+    { "id": "saffron_rice", "name": "Saffron rice", "icon": "box", "colour": "#E7A92C", "stack": 3, "use": "eat", "hunger": 55, "thirst": 0, "keeps": 24, "stars": true },
+    { "id": "truffle_fries", "name": "Truffle fries", "icon": "box", "colour": "#B58B45", "stack": 3, "use": "eat", "hunger": 48, "thirst": 0, "keeps": 8, "stars": true }
   ]
 }

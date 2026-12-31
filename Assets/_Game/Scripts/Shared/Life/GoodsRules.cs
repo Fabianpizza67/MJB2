@@ -22,6 +22,9 @@ namespace CityGame.Life
         public float export_percent;
         public int export_per_day;
 
+        /// <summary>The harbour only sells it to grocery shops. Everybody else has to buy it from one.</summary>
+        public bool grocer;
+
         public GoodsEntry()
         {
         }
@@ -67,8 +70,18 @@ namespace CityGame.Life
                 // For garages. Town people buy the small ones too.
                 new GoodsEntry("repair_kit", 2200, true, 65f), new GoodsEntry("tyre", 800, true, 75f), new GoodsEntry("lamp_set", 650, true, 75f), new GoodsEntry("body_panel", 900, false, 75f),
                 new GoodsEntry("engine_parts", 1000, false, 75f), new GoodsEntry("car_window", 800, false, 75f), new GoodsEntry("paint_can", 1200, false, 75f), new GoodsEntry("tint_film", 1500, false, 75f),
-                new GoodsEntry("body_kit", 4500, false, 75f), new GoodsEntry("engine_kit", 14000, false, 75f), new GoodsEntry("exhaust", 5000, false, 75f), new GoodsEntry("interior_kit", 11000, false, 75f)
+                new GoodsEntry("body_kit", 4500, false, 75f), new GoodsEntry("engine_kit", 14000, false, 75f), new GoodsEntry("exhaust", 5000, false, 75f), new GoodsEntry("interior_kit", 11000, false, 75f),
+                // Only grocery shops get these from the harbour.
+                Special("rice", 180), Special("pasta", 160), Special("olive_oil", 480), Special("spices", 240), Special("chocolate", 220), Special("vanilla", 450), Special("saffron", 900), Special("truffle", 1800),
+                Special("crisps", 190), Special("biscuits", 170), Special("mixed_nuts", 260), Special("orange_juice", 230),
+                new GoodsEntry("pasta_tomato", 640, true), new GoodsEntry("curry", 620, true), new GoodsEntry("chocolate_cake", 500, true), new GoodsEntry("vanilla_custard", 460, true),
+                new GoodsEntry("saffron_rice", 1100, true), new GoodsEntry("truffle_fries", 1400, true)
             };
+        }
+
+        private static GoodsEntry Special(string item, int cents)
+        {
+            return new GoodsEntry(item, cents, true, 70f) { grocer = true };
         }
 
         private static GoodsEntry In(GoodsEntry[] list, string item)

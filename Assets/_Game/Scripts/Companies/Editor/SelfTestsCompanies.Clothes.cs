@@ -17,6 +17,7 @@ namespace CityGame.Companies.EditorTools
             ClothesStock();
             ClothesCustomers();
             ClothesTown();
+            Groceries();
         }
 
         /// <summary>Ann has an open shop of this kind with a register, a first shelf or rack, and more fittings.</summary>

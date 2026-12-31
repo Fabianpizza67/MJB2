@@ -4039,3 +4039,13 @@ The work was done in a private clone of the public files, so the user's open pro
 - **Town people** save up for clothes like for furniture, one piece at a time. All limits stay: shop, owner, whole city, and 10% when nobody of the company is online. The same thing in another colour is not more choice.
 - **The fitting room** is for trying on what is over your arm (everybody sees it, it stays the shop's) and for changing into clothes out of your pockets. Trying ends when it is paid or put back, or when you leave the shop.
 - **A mirror beside the page**: nobody can see themselves in this game, so the wardrobe and the fitting room show your own character, slowly turning. It is only drawn while such a page is open.
+
+### Part 4 - Grocery shops
+- **Built from what was there**: shelves with price tags, storage crates, town workers and orders between companies. New are the company type, the counter rule and the self-checkout of part 3, and the goods.
+- **Only for grocery shops at the harbour**: rice, pasta, olive oil, spices, chocolate, vanilla, saffron and truffles for cooking, and crisps, biscuits, nuts and orange juice as snacks. The supermarket of the town never has
+  them. A restaurant orders them from a grocery shop in the Freight app. They cost 70% of what town people pay at most.
+- **Six new dishes** use them. Pasta with tomato sauce and vegetable curry are known by everybody; chocolate cake, vanilla custard, saffron rice and truffle fries have to be found, like the other recipes.
+- **Fresh produce is what farms grow with two or three stars.** In a company kitchen that already gave better dishes. At home it does now too: with an average of one and a half star or more a dish can get two stars
+  (`home_fresh_stars`), otherwise one. Three stars stay for restaurants and bakeries, so they keep a reason to exist.
+- **Home cooking takes the best ingredients first** now. It took the plain ones first, because better ones were wasted there.
+- **Ordering from farms** goes through the orders that companies already had: courier, a driver, or fetching it yourself.

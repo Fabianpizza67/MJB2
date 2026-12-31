@@ -12,6 +12,12 @@
     { "id": "carrot_cake", "makes": 4, "known": false, "steps": ["mix", "bake"], "needs": [ { "item": "flour", "amount": 1 }, { "item": "egg", "amount": 2 }, { "item": "sugar", "amount": 1 }, { "item": "carrot", "amount": 2 } ] },
     { "id": "croissant", "makes": 4, "known": false, "steps": ["mix", "bake"], "needs": [ { "item": "flour", "amount": 1 }, { "item": "butter", "amount": 1 }, { "item": "milk", "amount": 1 }, { "item": "sugar", "amount": 1 } ] },
     { "id": "vegetable_soup", "makes": 4, "known": false, "steps": ["cut", "cook"], "needs": [ { "item": "carrot", "amount": 2 }, { "item": "onion", "amount": 1 }, { "item": "potato", "amount": 2 }, { "item": "tomato", "amount": 2 } ] },
-    { "id": "hutspot", "makes": 3, "known": false, "steps": ["cut", "cook"], "needs": [ { "item": "carrot", "amount": 2 }, { "item": "onion", "amount": 1 }, { "item": "potato", "amount": 3 } ] }
+    { "id": "hutspot", "makes": 3, "known": false, "steps": ["cut", "cook"], "needs": [ { "item": "carrot", "amount": 2 }, { "item": "onion", "amount": 1 }, { "item": "potato", "amount": 3 } ] },
+    { "id": "pasta_tomato", "makes": 3, "known": true, "steps": ["cut", "cook"], "needs": [ { "item": "pasta", "amount": 1 }, { "item": "tomato", "amount": 3 }, { "item": "olive_oil", "amount": 1 } ] },
+    { "id": "curry", "makes": 3, "known": true, "steps": ["cut", "cook"], "needs": [ { "item": "rice", "amount": 1 }, { "item": "onion", "amount": 1 }, { "item": "carrot", "amount": 2 }, { "item": "spices", "amount": 1 } ] },
+    { "id": "chocolate_cake", "makes": 4, "known": false, "steps": ["mix", "bake"], "needs": [ { "item": "flour", "amount": 1 }, { "item": "egg", "amount": 2 }, { "item": "sugar", "amount": 1 }, { "item": "chocolate", "amount": 2 } ] },
+    { "id": "vanilla_custard", "makes": 4, "known": false, "steps": ["mix", "cook"], "needs": [ { "item": "milk", "amount": 2 }, { "item": "egg", "amount": 2 }, { "item": "sugar", "amount": 1 }, { "item": "vanilla", "amount": 1 } ] },
+    { "id": "saffron_rice", "makes": 3, "known": false, "steps": ["cut", "cook"], "needs": [ { "item": "rice", "amount": 1 }, { "item": "butter", "amount": 1 }, { "item": "onion", "amount": 1 }, { "item": "saffron", "amount": 1 } ] },
+    { "id": "truffle_fries", "makes": 3, "known": false, "steps": ["cut", "cook"], "needs": [ { "item": "potato", "amount": 3 }, { "item": "truffle", "amount": 1 } ] }
   ]
 }

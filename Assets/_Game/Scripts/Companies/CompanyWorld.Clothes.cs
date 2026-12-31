@@ -49,7 +49,16 @@ namespace CityGame.Companies
         /// <summary>Why a company cannot buy this at the harbour, or null.</summary>
         private string WhyNotImport(Company c, ItemDef def)
         {
-            return WholesalePrice(def.id) <= 0 ? "That is not sold here." : def.clothes != null && !c.Can(Ability.Dresses) ? "The harbour only sells clothes to clothing shops." : null;
+            if (WholesalePrice(def.id) <= 0)
+            {
+                return "That is not sold here.";
+            }
+            if (def.clothes != null)
+            {
+                return c.Can(Ability.Dresses) ? null : "The harbour only sells clothes to clothing shops.";
+            }
+            GoodsEntry goods = life.config.goods.Of(def.id);
+            return goods != null && goods.grocer && !c.Can(Ability.Grocer) ? "The harbour only sells that to grocery shops. Order it from one." : null;
         }
 
         // ---------------------------------------------------------------- only new clothes are sold

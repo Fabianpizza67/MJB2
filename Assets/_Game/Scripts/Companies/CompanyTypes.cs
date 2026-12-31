@@ -135,6 +135,12 @@ namespace CityGame.Companies
                 id = Clothing, name = "Clothing shop", about = "Sells clothes: nobody else does. They come from the harbour in the colours you choose. Hang them on racks, dress mannequins and put a fitting room in the shop. Needs a cashier or a self-checkout.",
                 can = Ability.Dresses,
                 roles = new[] { new FirstRole("Shop assistant", Rights.Restock | Rights.Register, 100), new FirstRole("Buyer", Rights.Order | Rights.Restock | Rights.Prices, 120), new FirstRole("Manager", Rights.Manage, 150) }
+            },
+            new CompanyType
+            {
+                id = Grocery, name = "Grocery shop", about = "Sells food and everything for the kitchen. Only this kind of shop gets rice, pasta, spices, chocolate, truffles and more from the harbour. Order fresh produce from farms: it makes better dishes. Needs a cashier or a self-checkout.",
+                can = Ability.Grocer,
+                roles = new[] { new FirstRole("Shop assistant", Rights.Restock | Rights.Register, 100), new FirstRole("Buyer", Rights.Order | Rights.Restock | Rights.Prices, 120), new FirstRole("Manager", Rights.Manage, 150) }
             }
         };
 
