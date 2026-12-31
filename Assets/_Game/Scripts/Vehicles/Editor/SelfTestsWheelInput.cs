@@ -33,6 +33,7 @@ namespace CityGame.Vehicles.EditorTools
                 Devices();
                 Merging();
                 SelfTestsGearStick.Run();
+                SelfTestsClutch.Pedal();
             }
             finally
             {

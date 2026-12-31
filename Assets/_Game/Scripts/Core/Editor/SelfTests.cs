@@ -172,6 +172,7 @@ namespace CityGame.Core.EditorTools
             Run("Boot", CityGame.Hailing.EditorTools.SelfTestsBoot.Run);
             Run("Brakes", CityGame.Vehicles.EditorTools.SelfTestsBrakes.Run);
             Run("Gears", CityGame.Vehicles.EditorTools.SelfTestsGears.Run);
+            Run("Clutch", CityGame.Vehicles.EditorTools.SelfTestsClutch.Run);
             Run("Rollover", CityGame.Vehicles.EditorTools.SelfTestsRollover.Run);
             Run("Damage", CityGame.Vehicles.EditorTools.SelfTestsDamage.Run);
             Run("Bridges", CityGame.Vehicles.EditorTools.SelfTestsBridges.Run);

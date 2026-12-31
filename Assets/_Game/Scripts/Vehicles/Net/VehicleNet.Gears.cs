@@ -64,10 +64,12 @@ namespace CityGame.Vehicles
             if (gearInput != null && actionsOn && HasControl)
             {
                 input.shift = gearInput.Read(input.mode, PhoneFocus.Active);
-                input.clutch = input.mode == GearMode.Manual ? gearInput.Clutch(Time.deltaTime) : 0f;
-                if (input.shift == GearShift.None && (authority != null || predictor != null))
+                bool known = authority != null || predictor != null;
+                VehicleState car = authority != null ? authority.State : known ? predictor.Current : default;
+                bool drivingOff = car.gear != 0 && simulator.Tuning.Rpm(car.ForwardSpeed, car.gear) < simulator.Tuning.idleRpm;
+                input.clutch = input.mode == GearMode.Manual ? gearInput.Clutch(Time.deltaTime, drivingOff) : 0f;
+                if (input.shift == GearShift.None && known)
                 {
-                    VehicleState car = authority != null ? authority.State : predictor.Current;
                     input.shift = gearInput.Again(car, simulator.Tuning, input.mode, input.clutch, out stickWaits);
                     askedAgain = input.shift != GearShift.None;
                 }

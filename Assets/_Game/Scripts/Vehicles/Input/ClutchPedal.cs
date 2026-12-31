@@ -14,6 +14,8 @@ namespace CityGame.Vehicles
     {
         private const string Key = "vehicles.clutch.";
         private const float MovedEnough = 0.35f;
+        /// <summary>Taken off at both ends, so a pedal that does not quite come back is still released.</summary>
+        private const float Zone = 0.04f;
 
         private static readonly List<AxisControl> Axes = new List<AxisControl>();
         private static readonly List<float> Rest = new List<float>();
@@ -40,7 +42,17 @@ namespace CityGame.Vehicles
         public static float Read()
         {
             Bind();
-            return axis == null || !axis.device.added || !WheelDevices.HasReported(axis.device) ? 0f : WheelMath.Pedal(axis.ReadUnprocessedValue(), rest, full, 0.04f, 1f);
+            if (axis == null || !axis.device.added || !WheelDevices.HasReported(axis.device))
+            {
+                return 0f;
+            }
+            float raw = axis.ReadUnprocessedValue();
+            if ((raw - rest) * (full - rest) > 0f && Mathf.Abs(raw - rest) > Mathf.Abs(full - rest))
+            {
+                // Pressed further than during the setup: that is the floor from now on, or the last part of the way would do nothing.
+                full = raw;
+            }
+            return WheelMath.Pedal(raw, rest, full, Zone, 1f);
         }
 
         public static void StartLearning()
@@ -49,10 +61,6 @@ namespace CityGame.Vehicles
             candidate = null;
             WheelDevices.Axes(learningOn, Axes);
             Rest.Clear();
-            for (int i = 0; i < Axes.Count; i++)
-            {
-                Rest.Add(Axes[i].ReadUnprocessedValue());
-            }
         }
 
         public static void StopLearning()
@@ -81,6 +89,20 @@ namespace CityGame.Vehicles
             if (!learningOn.added || learningOn != VehicleWheelInput.Instance.Device)
             {
                 learningOn = null;
+                return false;
+            }
+            if (!WheelDevices.HasReported(learningOn))
+            {
+                // Before its first report every axis says 0, which is halfway: a pedal at rest would look as if it had been pressed.
+                return false;
+            }
+            if (Rest.Count != Axes.Count)
+            {
+                Rest.Clear();
+                for (int i = 0; i < Axes.Count; i++)
+                {
+                    Rest.Add(Axes[i].ReadUnprocessedValue());
+                }
                 return false;
             }
             WheelCalibration used = VehicleWheelInput.Instance.Calibration;

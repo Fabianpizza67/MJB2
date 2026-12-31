@@ -79,14 +79,14 @@ namespace CityGame.Vehicles
         }
 
         /// <summary>A car that is nearly still and braked (or on flat ground without throttle) stands exactly still.</summary>
-        private static void HoldStill(ref VehicleState s, in VehicleCommand c, float throttle, float brake, Vector3 groundNormal)
+        private void HoldStill(ref VehicleState s, in VehicleCommand c, float throttle, float brake, Vector3 groundNormal)
         {
             if (s.velocity.sqrMagnitude > 0.0625f || Mathf.Abs(s.yawRate) > 0.3f)
             {
                 return;
             }
             bool flat = groundNormal.y > 0.997f;
-            if (brake > 0.05f || c.Handbrake || (throttle < 0.02f && flat))
+            if (brake > 0.05f || c.Handbrake || (throttle < 0.02f && flat && !ClutchPulls))
             {
                 s.velocity = Vector2.zero;
                 s.yawRate = 0f;

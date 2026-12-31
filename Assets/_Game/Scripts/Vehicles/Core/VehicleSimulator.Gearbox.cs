@@ -13,11 +13,6 @@ namespace CityGame.Vehicles
         private const float RevUp = 2.2f;
         private const float RevDown = 1.3f;
         private const float RevConnected = 4f;
-        /// <summary>The clutch pulls the engine toward the wheels this fast (redlines per second): slow enough to catch it with the throttle.</summary>
-        private const float ClutchBite = 2.6f;
-        private const float StallBelow = 0.55f;
-        private const float StallGrip = 0.6f;
-        private const float CarriesFrom = 0.3f;
         /// <summary>Share of the redline from which the engine gives its full power; below it less and less.</summary>
         private const float FullPowerFrom = 0.5f;
         /// <summary>With an automatic clutch the engine never pulls from lower than this share of the redline.</summary>
@@ -84,13 +79,19 @@ namespace CityGame.Vehicles
                     s.shiftTimer = t.shiftTime * 0.5f;
                 }
             }
-            bool ownClutch = s.byHand && c.Mode == GearMode.Manual;
-            clutchGrip = !connected ? 0f : ownClutch ? Mathf.Clamp01((0.85f - c.Clutch) / 0.7f) : 1f;
-            EngineSpeed(ref s, vz, throttle, running, connected, ownClutch, dt);
+            ownClutch = s.byHand && c.Mode == GearMode.Manual && !t.electric;
+            clutchGrip = !connected ? 0f : ownClutch ? Grip(c.Clutch) : 1f;
+            clutchForce = 0f;
+            clutchSlips = false;
+            EngineSpeed(ref s, vz, throttle, running, connected, dt);
+            if (s.stalled)
+            {
+                throttle = 0f;
+            }
             EngineLoad = running ? Mathf.Clamp01(throttle * (connected ? Mathf.Lerp(0.25f, 1f, clutchGrip) : 0.25f)) : 0f;
         }
 
-        private void EngineSpeed(ref VehicleState s, float vz, float throttle, bool running, bool connected, bool ownClutch, float dt)
+        private void EngineSpeed(ref VehicleState s, float vz, float throttle, bool running, bool connected, float dt)
         {
             VehicleTuning t = Tuning;
             if (!running && !t.electric)
@@ -105,21 +106,14 @@ namespace CityGame.Vehicles
                 return;
             }
             float free = t.idleRpm + throttle * (t.redlineRpm - t.idleRpm);
-            if (!connected || ownClutch && clutchGrip < 0.02f)
+            if (!connected || ownClutch && clutchGrip <= 0f)
             {
                 s.rpm = Mathf.MoveTowards(s.rpm, free, t.redlineRpm * (free > s.rpm ? RevUp : RevDown) * dt);
                 return;
             }
             if (ownClutch)
             {
-                // Enough throttle keeps the engine turning while the car gets going; without it, it has to come from the wheels.
-                float carried = t.idleRpm * Mathf.Clamp01(throttle / CarriesFrom);
-                float toward = Mathf.Min(Mathf.Max(Mathf.Lerp(free, wheels, clutchGrip), carried), t.redlineRpm);
-                s.rpm = Mathf.MoveTowards(s.rpm, toward, t.redlineRpm * ClutchBite * Mathf.Lerp(0.4f, 1f, clutchGrip) * dt);
-                if (clutchGrip > StallGrip && s.rpm < t.idleRpm * StallBelow)
-                {
-                    s.stalled = true;
-                }
+                Clutch(ref s, vz, throttle, dt);
                 return;
             }
             float launch = s.gear == 1 || s.gear < 0 ? t.idleRpm + throttle * (t.redlineRpm * 0.45f - t.idleRpm) : t.idleRpm;
@@ -131,7 +125,7 @@ namespace CityGame.Vehicles
         private float Drive(in VehicleState s, float throttle, float vz, float load)
         {
             VehicleTuning t = Tuning;
-            if (Condition.power <= 0f || throttle <= 0f || s.gear == 0 || clutchGrip <= 0f)
+            if (Condition.power <= 0f || throttle <= 0f && clutchForce <= 0f || s.gear == 0 || clutchGrip <= 0f)
             {
                 return 0f;
             }
@@ -144,13 +138,24 @@ namespace CityGame.Vehicles
             }
             float power = throttle * Condition.power * t.power * (s.shiftTimer > 0f ? 0.25f : 1f);
             float pull = throttle * load * MostPull;
+            if (clutchSlips)
+            {
+                // The plates rub: what they pass on does not depend on how much the engine could do.
+                float rubbing = Mathf.Min(clutchForce, load * MostPull) * Mathf.Clamp01((limit - along) / 1.5f);
+                return reverse ? -rubbing : rubbing;
+            }
             if (s.byHand)
             {
+                float grip = ownClutch ? 1f : clutchGrip;
                 float revs = Mathf.Max(0f, along) / t.wheelRadius * (reverse ? t.reverseRatio : t.ratios[s.gear]) * (60f / (2f * Mathf.PI)) / t.redlineRpm;
-                power *= Mathf.Min(1f, Mathf.Max(revs, SlippingClutch) / FullPowerFrom) * Mathf.Clamp01((1.01f - revs) / (1.01f - LimiterFrom)) * clutchGrip;
-                pull *= (reverse ? 1f : t.ratios[s.gear] / t.ratios[1]) * clutchGrip;
+                power *= Mathf.Min(1f, Mathf.Max(revs, SlippingClutch) / FullPowerFrom) * Mathf.Clamp01((1.01f - revs) / (1.01f - LimiterFrom)) * grip;
+                pull *= (reverse ? 1f : t.ratios[s.gear] / t.ratios[1]) * grip;
             }
             float drive = Mathf.Min(power / Mathf.Max(Mathf.Abs(vz), 4f), pull);
+            if (ownClutch)
+            {
+                drive = Mathf.Min(Mathf.Max(drive, clutchForce), clutchMost);
+            }
             // Fade out just below the limit so the speed settles instead of bouncing on it.
             drive *= Mathf.Clamp01((limit - along) / 1.5f);
             return reverse ? -drive : drive;
@@ -165,7 +170,7 @@ namespace CityGame.Vehicles
                 return 0f;
             }
             float gear = s.byHand && s.gear > 0 ? Mathf.Clamp(t.ratios[s.gear] / t.ratios[t.gears], 1f, 2.5f) : 1f;
-            return t.mass * (t.electric ? 0.9f : 0.6f) * gear * clutchGrip;
+            return t.mass * (t.electric ? 0.9f : 0.6f) * gear * clutchGrip * AboveIdle(s, speed);
         }
     }
 }

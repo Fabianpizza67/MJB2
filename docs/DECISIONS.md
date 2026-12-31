@@ -3933,3 +3933,11 @@ Live since 30 December 2026 as build 29. Protocol 31 stays, migration 043 is new
 - There was no street planter in the police station. What did stand in the lobby was a stand with **rental bikes** and its orange sign. It moved to the strip between the station and its car park. I also took away the potted plant in the lobby, in case that was meant. The plants in the offices stay.
 - Two more things of the same kind: a rental stand inside Tulpenstraat 1 (now on the pavement of the Bollenlaan beside it) and a whole bike shed inside Oosterkade 5 (now behind the houses, doors to the west). Bikes that are kept in that shed stay in it.
 - About 35 bike racks of the street stuck through fronts of houses where the pavement is narrow. A thing is now only placed where it fits, so those racks are gone.
+
+### Part 4 - The clutch
+- Cause: without throttle the engine gave no pull at all, so the clutch only dragged it down to the speed of the wheels, which is 0 for a car that stands. It had to stall, however slowly the pedal came up.
+- The clutch is now worked out as two rubbing plates (`VehicleSimulator.Clutch.cs`). An engine at idle keeps itself going with up to 42 % of its best torque. Up slowly: the car creeps off at idle speed, in first and reverse, without throttle. Dropped: it dies. Weight, cargo, trailer, gear and slope count by themselves. With throttle the pull at speed is what it was.
+- Below idle speed the engine no longer brakes the car in full manual, or creeping would stop again. Wheels that roll turn a slow engine over instead of killing it.
+- The key for the clutch goes up quickly to where it bites and then in a good second through there. Between gears, while rolling, it comes up in a third of a second.
+- The clutch pedal of a wheel: when "Set" was pressed before the wheel had sent anything, its rest was stored as halfway, and only half the way worked. Fixed. A pedal that goes deeper than during the setup now counts to its real floor. Whoever has an odd clutch pedal should press "Set again" once.
+- Test group Clutch: every car and truck, first and reverse, slow, dropped, with the key and with throttle; uphill; a truck with a full trailer; the whole way of a 16 bit pedal.

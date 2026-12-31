@@ -13,8 +13,11 @@ namespace CityGame.Vehicles
     {
         public const int ShifterGears = 7;
         private const float ClutchKeyDown = 9f;
-        /// <summary>A key lets the clutch up slowly, like a foot would, so driving off with the keyboard is possible.</summary>
-        private const float ClutchKeyUp = 1.7f;
+        /// <summary>A key lets the clutch up like a foot would: quickly to where it bites and slowly through there, or the engine would always die.</summary>
+        private const float ClutchKeyUp = 4f;
+        private const float ClutchKeyBite = 0.55f;
+        private const float BitesFrom = 0.85f;
+        private const float BitesTo = 0.15f;
 
         private static readonly string[] LeverNames = { "GearPark", "GearReverse", "GearNeutral", "GearDrive", "ShiftUp", "ShiftDown" };
         private const int ReverseLever = 1;
@@ -125,12 +128,25 @@ namespace CityGame.Vehicles
             return GearShift.None;
         }
 
-        /// <summary>0 released .. 1 pressed.</summary>
-        public float Clutch(float deltaTime)
+        /// <summary>0 released .. 1 pressed. <paramref name="drivingOff"/>: the wheels still turn slower than the engine idles.</summary>
+        public float Clutch(float deltaTime, bool drivingOff)
         {
-            float target = clutch.IsPressed() ? 1f : 0f;
-            clutchKey = Mathf.MoveTowards(clutchKey, target, (target > clutchKey ? ClutchKeyDown : ClutchKeyUp) * deltaTime);
+            clutchKey = KeyPedal(clutchKey, clutch.IsPressed(), drivingOff, deltaTime);
             return Mathf.Max(clutchKey, ClutchPedal.Read());
+        }
+
+        /// <summary>Where the pedal of a key is after this frame.</summary>
+        public static float KeyPedal(float now, bool pressed, bool drivingOff, float deltaTime)
+        {
+            if (pressed)
+            {
+                return Mathf.MoveTowards(now, 1f, ClutchKeyDown * deltaTime);
+            }
+            if (!drivingOff || now <= BitesTo)
+            {
+                return Mathf.MoveTowards(now, 0f, ClutchKeyUp * deltaTime);
+            }
+            return now > BitesFrom ? Mathf.MoveTowards(now, BitesFrom - 0.001f, ClutchKeyUp * deltaTime) : Mathf.MoveTowards(now, 0f, ClutchKeyBite * deltaTime);
         }
 
         /// <summary>Looked up again when another wheel comes into use or a key was changed.</summary>
