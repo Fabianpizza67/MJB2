@@ -84,7 +84,9 @@ namespace CityGame.Life
                 + Whole(needs.thirst_minutes / 60f) + " for water. You hear it when one gets low.");
             page.Line("With nothing left you slowly lose health. When you are well fed your health comes back faster.");
             page.Line("Eat or drink: take it in your hand with the number of its pocket ({Player/Pocket1} to {Player/Pocket6}) and press {Player/Interact}. Or choose it in your pockets ({Player/Inventory}).");
-            page.Line("Buy it in Cafe De Linde, " + Street("cafe") + ", in the supermarket, or cheaper or better at shops, bakeries, restaurants and market stalls of players.");
+            page.Line("Buy it in Cafe De Linde, " + Street("cafe") + ", or cheaper or better at grocery shops, bakeries, restaurants and market stalls of players. The supermarket of the town always has food, but it is dear: "
+                + Whole(config.shops.supermarket_food_percent) + "% of the normal price.");
+            page.Line("Cook at home for the least money. With fresh ingredients of a farm (2 or 3 stars) a dish gets up to " + config.housing.home_fresh_stars + " stars, and more stars fill you more. Grocery shops sell those, and also special things like rice, spices and truffles.");
             page.Line("Little money? With less than " + Euro(config.shops.food_bank_below_cents) + " in all, the food bank, " + Street("foodbank") + ", gives you "
                 + config.shops.food_bank_meals_per_day + " free meals a day.");
             page.Line("Food goes off after a while, and spoiled food can make you ill. Look in your pockets how long it is still good. In a fridge it keeps longer.");

@@ -573,6 +573,18 @@ The blocks `care` and `transport` in `life.config.json` are new, and `medical` h
 - `sentence <player> ...` puts somebody in the cell at once, without a ride.
 - The log says for every ride how long it took. "put there because ..." means that the car did not make it.
 
+### Clothes, clothing shops and grocery shops
+
+Clothes are in the block `clothes` of `life.config.json`: how fast they wear out (`wear_speed`, 0 is never), the price and the hours of every kind (`kinds`), what a crate at the harbour costs, and the prices of racks, mannequins and fitting rooms. An older file without it uses the numbers of the game, and new goods and foods come into an older list by themselves.
+
+- `shops.supermarket_food_percent` (300) is what food costs in the supermarket of the town, in percent of the normal price. In F10: `townrules shops_`.
+- `company.self_checkout_cents` and `company.scan_seconds` are the self-checkout; `company.workers.minutes_per_customer` is the paid time of a town worker for one customer.
+- Everybody gets the clothes they have on now as things, once, when they come into the world with build 31 for the first time.
+
+### Going back to before build 31
+
+Build 31 (protocol 33) has migration 045, which only adds the tables `clothes`, `clothes_people` and `clothes_outfits`. On a scratch MariaDB with money, a company and goods in it all other tables stayed exactly the same, also when the migration ran twice, and the storage of build 30 still read it. A whole server of build 30 was **not** started on it. That server knows no clothing shops, grocery shops or clothes: it shows such a company as an ordinary shop, leaves out clothes and the new foods, and may throw away the ones in pockets and storage crates when it saves. People look as they did before build 31. To have everything back, make a backup before the update and put that one back.
+
 ### Going back to before build 30
 
 Build 30 (protocol 32) is live since 31 December 2026. `/opt/cityserver.previous` and `/opt/cityserver/game.old` are the server of build 29. It has migration 044: one column (`citizen_life.unprotected`), the tables `dock_stock`, `dock_requests` and `shop_releases`, and **one thing that changes data**: the first supermarket (Noordergracht 35) loses its owner, and the money of the shop, what its goods cost and the stolen notes in its drawer go to that owner. `SELECT * FROM shop_releases;` shows how much, and the money log has the same amounts under "Noordergracht 35 given back".

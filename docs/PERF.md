@@ -500,3 +500,19 @@ On 28 December 2026 the owner ran the frame rate test on a PC with an RTX 4070 a
 The places, hours, weather and the way it looks around are the same every time. How many people walk by differs a little between runs, so small differences mean nothing.
 
 **What Low draws** did not get any of the new effects. Its rounder bike wheels do not count: such details are not drawn on Low.
+
+## Dressed people on Low (build 31, 31 December 2026)
+
+Build 30 and build 31 with the frame rate test, one after the other on the same PC (Ryzen 7 7700X), 1280 x 720 in a window, 15 seconds for each place. The graphics are the ones **built into the processor** (AMD Radeon with 2 units), which come closest to a laptop. For this both builds had a temporary change: 300% townspeople instead of 100%, up to 450 around one player, much more than the game ever has.
+
+| Low, built-in graphics | People around | Build 30: average / slowest 1% fps | Build 31: average / slowest 1% fps |
+|---|---|---|---|
+| Downtown, day | 290 | 369 / 206 | 364 / 233 |
+| Downtown, rain | 400 | 278 / 178 | 264 / 148 |
+| Downtown, night | 280 | 270 / 140 | 284 / 148 |
+| Downtown, night and rain | 270 | 292 / 130 | 339 / 142 |
+| Square, day | 340 | 270 / 148 | 273 / 151 |
+
+With the normal number of people both builds do 495 to 635 on average there, and 970 to 1230 with the RTX 4070. The differences go both ways and are not bigger than between two runs of the same build: the new clothes cost nothing that can be measured. A dressed person is still one mesh and one draw call.
+
+**Not measured:** a real i3 laptop, a MacBook Air M3, Medium, High and Ultra, and a clothing shop full of racks (about 13,800 corners with three full racks).

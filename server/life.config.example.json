@@ -91,6 +91,7 @@
             }
         ],
         "max_per_purchase": 10,
+        "supermarket_food_percent": 300.0,
         "food_bank_below_cents": 60000,
         "food_bank_meals_per_day": 3,
         "food_bank_food": "meal_box",
@@ -376,6 +377,8 @@
         "register_cents": 6000,
         "crate_cents": 2500,
         "sign_cents": 3000,
+        "self_checkout_cents": 45000,
+        "scan_seconds": 2.0,
         "key_copy_cents": 1000,
         "shelf_place_amount": 40,
         "crate_place_amount": 100,
@@ -401,6 +404,7 @@
             "offline_speed_percent": 50.0,
             "most_stock": 40,
             "minutes_per_shelf": 1.0,
+            "minutes_per_customer": 1.5,
             "minutes_per_square": 0.30000001192092898,
             "minutes_per_tree": 2.0,
             "minutes_per_feeding": 5.0,
@@ -527,7 +531,8 @@
                 "town": false,
                 "import_percent": 130.0,
                 "export_percent": 40.0,
-                "export_per_day": 400
+                "export_per_day": 400,
+                "grocer": false
             },
             {
                 "item": "potato",
@@ -535,7 +540,8 @@
                 "town": true,
                 "import_percent": 130.0,
                 "export_percent": 40.0,
-                "export_per_day": 300
+                "export_per_day": 300,
+                "grocer": false
             },
             {
                 "item": "carrot",
@@ -543,7 +549,8 @@
                 "town": true,
                 "import_percent": 130.0,
                 "export_percent": 40.0,
-                "export_per_day": 300
+                "export_per_day": 300,
+                "grocer": false
             },
             {
                 "item": "onion",
@@ -551,7 +558,8 @@
                 "town": true,
                 "import_percent": 130.0,
                 "export_percent": 40.0,
-                "export_per_day": 300
+                "export_per_day": 300,
+                "grocer": false
             },
             {
                 "item": "tomato",
@@ -559,7 +567,8 @@
                 "town": true,
                 "import_percent": 130.0,
                 "export_percent": 40.0,
-                "export_per_day": 200
+                "export_per_day": 200,
+                "grocer": false
             },
             {
                 "item": "apple",
@@ -567,7 +576,8 @@
                 "town": true,
                 "import_percent": 130.0,
                 "export_percent": 40.0,
-                "export_per_day": 200
+                "export_per_day": 200,
+                "grocer": false
             },
             {
                 "item": "pear",
@@ -575,7 +585,8 @@
                 "town": true,
                 "import_percent": 130.0,
                 "export_percent": 40.0,
-                "export_per_day": 200
+                "export_per_day": 200,
+                "grocer": false
             },
             {
                 "item": "egg",
@@ -583,7 +594,8 @@
                 "town": true,
                 "import_percent": 130.0,
                 "export_percent": 40.0,
-                "export_per_day": 200
+                "export_per_day": 200,
+                "grocer": false
             },
             {
                 "item": "milk",
@@ -591,7 +603,8 @@
                 "town": true,
                 "import_percent": 110.0,
                 "export_percent": 40.0,
-                "export_per_day": 100
+                "export_per_day": 100,
+                "grocer": false
             },
             {
                 "item": "flour",
@@ -599,7 +612,8 @@
                 "town": true,
                 "import_percent": 130.0,
                 "export_percent": 40.0,
-                "export_per_day": 200
+                "export_per_day": 200,
+                "grocer": false
             },
             {
                 "item": "sugar",
@@ -607,7 +621,8 @@
                 "town": true,
                 "import_percent": 80.0,
                 "export_percent": 0.0,
-                "export_per_day": 0
+                "export_per_day": 0,
+                "grocer": false
             },
             {
                 "item": "butter",
@@ -615,7 +630,8 @@
                 "town": true,
                 "import_percent": 80.0,
                 "export_percent": 0.0,
-                "export_per_day": 0
+                "export_per_day": 0,
+                "grocer": false
             },
             {
                 "item": "ham",
@@ -623,7 +639,8 @@
                 "town": true,
                 "import_percent": 80.0,
                 "export_percent": 0.0,
-                "export_per_day": 0
+                "export_per_day": 0,
+                "grocer": false
             },
             {
                 "item": "cheese",
@@ -631,7 +648,8 @@
                 "town": true,
                 "import_percent": 0.0,
                 "export_percent": 0.0,
-                "export_per_day": 0
+                "export_per_day": 0,
+                "grocer": false
             },
             {
                 "item": "bread_roll",
@@ -639,7 +657,8 @@
                 "town": true,
                 "import_percent": 0.0,
                 "export_percent": 0.0,
-                "export_per_day": 0
+                "export_per_day": 0,
+                "grocer": false
             },
             {
                 "item": "bread",
@@ -647,7 +666,8 @@
                 "town": true,
                 "import_percent": 0.0,
                 "export_percent": 30.0,
-                "export_per_day": 40
+                "export_per_day": 40,
+                "grocer": false
             },
             {
                 "item": "croissant",
@@ -655,7 +675,8 @@
                 "town": true,
                 "import_percent": 0.0,
                 "export_percent": 30.0,
-                "export_per_day": 40
+                "export_per_day": 40,
+                "grocer": false
             },
             {
                 "item": "pancake",
@@ -663,7 +684,8 @@
                 "town": true,
                 "import_percent": 0.0,
                 "export_percent": 0.0,
-                "export_per_day": 0
+                "export_per_day": 0,
+                "grocer": false
             },
             {
                 "item": "apple_pie",
@@ -671,7 +693,8 @@
                 "town": true,
                 "import_percent": 0.0,
                 "export_percent": 30.0,
-                "export_per_day": 30
+                "export_per_day": 30,
+                "grocer": false
             },
             {
                 "item": "pear_tart",
@@ -679,7 +702,8 @@
                 "town": true,
                 "import_percent": 0.0,
                 "export_percent": 30.0,
-                "export_per_day": 30
+                "export_per_day": 30,
+                "grocer": false
             },
             {
                 "item": "carrot_cake",
@@ -687,7 +711,8 @@
                 "town": true,
                 "import_percent": 0.0,
                 "export_percent": 30.0,
-                "export_per_day": 30
+                "export_per_day": 30,
+                "grocer": false
             },
             {
                 "item": "sandwich",
@@ -695,7 +720,8 @@
                 "town": true,
                 "import_percent": 0.0,
                 "export_percent": 0.0,
-                "export_per_day": 0
+                "export_per_day": 0,
+                "grocer": false
             },
             {
                 "item": "tomato_soup",
@@ -703,7 +729,8 @@
                 "town": true,
                 "import_percent": 0.0,
                 "export_percent": 0.0,
-                "export_per_day": 0
+                "export_per_day": 0,
+                "grocer": false
             },
             {
                 "item": "vegetable_soup",
@@ -711,7 +738,8 @@
                 "town": true,
                 "import_percent": 0.0,
                 "export_percent": 0.0,
-                "export_per_day": 0
+                "export_per_day": 0,
+                "grocer": false
             },
             {
                 "item": "wood",
@@ -719,7 +747,8 @@
                 "town": false,
                 "import_percent": 130.0,
                 "export_percent": 0.0,
-                "export_per_day": 0
+                "export_per_day": 0,
+                "grocer": false
             },
             {
                 "item": "metal",
@@ -727,7 +756,8 @@
                 "town": false,
                 "import_percent": 130.0,
                 "export_percent": 0.0,
-                "export_per_day": 0
+                "export_per_day": 0,
+                "grocer": false
             },
             {
                 "item": "omelette",
@@ -735,7 +765,8 @@
                 "town": true,
                 "import_percent": 0.0,
                 "export_percent": 0.0,
-                "export_per_day": 0
+                "export_per_day": 0,
+                "grocer": false
             },
             {
                 "item": "fries",
@@ -743,7 +774,8 @@
                 "town": true,
                 "import_percent": 0.0,
                 "export_percent": 0.0,
-                "export_per_day": 0
+                "export_per_day": 0,
+                "grocer": false
             },
             {
                 "item": "hutspot",
@@ -751,7 +783,8 @@
                 "town": true,
                 "import_percent": 0.0,
                 "export_percent": 0.0,
-                "export_per_day": 0
+                "export_per_day": 0,
+                "grocer": false
             },
             {
                 "item": "repair_kit",
@@ -759,7 +792,8 @@
                 "town": true,
                 "import_percent": 65.0,
                 "export_percent": 0.0,
-                "export_per_day": 0
+                "export_per_day": 0,
+                "grocer": false
             },
             {
                 "item": "tyre",
@@ -767,7 +801,8 @@
                 "town": true,
                 "import_percent": 75.0,
                 "export_percent": 0.0,
-                "export_per_day": 0
+                "export_per_day": 0,
+                "grocer": false
             },
             {
                 "item": "lamp_set",
@@ -775,7 +810,8 @@
                 "town": true,
                 "import_percent": 75.0,
                 "export_percent": 0.0,
-                "export_per_day": 0
+                "export_per_day": 0,
+                "grocer": false
             },
             {
                 "item": "body_panel",
@@ -783,7 +819,8 @@
                 "town": false,
                 "import_percent": 75.0,
                 "export_percent": 0.0,
-                "export_per_day": 0
+                "export_per_day": 0,
+                "grocer": false
             },
             {
                 "item": "engine_parts",
@@ -791,7 +828,8 @@
                 "town": false,
                 "import_percent": 75.0,
                 "export_percent": 0.0,
-                "export_per_day": 0
+                "export_per_day": 0,
+                "grocer": false
             },
             {
                 "item": "car_window",
@@ -799,7 +837,8 @@
                 "town": false,
                 "import_percent": 75.0,
                 "export_percent": 0.0,
-                "export_per_day": 0
+                "export_per_day": 0,
+                "grocer": false
             },
             {
                 "item": "paint_can",
@@ -807,7 +846,8 @@
                 "town": false,
                 "import_percent": 75.0,
                 "export_percent": 0.0,
-                "export_per_day": 0
+                "export_per_day": 0,
+                "grocer": false
             },
             {
                 "item": "tint_film",
@@ -815,7 +855,8 @@
                 "town": false,
                 "import_percent": 75.0,
                 "export_percent": 0.0,
-                "export_per_day": 0
+                "export_per_day": 0,
+                "grocer": false
             },
             {
                 "item": "body_kit",
@@ -823,7 +864,8 @@
                 "town": false,
                 "import_percent": 75.0,
                 "export_percent": 0.0,
-                "export_per_day": 0
+                "export_per_day": 0,
+                "grocer": false
             },
             {
                 "item": "engine_kit",
@@ -831,7 +873,8 @@
                 "town": false,
                 "import_percent": 75.0,
                 "export_percent": 0.0,
-                "export_per_day": 0
+                "export_per_day": 0,
+                "grocer": false
             },
             {
                 "item": "exhaust",
@@ -839,7 +882,8 @@
                 "town": false,
                 "import_percent": 75.0,
                 "export_percent": 0.0,
-                "export_per_day": 0
+                "export_per_day": 0,
+                "grocer": false
             },
             {
                 "item": "interior_kit",
@@ -847,7 +891,170 @@
                 "town": false,
                 "import_percent": 75.0,
                 "export_percent": 0.0,
-                "export_per_day": 0
+                "export_per_day": 0,
+                "grocer": false
+            },
+            {
+                "item": "rice",
+                "cents": 180,
+                "town": true,
+                "import_percent": 70.0,
+                "export_percent": 0.0,
+                "export_per_day": 0,
+                "grocer": true
+            },
+            {
+                "item": "pasta",
+                "cents": 160,
+                "town": true,
+                "import_percent": 70.0,
+                "export_percent": 0.0,
+                "export_per_day": 0,
+                "grocer": true
+            },
+            {
+                "item": "olive_oil",
+                "cents": 480,
+                "town": true,
+                "import_percent": 70.0,
+                "export_percent": 0.0,
+                "export_per_day": 0,
+                "grocer": true
+            },
+            {
+                "item": "spices",
+                "cents": 240,
+                "town": true,
+                "import_percent": 70.0,
+                "export_percent": 0.0,
+                "export_per_day": 0,
+                "grocer": true
+            },
+            {
+                "item": "chocolate",
+                "cents": 220,
+                "town": true,
+                "import_percent": 70.0,
+                "export_percent": 0.0,
+                "export_per_day": 0,
+                "grocer": true
+            },
+            {
+                "item": "vanilla",
+                "cents": 450,
+                "town": true,
+                "import_percent": 70.0,
+                "export_percent": 0.0,
+                "export_per_day": 0,
+                "grocer": true
+            },
+            {
+                "item": "saffron",
+                "cents": 900,
+                "town": true,
+                "import_percent": 70.0,
+                "export_percent": 0.0,
+                "export_per_day": 0,
+                "grocer": true
+            },
+            {
+                "item": "truffle",
+                "cents": 1800,
+                "town": true,
+                "import_percent": 70.0,
+                "export_percent": 0.0,
+                "export_per_day": 0,
+                "grocer": true
+            },
+            {
+                "item": "crisps",
+                "cents": 190,
+                "town": true,
+                "import_percent": 70.0,
+                "export_percent": 0.0,
+                "export_per_day": 0,
+                "grocer": true
+            },
+            {
+                "item": "biscuits",
+                "cents": 170,
+                "town": true,
+                "import_percent": 70.0,
+                "export_percent": 0.0,
+                "export_per_day": 0,
+                "grocer": true
+            },
+            {
+                "item": "mixed_nuts",
+                "cents": 260,
+                "town": true,
+                "import_percent": 70.0,
+                "export_percent": 0.0,
+                "export_per_day": 0,
+                "grocer": true
+            },
+            {
+                "item": "orange_juice",
+                "cents": 230,
+                "town": true,
+                "import_percent": 70.0,
+                "export_percent": 0.0,
+                "export_per_day": 0,
+                "grocer": true
+            },
+            {
+                "item": "pasta_tomato",
+                "cents": 640,
+                "town": true,
+                "import_percent": 0.0,
+                "export_percent": 0.0,
+                "export_per_day": 0,
+                "grocer": false
+            },
+            {
+                "item": "curry",
+                "cents": 620,
+                "town": true,
+                "import_percent": 0.0,
+                "export_percent": 0.0,
+                "export_per_day": 0,
+                "grocer": false
+            },
+            {
+                "item": "chocolate_cake",
+                "cents": 500,
+                "town": true,
+                "import_percent": 0.0,
+                "export_percent": 0.0,
+                "export_per_day": 0,
+                "grocer": false
+            },
+            {
+                "item": "vanilla_custard",
+                "cents": 460,
+                "town": true,
+                "import_percent": 0.0,
+                "export_percent": 0.0,
+                "export_per_day": 0,
+                "grocer": false
+            },
+            {
+                "item": "saffron_rice",
+                "cents": 1100,
+                "town": true,
+                "import_percent": 0.0,
+                "export_percent": 0.0,
+                "export_per_day": 0,
+                "grocer": false
+            },
+            {
+                "item": "truffle_fries",
+                "cents": 1400,
+                "town": true,
+                "import_percent": 0.0,
+                "export_percent": 0.0,
+                "export_per_day": 0,
+                "grocer": false
             }
         ],
         "star2_percent": 130.0,
@@ -1283,6 +1490,7 @@
         "lock3_cents": 45000,
         "alarm_cents": 30000,
         "home_cook_stars": 1,
+        "home_fresh_stars": 2,
         "shower_percent": 25.0,
         "shower_minutes": 45.0,
         "fridge_times": 3.0,
@@ -2074,5 +2282,419 @@
             "least": 3,
             "most": 30
         }
+    },
+    "clothes": {
+        "wear_speed": 1.0,
+        "most_pieces": 60,
+        "most_outfits": 8,
+        "import_percent": 50.0,
+        "crate_pieces": 5,
+        "rack_cents": 5000,
+        "mannequin_cents": 7500,
+        "fitting_room_cents": 12000,
+        "rack_place_amount": 10,
+        "mannequin_pull_percent": 10.0,
+        "kinds": [
+            {
+                "item": "wear_cap",
+                "cents": 1200,
+                "hours": 24.0
+            },
+            {
+                "item": "wear_cap_back",
+                "cents": 1200,
+                "hours": 24.0
+            },
+            {
+                "item": "wear_beanie",
+                "cents": 900,
+                "hours": 22.0
+            },
+            {
+                "item": "wear_bobble_hat",
+                "cents": 1300,
+                "hours": 25.0
+            },
+            {
+                "item": "wear_bucket_hat",
+                "cents": 1500,
+                "hours": 28.0
+            },
+            {
+                "item": "wear_sun_hat",
+                "cents": 1900,
+                "hours": 28.0
+            },
+            {
+                "item": "wear_flat_cap",
+                "cents": 2400,
+                "hours": 42.0
+            },
+            {
+                "item": "wear_fedora",
+                "cents": 4200,
+                "hours": 55.0
+            },
+            {
+                "item": "wear_beret",
+                "cents": 2100,
+                "hours": 38.0
+            },
+            {
+                "item": "wear_headband",
+                "cents": 700,
+                "hours": 18.0
+            },
+            {
+                "item": "wear_glasses_round",
+                "cents": 3500,
+                "hours": 50.0
+            },
+            {
+                "item": "wear_glasses_square",
+                "cents": 3500,
+                "hours": 50.0
+            },
+            {
+                "item": "wear_glasses_reading",
+                "cents": 1800,
+                "hours": 40.0
+            },
+            {
+                "item": "wear_glasses_cat",
+                "cents": 4200,
+                "hours": 55.0
+            },
+            {
+                "item": "wear_sun_aviator",
+                "cents": 4800,
+                "hours": 60.0
+            },
+            {
+                "item": "wear_sun_big",
+                "cents": 2900,
+                "hours": 45.0
+            },
+            {
+                "item": "wear_sun_round",
+                "cents": 2600,
+                "hours": 40.0
+            },
+            {
+                "item": "wear_sun_sport",
+                "cents": 3900,
+                "hours": 55.0
+            },
+            {
+                "item": "wear_visor",
+                "cents": 5200,
+                "hours": 60.0
+            },
+            {
+                "item": "wear_goggles",
+                "cents": 4400,
+                "hours": 60.0
+            },
+            {
+                "item": "wear_tshirt",
+                "cents": 1000,
+                "hours": 14.0
+            },
+            {
+                "item": "wear_longsleeve",
+                "cents": 1500,
+                "hours": 18.0
+            },
+            {
+                "item": "wear_shirt",
+                "cents": 2600,
+                "hours": 26.0
+            },
+            {
+                "item": "wear_summer_shirt",
+                "cents": 2200,
+                "hours": 22.0
+            },
+            {
+                "item": "wear_tank_top",
+                "cents": 800,
+                "hours": 12.0
+            },
+            {
+                "item": "wear_polo",
+                "cents": 2300,
+                "hours": 26.0
+            },
+            {
+                "item": "wear_striped_shirt",
+                "cents": 2000,
+                "hours": 20.0
+            },
+            {
+                "item": "wear_turtleneck",
+                "cents": 3200,
+                "hours": 34.0
+            },
+            {
+                "item": "wear_sweater",
+                "cents": 3900,
+                "hours": 40.0
+            },
+            {
+                "item": "wear_hoodie",
+                "cents": 3600,
+                "hours": 34.0
+            },
+            {
+                "item": "wear_denim_jacket",
+                "cents": 6500,
+                "hours": 60.0
+            },
+            {
+                "item": "wear_leather_jacket",
+                "cents": 16000,
+                "hours": 120.0
+            },
+            {
+                "item": "wear_bomber",
+                "cents": 7500,
+                "hours": 60.0
+            },
+            {
+                "item": "wear_blazer",
+                "cents": 9500,
+                "hours": 65.0
+            },
+            {
+                "item": "wear_long_coat",
+                "cents": 12500,
+                "hours": 80.0
+            },
+            {
+                "item": "wear_raincoat",
+                "cents": 5500,
+                "hours": 50.0
+            },
+            {
+                "item": "wear_puffer",
+                "cents": 9000,
+                "hours": 60.0
+            },
+            {
+                "item": "wear_body_warmer",
+                "cents": 5200,
+                "hours": 50.0
+            },
+            {
+                "item": "wear_cardigan",
+                "cents": 4200,
+                "hours": 38.0
+            },
+            {
+                "item": "wear_track_jacket",
+                "cents": 4800,
+                "hours": 42.0
+            },
+            {
+                "item": "wear_trousers",
+                "cents": 2800,
+                "hours": 28.0
+            },
+            {
+                "item": "wear_jeans",
+                "cents": 4500,
+                "hours": 46.0
+            },
+            {
+                "item": "wear_cargo",
+                "cents": 4800,
+                "hours": 48.0
+            },
+            {
+                "item": "wear_joggers",
+                "cents": 2600,
+                "hours": 24.0
+            },
+            {
+                "item": "wear_shorts",
+                "cents": 2200,
+                "hours": 24.0
+            },
+            {
+                "item": "wear_sport_shorts",
+                "cents": 1500,
+                "hours": 16.0
+            },
+            {
+                "item": "wear_skirt",
+                "cents": 2600,
+                "hours": 24.0
+            },
+            {
+                "item": "wear_long_skirt",
+                "cents": 3600,
+                "hours": 34.0
+            },
+            {
+                "item": "wear_leggings",
+                "cents": 1600,
+                "hours": 18.0
+            },
+            {
+                "item": "wear_wide_trousers",
+                "cents": 3800,
+                "hours": 34.0
+            },
+            {
+                "item": "wear_shoes",
+                "cents": 5500,
+                "hours": 45.0
+            },
+            {
+                "item": "wear_sneakers",
+                "cents": 5000,
+                "hours": 40.0
+            },
+            {
+                "item": "wear_high_tops",
+                "cents": 6200,
+                "hours": 50.0
+            },
+            {
+                "item": "wear_ankle_boots",
+                "cents": 8500,
+                "hours": 75.0
+            },
+            {
+                "item": "wear_rubber_boots",
+                "cents": 3200,
+                "hours": 36.0
+            },
+            {
+                "item": "wear_sandals",
+                "cents": 2200,
+                "hours": 24.0
+            },
+            {
+                "item": "wear_loafers",
+                "cents": 7000,
+                "hours": 50.0
+            },
+            {
+                "item": "wear_running_shoes",
+                "cents": 7800,
+                "hours": 70.0
+            },
+            {
+                "item": "wear_winter_boots",
+                "cents": 9000,
+                "hours": 90.0
+            },
+            {
+                "item": "wear_clogs",
+                "cents": 3000,
+                "hours": 34.0
+            },
+            {
+                "item": "wear_necklace",
+                "cents": 5500,
+                "hours": 150.0
+            },
+            {
+                "item": "wear_pendant",
+                "cents": 7500,
+                "hours": 150.0
+            },
+            {
+                "item": "wear_pearls",
+                "cents": 14000,
+                "hours": 180.0
+            },
+            {
+                "item": "wear_chain",
+                "cents": 18000,
+                "hours": 250.0
+            },
+            {
+                "item": "wear_studs",
+                "cents": 3500,
+                "hours": 140.0
+            },
+            {
+                "item": "wear_hoops",
+                "cents": 4500,
+                "hours": 140.0
+            },
+            {
+                "item": "wear_watch",
+                "cents": 12000,
+                "hours": 160.0
+            },
+            {
+                "item": "wear_bracelets",
+                "cents": 3000,
+                "hours": 90.0
+            },
+            {
+                "item": "wear_brooch",
+                "cents": 4000,
+                "hours": 140.0
+            },
+            {
+                "item": "wear_choker",
+                "cents": 1500,
+                "hours": 50.0
+            },
+            {
+                "item": "wear_shoulder_bag",
+                "cents": 4200,
+                "hours": 55.0
+            },
+            {
+                "item": "wear_rucksack",
+                "cents": 3800,
+                "hours": 45.0
+            },
+            {
+                "item": "wear_hip_bag",
+                "cents": 2200,
+                "hours": 35.0
+            },
+            {
+                "item": "wear_tote",
+                "cents": 900,
+                "hours": 18.0
+            },
+            {
+                "item": "wear_sports_bag",
+                "cents": 4600,
+                "hours": 55.0
+            },
+            {
+                "item": "wear_handbag",
+                "cents": 7500,
+                "hours": 70.0
+            },
+            {
+                "item": "wear_sling_bag",
+                "cents": 3200,
+                "hours": 42.0
+            },
+            {
+                "item": "wear_gym_bag",
+                "cents": 1200,
+                "hours": 20.0
+            },
+            {
+                "item": "wear_basket",
+                "cents": 2600,
+                "hours": 40.0
+            },
+            {
+                "item": "wear_laptop_bag",
+                "cents": 5800,
+                "hours": 65.0
+            }
+        ]
     }
 }

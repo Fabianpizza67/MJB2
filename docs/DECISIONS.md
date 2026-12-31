@@ -4056,3 +4056,11 @@ The work was done in a private clone of the public files, so the user's open pro
 - **The cafe did not change.** It has only six ready things, no groceries, and it keeps a normal price for somebody who is new and finds no open player shop.
 - **Can everybody eat?** A test plays it. Somebody new starts with 500, under the 600 of the food bank, so three free meals a day from the first minute: food for more than four hours of playing and water for more than three and
   a half. Somebody without a cent gets the same. Four hours of playing out of the supermarket cost less than a quarter of one day of work.
+
+### Finish
+- **Protocol 33, migration 045.** The build number in the game stays 30 until somebody publishes build 31.
+- **The migration was tried on a real MariaDB 11.4**, the portable version on this PC, only reachable from this PC, without Docker and gone afterwards. Money is the same to the cent, all tables of before have the same rows, and
+  running it twice changes nothing. The tests of clothes, shops, homes and storage also ran against that database.
+- **Three Help pages:** clothes, a clothing shop, a grocery shop. All prices and percentages on them come from the settings of the server.
+- **Frame rate:** build 30 and 31 are equally fast on Low with 270 to 400 people around (PERF.md).
+- **For later, the editor for own designs:** the mark of a piece has 20 free bits for the number of a design, and the fine bodies keep the place on the cloth in their texture coordinates. Nothing of it can be seen or used yet.

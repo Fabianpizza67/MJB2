@@ -1,7 +1,7 @@
 -- CityGame database, version 45 (update 31). Only adds tables: no money and nothing that is there already is touched. Every statement can run again.
 --
 -- Going back: stop the new server and start the old one. It does not know the new tables and leaves them alone, and everybody looks as before update 31: the
--- old clothes (top_id, bottom_id and shoes_id in the table characters) are never changed. Clothes and new shop fittings that were bought stay in these and
+-- old clothes (outfit and accessories in the table characters) are never changed. Clothes and new shop fittings that were bought stay in these and
 -- the older tables; the old server leaves out what it does not know, and they are back when the new server starts again.
 
 -- 1: every piece of clothing in a wardrobe (worn 0) or on somebody (worn 1). "outfits" has one bit for every saved outfit that it belongs to; "mark" says how
