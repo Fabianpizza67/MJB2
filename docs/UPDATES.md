@@ -252,3 +252,11 @@ Stolen cash that is paid to a player cashier stays stolen. Release v29 and the s
 - One migration, by itself at the start of the server: `043_drawers.sql` adds one table. Nothing that exists changes.
 - `life.config.json` needs no change.
 - Going back: see "Going back to before build 29" in [SERVER.md](SERVER.md).
+
+## Build 30 (protocol 32)
+
+Not published and not deployed yet. A clutch that behaves like a real one, the ID card as a thing in the pockets, the Help app instead of tasks on the screen, a dealer with stock and requests, protection of new players that ends with a weapon or a crime, the first supermarket as a shop for rent, and repairs of Ultra on wide screens, roofs and the police station. The clutch is worked out by the client and the server, the scene changed and there are new messages, so everybody needs the new client **and** the server has to be new: publish the clients first and deploy the server straight after.
+
+- One migration, by itself at the start of the server: `044_update_30.sql`. It adds one column and three tables, and gives the first supermarket back: its owner is paid. **Make a backup first**, like always.
+- `life.config.json` needs no change. New are the block `docks` and `law.protected_minutes`; a file without them uses the numbers of the game.
+- Going back: see "Going back to before build 30" in [SERVER.md](SERVER.md).

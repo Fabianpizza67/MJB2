@@ -68,6 +68,26 @@
             {
                 "item": "backpack",
                 "cents": 1500
+            },
+            {
+                "item": "hammer",
+                "cents": 1200
+            },
+            {
+                "item": "crowbar",
+                "cents": 1900
+            },
+            {
+                "item": "bat",
+                "cents": 2200
+            },
+            {
+                "item": "rope",
+                "cents": 600
+            },
+            {
+                "item": "gloves",
+                "cents": 900
             }
         ],
         "max_per_purchase": 10,
@@ -271,6 +291,42 @@
                 "serious": true
             },
             {
+                "id": "murder",
+                "name": "Killing somebody",
+                "cents": 35000,
+                "serious": true
+            },
+            {
+                "id": "bank_robbery",
+                "name": "Robbing the bank",
+                "cents": 35000,
+                "serious": true
+            },
+            {
+                "id": "captive",
+                "name": "Holding somebody captive",
+                "cents": 25000,
+                "serious": true
+            },
+            {
+                "id": "hijacking",
+                "name": "Forcing a driver out of a vehicle",
+                "cents": 25000,
+                "serious": true
+            },
+            {
+                "id": "vandalism",
+                "name": "Breaking things of somebody else",
+                "cents": 7500,
+                "serious": false
+            },
+            {
+                "id": "dirty_money",
+                "name": "Having stolen money",
+                "cents": 15000,
+                "serious": true
+            },
+            {
                 "id": "false_call",
                 "name": "Calling 112 for nothing",
                 "cents": 10000,
@@ -293,7 +349,7 @@
         "gun_damage": 34.0,
         "gun_range": 60.0,
         "gun_ammo": 24,
-        "new_player_minutes": 60.0,
+        "protected_minutes": 30.0,
         "pickpocket_seconds": 4.0,
         "pickpocket_wait_minutes": 5.0,
         "pickpocket_most_cents": 5000,
@@ -1330,6 +1386,9 @@
         "crowded_from": 40,
         "people_most": 220,
         "traffic_most": 60,
+        "semis_percent": 7,
+        "tractors_percent": 5,
+        "semis_most": 6,
         "escape_seconds": 25.0,
         "hunt_seconds": 50.0,
         "search_minutes": 10.0,
@@ -1348,7 +1407,6 @@
         "police_appear_metres": 70.0
     },
     "medical": {
-        "new_player_minutes": 60.0,
         "new_player_least_health": 25.0,
         "injury_from_damage": 5.0,
         "serious_from_damage": 25.0,
@@ -1748,5 +1806,273 @@
         "park_degrees": 12.0,
         "jobs_need_licence": true,
         "dealer_sells": true
+    },
+    "combat": {
+        "fist_damage": 0.3499999940395355,
+        "fist_wait_seconds": 0.6000000238418579,
+        "fist_knock_punches": 24,
+        "fist_down_seconds": 7.0,
+        "block_percent": 85.0,
+        "block_knife_percent": 45.0,
+        "knife_damage": 19.0,
+        "bat_damage": 14.0,
+        "crowbar_damage": 13.0,
+        "tool_damage": 10.0,
+        "melee_wait_seconds": 0.800000011920929,
+        "melee_knock_strokes": 3,
+        "gun_knock_hits": 2,
+        "throw_speed": 11.0,
+        "throw_damage": 3.0,
+        "window_strokes": 2,
+        "door_strokes": 9,
+        "street_strokes": 4,
+        "furniture_strokes": 5,
+        "town_repair_minutes": 12.0,
+        "repair_window_cents": 1500,
+        "repair_door_cents": 2500,
+        "repair_furniture_percent": 8.0,
+        "blood_seconds": 60.0
+    },
+    "guns": {
+        "pistol": {
+            "damage": 34.0,
+            "pellets": 1,
+            "magazine": 12,
+            "wait_seconds": 0.3499999940395355,
+            "reload_seconds": 1.7999999523162842,
+            "range": 60.0,
+            "spread": 0.6000000238418579,
+            "recoil": 1.399999976158142,
+            "automatic": 0
+        },
+        "shotgun": {
+            "damage": 11.0,
+            "pellets": 7,
+            "magazine": 6,
+            "wait_seconds": 0.949999988079071,
+            "reload_seconds": 3.5999999046325685,
+            "range": 28.0,
+            "spread": 3.200000047683716,
+            "recoil": 3.200000047683716,
+            "automatic": 0
+        },
+        "rifle": {
+            "damage": 52.0,
+            "pellets": 1,
+            "magazine": 5,
+            "wait_seconds": 1.2999999523162842,
+            "reload_seconds": 3.0,
+            "range": 140.0,
+            "spread": 0.15000000596046449,
+            "recoil": 2.5999999046325685,
+            "automatic": 0
+        },
+        "carbine": {
+            "damage": 24.0,
+            "pellets": 1,
+            "magazine": 30,
+            "wait_seconds": 0.10999999940395355,
+            "reload_seconds": 2.5999999046325685,
+            "range": 90.0,
+            "spread": 0.699999988079071,
+            "recoil": 0.75,
+            "automatic": 1
+        }
+    },
+    "crime": {
+        "safe_minutes": 5.0,
+        "poor_below_cents": 5000,
+        "poor_percent": 10.0,
+        "holdup_metres": 6.0,
+        "citizen_least_cents": 800,
+        "citizen_most_cents": 4500,
+        "citizen_wait_minutes": 4.0,
+        "tie_minutes": 30.0,
+        "tie_seconds": 4.0,
+        "cut_seconds": 2.0,
+        "struggle_tries": 45.0,
+        "company_percent": 25.0,
+        "company_most_cents": 30000,
+        "company_stock": 3,
+        "safe_numbers": 6,
+        "safe_number_seconds": 12.0,
+        "safe_mistakes": 2,
+        "safe_wait_hours": 20.0,
+        "safe_percent": 35.0,
+        "heist_team": 2,
+        "heist_drill_seconds": 240.0,
+        "heist_jam_percent": 14.0,
+        "heist_least_cents": 180000,
+        "heist_most_cents": 320000,
+        "heist_wait_hours": 24.0,
+        "heist_police": 8,
+        "truck_out_seconds": 5.0,
+        "truck_things": 4,
+        "launder_cost_percent": 25.0,
+        "check_from_cents": 10000,
+        "launder_day_cents": 150000,
+        "launder_most_cents": 40000,
+        "launder_notice_percent": 6.0,
+        "books_days": 7.0,
+        "camera_percent": 70.0,
+        "prints_percent": 60.0,
+        "dna_percent": 45.0,
+        "witness_percent": 40.0,
+        "evidence_days": 14.0,
+        "traces_minutes": 45.0,
+        "murder_minutes": 90.0,
+        "heist_minutes": 60.0,
+        "captive_minutes": 25.0,
+        "army_kills": 3,
+        "army_soldiers": 6,
+        "army_minutes": 20.0,
+        "hold_minutes": 10.0,
+        "market": [
+            {
+                "item": "knife",
+                "cents": 2500
+            },
+            {
+                "item": "lockdrill",
+                "cents": 45000
+            },
+            {
+                "item": "rope",
+                "cents": 900
+            },
+            {
+                "item": "gloves",
+                "cents": 1500
+            },
+            {
+                "item": "dock_pistol",
+                "cents": 95000
+            },
+            {
+                "item": "shotgun",
+                "cents": 180000
+            },
+            {
+                "item": "rifle",
+                "cents": 260000
+            },
+            {
+                "item": "carbine",
+                "cents": 420000
+            },
+            {
+                "item": "ammo",
+                "cents": 250
+            },
+            {
+                "item": "shells",
+                "cents": 400
+            },
+            {
+                "item": "rifle_rounds",
+                "cents": 500
+            }
+        ],
+        "market_guns_per_day": 1,
+        "market_buy_percent": 30.0,
+        "carry_long_guns": 1,
+        "carry_pistols": 2,
+        "carry_rounds": 96
+    },
+    "docks": {
+        "restock_minutes": 60.0,
+        "restock_percent": 34.0,
+        "stock_days": 2.0,
+        "memory_days": 5.0,
+        "request_fee_percent": 60.0,
+        "request_minutes": 60.0,
+        "request_spread_percent": 15.0,
+        "requests_per_person": 2,
+        "goods": [
+            {
+                "item": "knife",
+                "start": 5,
+                "least": 2,
+                "most": 15
+            },
+            {
+                "item": "lockdrill",
+                "start": 2,
+                "least": 1,
+                "most": 8
+            },
+            {
+                "item": "rope",
+                "start": 6,
+                "least": 2,
+                "most": 20
+            },
+            {
+                "item": "gloves",
+                "start": 8,
+                "least": 3,
+                "most": 25
+            },
+            {
+                "item": "dock_pistol",
+                "start": 3,
+                "least": 1,
+                "most": 8
+            },
+            {
+                "item": "shotgun",
+                "start": 2,
+                "least": 1,
+                "most": 6
+            },
+            {
+                "item": "rifle",
+                "start": 1,
+                "least": 0,
+                "most": 4
+            },
+            {
+                "item": "carbine",
+                "start": 0,
+                "least": 0,
+                "most": 3
+            },
+            {
+                "item": "ammo",
+                "start": 10,
+                "least": 4,
+                "most": 40
+            },
+            {
+                "item": "shells",
+                "start": 8,
+                "least": 3,
+                "most": 30
+            },
+            {
+                "item": "rifle_rounds",
+                "start": 6,
+                "least": 2,
+                "most": 30
+            },
+            {
+                "item": "grow_tent",
+                "start": 3,
+                "least": 1,
+                "most": 10
+            },
+            {
+                "item": "lab_table",
+                "start": 2,
+                "least": 1,
+                "most": 8
+            }
+        ],
+        "others": {
+            "item": "",
+            "start": 8,
+            "least": 3,
+            "most": 30
+        }
     }
 }

@@ -186,13 +186,13 @@ food itself pays less for its goods and can earn somewhat more than 600. That wa
 | At the docks: dock pistol, shotgun, rifle, carbine | 950, 1,800, 2,600, 4,200 |
 | 12 pistol rounds, 8 shells, 12 rifle rounds | 30, 32, 60 |
 | Selling a gun to him | 30% of the price |
+| Asking him for something he has not got | the price and 60% more, there after about an hour |
 | Repair of a window, a door, furniture | 15, 25, 8% of the price |
 | Hold-up of somebody of the town | 8 to 45, every 4 minutes at most |
 | Register of a shop of the town | 80 to 200, that shop once an hour, that robber once in two hours |
 | Register of a player's shop | 25% of the sales of today, at most 300 |
 | The vault of the bank | 1,800 to 3,200 for the whole team, once in 24 hours |
 | Cleaning stolen money | 25% is lost, 400 at a time, 1,500 a day |
-| Stolen notes paid to a player cashier | stay in the drawer, not in the account; cleaning them costs the same |
 | Fines: killing, the bank | 350 |
 | Fines: captive, forcing a driver out | 250 |
 | Fines: stolen money, breaking things | 150, 75 |

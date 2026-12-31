@@ -3995,3 +3995,8 @@ Live since 30 December 2026 as build 29. Protocol 31 stays, migration 043 is new
 - **There was no cashier job** in the old shop: the owner stood at the register. The job of shop worker belongs to the supermarket on the Marktstraat and does not change.
 - The scripts in `Scripts/Shop` stay in the project but nothing uses them now, apart from the list of goods. The way to claim a shop, its test key (F7) and the two tests that needed the shop in the scene are gone.
 - On the map "Supermarket" is now the one on the Marktstraat.
+
+### Finish
+- **Protocol 32**, because the clutch is worked out on both sides, the scene lost the old shop, and messages and items are new. Migration 044 for everything together.
+- The published build number stays 29 and there are no release notes yet: both belong to publishing.
+- `server/life.config.example.json` is written again by the game. It also misses nothing of build 28 any more.

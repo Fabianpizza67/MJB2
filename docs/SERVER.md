@@ -573,6 +573,12 @@ The blocks `care` and `transport` in `life.config.json` are new, and `medical` h
 - `sentence <player> ...` puts somebody in the cell at once, without a ride.
 - The log says for every ride how long it took. "put there because ..." means that the car did not make it.
 
+### Going back to before build 30
+
+Build 30 (protocol 32) is not published and not deployed yet. It has migration 044: one column (`citizen_life.unprotected`), the tables `dock_stock`, `dock_requests` and `shop_releases`, and **one thing that changes data**: the first supermarket (Noordergracht 35) loses its owner, and the money of the shop, what its goods cost and the stolen notes in its drawer go to that owner. `SELECT * FROM shop_releases;` shows how much, and the money log has the same amounts under "Noordergracht 35 given back".
+
+An older server does not know the new column and tables and leaves them alone. To it the first supermarket is empty and belongs to nobody, so it can be claimed there again; the owner keeps the money. To have the shop back as it was, put back the backup from before the update. Who rents Noordergracht 35 with build 30 has a building that an older server does not know: end that rent first. The ID card in the pockets is not known there either; the card itself is in the character and stays.
+
 ### Going back to before build 29
 
 Build 29 (protocol 31) is live since 30 December 2026. `/opt/cityserver.previous` and `/opt/cityserver/game.old` are the server of build 28. It has migration 043, which only adds the table `crime_drawers`: stolen notes in the drawer of the supermarket with a player as cashier. Nothing has to be run first. An older server does not know the table and leaves it alone, and no balance changes: stop the new server normally, put the old one back and start it. That was tried on a copy of the live database, on Linux, with no notes in the drawer yet. Players can keep build 29, because the protocol is the same.
@@ -781,6 +787,18 @@ This is game protocol 21 (build 14). There is no migration. Publish the client f
 Live since 24 December 2026. **In that first version the settings of the tab "Town" only count until the server restarts:** it kept them in a file in its own folder, where the service may not write.
 From migration 021 on they are in the database. The block `town` of `life.config.json` is the default: a number counts until that same setting is changed in F10, on the console or in the admin app, also when
 the file is edited later. To follow the file again: stop the server, `DELETE FROM town_settings;` and start it. The migration runs by itself and only adds a table; the server of build 14 still starts on it.
+
+### The dealer at the docks
+
+Block `docks` in `life.config.json`, in F10 under `townrules docks_`. A file without it uses the numbers of the game. The list `goods` in it (what he begins with, the least and the most of each thing) is only in the file.
+
+| Command | What it does |
+|---|---|
+| `docks` | what he has, what sells, and what was asked for |
+| `docks ready` | everything that was asked for is there now |
+| `docks hour` | lets an hour of filling up pass |
+
+How long new players are left alone is `law.protected_minutes` (30). `new_player_minutes` in an older file is not read any more.
 
 ### Hospital and drugs
 
