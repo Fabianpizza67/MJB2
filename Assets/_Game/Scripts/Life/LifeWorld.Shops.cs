@@ -22,6 +22,14 @@ namespace CityGame.Life
             return shop == Jobs.Cafe ? config.shops.cafe : config.shops.supermarket;
         }
 
+        /// <summary>What a player pays for one: food in the supermarket of the town is dear, so that shops of players are worth a walk.</summary>
+        public long ShopPrice(string shop, PriceEntry price)
+        {
+            ItemDef def = Life.Items.Find(price.item);
+            bool food = def != null && (def.Eatable || Kitchen.Recipes.IsIngredient(def.plain));
+            return shop == Jobs.Market && food ? CompanyRules.Part(price.cents, config.shops.supermarket_food_percent) : price.cents;
+        }
+
         private MenuPage ShopPage(LifePlayer player, string shop)
         {
             bool cafe = shop == Jobs.Cafe;
@@ -39,7 +47,7 @@ namespace CityGame.Life
             {
                 RobRow(player, page);
             }
-            page.text = cafe ? "What can I get you?" : "Take what you need and pay here.";
+            page.text = cafe ? "What can I get you?" : "Take what you need and pay here." + (config.shops.supermarket_food_percent > 100f ? " Food is dear here: grocery shops of players are often cheaper." : string.Empty);
             PriceEntry[] prices = PricesOf(shop);
             for (int i = 0; i < prices.Length; i++)
             {
@@ -49,7 +57,7 @@ namespace CityGame.Life
                     continue;
                 }
                 int number = def.stack == 1 ? 1 : player.buyCount;
-                page.Item((number > 1 ? number + " x " : string.Empty) + def.name + "   " + Money.Format((long)prices[i].cents * number), "buy " + def.id, def);
+                page.Item((number > 1 ? number + " x " : string.Empty) + def.name + "   " + Money.Format(ShopPrice(shop, prices[i]) * number), "buy " + def.id, def);
             }
             page.Button("How many at a time: " + player.buyCount, "number");
             page.Button("Pay with: " + (player.payCash ? "cash" : "bank card"), "pay");
@@ -97,7 +105,7 @@ namespace CityGame.Life
                 return "You cannot carry that: your pockets are full.";
             }
             LifeChange change = new LifeChange();
-            string no = Pay(player.client, (long)price.cents * number, player.payCash, (shop == Jobs.Cafe ? "Cafe: " : "Supermarket: ") + def.name.ToLowerInvariant(), change);
+            string no = Pay(player.client, ShopPrice(shop, price) * number, player.payCash, (shop == Jobs.Cafe ? "Cafe: " : "Supermarket: ") + def.name.ToLowerInvariant(), change);
             if (no != null)
             {
                 return no;

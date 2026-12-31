@@ -80,6 +80,21 @@ namespace CityGame.Kitchen
             return list;
         }
 
+        public static bool IsIngredient(string plain)
+        {
+            for (int i = 0; i < All.Length; i++)
+            {
+                for (int n = 0; n < all[i].needs.Length; n++)
+                {
+                    if (all[i].needs[n].item == plain)
+                    {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
         /// <summary>1 to 3 for how close to the middle of the bar somebody was.</summary>
         public static int Points(double late, float perfect, float good)
         {

@@ -4049,3 +4049,10 @@ The work was done in a private clone of the public files, so the user's open pro
   (`home_fresh_stars`), otherwise one. Three stars stay for restaurants and bakeries, so they keep a reason to exist.
 - **Home cooking takes the best ingredients first** now. It took the plain ones first, because better ones were wasted there.
 - **Ordering from farms** goes through the orders that companies already had: courier, a driver, or fetching it yourself.
+
+### Part 5 - The supermarket of the town
+- **Three times the price for food and drinks** (`shops.supermarket_food_percent`, 300). The price list itself did not change, because it is also what the town finds things worth: the limits for shops of players and the
+  wholesale prices count with it. Tools and the backpack cost what they did.
+- **The cafe did not change.** It has only six ready things, no groceries, and it keeps a normal price for somebody who is new and finds no open player shop.
+- **Can everybody eat?** A test plays it. Somebody new starts with 500, under the 600 of the food bank, so three free meals a day from the first minute: food for more than four hours of playing and water for more than three and
+  a half. Somebody without a cent gets the same. Four hours of playing out of the supermarket cost less than a quarter of one day of work.

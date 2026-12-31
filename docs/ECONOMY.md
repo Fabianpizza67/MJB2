@@ -162,6 +162,20 @@ The money of the hospital is only a number in its books. It starts with 1,500, g
 instead of an hour) costs 2.5 times as much. Nobody can take money out. With half of the normal budget bills and the pharmacy cost 50 percent more, and 30 percent of every order is left out. The rules start with `medical_`;
 the two for the budget are `medical_budget_day_cents` and `medical_budget_normal_cents`.
 
+## Clothes, grocery shops and the supermarket (build 31)
+
+| What | Euros |
+|---|---|
+| A T-shirt, jeans, a long coat (what town people pay at most) | 10, 45, 125 |
+| The same at the harbour, for a clothing shop | half of that, 5 pieces in a crate |
+| Clothes rack, mannequin, fitting room, self-checkout | 50, 75, 120, 450 |
+| Rice, pasta, spices, truffle (what town people pay at most) | 1.80, 1.60, 2.40, 18 |
+| The same at the harbour, for a grocery shop | 70% of that |
+| Bread roll, cheese, water in the supermarket of the town | 1.80, 7.20, 1.95 (three times the normal price) |
+
+Dearer clothes last longer. A shop for clothes or groceries has the same limits a day as every other shop, so it earns about the same. Town workers who help customers are paid 1.5 minutes for each.
+Food out of the supermarket only is now more than the 5 a day that the tables above count with: up to about 19 for four hours of playing. The cafe, player shops and cooking at home are cheaper.
+
 ## What these numbers are
 
 The rows about pay, tax and rent are plain sums. Those about companies come from the test `Economy`, which plays a shop with the real rules of the server for two weeks: one shelf with

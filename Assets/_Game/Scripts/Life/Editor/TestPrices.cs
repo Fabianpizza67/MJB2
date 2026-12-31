@@ -21,6 +21,7 @@ namespace CityGame.Life.EditorTools
             cars.registration_cents = 5000;
             cars.transfer_cents = 2500;
             config.bikes.trade_in_percent = 50f;
+            config.shops.supermarket_food_percent = 100f;
             CompanyRules company = config.company;
             company.wholesale_percent = 60f;
             company.wholesale_crate_items = 10;

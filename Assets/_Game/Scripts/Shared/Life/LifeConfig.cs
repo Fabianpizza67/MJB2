@@ -56,6 +56,12 @@ namespace CityGame.Life
 
         public int max_per_purchase = 10;
 
+        /// <summary>
+        /// What the supermarket of the town asks for food, drinks and ingredients, in percent of the list above. Its other goods cost what the list says. The
+        /// list itself stays what the town finds things worth, so this changes nothing for shops of players.
+        /// </summary>
+        [Rule(100d, 2000d, "Supermarket of the town: what food and drinks cost, in percent of the normal price")] public float supermarket_food_percent = 300f;
+
         /// <summary>Somebody with less cash and bank money together than this may take free meals.</summary>
         public long food_bank_below_cents = 60000;
         [Rule(0d, 20d, "Food bank: free meals for one person on a day")] public int food_bank_meals_per_day = 3;
@@ -247,6 +253,7 @@ namespace CityGame.Life
             needs.hurt_per_minute = Mathf.Clamp(needs.hurt_per_minute, 0f, 10f);
             LimitPrices(shops.cafe);
             LimitPrices(shops.supermarket);
+            shops.supermarket_food_percent = Mathf.Clamp(shops.supermarket_food_percent, 100f, 2000f);
             shops.max_per_purchase = Mathf.Clamp(shops.max_per_purchase, 1, 50);
             shops.food_bank_below_cents = Math.Max(0, shops.food_bank_below_cents);
             shops.food_bank_meals_per_day = Mathf.Clamp(shops.food_bank_meals_per_day, 0, 20);

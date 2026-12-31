@@ -42,6 +42,7 @@ namespace CityGame.Life.EditorTools
                 Tax();
                 OwnMoney();
                 Newcomer();
+                DearSupermarket();
                 OldCar();
                 Homes();
                 CompanyDays();
