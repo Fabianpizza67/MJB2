@@ -4058,9 +4058,17 @@ The work was done in a private clone of the public files, so the user's open pro
   a half. Somebody without a cent gets the same. Four hours of playing out of the supermarket cost less than a quarter of one day of work.
 
 ### Finish
-- **Protocol 33, migration 045.** The build number in the game stays 30 until somebody publishes build 31.
+- **Protocol 33, migration 045.** The build number became 31 when it was published.
 - **The migration was tried on a real MariaDB 11.4**, the portable version on this PC, only reachable from this PC, without Docker and gone afterwards. Money is the same to the cent, all tables of before have the same rows, and
   running it twice changes nothing. The tests of clothes, shops, homes and storage also ran against that database.
 - **Three Help pages:** clothes, a clothing shop, a grocery shop. All prices and percentages on them come from the settings of the server.
 - **Frame rate:** build 30 and 31 are equally fast on Low with 270 to 400 people around (PERF.md).
 - **For later, the editor for own designs:** the mark of a piece has 20 free bits for the number of a design, and the fine bodies keep the place on the cloth in their texture coordinates. Nothing of it can be seen or used yet.
+
+### Build 31 published and deployed
+
+- Release v31 and the server (protocol 33, migration 045) are live since 31 December 2026, clients first, the server right after the public `latest.json` was the new one. Nobody was online; the server was away for about 7 seconds.
+- **GitHub was slow with `latest.json` again,** so the script stopped at its last check. At the next look it was right, with size and sha256 of all three archives. Nothing was posted on Discord; the text is in `Builds\discord-message.txt`.
+- On a copy of the live database, and then live, all money together was the same to the cent and 146 of 151 tables were identical row by row. The other five are the save times of the cars, the time of day, the console log, the list of migrations and the marker of the last write.
+- The server of build 30 starts on the migrated copy, also with clothing and grocery shops and clothes in it, and does not touch them.
+- All settings files on the server were left as they were, so clothes and shops use the numbers of the game.
