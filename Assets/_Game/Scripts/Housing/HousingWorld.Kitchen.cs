@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using CityGame.Characters;
 using CityGame.Companies;
 using CityGame.Furniture;
 using CityGame.Kitchen;
 using CityGame.Life;
+using CityGame.World.Interiors;
 
 namespace CityGame.Housing
 {
@@ -32,7 +32,6 @@ namespace CityGame.Housing
         {
             life.AddMenu("homecook", (p, a) => AtHomeDesk(p, a, World.Interiors.DeskKind.HomeKitchen), (p, a) => CookPage(p, Look(NumberIn(a))), (p, a, act, t) => CookAct(p, Look(NumberIn(a)), act));
             life.AddMenu("homebath", (p, a) => AtHomeDesk(p, a, World.Interiors.DeskKind.HomeBath), (p, a) => BathPage(p), (p, a, act, t) => act == "shower" ? Shower(p) : null);
-            life.AddMenu("clothes", MayFurnish, ClothesPage, (p, a, act, t) => Wear(p, act));
         }
 
         private string AtHomeDesk(LifePlayer player, string arg, World.Interiors.DeskKind kind)
@@ -291,32 +290,16 @@ namespace CityGame.Housing
 
         // ---------------------------------------------------------------- clothes
 
-        private MenuPage ClothesPage(LifePlayer player, string arg)
+        /// <summary>Why somebody cannot change clothes at this closet (the id of a piece, or "box" in the starter apartment), or null.</summary>
+        public string WhyNoWardrobe(LifePlayer player, string piece)
         {
-            MenuPage page = new MenuPage { title = "Your clothes" };
-            CharacterLooks now = CharacterService.Current?.LooksOf(player.client) ?? CharacterLooks.Default;
-            bool bottoms = arg.EndsWith(".b", StringComparison.Ordinal);
-            string[] names = bottoms ? CharacterCatalog.BottomNames : CharacterCatalog.TopNames;
-            page.text = bottoms ? "Trousers" : "Shirts and sweaters";
-            for (int i = 0; i < names.Length; i++)
-            {
-                if (i == (bottoms ? now.bottom : now.top))
-                {
-                    page.Line(names[i] + ": you wear it");
-                }
-                else
-                {
-                    page.Button(names[i], (bottoms ? "bottom " : "top ") + i);
-                }
-            }
-            return page.Button(bottoms ? "Shirts and sweaters" : "Trousers", "go clothes:" + NumberIn(arg) + (bottoms ? string.Empty : ".b"));
+            HomePiece p = PieceIn(player, piece);
+            return WhyClosed(player, p) ?? (IsWardrobe(player, p) ? null : "Change your clothes at a closet in your own home.");
         }
 
-        private string Wear(LifePlayer player, string act)
+        private bool IsWardrobe(LifePlayer player, HomePiece p)
         {
-            long top = NumberAfter(act, "top");
-            long bottom = NumberAfter(act, "bottom");
-            return top < 0 && bottom < 0 ? Go(act) : CharacterService.Current?.ChangeClothes(player.client, (int)top, (int)bottom);
+            return HomeBook.IsStarter(p.number) ? p.owner == player.owner : FurnitureBook.Of(p.item).kind == "closet" && HomeAt(p.number).Lives(player.owner);
         }
     }
 }

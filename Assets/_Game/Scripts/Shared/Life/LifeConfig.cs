@@ -201,6 +201,7 @@ namespace CityGame.Life
         public GunList guns = new GunList();
         public CrimeRules crime = new CrimeRules();
         public DockRules docks = new DockRules();
+        public ClothesRules clothes = new ClothesRules();
 
         public static LifeConfig Parse(string json)
         {
@@ -297,6 +298,7 @@ namespace CityGame.Life
             guns.Limit();
             crime.Limit();
             docks.Limit();
+            clothes.Limit();
             AddNewGoods();
             AddNewOffences();
             for (int i = 0; law.offences != null && i < law.offences.Length; i++)

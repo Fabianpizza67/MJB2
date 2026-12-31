@@ -39,15 +39,29 @@ namespace CityGame.Characters.Body
             Color32 hair = CharacterCatalog.HairColors[Mathf.Min(looks.hairColor, (byte)(CharacterCatalog.HairColors.Length - 1))];
             Color32 eyes = CharacterCatalog.EyeColors[Mathf.Min(looks.eyeColor, (byte)(CharacterCatalog.EyeColors.Length - 1))];
 
-            Legs();
-            Torso();
-            Arms();
+            if (wear.dressed)
+            {
+                Dressed(looks.gender);
+            }
+            else
+            {
+                Legs();
+                Torso();
+                Arms();
+            }
             HeadShape head = HeadShape.For(looks.faceShape);
             float seed = (looks.PackBody() * 2654435761UL % 251UL) / 251f;
             Head(head, eyes, hair, seed);
-            Hair(head, looks.hairStyle, hair);
+            Hair(head, wear.dressed ? CharacterMeshBuilder.HairUnderHat(wear.clothes, looks.hairStyle) : looks.hairStyle, hair);
             Beard(head, looks.facialHair, hair);
-            Extras();
+            if (wear.dressed)
+            {
+                Things(head);
+            }
+            else
+            {
+                Extras();
+            }
 
             CharacterMeshBuilder.BonePivots(looks.bodyType, Pivots);
             Matrix4x4[] bindposes = new Matrix4x4[CharacterBones.Count];
@@ -104,13 +118,20 @@ namespace CityGame.Characters.Body
         /// <summary>From the heel to the toe: a sole, and the upper on it.</summary>
         private static void Shoe(float x, float size)
         {
-            float wide = Mathf.Lerp(1f, size, 0.6f);
+            Shoe(x, size, wear.shoes, wear.sole, BodyStuff.Leather, 0.020f, 1f);
+        }
+
+        /// <param name="thick">Of the sole; 0 for a bare foot or a sock.</param>
+        /// <param name="tall">How high the upper is, 1 for an ordinary shoe.</param>
+        private static void Shoe(float x, float size, Color32 upper, Color32 under, BodyStuff stuff, float thick, float tall1)
+        {
+            float wide = Mathf.Lerp(1f, size, 0.6f) * (thick <= 0f ? 0.9f : 1f);
             float[] z = { -0.074f, -0.066f, -0.035f, 0.01f, 0.05f, 0.095f, 0.14f, 0.172f, 0.186f };
             float[] half = { 0.018f, 0.030f, 0.037f, 0.036f, 0.038f, 0.044f, 0.043f, 0.030f, 0.014f };
             float[] high = { 0.045f, 0.075f, 0.088f, 0.092f, 0.078f, 0.060f, 0.048f, 0.040f, 0.030f };
             int around = Around(14);
-            Kit.Stuff = BodyStuff.Leather;
-            for (int part = 0; part < 2; part++)
+            Kit.Stuff = stuff;
+            for (int part = thick <= 0f ? 1 : 0; part < 2; part++)
             {
                 bool sole = part == 0;
                 Kit.Begin(around, z.Length + 2, true);
@@ -119,15 +140,15 @@ namespace CityGame.Characters.Body
                     int k = Mathf.Clamp(i, 0, z.Length - 1);
                     bool tip = i != k;
                     float w = (half[k] + (sole ? 0.004f : 0f)) * wide * (tip ? 0f : 1f);
-                    float top = sole ? 0.020f : high[k];
-                    float bottom = sole ? 0f : 0.012f;
+                    float top = sole ? thick : Mathf.Lerp(high[8], high[k], tall1) + Mathf.Max(0f, thick - 0.020f);
+                    float bottom = sole || thick <= 0f ? 0f : 0.012f;
                     float middle = (top + bottom) * 0.5f;
                     float tall = (top - bottom) * 0.5f * (tip ? 0f : 1f);
                     float at = z[k] * (sole ? 1.025f : 1f);
                     for (int s = 0; s < around; s++)
                     {
                         Vector2 p = SmoothBodyKit.Round(2f * Mathf.PI * s / around, sole ? 5f : 2.5f);
-                        Kit.Point(new Vector3(x - p.x * w, middle + p.y * tall, at), sole ? wear.sole : wear.shoes);
+                        Kit.Point(new Vector3(x - p.x * w, middle + p.y * tall, at), sole ? under : upper);
                     }
                 }
                 Kit.End();
@@ -142,6 +163,9 @@ namespace CityGame.Characters.Body
         private const float NeckWide = 0.066f;
         private const float NeckDeep = 0.062f;
         private const float NeckShift = -0.008f;
+
+        /// <summary>How much wider than a plain shirt the thing on the chest is now, in metres. Everything that lies on it follows.</summary>
+        private static float loose;
 
         private static void ChestAt(int i, out float wide, out float deep, out float shift, out float folds)
         {
@@ -161,6 +185,8 @@ namespace CityGame.Characters.Body
                 case 8: wide = s * 0.93f; deep = d * 0.84f; shift = -0.008f; folds = 0.2f; break;
                 default: wide = s * 0.60f; deep = d * 0.68f; shift = -0.010f; folds = 0.1f; break;
             }
+            wide += loose;
+            deep += loose;
         }
 
         /// <summary>A point on the clothes: angle 0 is the middle of the front, positive to the character's right.</summary>
@@ -196,6 +222,7 @@ namespace CityGame.Characters.Body
         {
             body = CharacterMeshBuilder.BuildOf(bodyType);
             fine = true;
+            loose = 0f;
             return OnChest(angle, y, above);
         }
 
@@ -212,7 +239,7 @@ namespace CityGame.Characters.Body
             ChestAt(Mathf.Max(0, i), out wide, out deep, out shift, out _);
         }
 
-        private static void Torso()
+        private static void Torso(bool collar = true)
         {
             Kit.Stuff = BodyStuff.Cloth;
             Kit.Bend((int)Bone.Hips, (int)Bone.Spine, 1.02f, 1.20f);
@@ -225,8 +252,12 @@ namespace CityGame.Characters.Body
             rings[ChestY.Length] = new Ring(0f, 1.458f, NeckShift, NeckWide, NeckDeep, Shade(wear.shirt, 0.9f));
             Kit.Tube(rings, Around(30), Between, 2.45f, false, false);
 
-            // The collar, a little open at the front.
             Kit.Bone((int)Bone.Spine);
+            if (!collar)
+            {
+                return;
+            }
+            // The collar, a little open at the front.
             int around = Around(20);
             Kit.Begin(around, 3, true);
             for (int r = 0; r < 3; r++)

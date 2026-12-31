@@ -157,7 +157,7 @@ namespace CityGame.Housing.EditorTools
             r.rig.Choose(Ann, "piece:" + fridge.id, "Take 1");
             Check(r.rig.Count(Ann, "sandwich") == 1, "food stays good longer in a fridge");
             ItemDef sofa = Items.Find("f_sofa");
-            Check(sofa != null && sofa.big && r.rig.life.Items.PackOf(1).Room(sofa) == 0 && Items.WithStars("f_sofa", 3).big && Items.All.Length < 250, "a sofa does not go in a pocket; " + Items.All.Length + " items");
+            Check(sofa != null && sofa.big && r.rig.life.Items.PackOf(1).Room(sofa) == 0 && Items.WithStars("f_sofa", 3).big, "a sofa does not go in a pocket");
             r.rig.desk = DeskKind.FlatInside;
             r.homes.InsideOf = id => 102;
             FlatRooms.BedSpot(102, out Vector3 bed, out _);

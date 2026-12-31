@@ -35,7 +35,7 @@ namespace CityGame.Medical.Scene
         public static Mesh Of(int part, int look, CharacterLooks looks)
         {
             CharacterMeshBuilder.Outfit wear = CharacterMeshBuilder.OutfitOf(looks);
-            bool coat = wear.over == CharacterMeshBuilder.Over.Coat || looks.uniform > 0 && looks.uniform < CharacterMeshBuilder.TownClothes;
+            bool coat = wear.over == CharacterMeshBuilder.Over.Coat || wear.dressed && wear.clothes.Kind(ClothesSlot.Jacket) != 0 || looks.uniform > 0 && looks.uniform < CharacterMeshBuilder.TownClothes;
             int kind = part == 0 ? looks.faceShape : part == 1 ? coat ? 1 : 0 : wear.longSleeves ? 1 : 0;
             int key = (((part * 4 + look) * 8 + kind) << 4) + looks.bodyType;
             if (Meshes.TryGetValue(key, out Mesh mesh) && mesh != null)

@@ -55,7 +55,12 @@ namespace CityGame.Town.Scene
                 looks.hairColor = random.Next(10) != 0 ? (byte)(random.Next(5) == 0 ? 6 : random.Next(2)) : looks.hairColor;
                 looks.eyeColor = random.Next(20) != 0 ? (byte)random.Next(2) : looks.eyeColor;
             }
-            looks.uniform = look.variant;
+            if (look.variant < TownWorld.FirstClothes)
+            {
+                looks.uniform = look.variant;
+                return looks;
+            }
+            looks.clothes = TownWardrobe.Of(random, looks.gender);
             return looks;
         }
 

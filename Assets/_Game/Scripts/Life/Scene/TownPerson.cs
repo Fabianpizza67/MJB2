@@ -46,8 +46,10 @@ namespace CityGame.Life.Scene
             TownPerson person = go.AddComponent<TownPerson>();
             person.home = place;
             person.yaw = yaw;
-            CharacterLooks looks = CharacterService.RandomLooks(new System.Random(seed));
+            System.Random random = new System.Random(seed);
+            CharacterLooks looks = CharacterService.RandomLooks(random);
             looks.uniform = uniform;
+            looks.clothes = TownWardrobe.Of(random, looks.gender);
             person.Model = CharacterModel.Create(go.transform, go.layer);
             person.Model.Show(looks, true);
             CharacterAnimSystem.Register(person);

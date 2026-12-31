@@ -89,6 +89,13 @@ namespace CityGame.Characters.Body
             Point(at, colour, new Vector4(at.x, at.y, at.z, (int)Stuff + Mathf.Clamp(Folds, 0f, 0.95f)));
         }
 
+        /// <summary>The same, but moving with the bones that are given (a skirt, that follows both legs).</summary>
+        public void Point(Vector3 at, Color32 colour, BoneWeight weight)
+        {
+            Point(at, colour);
+            weights[weights.Count - 1] = weight;
+        }
+
         public void Point(Vector3 at, Color32 colour, Vector4 stuff)
         {
             places.Add(at);

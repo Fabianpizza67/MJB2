@@ -369,7 +369,7 @@ namespace CityGame.Life
             }
             if (!def.Eatable)
             {
-                return "You cannot use that here.";
+                return def.clothes != null ? "Change your clothes at a closet at home, or in the fitting room of a clothing shop." : "You cannot use that here.";
             }
             double now = Clock();
             if (nextUse.TryGetValue(clientId, out double wait) && now < wait)

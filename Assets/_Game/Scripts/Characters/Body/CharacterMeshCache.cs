@@ -30,9 +30,10 @@ namespace CityGame.Characters.Body
         public static ulong Key(CharacterLooks looks)
         {
             looks.height = 0;
-            looks.gender = 0;
-            // The outfit only has one choice per slot for now; the key keeps the body and the uniform override.
-            return looks.PackBody() ^ ((ulong)looks.uniform << 56) ^ (looks.PackOutfit() * 0x9E3779B97F4A7C15UL);
+            // Only the underwear depends on the gender, and work clothes hide it.
+            bool bare = looks.uniform == 0 && looks.clothes.Dressed && (looks.clothes.Kind(ClothesSlot.Top) == 0 || looks.clothes.Kind(ClothesSlot.Bottom) == 0);
+            looks.gender = bare ? looks.gender : (byte)0;
+            return looks.PackBody() ^ ((ulong)looks.uniform << 56) ^ (looks.PackOutfit() * 0x9E3779B97F4A7C15UL) ^ looks.clothes.Hash * 0xFF51AFD7ED558CCDUL;
         }
 
         /// <summary>The same with how finely it is made: 0 the simple body of Low, 1 and 2 the rounded one.</summary>

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using CityGame.Characters;
 using CityGame.Furniture;
 using UnityEngine;
 
@@ -14,7 +15,7 @@ namespace CityGame.Life
         public string colour;
         public int stack = 1;
 
-        /// <summary>"eat", "drink", "wear" (the backpack), "hold" (police gear), "read" (a contract), or empty.</summary>
+        /// <summary>"eat", "drink", "wear" (the backpack), "hold" (police gear), "read" (a contract), "clothes", or empty.</summary>
         public string use = string.Empty;
         public float hunger;
         public float thirst;
@@ -46,6 +47,9 @@ namespace CityGame.Life
 
         /// <summary>The name of the same thing with one star.</summary>
         [NonSerialized] public string plain;
+
+        /// <summary>What sort of clothing it is; null for everything else.</summary>
+        [NonSerialized] public ClothesKind clothes;
 
         public bool Eatable => use == "eat" || use == "drink";
 
@@ -132,6 +136,7 @@ namespace CityGame.Life
                     }
                 }
             }
+            AddClothes(made);
             all = made.ToArray();
             byId = new Dictionary<string, ItemDef>(StringComparer.Ordinal);
             for (int i = 0; i < all.Length; i++)
@@ -139,6 +144,24 @@ namespace CityGame.Life
                 all[i].index = i;
                 all[i].plain = all[i].plain ?? all[i].id;
                 byId.Add(all[i].id, all[i]);
+            }
+        }
+
+        /// <summary>Every kind of clothing in every colour it comes in. Always the last ones: what can be in a hand has to keep a low number.</summary>
+        private static void AddClothes(List<ItemDef> made)
+        {
+            for (int k = 0; k < ClothesCatalog.Kinds.Length; k++)
+            {
+                ClothesKind kind = ClothesCatalog.Kinds[k];
+                for (int c = 0; c < kind.colours.Length; c++)
+                {
+                    int colour = kind.colours[c];
+                    made.Add(new ItemDef
+                    {
+                        id = ClothesCatalog.ItemOf(kind, colour), name = ClothesCatalog.NameOf(kind, colour), icon = kind.Icon, colour = "#" + ColorUtility.ToHtmlStringRGB(ClothesCatalog.Colours[colour]),
+                        use = "clothes", clothes = kind
+                    });
+                }
             }
         }
 

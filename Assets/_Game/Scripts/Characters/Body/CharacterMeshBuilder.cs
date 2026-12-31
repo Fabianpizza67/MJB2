@@ -103,18 +103,30 @@ namespace CityGame.Characters.Body
             Color32 hair = CharacterCatalog.HairColors[Mathf.Min(looks.hairColor, (byte)(CharacterCatalog.HairColors.Length - 1))];
             Color32 eyes = CharacterCatalog.EyeColors[Mathf.Min(looks.eyeColor, (byte)(CharacterCatalog.EyeColors.Length - 1))];
 
-            Legs(b);
-            Torso(b);
-            Arms(b, skin);
+            bool dressed = looks.uniform == 0 && looks.clothes.Dressed;
+            if (dressed)
+            {
+                DressedLow(looks, b, skin);
+            }
+            else
+            {
+                Legs(b);
+                Torso(b);
+                Arms(b, skin);
+            }
             Kit.SetBone((int)Bone.Head);
             Kit.Box(new Vector3(0f, 1.465f, 0f), new Vector3(0.09f, 0.13f, 0.09f), BodyMeshKit.Shade(skin, 0.93f));
 
             HeadShape head = HeadShape.For(looks.faceShape);
             head.Surface(Kit, skin);
             Face(head, skin, eyes, hair);
-            CharacterHairBuilder.Hair(Kit, head, looks.hairStyle, hair);
+            CharacterHairBuilder.Hair(Kit, head, dressed ? HairUnderHat(looks.clothes, looks.hairStyle) : looks.hairStyle, hair);
             CharacterHairBuilder.FacialHair(Kit, head, looks.facialHair, hair, skin);
             WorkClothes(looks.uniform, b);
+            if (dressed)
+            {
+                LowThings(looks.clothes, b, head);
+            }
             BonePivots(looks.bodyType, Pivots);
             Matrix4x4[] bindposes = new Matrix4x4[CharacterBones.Count];
             for (int i = 0; i < bindposes.Length; i++)

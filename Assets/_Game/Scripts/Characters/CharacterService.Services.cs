@@ -167,19 +167,15 @@ namespace CityGame.Characters
             return entry != null && entry.inWorld ? entry.record.looks : (CharacterLooks?)null;
         }
 
-        /// <summary>Other clothes from the closet at home; the caller has checked that. Below zero: keep what it is. Null when it was done.</summary>
-        public string ChangeClothes(ulong clientId, int top, int bottom)
+        /// <summary>What somebody wears now, from the daily life part of the server, which also keeps it.</summary>
+        public void ShowClothes(ulong clientId, WornClothes clothes)
         {
             CharacterEntry entry = Find(clientId);
-            if (entry == null || entry.Mode != CharacterMode.Playing || !entry.inWorld || top >= CharacterCatalog.TopNames.Length || bottom >= CharacterCatalog.BottomNames.Length)
+            if (entry != null && !entry.record.looks.clothes.Equals(clothes))
             {
-                return "You cannot do that now.";
+                entry.record.looks.clothes = clothes;
+                Changed?.Invoke(clientId);
             }
-            CharacterRecord next = entry.record.Copy();
-            next.looks.top = top >= 0 ? (byte)top : next.looks.top;
-            next.looks.bottom = bottom >= 0 ? (byte)bottom : next.looks.bottom;
-            Commit(entry, next, new CharacterChange { state = next });
-            return null;
         }
 
         /// <summary>Takes the card out of the pocket or puts it away. Only a valid card can be held.</summary>

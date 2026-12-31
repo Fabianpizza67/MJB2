@@ -17,6 +17,7 @@ namespace CityGame.Homes
         public ulong body;
         public ulong outfit;
         public byte width;
+        public WornClothes clothes;
         public Vector3 position;
         public float yaw;
 
@@ -29,6 +30,8 @@ namespace CityGame.Homes
             serializer.SerializeValue(ref body);
             serializer.SerializeValue(ref outfit);
             serializer.SerializeValue(ref width);
+            serializer.SerializeValue(ref clothes.first);
+            serializer.SerializeValue(ref clothes.second);
             serializer.SerializeValue(ref position);
             serializer.SerializeValue(ref yaw);
             serializer.SerializeValue(ref lying);
@@ -127,7 +130,7 @@ namespace CityGame.Homes
             {
                 RemoveAt(0);
             }
-            LeftBody left = new LeftBody { id = nextId++, body = looks.PackBody(), outfit = looks.PackOutfit(), width = looks.width, position = position, yaw = yaw };
+            LeftBody left = new LeftBody { id = nextId++, body = looks.PackBody(), outfit = looks.PackOutfit(), width = looks.width, clothes = looks.clothes, position = position, yaw = yaw };
             SavedApartment home = HomeService.Current.OfOwner(owner);
             if (home != null && FlatRooms.At(position) == home.number && FlatRooms.InBed(home.number, out Vector3 bed, out float bedYaw))
             {
@@ -337,7 +340,9 @@ namespace CityGame.Homes
         {
             CharacterModel model = CharacterModel.Create(transform, gameObject.layer);
             model.transform.SetPositionAndRotation(left.position, left.lying ? Quaternion.Euler(0f, left.yaw, 0f) * Quaternion.Euler(-90f, 0f, 0f) : Quaternion.Euler(0f, left.yaw, 0f));
-            model.Show(CharacterLooks.Unpack(left.body, left.outfit, 0, left.width), true);
+            CharacterLooks looks = CharacterLooks.Unpack(left.body, left.outfit, 0, left.width);
+            looks.clothes = left.clothes;
+            model.Show(looks, true);
             return model;
         }
     }

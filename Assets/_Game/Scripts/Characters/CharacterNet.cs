@@ -5,7 +5,7 @@ using Unity.Netcode;
 namespace CityGame.Characters
 {
     /// <summary>
-    /// The look of a character as everyone receives it: 18 bytes (two packed numbers, the uniform and the width). Late joiners get it
+    /// The look of a character as everyone receives it: 34 bytes (two packed numbers, the uniform, the width and the clothes). Late joiners get it
     /// with the player object, like every NetworkVariable.
     /// </summary>
     public struct LooksState : INetworkSerializable, IEquatable<LooksState>
@@ -14,15 +14,24 @@ namespace CityGame.Characters
         public ulong outfit;
         public byte uniform;
         public byte width;
+        public WornClothes clothes;
         /// <summary>False until the character exists; others see nobody until then (the player waits below the city anyway).</summary>
         public bool made;
 
         public static LooksState From(CharacterLooks looks, bool made)
         {
-            return new LooksState { body = looks.PackBody(), outfit = looks.PackOutfit(), uniform = looks.uniform, width = looks.width, made = made };
+            return new LooksState { body = looks.PackBody(), outfit = looks.PackOutfit(), uniform = looks.uniform, width = looks.width, clothes = looks.clothes, made = made };
         }
 
-        public CharacterLooks Looks => CharacterLooks.Unpack(body, outfit, uniform, width);
+        public CharacterLooks Looks
+        {
+            get
+            {
+                CharacterLooks looks = CharacterLooks.Unpack(body, outfit, uniform, width);
+                looks.clothes = clothes;
+                return looks;
+            }
+        }
 
         public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
         {
@@ -30,12 +39,14 @@ namespace CityGame.Characters
             serializer.SerializeValue(ref outfit);
             serializer.SerializeValue(ref uniform);
             serializer.SerializeValue(ref width);
+            serializer.SerializeValue(ref clothes.first);
+            serializer.SerializeValue(ref clothes.second);
             serializer.SerializeValue(ref made);
         }
 
         public bool Equals(LooksState other)
         {
-            return body == other.body && outfit == other.outfit && uniform == other.uniform && width == other.width && made == other.made;
+            return body == other.body && outfit == other.outfit && uniform == other.uniform && width == other.width && clothes.Equals(other.clothes) && made == other.made;
         }
     }
 
@@ -145,6 +156,7 @@ namespace CityGame.Characters
         public ulong body;
         public ulong outfit;
         public byte width;
+        public WornClothes clothes;
 
         /// <summary>The drawn signature, or "" when they never drew one: then the card shows one made from the name.</summary>
         public string signature;
@@ -164,6 +176,8 @@ namespace CityGame.Characters
             serializer.SerializeValue(ref body);
             serializer.SerializeValue(ref outfit);
             serializer.SerializeValue(ref width);
+            serializer.SerializeValue(ref clothes.first);
+            serializer.SerializeValue(ref clothes.second);
         }
 
         public static ShownCard From(CharacterRecord record, long licence, string signature)
@@ -174,10 +188,18 @@ namespace CityGame.Characters
             return new ShownCard
             {
                 firstName = OwnCharacterState.Fit(card.firstName), lastName = OwnCharacterState.Fit(card.lastName), citizenNumber = card.citizenNumber ?? string.Empty,
-                gender = card.gender, pose = card.pose, version = card.version, issuedTicks = card.issuedAtUtc.Ticks, licenceTicks = licence, body = looks.PackBody(), outfit = looks.PackOutfit(), width = looks.width, signature = signature
+                gender = card.gender, pose = card.pose, version = card.version, issuedTicks = card.issuedAtUtc.Ticks, licenceTicks = licence, body = looks.PackBody(), outfit = looks.PackOutfit(), width = looks.width, clothes = looks.clothes, signature = signature
             };
         }
 
-        public CharacterLooks Looks => CharacterLooks.Unpack(body, outfit, 0, width);
+        public CharacterLooks Looks
+        {
+            get
+            {
+                CharacterLooks looks = CharacterLooks.Unpack(body, outfit, 0, width);
+                looks.clothes = clothes;
+                return looks;
+            }
+        }
     }
 }

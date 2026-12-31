@@ -67,6 +67,9 @@ namespace CityGame.Life
         /// <summary>Who is the chief of police.</summary>
         public PoliceChief Police { get; private set; }
 
+        /// <summary>What players wear and have in their wardrobe.</summary>
+        public CityGame.Clothing.ClothingWorld Clothing { get; private set; }
+
         private ServicePrices services;
 
         partial void LoadParts(LifeData data)
@@ -89,6 +92,7 @@ namespace CityGame.Life
             TownRules.AddMoney(config, services);
             Tax = new IncomeTax(this, data);
             Police = new PoliceChief(this, data);
+            Clothing = new CityGame.Clothing.ClothingWorld(this, data);
             Medical = new CityGame.Medical.MedicalWorld(this, data);
             Drugs = new CityGame.Drugs.DrugWorld(this, data);
             Companies = new CompanyWorld(this, data);
@@ -117,6 +121,7 @@ namespace CityGame.Life
 
         partial void OnJoin(LifePlayer player)
         {
+            Clothing.Join(player);
             Drugs.Join(player);
             Medical.Join(player);
             JobsJoin(player);
@@ -130,6 +135,7 @@ namespace CityGame.Life
 
         partial void OnLeave(LifePlayer player)
         {
+            Clothing.Leave(player);
             Crime.Leave(player);
             Medical.Leave(player);
             Drugs.Leave(player);
@@ -176,6 +182,7 @@ namespace CityGame.Life
             Drugs.Second();
             Medical.Second();
             Crime.Second();
+            Clothing.Second();
             Town.RidesSecond();
         }
 

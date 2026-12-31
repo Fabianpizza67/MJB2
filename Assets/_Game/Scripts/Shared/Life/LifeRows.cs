@@ -161,7 +161,8 @@ namespace CityGame.Life
             RoadTables.Jobs, RoadTables.GaragePrices, RoadTables.Tows, RoadTables.DealerCars, RoadTables.DealerOrders, RoadTables.TestDrives, RoadTables.Rides, RoadTables.Boot,
             CityGame.Crime.CrimeTables.People, CityGame.Crime.CrimeTables.Broken, CityGame.Crime.CrimeTables.Evidence, CityGame.Crime.CrimeTables.Waits, CityGame.Crime.CrimeTables.Washed, CityGame.Crime.CrimeTables.Drawers,
             CityGame.Crime.CrimeTables.DockStock, CityGame.Crime.CrimeTables.DockRequests,
-            HaulTables.Jobs, HaulTables.Rents, HaulTables.Days, HaulTables.Log, HaulTables.Beds, HaulTables.Licences, HaulTables.Tests
+            HaulTables.Jobs, HaulTables.Rents, HaulTables.Days, HaulTables.Log, HaulTables.Beds, HaulTables.Licences, HaulTables.Tests,
+            ClothesTables.Pieces, ClothesTables.People, ClothesTables.Outfits
         };
     }
 

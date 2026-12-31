@@ -173,7 +173,7 @@ namespace CityGame.Town.Scene
         public static Mesh ShapeOf(CharacterLooks looks)
         {
             CharacterMeshBuilder.Outfit outfit = CharacterMeshBuilder.OutfitOf(looks);
-            Color32 coat = Plain(outfit.shirt);
+            Color32 coat = Plain(outfit.dressed && outfit.clothes.Kind(ClothesSlot.Jacket) != 0 ? outfit.overColour : outfit.shirt);
             Color32 skin = Plain(CharacterCatalog.SkinTones[Mathf.Min(looks.skinTone, (byte)(CharacterCatalog.SkinTones.Length - 1))]);
             Color32 hair = looks.hairStyle == 0 ? skin : Plain(CharacterCatalog.HairColors[Mathf.Min(looks.hairColor, (byte)(CharacterCatalog.HairColors.Length - 1))]);
             ulong key = Key(coat) << 42 | Key(skin) << 21 | Key(hair);

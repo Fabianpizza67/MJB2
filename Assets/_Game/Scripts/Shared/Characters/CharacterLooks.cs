@@ -4,8 +4,7 @@ namespace CityGame.Characters
 {
     /// <summary>
     /// How a character looks, as small numbers that index the lists in <see cref="CharacterCatalog"/>.
-    /// Clothing, accessories and the uniform override are slots for later steps (shops, jewellery, jobs): today
-    /// everyone wears the basic outfit (0) and nothing else, and the server refuses any other value.
+    /// What is worn is in <see cref="clothes"/>; the older clothing slots (top, bottom, shoes) are only what somebody started with.
     /// </summary>
     [Serializable]
     public struct CharacterLooks : IEquatable<CharacterLooks>
@@ -40,6 +39,9 @@ namespace CityGame.Characters
 
         /// <summary>A job uniform drawn over the clothing slots (0 = none). No uniforms exist yet.</summary>
         public byte uniform;
+
+        /// <summary>What is worn now. Kept with the things of a player and not with the character (see ClothingWorld).</summary>
+        public WornClothes clothes;
 
         /// <summary>A plain, valid character: average build, middle height, basic outfit.</summary>
         public static CharacterLooks Default => new CharacterLooks
@@ -82,7 +84,7 @@ namespace CityGame.Characters
 
         public bool Equals(CharacterLooks other)
         {
-            return PackBody() == other.PackBody() && PackOutfit() == other.PackOutfit() && uniform == other.uniform && width == other.width;
+            return PackBody() == other.PackBody() && PackOutfit() == other.PackOutfit() && uniform == other.uniform && width == other.width && clothes.Equals(other.clothes);
         }
 
         public override bool Equals(object obj)
@@ -92,7 +94,7 @@ namespace CityGame.Characters
 
         public override int GetHashCode()
         {
-            return PackBody().GetHashCode() ^ (PackOutfit().GetHashCode() * 31) ^ uniform ^ (width << 8);
+            return PackBody().GetHashCode() ^ (PackOutfit().GetHashCode() * 31) ^ uniform ^ (width << 8) ^ clothes.GetHashCode();
         }
 
         /// <summary>The accessory slots as JSON for the database, e.g. {"ears":0,"neck":0,"wrist":0,"face":0}.</summary>

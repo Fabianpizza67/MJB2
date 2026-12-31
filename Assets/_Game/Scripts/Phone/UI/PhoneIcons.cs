@@ -300,7 +300,7 @@ namespace CityGame.Phones.UI
                     CutLine(34, 26, 46, 38, 2);
                     break;
                 default:
-                    if (DrawItem(icon))
+                    if (DrawItem(icon) || DrawClothes(icon))
                     {
                         break;
                     }

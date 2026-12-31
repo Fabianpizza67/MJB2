@@ -1,0 +1,13 @@
+# Build 31: how far it is
+
+For whoever goes on with it. The request: clothes (1), wear (2), player clothing shops (3), player grocery shops (4), an expensive supermarket (5), then the finish.
+Choices are in [DECISIONS.md](DECISIONS.md) under "Build 31".
+
+- [x] 1 Clothes as things, wardrobe, outfits: `Shared/Characters/ClothesCatalog.cs`, `WornClothes.cs`, `Clothing/ClothingWorld*.cs`, art in `Characters/Body`. Tests: group `Clothes`.
+- [x] 2 Wear: `ClothingWorld.Wear.cs`, numbers in `Shared/Life/ClothesRules.cs`.
+- [ ] 3 Clothing shops
+- [ ] 4 Grocery shops
+- [ ] 5 The supermarket of the town gets expensive
+- [ ] Finish: try migration 045 on a scratch database, Help pages, frame rate with a dressed crowd on Low, client and Linux server, report
+
+Protocol is 33 already (the look of people is sent in another way). Migration 045 holds everything of this build; it may still grow until build 31 is live.

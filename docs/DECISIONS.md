@@ -4006,3 +4006,22 @@ Live since 30 December 2026 as build 29. Protocol 31 stays, migration 043 is new
 - Release v30 and the server (protocol 32, migration 044) are live since 31 December 2026, clients first, the server right after the public `latest.json` was the new one.
 - On a copy of the live database, and then live, all money together was the same to the cent. The owner of Noordergracht 35 got 10.80 euro: the shop had no money, goods that cost 10.80 and no stolen notes.
 - `life.config.json` on the server was left as it is, so the dealer and the protection use the numbers of the game.
+
+## Build 31: clothes, clothing shops and grocery shops
+
+The work was done in a private clone of the public files, so the user's open project and local files stayed as they were.
+
+### Parts 1 and 2 - Clothes and wear
+- **Ten kinds for each of the eight places** (hat, glasses, top, jacket, bottom, shoes, jewellery, bag), all drawn by code, in up to 24 colours. They are part of the same mesh as the body, so a person is still one
+  draw call. Low has simple versions, the other levels the fine ones.
+- **Every kind in every colour is an item of its own**, like `wear_hoodie_c12`. So pockets, crates, shelves, orders and freight work with clothes without knowing about them, and a shop can sell navy and red
+  hoodies for different prices. They stand at the end of the list of items, because what can be in a hand needs a number below 255.
+- **Wear is in the mark of the item** (the number that already keeps the date of food): 0 is new, 1000 falls apart. The other 20 bits are kept for the number of an own design. The fine bodies also keep the place
+  on the cloth in their texture coordinates, so a later editor can put a picture on any piece.
+- **Quality is the kind**: what costs more lasts longer, always, within the same place on the body. A test checks it. Hours and prices are in `life.config.json` under `clothes`.
+- **What people wear now becomes things** when they next come in: the same top, trousers and shoes, new. Once: whoever wears them out gets no others. The old columns stay, so an older server shows the old look.
+- **The wardrobe** is any closet in your own home, and the storage box in the free starter apartment, so new players have one too. The old page with two free choices is gone. 60 pieces and 8 outfits at most (config).
+- **Only when you play**: clothes wear per minute that you are not standing still for two minutes. Under a uniform the own clothes neither show nor wear.
+- **Falling apart** leaves underwear for that part (socks for shoes): plain briefs and a plain bra, or boxers; an undershirt with boxers for X. There is a message when something gets shabby, torn and is gone.
+- Long sleeves can be seen on Low now; before, everybody had short ones there.
+- The townspeople have clothes from the same list, chosen by who they are, so somebody looks the same every day.

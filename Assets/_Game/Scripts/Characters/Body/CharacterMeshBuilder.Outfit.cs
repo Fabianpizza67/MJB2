@@ -25,6 +25,51 @@ namespace CityGame.Characters.Body
             public Over over;
             public Color32 overColour;
             public Color32 scarf;
+
+            /// <summary>Own clothes that are things (see <see cref="WornClothes"/>); else the fields above say all there is.</summary>
+            public bool dressed;
+            public WornClothes clothes;
+            public Color32 underwear;
+        }
+
+        private static readonly Color32 Dust = new Color32(150, 144, 132, 255);
+
+        /// <summary>The colour of what is worn in a slot: cloth fades when it gets old.</summary>
+        public static Color32 ColourOf(WornClothes worn, ClothesSlot slot)
+        {
+            Color32 colour = ClothesCatalog.Colours[worn.Colour(slot)];
+            int state = worn.State(slot);
+            return state == 0 ? colour : BodyMeshKit.Mix(colour, Dust, state == 1 ? 0.08f : state == 2 ? 0.22f : 0.32f);
+        }
+
+        private static readonly byte[] HatHair = { 0, 1, 2, 2, 2, 5, 6, 7, 2, 5 };
+
+        /// <summary>Hair that fits under a hat: a quiff, a bun and curls would stick out through it.</summary>
+        public static byte HairUnderHat(WornClothes worn, byte style)
+        {
+            int hat = worn.Kind(ClothesSlot.Hat);
+            return hat == 0 || hat == (int)Hats.Headband || style >= HatHair.Length ? style : HatHair[style];
+        }
+
+        private static readonly Color32 PlainUnderwear = new Color32(196, 194, 190, 255);
+
+        private static bool LongSleeves(Tops top)
+        {
+            return top == Tops.Longsleeve || top == Tops.Shirt || top == Tops.StripedShirt || top == Tops.Turtleneck || top == Tops.Sweater || top == Tops.Hoodie;
+        }
+
+        private static Outfit DressedOutfit(CharacterLooks looks)
+        {
+            WornClothes w = looks.clothes;
+            Tops top = (Tops)w.Kind(ClothesSlot.Top);
+            Jackets jacket = (Jackets)w.Kind(ClothesSlot.Jacket);
+            return new Outfit
+            {
+                dressed = true, clothes = w, underwear = PlainUnderwear, belt = Belt, sole = new Color32(44, 40, 38, 255),
+                shirt = top == Tops.None ? PlainUnderwear : ColourOf(w, ClothesSlot.Top), trousers = w.Kind(ClothesSlot.Bottom) == 0 ? PlainUnderwear : ColourOf(w, ClothesSlot.Bottom),
+                shoes = ColourOf(w, ClothesSlot.Shoes), overColour = ColourOf(w, ClothesSlot.Jacket), longSleeves = LongSleeves(top) || jacket != Jackets.None && jacket != Jackets.BodyWarmer,
+                buttons = top == Tops.Shirt || top == Tops.SummerShirt
+            };
         }
 
         private static readonly Color32[] ShoeColours =
@@ -39,6 +84,10 @@ namespace CityGame.Characters.Body
 
         public static Outfit OutfitOf(CharacterLooks looks)
         {
+            if (looks.uniform == 0 && looks.clothes.Dressed)
+            {
+                return DressedOutfit(looks);
+            }
             Dress(looks.uniform);
             Outfit o = new Outfit { uniform = looks.uniform, shirt = Shirt, trousers = Trousers, shoes = Shoes, sole = new Color32(44, 40, 38, 255), belt = Belt };
             if (looks.uniform == 0)

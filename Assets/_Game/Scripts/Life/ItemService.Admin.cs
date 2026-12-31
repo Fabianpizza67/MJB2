@@ -59,7 +59,10 @@ namespace CityGame.Life
             List<string> names = new List<string>();
             for (int i = 0; i < Items.All.Length; i++)
             {
-                names.Add(Items.All[i].id);
+                if (Items.All[i].clothes == null)
+                {
+                    names.Add(Items.All[i].id);
+                }
             }
             return "Items: " + string.Join(", ", names);
         }

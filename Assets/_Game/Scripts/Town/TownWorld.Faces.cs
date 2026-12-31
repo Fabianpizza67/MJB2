@@ -29,7 +29,7 @@ namespace CityGame.Town
                 return 0;
             }
             CharacterLooks l = entry.record.looks;
-            return 1 + l.top + (l.bottom << 8) + (l.shoes << 16) + (l.uniform << 24);
+            return 1 + l.top + (l.bottom << 8) + (l.shoes << 16) + (l.uniform << 24) ^ (l.clothes.Plain.GetHashCode() & ~1);
         }
 
         /// <summary>Nobody sees them: did they change car or clothes?</summary>

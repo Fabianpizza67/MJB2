@@ -66,7 +66,7 @@ namespace CityGame.Characters
             return new ShownCard
             {
                 firstName = state.cardFirstName, lastName = state.cardLastName, citizenNumber = state.citizenNumber, gender = state.cardGender,
-                pose = state.cardPose, version = state.cardVersion, issuedTicks = state.cardIssuedTicks, licenceTicks = state.licenceTicks, body = body.PackBody(), outfit = body.PackOutfit(), width = body.width,
+                pose = state.cardPose, version = state.cardVersion, issuedTicks = state.cardIssuedTicks, licenceTicks = state.licenceTicks, body = body.PackBody(), outfit = body.PackOutfit(), width = body.width, clothes = body.clothes,
                 signature = CharacterSignatures.Own
             };
         }
@@ -107,7 +107,7 @@ namespace CityGame.Characters
                 return;
             }
             CharacterLooks chosen = CharacterLooks.Unpack(body, outfit, 0, width);
-            // Clothes are changed at the closet at home; here the server keeps what somebody wears.
+            // Clothes are changed at a wardrobe or in a fitting room; here the server keeps what somebody wears.
             chosen.top = chosen.bottom = 0;
             string problem;
             switch ((CharacterRequest)kind)

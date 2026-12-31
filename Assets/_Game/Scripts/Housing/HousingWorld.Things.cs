@@ -157,9 +157,9 @@ namespace CityGame.Housing
                     page.Button("Only I can open it", "only");
                 }
             }
-            if (d.kind == "closet" && p.number >= HomeBook.First && HomeAt(p.number).Lives(player.owner))
+            if (IsWardrobe(player, p))
             {
-                page.Button("Change your clothes", "go clothes:" + p.number);
+                page.Button("Change your clothes", "go clothes:" + (HomeBook.IsStarter(p.number) ? "box" : p.id.ToString()));
             }
             return OwnRow(player, p, page);
         }

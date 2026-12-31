@@ -6,7 +6,7 @@ using UnityEngine;
 namespace CityGame.Characters
 {
     /// <summary>
-    /// The character of one player. Everyone receives the look (17 bytes, also late joiners) and whether the ID card is in
+    /// The character of one player. Everyone receives the look (34 bytes, also late joiners) and whether the ID card is in
     /// the hand; only the owner receives names, card and creator state. The server decides everything through
     /// <see cref="CharacterService"/>; clients only send requests (PlayerCharacter.Requests).
     /// </summary>
