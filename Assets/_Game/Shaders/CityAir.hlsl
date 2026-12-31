@@ -69,13 +69,13 @@ float4x4 _CityLastView;
 // x: how many steps, 0 for no reflections of things; y: how far in metres.
 float4 _CityMirror;
 
+// Where a place in the world was in that picture. URP draws into its own textures upside down on every graphics API that counts from the top, so the
+// bottom of the view is always at 0 and nothing may be turned here. (Turning it mirrored everything around the middle of the screen: a hard line there
+// on wet streets, and reflections in water that disappeared when somebody looked down.)
 float3 CityLastPlace(float3 positionWS)
 {
     float4 clip = mul(_CityLastView, float4(positionWS, 1.0));
     float2 uv = clip.xy / max(clip.w, 0.0001) * 0.5 + 0.5;
-    #if UNITY_UV_STARTS_AT_TOP
-    uv.y = 1.0 - uv.y;
-    #endif
     return float3(uv, clip.w);
 }
 

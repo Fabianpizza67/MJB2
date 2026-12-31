@@ -286,9 +286,7 @@ Shader "CityGame/VehicleRain"
                     float side = dot(ddx(at), float2(1, 0)) >= 0.0 ? 1.0 : -1.0;
                     float near = saturate(0.8 / max(input.eye, 0.3));
                     float2 bent = float2(-water.x * side * _ScreenParams.y / _ScreenParams.x, -water.y) * (0.10 + 0.20 * near);
-                    #if UNITY_UV_STARTS_AT_TOP
-                    bent.y = -bent.y;
-                    #endif
+                    // Up is up in both, see CityLastPlace.
                     there = clamp(there + bent, 0.01, 0.99);
                     // The inside of the car is in that picture too; a drop does not show that.
                     half outside = (half)saturate((SAMPLE_TEXTURE2D_LOD(_CityLastDepth, sampler_CityLastDepth, there, 0).r - input.eye - 0.6) * 2.0);

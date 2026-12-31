@@ -3914,3 +3914,12 @@ Live since 30 December 2026 as build 29. Protocol 31 stays, migration 043 is new
 - **From hand to hand** stolen notes stay stolen for who gets them.
 - **A second, smaller hole:** all cash on the ground shared one number. Who picked up clean cash first got the stolen part of another heap, and that other heap was then clean. Every heap now has its own number.
 - **Not changed:** shops of the town (they look from 100 euros) and the dealer at the docks.
+
+## Build 30 (decisions made while unattended)
+
+### Part 1 - The hard line across the screen
+- Cause: wet streets, water and wet windows look up what they mirror in the picture of the previous frame. That lookup turned the picture upside
+  down once too often, so everything was mirrored around the middle of the screen. On a wet street that showed as a line at the crosshair, in the
+  canal as reflections that disappeared as soon as somebody looked down. Repaired in `CityLastPlace` (CityAir.hlsl) and in the drops on car windows.
+- In a real build at 3440x1440 the line was there on Ultra and on High; both use this mirror. It was not a fault of Ultra alone, and Low and Medium
+  never had it because they do not mirror the previous picture.
