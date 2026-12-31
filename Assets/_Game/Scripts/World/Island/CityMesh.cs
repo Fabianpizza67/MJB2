@@ -240,6 +240,19 @@ namespace CityGame.World.Island
             }
         }
 
+        /// <summary>A sloping side of a roof with boards under it, so the edge that sticks out is closed for somebody who stands below it.</summary>
+        public void Slope(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 outward, Color32 colour)
+        {
+            Face(a, b, c, d, outward, colour);
+            SurfaceKind kind = Kind;
+            Kind = SurfaceKind.Plain;
+            Face(a, b, c, d, -outward, Boards);
+            Kind = kind;
+        }
+
+        /// <summary>The boards under the edge of a roof.</summary>
+        public static readonly Color32 Boards = new Color32(206, 202, 190, 0);
+
         /// <summary>The first number of a corner for the shader: the kind, and 32 times the texture (for glass: 1 when a real room is behind it).</summary>
         private float Code => (float)Kind + 32f * (Kind == SurfaceKind.Room || Kind == SurfaceKind.TiredRoom ? Skin : Open && (Kind == SurfaceKind.Window || Kind == SurfaceKind.InsideWindow) ? 1 : 0);
 

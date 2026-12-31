@@ -3923,3 +3923,13 @@ Live since 30 December 2026 as build 29. Protocol 31 stays, migration 043 is new
   canal as reflections that disappeared as soon as somebody looked down. Repaired in `CityLastPlace` (CityAir.hlsl) and in the drops on car windows.
 - In a real build at 3440x1440 the line was there on Ultra and on High; both use this mirror. It was not a fault of Ultra alone, and Low and Medium
   never had it because they do not mirror the previous picture.
+
+### Part 2 - Looking through roofs
+- Faces are drawn from one side only. A new check (`City/Run Self-Tests`, group Roofs) looks at 139 shapes of buildings in the town, all petrol stations and the 11 shapes of the old city, from eye height all around and from right under the eaves, and names every face that is seen from its wrong side. It found holes in: the roof edges of row houses, villas, farmhouses, the church, barns and warehouses; the tops of stepped, neck and pointed gables; chimneys of canal houses, which floated above the slope; the rims of awnings; the canopies and bands of the hospital and the petrol stations; the fence of the prison. All closed, the check finds nothing any more.
+- The underside of a roof has light boards, not tiles.
+- **Not covered:** looking down from a higher window or a helicopter, and ships.
+
+### Part 3 - Street things inside buildings
+- There was no street planter in the police station. What did stand in the lobby was a stand with **rental bikes** and its orange sign. It moved to the strip between the station and its car park. I also took away the potted plant in the lobby, in case that was meant. The plants in the offices stay.
+- Two more things of the same kind: a rental stand inside Tulpenstraat 1 (now on the pavement of the Bollenlaan beside it) and a whole bike shed inside Oosterkade 5 (now behind the houses, doors to the west). Bikes that are kept in that shed stay in it.
+- About 35 bike racks of the street stuck through fronts of houses where the pavement is narrow. A thing is now only placed where it fits, so those racks are gone.

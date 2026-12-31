@@ -74,8 +74,8 @@ namespace CityGame.World.Island
             m.Triangle(new Vector3(-half, h, 0f), new Vector3(-half, h, -b.depth), new Vector3(-half, h + rise, mid), Vector3.left, brick);
             m.Triangle(new Vector3(half, h, 0f), new Vector3(half, h, -b.depth), new Vector3(half, h + rise, mid), Vector3.right, brick);
             m.Kind = SurfaceKind.RoofTile;
-            m.Face(new Vector3(-half - 0.25f, h - drop, over), new Vector3(half + 0.25f, h - drop, over), right, left, new Vector3(0f, 1f, 1f), tiles);
-            m.Face(new Vector3(-half - 0.25f, h - drop, -b.depth - over), new Vector3(half + 0.25f, h - drop, -b.depth - over), right, left, new Vector3(0f, 1f, -1f), tiles);
+            m.Slope(new Vector3(-half - 0.25f, h - drop, over), new Vector3(half + 0.25f, h - drop, over), right, left, new Vector3(0f, 1f, 1f), tiles);
+            m.Slope(new Vector3(-half - 0.25f, h - drop, -b.depth - over), new Vector3(half + 0.25f, h - drop, -b.depth - over), right, left, new Vector3(0f, 1f, -1f), tiles);
             m.Kind = SurfaceKind.Plain;
             m.Box(new Vector3(-half - 0.25f, h - drop - 0.14f, over - 0.04f), new Vector3(half + 0.25f, h - drop + 0.04f, over + 0.08f), HomeBuilder.White);
             m.Box(new Vector3(-half - 0.25f, h - drop - 0.14f, -b.depth - over - 0.08f), new Vector3(half + 0.25f, h - drop + 0.04f, -b.depth - over + 0.04f), HomeBuilder.White);

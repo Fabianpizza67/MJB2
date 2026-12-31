@@ -5,7 +5,7 @@ namespace CityGame.World.Island
 {
     /// <summary>The outsides of the houses: canal houses with their gables, family houses in a row, the small church, and the shells of the
     /// buildings that can be entered. Runs on any thread.</summary>
-    public static class HomeBuilder
+    public static partial class HomeBuilder
     {
         public const float Wall = 0.3f;
 
@@ -153,63 +153,7 @@ namespace CityGame.World.Island
             m.Kind = SurfaceKind.Plain;
             m.Box(new Vector3(-half, b.floorHeight - 0.14f, 0f), new Vector3(half, b.floorHeight - 0.02f, 0.07f), White, false, Faces.Back);
             m.Box(new Vector3(-0.08f, h + 0.15f, 0f), new Vector3(0.08f, h + 0.33f, 0.75f), new Color32(70, 52, 40, 0), false, Faces.Back);
-            m.Box(new Vector3(half - 1f, h + ridge * 0.4f, -b.depth * 0.6f), new Vector3(half - 0.45f, h + ridge + 0.7f, -b.depth * 0.6f + 0.6f), brick, false, Faces.Bottom);
-        }
-
-        private static void Gable(CityMesh m, IslandBuilding b, float half, float h, float peak, Color32 brick)
-        {
-            const float thick = 0.35f;
-            switch (b.gable)
-            {
-                case 0:
-                    // Steps.
-                    const int steps = 4;
-                    for (int i = 0; i < steps; i++)
-                    {
-                        float w = half * (1f - (float)i / steps);
-                        float y0 = h + peak * i / steps;
-                        float y1 = h + peak * (i + 1) / steps;
-                        m.Kind = SurfaceKind.Brick;
-                        m.Box(new Vector3(-w, y0, -thick), new Vector3(w, y1, 0f), brick, false, Faces.Bottom);
-                        m.Kind = SurfaceKind.Plain;
-                        m.Box(new Vector3(-w - 0.03f, y1, -thick - 0.03f), new Vector3(w + 0.03f, y1 + 0.08f, 0.04f), White, false, Faces.Bottom);
-                    }
-                    break;
-                case 1:
-                    // A neck with white shoulders.
-                    m.Kind = SurfaceKind.Brick;
-                    m.Box(new Vector3(-half * 0.45f, h, -thick), new Vector3(half * 0.45f, h + peak, 0f), brick, false, Faces.Bottom);
-                    m.Kind = SurfaceKind.Plain;
-                    for (int s = -1; s <= 1; s += 2)
-                    {
-                        m.Triangle(new Vector3(s * half * 0.45f, h, 0.01f), new Vector3(s * half, h, 0.01f), new Vector3(s * half * 0.45f, h + peak * 0.75f, 0.01f), Vector3.forward, White);
-                    }
-                    m.Box(new Vector3(-half * 0.52f, h + peak, -thick), new Vector3(half * 0.52f, h + peak + 0.16f, 0.08f), White);
-                    m.Triangle(new Vector3(-half * 0.45f, h + peak + 0.16f, 0f), new Vector3(half * 0.45f, h + peak + 0.16f, 0f), new Vector3(0f, h + peak + 0.75f, 0f), Vector3.forward, White);
-                    break;
-                case 2:
-                    // A plain point with white edges.
-                    m.Kind = SurfaceKind.Brick;
-                    m.Triangle(new Vector3(-half, h, 0f), new Vector3(half, h, 0f), new Vector3(0f, h + peak, 0f), Vector3.forward, brick);
-                    m.Triangle(new Vector3(-half, h, -thick), new Vector3(half, h, -thick), new Vector3(0f, h + peak, -thick), Vector3.back, brick);
-                    m.Kind = SurfaceKind.Plain;
-                    for (int s = -1; s <= 1; s += 2)
-                    {
-                        Vector3 low = new Vector3(s * half, h, 0f);
-                        Vector3 top = new Vector3(0f, h + peak, 0f);
-                        Vector3 up = Vector3.up * 0.16f;
-                        m.Face(low, top, top + up, low + up, Vector3.forward, White);
-                        m.Face(low + up, top + up, top + up + Vector3.back * thick, low + up + Vector3.back * thick, new Vector3(s, 1f, 0f), White);
-                    }
-                    break;
-                default:
-                    // Straight with a heavy cornice.
-                    m.Kind = SurfaceKind.Brick;
-                    m.Box(new Vector3(-half, h, -thick), new Vector3(half, h + 0.6f, 0f), brick, false, Faces.Bottom);
-                    m.Kind = SurfaceKind.Plain;
-                    m.Box(new Vector3(-half - 0.04f, h + 0.6f, -thick), new Vector3(half + 0.04f, h + 0.95f, 0.22f), White);
-                    break;
-            }
+            m.Box(new Vector3(half - 1f, h, -b.depth * 0.6f), new Vector3(half - 0.45f, h + ridge + 0.7f, -b.depth * 0.6f + 0.6f), brick, false, Faces.Bottom);
         }
 
         private static void Row(CityMesh m, IslandBuilding b, System.Random random)
@@ -228,8 +172,8 @@ namespace CityGame.World.Island
             Color32 tiles = b.colour % 2 == 0 ? Roof : DarkRoof;
             float drop = rise * over / (b.depth * 0.5f);
             m.Kind = SurfaceKind.RoofTile;
-            m.Face(new Vector3(-half, h - drop, over), new Vector3(half, h - drop, over), right, left, new Vector3(0f, 1f, 1f), tiles);
-            m.Face(new Vector3(-half, h - drop, -b.depth - over), new Vector3(half, h - drop, -b.depth - over), right, left, new Vector3(0f, 1f, -1f), tiles);
+            m.Slope(new Vector3(-half, h - drop, over), new Vector3(half, h - drop, over), right, left, new Vector3(0f, 1f, 1f), tiles);
+            m.Slope(new Vector3(-half, h - drop, -b.depth - over), new Vector3(half, h - drop, -b.depth - over), right, left, new Vector3(0f, 1f, -1f), tiles);
             m.Kind = SurfaceKind.Plain;
             m.Box(new Vector3(-half, h - drop - 0.12f, over - 0.02f), new Vector3(half, h - drop + 0.04f, over + 0.1f), White);
 
@@ -276,7 +220,7 @@ namespace CityGame.World.Island
             m.Kind = SurfaceKind.RoofTile;
             for (int s = -1; s <= 1; s += 2)
             {
-                m.Face(new Vector3(s * (half + 0.3f), h - 0.3f, -3.8f), new Vector3(s * (half + 0.3f), h - 0.3f, -b.depth - 0.2f), back, front, new Vector3(s, 1f, 0f), DarkRoof);
+                m.Slope(new Vector3(s * (half + 0.3f), h - 0.3f, -3.8f), new Vector3(s * (half + 0.3f), h - 0.3f, -b.depth - 0.2f), back, front, new Vector3(s, 1f, 0f), DarkRoof);
             }
             // The tower with its clock, the open bell floor and the spire.
             const float t = 2.3f;
@@ -408,6 +352,7 @@ namespace CityGame.World.Island
                     m.Face(new Vector3(x0, at - 0.45f, 1.3f), new Vector3(x0 + 0.6f, at - 0.45f, 1.3f), new Vector3(x0 + 0.6f, at, 0.05f), new Vector3(x0, at, 0.05f), new Vector3(0f, 1f, 1f), c);
                     m.Face(new Vector3(x0, at - 0.47f, 1.3f), new Vector3(x0 + 0.6f, at - 0.47f, 1.3f), new Vector3(x0 + 0.6f, at - 0.02f, 0.05f), new Vector3(x0, at - 0.02f, 0.05f), new Vector3(0f, -1f, -1f), c);
                 }
+                AwningRim(m, -half + 0.5f, stripes * 0.6f, b.floorHeight - 0.4f, 0.45f, 1.3f, colour);
             }
         }
 

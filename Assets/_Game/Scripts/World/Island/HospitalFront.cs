@@ -51,7 +51,7 @@ namespace CityGame.World.Island
                 for (int f = 1; f < b.floors; f++)
                 {
                     float y = f * b.floorHeight;
-                    m.Box(new Vector3(x - w, y + 0.47f, 0f), new Vector3(x + w, y + b.floorHeight + 0.05f, 0.045f), wood ? Wood : Panel, false, flat | Faces.Top | Faces.Bottom);
+                    m.Box(new Vector3(x - w, y + 0.47f, 0f), new Vector3(x + w, y + b.floorHeight + 0.05f, 0.045f), wood ? Wood : Panel, false, flat | Faces.Top);
                 }
             }
             // The side walls: the same ribs, with one broad strip of wood.
@@ -63,8 +63,8 @@ namespace CityGame.World.Island
                     bool wood = i == 2 || i == 6;
                     float w = wood ? 0.75f : 0.05f;
                     float z = -b.depth * i / 8f;
-                    m.Box(new Vector3(-half - 0.045f, y + 0.47f, z - w), new Vector3(-half, y + b.floorHeight + 0.05f, z + w), wood ? Wood : Panel, false, Faces.Right | Faces.Top | Faces.Bottom);
-                    m.Box(new Vector3(half, y + 0.47f, z - w), new Vector3(half + 0.045f, y + b.floorHeight + 0.05f, z + w), wood ? Wood : Panel, false, Faces.Left | Faces.Top | Faces.Bottom);
+                    m.Box(new Vector3(-half - 0.045f, y + 0.47f, z - w), new Vector3(-half, y + b.floorHeight + 0.05f, z + w), wood ? Wood : Panel, false, Faces.Right | Faces.Top);
+                    m.Box(new Vector3(half, y + 0.47f, z - w), new Vector3(half + 0.045f, y + b.floorHeight + 0.05f, z + w), wood ? Wood : Panel, false, Faces.Left | Faces.Top);
                 }
             }
             // A dark foot along the wall.
@@ -83,7 +83,7 @@ namespace CityGame.World.Island
             const float low = PorchLow;
             m.Kind = SurfaceKind.Plain;
             m.Box(new Vector3(b.door - wide, low, 0.05f), new Vector3(b.door + wide, low + 0.5f, deep), White, false, Faces.Back);
-            m.Box(new Vector3(b.door - wide - 0.02f, low + 0.06f, 0.06f), new Vector3(b.door + wide + 0.02f, low + 0.44f, deep + 0.03f), Teal, false, Faces.Back | Faces.Top | Faces.Bottom);
+            m.Box(new Vector3(b.door - wide - 0.02f, low + 0.06f, 0.06f), new Vector3(b.door + wide + 0.02f, low + 0.44f, deep + 0.03f), Teal, false, Faces.Back);
             for (int s = -1; s <= 1; s += 2)
             {
                 m.Post(new Vector3(b.door + s * (wide - 0.6f), 0f, deep - 0.6f), 0.11f, low, Steel, 10);
@@ -123,8 +123,8 @@ namespace CityGame.World.Island
             const float deep = BayDeep;
             const float low = BayLow;
             m.Kind = SurfaceKind.Plain;
-            m.Box(new Vector3(left, low, 0.05f), new Vector3(right, low + 0.32f, deep), White, false, Faces.Back);
-            m.Box(new Vector3(left - 0.02f, low + 0.05f, 0.06f), new Vector3(right + 0.02f, low + 0.27f, deep + 0.03f), Yellow, false, Faces.Back | Faces.Top | Faces.Bottom);
+            m.Box(new Vector3(left, low, 0.05f), new Vector3(right, low + 0.32f, deep), White);
+            m.Box(new Vector3(left - 0.02f, low + 0.05f, 0.06f), new Vector3(right + 0.02f, low + 0.27f, deep + 0.03f), Yellow);
             float[] posts = { left + 0.25f, 14.6f, 18.6f, right - 0.25f };
             for (int i = 0; i < posts.Length; i++)
             {

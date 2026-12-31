@@ -253,6 +253,7 @@ namespace CityGame.World.Island
                 m.Face(new Vector3(x0, at - 0.4f, 1.2f), new Vector3(x0 + 0.6f, at - 0.4f, 1.2f), new Vector3(x0 + 0.6f, at, 0.05f), new Vector3(x0, at, 0.05f), new Vector3(0f, 1f, 1f), c);
                 m.Face(new Vector3(x0, at - 0.42f, 1.2f), new Vector3(x0 + 0.6f, at - 0.42f, 1.2f), new Vector3(x0 + 0.6f, at - 0.02f, 0.05f), new Vector3(x0, at - 0.02f, 0.05f), new Vector3(0f, -1f, -1f), c);
             }
+            HomeBuilder.AwningRim(m, -half + 0.5f, stripes * 0.6f, at, 0.4f, 1.2f, colour);
         }
 
         private static void PoliceLights(CityMesh m, IslandBuilding b)
@@ -285,7 +286,7 @@ namespace CityGame.World.Island
             Color32 roof = barn ? HomeBuilder.Roof : new Color32(92, 98, 104, 0);
             for (int s = -1; s <= 1; s += 2)
             {
-                m.Face(new Vector3(s * (half + 0.3f), h - 0.1f, 0.3f), new Vector3(s * (half + 0.3f), h - 0.1f, -b.depth - 0.3f), back + Vector3.back * 0.3f, front + Vector3.forward * 0.3f, new Vector3(s, 1f, 0f), roof);
+                m.Slope(new Vector3(s * (half + 0.3f), h - 0.1f, 0.3f), new Vector3(s * (half + 0.3f), h - 0.1f, -b.depth - 0.3f), back + Vector3.back * 0.3f, front + Vector3.forward * 0.3f, new Vector3(s, 1f, 0f), roof);
             }
             m.Kind = SurfaceKind.Plain;
             if (!barn)
@@ -338,10 +339,13 @@ namespace CityGame.World.Island
             Vector3 br = new Vector3(half + 0.4f, h - 0.25f, -b.depth - 0.4f);
             m.Kind = SurfaceKind.RoofTile;
             Color32 roof = b.colour % 2 == 0 ? HomeBuilder.Roof : new Color32(126, 96, 62, 0);
-            m.Face(fl, fr, right, left, new Vector3(0f, 1f, 1f), roof);
-            m.Face(bl, br, right, left, new Vector3(0f, 1f, -1f), roof);
+            m.Slope(fl, fr, right, left, new Vector3(0f, 1f, 1f), roof);
+            m.Slope(bl, br, right, left, new Vector3(0f, 1f, -1f), roof);
             m.Triangle(fl, bl, left, new Vector3(-1f, 1f, 0f), roof);
             m.Triangle(fr, br, right, new Vector3(1f, 1f, 0f), roof);
+            m.Kind = SurfaceKind.Plain;
+            m.Triangle(fl, bl, left, new Vector3(1f, -1f, 0f), CityMesh.Boards);
+            m.Triangle(fr, br, right, new Vector3(-1f, -1f, 0f), CityMesh.Boards);
             m.Solid(new Vector3(-half + 1.5f, h, -b.depth + 2f), new Vector3(half - 1.5f, h + rise * 0.6f, -2f));
             m.Kind = SurfaceKind.Brick;
             m.Box(new Vector3(half - 3f, h + rise - 1.2f, -b.depth * 0.5f - 0.4f), new Vector3(half - 2.2f, h + rise + 0.8f, -b.depth * 0.5f + 0.4f), brick, false, Faces.Bottom);
@@ -431,7 +435,7 @@ namespace CityGame.World.Island
             for (int i = 0; i <= 5; i++)
             {
                 float y = 0.1f + i * (high - 0.15f) / 5f;
-                m.Box(Vector3.Min(from, to) - thick + Vector3.up * y, Vector3.Max(from, to) + thick + Vector3.up * (y + 0.04f), metal, false, Faces.Bottom);
+                m.Box(Vector3.Min(from, to) - thick + Vector3.up * y, Vector3.Max(from, to) + thick + Vector3.up * (y + 0.04f), metal);
             }
             int posts = Mathf.RoundToInt(length / 0.5f);
             for (int i = 0; i <= posts; i++)

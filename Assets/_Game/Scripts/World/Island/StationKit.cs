@@ -55,7 +55,7 @@ namespace CityGame.World.Island
         {
             m.Kind = SurfaceKind.Plain;
             m.Box(new Vector3(-7.4f, RoofLow, -12.2f), new Vector3(7.4f, RoofTop, -2.8f), White);
-            m.Box(new Vector3(-7.45f, RoofLow + 0.12f, -12.25f), new Vector3(7.45f, RoofTop - 0.12f, -2.75f), Blue, false, Faces.Top | Faces.Bottom);
+            m.Box(new Vector3(-7.45f, RoofLow + 0.12f, -12.25f), new Vector3(7.45f, RoofTop - 0.12f, -2.75f), Blue);
             for (int side = -1; side <= 1; side += 2)
             {
                 // The posts stand on the island of the pumps, out of the way of cars.
@@ -93,7 +93,7 @@ namespace CityGame.World.Island
             m.Kind = SurfaceKind.Plain;
             Vector3 at = new Vector3(0f, 0f, -0.7f);
             m.Box(at + new Vector3(-0.75f, 0f, -0.12f), at + new Vector3(0.75f, 3.2f, 0.12f), Blue, true, Faces.Bottom);
-            m.Box(at + new Vector3(-0.77f, 2.0f, -0.13f), at + new Vector3(0.77f, 2.05f, 0.13f), White, false, Faces.Top | Faces.Bottom);
+            m.Box(at + new Vector3(-0.77f, 2.0f, -0.13f), at + new Vector3(0.77f, 2.05f, 0.13f), White);
             // Read from the road, where cars come from both sides: the letters are on the front and on the back.
             for (int side = 0; side < 2; side++)
             {
