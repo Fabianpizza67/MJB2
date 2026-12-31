@@ -3957,3 +3957,16 @@ Live since 30 December 2026 as build 29. Protocol 31 stays, migration 043 is new
 - The limit of one gun a day also counts for asking. The "Veldhark K7 carbine" is not in stock at the start, only by asking.
 - Settings: block `docks` in `life.config.json` and the list "docks_" in F10. Admins: `docks` shows the stock, `docks ready` makes everything arrive now, `docks hour` lets an hour pass.
 - Migration 044: tables `dock_stock` and `dock_requests`.
+
+### Part 7 - The ID card is an item
+- **The town hall stays the truth.** Whether somebody has a valid card is still in their character. The item `id_card` follows that: at joining and
+  every second the server puts one in the pockets of who has a valid card and takes it from who has not. So nobody needs a migration to keep
+  their ID, and a card can never be doubled.
+- **Full pockets**: the card stays "in the wallet" until a place is free, then it moves in by itself (said once). Until then the inventory window says
+  so, and the menu for people has "Show your ID card".
+- **Holding and showing**: take it with a number key, look at somebody within 2.5 m and press Interact (E, or the left mouse button). Only that person
+  gets the card. With nobody there you look at your own. If you aim at something else that E works on, that goes first. The key for showing
+  (X) does the same.
+- **Nobody else can get it**: it cannot be given, stored, thrown, destroyed or stolen. Dropping it (G, twice) still loses it, as before.
+- The C key on foot is free now. **D-pad up** on a controller, which did the same, takes the next thing out of the pockets: a controller had no
+  other way to hold the card (or anything else).

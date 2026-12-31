@@ -2,6 +2,7 @@
 using System.Collections;
 using System.Text;
 using CityGame.Characters;
+using CityGame.Life;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -207,7 +208,17 @@ namespace CityGame.Network
             PlayerCharacter.Answered += Heard;
             switch (words[0])
             {
-                case "hold": c.SendHold(words.Length < 2 || words[1] != "off"); break;
+                case "hold":
+                {
+                    int slot = -1;
+                    for (int i = 0; i < LifeClient.Size && (words.Length < 2 || words[1] != "off"); i++)
+                    {
+                        slot = LifeClient.ItemAt(i)?.id == Items.IdCard ? i : slot;
+                    }
+                    LifeNet.Instance.Ask(LifeAsk.Hold, slot);
+                    answer = "asked for place " + slot;
+                    break;
+                }
                 case "show": c.SendShow(); break;
                 case "drop": c.SendDrop(); break;
                 case "barber":

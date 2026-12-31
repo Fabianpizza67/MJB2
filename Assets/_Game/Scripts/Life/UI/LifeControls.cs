@@ -1,3 +1,4 @@
+using CityGame.Characters;
 using CityGame.Core;
 using CityGame.Health;
 using CityGame.Player;
@@ -12,6 +13,7 @@ namespace CityGame.Life.UI
     {
         private readonly InputAction[] pockets = new InputAction[Pack.Pockets];
         private InputAction inventory;
+        private InputAction nextItem;
         private InputAction interact;
         private InputAction person;
         private InputAction handsUp;
@@ -27,6 +29,8 @@ namespace CityGame.Life.UI
         private PlayerView view;
         private float useStarted = -1f;
         private int heldSlot = -1;
+        private const float LoseSeconds = 3f;
+        private float loseUntil;
 
         /// <summary>The pocket whose item is in the hand, as this computer thinks; -1 for none.</summary>
         public int HeldSlot => PlayerLife.Local != null && PlayerLife.Local.Status.item != 0 ? heldSlot : -1;
@@ -46,6 +50,7 @@ namespace CityGame.Life.UI
                 pockets[i] = Find(asset, "Player/Pocket" + (i + 1));
             }
             inventory = Find(asset, "Player/Inventory");
+            nextItem = Find(asset, "Player/NextItem");
             interact = Find(asset, "Player/Interact");
             person = Find(asset, "Player/PersonMenu");
             handsUp = Find(asset, "Player/HandsUp");
@@ -106,13 +111,22 @@ namespace CityGame.Life.UI
                     return;
                 }
             }
-            if (handsUp.WasPressedThisFrame())
+            if (nextItem.WasPressedThisFrame())
+            {
+                Next(net);
+            }
+            else if (handsUp.WasPressedThisFrame())
             {
                 net.Ask(LifeAsk.HandsUp);
             }
             else if (person.WasPressedThisFrame())
             {
                 net.OpenPage("person");
+            }
+            else if (HoldsCard && (drop.WasPressedThisFrame() || show.WasPressedThisFrame()
+                || interact.WasPressedThisFrame() && view.HasControl && (PlayerInteractor.Local == null || !PlayerInteractor.Local.TakesInteract(true))))
+            {
+                Card(drop.WasPressedThisFrame());
             }
             else if (HeldSlot >= 0 && drop.WasPressedThisFrame())
             {
@@ -134,6 +148,32 @@ namespace CityGame.Life.UI
                 {
                     net.Ask(LifeAsk.UseHeld);
                 }
+            }
+        }
+
+        private bool HoldsCard => HeldSlot >= 0 && LifeClient.ItemAt(heldSlot)?.id == Items.IdCard;
+
+        /// <summary>The ID card in the hand: the person in front sees it, or with nobody there the player looks at it. Dropping it is losing it, so that asks twice.</summary>
+        private void Card(bool drops)
+        {
+            PlayerCharacter character = PlayerCharacter.Local;
+            if (character == null)
+            {
+                return;
+            }
+            if (!drops)
+            {
+                character.SendShow();
+            }
+            else if (Time.unscaledTime <= loseUntil)
+            {
+                loseUntil = 0f;
+                character.SendDrop();
+            }
+            else
+            {
+                loseUntil = Time.unscaledTime + LoseSeconds;
+                GameMessages.Show("Press " + InputLabels.Key("Player/DropItem") + " again to drop your ID card. A dropped card is lost.");
             }
         }
 
@@ -199,6 +239,24 @@ namespace CityGame.Life.UI
             {
                 trigger = false;
                 net.Fight(FightAsk.Trigger, false);
+            }
+        }
+
+        /// <summary>A controller has no number keys: the next thing that can be held, and after the last one empty hands.</summary>
+        private void Next(LifeNet net)
+        {
+            for (int i = HeldSlot + 1; i < LifeClient.Size; i++)
+            {
+                ItemDef def = LifeClient.ItemAt(i);
+                if (def != null && def.Holdable)
+                {
+                    Pocket(net, i);
+                    return;
+                }
+            }
+            if (HeldSlot >= 0)
+            {
+                net.Ask(LifeAsk.Hold, -1);
             }
         }
 

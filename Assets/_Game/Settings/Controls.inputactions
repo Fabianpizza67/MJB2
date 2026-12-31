@@ -52,9 +52,9 @@
                     "initialStateCheck": false
                 },
                 {
-                    "name": "HoldItem",
+                    "name": "NextItem",
                     "type": "Button",
-                    "id": "3b4e9dbf-b3ba-49ca-a574-6193c7c2bf6a",
+                    "id": "6c0f6a0e-6d4b-4a0f-9a55-30c1d2b7e430",
                     "expectedControlType": "",
                     "processors": "",
                     "interactions": "",
@@ -427,23 +427,12 @@
                 },
                 {
                     "name": "",
-                    "id": "20e689ef-0b23-41d3-8f86-527e5821242d",
-                    "path": "<Keyboard>/c",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "Keyboard&Mouse",
-                    "action": "HoldItem",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "d5bffd27-d712-429f-a23a-6b33e439971e",
+                    "id": "0b8f5d5c-4f0b-4b0e-8a0e-6a1f6b0c9d31",
                     "path": "<Gamepad>/dpad/up",
                     "interactions": "",
                     "processors": "",
                     "groups": "Gamepad",
-                    "action": "HoldItem",
+                    "action": "NextItem",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

@@ -93,7 +93,7 @@ namespace CityGame.Life
             List<int> full = new List<int>();
             for (int i = 0; i < Pack.Pockets; i++)
             {
-                if (theirs.CountAt(i) > 0)
+                if (theirs.CountAt(i) > 0 && theirs.ItemAt(i) != Life.Items.IdCard)
                 {
                     full.Add(i);
                 }

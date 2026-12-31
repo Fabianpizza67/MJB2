@@ -6,25 +6,19 @@ using UnityEngine.InputSystem;
 namespace CityGame.Characters.UI
 {
     /// <summary>
-    /// The local player's held item and ID card: C / d-pad up takes the card out or puts it away, X / d-pad left shows it to the
-    /// person in front (or lets you look at it yourself), G / d-pad down drops it (press twice, it is then lost). Also the
-    /// HUD lines for the card and the free redo, and the card view when someone shows you their card.
+    /// The card view: when someone shows you their ID card, and your own when nobody stands in front of you. The card itself is a thing in the pockets,
+    /// see LifeControls. Also the HUD line for the free redo.
     /// </summary>
     public sealed class CharacterHud : MonoBehaviour, IVisualOnly, IHudSource
     {
         private const float ReferenceHeight = 1080f;
-        private const float DropConfirmSeconds = 3f;
         private const float CardSeconds = 25f;
 
         [SerializeField] private InputActionAsset controls;
 
-        private InputAction holdAction;
-        private InputAction showAction;
-        private InputAction dropAction;
         private InputAction closeAction;
         private InputAction backAction;
         private PlayerCharacter character;
-        private float dropArmedUntil;
         private readonly IdCardView view = new IdCardView();
         private bool cardOpen;
         private float cardUntil;
@@ -39,9 +33,6 @@ namespace CityGame.Characters.UI
             useGUILayout = false;
             if (controls != null)
             {
-                holdAction = controls.FindAction("Player/HoldItem", true);
-                showAction = controls.FindAction("Player/ShowItem", true);
-                dropAction = controls.FindAction("Player/DropItem", true);
                 closeAction = controls.FindAction("System/ReleaseCursor", true);
                 backAction = controls.FindAction("Character/Back", true);
             }
@@ -55,9 +46,6 @@ namespace CityGame.Characters.UI
                 enabled = false;
                 return;
             }
-            holdAction?.Enable();
-            showAction?.Enable();
-            dropAction?.Enable();
             HudSources.Register(this);
             PlayerCharacter.CardShown += OnCardShown;
             PlayerCharacter.Answered += OnAnswered;
@@ -88,48 +76,6 @@ namespace CityGame.Characters.UI
                 }
                 return;
             }
-            if (UiFocus.IsOpen || !character.Own.inWorld)
-            {
-                return;
-            }
-            if (holdAction != null && holdAction.WasPressedThisFrame())
-            {
-                if (!character.Holding && !character.Own.HasValidCard)
-                {
-                    GameMessages.Show(NoCardText());
-                }
-                else
-                {
-                    character.SendHold(!character.Holding);
-                }
-            }
-            if (showAction != null && showAction.WasPressedThisFrame() && character.Holding)
-            {
-                character.SendShow();
-            }
-            if (dropAction != null && dropAction.WasPressedThisFrame() && character.Holding)
-            {
-                if (Time.unscaledTime <= dropArmedUntil)
-                {
-                    dropArmedUntil = 0f;
-                    character.SendDrop();
-                }
-                else
-                {
-                    dropArmedUntil = Time.unscaledTime + DropConfirmSeconds;
-                    GameMessages.Show("Press G (d-pad down) again to drop your ID card. A dropped card is lost.");
-                }
-            }
-        }
-
-        private string NoCardText()
-        {
-            OwnCharacterState state = character.Own;
-            if (state.cardStatus == (byte)IdCardStatus.Lost)
-            {
-                return "Your ID card is lost. A new one costs " + Money.Format(CharacterSettings.Current.fee_lost_id_cents) + " at the town hall.";
-            }
-            return "You have no ID card yet. Collect it at the town hall counter.";
         }
 
         private void OnAnswered(CharacterRequest kind, bool ok, string text)
@@ -140,7 +86,7 @@ namespace CityGame.Characters.UI
                 PlayerCharacter.ShowOwnCard();
                 return;
             }
-            if (kind >= CharacterRequest.Hold && !string.IsNullOrEmpty(text) && (!ok || kind == CharacterRequest.Show))
+            if (kind >= CharacterRequest.Drop && !string.IsNullOrEmpty(text) && (!ok || kind == CharacterRequest.Show))
             {
                 GameMessages.Show(text);
             }
@@ -207,7 +153,7 @@ namespace CityGame.Characters.UI
                     return null;
                 }
                 OwnCharacterState state = character.Own;
-                int key = (character.Holding ? 1 : 0) | (state.freeRedo ? 2 : 0) | (state.HasValidCard ? 4 : 0) | (state.inWorld ? 8 : 0);
+                int key = (state.freeRedo ? 2 : 0) | (state.inWorld ? 8 : 0);
                 if (key != hudKey)
                 {
                     hudKey = key;
@@ -219,24 +165,7 @@ namespace CityGame.Characters.UI
 
         private string MakeHudText(OwnCharacterState state)
         {
-            if (!state.inWorld)
-            {
-                return null;
-            }
-            string text = null;
-            if (character.Holding)
-            {
-                text = "ID card in hand:  F show   G drop   1 put away";
-            }
-            else if (state.HasValidCard)
-            {
-                text = "1: take out your ID card";
-            }
-            if (state.freeRedo)
-            {
-                text = (text != null ? text + "\n" : string.Empty) + "Arrival area: free changes at the welcome desk until you leave the arrival area (south side of the square).";
-            }
-            return text;
+            return state.inWorld && state.freeRedo ? "Arrival area: free changes at the welcome desk until you leave the arrival area (south side of the square)." : null;
         }
     }
 }

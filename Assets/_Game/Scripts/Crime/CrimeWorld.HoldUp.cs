@@ -139,7 +139,7 @@ namespace CityGame.Crime
                     mine.Put(Items.Find(Items.DockPistol), 1, change, rounds);
                     return "the gun of an officer";
                 }
-                if (!def.police && mine.Room(def) >= 1)
+                if (!def.police && def.id != Items.IdCard && mine.Room(def) >= 1)
                 {
                     full.Add(i);
                 }

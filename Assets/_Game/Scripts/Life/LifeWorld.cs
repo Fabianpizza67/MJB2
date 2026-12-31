@@ -92,7 +92,7 @@ namespace CityGame.Life
             }
             Items = new ItemService(this, data)
             {
-                Blocked = Blocked, Clock = () => Clock(), Keep = (id, def) => def != null && def.police && Player(id)?.duty == Jobs.Police ? "That belongs to the police. Hand it in at the lockers." : null
+                Blocked = Blocked, Clock = () => Clock(), Keep = WhyKeep
             };
             Items.PackChanged += OnPackChanged;
             foreach (LifeRow row in data.Rows(LifeTables.Citizens))

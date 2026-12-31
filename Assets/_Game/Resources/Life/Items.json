@@ -80,6 +80,7 @@
     { "id": "rifle", "name": "Heidhoorn hunting rifle", "icon": "rifle", "colour": "#7A5434", "stack": 1, "use": "hold", "hunger": 0, "thirst": 0, "weapon": true, "contraband": true },
     { "id": "carbine", "name": "Veldhark K7 carbine", "icon": "carbine", "colour": "#3C4247", "stack": 1, "use": "hold", "hunger": 0, "thirst": 0, "weapon": true, "contraband": true },
     { "id": "shells", "name": "Shotgun shells", "icon": "shells", "colour": "#B0342C", "stack": 24, "use": "", "hunger": 0, "thirst": 0, "contraband": true },
-    { "id": "rifle_rounds", "name": "Rifle rounds", "icon": "ammo", "colour": "#B08A3C", "stack": 60, "use": "", "hunger": 0, "thirst": 0, "contraband": true }
+    { "id": "rifle_rounds", "name": "Rifle rounds", "icon": "ammo", "colour": "#B08A3C", "stack": 60, "use": "", "hunger": 0, "thirst": 0, "contraband": true },
+    { "id": "id_card", "name": "ID card", "icon": "card", "colour": "#28468C", "stack": 1, "use": "hold", "hunger": 0, "thirst": 0 }
   ]
 }

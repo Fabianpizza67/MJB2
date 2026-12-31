@@ -220,6 +220,7 @@ namespace CityGame.Life
             Medical.PersonRows(player, page);
             Drugs.PersonRows(player, page);
             Crime.PersonRows(player, near, page);
+            ShowCardRow(player, near, page);
             VehicleEntry car = CarNear(player.client);
             if (car != null)
             {
@@ -261,6 +262,8 @@ namespace CityGame.Life
                     return Crime.PersonAct(player, rest);
                 case "rescue":
                     return Rescue(player, rest);
+                case "showcard":
+                    return CardInWallet(player) ? ShowCard(player.client) : null;
                 case "smash":
                     return Cars.Theft.Smash(player, rest);
                 case "steal":

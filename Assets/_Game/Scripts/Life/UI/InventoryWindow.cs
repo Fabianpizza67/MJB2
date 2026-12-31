@@ -352,15 +352,28 @@ namespace CityGame.Life.UI
             return nameOf;
         }
 
-        /// <summary>The ID card and the keys, which were there before the pockets and take no place.</summary>
+        private static bool CardInPack()
+        {
+            for (int i = 0; i < LifeClient.Size; i++)
+            {
+                if (LifeClient.ItemAt(i)?.id == Items.IdCard)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>The keys, which were there before the pockets and take no place, and an ID card that has none.</summary>
         private string Papers()
         {
-            if (papersFor != HomeClient.Version)
+            int version = HomeClient.Version * 4096 + LifeClient.Version % 4096;
+            if (papersFor != version)
             {
-                papersFor = HomeClient.Version;
+                papersFor = version;
                 PlayerCharacter person = PlayerCharacter.Local;
                 bool card = person != null && person.Own.HasValidCard;
-                papers = (card ? "ID card: with you (" + InputLabels.Key("Player/HoldItem") + " takes it out)." : "ID card: not with you.") + "\nHouse keys: " + HomeClient.Keys.Length
+                papers = (card && !CardInPack() ? "ID card: in your wallet, because every place is full.\n" : card ? string.Empty : "You have no ID card. The town hall makes one.\n") + "House keys: " + HomeClient.Keys.Length
                     + " (" + InputLabels.Key("Player/HomeKeys") + " shows them). Car keys are on your key ring.";
             }
             return papers;

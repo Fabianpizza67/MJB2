@@ -1,4 +1,5 @@
 using System;
+using CityGame.Life;
 using CityGame.Network;
 using Unity.Netcode;
 using UnityEngine;
@@ -44,11 +45,6 @@ namespace CityGame.Characters
         public void SendTownHall(TownHallService kind, byte pose, byte gender, string firstName, string lastName)
         {
             TownHallRpc((byte)kind, pose, gender, NameRules.Tidy(firstName), NameRules.Tidy(lastName));
-        }
-
-        public void SendHold(bool hold)
-        {
-            HoldRpc(hold);
         }
 
         public void SendDrop()
@@ -156,18 +152,6 @@ namespace CityGame.Characters
         }
 
         [Rpc(SendTo.Server)]
-        private void HoldRpc(bool hold, RpcParams rpcParams = default)
-        {
-            ulong sender = rpcParams.Receive.SenderClientId;
-            if (!Accept(sender, "hold"))
-            {
-                return;
-            }
-            bool ok = service.Hold(sender, hold);
-            AnswerRpc((byte)CharacterRequest.Hold, ok, ok ? string.Empty : "You have no valid ID card. Collect one at the town hall.");
-        }
-
-        [Rpc(SendTo.Server)]
         private void DropRpc(RpcParams rpcParams = default)
         {
             ulong sender = rpcParams.Receive.SenderClientId;
@@ -176,6 +160,10 @@ namespace CityGame.Characters
                 return;
             }
             string problem = service.DropCard(sender);
+            if (problem == null && LifeWorld.Exists && LifeWorld.Current.Player(sender) is LifePlayer who)
+            {
+                LifeWorld.Current.CheckCard(who);
+            }
             AnswerRpc((byte)CharacterRequest.Drop, problem == null, problem ?? string.Empty);
         }
 
@@ -192,15 +180,34 @@ namespace CityGame.Characters
                 AnswerRpc((byte)CharacterRequest.Show, false, "Hold your ID card first.");
                 return;
             }
-            ulong target = FindPersonInFront();
+            string problem = ShowTo(FindPersonInFront());
+            AnswerRpc((byte)CharacterRequest.Show, problem == null, problem ?? ShownText);
+        }
+
+        private const string ShownText = "You showed your ID card.";
+
+        /// <summary>Only this one person gets to see it. Null when it was done.</summary>
+        private string ShowTo(ulong target)
+        {
+            CharacterEntry mine = service.Find(OwnerClientId);
             if (target == ulong.MaxValue)
             {
-                AnswerRpc((byte)CharacterRequest.Show, false, "Nobody is standing in front of you.");
-                return;
+                return "Nobody is standing in front of you.";
             }
-            CardRpc(ShownCard.From(service.Find(sender).record, CharacterLicences.Of(sender), CharacterSignatures.Of(sender)), RpcTarget.Single(target, RpcTargetUse.Temp));
-            CharacterService.Log(service.Find(sender).username + " showed their ID card to client " + target + ".");
-            AnswerRpc((byte)CharacterRequest.Show, true, "You showed your ID card.");
+            if (mine == null || !mine.record.HasValidCard)
+            {
+                return "You have no valid ID card.";
+            }
+            CardRpc(ShownCard.From(mine.record, CharacterLicences.Of(OwnerClientId), CharacterSignatures.Of(OwnerClientId)), RpcTarget.Single(target, RpcTargetUse.Temp));
+            CharacterService.Log(mine.username + " showed their ID card to client " + target + ".");
+            return null;
+        }
+
+        /// <summary>Server: shows the card of this player to who stands in front of them, also when it is not in the hand. Returns what to say.</summary>
+        public static string ServerShow(ulong clientId)
+        {
+            PlayerCharacter character = ServerChecks.TryGetPlayer(clientId, out NetworkObject player) ? player.GetComponent<PlayerCharacter>() : null;
+            return character == null || character.service == null ? "Not now." : character.ShowTo(character.FindPersonInFront()) ?? ShownText;
         }
 
         /// <summary>Server: who stands in front of this player, or ulong.MaxValue.</summary>

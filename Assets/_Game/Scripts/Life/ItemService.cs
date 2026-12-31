@@ -321,6 +321,10 @@ namespace CityGame.Life
             {
                 return "Police equipment is not thrown away. Hand it in at the station.";
             }
+            if (def != null && def.id == Items.IdCard)
+            {
+                return Keep(clientId, def);
+            }
             LifeChange change = new LifeChange();
             if (!PackOf(owner).TakeFrom(slot, number, change))
             {

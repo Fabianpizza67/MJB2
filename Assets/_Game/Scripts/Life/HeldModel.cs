@@ -56,7 +56,8 @@ namespace CityGame.Life
             }
             ItemDef def = status.item == 0 ? null : Items.At(status.item - 1);
             ItemDef served = status.Has(LifeStatus.PlateFlag) ? def : null;
-            def = served != null ? null : def;
+            // Others see the card that the character itself holds.
+            def = served != null || def != null && def.id == Items.IdCard && !owner.IsOwner ? null : def;
             item = def != null ? def.id : null;
             if (hand == null && def != null)
             {
@@ -289,6 +290,11 @@ namespace CityGame.Life
                     kit.Box(new Vector3(0f, 0.05f, 0.03f), new Vector3(0.08f, 0.08f, 0.16f), c);
                     kit.Box(new Vector3(0f, 0.05f, 0.115f), new Vector3(0.06f, 0.06f, 0.01f), dark);
                     kit.Box(new Vector3(0f, -0.03f, -0.01f), new Vector3(0.032f, 0.1f, 0.04f), dark);
+                    break;
+                case "card":
+                    kit.Box(Vector3.zero, new Vector3(0.112f, 0.07f, 0.004f), Quaternion.Euler(-14f, 0f, 0f), new Color32(232, 236, 240, 255));
+                    kit.Box(new Vector3(0f, 0.0245f, -0.009f), new Vector3(0.112f, 0.014f, 0.002f), Quaternion.Euler(-14f, 0f, 0f), c);
+                    kit.Box(new Vector3(-0.031f, -0.0075f, -0.0005f), new Vector3(0.034f, 0.042f, 0.002f), Quaternion.Euler(-14f, 0f, 0f), new Color32(150, 160, 175, 255));
                     break;
                 case "paper":
                     kit.Box(Vector3.zero, new Vector3(0.15f, 0.003f, 0.21f), c);

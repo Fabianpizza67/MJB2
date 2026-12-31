@@ -14,6 +14,7 @@ namespace CityGame.Life
         /// <summary>Seconds since the last sign of life, for the pay.</summary>
         public float idle;
         public int heldSlot = -1;
+        public bool toldCard;
         public bool handsUp;
         public bool cuffed;
 
@@ -164,6 +165,7 @@ namespace CityGame.Life
         public void ShowStatus(LifePlayer player)
         {
             StatusChanged?.Invoke(player);
+            CardInHand(player.client, Held(player)?.id == Life.Items.IdCard && StatusOf(player).item != 0);
         }
 
         public LifeStatus StatusOf(LifePlayer player)
@@ -267,6 +269,7 @@ namespace CityGame.Life
                 LifePlayer player = list[i];
                 player.idle += seconds;
                 TickNeeds(player, seconds, hurt);
+                CheckCard(player);
             }
             OnSecond();
             tidyIn -= seconds;

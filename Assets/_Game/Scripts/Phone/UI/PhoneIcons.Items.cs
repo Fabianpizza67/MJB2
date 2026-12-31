@@ -91,6 +91,13 @@ namespace CityGame.Phones.UI
                     CutBox(8, 26, 56, 28);
                     CutBox(28, 23, 36, 31);
                     break;
+                case "card":
+                    Box(6, 14, 58, 50, 4);
+                    CutBox(6, 40, 58, 43);
+                    CutBox(12, 20, 26, 36);
+                    CutLine(32, 33, 52, 33, 1.6f);
+                    CutLine(32, 26, 46, 26, 1.6f);
+                    break;
                 case "cuffs":
                     Ring(19, 28, 11, 3);
                     Ring(45, 36, 11, 3);

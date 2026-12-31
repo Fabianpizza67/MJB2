@@ -80,6 +80,7 @@ namespace CityGame.Life
         public const string FirstAidKit = "first_aid_kit";
         public const string Bandage = "bandage";
         public const string Pills = "pills";
+        public const string IdCard = "id_card";
 
         /// <summary>What food becomes when it goes off.</summary>
         public const string Spoiled = "spoiled";
