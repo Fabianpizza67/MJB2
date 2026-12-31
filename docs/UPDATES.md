@@ -263,7 +263,7 @@ Release v30 and the server are live since 31 December 2026. A clutch that behave
 
 ## Build 31 (protocol 33)
 
-**Not live yet.** Clothes as things that wear out, clothing shops and grocery shops of players, and an expensive supermarket. The look of people is sent in another way, so everybody needs the new client **and** the server has to be new: publish the clients first and deploy the server straight after.
+Clothes as things that wear out, clothing shops and grocery shops of players, and an expensive supermarket. The look of people is sent in another way, so everybody needs the new client **and** the server has to be new: publish the clients first and deploy the server straight after.
 
 - One migration, by itself at the start of the server: `045_update_31.sql` adds three tables. Nothing that exists changes. **Make a backup first**, like always.
 - `life.config.json` needs no change. New are the block `clothes`, `shops.supermarket_food_percent` and a few numbers in `company`; a file without them uses the numbers of the game.

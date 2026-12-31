@@ -1,8 +1,9 @@
-- Ultra and High: no more dark line across the middle of the screen
-- Roofs are closed from below, and bikes and racks no longer stand inside buildings
-- Manual clutch like a real car: let it up slowly in first gear or reverse and the car creeps off, drop it and it stalls
-- Your ID card is a thing in your pockets: hold it, look at somebody and press E, and only they see it. The C key for it is gone
-- The Help app on the phone has the things to do and short pages about keys, money, health, cars and the police. Tasks are no longer on the screen
-- New players: the protection ends when you draw a weapon or commit a crime, or after 30 minutes of play
-- The dealer at the docks stocks what players buy, and gets other things on request in about an hour
-- The first supermarket, Noordergracht 35, is a normal shop for rent. Its owner got the money of the shop and the value of the goods
+- Clothes are things now: hats, glasses, tops, jackets, trousers, skirts, shoes, jewellery and bags in many colours. You keep what you wear now
+- Change clothes and save outfits at your closet at home, or in a fitting room. A mirror shows how you look
+- Clothes wear out while you play, and in the end they fall apart. Dear ones last longer
+- New company: a clothing shop, with clothes from the harbour, racks, mannequins and a fitting room. New clothes are only sold in shops of players
+- New company: a grocery shop, with special ingredients that the supermarket does not have
+- Both can have a cashier, hired workers or a self-checkout
+- Six new dishes, and fresh ingredients from farms make better food at home
+- Food in the supermarket of the town costs three times as much. The food bank stays free
+- New pages in the Help app about clothes and both shops
