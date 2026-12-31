@@ -62,7 +62,7 @@ namespace CityGame.Crime
                     continue;
                 }
                 int box = BoxOf(def.id);
-                page.Item((box > 1 ? box + " " : string.Empty) + def.name + ": " + Money.Format(Rules.market[i].cents * box), "weapon " + def.id, def);
+                DockRow(page, def, box, (long)Rules.market[i].cents * box, "weapon");
             }
             Pack pack = life.Items.PackOf(player.owner);
             for (int i = 0; i < Rules.market.Length; i++)
@@ -95,7 +95,7 @@ namespace CityGame.Crime
             {
                 return null;
             }
-            return parts[0] == "weapon" ? Buy(player, def, cents) : parts[0] == "sellweapon" && Weapons.IsGun(def.id) ? SellGun(player, def, cents) : null;
+            return parts[0] == "ask" ? AskFor(player, def, BoxOf(def.id), cents * BoxOf(def.id)) : parts[0] == "weapon" ? Buy(player, def, cents) : parts[0] == "sellweapon" && Weapons.IsGun(def.id) ? SellGun(player, def, cents) : null;
         }
 
         private string Buy(LifePlayer player, ItemDef def, long cents)
@@ -113,6 +113,10 @@ namespace CityGame.Crime
             {
                 return CarryRoom(pack, def) < box ? "\"How would you carry that? " + (WhyNotCarry(pack, def) ?? "You have enough rounds.") + "\"" : "Your pockets are full.";
             }
+            if (Docks.Amount(def.id) <= 0)
+            {
+                return "\"Somebody just took the last one.\"";
+            }
             LifeChange change = new LifeChange();
             long price = cents * box;
             if (CashOf(player) < price)
@@ -125,6 +129,7 @@ namespace CityGame.Crime
                 return "\"Not now.\"";
             }
             pack.Put(def, box, change);
+            Docks.Sell(def.id, change);
             p.guns += gun ? 1 : 0;
             Write(p, change);
             life.Items.Done(player.owner, change);
@@ -144,6 +149,7 @@ namespace CityGame.Crime
             {
                 Wallets.Service.TryTransferBundled(WalletAccounts.External, MoneyKind.Cash, life.WalletOf(player.client), MoneyKind.Cash, price, "At the docks", change.money.Add);
             }
+            Docks.Add(def.id, change);
             life.Items.Done(player.owner, change);
             return "\"I will find somebody for it. Here: " + Money.Format(price) + ".\"";
         }

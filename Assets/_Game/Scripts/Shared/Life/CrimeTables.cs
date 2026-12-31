@@ -19,5 +19,9 @@ namespace CityGame.Crime
 
         /// <summary>Migration 043: stolen notes that a player as cashier took, by who paid with them. company_id 0: the supermarket that is no company.</summary>
         public static readonly LifeTable Drawers = new LifeTable("crime_drawers", 2, false, 0, "company_id", "account_id", "cents");
+
+        /// <summary>Migration 044: what the dealer at the docks has, and what he gets for somebody who asked.</summary>
+        public static readonly LifeTable DockStock = new LifeTable("dock_stock", 1, false, 0, "item", "amount", "demand", "restocked_at");
+        public static readonly LifeTable DockRequests = new LifeTable("dock_requests", 1, false, 0, "id", "account_id", "item", "amount", "paid_cents", "ready_at");
     }
 }

@@ -38,6 +38,7 @@ namespace CityGame.Network.Server
             + CityGame.Life.LifeWorld.LawHelp
             + CityGame.Medical.MedicalWorld.Help
             + CityGame.Drugs.DrugWorld.Help
+            + CityGame.Crime.CrimeWorld.Help
             + CityGame.Companies.CompanyWorld.Help
             + CityGame.Papers.PaperWorld.Help
             + CityGame.Housing.HousingWorld.Help

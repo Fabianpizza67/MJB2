@@ -81,12 +81,14 @@ namespace CityGame.Crime
             LoadBroken(data);
             LoadEvidence(data);
             LoadMoney(data);
+            LoadDocks(data);
             AddMenus();
             AddBooks();
         }
 
         partial void LoadEvidence(LifeData data);
         partial void LoadMoney(LifeData data);
+        partial void LoadDocks(LifeData data);
         partial void AddMenus();
         partial void AddBooks();
 
@@ -242,6 +244,7 @@ namespace CityGame.Crime
             LeaveTied(player);
             LeaveJobs(player);
             LeaveMoney(player);
+            LeaveDocks(player);
         }
 
         partial void JoinTied(LifePlayer player);
@@ -249,6 +252,8 @@ namespace CityGame.Crime
         partial void LeaveTied(LifePlayer player);
         partial void LeaveJobs(LifePlayer player);
         partial void LeaveMoney(LifePlayer player);
+        partial void LeaveDocks(LifePlayer player);
+        partial void DocksSecond();
         partial void TiedSecond();
         partial void JobsSecond();
         partial void MoneySecond();
@@ -263,6 +268,7 @@ namespace CityGame.Crime
             JobsSecond();
             MoneySecond();
             EvidenceSecond();
+            DocksSecond();
             tidyIn -= 1f;
             if (tidyIn <= 0f)
             {

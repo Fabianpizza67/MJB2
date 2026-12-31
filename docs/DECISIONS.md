@@ -3949,3 +3949,11 @@ Live since 30 December 2026 as build 29. Protocol 31 stays, migration 043 is new
 - The police still only warn about small things (red light, no lights) while it lasts. Something serious ends it and is treated like that of anybody else. Driving into a person is in the crime log, so that ends it too: otherwise a car would be a weapon without a risk.
 - One setting now instead of two: `law.protected_minutes` (30). The old `law.new_player_minutes` and `medical.new_player_minutes` (60) are not read any more, so an existing `life.config.json` gets the new half hour by itself. In F10 the line about new players in the list of the hospital is gone.
 - Migration 044 adds `citizen_life.unprotected`.
+
+### Part 6 - The dealer at the docks
+- Everything he sells has a stock now, seeds and the plant tent too. What is sold counts as demand; the count halves in about 3.5 days. He wants to have enough for two days of that, between a least and a most for each thing. Every hour a third of what is missing comes in, and of what is too much one goes. Hours that the server is off count.
+- When he has none, the row says "Ask for ...": the price plus 60 percent, all of it in cash and at once, stolen notes first like with everything there. It is there after 60 minutes, 15 percent sooner or later, in real time. A message comes when it is ready or when the player logs in after that. He keeps it until it is fetched, also when the pockets are full. Two at a time for one person. No money back.
+- Asking counts as demand too, otherwise he would never get more of what is always sold out. A gun that somebody sells to him goes into his stock.
+- The limit of one gun a day also counts for asking. The "Veldhark K7 carbine" is not in stock at the start, only by asking.
+- Settings: block `docks` in `life.config.json` and the list "docks_" in F10. Admins: `docks` shows the stock, `docks ready` makes everything arrive now, `docks hour` lets an hour pass.
+- Migration 044: tables `dock_stock` and `dock_requests`.

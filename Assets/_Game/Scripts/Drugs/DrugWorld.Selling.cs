@@ -308,6 +308,7 @@ namespace CityGame.Drugs
             DrugUser u = Of(player.owner);
             NewDay(u);
             MenuPage page = new MenuPage { title = "Somebody at the docks", text = "\"Seeds, a tent, a table: I ask nothing. And what you make, I buy. Cash only. " + Math.Max(0, Rules.dealer_per_day - u.soldDealer) + " more portions today.\"" };
+            life.Crime.RequestRows(player, page);
             Pack pack = life.Items.PackOf(player.owner);
             HashSet<string> shown = new HashSet<string>();
             for (int slot = 0; slot < pack.Size; slot++)
@@ -325,12 +326,12 @@ namespace CityGame.Drugs
             for (int i = 0; i < DrugBook.All.Length; i++)
             {
                 ItemDef seeds = Items.Find(DrugBook.All[i].Seeds);
-                page.Item(seeds.name + ", for " + DrugBook.All[i].name + ": " + Money.Format(Rules.seeds_cents), "buy " + seeds.id, seeds);
+                life.Crime.DockRow(page, seeds, 1, Rules.seeds_cents, "buy", ", for " + DrugBook.All[i].name);
             }
             for (int i = 0; i < DealerGoods.Length; i++)
             {
                 ItemDef def = Items.Find(DealerGoods[i]);
-                page.Item(def.name + ": " + Money.Format(GoodsCents(def.id)), "buy " + def.id, def);
+                life.Crime.DockRow(page, def, 1, GoodsCents(def.id), "buy");
             }
             life.Crime.MarketRows(player, page);
             return page;
@@ -344,6 +345,10 @@ namespace CityGame.Drugs
         private string DealerAct(LifePlayer player, string act)
         {
             string[] parts = act.Split(' ');
+            if (parts.Length == 2 && parts[0] == "fetch" && long.TryParse(parts[1], out long request))
+            {
+                return life.Crime.Fetch(player, request);
+            }
             ItemDef def = parts.Length == 2 ? Items.Find(parts[1]) : null;
             Pack pack = life.Items.PackOf(player.owner);
             LifeChange change = new LifeChange();
@@ -364,13 +369,22 @@ namespace CityGame.Drugs
                 return "\"Good. Here: " + Money.Format(cents) + ".\"";
             }
             bool seeds = def != null && Array.Exists(DrugBook.All, d => d.Seeds == def.id);
-            if (def != null && parts[0].EndsWith("weapon", StringComparison.Ordinal))
+            bool mine = seeds || def != null && Array.IndexOf(DealerGoods, def.id) >= 0;
+            if (mine && parts[0] == "ask")
+            {
+                return life.Crime.AskFor(player, def, 1, GoodsCents(def.id));
+            }
+            if (def != null && (parts[0].EndsWith("weapon", StringComparison.Ordinal) || parts[0] == "ask"))
             {
                 return life.Crime.MarketAct(player, act);
             }
-            if (def == null || parts[0] != "buy" || !seeds && Array.IndexOf(DealerGoods, def.id) < 0)
+            if (!mine || parts[0] != "buy")
             {
                 return null;
+            }
+            if (life.Crime.Docks.Amount(def.id) <= 0)
+            {
+                return "\"Somebody just took the last one.\"";
             }
             if (pack.Room(def) < 1)
             {
@@ -381,6 +395,7 @@ namespace CityGame.Drugs
                 return "\"Cash only. Come back when you have it.\"";
             }
             pack.Put(def, 1, change);
+            life.Crime.Docks.Sell(def.id, change);
             life.Items.Done(player.owner, change);
             return "\"You did not get this from me.\" " + def.name + " is in your pocket.";
         }

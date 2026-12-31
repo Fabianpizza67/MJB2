@@ -36,6 +36,7 @@ namespace CityGame.Crime.EditorTools
                 Breaking();
                 Climbing();
                 Market();
+                Docks();
                 RunMore();
             }
             finally
