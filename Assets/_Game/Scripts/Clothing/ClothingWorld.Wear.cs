@@ -86,7 +86,7 @@ namespace CityGame.Clothing
             }
             if (changed)
             {
-                Show(player.client, w.Look());
+                Show(player.client, Seen(player.client, w));
             }
         }
 

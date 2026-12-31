@@ -4025,3 +4025,17 @@ The work was done in a private clone of the public files, so the user's open pro
 - **Falling apart** leaves underwear for that part (socks for shoes): plain briefs and a plain bra, or boxers; an undershirt with boxers for X. There is a message when something gets shabby, torn and is gone.
 - Long sleeves can be seen on Low now; before, everybody had short ones there.
 - The townspeople have clothes from the same list, chosen by who they are, so somebody looks the same every day.
+
+### Part 3 - Clothing shops
+- **Only clothing shops can buy clothes at the harbour**, and nobody else sells them: not the supermarket, not other shops, not the market. A crate is 5 pieces of one kind and colour and costs half of what town people pay
+  at most (`clothes.import_percent`, `crate_pieces`).
+- **Racks work like shelves** with 8 places of 10 pieces. Clothes never lie on shelves, other goods never hang on racks. A price is for one colour, with a second button for all colours of the kind.
+- **Only new clothes can be sold.** Something that was worn stays with its owner, so nobody can sell rags as new.
+- **Mannequins** (a man and a woman) show one new piece for each part of the body. What they wear is not for sale, but the text says what it costs on the rack. One that wears three things or more brings 10% more people
+  from the town, for three mannequins at most.
+- **Somebody has to be at the counter**: the owner in the shop, a player at work there, or town workers. Otherwise customers need a self-checkout (450 euro, two seconds for each thing, bank card only, one customer at a
+  time). This is only for clothing and grocery shops; all other companies work as before, where customers pay at the register themselves.
+- **Town workers** fill the racks out of the storage as they did with shelves, and now also help customers. They are paid 1.5 minutes for each customer, so an owner who is away still pays only for work.
+- **Town people** save up for clothes like for furniture, one piece at a time. All limits stay: shop, owner, whole city, and 10% when nobody of the company is online. The same thing in another colour is not more choice.
+- **The fitting room** is for trying on what is over your arm (everybody sees it, it stays the shop's) and for changing into clothes out of your pockets. Trying ends when it is paid or put back, or when you leave the shop.
+- **A mirror beside the page**: nobody can see themselves in this game, so the wardrobe and the fitting room show your own character, slowly turning. It is only drawn while such a page is open.

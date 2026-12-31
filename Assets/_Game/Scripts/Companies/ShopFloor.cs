@@ -17,9 +17,10 @@ namespace CityGame.Companies
         public const int ShelfPlaces = 8;
         public const int CratePlaces = 12;
         public const int FridgePlaces = 10;
+        public const int RackPlaces = 8;
 
         /// <summary>The last kind of fitting that can be bought.</summary>
-        public const FittingKind Last = FittingKind.Showroom;
+        public const FittingKind Last = FittingKind.SelfCheckout;
 
         private const float DoorDeep = 1.7f;
 
@@ -72,7 +73,8 @@ namespace CityGame.Companies
 
         public static int PlacesOf(FittingKind kind)
         {
-            return kind == FittingKind.Shelf ? ShelfPlaces : kind == FittingKind.Crate ? CratePlaces : kind == FittingKind.Fridge ? FridgePlaces : kind == FittingKind.Stall ? MarketPlan.Places : kind == FittingKind.Showroom ? 1 : 0;
+            return kind == FittingKind.Shelf ? ShelfPlaces : kind == FittingKind.Crate ? CratePlaces : kind == FittingKind.Fridge ? FridgePlaces : kind == FittingKind.Stall ? MarketPlan.Places : kind == FittingKind.Showroom ? 1
+                : kind == FittingKind.ClothesRack ? RackPlaces : IsMannequin(kind) ? CityGame.Characters.ClothesCatalog.SlotNames.Length : 0;
         }
 
         public static string NameOf(FittingKind kind)
@@ -91,8 +93,24 @@ namespace CityGame.Companies
                 case FittingKind.Stall: return "Market stall";
                 case FittingKind.Workbench: return "Workbench";
                 case FittingKind.Showroom: return "Showroom place";
+                case FittingKind.ClothesRack: return "Clothes rack";
+                case FittingKind.MannequinMan: return "Mannequin, man";
+                case FittingKind.MannequinWoman: return "Mannequin, woman";
+                case FittingKind.FittingRoom: return "Fitting room";
+                case FittingKind.SelfCheckout: return "Self-checkout";
                 default: return "Shop sign";
             }
+        }
+
+        public static bool IsMannequin(FittingKind kind)
+        {
+            return kind == FittingKind.MannequinMan || kind == FittingKind.MannequinWoman;
+        }
+
+        /// <summary>Everybody can see exactly what is on it. Of a crate the others only see that there is something.</summary>
+        public static bool Shows(FittingKind kind)
+        {
+            return kind == FittingKind.Shelf || kind == FittingKind.Showroom || kind == FittingKind.ClothesRack || IsMannequin(kind);
         }
 
         /// <summary>It takes a place on the floor of a building: a sign hangs outside, and a stall is on the market.</summary>
@@ -108,11 +126,16 @@ namespace CityGame.Companies
             {
                 case FittingKind.Shelf:
                 case FittingKind.Register:
+                case FittingKind.ClothesRack:
                 case FittingKind.Worktop: return new Vector2(1.5f, 0.5f);
                 case FittingKind.Oven:
                 case FittingKind.Stove:
                 case FittingKind.Fridge: return new Vector2(0.75f, 0.75f);
                 case FittingKind.Table: return new Vector2(1.5f, 1f);
+                case FittingKind.MannequinMan:
+                case FittingKind.MannequinWoman: return new Vector2(0.75f, 0.75f);
+                case FittingKind.FittingRoom: return new Vector2(1.25f, 1.25f);
+                case FittingKind.SelfCheckout: return new Vector2(0.75f, 0.5f);
                 case FittingKind.Mixer: return new Vector2(0.5f, 0.5f);
                 case FittingKind.Workbench: return new Vector2(2f, 0.75f);
                 case FittingKind.Showroom: return new Vector2(2.25f, 2.25f);

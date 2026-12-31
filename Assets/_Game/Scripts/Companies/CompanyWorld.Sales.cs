@@ -98,6 +98,8 @@ namespace CityGame.Companies
         private void AddSaleMenus()
         {
             life.AddMenu("till", AtFitting, TillPage, TillAct);
+            life.AddMenu("scan", AtFitting, ScanPage, ScanAct);
+            life.AddMenu("fitroom", AtFitting, FitRoomPage, FitRoomAct);
         }
 
         public Basket BasketOf(ulong client)
@@ -109,11 +111,11 @@ namespace CityGame.Companies
         {
             MenuPage page = new MenuPage { title = c.name };
             Basket basket = BasketOf(player.client);
-            page.text = basket != null && basket.company == c ? "In your basket: " + basket.Things + " things, " + Money.Format(basket.Total) + ". Pay at the cash register." : "Take what you want and pay at the cash register.";
+            page.text = basket != null && basket.company == c ? "In your basket: " + basket.Things + " things, " + Money.Format(basket.Total) + ". Pay at the " + TillText(c) + (c.Can(Ability.Dresses) && c.Has(FittingKind.FittingRoom, true) ? ", or try it on in a fitting room first." : ".") : "Take what you want and pay at the " + TillText(c) + (c.Can(Ability.Dresses) && c.Has(FittingKind.FittingRoom, true) ? ". You can try it on in a fitting room first." : ".");
             GoodsRows(page, player, f);
             if (Runs(player, c))
             {
-                page.Button("Back to filling the shelf", "back");
+                page.Button("Back to filling the " + ShopFloor.NameOf(f.kind).ToLowerInvariant(), "back");
             }
             return page;
         }
@@ -133,7 +135,7 @@ namespace CityGame.Companies
             }
             if (count == 0)
             {
-                page.Line(f.kind == FittingKind.Stall ? "There is nothing on the stall now." : "This shelf is empty.");
+                page.Line(f.kind == FittingKind.Stall ? "There is nothing on the stall now." : "This " + ShopFloor.NameOf(f.kind).ToLowerInvariant() + " is empty.");
             }
             page.Button("How many at a time: " + player.buyCount, "number");
         }
@@ -147,7 +149,7 @@ namespace CityGame.Companies
         {
             StockPlace s = place >= 0 && place < f.places.Length ? f.places[place] : null;
             MarketStall stall = StallOf(f);
-            if (stall == null && f.kind != FittingKind.Shelf || !(stall != null ? StallOpen(stall) : IsOpen(c)) && !Runs(player, c))
+            if (stall == null && f.kind != FittingKind.Shelf && f.kind != FittingKind.ClothesRack || !(stall != null ? StallOpen(stall) : IsOpen(c)) && !Runs(player, c))
             {
                 return stall != null ? "The market is closed." : "The shop is closed.";
             }
@@ -230,13 +232,21 @@ namespace CityGame.Companies
                     page.Line(ItemService.Amount(l.item, l.amount) + "   " + Money.Format(l.price * l.amount));
                 }
                 page.text = "Total: " + Money.Format(basket.Total);
-                page.Button("Pay with your bank card", "card");
-                page.Button("Pay with cash", "cash");
+                string nobody = WhyNoCashier(c);
+                if (nobody == null)
+                {
+                    page.Button("Pay with your bank card", "card");
+                    page.Button("Pay with cash", "cash");
+                }
+                else
+                {
+                    page.Line(nobody);
+                }
                 page.Button("Put everything back", "back");
             }
             else
             {
-                page.text = Cashier(c) ?? "Take something from a shelf first. You can pay here yourself.";
+                page.text = Cashier(c) ?? (c.Can(Ability.Counter) ? WhyNoCashier(c) ?? "The town workers help you today." : "Take something from a shelf first. You can pay here yourself.");
             }
             GuestRows(page, player, c);
             RobRow(player, c, page);
@@ -294,8 +304,8 @@ namespace CityGame.Companies
             }
             switch (act)
             {
-                case "card": return Checkout(player, c, false);
-                case "cash": return Checkout(player, c, true);
+                case "card": return WhyNoCashier(c) ?? Checkout(player, c, false);
+                case "cash": return WhyNoCashier(c) ?? Checkout(player, c, true);
                 case "back":
                     EmptyBasket(player.client, null);
                     return "You put everything back.";
@@ -351,6 +361,8 @@ namespace CityGame.Companies
                 pack.Put(Items.Find(l.item), l.amount, change, MarkOut(l.fitting, l.fitting.places[l.place].mark));
             }
             baskets.Remove(player.client);
+            life.Clothing.StopTrying(player.client);
+            HelpedByWorker(change, c);
             Sold(change, c, basket, cash ? 0 : Money.CardFee(total), false, player.owner, life.NameOf(player.owner));
             life.Items.Done(player.owner, change);
             life.Notify(player.owner, LifeView.Task);
@@ -420,6 +432,7 @@ namespace CityGame.Companies
             }
             Release(basket);
             baskets.Remove(client);
+            life.Clothing.StopTrying(client);
             Floored(basket.company);
             life.Notify(life.OwnerOf(client), LifeView.Task);
             if (why != null)

@@ -39,6 +39,11 @@ namespace CityGame.Companies
                 case FittingKind.Mixer: return Kitchens.mixer_cents;
                 case FittingKind.Workbench: return Furnish.workbench_cents;
                 case FittingKind.Showroom: return Furnish.showroom_cents;
+                case FittingKind.ClothesRack: return Fashion.rack_cents;
+                case FittingKind.MannequinMan:
+                case FittingKind.MannequinWoman: return Fashion.mannequin_cents;
+                case FittingKind.FittingRoom: return Fashion.fitting_room_cents;
+                case FittingKind.SelfCheckout: return Rules.self_checkout_cents;
                 default: return Rules.sign_cents;
             }
         }
@@ -107,6 +112,10 @@ namespace CityGame.Companies
         /// <summary>Kitchen things are for companies that cook, tables for those that serve, workbenches for those that make furniture. A fridge is for everybody.</summary>
         private static bool FitsType(Company c, FittingKind kind)
         {
+            if (kind > FittingKind.Showroom)
+            {
+                return c.Can(kind == FittingKind.SelfCheckout ? Ability.Counter : Ability.Dresses);
+            }
             return kind <= FittingKind.Sign || kind == FittingKind.Fridge || kind != FittingKind.Stall && c.Can(kind == FittingKind.Workbench || kind == FittingKind.Showroom ? Ability.Builds
                 : kind == FittingKind.Table ? Ability.Serves : Ability.Cooks);
         }

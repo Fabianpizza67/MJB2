@@ -64,7 +64,12 @@ namespace CityGame.World.Interiors
                     case FittingKind.Crate: Crates(k, f); break;
                     case FittingKind.Workbench: Workbench(k); break;
                     case FittingKind.Showroom: Showroom(k, f); break;
-                    default: KitchenFitting(k, f); break;
+                    default:
+                        if (!ClothesFitting(k, f))
+                        {
+                            KitchenFitting(k, f);
+                        }
+                        break;
                 }
                 k.End();
             }
@@ -72,7 +77,8 @@ namespace CityGame.World.Interiors
 
         public static float HeightOf(FittingKind kind)
         {
-            return kind == FittingKind.Shelf ? ShelfTop : kind == FittingKind.Register ? CounterTop + 0.4f : kind == FittingKind.Crate ? 0.9f : kind == FittingKind.Workbench ? 1f : kind == FittingKind.Showroom ? ShowHeight : KitchenHeight(kind);
+            return kind == FittingKind.Shelf ? ShelfTop : kind == FittingKind.Register ? CounterTop + 0.4f : kind == FittingKind.Crate ? 0.9f : kind == FittingKind.Workbench ? 1f : kind == FittingKind.Showroom ? ShowHeight
+                : ClothesHeight(kind) > 0f ? ClothesHeight(kind) : KitchenHeight(kind);
         }
 
         private static void Shelf(RoomKit k, Fitting f)

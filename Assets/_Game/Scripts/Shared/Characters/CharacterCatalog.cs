@@ -18,6 +18,25 @@ namespace CityGame.Characters
             new Color32(186, 140, 100, 255), new Color32(160, 112, 78, 255), new Color32(118, 80, 56, 255), new Color32(80, 54, 40, 255)
         };
 
+        /// <summary>A mannequin instead of a person: one pale colour, no hair. Nobody can choose this; it only stands in shops.</summary>
+        public const byte Mannequin = 200;
+        private static readonly Color32 MannequinColour = new Color32(226, 220, 208, 255);
+
+        public static Color32 SkinOf(CharacterLooks looks)
+        {
+            return looks.skinTone == Mannequin ? MannequinColour : SkinTones[Mathf.Min(looks.skinTone, (byte)(SkinTones.Length - 1))];
+        }
+
+        public static Color32 HairOf(CharacterLooks looks)
+        {
+            return looks.skinTone == Mannequin ? MannequinColour : HairColors[Mathf.Min(looks.hairColor, (byte)(HairColors.Length - 1))];
+        }
+
+        public static Color32 EyesOf(CharacterLooks looks)
+        {
+            return looks.skinTone == Mannequin ? MannequinColour : EyeColors[Mathf.Min(looks.eyeColor, (byte)(EyeColors.Length - 1))];
+        }
+
         public static readonly string[] FaceShapes = { "Round", "Oval", "Square", "Heart", "Long" };
 
         public static readonly string[] HairStyles = { "Bald", "Buzz cut", "Short", "Side part", "Quiff", "Bob", "Long", "Ponytail", "Bun", "Curls" };

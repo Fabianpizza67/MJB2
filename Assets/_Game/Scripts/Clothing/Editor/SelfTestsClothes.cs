@@ -185,7 +185,20 @@ namespace CityGame.Clothing.EditorTools
             ClothesPiece top = all.Of(1).On(ClothesSlot.Top);
             double hours = rig.life.config.clothes.Of(top.Kind).hours;
             Pass(rig, 3600);
-            Check(Math.Abs(top.wear - 1000d / hours) < 2d, "an hour of wearing costs its part: " + top.wear.ToString("0.0") + " of 1000");
+            // Saving rounds up or down by chance, so everything that the two wear is counted together: 20 is more than four times the usual difference.
+            double wear = 0d;
+            double part = 0d;
+            foreach (ClothesPiece p in all.Of(1).pieces)
+            {
+                wear += p.worn ? p.wear : 0d;
+                part += p.worn ? 1000d / rig.life.config.clothes.Of(p.Kind).hours : 0d;
+            }
+            foreach (ClothesPiece p in all.Of(2).pieces)
+            {
+                wear += p.worn ? p.wear : 0d;
+                part += p.worn ? 1000d / rig.life.config.clothes.Of(p.Kind).hours : 0d;
+            }
+            Check(part > 100d && Math.Abs(wear - part) < 20d, "an hour of wearing costs its part: " + wear.ToString("0.0") + " and not " + part.ToString("0.0"));
             Check(ClothesMark.Wear(top.mark) > 0 && Math.Abs(ClothesMark.Wear(top.mark) - top.wear) <= 6d, "and is stored now and then");
             double before = top.wear;
             rig.life.Player(Ann).uniform = 1;

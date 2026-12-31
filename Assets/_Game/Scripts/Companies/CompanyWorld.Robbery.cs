@@ -110,7 +110,7 @@ namespace CityGame.Companies
             }
             string goods = null;
             Pack pack = life.Items.PackOf(player.owner);
-            List<Fitting> shelves = c.fittings.FindAll(f => f.placed && f.kind == FittingKind.Shelf && !f.Empty);
+            List<Fitting> shelves = c.fittings.FindAll(f => f.placed && (f.kind == FittingKind.Shelf || f.kind == FittingKind.ClothesRack) && !f.Empty);
             for (int i = 0; i < life.config.crime.company_stock && shelves.Count > 0; i++)
             {
                 Fitting f = shelves[life.random.Next(shelves.Count)];

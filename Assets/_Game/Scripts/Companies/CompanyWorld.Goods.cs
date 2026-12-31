@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using CityGame.Economy;
+using CityGame.Characters;
 using CityGame.Life;
 using UnityEngine;
 
@@ -18,6 +19,11 @@ namespace CityGame.Companies
         /// <summary>The most that town people pay for something, or 0 when they do not buy it in a shop.</summary>
         public long MarketPrice(string item)
         {
+            ClothesKind clothes = ClothesCatalog.Of(item);
+            if (clothes != null)
+            {
+                return Fashion.Of(clothes).cents;
+            }
             PriceEntry entry = PriceIn(life.config.shops.supermarket, item);
             return entry != null ? entry.cents : life.config.goods.TownBuys(item) ? life.config.goods.ValueOf(item) : 0;
         }
@@ -39,6 +45,10 @@ namespace CityGame.Companies
             if (def == null || def.star > 1)
             {
                 return 0;
+            }
+            if (def.clothes != null)
+            {
+                return Math.Max(1, CompanyRules.Part(Fashion.Of(def.clothes).cents, Fashion.import_percent));
             }
             GoodsEntry goods = life.config.goods.Of(item);
             if (goods != null && goods.import_percent > 0f)

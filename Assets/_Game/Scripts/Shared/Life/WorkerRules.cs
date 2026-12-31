@@ -53,6 +53,9 @@ namespace CityGame.Life
         public int most_stock = 40;
         public float minutes_per_shelf = 1f;
 
+        /// <summary>Helping one customer at the counter of a clothing or grocery shop.</summary>
+        public float minutes_per_customer = 1.5f;
+
         /// <summary>On the fields of a farm: ploughing, sowing or harvesting one square of 4 by 4 metres, picking one tree, and feeding the animals of one field.</summary>
         public float minutes_per_square = 0.3f;
         public float minutes_per_tree = 2f;
@@ -78,6 +81,7 @@ namespace CityGame.Life
             offline_speed_percent = Mathf.Clamp(offline_speed_percent, 0f, 100f);
             most_stock = Mathf.Clamp(most_stock, 1, 10000);
             minutes_per_shelf = Mathf.Clamp(minutes_per_shelf, 0.05f, 600f);
+            minutes_per_customer = Mathf.Clamp(minutes_per_customer, 0f, 600f);
             minutes_per_square = Mathf.Clamp(minutes_per_square, 0.02f, 600f);
             minutes_per_tree = Mathf.Clamp(minutes_per_tree, 0.05f, 600f);
             minutes_per_feeding = Mathf.Clamp(minutes_per_feeding, 0.05f, 600f);

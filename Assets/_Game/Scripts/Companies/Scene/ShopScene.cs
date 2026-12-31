@@ -24,6 +24,7 @@ namespace CityGame.Companies.Scene
             public Transform room;
             public GameObject solid;
             public GameObject seen;
+            public ShopMannequins mannequins;
             public bool moved;
             public bool changed;
             public float drawnAt = -1f;
@@ -54,6 +55,7 @@ namespace CityGame.Companies.Scene
                 if (f != null)
                 {
                     DropSeen(f);
+                    f.mannequins?.Clear();
                     ShopPeople.Drop(building);
                     f.room = null;
                     f.solid = null;
@@ -122,6 +124,7 @@ namespace CityGame.Companies.Scene
             {
                 Floors.Remove(building);
                 DropSeen(f);
+                f.mannequins?.Clear();
                 ShopPeople.Drop(building);
                 if (f.solid != null)
                 {
@@ -162,6 +165,7 @@ namespace CityGame.Companies.Scene
             }
             f.drawnAt = Time.unscaledTime;
             DropSeen(f);
+            (f.mannequins = f.mannequins ?? new ShopMannequins()).Show(f.room, b, f.fittings);
             CityMesh mesh = new CityMesh();
             WorkRooms.Fittings(mesh, b, f.fittings);
             if (mesh.Empty)
@@ -251,9 +255,9 @@ namespace CityGame.Companies.Scene
         public void Set(long company, int number, Fitting f)
         {
             building = number;
-            register = f.kind == FittingKind.Register;
+            register = f.kind == FittingKind.Register || f.kind == FittingKind.SelfCheckout;
             table = f.kind == FittingKind.Table ? f.id : 0;
-            string page = f.kind == FittingKind.Register ? "till:" : f.kind == FittingKind.Table ? "table:" : f.places.Length > 0 ? "shelf:" : "station:";
+            string page = f.kind == FittingKind.Register ? "till:" : f.kind == FittingKind.Table ? "table:" : f.kind == FittingKind.SelfCheckout ? "scan:" : f.kind == FittingKind.FittingRoom ? "fitroom:" : f.places.Length > 0 ? "shelf:" : "station:";
             key = page + company + "." + f.id;
             prompt = "E: " + ShopFloor.NameOf(f.kind);
         }

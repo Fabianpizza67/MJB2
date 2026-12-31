@@ -44,10 +44,11 @@ namespace CityGame.Companies
             return FurnitureBook.Made(FurnitureBook.Of(item));
         }
 
-        /// <summary>Furniture is shown on its own platforms; other big things are only stored.</summary>
+        /// <summary>Furniture is shown on its own platforms and clothes on racks; other big things are only stored.</summary>
         private static bool Suits(FittingKind kind, string item)
         {
-            return kind == FittingKind.Showroom ? IsPiece(item) : Stores(kind) || Items.Find(item)?.big != true;
+            ItemDef def = Items.Find(item);
+            return kind == FittingKind.Showroom ? IsPiece(item) : kind == FittingKind.ClothesRack || ShopFloor.IsMannequin(kind) ? def?.clothes != null : Stores(kind) || def == null || !def.big && def.clothes == null;
         }
 
         /// <summary>How many of something fit on one place of a storage crate.</summary>

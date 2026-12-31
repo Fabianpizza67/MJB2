@@ -60,7 +60,18 @@ namespace CityGame.Companies
         Workbench = 11,
 
         /// <summary>A platform with one design on it, for sale and to order.</summary>
-        Showroom = 12
+        Showroom = 12,
+
+        // For clothing shops.
+        ClothesRack = 13,
+
+        /// <summary>Shows one piece of clothing for every part of the body. What it wears is not for sale.</summary>
+        MannequinMan = 14,
+        MannequinWoman = 15,
+        FittingRoom = 16,
+
+        /// <summary>For shops where somebody has to be at the counter: customers scan their things themselves.</summary>
+        SelfCheckout = 17
     }
 
     /// <summary>A place on a shelf or in a crate. It keeps its item and price when it is empty.</summary>

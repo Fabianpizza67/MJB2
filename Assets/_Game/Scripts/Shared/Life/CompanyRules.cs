@@ -36,6 +36,10 @@ namespace CityGame.Life
         public int register_cents = 6000;
         public int crate_cents = 2500;
         public int sign_cents = 3000;
+
+        /// <summary>Shops that need somebody at the counter can buy this instead. Scanning takes a customer so many seconds for every thing.</summary>
+        public int self_checkout_cents = 45000;
+        [Rule(0d, 60d, "Companies: seconds that a customer needs for every thing at a self-checkout")] public float scan_seconds = 2f;
         public int key_copy_cents = 1000;
 
         /// <summary>How many of one thing fit on one place of a shelf, and of a storage crate.</summary>
@@ -118,6 +122,8 @@ namespace CityGame.Life
             register_cents = Mathf.Clamp(register_cents, 0, 1000000);
             crate_cents = Mathf.Clamp(crate_cents, 0, 1000000);
             sign_cents = Mathf.Clamp(sign_cents, 0, 1000000);
+            self_checkout_cents = Mathf.Clamp(self_checkout_cents, 0, 10000000);
+            scan_seconds = Mathf.Clamp(scan_seconds, 0f, 60f);
             key_copy_cents = Mathf.Clamp(key_copy_cents, 0, 1000000);
             shelf_place_amount = Mathf.Clamp(shelf_place_amount, 1, 200);
             crate_place_amount = Mathf.Clamp(crate_place_amount, 1, 1000);

@@ -91,7 +91,7 @@ namespace CityGame.Companies
         /// <summary>Goods on it have a price and can be bought by customers.</summary>
         internal static bool Sells(FittingKind kind)
         {
-            return kind == FittingKind.Shelf || kind == FittingKind.Stall || kind == FittingKind.Showroom;
+            return kind == FittingKind.Shelf || kind == FittingKind.Stall || kind == FittingKind.Showroom || kind == FittingKind.ClothesRack;
         }
 
         private bool AtStall(ulong client, int stall, float metres)

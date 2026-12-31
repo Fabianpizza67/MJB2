@@ -78,7 +78,7 @@ namespace CityGame.Characters.Body
                     // And more columns in front.
                     float u = s < around / 2 ? s / (around * 0.5f) : s / (around * 0.5f) - 2f;
                     float lon = Mathf.PI * u * (0.44f + 0.56f * u * u);
-                    float flush = Mathf.Clamp01(Bump(Mathf.Abs(lon), 0.62f, 0.26f) * Bump(t, 0.44f, 0.09f) + 0.7f * Bump(lon, 0f, 0.14f) * Bump(t, 0.45f, 0.04f));
+                    float flush = mannequin ? 0f : Mathf.Clamp01(Bump(Mathf.Abs(lon), 0.62f, 0.26f) * Bump(t, 0.44f, 0.09f) + 0.7f * Bump(lon, 0f, 0.14f) * Bump(t, 0.45f, 0.04f));
                     float dark = 1f - 0.16f * Bump(Mathf.Abs(lon), EyeAt, 0.20f) * Bump(t, EyeHeight + 0.02f, 0.05f) - 0.18f * Mathf.Clamp01((0.12f - t) / 0.12f);
                     Kit.Point(OnHead(head, lon, t), Shade(BodyMeshKit.Mix(skin, red, flush), dark));
                 }
@@ -87,8 +87,11 @@ namespace CityGame.Characters.Body
 
             for (int side = -1; side <= 1; side += 2)
             {
-                Eye(head, side, iris, seed);
-                Brow(head, side, Shade(hair, 0.85f));
+                if (!mannequin)
+                {
+                    Eye(head, side, iris, seed);
+                    Brow(head, side, Shade(hair, 0.85f));
+                }
                 Vector3 ear = head.Point(side * 1.60f, 0.515f, 1.0f);
                 Quaternion turn = Quaternion.Euler(-8f, side * 28f, side * -6f);
                 Kit.Stuff = BodyStuff.Skin;
@@ -98,7 +101,10 @@ namespace CityGame.Characters.Body
                     Kit.Ball(ear + turn * new Vector3(side * 0.0085f, 0.004f, 0.002f), new Vector3(0.0035f, 0.018f, 0.009f), turn, 8, 5, Shade(skin, 0.70f));
                 }
             }
-            Lips(head);
+            if (!mannequin)
+            {
+                Lips(head);
+            }
         }
 
         /// <summary>A small sheet over the eye; the eye itself, its lids and the blinking are drawn by the shader.</summary>

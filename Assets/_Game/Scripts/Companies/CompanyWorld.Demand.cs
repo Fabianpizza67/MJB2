@@ -37,7 +37,7 @@ namespace CityGame.Companies
         private const double MostAppetite = 3000d;
         private const int MostVisits = 3;
 
-        /// <summary>For furniture people save longer: about one dear piece. The limits of a day stay the same.</summary>
+        /// <summary>For furniture and clothes people save longer: about one dear piece. The limits of a day stay the same.</summary>
         private const double MostForFurniture = 30000d;
 
         /// <summary>How busy the hours of the day are, 1 is normal. The evening counts as well: that is when most people play.</summary>
@@ -211,7 +211,7 @@ namespace CityGame.Companies
                     }
                     // The same thing with other stars is not more choice: only the best offer of it counts.
                     float likes = (0.12f + (market - s.price) / (float)market) * StarPull(s.item) * Wanted(s.item);
-                    string plain = WithoutStars(s.item);
+                    string plain = Choice(s.item);
                     float before = seen.TryGetValue(plain, out float had) ? had : 0f;
                     if (likes > before)
                     {
@@ -220,7 +220,7 @@ namespace CityGame.Companies
                     }
                 }
             }
-            return Mathf.Min(sum, 2f);
+            return Mathf.Min(sum * Dressed(c, stall), 2f);
         }
 
         /// <summary>Customers of the shop see its shelves; those of a stall only what is on it.</summary>
@@ -259,7 +259,7 @@ namespace CityGame.Companies
             float sum = 0f;
             foreach (Company c in companies.Values)
             {
-                sum += AddSeller(c, null, IsOpen(c) ? Pull(c) : 0f);
+                sum += AddSeller(c, null, IsOpen(c) && CanPay(c) ? Pull(c) : 0f);
             }
             for (int i = 0; i < stalls.Length; i++)
             {
@@ -277,11 +277,11 @@ namespace CityGame.Companies
                 Company c = sellers[i].company;
                 MarketStall stall = sellers[i].stall;
                 double more = ShopBudget(c) * piece * Rush(sellers[i].pull, average) * (sellers[i].here ? 1f : alone);
-                double wants = Math.Min(c.Can(Ability.Builds) ? MostForFurniture : MostAppetite, (stall != null ? stall.appetite : c.appetite) + more);
+                double wants = Math.Min(SavesUp(c) ? MostForFurniture : MostAppetite, (stall != null ? stall.appetite : c.appetite) + more);
                 // A shop and a stall of one company share the limits of a day.
                 long today = Math.Min(OwnerLeft(c), Math.Min(sellers[i].here ? ShopLeft(c) : Math.Min(ShopLeft(c), AloneLeft(c)), cityLeft));
                 long most = Math.Min((long)wants, today);
-                Basket basket = most <= 0 ? null : stall == null && c.Can(Ability.Builds) ? WishPiece(c, most, today) : Wish(c, most, stall);
+                Basket basket = most <= 0 ? null : stall == null && SavesUp(c) ? WishPiece(c, most, today) : Wish(c, most, stall);
                 wants -= basket != null ? basket.Total : 0;
                 if (stall != null)
                 {
@@ -353,14 +353,14 @@ namespace CityGame.Companies
 
         private bool Send(Company c, MarketStall stall, Basket basket)
         {
-            Fitting register = stall == null ? c.fittings.Find(f => f.kind == FittingKind.Register && f.placed) : null;
+            Fitting register = stall == null ? TillFor(c) : null;
             if (stall == null && register == null)
             {
                 return false;
             }
             ShopVisit v = new ShopVisit { id = nextVisit++, company = c, stall = stall, shelf = basket.lines[0].fitting, register = register, seed = life.random.Next(30000), basket = basket };
             Vector3[] way = stall != null ? MarketPlan.Way(stall.index, v.seed, out _) : ShopFloor.Visit(ShopFloor.Of(c.premises.building), v.shelf, v.register, out _);
-            v.paysAt = life.Clock() + ShopFloor.Length(way) / 1.3f + 5d;
+            v.paysAt = life.Clock() + ShopFloor.Length(way) / 1.3f + 5d + (register?.kind == FittingKind.SelfCheckout ? Rules.scan_seconds * basket.Things : 0d);
             visits.Add(v);
             Floored(c);
             VisitChanged?.Invoke(v, true);
@@ -381,6 +381,7 @@ namespace CityGame.Companies
                 return;
             }
             TownSpends(c, basket.Total);
+            HelpedByWorker(change, c);
             Sold(change, c, basket, 0, true, 0, market ? "a customer on the market" : "a customer");
             life.Store(change);
         }

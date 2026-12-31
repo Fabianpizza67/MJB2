@@ -11,12 +11,13 @@ namespace CityGame.Companies
     {
         private void AddWholesaleMenus()
         {
+            life.AddMenu("import", (p, a) => life.CanReach(p.client, DeskKind.Wholesale) ? life.Blocked(p.client) : "Walk up to the wholesale desk first.", ImportPage, ImportAct);
             life.AddMenu("wholesale", (p, a) => life.CanReach(p.client, DeskKind.Wholesale) ? life.Blocked(p.client) : "Walk up to the wholesale desk first.", WholesalePage, WholesaleAct);
         }
 
         private int CrateSize(ItemDef def)
         {
-            return def.stack == 1 ? 1 : def.crate > 0 ? def.crate : Rules.wholesale_crate_items;
+            return def.clothes != null ? Fashion.crate_pieces : def.stack == 1 ? 1 : def.crate > 0 ? def.crate : Rules.wholesale_crate_items;
         }
 
         private int CratesLeft(Company c, string item)
@@ -46,10 +47,14 @@ namespace CityGame.Companies
             page.text = "In the account: " + Money.Format(Funds(c)) + ". " + (bring ? "Brought to the storage crates of your shop for " + Rules.delivery_percent.ToString("0.#") + "% more, in about "
                 + Math.Max(1, (int)Math.Round(Rules.delivery_minutes)) + " minutes." : "You take the goods along yourself.");
             page.Button(bring ? "Change to: take it along" : "Change to: bring it to the shop (+" + Rules.delivery_percent.ToString("0.#") + "%)", "how");
+            if (c.Can(Ability.Dresses))
+            {
+                page.Button("Clothes: choose the kind and the colour", "clothes");
+            }
             for (int i = 0; i < Items.All.Length; i++)
             {
                 ItemDef def = Items.All[i];
-                if (WholesalePrice(def.id) > 0)
+                if (def.clothes == null && WhyNotImport(c, def) == null)
                 {
                     page.Item(CrateSize(def) + " x " + def.name + "   " + Money.Format(CrateCost(def, bring)) + "   (" + CratesLeft(c, def.id) + " crates left today)", "buy " + def.id, def);
                 }
@@ -110,6 +115,11 @@ namespace CityGame.Companies
                 life.GoTo("wholesale:" + c.id + (bring ? string.Empty : ".b"));
                 return null;
             }
+            if (act == "clothes" && c.Can(Ability.Dresses))
+            {
+                life.GoTo("import:" + c.id + (bring ? ".b" : ".a"));
+                return null;
+            }
             if (!c.May(player.owner, Rights.Order))
             {
                 return null;
@@ -120,9 +130,14 @@ namespace CityGame.Companies
         public string BuyCrate(LifePlayer player, Company c, string item, bool bring)
         {
             ItemDef def = Items.Find(item);
-            if (!c.May(player.owner, Rights.Order) || def == null || WholesalePrice(item) == 0)
+            if (!c.May(player.owner, Rights.Order) || def == null)
             {
                 return "That is not sold here.";
+            }
+            string not = WhyNotImport(c, def);
+            if (not != null)
+            {
+                return not;
             }
             if (c.frozen || c.closed)
             {

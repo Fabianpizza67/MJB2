@@ -5,7 +5,8 @@ Choices are in [DECISIONS.md](DECISIONS.md) under "Build 31".
 
 - [x] 1 Clothes as things, wardrobe, outfits: `Shared/Characters/ClothesCatalog.cs`, `WornClothes.cs`, `Clothing/ClothingWorld*.cs`, art in `Characters/Body`. Tests: group `Clothes`.
 - [x] 2 Wear: `ClothingWorld.Wear.cs`, numbers in `Shared/Life/ClothesRules.cs`.
-- [ ] 3 Clothing shops
+- [x] 3 Clothing shops: `Companies/CompanyWorld.Clothes.cs` (harbour, mannequins, fitting room), `.Counter.cs` (cashier, self-checkout), `Clothing/ClothingWorld.Trying.cs`, `World/Interiors/WorkRooms.Clothes.cs`, `Companies/Scene/ShopMannequins.cs`, `Life/UI/MirrorPane.cs`.
+  Tests: group `Shops`. Pictures without the game: menu City/Take Shop Pictures.
 - [ ] 4 Grocery shops
 - [ ] 5 The supermarket of the town gets expensive
 - [ ] Finish: try migration 045 on a scratch database, Help pages, frame rate with a dressed crowd on Low, client and Linux server, report

@@ -99,9 +99,9 @@ namespace CityGame.Characters.Body
                 Trousers = Bottoms[looks.bottom % Bottoms.Length];
             }
             Build b = Builds[Mathf.Min(looks.bodyType, (byte)(Builds.Length - 1))];
-            Color32 skin = CharacterCatalog.SkinTones[Mathf.Min(looks.skinTone, (byte)(CharacterCatalog.SkinTones.Length - 1))];
-            Color32 hair = CharacterCatalog.HairColors[Mathf.Min(looks.hairColor, (byte)(CharacterCatalog.HairColors.Length - 1))];
-            Color32 eyes = CharacterCatalog.EyeColors[Mathf.Min(looks.eyeColor, (byte)(CharacterCatalog.EyeColors.Length - 1))];
+            Color32 skin = CharacterCatalog.SkinOf(looks);
+            Color32 hair = CharacterCatalog.HairOf(looks);
+            Color32 eyes = CharacterCatalog.EyesOf(looks);
 
             bool dressed = looks.uniform == 0 && looks.clothes.Dressed;
             if (dressed)
@@ -119,7 +119,10 @@ namespace CityGame.Characters.Body
 
             HeadShape head = HeadShape.For(looks.faceShape);
             head.Surface(Kit, skin);
-            Face(head, skin, eyes, hair);
+            if (looks.skinTone != CharacterCatalog.Mannequin)
+            {
+                Face(head, skin, eyes, hair);
+            }
             CharacterHairBuilder.Hair(Kit, head, dressed ? HairUnderHat(looks.clothes, looks.hairStyle) : looks.hairStyle, hair);
             CharacterHairBuilder.FacialHair(Kit, head, looks.facialHair, hair, skin);
             WorkClothes(looks.uniform, b);

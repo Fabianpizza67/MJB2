@@ -27,6 +27,9 @@ namespace CityGame.Characters.Body
             return fine ? most : Mathf.Max(6, most * 6 / 10);
         }
 
+        /// <summary>A mannequin has a head with a nose, and nothing painted on it.</summary>
+        private static bool mannequin;
+
         private static int Between => fine ? 3 : 1;
 
         public static Mesh Create(CharacterLooks looks, int step)
@@ -35,9 +38,10 @@ namespace CityGame.Characters.Body
             fine = step >= 2;
             body = CharacterMeshBuilder.BuildOf(looks.bodyType);
             wear = CharacterMeshBuilder.OutfitOf(looks);
-            skin = CharacterCatalog.SkinTones[Mathf.Min(looks.skinTone, (byte)(CharacterCatalog.SkinTones.Length - 1))];
-            Color32 hair = CharacterCatalog.HairColors[Mathf.Min(looks.hairColor, (byte)(CharacterCatalog.HairColors.Length - 1))];
-            Color32 eyes = CharacterCatalog.EyeColors[Mathf.Min(looks.eyeColor, (byte)(CharacterCatalog.EyeColors.Length - 1))];
+            skin = CharacterCatalog.SkinOf(looks);
+            mannequin = looks.skinTone == CharacterCatalog.Mannequin;
+            Color32 hair = CharacterCatalog.HairOf(looks);
+            Color32 eyes = CharacterCatalog.EyesOf(looks);
 
             if (wear.dressed)
             {

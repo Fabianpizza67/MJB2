@@ -261,10 +261,10 @@ namespace CityGame.Companies
             return false;
         }
 
-        /// <summary>Things that customers see: shelves, and the places of a showroom.</summary>
+        /// <summary>Where goods for customers are: shelves, racks, and the places of a showroom.</summary>
         private static bool Displays(FittingKind kind)
         {
-            return kind == FittingKind.Shelf || kind == FittingKind.Showroom;
+            return kind == FittingKind.Shelf || kind == FittingKind.Showroom || kind == FittingKind.ClothesRack;
         }
 
         private static bool FreePlace(Company c, string item, out Fitting shelf, out int place)

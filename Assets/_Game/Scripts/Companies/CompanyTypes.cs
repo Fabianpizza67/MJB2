@@ -27,7 +27,16 @@ namespace CityGame.Companies
         Repairs = 32,
 
         /// <summary>Buys cars at the harbour and from people, shows them and sells them.</summary>
-        SellsCars = 64
+        SellsCars = 64,
+
+        /// <summary>Sells clothes from racks, with mannequins and fitting rooms. The only kind that the harbour brings clothes for.</summary>
+        Dresses = 128,
+
+        /// <summary>Sells food and what is needed for cooking. The only kind that the harbour brings special ingredients for.</summary>
+        Grocer = 256,
+
+        /// <summary>Customers pay a cashier or at a self-checkout, not at a register where nobody stands.</summary>
+        Counter = Dresses | Grocer
     }
 
     /// <summary>A role that a new company starts with.</summary>
@@ -73,6 +82,8 @@ namespace CityGame.Companies
         public const string Furniture = "furniture";
         public const string Garage = "garage";
         public const string Dealer = "dealer";
+        public const string Clothing = "clothing";
+        public const string Grocery = "grocery";
 
         public static readonly CompanyType[] All =
         {
@@ -118,6 +129,12 @@ namespace CityGame.Companies
             {
                 id = Dealer, name = "Car dealer", about = "Buys new cars at the harbour and used ones from people, shows them outside the building and sells them for its own price.", can = Ability.SellsCars,
                 roles = new[] { new FirstRole("Salesperson", Rights.SellCars | Rights.Register, 110), new FirstRole("Manager", Rights.Manage, 150) }
+            },
+            new CompanyType
+            {
+                id = Clothing, name = "Clothing shop", about = "Sells clothes: nobody else does. They come from the harbour in the colours you choose. Hang them on racks, dress mannequins and put a fitting room in the shop. Needs a cashier or a self-checkout.",
+                can = Ability.Dresses,
+                roles = new[] { new FirstRole("Shop assistant", Rights.Restock | Rights.Register, 100), new FirstRole("Buyer", Rights.Order | Rights.Restock | Rights.Prices, 120), new FirstRole("Manager", Rights.Manage, 150) }
             }
         };
 

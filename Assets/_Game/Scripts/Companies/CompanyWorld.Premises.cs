@@ -55,7 +55,7 @@ namespace CityGame.Companies
             at = Math.Min(at, pages - 1);
             MenuPage page = new MenuPage
             {
-                title = "Free buildings", text = "The rent is " + Money.Format(Rules.rent_per_day_cents) + " a day, taken from the company account at midnight. A cash register and a first shelf (or a place in the showroom) come with it."
+                title = "Free buildings", text = "The rent is " + Money.Format(Rules.rent_per_day_cents) + " a day, taken from the company account at midnight. A cash register and a first shelf (or a clothes rack, or a place in the showroom) come with it."
             };
             page.Button("Show: " + Types[type].ToLowerInvariant() + "s (" + free.Count + " free)", "type");
             for (int i = at * RowsPerPage; i < Math.Min(free.Count, (at + 1) * RowsPerPage); i++)
@@ -135,7 +135,7 @@ namespace CityGame.Companies
             {
                 life.GoTo(string.Empty);
             }
-            return no ?? "You have the keys of " + ShopFloor.Address(building) + ". " + (c.Can(Ability.Builds) ? "Make furniture at a workbench and show it in the showroom" : "Put things on the shelf with E") + ", and open the shop at the register or on your phone.";
+            return no ?? "You have the keys of " + ShopFloor.Address(building) + ". " + (c.Can(Ability.Builds) ? "Make furniture at a workbench and show it in the showroom" : c.Can(Ability.Dresses) ? "Buy clothes at the harbour, hang them on the rack with E" : "Put things on the shelf with E") + ", and open the shop at the register or on your phone.";
         }
 
         public string Rent(LifePlayer player, Company c, int building)
@@ -173,7 +173,7 @@ namespace CityGame.Companies
             WritePremises(change, c);
             c.keys[c.owner] = 1;
             change.Write(LifeTables.CompanyKeys, c.id, c.owner, 1);
-            StartKit(c, c.Can(Ability.Builds) ? FittingKind.Showroom : FittingKind.Shelf, change);
+            StartKit(c, c.Can(Ability.Builds) ? FittingKind.Showroom : c.Can(Ability.Dresses) ? FittingKind.ClothesRack : FittingKind.Shelf, change);
             StartKit(c, FittingKind.Register, change);
             StartKit(c, FittingKind.Crate, change);
             Book(change, c, "rent", company ? -Rules.rent_per_day_cents : 0, 0, player.owner, "Rented " + ShopFloor.Address(building) + (company ? string.Empty : ", first day paid by the owner"));
@@ -420,7 +420,7 @@ namespace CityGame.Companies
         /// <summary>Open for customers now: the sign is turned, it is within the hours, and there is somewhere to pay.</summary>
         public bool IsOpen(Company c)
         {
-            return c.premises != null && c.premises.open && !c.frozen && WithinHours(c.premises) && c.Has(FittingKind.Register, true);
+            return c.premises != null && c.premises.open && !c.frozen && WithinHours(c.premises) && HasTill(c);
         }
 
         private bool WithinHours(Premises p)
@@ -441,7 +441,7 @@ namespace CityGame.Companies
             {
                 return "You may not do that.";
             }
-            if (open && (c.frozen || !c.Has(FittingKind.Register, true)))
+            if (open && (c.frozen || !HasTill(c)))
             {
                 return c.frozen ? "The town froze this company." : "Put a cash register in the shop first.";
             }

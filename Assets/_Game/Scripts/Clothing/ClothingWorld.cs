@@ -156,7 +156,7 @@ namespace CityGame.Clothing
             }
             if (w.started)
             {
-                Show(player.client, w.Look());
+                Show(player.client, Seen(player.client, w));
             }
         }
 
@@ -180,6 +180,7 @@ namespace CityGame.Clothing
 
         public void Leave(LifePlayer player)
         {
+            trying.Remove(player.client);
             LifeChange change = new LifeChange();
             SaveWear(change, Of(player.owner));
             life.Store(change);
@@ -191,7 +192,7 @@ namespace CityGame.Clothing
             ulong client = life.ClientOf(w.owner);
             if (client != ulong.MaxValue)
             {
-                Show(client, w.Look());
+                Show(client, Seen(client, w));
             }
         }
 

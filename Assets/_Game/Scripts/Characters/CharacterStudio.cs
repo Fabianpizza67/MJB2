@@ -103,6 +103,18 @@ namespace CityGame.Characters
             }
         }
 
+        /// <summary>Draws into a picture instead of on the screen, for the mirror beside the clothes pages; null stops it.</summary>
+        public void SetMirror(RenderTexture picture)
+        {
+            studioCamera.rect = new Rect(0f, 0f, 1f, 1f);
+            studioCamera.targetTexture = picture;
+            studioCamera.enabled = picture != null;
+            if (picture != null)
+            {
+                Frame(true);
+            }
+        }
+
         public void SetLooks(CharacterLooks looks)
         {
             model.Show(looks, true);

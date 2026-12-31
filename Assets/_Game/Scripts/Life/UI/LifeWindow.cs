@@ -144,6 +144,7 @@ namespace CityGame.Life.UI
             {
                 instance.open = false;
                 instance.page = null;
+                MirrorPane.Hide();
                 UiFocus.Close();
             }
         }
@@ -201,6 +202,7 @@ namespace CityGame.Life.UI
                 Close();
                 return;
             }
+            MirrorPane.Tick(page);
             if (typing)
             {
                 return;
@@ -275,7 +277,8 @@ namespace CityGame.Life.UI
                 return;
             }
             LifeUi.Prepare();
-            float scale = UiTheme.Scale(Width, LeastHeight);
+            float mirror = MirrorPane.Extra(page);
+            float scale = UiTheme.Scale(Width + mirror, LeastHeight);
             Matrix4x4 before = GUI.matrix;
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
             float most = Screen.height / scale - 60f;
@@ -286,8 +289,9 @@ namespace CityGame.Life.UI
                 inner += RowHeight(page.rows[i]);
             }
             float tall = Mathf.Min(most, 156f + textTall + inner + (page.input.Length > 0 ? 40f : 0f) + (page.bar > 0f ? TimingBar.Height : 0f) + WireBoard.HeightOf(page) + BodyScan.HeightOf(page) + MonitorScreen.HeightOf(page));
-            Rect place = new Rect((Screen.width / scale - Width) * 0.5f, (Screen.height / scale - tall) * 0.5f, Width, tall);
+            Rect place = new Rect((Screen.width / scale - Width + mirror) * 0.5f, (Screen.height / scale - tall) * 0.5f, Width, tall);
             UiTheme.Panel(place, 14f);
+            MirrorPane.Draw(place);
             GUILayout.BeginArea(new Rect(place.x + 20f, place.y + 14f, place.width - 40f, place.height - 28f));
             GUILayout.Label(page.title, LifeUi.Title);
             GUILayout.Label(LifeClient.Waiting && !quiet ? "One moment..." : TimingBar.Over(page) ? "Too late! Press it to go on: nothing is lost, it only gets less good." : string.IsNullOrEmpty(page.answer) ? " " : page.answer,
