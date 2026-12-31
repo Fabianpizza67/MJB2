@@ -1,4 +1,8 @@
-- Stolen cash stays stolen when it is paid to a player who works as cashier in the supermarket: it stays in the drawer and is not in the account of the shop
-- The books of that shop are at its sign. The owner can clean stolen notes there, with the same loss and the same limit for a day as at any register
-- The police can check those books
-- Cash on the ground: whoever picks up clean cash has clean cash, and stolen cash stays stolen
+- Ultra and High: no more dark line across the middle of the screen
+- Roofs are closed from below, and bikes and racks no longer stand inside buildings
+- Manual clutch like a real car: let it up slowly in first gear or reverse and the car creeps off, drop it and it stalls
+- Your ID card is a thing in your pockets: hold it, look at somebody and press E, and only they see it. The C key for it is gone
+- The Help app on the phone has the things to do and short pages about keys, money, health, cars and the police. Tasks are no longer on the screen
+- New players: the protection ends when you draw a weapon or commit a crime, or after 30 minutes of play
+- The dealer at the docks stocks what players buy, and gets other things on request in about an hour
+- The first supermarket, Noordergracht 35, is a normal shop for rent. Its owner got the money of the shop and the value of the goods
