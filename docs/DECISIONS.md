@@ -3981,3 +3981,17 @@ Live since 30 December 2026 as build 29. Protocol 31 stays, migration 043 is new
 - **Help pages**: twelve, made by the server out of its own settings, so prices and times are those of this server also after a change in F10. The keys on them are filled in on the computer of the player,
   with their own bindings, and also for a controller and a steering wheel. A test checks that every action of the controls is on a page.
 - The protection of new players is not mentioned anywhere, as asked in part 5.
+
+### Part 9 - The first supermarket is a shop like the others
+- **There were two supermarkets.** The one with the sign to claim it stands at Noordergracht 35 in the old city, was part of the scene and had its own rules. The town has another one, Marktstraat 14, with tills,
+  shelves, the job of shop worker and customers. Nobody can rent that one. So the town keeps its supermarket whatever happens to the old one, and nothing had to move.
+- **The old one is taken out of the scene** and is built again in the same place as a building of `Island.json` (the last in the list, so rented buildings keep their number), like the bank before it. It is
+  called "Buurtwinkel", 16 x 14 m, has a normal door and shop interior, and is in the list of free buildings at the town hall for the same rent as every shop.
+- The street walkers that came to buy in the old shop went with it. The people of the town (`TownWorld`) are still there.
+- **Release, in migration 044**: the money of the shop and what the goods cost (shelves, baskets, the box in somebody's hands) go to the bank account of the owner. The stolen notes from the drawer become cash of the
+  owner, and that cash counts as stolen like before. "What the goods cost" is what was paid for them, not the price on the label: otherwise a high price would make money.
+- Payment, emptying and the mark "paid" are one SQL statement, so a server that stops halfway never pays twice or not at all. `shop_releases` keeps what was paid; it is in the money log too.
+- Without an owner the town gets the money, and the drawer stays as it is.
+- **There was no cashier job** in the old shop: the owner stood at the register. The job of shop worker belongs to the supermarket on the Marktstraat and does not change.
+- The scripts in `Scripts/Shop` stay in the project but nothing uses them now, apart from the list of goods. The way to claim a shop, its test key (F7) and the two tests that needed the shop in the scene are gone.
+- On the map "Supermarket" is now the one on the Marktstraat.

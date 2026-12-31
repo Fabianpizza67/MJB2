@@ -325,7 +325,6 @@
  "places": [
   {"name": "Town hall", "x": -35, "z": 77},
   {"name": "Arrival area", "x": -45, "z": 77},
-  {"name": "Supermarket", "x": 14, "z": 13},
   {"name": "Shopping street", "x": 39, "z": 67},
   {"name": "Park", "x": 8, "z": -67},
   {"name": "Pond", "x": -30, "z": -67},
@@ -343,7 +342,7 @@
   {"name": "Locksmith", "x": 255.5, "z": 13},
   {"name": "Apartment block", "x": 276, "z": -13},
   {"name": "Church", "x": 325, "z": 58},
-  {"name": "Supermarket Marktstraat", "x": 471.0, "z": -118.0, "made": true},
+  {"name": "Supermarket", "x": 471.0, "z": -118.0, "made": true},
   {"name": "Shopping street", "x": 520, "z": -118, "made": true},
   {"name": "Police station", "x": 698.0, "z": -75.0, "made": true},
   {"name": "Post office", "x": 760.0, "z": -75.0, "made": true},

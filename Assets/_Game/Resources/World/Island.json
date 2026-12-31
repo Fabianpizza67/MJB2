@@ -603,7 +603,8 @@
   {"kind": "villa", "name": "", "street": "Molenweg", "number": "3", "x": 101.0, "z": -146.0, "yaw": 180, "width": 14.0, "depth": 9.6, "floors": 1, "floorHeight": 3.0, "door": 1.8, "gable": 1, "colour": 3, "seed": 82669},
   {"kind": "villa", "name": "", "street": "Molenweg", "number": "5", "x": 122.0, "z": -146.0, "yaw": 180, "width": 14.0, "depth": 9.6, "floors": 1, "floorHeight": 3.0, "door": 1.8, "gable": 0, "colour": 7, "seed": 94348},
   {"kind": "villa", "name": "", "street": "Molenweg", "number": "7", "x": 143.0, "z": -146.0, "yaw": 180, "width": 14.0, "depth": 9.6, "floors": 1, "floorHeight": 3.0, "door": 1.8, "gable": 1, "colour": 6, "seed": 78353},
-  {"kind": "hospital", "name": "Ziekenhuis", "street": "Postlaan", "number": "25", "x": 870.0, "z": -56.0, "yaw": 180, "width": 44.0, "depth": 26.0, "floors": 3, "floorHeight": 4.0, "door": 0.0, "gable": 0, "colour": 0, "seed": 41020}
+  {"kind": "hospital", "name": "Ziekenhuis", "street": "Postlaan", "number": "25", "x": 870.0, "z": -56.0, "yaw": 180, "width": 44.0, "depth": 26.0, "floors": 3, "floorHeight": 4.0, "door": 0.0, "gable": 0, "colour": 0, "seed": 41020},
+  {"kind": "shop", "name": "Buurtwinkel", "street": "Noordergracht", "number": "35", "x": 14.0, "z": 21.0, "yaw": 180, "width": 16.0, "depth": 14, "floors": 1, "floorHeight": 4.5, "door": 0.0, "gable": 0, "colour": 1, "seed": 41021}
  ],
  "signs": [
   {"street": "Noordergracht", "x": -128.3, "z": 19.3, "yaw": 180.0},
@@ -882,7 +883,6 @@
   {"street": "Noordergracht", "number": "29", "x": -28.82, "y": 1.8, "z": 20.96, "yaw": 180.0},
   {"street": "Noordergracht", "number": "31", "x": -23.45, "y": 1.8, "z": 20.96, "yaw": 180.0},
   {"street": "Noordergracht", "number": "33", "x": -21.05, "y": 1.8, "z": 20.96, "yaw": 180.0},
-  {"street": "Noordergracht", "number": "35", "x": 6.4, "y": 1.8, "z": 20.96, "yaw": 180.0},
   {"street": "Noordergracht", "number": "37", "x": 84.38, "y": 1.8, "z": 20.96, "yaw": 180.0},
   {"street": "Noordergracht", "number": "39", "x": 89.79, "y": 1.8, "z": 20.96, "yaw": 180.0},
   {"street": "Noordergracht", "number": "41", "x": 99.09, "y": 1.8, "z": 20.96, "yaw": 180.0},
@@ -966,7 +966,7 @@
   {"name": "Apartment block", "x": 276, "z": -19.5},
   {"name": "Locksmith", "x": 255.5, "z": 19.5},
   {"name": "Church", "x": 336, "z": 64},
-  {"name": "Supermarket Marktstraat", "x": 471, "z": -124},
+  {"name": "Supermarket", "x": 471, "z": -124},
   {"name": "Shopping street", "x": 520, "z": -118},
   {"name": "Police station", "x": 698, "z": -67},
   {"name": "Post office", "x": 760, "z": -67},

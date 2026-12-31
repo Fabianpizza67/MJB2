@@ -26,11 +26,11 @@ namespace CityGame.World.EditorTools
             {
                 expansion.Build(true);
             }
-            // The painted doors of the town hall and the old bank stand where the real doors are; the game takes them away at load.
+            // The painted doors of the town hall and the old bank and the first supermarket stand where the real ones are; the game takes them away at load.
             Transform painted = IslandWorld.FindDeep(IslandWorld.FindDeep(expansion.transform, "TownHallBuilding"), "Door");
-            GameObject bank = OldBank(expansion);
+            List<GameObject> again = BuiltAgain(expansion);
             painted?.gameObject.SetActive(false);
-            bank?.SetActive(false);
+            again.ForEach(o => o.SetActive(false));
             GameObject all = IslandWorld.BuildAll(null);
             try
             {
@@ -46,22 +46,30 @@ namespace CityGame.World.EditorTools
             {
                 IslandWorld.Free(all);
                 painted?.gameObject.SetActive(true);
-                bank?.SetActive(true);
+                again.ForEach(o => o.SetActive(true));
                 Physics.SyncTransforms();
             }
         }
 
-        private static GameObject OldBank(CityExpansion expansion)
+        private static List<GameObject> BuiltAgain(CityExpansion expansion)
         {
+            List<GameObject> list = new List<GameObject>();
             foreach (GameObject root in expansion.gameObject.scene.GetRootGameObjects())
             {
                 if (root.name == "City_Buildings")
                 {
-                    Transform found = IslandWorld.FindDeep(root.transform, "Bank");
-                    return found != null ? found.gameObject : null;
+                    foreach (string name in IslandWorld.BuiltAgain)
+                    {
+                        Transform found = IslandWorld.FindDeep(root.transform, name);
+                        SelfTests.Check(found != null, "island: " + name + " is in the scene, for the game to take away");
+                        if (found != null)
+                        {
+                            list.Add(found.gameObject);
+                        }
+                    }
                 }
             }
-            return null;
+            return list;
         }
 
         private static void Names()

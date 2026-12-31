@@ -252,6 +252,12 @@ import island_hospital as hospital
 
 buildings.append(hospital.place(east, far.numbers, trees, lamps, signs))
 
+# ---------------------------------------------------------------- the first supermarket of the game (Noordergracht), now a shop for rent
+store = next(p for p in plates if p["street"] == "Noordergracht" and p["x"] == 6.4)
+plates.remove(store)
+buildings.append({"kind": "shop", "name": "Buurtwinkel", "street": store["street"], "number": store["number"], "x": 14.0, "z": 21.0, "yaw": 180, "width": 16.0, "depth": 14, "floors": 1,
+                  "floorHeight": 4.5, "door": 0.0, "gable": 0, "colour": 1, "seed": 41021})
+
 # Two things that stood in a bend, where bikes and trucks drive (the self-test group Bends looks at all of them): from, to.
 for sign in signs:
     if (sign["street"], sign["x"], sign["z"]) == ("Bloemstraat", 320.7, -61.9):

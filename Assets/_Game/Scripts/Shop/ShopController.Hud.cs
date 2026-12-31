@@ -58,11 +58,7 @@ namespace CityGame.Shop
             switch (target.Kind)
             {
                 case ShopTargetKind.ClaimSign:
-                    if (!IsOwned)
-                    {
-                        return "[E] Claim this shop (test)";
-                    }
-                    return LocalIsOwner ? "[E] The books of your shop" : "[E] Owned by " + OwnerName;
+                    return !IsOwned ? string.Empty : LocalIsOwner ? "[E] The books of your shop" : "[E] Owned by " + OwnerName;
                 default:
                     return BuildPartPrompt(target);
             }

@@ -62,6 +62,7 @@ namespace CityGame.Network.Server.EditorTools
             SelfTestsMigration009.Run(config);
             CityGame.Homes.EditorTools.SelfTestsHomes.RunOn(store, () => new MySqlStore(config, migrations), "[MariaDB] ");
             CityGame.Homes.EditorTools.SelfTestsMigration011.Run(config);
+            SelfTestsMigration044.Run(config);
             Debug.Log("Server self-tests: storage and account checks ran with -nodb and on a real MariaDB.");
         }
 

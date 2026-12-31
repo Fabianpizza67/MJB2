@@ -1195,15 +1195,6 @@
                     "initialStateCheck": false
                 },
                 {
-                    "name": "DebugResetShop",
-                    "type": "Button",
-                    "id": "6f1c2a10-3b4d-4e5f-8a01-0000000000d6",
-                    "expectedControlType": "Button",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": false
-                },
-                {
                     "name": "DebugSpawnNpc",
                     "type": "Button",
                     "id": "6f1c2a10-3b4d-4e5f-8a01-0000000000d7",
@@ -1332,17 +1323,6 @@
                     "processors": "",
                     "groups": "Keyboard&Mouse",
                     "action": "ToggleFps",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "6f1c2a10-3b4d-4e5f-8a01-0000000000e8",
-                    "path": "<Keyboard>/f7",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "Keyboard&Mouse",
-                    "action": "DebugResetShop",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

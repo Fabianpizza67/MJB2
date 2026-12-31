@@ -105,7 +105,7 @@ def town():
     house("barn", "Boerenweg", 0, 66, -240, 270, 14, 18.0, 1, 5.0, "", 0, 0, 1)
     house("barn", "Zuiderdijk", 0, 100, -322, 180, 14, 18.0, 1, 5.0, "", 0, 0, 2)
     house("prison", "Slotpad", 0, 1108, -118, 270, 36, 26.0, 1, 4.2, "Penitentiaire Inrichting", 0, 0, 6)
-    places.extend([("Supermarket Marktstraat", 471, -124), ("Shopping street", 520, -118), ("Police station", 698, -67), ("Post office", 760, -67), ("Food bank", 828, -67), ("Car dealer", 772, 6.5), ("Garage", 802, 6.5), ("Driving school", 710, 6.5), ("Harbour office", 906, 65),
+    places.extend([("Supermarket", 471, -124), ("Shopping street", 520, -118), ("Police station", 698, -67), ("Post office", 760, -67), ("Food bank", 828, -67), ("Car dealer", 772, 6.5), ("Garage", 802, 6.5), ("Driving school", 710, 6.5), ("Harbour office", 906, 65),
                    ("Ferry terminal", 826, 65), ("Cargo quay", 1004, 60), ("Warehouse", 981, 38), ("Beach", 700, 80), ("Prison island", 1092, -124), ("Farmland", 60, -170), ("South sea dyke", 300, -330),
                    ("Land kept for an airport (west)", 285, -245), ("Land kept for an airport (east)", 815, -245)])
     boards.extend([(285, -166, 0, "Reserved: airport west"), (815, -169, 0, "Reserved: airport east"), (520, -178, 0, "Farmland: free plots later"), (727, 22.6, 180, "P8 Harbour"), (779, 66.9, 180, "P7 Ferry"),

@@ -4,12 +4,12 @@ using CityGame.Network;
 using CityGame.Player;
 using Unity.Netcode;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace CityGame.Shop
 {
     /// <summary>
-    /// The supermarket's rules and state. Lives on the interior's in-scene NetworkObject.
+    /// The first shop of the game: a supermarket with one owner. It is not in the scene any more: its building is a normal shop that companies rent
+    /// (Companies/CompanyWorld.Premises.cs) and migration 044 paid out the last owner. Nobody can claim it any more. Lived on the interior's NetworkObject.
     /// The server owns every decision (ownership, stock, prices, baskets, payments); clients only send
     /// requests through RPCs and read the synced state. Split over several files by topic:
     /// this one holds ownership and the request plumbing.
@@ -21,7 +21,6 @@ namespace CityGame.Shop
 
         [SerializeField] private string shopId = "supermarket";
         [SerializeField] private ItemCatalog catalog;
-        [SerializeField] private InputActionAsset controls;
         [SerializeField] private ShopDoors doors;
         [SerializeField, Tooltip("Every interaction target; the index is sent over the network.")]
         private ShopInteractable[] targets = new ShopInteractable[0];
@@ -31,7 +30,6 @@ namespace CityGame.Shop
         private readonly NetworkVariable<ulong> owner = new NetworkVariable<ulong>(NoClient);
         private readonly NetworkVariable<long> funds = new NetworkVariable<long>();
 
-        private InputAction resetAction;
         private string account;
         private int version;
 
@@ -77,11 +75,6 @@ namespace CityGame.Shop
             {
                 StaffDoorInteractable.LocalIsStaff = () => LocalIsOwner;
                 HudSources.Register(this);
-                if (Debug.isDebugBuild && controls != null)
-                {
-                    resetAction = controls.FindAction("System/DebugResetShop", false);
-                    resetAction?.Enable();
-                }
             }
             SpawnParts();
         }
@@ -120,10 +113,6 @@ namespace CityGame.Shop
             {
                 return;
             }
-            if (resetAction != null && resetAction.WasPressedThisFrame())
-            {
-                ResetOwnershipRpc();
-            }
             if (IsServer)
             {
                 UpdateServer(Time.deltaTime);
@@ -138,40 +127,11 @@ namespace CityGame.Shop
             return owner.Value != NoClient && owner.Value == clientId;
         }
 
-        /// <summary>Server: the first player to claim becomes the owner (temporary test rule).</summary>
-        public bool ServerClaim(ulong clientId)
-        {
-            if (owner.Value == clientId)
-            {
-                Tell(clientId, "You already own this shop.");
-                return false;
-            }
-            if (IsOwned)
-            {
-                Tell(clientId, "This shop is already owned by " + OwnerName + ".");
-                return false;
-            }
-            SetOwner(clientId);
-            Tell(clientId, "You now own this shop. Order goods in the storage room.");
-            return true;
-        }
-
         /// <summary>Server: nobody owns the shop any more. Stock, prices and funds stay with the shop.</summary>
         public void ServerResetOwnership()
         {
             SetOwner(NoClient);
             ResetOwnerParts();
-        }
-
-        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
-        private void ResetOwnershipRpc(RpcParams rpcParams = default)
-        {
-            if (!Debug.isDebugBuild)
-            {
-                return;
-            }
-            ServerResetOwnership();
-            Tell(rpcParams.Receive.SenderClientId, "Debug: shop ownership reset.");
         }
 
         private void OnClientLeft(ulong clientId)
@@ -234,10 +194,6 @@ namespace CityGame.Shop
                     if (!repeat && IsOwned && Books != null)
                     {
                         Books(sender);
-                    }
-                    else if (!repeat)
-                    {
-                        ServerClaim(sender);
                     }
                     break;
                 default:

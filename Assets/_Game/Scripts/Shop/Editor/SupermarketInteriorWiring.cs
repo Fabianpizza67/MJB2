@@ -84,7 +84,6 @@ namespace CityGame.Shop.EditorTools
 
             SerializedObject so = new SerializedObject(shop);
             so.FindProperty("catalog").objectReferenceValue = catalog;
-            so.FindProperty("controls").objectReferenceValue = controls;
             so.FindProperty("doors").objectReferenceValue = doors;
             so.FindProperty("menus").objectReferenceValue = menus;
             so.FindProperty("cashierSpot").objectReferenceValue = cashierSpot.transform;

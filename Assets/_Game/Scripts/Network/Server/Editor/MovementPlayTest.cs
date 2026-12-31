@@ -7,7 +7,6 @@ using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using CityGame.Player;
 using CityGame.Server;
-using CityGame.Shop;
 using Unity.Netcode;
 using UnityEditor;
 using UnityEngine;
@@ -129,15 +128,15 @@ namespace CityGame.Network.Server.EditorTools
             try
             {
                 await OnlinePlayTest.Until(() => OnlinePlayTest.Player(host, "watcher") != null, "watcher login");
-                Transform shop = UnityEngine.Object.FindFirstObjectByType<ShopController>().transform;
-                Vector3 inside = shop.TransformPoint(new Vector3(0f, 0.2f, 1.5f));
+                // The pavement in front of the shop at Noordergracht 35.
+                Vector3 front = new Vector3(14f, 0.2f, 19.5f);
                 string script = "register walker password1;login walker password1;fps 60;net 100 2;wait 3;starts 5;wait 14";
                 foreach (string net in Nets.Split('|'))
                 {
                     script += ";net " + net + ";wait 2;starts 4;zigzag 5;where;wait 2";
                 }
                 script += ";net 50 0;wait 1;cheat 3 1;walk 3;cheat 1 1;wait 1;where;wait 2;cheat 1 2;walk 2;cheat 1 1;wait 1;where;wait 2;net 150 2"
-                    + string.Format(CultureInfo.InvariantCulture, ";goto {0:F2} {1:F2} 4;where;wait 2", inside.x, inside.z)
+                    + string.Format(CultureInfo.InvariantCulture, ";goto {0:F2} {1:F2} 4;where;wait 2", front.x, front.z)
                     + ";goto player 3;where;wait 2;net 150 30;wait 1;zigzag 5;wait 2;where;wait 1;logout;quit";
                 walker = OnlinePlayTest.StartClient(script, walkLog);
                 await OnlinePlayTest.Until(() => OnlinePlayTest.Player(host, "walker") != null, "walker login");
@@ -169,11 +168,11 @@ namespace CityGame.Network.Server.EditorTools
                 await Cheat(walkLog, player, nets.Length + 1, "cheat clock x1 speed x2", "walking 2 times too fast");
                 PlayerController controller = player.GetComponent<PlayerController>();
                 int parts = nets.Length + 2;
-                controller.ServerTeleport(shop.TransformPoint(new Vector3(0f, 0.2f, -7f)), 0f);
-                await OnlinePlayTest.Until(() => Said(walkLog, "at ").Count > parts, "walk into the shop", 60f);
-                Check(Vector2.Distance(new Vector2(player.transform.position.x, player.transform.position.z), new Vector2(inside.x, inside.z)) < 0.5f,
-                    "150 ms: the player walks through the sliding door");
-                await CompareStop(walkLog, player, parts, "through the sliding door at 150 ms");
+                controller.ServerTeleport(new Vector3(14f, 0.2f, 14f), 0f);
+                await OnlinePlayTest.Until(() => Said(walkLog, "at ").Count > parts, "walk to the shop", 60f);
+                Check(Vector2.Distance(new Vector2(player.transform.position.x, player.transform.position.z), new Vector2(front.x, front.z)) < 0.5f,
+                    "150 ms: the player walks to the shop");
+                await CompareStop(walkLog, player, parts, "to the shop at 150 ms");
                 await CompareStop(walkLog, player, parts + 1, "pushing against another player at 150 ms");
                 await CompareStop(walkLog, player, parts + 2, "150 ms and 30% loss");
                 Check(controller.Authority.Refused > 0, "cheat: the server refused movement beyond the real time");

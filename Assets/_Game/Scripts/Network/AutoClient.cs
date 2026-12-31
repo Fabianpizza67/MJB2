@@ -4,7 +4,6 @@ using System.Collections;
 using System.Globalization;
 using CityGame.Economy;
 using CityGame.Player;
-using CityGame.Shop;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -164,9 +163,6 @@ namespace CityGame.Network
                     Say("money " + wallet.Cash + " " + wallet.Bank);
                     break;
                 }
-                case "shop":
-                    Say("shop owner '" + ShopController.Instance.OwnerName + "' mine " + ShopController.Instance.LocalIsOwner);
-                    break;
                 case "admin":
                 {
                     string[] answer = null;

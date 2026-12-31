@@ -27,7 +27,7 @@ namespace CityGame.Core.EditorTools
             Run("Text", SelfTestsText.Run);
             Run("Radio", CityGame.Radio.EditorTools.SelfTestsRadio.Run);
             Run("Update", CityGame.Updates.EditorTools.SelfTestsUpdate.Run);
-            Run("ShopInterior", CityGame.Shop.EditorTools.SelfTestsShopInterior.Run);
+            Run("OldStore", CityGame.Shop.EditorTools.SelfTestsOldStore.Run);
             Run("Goods", CityGame.Shop.EditorTools.SelfTestsGoods.Run);
             Run("Money", CityGame.Economy.EditorTools.SelfTestsMoney.Run);
             Run("ShopRules", CityGame.Shop.EditorTools.SelfTestsShopRules.Run);
@@ -203,7 +203,6 @@ namespace CityGame.Core.EditorTools
                 return;
             }
             Run("QualityPlay", CityGame.World.EditorTools.SelfTestsQuality.RunPlay);
-            Run("Doorway", CityGame.Shop.EditorTools.SelfTestsDoorway.Run);
             Run("WeatherPlay", CityGame.World.EditorTools.SelfTestsWeather.RunPlay);
             Report("PLAYTEST");
         }

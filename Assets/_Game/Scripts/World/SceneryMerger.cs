@@ -5,7 +5,7 @@ namespace CityGame.World
 {
     /// <summary>
     /// At load (play mode and builds only) merges the static scenery of the original neighbourhood
-    /// (City_Base, City_Buildings, Furniture and the fixed fittings of the supermarket interior) into one mesh
+    /// (City_Base, City_Buildings and Furniture) into one mesh
     /// per 160 m cell and material, like the expansion. The saved scene is untouched; colliders, lights, text,
     /// shelf slots and doors stay as they are. Runs before DayNightCycle and the quality components so they
     /// see the merged renderers.
@@ -14,9 +14,9 @@ namespace CityGame.World
     public class SceneryMerger : MonoBehaviour
     {
         /// <summary>Root object name, optionally followed by "/child path" to merge only that part.</summary>
-        public static readonly string[] Targets = { "City_Base", "City_Buildings", "Furniture", "Supermarket_Interior/Static", Details.DetailsBuilder.RootName };
+        public static readonly string[] Targets = { "City_Base", "City_Buildings", "Furniture", Details.DetailsBuilder.RootName };
         /// <summary>Roots whose small, collider-free renderers (text, labels, products) get the Props cull distance.</summary>
-        public static readonly string[] SmallPropRoots = { "City_Base", "City_Buildings", "Furniture", "Supermarket_Interior", "City_Expansion" };
+        public static readonly string[] SmallPropRoots = { "City_Base", "City_Buildings", "Furniture", "City_Expansion" };
         public const string MergedName = "Merged";
         public const float CellSize = 160f;
         public const float SmallSize = 1.2f;

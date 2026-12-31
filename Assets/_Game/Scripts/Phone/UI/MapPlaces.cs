@@ -40,7 +40,7 @@ namespace CityGame.Phones.UI
         /// <summary>Drawn first (and so never hidden by another name) when there is no room for all.</summary>
         private static readonly string[] First =
         {
-            "Town hall", "Marina", "Racetrack", "Police station", "Hospital", "Ferry terminal", "Prison island", "Supermarket", "Supermarket Marktstraat", "Car dealer", "Garage", "Bank",
+            "Town hall", "Marina", "Racetrack", "Police station", "Hospital", "Ferry terminal", "Prison island", "Supermarket", "Car dealer", "Garage", "Bank",
             "West beach", "South beach", "North beach", "Beach", "Park", "Market", "Post office", "Driving school", "Harbour office", "Church", "Cafe"
         };
 

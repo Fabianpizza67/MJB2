@@ -73,6 +73,9 @@ namespace CityGame.World.Island
             }
         }
 
+        /// <summary>Buildings of the scene that Island.json has too, with a door and rooms.</summary>
+        public static readonly string[] BuiltAgain = { "Bank", "Supermarket" };
+
         /// <summary>Called while the expansion is built, before the scenery is merged. In the editor's preview only the ground is shown.</summary>
         public static void Prepare(Transform root, Scene scene, bool playing)
         {
@@ -80,7 +83,7 @@ namespace CityGame.World.Island
             {
                 return;
             }
-            // The town hall and the bank get a door that works: the painted door goes, and the bank is built again with rooms.
+            // The town hall gets a door that works: the painted one goes. The bank and the first supermarket are built again with rooms.
             Transform hall = FindDeep(root, "TownHallBuilding");
             Transform door = hall != null ? FindDeep(hall, "Door") : null;
             if (door != null)
@@ -92,10 +95,13 @@ namespace CityGame.World.Island
             GameObject[] roots = scene.GetRootGameObjects();
             for (int i = 0; i < roots.Length; i++)
             {
-                Transform bank = roots[i].name == "City_Buildings" ? FindDeep(roots[i].transform, "Bank") : null;
-                if (bank != null)
+                for (int k = 0; roots[i].name == "City_Buildings" && k < BuiltAgain.Length; k++)
                 {
-                    bank.gameObject.SetActive(false);
+                    Transform old = FindDeep(roots[i].transform, BuiltAgain[k]);
+                    if (old != null)
+                    {
+                        old.gameObject.SetActive(false);
+                    }
                 }
             }
             GameObject go = new GameObject("IslandWorld");

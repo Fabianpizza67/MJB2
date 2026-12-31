@@ -48,7 +48,6 @@ namespace CityGame.Shop.EditorTools
         internal static readonly Vector3 CratePosition = new Vector3(-4.5f, Floor, 12.3f);
         internal static readonly Vector3 ClaimSignPosition = new Vector3(-2.0f, Floor, 1.6f);
 
-        [MenuItem("City/Build Supermarket Interior", priority = 3)]
         public static void BuildInterior()
         {
             GameObject market = GameObject.Find(SupermarketPath);

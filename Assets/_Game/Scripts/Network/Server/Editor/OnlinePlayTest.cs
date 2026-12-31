@@ -9,7 +9,7 @@ using CityGame.Economy;
 using CityGame.Net;
 using CityGame.Player;
 using CityGame.Server;
-using CityGame.Shop;
+using CityGame.World.Expansion;
 using Unity.Netcode;
 using UnityEditor;
 using UnityEngine;
@@ -20,7 +20,7 @@ namespace CityGame.Network.Server.EditorTools
 {
     /// <summary>
     /// City/Run Online Play Test: runs the online server in Play mode and a real second program (the client from
-    /// City/Build/Test Client and Server) that registers, logs in, owns a shop, survives a server restart, and is
+    /// City/Build/Test Client and Server) that registers, logs in, survives a server restart, and is
     /// kicked and banned, then drives a car (see OnlinePlayTest.Vehicles). Once without a database and once on the local MariaDB test
     /// database when there is one.
     /// </summary>
@@ -65,8 +65,6 @@ namespace CityGame.Network.Server.EditorTools
             string not = Argument("-notonlineparts");
             return (only == null || Array.IndexOf(only.Split(','), name) >= 0) && (not == null || Array.IndexOf(not.Split(','), name) < 0);
         }
-        private const byte Milk = 1;
-        private const int Slot = 0;
 
         private static readonly List<string> Failures = new List<string>();
         private static int checks;
@@ -239,11 +237,11 @@ namespace CityGame.Network.Server.EditorTools
         {
             NetworkManager.Singleton.Shutdown();
             await Until(() => !NetworkManager.Singleton.ShutdownInProgress, "network stop");
-            // A fresh scene, so nothing of the shop can survive in memory.
+            // A fresh scene, so nothing of the server can survive in memory.
             UnityEngine.Object.Destroy(NetworkManager.Singleton.gameObject);
             await Task.Delay(200);
             SceneManager.LoadScene(SceneManager.GetActiveScene().name);
-            await Until(() => NetworkManager.Singleton != null && UnityEngine.Object.FindFirstObjectByType<ShopController>() != null, "scene reload");
+            await Until(() => NetworkManager.Singleton != null && UnityEngine.Object.FindFirstObjectByType<CityExpansion>() != null, "scene reload");
             await Task.Delay(500);
         }
 
@@ -276,7 +274,7 @@ namespace CityGame.Network.Server.EditorTools
             Check(Refusal(null) == AuthTexts.UpdateGame, "connect: without any data refused");
             Check(Refusal(ConnectPayload.Write(GameVersion.Protocol, "made-up-token")) == AuthTexts.LoginExpired, "connect: a made-up token is refused");
 
-            Process client = StartClient("register " + account + ";login " + account + ";untiloffline;relogin " + account + ";wait 1;where;money;shop;untiloffline;login "
+            Process client = StartClient("register " + account + ";login " + account + ";untiloffline;relogin " + account + ";wait 1;where;money;untiloffline;login "
                 + account + ";untiloffline;login " + account + ";relogin " + account + ";untiloffline;login " + account + ";quit", log);
             try
             {
@@ -285,36 +283,21 @@ namespace CityGame.Network.Server.EditorTools
                 Check(Refusal(ConnectPayload.Write(GameVersion.Protocol, host.Tokens.Issue(host.Sessions.FindName(name).accountId, name, "192.0.2.1", false))) == AuthTexts.AlreadyOnline,
                     "connect: a second connection for the same account is refused");
 
-                ShopController shop = ShopController.Instance;
-                UseShop(host, shop, id);
+                Check(Wallets.Service.TryTransfer(WalletAccounts.External, MoneyKind.Cash, Wallets.PlayerAccount(id), MoneyKind.Cash, 1234, "test"), "money: something is paid to the player");
                 long cash = Wallets.Service.GetCash(Wallets.PlayerAccount(id));
                 long bank = Wallets.Service.GetBank(Wallets.PlayerAccount(id));
-                long funds = shop.Funds;
-                // A test database can have a full shelf from an earlier run, so compare with what is there now.
-                SlotState shelf = shop.GetSlot(Slot);
-                byte box = shop.BoxItem;
-                int boxed = shop.BoxCount;
-                Check(shelf.item == Milk && shelf.count > 0 && shelf.price == 175 && box == Milk && boxed > 0, "shop: milk on the shelf and in the carried box");
-                Vector3 place = shop.transform.TransformPoint(new Vector3(0f, 0.2f, -8f));
+                Vector3 place = new Vector3(14f, 0.2f, 13f);
                 Player(host, name).GetComponent<PlayerController>().ServerTeleport(place, 90f);
                 await Task.Delay(1500);
 
                 await StopServer(host);
                 host = await StartServer(settings, store);
-                shop = ShopController.Instance;
-                SlotState slot = shop.GetSlot(Slot);
-                Check(shop.OwnerName == name && shop.OwnerId == ShopController.NoClient, "restart: the shop still belongs to the owner, who is offline");
-                Check(!shop.ServerClaim(12345), "restart: nobody else can claim it");
-                Check(slot.item == shelf.item && slot.count == shelf.count && slot.price == 175 && shop.BoxItem == box && shop.BoxCount == boxed && shop.Funds == funds,
-                    "restart: shelf, price, carried box and funds are back");
-
                 await Until(() => Player(host, name) != null, "login after the restart");
                 await Task.Delay(1000);
                 id = host.Sessions.FindName(name).clientId;
                 Vector3 now = Player(host, name).transform.position;
                 Check(Vector2.Distance(new Vector2(now.x, now.z), new Vector2(place.x, place.z)) < 0.5f, "restart: the player stands where they were");
                 Check(Wallets.Service.GetCash(Wallets.PlayerAccount(id)) == cash && Wallets.Service.GetBank(Wallets.PlayerAccount(id)) == bank, "restart: the money is the same");
-                Check(shop.OwnerId == id && shop.IsStaff(id), "restart: the owner has their shop back");
                 await Task.Delay(4000);
 
                 await Punish(host, name);
@@ -328,7 +311,7 @@ namespace CityGame.Network.Server.EditorTools
             }
             CheckClientLog(log, name);
             List<string> money = host.Store.RecentLog(LogKind.Money, 200);
-            Check(money.Count > 0, "money log: the shop order was written down");
+            Check(money.Count > 0, "money log: the payment was written down");
             Check(host.Store.RecentLog(LogKind.Admin, 200).Exists(line => line.Contains("ban " + name)), "admin log: the ban was written down");
             await StopServer(host);
         }
@@ -337,35 +320,6 @@ namespace CityGame.Network.Server.EditorTools
         {
             OnlineSession session = host.Sessions.FindName(name);
             return session != null && session.entered ? PlayerRegistry.Get(session.clientId) : null;
-        }
-
-        private static void UseShop(ServerHost host, ShopController shop, ulong id)
-        {
-            PlayerController player = PlayerRegistry.Get(id).GetComponent<PlayerController>();
-            Transform root = shop.transform;
-            player.ServerTeleport(root.TransformPoint(new Vector3(-2f, 0.2f, 0.8f)), 0f);
-            if (!shop.IsOwned || host.Sessions.FindClient(id).accountId == shop.OwnerAccountId)
-            {
-                shop.ServerClaim(id);
-            }
-            else
-            {
-                // A test database keeps the shop of the previous run.
-                shop.ServerResetOwnership();
-                shop.ServerClaim(id);
-            }
-            Check(shop.OwnerId == id, "shop: claimed by the player");
-            player.ServerTeleport(root.TransformPoint(new Vector3(-3f, 0.2f, 12f)), 0f);
-            Physics.SyncTransforms();
-            Check(shop.ServerOrderBox(id, Milk), "shop: a box is ordered and paid");
-            ShopInteractable slot = shop.FindTarget(ShopTargetKind.Slot, Slot);
-            player.ServerTeleport(slot.transform.position + slot.transform.forward * 0.9f + Vector3.down * 0.6f, 0f);
-            Physics.SyncTransforms();
-            for (int i = 0; i < 12; i++)
-            {
-                shop.ServerStock(id, Slot, i > 0);
-            }
-            Check(shop.ServerSetPrice(id, Slot, 175), "shop: a price is set");
         }
 
         private static async Task Punish(ServerHost host, string name)
@@ -408,7 +362,6 @@ namespace CityGame.Network.Server.EditorTools
             }
             string text = said.ToString();
             Check(text.Contains("register ok") && text.Contains("login ok as " + name), "client: register and login worked");
-            Check(text.Contains("shop owner '" + name + "' mine True"), "client: sees that the shop is theirs after the restart");
             Check(text.Contains("You were kicked. Reason: testing"), "client: is told about the kick");
             Check(text.Contains("login refused: You are banned for 30 min. Reason: rude"), "client: is told about the ban, its time and reason");
             Check(text.Contains("login refused: You are banned for 30 min. Reason: house"), "client: is told about the IP ban");

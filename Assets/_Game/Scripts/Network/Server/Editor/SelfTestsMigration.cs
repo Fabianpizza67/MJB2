@@ -26,8 +26,8 @@ namespace CityGame.Network.Server.EditorTools
             + "(1, 'Oldtimer', 14.5, 0.2, 18.25, 90, '2026-12-01 12:00:00'), (2, 'Tester', -40.5, 0.2, 66, 180, '2026-12-01 12:00:00'), (3, 'Leeg', 0, 0, 0, 0, NULL);\n"
             + "INSERT INTO wallets (account_id, cash_cents, bank_cents) VALUES (1, 123456, 7890123), (2, 50000, 31415), (3, 0, 0);\n"
             + "INSERT INTO shops (shop_id, owner_account_id, funds_cents, box_item, box_count, box_unit_cost_cents, last_changed) VALUES "
-            + "('supermarket', 1, 99999, 'milk', 4, 60, '2026-12-01 12:00:00');\n"
-            + "INSERT INTO shop_slots (shop_id, slot, item, stock, price_cents, unit_cost_cents, last_changed) VALUES ('supermarket', 0, 'milk', 7, 175, 60, '2026-12-01 12:00:00');\n"
+            + "('company-7', 1, 99999, 'milk', 4, 60, '2026-12-01 12:00:00');\n"
+            + "INSERT INTO shop_slots (shop_id, slot, item, stock, price_cents, unit_cost_cents, last_changed) VALUES ('company-7', 0, 'milk', 7, 175, 60, '2026-12-01 12:00:00');\n"
             + "INSERT INTO money_log (at, from_account, from_kind, to_account, to_kind, amount_cents, reason) VALUES "
             + "('2026-12-01 12:00:00', 'account:1', 'bank', 'external', 'bank', 720, 'box order');\n"
             + "INSERT INTO admin_log (at, admin_name, action) VALUES ('2026-12-01 12:00:00', 'console', 'setadmin Oldtimer true');\n";
