@@ -4000,3 +4000,9 @@ Live since 30 December 2026 as build 29. Protocol 31 stays, migration 043 is new
 - **Protocol 32**, because the clutch is worked out on both sides, the scene lost the old shop, and messages and items are new. Migration 044 for everything together.
 - The published build number stays 29 and there are no release notes yet: both belong to publishing.
 - `server/life.config.example.json` is written again by the game. It also misses nothing of build 28 any more.
+
+### Build 30 published and deployed
+
+- Release v30 and the server (protocol 32, migration 044) are live since 31 December 2026, clients first, the server right after the public `latest.json` was the new one.
+- On a copy of the live database, and then live, all money together was the same to the cent. The owner of Noordergracht 35 got 10.80 euro: the shop had no money, goods that cost 10.80 and no stolen notes.
+- `life.config.json` on the server was left as it is, so the dealer and the protection use the numbers of the game.
