@@ -227,6 +227,21 @@ namespace CityGame.World.Island
             return string.Empty;
         }
 
+        /// <summary>The building of the town that a place is in, or nearer to than <paramref name="room"/>. Null in the open.</summary>
+        public IslandBuilding BuildingAt(Vector3 at, float room)
+        {
+            for (int i = 0; i < buildings.Length; i++)
+            {
+                IslandBuilding b = buildings[i];
+                Vector3 p = b.Local(at);
+                if (Mathf.Abs(p.x) < b.width * 0.5f + room && p.z < room && p.z > -b.depth - room)
+                {
+                    return b;
+                }
+            }
+            return null;
+        }
+
         /// <summary>The nearest street within <paramref name="most"/> metres, or null.</summary>
         public StreetLine StreetAt(float x, float z, float most)
         {

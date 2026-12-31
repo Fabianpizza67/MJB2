@@ -190,6 +190,13 @@ namespace CityGame.World.Details
                     {
                         continue;
                     }
+                    // How far it reaches from the kerb: on a narrow pavement a rack would stick through the front of a house.
+                    float reach = roll < 0.52f ? 0f : roll < 0.68f ? 0.45f : roll < 0.86f ? 1.1f : 0.7f;
+                    float side = roll < 0.52f ? 1.4f : roll < 0.68f ? 0.3f : roll < 0.86f ? 1.1f : 0.6f;
+                    if (!Fits(spot + run.inward * reach, axis * side))
+                    {
+                        continue;
+                    }
                     Transform item = PropKit.Group(output, "StreetItem");
                     item.localPosition = spot;
                     item.localRotation = Quaternion.LookRotation(run.inward, Vector3.up);
@@ -214,6 +221,12 @@ namespace CityGame.World.Details
                 }
             }
             return count;
+        }
+
+        private static bool Fits(Vector3 far, Vector3 side)
+        {
+            Island.IslandData town = Island.IslandData.Current;
+            return town.BuildingAt(far - side, 0.05f) == null && town.BuildingAt(far, 0.05f) == null && town.BuildingAt(far + side, 0.05f) == null;
         }
 
         /// <summary>Iron ladders down the canal side of long quay walls, every 40 m.</summary>

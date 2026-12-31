@@ -178,7 +178,6 @@ namespace CityGame.World.Interiors
                 k.Chair(-WingX + 0.35f, 0f, -1.4f - i * 0.65f, 1, 0, cloth);
                 k.Chair(WingX - 0.35f, 0f, -1.4f - i * 0.65f, -1, 0, cloth);
             }
-            k.Plant(-WingX + 0.5f, 0f, -4.6f, 1.2f);
             k.PinBoard(WingX - 0.07f, 1.35f, -2.6f, 270f, 1.8f, 1.0f, 3);
             k.PictureAt(-WingX + 0.07f, 1.8f, -2.4f, 90f, 1.5f, 0.9f, new Look(70, 100, 140), new Look(200, 212, 224));
             k.Rug(0f, 0f, -2.6f, 2.6f, 2.6f, new Look(48, 78, 126), new Look(196, 200, 206));

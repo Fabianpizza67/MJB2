@@ -54,15 +54,15 @@ namespace CityGame.Bikes
         {
             new BikeRack { name = "Town hall square", at = new Vector3(-22f, 0.15f, 71f), rentals = 3 }, new BikeRack { name = "Noordergracht", at = new Vector3(28f, 0.15f, 20f), rentals = 2 },
             new BikeRack { name = "Parkweg", at = new Vector3(26f, 0.15f, -71f), rentals = 2 }, new BikeRack { name = "Lindenkade", at = new Vector3(232f, 0.15f, 20f), rentals = 2 },
-            new BikeRack { name = "Tulpenstraat", at = new Vector3(404f, 0f, 48f), rentals = 2 }, new BikeRack { name = "Marktstraat", at = new Vector3(480f, 0.15f, -112f), rentals = 2 },
-            new BikeRack { name = "Market square", at = new Vector3(606f, 0.15f, -142f), rentals = 3 }, new BikeRack { name = "Police station", at = new Vector3(698f, 0f, -67f), rentals = 2 },
+            new BikeRack { name = "Tulpenstraat", at = new Vector3(398.2f, 0.15f, 48f), yaw = 90f, rentals = 2 }, new BikeRack { name = "Marktstraat", at = new Vector3(480f, 0.15f, -112f), rentals = 2 },
+            new BikeRack { name = "Market square", at = new Vector3(606f, 0.15f, -142f), rentals = 3 }, new BikeRack { name = "Police station", at = new Vector3(714.3f, 0f, -62f), yaw = 270f, rentals = 2 },
             new BikeRack { name = "Harbour", at = new Vector3(800f, 0.15f, 95f), rentals = 3 }, new BikeRack { name = "Marina", at = new Vector3(665f, 0.03f, 127f), rentals = 2 },
             new BikeRack { name = "Racetrack", at = new Vector3(740f, 0.03f, -412f), rentals = 2 }
         };
 
         public static readonly BikeShed[] Sheds =
         {
-            new BikeShed { name = "Town hall square", at = new Vector3(-26f, 0.15f, 66.1f) }, new BikeShed { name = "Zonnekade", at = new Vector3(540f, 0f, 24f), yaw = 180f },
+            new BikeShed { name = "Town hall square", at = new Vector3(-26f, 0.15f, 66.1f) }, new BikeShed { name = "Zonnekade", at = new Vector3(531f, 0f, 37f), yaw = 270f },
             new BikeShed { name = "Harbour", at = new Vector3(805.5f, 0.15f, 97f), yaw = 180f }, new BikeShed { name = "Parkweg", at = new Vector3(120f, 0f, -86f), yaw = 180f }
         };
 
