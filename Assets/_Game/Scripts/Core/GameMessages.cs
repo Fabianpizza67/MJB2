@@ -21,6 +21,7 @@ namespace CityGame.Core
             {
                 return;
             }
+            text = InputLabels.Fill(text);
             Texts[next] = text;
             Times[next] = Time.unscaledTime;
             next = (next + 1) % Capacity;

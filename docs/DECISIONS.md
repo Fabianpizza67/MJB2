@@ -3970,3 +3970,14 @@ Live since 30 December 2026 as build 29. Protocol 31 stays, migration 043 is new
 - **Nobody else can get it**: it cannot be given, stored, thrown, destroyed or stolen. Dropping it (G, twice) still loses it, as before.
 - The C key on foot is free now. **D-pad up** on a controller, which did the same, takes the next thing out of the pockets: a controller had no
   other way to hold the card (or anything else).
+
+### Part 8 - The Help app
+- The app "Welcome" is called "Help" now. Its id in the database stays `welcome`, so it stays on every phone where it was.
+- **On the screen or in the app?** Everything that says what to *do* is in the Help app: the first hour, the farm, jobs, freight, towing, patients, 112 calls, picking somebody up, the way to a home. On the
+  screen stays only what is *running* and has to be seen now: the meter of a pump or a ride, the clock of a test drive, a driving test, a race, the basket, the time in a cell, what the police do, a load that gets warm. Those are not tasks.
+- **Columns of light**: at work the marker stays, because E at the marker is the work. For hints that nobody asked for (first hour, farm) it only comes after "Show me where" in the Help app or the Fields app. "Hide columns of light" puts
+  the others away too, apart from those where E does something.
+- The messages "Done: ..." of the first hour are gone as well; the list in the app ticks itself.
+- **Help pages**: twelve, made by the server out of its own settings, so prices and times are those of this server also after a change in F10. The keys on them are filled in on the computer of the player,
+  with their own bindings, and also for a controller and a steering wheel. A test checks that every action of the controls is on a page.
+- The protection of new players is not mentioned anywhere, as asked in part 5.

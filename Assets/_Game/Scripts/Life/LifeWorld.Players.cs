@@ -15,6 +15,11 @@ namespace CityGame.Life
         public float idle;
         public int heldSlot = -1;
         public bool toldCard;
+
+        /// <summary>Asked for in the Help app: a column of light at the next thing of the first hour, of the farm, and none at places that only have to be reached.</summary>
+        public bool wayFirst;
+        public bool wayFarm;
+        public bool noColumns;
         public bool handsUp;
         public bool cuffed;
 

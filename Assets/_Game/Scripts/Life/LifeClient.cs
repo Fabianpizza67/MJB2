@@ -66,7 +66,13 @@ namespace CityGame.Life
                 case LifeView.Items: Pack = JsonUtility.FromJson<ItemsView>(json); break;
                 case LifeView.Needs: Needs = JsonUtility.FromJson<NeedsView>(json); break;
                 case LifeView.Task:
+                    TaskView before = Task;
                     Task = JsonUtility.FromJson<TaskView>(json);
+                    if (!Same(before.todo, Task.todo))
+                    {
+                        // The list in the Help app may be open.
+                        PhoneChanged?.Invoke();
+                    }
                     Voice.VoiceClient.RadioAllowed = Task.radio;
                     break;
                 case LifeView.Phone: PhoneChanged?.Invoke(); break;
@@ -79,6 +85,16 @@ namespace CityGame.Life
             Updated?.Invoke();
         }
 
+        private static bool Same(List<string> a, List<string> b)
+        {
+            bool same = a.Count == b.Count;
+            for (int i = 0; same && i < a.Count; i++)
+            {
+                same = a[i] == b[i];
+            }
+            return same;
+        }
+
         public static void Answer(string text)
         {
             waitUntil = 0f;
@@ -89,9 +105,21 @@ namespace CityGame.Life
             }
         }
 
+        /// <summary>Pages of the server name an action, like {Player/Interact}; here it becomes the key that this player uses for it.</summary>
+        private static void FillKeys(MenuPage page)
+        {
+            page.text = InputLabels.Fill(page.text);
+            page.answer = InputLabels.Fill(page.answer);
+            for (int i = 0; i < page.rows.Count; i++)
+            {
+                page.rows[i].text = InputLabels.Fill(page.rows[i].text);
+            }
+        }
+
         public static void ShowPage(bool phone, MenuPage page)
         {
             waitUntil = 0f;
+            FillKeys(page);
             PageCame?.Invoke(phone, page);
         }
 

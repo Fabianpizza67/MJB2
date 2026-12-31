@@ -27,10 +27,7 @@ namespace CityGame.Farms
         }
 
         /// <summary>Who put the help away, until the server starts again.</summary>
-        private readonly HashSet<long> quiet = new HashSet<long>();
 
-        /// <summary>This person does not want to see what to do next.</summary>
-        public bool Quiet(long owner) => quiet.Contains(owner);
         private readonly Dictionary<long, string> shownStep = new Dictionary<long, string>();
         private readonly Dictionary<long, (string text, double at)> said = new Dictionary<long, (string, double)>();
         private double nextGuide;
@@ -74,16 +71,16 @@ namespace CityGame.Farms
 
         // ---------------------------------------------------------------- the next step
 
-        /// <summary>The line in the corner. Whatever somebody is busy with already goes first.</summary>
+        /// <summary>For the Help app. The way is only shown to who asked for it there or in the Fields app.</summary>
         public void FillTask(LifePlayer player, TaskView view)
         {
-            FarmStep? step = view.text.Length == 0 && !view.marker ? NextStep(player) : null;
+            FarmStep? step = NextStep(player);
             if (!step.HasValue)
             {
                 return;
             }
-            view.text = step.Value.text;
-            if (step.Value.place.HasValue)
+            view.Todo(step.Value.text);
+            if (step.Value.place.HasValue && player.wayFarm && !view.marker)
             {
                 view.marker = true;
                 view.x = step.Value.place.Value.x;
@@ -96,7 +93,7 @@ namespace CityGame.Farms
         public FarmStep? NextStep(LifePlayer player)
         {
             Vector3? here = life.Where(player.client);
-            if (!here.HasValue || quiet.Contains(player.owner))
+            if (!here.HasValue)
             {
                 return null;
             }
@@ -147,7 +144,7 @@ namespace CityGame.Farms
                     best = sign;
                 }
             }
-            return best.HasValue ? new FarmStep { text = "Rent a field for " + c.name + ": walk up to the post of a free field in the polder and press E.", place = best } : (FarmStep?)null;
+            return best.HasValue ? new FarmStep { text = "Rent a field for " + c.name + ": walk up to the post of a free field in the polder and press {Player/Interact}.", place = best } : (FarmStep?)null;
         }
 
         /// <summary>What a field needs from this player. A lower rank is more urgent.</summary>
@@ -167,14 +164,14 @@ namespace CityGame.Farms
                 if (crop.kind == "tree")
                 {
                     int tree = First(f, CellState.Sown, PolderPlan.Trees);
-                    return tree < 0 ? (FarmStep?)null : new FarmStep { text = "Pick the " + crop.id + "s on " + name + ": walk up to a tree and press E.", place = PolderPlan.Tree(f.index, tree) };
+                    return tree < 0 ? (FarmStep?)null : new FarmStep { text = "Pick the " + crop.id + "s on " + name + ": walk up to a tree and press {Player/Interact}.", place = PolderPlan.Tree(f.index, tree) };
                 }
                 return WithTractor(player, c, f, FarmTool.Harvest, "Harvest " + name + ": " + f.Count(CellState.Sown) + " squares to go.", here, s => s == CellState.Sown);
             }
             rank = 1;
             if (crop != null && crop.kind == "animal" && !(f.fed.HasValue && f.fed.Value > life.Now()))
             {
-                return new FarmStep { text = "The " + crop.id + "s on " + name + " are hungry: feed them at the post of the field (E).", place = sign };
+                return new FarmStep { text = "The " + crop.id + "s on " + name + " are hungry: feed them at the post of the field ({Player/Interact}).", place = sign };
             }
             rank = 2;
             if (crop != null && crop.kind == "crop" && f.seeds > 0 && !helped)
@@ -190,11 +187,11 @@ namespace CityGame.Farms
             {
                 return new FarmStep
                 {
-                    text = f.Stored + " pieces wait at the post of " + name + ". Press E there to pack a crate or fill your pockets. The harbour, bakeries and restaurants buy them.", place = sign
+                    text = f.Stored + " pieces wait at the post of " + name + ". Press {Player/Interact} there to pack a crate or fill your pockets. The harbour, bakeries and restaurants buy them.", place = sign
                 };
             }
             rank = 4;
-            return crop == null ? new FarmStep { text = "Choose what grows on " + name + ": press E at its post.", place = sign } : (FarmStep?)null;
+            return crop == null ? new FarmStep { text = "Choose what grows on " + name + ": press {Player/Interact} at its post.", place = sign } : (FarmStep?)null;
         }
 
         private FarmStep? WithTractor(LifePlayer player, Company c, FarmField f, FarmTool tool, string work, Vector3 here, Func<CellState, bool> todo)
@@ -256,20 +253,26 @@ namespace CityGame.Farms
             }
         }
 
-        private void QuietRow(MenuPage page, LifePlayer player)
+        private void WayRow(MenuPage page, LifePlayer player)
         {
-            page.Button(quiet.Contains(player.owner) ? "Show what to do next in the corner of the screen" : "Hide what to do next in the corner of the screen", "guide");
+            page.Button(player.wayFarm ? "Stop showing the way" : "Show me where, with a column of light", "guide");
         }
 
-        private string SwitchGuide(LifePlayer player)
+        /// <summary>In the Help app, under the things to do: only when the next step of the farm is at a place.</summary>
+        public void HelpRow(LifePlayer player, MenuPage page)
         {
-            bool on = !quiet.Add(player.owner);
-            if (on)
+            FarmStep? next = NextStep(player);
+            if (next.HasValue && next.Value.place.HasValue)
             {
-                quiet.Remove(player.owner);
+                page.Button(player.wayFarm ? "Stop showing the way for the farm" : "Farm: show me where, with a column of light", "wayfarm");
             }
+        }
+
+        public string SwitchWay(LifePlayer player)
+        {
+            player.wayFarm = !player.wayFarm;
             life.Notify(player.owner, LifeView.Task);
-            return on ? "What to do next is in the corner of the screen again." : "Hidden.";
+            return player.wayFarm ? "A column of light shows the place." : "Hidden.";
         }
 
         // ---------------------------------------------------------------- why nothing happens

@@ -28,7 +28,9 @@ namespace CityGame.Life.EditorTools
                 rig.Join(Ann, Bob);
                 Check(rides == 1 && rig.life.NextStep(ann) == 0 && rig.life.NextStep(2) == -1, "a new player arrives by ferry, somebody who was here before does not");
                 rig.life.Arrived(Ann);
-                Check(rig.life.TaskOf(ann).text.Contains("town hall") && rig.life.TaskOf(ann).marker && rig.life.TaskOf(2).text.Length == 0, "the way to the town hall is shown");
+                Check(rig.life.TaskOf(ann).todo[0].Contains("town hall") && rig.life.TaskOf(ann).text.Length == 0 && !rig.life.TaskOf(ann).marker && rig.life.TaskOf(2).todo.Count == 0, "the first thing to do is in the Help app and not on the screen");
+                rig.Choose(Ann, "welcome", "Show me where");
+                Check(rig.life.TaskOf(ann).marker, "the way to the town hall is shown to who asks for it");
                 rig.desk = DeskKind.CafeCounter;
                 rig.Choose(Ann, "cafe", "Coffee");
                 rig.Pass(1f);
@@ -38,9 +40,9 @@ namespace CityGame.Life.EditorTools
                 rig.desk = DeskKind.Atm;
                 rig.Pass(1f);
                 Check(rig.life.NextStep(ann) == 3, "the desk and a bank machine too");
-                rig.Choose(Ann, "welcome", "Do not show");
-                Check(rig.life.NextStep(ann) == -1 && rig.life.TaskOf(ann).text.Length == 0, "the way can be hidden");
-                rig.Choose(Ann, "welcome", "Show the way");
+                rig.Choose(Ann, "welcome", "Put this list away");
+                Check(rig.life.NextStep(ann) == -1 && rig.life.TaskOf(ann).todo.Count == 0 && !rig.life.TaskOf(ann).marker, "the list can be put away");
+                rig.Choose(Ann, "welcome", "Show the list");
                 rig.life.Leave(Ann);
                 Flush(queue);
                 LifeRig again = new LifeRig(null, store.LoadLife());

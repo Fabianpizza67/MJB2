@@ -164,11 +164,15 @@ namespace CityGame.Life
         [NonSerialized] public float came;
     }
 
-    /// <summary>What somebody is doing now, for the corner of the screen, and the place to go to.</summary>
+    /// <summary>What goes on now, for the corner of the screen, what there is to do, for the Help app, and the place to go to.</summary>
     [Serializable]
     public sealed class TaskView
     {
+        /// <summary>Only what is running and has to be seen now: a clock, a meter, the police. Never something to do.</summary>
         public string text = string.Empty;
+
+        /// <summary>Things to do. They are in the Help app and never on the screen.</summary>
+        public List<string> todo = new List<string>();
         public bool marker;
         public float x;
         public float y;
@@ -186,5 +190,15 @@ namespace CityGame.Life
 
         /// <summary>At work as a bus driver.</summary>
         public bool drives;
+
+        public void Say(string line)
+        {
+            text += (text.Length > 0 ? "\n" : string.Empty) + line;
+        }
+
+        public void Todo(string task)
+        {
+            todo.Add(task);
+        }
     }
 }

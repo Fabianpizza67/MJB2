@@ -242,7 +242,7 @@ namespace CityGame.Housing
             view.x = at.x;
             view.y = at.y;
             view.z = at.z;
-            view.text += (view.text.Length > 0 ? "\n" : string.Empty) + "To " + HomeBook.Address(number);
+            view.Todo("Go to " + HomeBook.Address(number) + ".");
         }
 
         public void Leave(LifePlayer player)

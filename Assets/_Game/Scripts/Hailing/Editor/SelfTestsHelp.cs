@@ -64,7 +64,7 @@ namespace CityGame.Hailing.EditorTools
             rig.life.BeginDuty(rig.life.Player(Bob), Jobs.Police, 0);
             rig.Choose(Ann, "emergency", "Police");
             TaskView bob = Task(rig, Bob);
-            Check(sent.Count == 1 && bob.marker && Mathf.Abs(bob.x - 50f) < 0.1f && bob.text.Contains("Ann"), "an officer at work sees the place instead: " + bob.text);
+            Check(sent.Count == 1 && bob.marker && Mathf.Abs(bob.x - 50f) < 0.1f && bob.todo.Exists(t => t.Contains("Ann")), "an officer at work sees the place instead: " + string.Join(" ", bob.todo));
             Check(!Task(rig, Cor).marker && !rig.Read(Cor, "emergency").Contains("Ann"), "nobody else sees it");
             rig.places[Bob] = new Vector3(55f, 0f, 20f);
             rig.Pass(1f);

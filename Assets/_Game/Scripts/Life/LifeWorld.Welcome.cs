@@ -65,7 +65,7 @@ namespace CityGame.Life
             {
                 firstHours[r.Long(0)] = new FirstHour { steps = r.Int(1), arrived = r.Bool(2), started = r.Time(3) ?? DateTime.UtcNow };
             }
-            AddMenu("welcome", null, WelcomePage, WelcomeAct);
+            LoadHelp();
         }
 
         private void WelcomeJoin(LifePlayer player)
@@ -99,7 +99,7 @@ namespace CityGame.Life
             {
                 hour.arrived = true;
                 SaveFirstHour(player.owner, hour);
-                Tell(clientId, "Welcome! The Welcome app on your phone has a few things to do first.");
+                Tell(clientId, "Welcome! The Help app on your phone ({Phone/OpenPhone}) has a few things to do first, and explains how everything works.");
                 string bike = Bikes.GiveOld(player.owner, Where(clientId) ?? UnityEngine.Vector3.zero);
                 if (bike != null)
                 {
@@ -135,10 +135,6 @@ namespace CityGame.Life
             }
             hour.steps |= 1 << step;
             SaveFirstHour(player.owner, hour);
-            if ((hour.steps & 1 << AwayBit) == 0)
-            {
-                Tell(player.client, NextStep(player.owner) < 0 ? "Done: " + Steps[step].text + ". That was everything. Enjoy the city!" : "Done: " + Steps[step].text + ".");
-            }
             Notify(player.owner, LifeView.Phone);
             Notify(player.owner, LifeView.Task);
         }
@@ -182,43 +178,47 @@ namespace CityGame.Life
         private void WelcomeTask(LifePlayer player, TaskView view)
         {
             int step = NextStep(player.owner);
-            if (step < 0 || view.marker || view.text.Length > 0)
+            if (step < 0)
             {
                 return;
             }
-            view.text = "First hour: " + Steps[step].text;
+            view.Todo("First hour: " + Steps[step].text + ". " + Steps[step].how);
             IslandBuilding place = IslandData.Current.Find(Steps[step].place);
-            if (place != null)
+            if (place != null && player.wayFirst && !view.marker)
             {
                 Mark(view, DoorOf(place), 0, string.Empty);
             }
         }
 
-        private MenuPage WelcomePage(LifePlayer player, string arg)
+        /// <summary>The list of the first hour on a page, until everything is done or it is put away.</summary>
+        private void FirstHourRows(LifePlayer player, MenuPage page)
         {
-            MenuPage page = new MenuPage { title = "Welcome" };
-            if (!firstHours.TryGetValue(player.owner, out FirstHour hour))
+            if (!firstHours.TryGetValue(player.owner, out FirstHour hour) || (hour.steps & 31) == 31)
             {
-                page.text = "You know your way around here. In the menu (Esc) you can watch the arrival by ferry again.";
-                return page;
-            }
-            page.text = "Good to have you here! These things help you on your way. They tick themselves.";
-            for (int i = 0; i < Steps.Length; i++)
-            {
-                page.Line(((hour.steps & 1 << i) != 0 ? "[x]  " : "[  ]  ") + Steps[i].text + ((hour.steps & 1 << i) != 0 ? string.Empty : "\n" + Steps[i].how));
+                return;
             }
             bool away = (hour.steps & 1 << AwayBit) != 0;
-            return NextStep(player.owner) >= 0 || away ? page.Button(away ? "Show the way again" : "Do not show the way", "away") : page;
+            for (int i = 0; i < Steps.Length && !away; i++)
+            {
+                bool done = (hour.steps & 1 << i) != 0;
+                page.Line((done ? "[x]  " : "[  ]  ") + Steps[i].text + (done ? string.Empty : "\n" + Steps[i].how));
+            }
+            if (!away)
+            {
+                page.Button(player.wayFirst ? "Stop showing the way" : "Show me where, with a column of light", "wayfirst");
+            }
+            page.Button(away ? "Show the list of my first hour" : "Put this list away", "away");
         }
 
-        private string WelcomeAct(LifePlayer player, string arg, string act, string typed)
+        private string FirstHourAct(LifePlayer player, string act)
         {
             if (act == "away" && firstHours.TryGetValue(player.owner, out FirstHour hour))
             {
                 hour.steps ^= 1 << AwayBit;
                 SaveFirstHour(player.owner, hour);
-                Notify(player.owner, LifeView.Task);
             }
+            player.wayFirst = act == "wayfirst" && !player.wayFirst;
+            Notify(player.owner, LifeView.Task);
             return null;
         }
     }

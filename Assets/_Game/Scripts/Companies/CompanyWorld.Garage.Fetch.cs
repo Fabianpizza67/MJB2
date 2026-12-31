@@ -128,7 +128,7 @@ namespace CityGame.Companies
                 return;
             }
             string text = StepText(t, car, c, out Vector3 place, out string prompt);
-            view.text += (view.text.Length > 0 ? "\n" : string.Empty) + text;
+            view.Todo(text);
             if (!view.marker)
             {
                 view.marker = true;

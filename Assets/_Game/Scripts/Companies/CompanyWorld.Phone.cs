@@ -433,14 +433,13 @@ namespace CityGame.Companies
         {
             Company work = OfDuty(player.duty);
             Basket basket = BasketOf(player.client);
-            string text = work != null ? "At work: " + work.name : string.Empty;
+            if (work != null)
+            {
+                view.Todo("At work: " + work.name + ".");
+            }
             if (basket != null)
             {
-                text += (text.Length > 0 ? "\n" : string.Empty) + "Basket: " + basket.Things + (basket.Things == 1 ? " thing, " : " things, ") + Money.Format(basket.Total) + ". Pay at the cash register.";
-            }
-            if (text.Length > 0)
-            {
-                view.text = view.text.Length > 0 ? view.text + "\n" + text : text;
+                view.Say("Basket: " + basket.Things + (basket.Things == 1 ? " thing, " : " things, ") + Money.Format(basket.Total) + ". Pay at the cash register.");
             }
         }
     }

@@ -11,8 +11,9 @@ namespace CityGame.Farms.EditorTools
         private static bool Says(LifeRig rig, string words, Vector3? place = null)
         {
             TaskView view = rig.life.TaskOf(1);
-            bool ok = view.text.Contains(words) && (!place.HasValue || view.marker && (new Vector3(view.x, 0f, view.z) - new Vector3(place.Value.x, 0f, place.Value.z)).magnitude < 0.1f);
-            Check(ok, "the corner says '" + words + "': " + view.text + (view.marker ? " at " + view.x + ", " + view.z : " without a place"));
+            string todo = string.Join("\n", view.todo);
+            bool ok = view.text.Length == 0 && todo.Contains(words) && (!place.HasValue || view.marker && (new Vector3(view.x, 0f, view.z) - new Vector3(place.Value.x, 0f, place.Value.z)).magnitude < 0.1f);
+            Check(ok, "the Help app says '" + words + "': " + todo + (view.marker ? " at " + view.x + ", " + view.z : " without a place"));
             return ok;
         }
 
@@ -21,9 +22,10 @@ namespace CityGame.Farms.EditorTools
             LifeRig rig = Open(out _, out Company c, out FarmWorld farms, "2");
             LifePlayer ann = rig.life.Player(Ann);
             Says(rig, "needs money");
+            ann.wayFarm = true;
             rig.life.Admin("Tester", "givecompany", new System.Collections.Generic.List<string> { c.id.ToString(), "500" });
             Says(rig, "Rent a field", PolderPlan.Sign(0));
-            Check(rig.life.TaskOf(2).text.Length == 0, "somebody without a farm is not asked anything");
+            Check(rig.life.TaskOf(2).todo.Count == 0, "somebody without a farm is not asked anything");
             farms.Rent(ann, c, 0);
             Says(rig, "Choose what grows", PolderPlan.Sign(0));
             farms.Choose(ann, farms.Field(0), "wheat");
@@ -55,7 +57,7 @@ namespace CityGame.Farms.EditorTools
             Says(rig, "Sow Field 1: 50 squares");
             Tractor(rig, farms, 0, FarmTool.Sow);
             Check(rig.told.Exists(t => t.Contains("is sown.") && t.Contains("ripe in about")), "sown: how long it takes");
-            Check(rig.life.TaskOf(1).text.Length == 0, "while it grows there is nothing to do: " + rig.life.TaskOf(1).text);
+            Check(rig.life.TaskOf(1).todo.Count == 0, "while it grows there is nothing to do");
             rig.Pass(5f);
             farms.SetTool(ann, FarmTool.Harvest);
             farms.Drive(Ann, square, 0f, 8f);
@@ -65,9 +67,11 @@ namespace CityGame.Farms.EditorTools
             Tractor(rig, farms, 0, FarmTool.Harvest);
             Check(rig.told.Exists(t => t.Contains("is harvested: 200 pieces")), "harvested: where it is and what to do with it");
             Says(rig, "200 pieces wait", PolderPlan.Sign(0));
-            rig.Choose(Ann, "farm", "Hide what to do");
-            Check(rig.life.TaskOf(1).text.Length == 0, "somebody can put the help away");
-            rig.Choose(Ann, "farm", "Show what to do");
+            Check(rig.Read(Ann, "welcome").Contains("200 pieces wait"), "the first page of the Help app has it");
+            rig.Choose(Ann, "farm", "Stop showing");
+            Check(!rig.life.TaskOf(1).marker, "the column of light can be put away");
+            rig.Choose(Ann, "welcome", "Farm: show me where");
+            Check(rig.life.TaskOf(1).marker, "and asked for in the Help app");
             Says(rig, "200 pieces wait");
         }
     }

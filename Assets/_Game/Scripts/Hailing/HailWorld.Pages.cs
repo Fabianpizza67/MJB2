@@ -178,7 +178,7 @@ namespace CityGame.Hailing
             {
                 if (Drives(player.owner))
                 {
-                    AddText(view, "You drive for others.");
+                    view.Todo("You drive for others. Orders come in the Rides app.");
                 }
                 return;
             }
@@ -192,11 +192,13 @@ namespace CityGame.Hailing
                 }
                 return;
             }
-            AddText(view, drives ? "Pick up " + life.NameOf(r.customer) + " at " + LifeWorld.PlaceName(r.from) + "." : r.driver != 0 ? life.NameOf(r.driver) + " comes to pick you up." : "Waiting for a driver.");
-            if (drives)
+            if (!drives)
             {
-                Point(view, r.from);
+                AddText(view, r.driver != 0 ? life.NameOf(r.driver) + " comes to pick you up." : "Waiting for a driver.");
+                return;
             }
+            view.Todo("Pick up " + life.NameOf(r.customer) + " at " + LifeWorld.PlaceName(r.from) + ".");
+            Point(view, r.from);
         }
 
         private static void AddText(TaskView view, string line)

@@ -46,7 +46,7 @@ namespace CityGame.Companies.EditorTools
             rig.life.TakeJob(2, Jobs.Port);
             Enter(rig, c, FittingKind.Register, Bob);
             rig.Choose(Bob, Key(c, FittingKind.Register), "Start working");
-            Check(rig.life.Player(Bob).duty == c.Duty && rig.life.TaskOf(2).text.Contains("At work: Anns Winkel"), "at work at the register");
+            Check(rig.life.Player(Bob).duty == c.Duty && rig.life.TaskOf(2).todo.Exists(t => t.Contains("At work: Anns Winkel")) && !rig.life.TaskOf(2).text.Contains("At work"), "at work at the register");
             for (int i = 0; i < 16; i++)
             {
                 rig.Pass(60f);

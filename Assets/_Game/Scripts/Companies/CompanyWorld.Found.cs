@@ -20,6 +20,22 @@ namespace CityGame.Companies
             life.AddMenu("cologo", AtOwnDesk, LogoPage, LogoAct);
         }
 
+        /// <summary>For the Help app: how a company works, with the numbers of now.</summary>
+        internal void HelpRules(MenuPage page)
+        {
+            page.Line("Start one at the company desk in the town hall for " + Money.Format(Rules.founding_cents) + ". Choose the kind, a name and a logo. There you also find the free buildings; the first rent is due at once.");
+            for (int i = 0; i < CompanyTypes.All.Length; i++)
+            {
+                page.Line(CompanyTypes.All[i].name + ": " + CompanyTypes.All[i].about);
+            }
+            page.Line("You run it with the Company app: prices, stock, people, vehicles and money. A company has its own bank account. Put money in it first; goods, rent and pay come out of it.");
+            page.Line("Goods come by the crate from the wholesale at the harbour, from other companies, or you make them yourself. Put them on the shelves or on the menu.");
+            page.Line("People of the town buy in shops too. They like fair prices, full shelves and good quality, and a new shop becomes known in about " + Rules.npc_known_after_days
+                + " days. While nobody of the company is online they come much less.");
+            page.Line("You can take on players: give them a role with rights and a daily wage. What you take out of the company is income; what you put in yourself comes back without tax.");
+            page.Line("When the rent is not paid for " + Rules.rent_unpaid_days + " days the building is lost.");
+        }
+
         private string AtDesk(LifePlayer player, string arg)
         {
             return life.CanReach(player.client, DeskKind.CompanyDesk) ? life.Blocked(player.client) : "Walk up to the company desk first.";

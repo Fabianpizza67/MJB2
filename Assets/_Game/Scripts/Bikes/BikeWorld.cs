@@ -329,7 +329,7 @@ namespace CityGame.Bikes
             BikeEntry b = RiddenBy(player.client);
             if (b != null && b.Rental && b.rider == player.client)
             {
-                view.text += (view.text.Length > 0 ? "\n" : string.Empty) + "Rental bike: leave it at any bike rack.";
+                view.Todo("Rental bike: leave it at any bike rack.");
             }
         }
     }

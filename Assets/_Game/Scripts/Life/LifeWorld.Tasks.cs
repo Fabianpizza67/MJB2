@@ -80,6 +80,8 @@ namespace CityGame.Life
             if (player != null)
             {
                 FillTask(player, view);
+                // Where E does something the marker stays: without it the work cannot be done.
+                view.marker &= !player.noColumns || view.prompt.Length > 0;
             }
             return view;
         }

@@ -49,6 +49,43 @@ namespace CityGame.Core
             return text;
         }
 
+        /// <summary>
+        /// Puts the player's own keys in a text: {Player/Interact} becomes the key, {all:Player/Interact} also the buttons of a controller and a steering
+        /// wheel when they have one for it.
+        /// </summary>
+        public static string Fill(string text)
+        {
+            int open = string.IsNullOrEmpty(text) ? -1 : text.IndexOf('{');
+            while (open >= 0)
+            {
+                int end = text.IndexOf('}', open);
+                if (end < 0)
+                {
+                    break;
+                }
+                string name = text.Substring(open + 1, end - open - 1);
+                bool all = name.StartsWith("all:", System.StringComparison.Ordinal);
+                name = all ? name.Substring(4) : name;
+                string keys = name.IndexOf('/') > 0 && name.IndexOf(' ') < 0 ? all ? All(name) : Key(name) : null;
+                if (keys != null)
+                {
+                    text = text.Substring(0, open) + keys + text.Substring(end + 1);
+                    end = open + keys.Length - 1;
+                }
+                open = end + 1 < text.Length ? text.IndexOf('{', end + 1) : -1;
+            }
+            return text;
+        }
+
+        private static string All(string action)
+        {
+            string text = Key(action);
+            string pad = Of(action, "Gamepad");
+            string wheel = Of(action, "Wheel");
+            text = pad == "-" ? text : (text == "-" ? string.Empty : text + ", ") + "controller " + pad;
+            return wheel == "-" ? text : (text == "-" ? string.Empty : text + ", ") + "wheel " + wheel;
+        }
+
         private static string Read(InputAction action, string group)
         {
             string text = string.Empty;

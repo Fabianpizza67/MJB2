@@ -78,7 +78,7 @@ namespace CityGame.Phones
             Life(Rides, "Rides", "ride", 0x3A7D5C, "Somebody drives you in their own car, or you drive others."),
             Life(Emergency, "112", "emergency", 0xB3322E, "Police or ambulance. 112 and 911 also work in the Phone app."),
             Life(Races, "Races", "races", 0x8E2D3A, "The racetrack: races, bets, records and your pit stop."),
-            Life(Welcome, "Welcome", "welcome", 0xD07A2E, "Your first hour in the city."),
+            Life(Welcome, "Help", "welcome", 0xD07A2E, "What you can do now, all the keys, and how the city works."),
             Fixed(Store, "App store", 0x5B55B8, "Add and remove apps."),
             Fixed(Settings, "Settings", 0x5A626B, "PIN, silent mode and display."),
             CarBrand("lindro", "Lindro", 0x7A4C86),

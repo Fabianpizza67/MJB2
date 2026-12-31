@@ -398,10 +398,10 @@ namespace CityGame.Life
             {
                 return;
             }
-            view.text = "At work: " + job.name;
+            string task;
             if (job.id == Jobs.Port)
             {
-                view.text += player.crate ? "\nBring the crate to bay " + (player.bay + 1) + "." : "\nTake a crate from the quay.";
+                task = player.crate ? "Bring the crate to bay " + (player.bay + 1) + "." : "Take a crate from the quay.";
                 if (player.crate)
                 {
                     Mark(view, BayAt(player.bay), PutCrate, "E: Put the crate down");
@@ -411,25 +411,19 @@ namespace CityGame.Life
                     Mark(view, CratePile, TakeCrate, "E: Pick up a crate");
                 }
             }
-            else if (job.id == Jobs.Courier)
+            else if (job.id == Jobs.Courier && player.parcels.Count > 0)
             {
-                if (player.parcels.Count == 0)
-                {
-                    view.text += "\nTake parcels at the counter of the post office.";
-                    return;
-                }
                 IslandBuilding to = player.parcels[0];
-                view.text += "\nParcel for " + to.street + " " + to.number + " (" + player.parcels.Count + " left)";
+                task = "Parcel for " + to.street + " " + to.number + " (" + player.parcels.Count + " left).";
                 Mark(view, DoorOf(to), Deliver, "E: Deliver the parcel");
             }
-            else if (job.id == Jobs.Bus)
+            else
             {
-                view.text += Transit.BusOf(player.client, out int place) != null && place == 0 ? "\nDrive line 1 by the timetable." : "\nTake over a bus at a stop of line 1.";
+                task = job.id == Jobs.Courier ? "Take parcels at the counter of the post office."
+                    : job.id == Jobs.Bus ? (Transit.BusOf(player.client, out int place) != null && place == 0 ? "Drive line 1 by the timetable." : "Take over a bus at a stop of line 1.")
+                    : job.id == Jobs.Police ? "Calls and fines are on your tablet." : "Help the customers at the counter.";
             }
-            else if (job.id != Jobs.Police)
-            {
-                view.text += "\nHelp the customers at the counter.";
-            }
+            view.Todo("At work: " + job.name + ". " + task);
         }
     }
 }

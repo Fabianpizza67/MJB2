@@ -23,6 +23,7 @@ namespace CityGame.Life.EditorTools
             Law();
             Welcome();
             IdCard();
+            Help();
             Stability();
         }
 

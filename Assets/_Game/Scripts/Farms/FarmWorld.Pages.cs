@@ -240,16 +240,16 @@ namespace CityGame.Farms
             FarmStep? next = NextStep(player);
             if (next.HasValue)
             {
-                page.Line("Next: " + next.Value.text + (next.Value.place.HasValue ? " A column of light shows the place." : string.Empty));
+                page.Line("Next: " + next.Value.text + (next.Value.place.HasValue && player.wayFarm ? " A column of light shows the place." : string.Empty));
             }
             ToolRows(page, player);
-            QuietRow(page, player);
+            WayRow(page, player);
             return page;
         }
 
         private string ListAct(LifePlayer player, string act)
         {
-            return act == "guide" ? SwitchGuide(player) : act.StartsWith("tool ", StringComparison.Ordinal) ? ToolAct(player, act) : null;
+            return act == "guide" ? SwitchWay(player) : act.StartsWith("tool ", StringComparison.Ordinal) ? ToolAct(player, act) : null;
         }
 
         // ---------------------------------------------------------------- admins

@@ -220,12 +220,12 @@ namespace CityGame.Medical
                 {
                     nearest = far;
                     place = t.At;
-                    text = t.bed >= 0 ? t.name + " is in " + BedName(t.bed) + "." : t.car != null ? t.name + " is in your ambulance. Drive to the hospital." : t.name + " fell at " + LifeWorld.PlaceName(place) + ". Press Q next to them.";
+                    text = t.bed >= 0 ? t.name + " is in " + BedName(t.bed) + "." : t.car != null ? t.name + " is in your ambulance. Drive to the hospital." : t.name + " fell at " + LifeWorld.PlaceName(place) + ". Press {Player/PersonMenu} next to them.";
                 }
             }
             if (text == null)
             {
-                view.text += (view.text.Length > 0 ? "\n" : string.Empty) + "No patients now. You are ready for the next one.";
+                view.Todo("No patients now. You are ready for the next one.");
                 return;
             }
             Point(view, text + (waiting > 1 ? " " + (waiting - 1) + " more waiting." : string.Empty), place);
@@ -233,7 +233,7 @@ namespace CityGame.Medical
 
         private static void Point(TaskView view, string text, Vector3 at)
         {
-            view.text += (view.text.Length > 0 ? "\n" : string.Empty) + text;
+            view.Todo(text);
             if (!view.marker)
             {
                 view.marker = true;

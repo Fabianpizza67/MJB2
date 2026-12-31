@@ -90,7 +90,7 @@ namespace CityGame.Haulage
                 }
                 return head + LoadText(j, trailer, ref place, ref prompt);
             }
-            string warm = j.cargo.look == 2 && j.InTrailer > 0 && !Cold(trailer, j) ? "It is getting warm! " + (DoorsOpen(trailer) ? "Close the back doors. " : "Switch the cooling on (E at the trailer). ") : string.Empty;
+            string warm = Warms(j, trailer) ? "It is getting warm! " + (DoorsOpen(trailer) ? "Close the back doors. " : "Switch the cooling on (E at the trailer). ") : string.Empty;
             if (!AtPlace(j, trailer))
             {
                 place = coupled ? j.place.at : at;
@@ -571,6 +571,12 @@ namespace CityGame.Haulage
             return j.cooling ? "The cooling hums. Keep the back doors closed." : "The cooling is off.";
         }
 
+        /// <summary>Food in a trailer that does not cool.</summary>
+        private bool Warms(HaulJob j, VehicleEntry trailer)
+        {
+            return j.Unloading && !j.Stolen && j.cargo.look == 2 && j.InTrailer > 0 && !Cold(trailer, j);
+        }
+
         public void FillTask(LifePlayer player, TaskView view)
         {
             HaulJob j = JobOf(player.owner);
@@ -581,7 +587,15 @@ namespace CityGame.Haulage
                 return;
             }
             string text = TextOf(j, trailer, player, out Vector3 place, out string prompt);
-            view.text += (view.text.Length > 0 ? "\n" : string.Empty) + text;
+            view.Todo(text);
+            if (j.hose && !j.Unloading)
+            {
+                view.Say("Filling: " + j.loaded + "%. Do not drive off.");
+            }
+            if (Warms(j, trailer))
+            {
+                view.Say("The load is getting warm!");
+            }
             if (!view.marker)
             {
                 view.marker = true;

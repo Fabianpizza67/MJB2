@@ -385,7 +385,7 @@ namespace CityGame.Emergency
             {
                 return;
             }
-            view.text += (view.text.Length > 0 ? "\n" : string.Empty) + "112: " + life.NameOf(best.caller) + " at " + LifeWorld.PlaceName(best.at) + ".";
+            view.Todo("112: " + life.NameOf(best.caller) + " at " + LifeWorld.PlaceName(best.at) + ".");
             view.marker = true;
             view.spot = 0;
             view.prompt = string.Empty;

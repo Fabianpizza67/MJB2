@@ -76,7 +76,7 @@ namespace CityGame.Freight
             {
                 return;
             }
-            view.text += (view.text.Length > 0 ? "\n" : string.Empty) + step.Value.text;
+            view.Todo(step.Value.text);
             if (step.Value.place.HasValue && !view.marker)
             {
                 view.marker = true;
@@ -92,7 +92,10 @@ namespace CityGame.Freight
         public void FillNews(LifePlayer player, TaskView view)
         {
             string news = News(player);
-            view.text += (view.text.Length > 0 && news.Length > 0 ? "\n" : string.Empty) + news;
+            if (news.Length > 0)
+            {
+                view.Todo(news);
+            }
         }
 
         /// <summary>E at the marker. The step is worked out again here, so nobody does something that is not there any more.</summary>
@@ -197,7 +200,7 @@ namespace CityGame.Freight
         public FreightStep? StepOf(LifePlayer player)
         {
             Vector3? here = life.Where(player.client);
-            if (!here.HasValue || life.Farms.Quiet(player.owner))
+            if (!here.HasValue)
             {
                 return null;
             }
@@ -408,10 +411,6 @@ namespace CityGame.Freight
         /// <summary>One line about orders that others work on, for the buyer and the supplier.</summary>
         private string News(LifePlayer player)
         {
-            if (life.Farms.Quiet(player.owner))
-            {
-                return string.Empty;
-            }
             foreach (FreightOrder f in orders.Values)
             {
                 Company buyer = Companies.Find(f.buyer);
