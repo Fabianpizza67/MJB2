@@ -106,15 +106,21 @@ namespace CityGame.Life.UI
             float width = area.width - 2f * Pad;
             float answerTall = Tall(ui, page.answer, width);
             float textTall = Tall(ui, page.text, width);
-            float total = 20f + textTall + answerTall + (page.input.Length > 0 ? 50f : 0f);
+            float pictureTall = page.picture > 0 ? width + 8f : 0f;
+            float total = 20f + pictureTall + textTall + answerTall + (page.input.Length > 0 ? 50f : 0f);
             for (int i = 0; i < page.rows.Count; i++)
             {
-                total += page.rows[i].act.Length > 0 ? buttonRow : Tall(ui, page.rows[i].text, width);
+                total += page.rows[i].act.Length > 0 ? RowTall(page.rows[i]) : Tall(ui, page.rows[i].text, width);
             }
             scroll = ui.BeginList(area, scroll, total);
             float y = 8f;
             Text(ui, ref y, width, page.answer, answerTall, ui.Theme.accent);
             Text(ui, ref y, width, page.text, textTall, ui.Theme.text);
+            if (pictureTall > 0f)
+            {
+                GUI.DrawTexture(new Rect(Pad, y, width, width), CityGame.Pictures.PictureClient.Get(page.picture), ScaleMode.ScaleToFit, true);
+                y += pictureTall;
+            }
             if (page.input.Length > 0)
             {
                 typed = ui.Field(field, new Rect(Pad, y, width, 40f), typed, 60, page.input);
@@ -129,11 +135,20 @@ namespace CityGame.Life.UI
                     Text(ui, ref y, width, row.text, Tall(ui, row.text, width), ui.Theme.text);
                     continue;
                 }
-                if (ui.Near(y, buttonRow) && ui.Button(new Rect(Pad, y, width, buttonRow - Gap), sureOf == i ? "Sure?  " + row.text : row.text, sureOf == i))
+                float tall = RowTall(row);
+                float side = row.picture > 0 ? tall : 0f;
+                if (ui.Near(y, tall))
                 {
-                    chosen = i;
+                    if (side > 0f)
+                    {
+                        GUI.DrawTexture(new Rect(Pad, y, side - Gap, side - Gap), CityGame.Pictures.PictureClient.Get(row.picture), ScaleMode.ScaleToFit, true);
+                    }
+                    if (ui.Button(new Rect(Pad + side, y, width - side, tall - Gap), sureOf == i ? "Sure?  " + row.text : row.text, sureOf == i))
+                    {
+                        chosen = i;
+                    }
                 }
-                y += buttonRow;
+                y += tall;
             }
             ui.EndList();
             if (chosen < 0)
@@ -146,7 +161,17 @@ namespace CityGame.Life.UI
                 return;
             }
             sureOf = -1;
+            if (CityGame.Pictures.UI.ClientActs.Run(page.rows[chosen].act, page.key, true))
+            {
+                return;
+            }
             LifeNet.Instance?.Choose(true, page, page.rows[chosen].act, typed);
+        }
+
+        /// <summary>A row with a picture is higher, so that there is something to see.</summary>
+        private float RowTall(MenuRow row)
+        {
+            return row.picture > 0 ? buttonRow * 1.5f : buttonRow;
         }
 
         private static float Tall(PhoneUi ui, string text, float width)

@@ -204,6 +204,19 @@ namespace CityGame.Phones.UI
                     CutLine(31, 18, 35, 12, 1.4f);
                     CutLine(35, 12, 44, 16, 1.4f);
                     break;
+                case "picture":
+                    Box(7, 10, 57, 54, 3);
+                    CutBox(12, 15, 52, 49);
+                    for (int row = 0; row < 16; row++)
+                    {
+                        Box(13 + row * 0.8f, 16 + row, 41 - row * 0.8f, 17 + row, 0);
+                    }
+                    for (int row = 0; row < 10; row++)
+                    {
+                        Box(33 + row, 16 + row, 51 - row, 17 + row, 0);
+                    }
+                    Disc(43, 40, 5);
+                    break;
                 case "aidkit":
                     Box(8, 12, 56, 46, 5);
                     Line(24, 50, 40, 50, 3);

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using CityGame.Core;
 using CityGame.Furniture;
+using CityGame.Pictures.Scene;
 using CityGame.World.Interiors;
 using CityGame.World.Island;
 using UnityEngine;
@@ -21,6 +22,7 @@ namespace CityGame.Housing.Scene
             public Transform room;
             public GameObject solid;
             public GameObject seen;
+            public PictureHangers pictures;
             public Task<CityMesh> work;
             public bool moved;
             public bool changed;
@@ -200,6 +202,7 @@ namespace CityGame.Housing.Scene
             {
                 f.triangles = mesh.triangles.Count / 3;
                 f.seen = IslandWorld.MeshObject(f.room, "Furniture", mesh.ToMesh("Furniture"), IslandWorld.Material, false);
+                f.pictures = PictureHangers.Show(f.room, mesh.pictures);
             }
         }
 
@@ -209,6 +212,11 @@ namespace CityGame.Housing.Scene
             {
                 IslandWorld.Free(f.seen);
                 f.seen = null;
+            }
+            if (f.pictures != null)
+            {
+                Object.Destroy(f.pictures.gameObject);
+                f.pictures = null;
             }
         }
 

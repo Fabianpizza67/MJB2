@@ -22,6 +22,7 @@ namespace CityGame.Housing
             AddKitchenMenus();
             AddBreakMenu();
             AddBoxMenus();
+            ConnectPictures();
         }
 
         private string MayFurnish(LifePlayer player, string arg)
@@ -180,7 +181,11 @@ namespace CityGame.Housing
         private MenuPage PlainPage(LifePlayer player, HomePiece p, FurnitureDesign d)
         {
             MenuPage page = new MenuPage { title = FurnitureBook.NameOf(p.item) };
-            if (d.kind == "music")
+            if (d.kind == "picture")
+            {
+                PictureRows(player, p, page);
+            }
+            else if (d.kind == "music")
             {
                 page.text = p.tune > 0 ? "You hear: " + Tunes[p.tune - 1] + "." : "It is quiet.";
                 for (int i = 0; i < Tunes.Length; i++)

@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Threading.Tasks;
+using CityGame.Life;
 using CityGame.Phones;
 using CityGame.Server;
 using UnityEngine;
@@ -91,6 +92,7 @@ namespace CityGame.Network.Server
             status.tick_ms = host.Health.AverageTickMs;
             status.worst_tick_ms = host.Health.WorstTickMs;
             status.target_tick_rate = Application.targetFrameRate;
+            status.pictures_reported = LifeWorld.Current != null ? LifeWorld.Current.Pictures.Waiting().Count : 0;
             status.reports_open = PhoneService.Exists ? PhoneService.Current.OpenReports().Count : 0;
         }
 
@@ -156,6 +158,30 @@ namespace CityGame.Network.Server
             }
             Log(AdminDevices.LogName, "clearreport " + id);
             return "The report is dealt with.";
+        }
+
+        public List<AdminAppPicture> AppPictures()
+        {
+            List<AdminAppPicture> rows = new List<AdminAppPicture>();
+            LifeWorld life = LifeWorld.Current;
+            if (life != null)
+            {
+                foreach (CityGame.Pictures.Picture p in life.Pictures.Waiting())
+                {
+                    rows.Add(new AdminAppPicture
+                    {
+                        id = p.id, name = p.name, owner = life.Person(p.owner).username, reporter = life.Person(p.reporter).username, design = p.kind == CityGame.Pictures.PictureKind.Design,
+                        at = p.reportedAt.HasValue ? p.reportedAt.Value.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture) : string.Empty
+                    });
+                }
+            }
+            return rows;
+        }
+
+        public string AppJudgePicture(long id, bool keep)
+        {
+            LifeWorld life = LifeWorld.Current;
+            return life == null ? "The world is not running." : keep ? life.Pictures.KeepIt(AdminDevices.LogName, id) ?? "Everybody sees this picture again." : life.Pictures.Remove(AdminDevices.LogName, id) ?? "This picture is gone for good.";
         }
 
         public async Task<string> AppCommand(string line)

@@ -112,6 +112,7 @@ namespace CityGame.Life
                 LifeClient.Clear();
                 Scene.DroppedItems.Clear();
                 CityGame.Crime.Scene.BrokenScene.Clear();
+                CityGame.Pictures.PictureClient.Clear();
                 ForgetShops();
             }
         }

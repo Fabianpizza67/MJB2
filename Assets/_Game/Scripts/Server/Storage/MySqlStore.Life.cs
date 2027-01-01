@@ -52,6 +52,29 @@ namespace CityGame.Server
             });
         }
 
+        public byte[] LoadPictureData(long id)
+        {
+            return Run(connection =>
+            {
+                using (MySqlCommand command = Command(connection, null, "SELECT data FROM picture_data WHERE picture_id = @0", id))
+                {
+                    return command.ExecuteScalar() as byte[];
+                }
+            });
+        }
+
+        private static void ApplyPicture(MySqlConnection connection, MySqlTransaction transaction, PictureDataJob job)
+        {
+            if (job.data == null)
+            {
+                Execute(connection, transaction, "DELETE FROM picture_data WHERE picture_id = @0", job.id);
+            }
+            else
+            {
+                Execute(connection, transaction, "INSERT INTO picture_data (picture_id, data) VALUES (@0, @1) ON DUPLICATE KEY UPDATE data = @1", job.id, job.data);
+            }
+        }
+
         private static void ApplyLife(MySqlConnection connection, MySqlTransaction transaction, LifeJob job)
         {
             for (int i = 0; i < job.change.rows.Count; i++)

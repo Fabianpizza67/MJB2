@@ -39,6 +39,29 @@ namespace CityGame.Server
             }
         }
 
+        private readonly Dictionary<long, byte[]> pictures = new Dictionary<long, byte[]>();
+
+        public byte[] LoadPictureData(long id)
+        {
+            Ping();
+            lock (gate)
+            {
+                return pictures.TryGetValue(id, out byte[] data) ? data : null;
+            }
+        }
+
+        private void KeepPicture(PictureDataJob job)
+        {
+            if (job.data == null)
+            {
+                pictures.Remove(job.id);
+            }
+            else
+            {
+                pictures[job.id] = job.data;
+            }
+        }
+
         private static string KeyOf(RowChange row)
         {
             string key = string.Empty;

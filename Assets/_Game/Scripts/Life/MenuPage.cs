@@ -16,6 +16,9 @@ namespace CityGame.Life
         public bool sure;
         public string icon = string.Empty;
         public string colour = string.Empty;
+
+        /// <summary>The number of a picture of a player, drawn small before the text. 0: none.</summary>
+        public long picture;
     }
 
     /// <summary>A small page the server makes for one player: a shop, the job board, a fine. The client only shows it and says what was chosen.</summary>
@@ -30,6 +33,9 @@ namespace CityGame.Life
         /// <summary>What the last choice led to.</summary>
         public string answer = string.Empty;
         public List<MenuRow> rows = new List<MenuRow>();
+
+        /// <summary>A picture of a player, drawn large above the rows. 0: none.</summary>
+        public long picture;
 
         /// <summary>A line to type in, with this name. Its button is a row with an act that starts with "typed".</summary>
         public string input = string.Empty;

@@ -245,6 +245,10 @@ namespace CityGame.Life.UI
                 return;
             }
             sureOf = -1;
+            if (CityGame.Pictures.UI.ClientActs.Run(chosen.act, page.key, false))
+            {
+                return;
+            }
             if (LifeClient.Waiting && quiet)
             {
                 // The page is being asked for again just now: this goes out as soon as it is here.
@@ -288,7 +292,7 @@ namespace CityGame.Life.UI
             {
                 inner += RowHeight(page.rows[i]);
             }
-            float tall = Mathf.Min(most, 156f + textTall + inner + (page.input.Length > 0 ? 40f : 0f) + (page.bar > 0f ? TimingBar.Height : 0f) + WireBoard.HeightOf(page) + BodyScan.HeightOf(page) + MonitorScreen.HeightOf(page));
+            float tall = Mathf.Min(most, 156f + textTall + inner + (page.input.Length > 0 ? 40f : 0f) + (page.bar > 0f ? TimingBar.Height : 0f) + WireBoard.HeightOf(page) + BodyScan.HeightOf(page) + MonitorScreen.HeightOf(page) + PictureRow.HeightOf(page));
             Rect place = new Rect((Screen.width / scale - Width + mirror) * 0.5f, (Screen.height / scale - tall) * 0.5f, Width, tall);
             UiTheme.Panel(place, 14f);
             MirrorPane.Draw(place);
@@ -300,6 +304,7 @@ namespace CityGame.Life.UI
             {
                 GUILayout.Label(page.text, LifeUi.Text);
             }
+            PictureRow.Draw(page, Width - 40f);
             MonitorScreen.Draw(page);
             TimingBar.Draw(page);
             WireBoard.Draw(page);
@@ -315,7 +320,7 @@ namespace CityGame.Life.UI
                     continue;
                 }
                 string text = sureOf == i ? "Are you sure?   " + row.text : row.text;
-                bool icon = !string.IsNullOrEmpty(row.icon);
+                bool icon = !string.IsNullOrEmpty(row.icon) || row.picture > 0;
                 if (GUILayout.Button(icon ? "        " + text : text, i == focus ? LifeUi.ButtonFocus : LifeUi.Button, GUILayout.Height(34f)))
                 {
                     chosen = i;
@@ -323,8 +328,7 @@ namespace CityGame.Life.UI
                 if (icon && Event.current.type == EventType.Repaint)
                 {
                     Rect r = GUILayoutUtility.GetLastRect();
-                    ColorUtility.TryParseHtmlString(row.colour, out Color colour);
-                    LifeUi.Icon(new Rect(r.x + 8f, r.y + 4f, 26f, 26f), row.icon, LifeUi.OnCard(colour));
+                    PictureRow.Icon(new Rect(r.x + 8f, r.y + 4f, 26f, 26f), row);
                 }
             }
             GUILayout.EndScrollView();

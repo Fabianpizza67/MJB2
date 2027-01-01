@@ -122,6 +122,9 @@ namespace CityGame.Server
                     Log(LogKind.Admin, admin.at, LogLines.Admin(admin.at, admin.admin, admin.action));
                     KeepWarning(admin);
                     break;
+                case PictureDataJob picture:
+                    KeepPicture(picture);
+                    break;
                 case CharacterJob character:
                     ApplyCharacter(character);
                     break;

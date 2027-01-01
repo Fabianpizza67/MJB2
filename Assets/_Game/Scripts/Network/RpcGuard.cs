@@ -21,20 +21,22 @@ namespace CityGame.Network
             /// <summary>Camera reports: at most 4 per second.</summary>
             Report = 2,
             /// <summary>Admin panel requests.</summary>
-            Admin = 3
+            Admin = 3,
+            /// <summary>Parts of a picture, and asking for pictures.</summary>
+            Picture = 4
         }
 
         /// <summary>A client was disconnected for something the real game does not do: who and what.</summary>
         public static event Action<ulong, string> Suspicious;
 
         private const int MaxDropped = 400;
-        private static readonly float[] PerSecond = { 60f, 15f, 8f, 5f };
-        private static readonly float[] Burst = { 120f, 30f, 16f, 10f };
+        private static readonly float[] PerSecond = { 60f, 15f, 8f, 5f, 40f };
+        private static readonly float[] Burst = { 120f, 30f, 16f, 10f, 80f };
 
         private class Budget
         {
-            public readonly float[] tokens = { 120f, 30f, 16f, 10f };
-            public readonly float[] updatedAt = new float[4];
+            public readonly float[] tokens = { 120f, 30f, 16f, 10f, 80f };
+            public readonly float[] updatedAt = new float[5];
             public float dropped;
             public float droppedAt;
         }

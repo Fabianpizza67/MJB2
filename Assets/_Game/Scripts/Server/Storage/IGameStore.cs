@@ -211,6 +211,9 @@ namespace CityGame.Server
         /// <summary>Items, hunger, jobs, fines and everybody's name and money, read once when the server starts.</summary>
         CityGame.Life.LifeData LoadLife();
 
+        /// <summary>One picture of a player as it was made by the server, or null. Read one by one, when somebody wants to see it.</summary>
+        byte[] LoadPictureData(long id);
+
         /// <summary>All phone numbers, blocks and open reports, read once when the server starts.</summary>
         CityGame.Phones.PhoneDirectory LoadPhoneDirectory();
 

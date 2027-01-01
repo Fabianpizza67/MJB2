@@ -24,7 +24,8 @@ namespace CityGame.Housing
             {
                 HomePiece p = new HomePiece
                 {
-                    id = r.Long(0), number = r.Int(1), owner = r.Long(2), item = r.Text(3), x = r.Float(4), z = r.Float(5), turn = r.Int(6), state = (PieceState)r.Int(7), only = r.Long(8), due = r.Time(9)
+                    id = r.Long(0), number = r.Int(1), owner = r.Long(2), item = r.Text(3), x = r.Float(4), z = r.Float(5), turn = r.Int(6), state = (PieceState)r.Int(7), only = r.Long(8), due = r.Time(9),
+                    y = r.Float(10), colour = r.Int(11), cloth = r.Int(12), picture = r.Long(13), link = r.Long(14), on = r.Bool(15)
                 };
                 nextPiece = Math.Max(nextPiece, p.id + 1);
                 FurnitureDesign d = FurnitureBook.Of(p.item);
@@ -51,7 +52,7 @@ namespace CityGame.Housing
 
         private static void Write(LifeChange change, HomePiece p)
         {
-            change.Write(HousingTables.Pieces, p.id, p.number, p.owner, p.item, (double)p.x, (double)p.z, p.turn, (int)p.state, p.only, p.due);
+            change.Write(HousingTables.Pieces, p.id, p.number, p.owner, p.item, (double)p.x, (double)p.z, p.turn, (int)p.state, p.only, p.due, (double)p.y, p.colour, p.cloth, p.picture, p.link, p.on);
         }
 
         private static void WriteThing(LifeChange change, HomePiece p, int place)

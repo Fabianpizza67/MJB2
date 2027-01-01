@@ -63,6 +63,16 @@ namespace CityGame.Network.Server.EditorTools
                 return Said("clear " + id).Result;
             }
 
+            public List<AdminAppPicture> AppPictures()
+            {
+                return new List<AdminAppPicture> { new AdminAppPicture { id = 5, name = "a picture" }, new AdminAppPicture { id = 6 } };
+            }
+
+            public string AppJudgePicture(long id, bool keep)
+            {
+                return Said((keep ? "keep " : "remove ") + id).Result;
+            }
+
             public Task<string> AppCommand(string line)
             {
                 return Said("run " + line);
@@ -261,7 +271,9 @@ namespace CityGame.Network.Server.EditorTools
                 rig.Send("POST", "/admin/ban", new AdminAppRequest { name = "A", duration = "2d", reason = "b" }, token);
                 rig.Send("POST", "/admin/unban", new AdminAppRequest { name = "A" }, token);
                 rig.Send("POST", "/admin/reports/clear", new AdminAppRequest { id = 7 }, token);
-                Check(string.Join("|", rig.game.asked) == "kick A b c|ban A 2d b|unban A|clear 7", "the actions reach the game");
+                rig.Send("POST", "/admin/pictures/keep", new AdminAppRequest { id = 5 }, token);
+                rig.Send("POST", "/admin/pictures/remove", new AdminAppRequest { id = 6 }, token);
+                Check(string.Join("|", rig.game.asked) == "kick A b c|ban A 2d b|unban A|clear 7|keep 5|remove 6", "the actions reach the game");
                 Check(rig.Send("GET", "/admin/kick", null, token).status == 405 && rig.Send("GET", "/admin/none", null, token).status == 404, "wrong requests are refused");
 
                 AdminAppAnswer made = JsonUtility.FromJson<AdminAppAnswer>(rig.Send("POST", "/admin/invites/make", new AdminAppRequest { uses = "3", days = "2", note = "friends" }, token).json);

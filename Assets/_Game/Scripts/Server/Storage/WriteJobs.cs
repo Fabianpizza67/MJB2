@@ -146,6 +146,15 @@ namespace CityGame.Server
         public MoneyJob money;
     }
 
+    /// <summary>A picture of a player as the server made it.</summary>
+    public sealed class PictureDataJob : WriteJob
+    {
+        public long id;
+
+        /// <summary>Null = the picture goes away.</summary>
+        public byte[] data;
+    }
+
     /// <summary>Rows of daily life (items, jobs, fines, ...) and the money that belongs to them, stored as one unit.</summary>
     public sealed class LifeJob : WriteJob
     {

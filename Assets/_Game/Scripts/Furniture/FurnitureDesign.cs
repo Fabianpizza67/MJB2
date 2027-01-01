@@ -13,7 +13,7 @@ namespace CityGame.Furniture
         public string id;
         public string name;
 
-        /// <summary>"seat", "table", "bed", "closet", "fridge", "safe", "lamp", "music", "decor", or "box" for a moving box.</summary>
+        /// <summary>"seat", "table", "bed", "closet", "fridge", "safe", "lamp", "music", "decor", "picture" for something that shows a picture of a player, or "box" for a moving box.</summary>
         public string kind;
         public string icon = "furniture";
         public string colour;
@@ -39,6 +39,10 @@ namespace CityGame.Furniture
 
         /// <summary>The harbour sells it too, plain and dear.</summary>
         public bool basic;
+
+        /// <summary>Where a picture is on it: wide and high in metres, 0 when it shows none.</summary>
+        public float pictureWidth;
+        public float pictureHeight;
 
         [NonSerialized] public int index;
 
@@ -68,7 +72,13 @@ namespace CityGame.Furniture
         private static FurnitureDesign[] all;
         private static readonly Dictionary<string, FurnitureDesign> ById = new Dictionary<string, FurnitureDesign>(StringComparer.Ordinal);
 
-        /// <summary>Everything a company can make. The moving box is the last one, see <see cref="Made"/>.</summary>
+        /// <summary>
+        /// How many designs there were before update 32: those of the first file and the moving box. As items the ones after them stand behind the clothes, because what
+        /// can be in a hand has to keep a low number.
+        /// </summary>
+        public static int Early { get; private set; }
+
+        /// <summary>All furniture there is. What a company can make: see <see cref="Made"/>.</summary>
         public static FurnitureDesign[] All
         {
             get
@@ -90,6 +100,8 @@ namespace CityGame.Furniture
         {
             List<FurnitureDesign> list = new List<FurnitureDesign>(JsonUtility.FromJson<File>(Resources.Load<TextAsset>("Furniture/Designs").text).designs);
             list.Add(new FurnitureDesign { id = MovingBox, name = "Moving box", kind = "box", icon = "box", colour = "#B58A58", width = 0.55f, depth = 0.45f, height = 0.45f, slots = Pack.Most });
+            Early = list.Count;
+            list.AddRange(JsonUtility.FromJson<File>(Resources.Load<TextAsset>("Furniture/More").text).designs);
             for (int i = 0; i < list.Count; i++)
             {
                 list[i].index = i;

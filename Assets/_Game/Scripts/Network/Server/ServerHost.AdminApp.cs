@@ -47,6 +47,7 @@ namespace CityGame.Network.Server
             appDevices.PairingDone += () => push.Tell(PushNotifier.Kind.Paired);
             council.Waiting += () => push.Tell(PushNotifier.Kind.Plan);
             PhoneService.ReportMade += OnReportMade;
+            CityGame.Life.LifeWorld.PictureReported += OnPictureReported;
             RpcGuard.Suspicious += OnSuspicious;
             moneyWatch = new MoneyWatch(config.warn_move_euros, config.warn_hour_euros, UtcNow, (account, what) => Warn("Money: " + OwnerOf(account) + " " + what));
             wallet.Moved += moneyWatch.Look;
@@ -110,6 +111,11 @@ namespace CityGame.Network.Server
             push.Tell(PushNotifier.Kind.Report);
         }
 
+        private void OnPictureReported()
+        {
+            push.Tell(PushNotifier.Kind.Picture);
+        }
+
         private string OwnerOf(string account)
         {
             if (WalletAccounts.TryGetAccountId(account, out long id))
@@ -131,6 +137,7 @@ namespace CityGame.Network.Server
         private void StopAdminApp()
         {
             PhoneService.ReportMade -= OnReportMade;
+            CityGame.Life.LifeWorld.PictureReported -= OnPictureReported;
             RpcGuard.Suspicious -= OnSuspicious;
             if (wallet != null && moneyWatch != null)
             {

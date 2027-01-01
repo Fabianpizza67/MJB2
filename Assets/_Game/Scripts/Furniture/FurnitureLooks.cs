@@ -103,6 +103,9 @@ namespace CityGame.Furniture
                 case "f_plant":
                     PlantStand(k, d, wood);
                     break;
+                case "f_easel":
+                    Easel(k, d, wood, p);
+                    break;
                 default:
                     k.Carton(0f, 0f, 0f, d.width, d.height, d.depth);
                     break;
@@ -189,6 +192,22 @@ namespace CityGame.Furniture
             }
             k.Box(-w - 0.01f, w + 0.01f, 0.43f, 0.46f, -w - 0.01f, w + 0.01f, stand);
             k.Plant(0f, 0.46f, 0f, 0.95f);
+        }
+
+        private static void Easel(RoomKit k, FurnitureDesign d, Look wood, HomePiece p)
+        {
+            float w = d.pictureWidth * 0.5f;
+            float foot = 0.55f;
+            for (int s = -1; s <= 1; s += 2)
+            {
+                k.Box(s * (w - 0.06f) - 0.018f, s * (w - 0.06f) + 0.018f, 0f, d.height, 0.02f, 0.055f, wood.Shade(0.85f), false, Faces.Bottom);
+            }
+            k.Box(-0.018f, 0.018f, 0f, d.height - 0.2f, -0.26f, -0.225f, wood.Shade(0.8f), false, Faces.Bottom);
+            k.Box(-0.018f, 0.018f, d.height - 0.24f, d.height - 0.2f, -0.25f, 0.03f, wood.Shade(0.8f));
+            k.Box(-w, w, foot - 0.045f, foot, 0.02f, 0.13f, wood);
+            // The canvas, with the picture on its front.
+            k.Box(-w, w, foot, foot + d.pictureHeight, 0.056f, 0.086f, RoomKit.White, false, Faces.Bottom);
+            k.Picture(p != null ? p.picture : 0, -w + 0.005f, w - 0.005f, foot + 0.005f, foot + d.pictureHeight - 0.005f, 0.0875f);
         }
 
         private static void OnTable(RoomKit k, FurnitureDesign d, HomePiece p)

@@ -78,11 +78,15 @@ namespace CityGame.Server
             }
         }
 
-        private static readonly string[] Views = { "status", "players", "invites", "economy", "reports", "warnings", "plans" };
+        private const int PicturesShown = 20;
+        private const int PictureSide = 256;
+        private const int MostPictureSide = 1024;
+
+        private static readonly string[] Views = { "status", "players", "invites", "economy", "reports", "pictures", "warnings", "plans" };
 
         private static readonly string[] Actions =
         {
-            "kick", "ban", "unban", "invites/make", "invites/cancel", "reports/clear", "plans/approve", "plans/reject", "console", "restart", "push-token"
+            "kick", "ban", "unban", "invites/make", "invites/cancel", "reports/clear", "pictures/keep", "pictures/remove", "plans/approve", "plans/reject", "console", "restart", "push-token"
         };
 
         private static bool IsKnown(string path)
@@ -116,6 +120,8 @@ namespace CityGame.Server
                     return Json(Economy(store.LoadEconomy()));
                 case "reports":
                     return Json(new AdminAppReports { ok = true, reports = calls.Ask(() => game.AppReports()) });
+                case "pictures":
+                    return Pictures();
                 case "warnings":
                     return Warnings();
                 case "plans":
@@ -135,6 +141,9 @@ namespace CityGame.Server
                     return Done(invites.Cancel(Owner, body.code ?? string.Empty));
                 case "reports/clear":
                     return Done(calls.Ask(() => game.AppClearReport(body.id)));
+                case "pictures/keep":
+                case "pictures/remove":
+                    return Done(calls.Ask(() => game.AppJudgePicture(body.id, path == "pictures/keep")));
                 case "plans/approve":
                     return Decided(plans.Approve(body.id, body.price_cents, AdminDevices.LogName), "The plan is approved.");
                 case "plans/reject":
@@ -209,6 +218,21 @@ namespace CityGame.Server
                     invite = CityGame.Net.InviteCodes.Format(found[i].code), made_by = found[i].createdByName ?? string.Empty, note = found[i].note, status = found[i].Status(now),
                     expires = found[i].expiresAt.HasValue ? Time(found[i].expiresAt.Value) : string.Empty, uses = found[i].uses, max_uses = found[i].maxUses
                 });
+            }
+            return Json(answer);
+        }
+
+        /// <summary>The pictures come straight from the database: reading and packing them again must not stop the game.</summary>
+        private HttpReply Pictures()
+        {
+            List<AdminAppPicture> rows = calls.Ask(() => game.AppPictures());
+            AdminAppPictures answer = new AdminAppPictures { ok = true, waiting = rows.Count };
+            for (int i = 0; i < rows.Count && i < PicturesShown; i++)
+            {
+                byte[] data = store.LoadPictureData(rows[i].id);
+                CityGame.Pictures.PictureFile file = data != null ? CityGame.Pictures.PictureFile.Load(data, MostPictureSide) : null;
+                rows[i].png = file != null ? Convert.ToBase64String(CityGame.Pictures.PngWriter.Write(file.Dots(PictureSide))) : string.Empty;
+                answer.pictures.Add(rows[i]);
             }
             return Json(answer);
         }

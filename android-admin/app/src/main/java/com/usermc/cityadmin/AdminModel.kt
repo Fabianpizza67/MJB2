@@ -19,7 +19,7 @@ enum class Screen(val title: String, val icon: Int, val paths: List<String>) {
     Home("Home", R.drawable.ic_home, listOf("status")),
     Players("Players", R.drawable.ic_players, listOf("players", "invites")),
     Plans("Plans", R.drawable.ic_plans, listOf("plans")),
-    Reports("Reports", R.drawable.ic_reports, listOf("reports", "warnings")),
+    Reports("Reports", R.drawable.ic_reports, listOf("reports", "pictures", "warnings")),
     Economy("Economy", R.drawable.ic_economy, listOf("economy")),
     Console("Console", R.drawable.ic_console, emptyList());
 
@@ -69,7 +69,7 @@ class AdminModel(application: Application) : AndroidViewModel(application) {
 
     val status get() = answers["status"]
     val plansWaiting get() = maxOf(0, status?.optInt("plans_waiting") ?: 0)
-    val reportsOpen get() = maxOf(0, status?.optInt("reports_open") ?: 0)
+    val reportsOpen get() = maxOf(0, status?.optInt("reports_open") ?: 0) + maxOf(0, status?.optInt("pictures_reported") ?: 0)
     val newWarnings get() = (status?.optLong("newest_warning") ?: 0) > seenWarning
 
     init {
@@ -203,6 +203,14 @@ class AdminModel(application: Application) : AndroidViewModel(application) {
     fun cancelInvite(code: String) {
         question = Question("Cancel this invite?", "Nobody can use $code any more. Accounts made with it stay.", "Cancel invite") {
             act("invites/cancel", JSONObject().put("code", code))
+        }
+    }
+
+    fun keepPicture(id: Long) = act("pictures/keep", JSONObject().put("id", id))
+
+    fun removePicture(id: Long, name: String) {
+        question = Question("Take this picture away?", "\"$name\" goes from everything that it is on, and the same picture cannot be added again.", "Take away") {
+            act("pictures/remove", JSONObject().put("id", id))
         }
     }
 

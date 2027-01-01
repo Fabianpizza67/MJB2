@@ -1,0 +1,5 @@
+{
+  "designs": [
+    { "id": "f_easel", "name": "Picture on an easel", "kind": "picture", "icon": "picture", "colour": "#A9794A", "width": 0.8, "depth": 0.6, "height": 1.6, "pictureWidth": 0.72, "pictureHeight": 0.9, "wood": 2, "metal": 0, "price": 3600, "demand": 0.6, "steps": ["saw", "assemble"], "basic": true }
+  ]
+}

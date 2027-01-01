@@ -21,6 +21,12 @@ namespace CityGame.Server
 
         string AppClearReport(long id);
 
+        /// <summary>The reported pictures, the oldest first, without the pictures themselves.</summary>
+        List<AdminAppPicture> AppPictures();
+
+        /// <summary>A reported picture is fine (true) or goes for good (false).</summary>
+        string AppJudgePicture(long id, bool keep);
+
         /// <summary>Runs one console line and returns what the console would show.</summary>
         Task<string> AppCommand(string line);
 

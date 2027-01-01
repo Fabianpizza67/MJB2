@@ -121,22 +121,12 @@ namespace CityGame.Life
             List<ItemDef> made = new List<ItemDef>(JsonUtility.FromJson<File>(text.text).items);
             // Every design of furniture is an item too: its flat-pack box.
             FurnitureDesign[] designs = FurnitureBook.All;
-            for (int i = 0; i < designs.Length; i++)
-            {
-                made.Add(new ItemDef { id = designs[i].id, name = designs[i].name, icon = designs[i].icon, colour = designs[i].colour, stack = 2, big = true, stars = FurnitureBook.Made(designs[i]) });
-            }
-            int plain = made.Count;
-            for (int star = 2; star <= MostStars; star++)
-            {
-                for (int i = 0; i < plain; i++)
-                {
-                    if (made[i].stars)
-                    {
-                        made.Add(Better(made[i], star));
-                    }
-                }
-            }
+            AddFurniture(made, designs, 0, FurnitureBook.Early);
+            AddStars(made, 0);
             AddClothes(made);
+            int more = made.Count;
+            AddFurniture(made, designs, FurnitureBook.Early, designs.Length);
+            AddStars(made, more);
             all = made.ToArray();
             byId = new Dictionary<string, ItemDef>(StringComparer.Ordinal);
             for (int i = 0; i < all.Length; i++)
@@ -147,7 +137,31 @@ namespace CityGame.Life
             }
         }
 
-        /// <summary>Every kind of clothing in every colour it comes in. Always the last ones: what can be in a hand has to keep a low number.</summary>
+        private static void AddFurniture(List<ItemDef> made, FurnitureDesign[] designs, int from, int to)
+        {
+            for (int i = from; i < to; i++)
+            {
+                made.Add(new ItemDef { id = designs[i].id, name = designs[i].name, icon = designs[i].icon, colour = designs[i].colour, stack = 2, big = true, stars = FurnitureBook.Made(designs[i]) });
+            }
+        }
+
+        /// <summary>The better ones of everything from this place on.</summary>
+        private static void AddStars(List<ItemDef> made, int from)
+        {
+            int to = made.Count;
+            for (int star = 2; star <= MostStars; star++)
+            {
+                for (int i = from; i < to; i++)
+                {
+                    if (made[i].stars)
+                    {
+                        made.Add(Better(made[i], star));
+                    }
+                }
+            }
+        }
+
+        /// <summary>Every kind of clothing in every colour it comes in. After what can be in a hand, because that has to keep a low number.</summary>
         private static void AddClothes(List<ItemDef> made)
         {
             for (int k = 0; k < ClothesCatalog.Kinds.Length; k++)

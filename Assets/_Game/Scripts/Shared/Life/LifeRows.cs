@@ -162,7 +162,7 @@ namespace CityGame.Life
             CityGame.Crime.CrimeTables.People, CityGame.Crime.CrimeTables.Broken, CityGame.Crime.CrimeTables.Evidence, CityGame.Crime.CrimeTables.Waits, CityGame.Crime.CrimeTables.Washed, CityGame.Crime.CrimeTables.Drawers,
             CityGame.Crime.CrimeTables.DockStock, CityGame.Crime.CrimeTables.DockRequests,
             HaulTables.Jobs, HaulTables.Rents, HaulTables.Days, HaulTables.Log, HaulTables.Beds, HaulTables.Licences, HaulTables.Tests,
-            ClothesTables.Pieces, ClothesTables.People, ClothesTables.Outfits
+            ClothesTables.Pieces, ClothesTables.People, ClothesTables.Outfits, PictureTables.Pictures, PictureTables.Reporters
         };
     }
 

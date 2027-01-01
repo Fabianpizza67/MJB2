@@ -10,6 +10,9 @@ namespace CityGame.Life
     /// <summary>Puts the parts together: which of them hear that somebody comes, leaves, waits a second or uses something.</summary>
     public sealed partial class LifeWorld
     {
+        /// <summary>Somebody reported a picture: an admin has to look.</summary>
+        internal static event System.Action PictureReported;
+
         /// <summary>The numbers that the town can change, like the sales tax.</summary>
         public TownRuleBook TownRules { get; private set; }
 
@@ -70,6 +73,9 @@ namespace CityGame.Life
         /// <summary>What players wear and have in their wardrobe.</summary>
         public CityGame.Clothing.ClothingWorld Clothing { get; private set; }
 
+        /// <summary>Pictures of players: who has which, and reports.</summary>
+        public CityGame.Pictures.PictureWorld Pictures { get; private set; }
+
         private ServicePrices services;
 
         partial void LoadParts(LifeData data)
@@ -92,6 +98,8 @@ namespace CityGame.Life
             TownRules.AddMoney(config, services);
             Tax = new IncomeTax(this, data);
             Police = new PoliceChief(this, data);
+            Pictures = new CityGame.Pictures.PictureWorld(this, data);
+            Pictures.Reported += () => PictureReported?.Invoke();
             Clothing = new CityGame.Clothing.ClothingWorld(this, data);
             Medical = new CityGame.Medical.MedicalWorld(this, data);
             Drugs = new CityGame.Drugs.DrugWorld(this, data);
@@ -217,7 +225,7 @@ namespace CityGame.Life
 
         partial void MoreAdmin(string by, string name, List<string> args, ref string answer)
         {
-            answer = JobAdmin(by, name, args) ?? Police.Admin(by, name, args) ?? LawAdmin(by, name, args) ?? Companies.Admin(by, name, args) ?? Papers.Admin(by, name, args) ?? Housing.Admin(by, name, args) ?? Farms.Admin(by, name, args) ?? Freight.Admin(by, name, args) ?? Haul.Admin(by, name, args) ?? Cars.Admin(by, name, args) ?? Boats.Admin(by, name, args) ?? Bikes.Admin(by, name, args) ?? Transit.Admin(by, name, args) ?? Races.Admin(by, name, args) ?? Town.Admin(by, name, args) ?? Medical.Admin(by, name, args) ?? Drugs.Admin(by, name, args) ?? Crime.Admin(by, name, args);
+            answer = JobAdmin(by, name, args) ?? Police.Admin(by, name, args) ?? LawAdmin(by, name, args) ?? Companies.Admin(by, name, args) ?? Papers.Admin(by, name, args) ?? Housing.Admin(by, name, args) ?? Farms.Admin(by, name, args) ?? Freight.Admin(by, name, args) ?? Haul.Admin(by, name, args) ?? Cars.Admin(by, name, args) ?? Boats.Admin(by, name, args) ?? Bikes.Admin(by, name, args) ?? Transit.Admin(by, name, args) ?? Races.Admin(by, name, args) ?? Town.Admin(by, name, args) ?? Medical.Admin(by, name, args) ?? Drugs.Admin(by, name, args) ?? Crime.Admin(by, name, args) ?? Pictures.Admin(by, name, args);
         }
 
         /// <summary>Off a boat, a bike or a bus, whatever it does now: before somebody is put elsewhere.</summary>

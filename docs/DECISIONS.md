@@ -4072,3 +4072,21 @@ The work was done in a private clone of the public files, so the user's open pro
 - On a copy of the live database, and then live, all money together was the same to the cent and 146 of 151 tables were identical row by row. The other five are the save times of the cars, the time of day, the console log, the list of migrations and the marker of the last write.
 - The server of build 30 starts on the migrated copy, also with clothing and grocery shops and clothes in it, and does not touch them.
 - All settings files on the server were left as they were, so clothes and shops use the numbers of the game.
+
+## Build 32
+
+### Part 1 - Player pictures
+- **Pictures go through the connection of the game**, in parts of 8 KB with a limit on the speed. So nothing changes at the web server or the firewall, and only somebody who is logged in can send one.
+- **The window to choose a file is the game's own.** A window of Windows does not work on a Mac and can hide behind a full screen.
+- **The computer of the player makes it smaller** (512 dots at most, config) and sends a PNG. JPG works too, it is turned into PNG there.
+- **The server trusts nothing of it.** It reads the PNG with its own strict code, on another thread, and keeps only blocks of colour that it made itself (DXT1 or DXT5, as the graphics card uses them). The file of the player is never stored
+  and never sent on. Whatever else was in it is gone.
+- **Limits** (config `pictures`, also in the F10 panel): 30 for each player, 15 in an hour, 500 MB together, and nothing is added when less than 3 GB is free on the disk of the server.
+- **Pictures are in the database**, in a table of their own that is never read as a whole. So they are in the nightly backup. The server keeps 32 MB of them ready in memory.
+- **Every computer keeps what it has seen on its own disk** (300 MB at most) but always asks the server whether it may still be shown.
+- **A report hides it for everybody at once.** The reason is that a bad picture does more harm in an hour than a good one that is away for an hour. Against misuse: 10 reports a day, and after 3 wrong ones in 30 days no reporting for 7 days.
+  A picture that an admin kept cannot be reported again.
+- **A picture that an admin took away cannot come back**: the same picture is refused, also from somebody else. One dot of difference gets past that; then it can be reported again.
+- **The owner cannot throw a reported picture away**, otherwise it would be gone before an admin has seen who does this.
+- **The easel** is the first thing that shows one. Frames, posters and rugs come with part 4 and use the same code.
+- **New furniture stands at the end of the list of items**, after the clothes, because what can be in a hand needs a number below 255.

@@ -77,7 +77,7 @@ namespace CityGame.Life
 
         private void OnPiecePlacing(ulong client, HomePiece p)
         {
-            HomePlacingRpc(p.number, p.id, (byte)FurnitureBook.Of(p.item).index, (short)p.turn, RpcTarget.Single(client, RpcTargetUse.Temp));
+            HomePlacingRpc(p.number, p.id, (short)FurnitureBook.Of(p.item).index, (short)p.turn, RpcTarget.Single(client, RpcTargetUse.Temp));
         }
 
         /// <summary>The boxes on the server itself, and one home for every player who is near and has not seen it as it is now.</summary>
@@ -85,7 +85,7 @@ namespace CityGame.Life
         {
             foreach (int number in changedPieces)
             {
-                HomeScene.Set(number, HomePieces.Of(life.Housing.HomeAt(number)).Pieces(number));
+                HomeScene.Set(number, HomePieces.Of(life.Housing.HomeAt(number).pieces).Pieces(number));
             }
             changedPieces.Clear();
             foreach (ulong id in here)
@@ -103,7 +103,7 @@ namespace CityGame.Life
                         continue;
                     }
                     toldPieces[(id, home.Key)] = home.Value;
-                    HomePiecesRpc(home.Key, HomePieces.Of(life.Housing.HomeAt(home.Key)), RpcTarget.Single(id, RpcTargetUse.Temp));
+                    HomePiecesRpc(home.Key, HomePieces.Of(life.Housing.HomeAt(home.Key).pieces), RpcTarget.Single(id, RpcTargetUse.Temp));
                     break;
                 }
             }
@@ -175,7 +175,7 @@ namespace CityGame.Life
         }
 
         [Rpc(SendTo.SpecifiedInParams)]
-        private void HomePlacingRpc(int number, long piece, byte design, short turn, RpcParams rpcParams)
+        private void HomePlacingRpc(int number, long piece, short design, short turn, RpcParams rpcParams)
         {
             HomePlacing.Begin(number, piece, design, turn);
         }

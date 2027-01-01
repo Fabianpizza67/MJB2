@@ -2283,6 +2283,21 @@
             "most": 30
         }
     },
+    "pictures": {
+        "most_per_player": 30,
+        "uploads_per_hour": 15,
+        "most_side": 512,
+        "most_upload_kb": 3000,
+        "most_total_mb": 500,
+        "least_free_disk_mb": 3000,
+        "send_kb_per_second": 200,
+        "send_all_kb_per_second": 3000,
+        "memory_mb": 32,
+        "reports_per_day": 10,
+        "wrong_reports": 3,
+        "wrong_report_days": 30.0,
+        "report_ban_days": 7.0
+    },
     "clothes": {
         "wear_speed": 1.0,
         "most_pieces": 60,

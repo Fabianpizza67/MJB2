@@ -133,8 +133,24 @@ namespace CityGame.Housing
         /// <summary>Its middle on the floor, in the space of the building.</summary>
         public float x;
         public float z;
+
+        /// <summary>How high its foot is above the floor: 0 for what stands on it.</summary>
+        public float y;
         public int turn;
         public PieceState state;
+
+        /// <summary>What the owner chose: a colour and a material out of the lists of FurnitureLooks. 0 = as it was made.</summary>
+        public int colour;
+        public int cloth;
+
+        /// <summary>A picture of a player on it, 0 for none.</summary>
+        public long picture;
+
+        /// <summary>For a screen: the piece whose picture it shows, 0 for none.</summary>
+        public long link;
+
+        /// <summary>Switched on, or open.</summary>
+        public bool on = true;
 
         /// <summary>Only this person opens it. 0 = everybody who lives there.</summary>
         public long only;

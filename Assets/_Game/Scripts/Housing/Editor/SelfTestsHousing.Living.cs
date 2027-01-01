@@ -109,7 +109,7 @@ namespace CityGame.Housing.EditorTools
             GoIn(r, Bob, flat);
             Check(r.World.Place(Ann, chair.id, x, z, 15) == null, "a small turn is fine");
 
-            HomePieces view = HomePieces.Of(h);
+            HomePieces view = HomePieces.Of(h.pieces);
             List<HomePiece> again = view.Pieces(flat);
             Check(again.Count == 2 && again[1].item == chair.item && Mathf.Abs(again[1].x - chair.x) < 0.001f && Mathf.Abs(again[0].z - sofa.z) < 0.001f && again[1].turn == 15, "clients see the same furniture");
             HomeSeats.Set(flat, h.pieces);
@@ -119,13 +119,13 @@ namespace CityGame.Housing.EditorTools
             string packs = r.rig.Choose(Ann, "own:" + sofa.id, "Pack it");
             Check(sits == null && packs == "Somebody sits on it.", "nobody packs a sofa with somebody on it: " + sits + " / " + packs);
             SeatService.Free(Bob);
-            Check(r.rig.Choose(Ann, "own:" + sofa.id, "Pack it").StartsWith("It is in its box") && sofa.state == PieceState.Boxed && HomePieces.Of(h).ids.Length == 1, "and now it is packed");
+            Check(r.rig.Choose(Ann, "own:" + sofa.id, "Pack it").StartsWith("It is in its box") && sofa.state == PieceState.Boxed && HomePieces.Of(h.pieces).ids.Length == 1, "and now it is packed");
             HomeSeats.Clear();
 
             HomePiece music = PutDown(r, Ann, flat, "f_player");
             r.rig.places[Bob] = r.rig.places[Ann];
             r.rig.Choose(Bob, "piece:" + music.id, "Play: Light pop");
-            Check(music.tune == 2 && HomePieces.Of(h).Pieces(flat).Exists(p => p.tune == 2), "a friend chooses the music");
+            Check(music.tune == 2 && HomePieces.Of(h.pieces).Pieces(flat).Exists(p => p.tune == 2), "a friend chooses the music");
             r.rig.places[Bob] = Vector3.zero;
             Check(r.rig.Read(Bob, "piece:" + music.id).StartsWith("(closed)"), "not from the other side of the city");
         }

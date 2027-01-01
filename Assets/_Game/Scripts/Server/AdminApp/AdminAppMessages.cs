@@ -66,6 +66,7 @@ namespace CityGame.Server
         /// <summary>-1 = not known now (the database is away).</summary>
         public int plans_waiting;
         public int reports_open;
+        public int pictures_reported;
         public long newest_warning;
         public bool push_on;
     }
@@ -117,6 +118,29 @@ namespace CityGame.Server
     public sealed class AdminAppReports : AdminAppAnswer
     {
         public List<AdminAppReport> reports = new List<AdminAppReport>();
+    }
+
+    /// <summary>A reported picture that nobody sees until somebody decides.</summary>
+    [Serializable]
+    public sealed class AdminAppPicture
+    {
+        public long id;
+        public string at = string.Empty;
+        public string owner = string.Empty;
+        public string reporter = string.Empty;
+        public string name = string.Empty;
+        public bool design;
+
+        /// <summary>A small copy as a PNG file in base64, empty when it could not be read.</summary>
+        public string png = string.Empty;
+    }
+
+    [Serializable]
+    public sealed class AdminAppPictures : AdminAppAnswer
+    {
+        /// <summary>All that wait; the list has the oldest of them.</summary>
+        public int waiting;
+        public List<AdminAppPicture> pictures = new List<AdminAppPicture>();
     }
 
     [Serializable]

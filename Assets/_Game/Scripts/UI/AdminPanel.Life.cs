@@ -189,10 +189,28 @@ namespace CityGame.UI
                     new[] { "Car theft", "townrules theft_" }, new[] { "Fuel, repairs, fees", "townrules services_" }, new[] { "Furniture", "townrules furniture_" },
                     new[] { "Market", "townrules market_" }, new[] { "Races", "townrules races_" }, new[] { "Bus", "townrules transit_" }, new[] { "Police rides", "townrules transport_" }
                 }
+            },
+            new LifeTab
+            {
+                list = PictureList, first = 60f, fields = new[] { "Picture number or player", "Days", string.Empty },
+                buttons = new[]
+                {
+                    new[] { "It is fine, show it again", "keeppicture {0}" }, new[] { "Take it away for good", "?removepicture {0}" }, new[] { "All of this player", "picture {0}" },
+                    new[] { "Take away all of this player", "?deletepictures {0}" }, new[] { "No reporting (days, 0 ends it)", "?reportban {0} {1}" }, new[] { "Reported pictures", PictureList }
+                }
+            },
+            new LifeTab
+            {
+                list = "townrules pictures_", first = 270f, fields = new[] { "Rule (select one)", "New number", string.Empty },
+                buttons = new[]
+                {
+                    new[] { "Set this number", "?townrule {0} {1}" }, new[] { "Back to the config file", "?townrule {0} file" }, new[] { "All numbers", "townrules pictures_" }
+                }
             }
         };
 
         private const int ButtonsPerRow = 7;
+        private const string PictureList = "pictures";
 
         private readonly string[] lifeFields = { string.Empty, string.Empty, string.Empty };
         private int lifeArmed = -1;
@@ -254,6 +272,10 @@ namespace CityGame.UI
                 GUILayout.EndHorizontal();
             }
             GUILayout.EndScrollView();
+            if (page.list == PictureList)
+            {
+                DrawPicked();
+            }
             GUILayout.BeginHorizontal();
             for (int i = 0; i < page.fields.Length; i++)
             {
@@ -289,6 +311,18 @@ namespace CityGame.UI
             }
             GUI.enabled = true;
             GUILayout.EndHorizontal();
+        }
+
+        /// <summary>The picture with the number in the first field, also when it is hidden for everybody else.</summary>
+        private void DrawPicked()
+        {
+            if (!long.TryParse(lifeFields[0].Trim(), out long id) || id <= 0)
+            {
+                GUILayout.Label("Select a picture to see it here.");
+                return;
+            }
+            Rect at = GUILayoutUtility.GetRect(200f, 200f, GUILayout.ExpandWidth(true));
+            GUI.DrawTexture(at, CityGame.Pictures.PictureClient.Get(id), ScaleMode.ScaleToFit);
         }
 
         private static string Clean(string text)
