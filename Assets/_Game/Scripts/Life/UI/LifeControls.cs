@@ -115,6 +115,10 @@ namespace CityGame.Life.UI
             {
                 Next(net);
             }
+            else if (drop.WasPressedThisFrame() && CityGame.Vehicles.CargoPrompts.Carries)
+            {
+                net.Ask(LifeAsk.CratesDown);
+            }
             else if (handsUp.WasPressedThisFrame())
             {
                 net.Ask(LifeAsk.HandsUp);

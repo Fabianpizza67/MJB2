@@ -292,12 +292,8 @@ namespace CityGame.Freight
             long vehicle = 0;
             Crate lying = null;
             Crate ready = null;
-            foreach (Crate c in crates.Values)
+            foreach (Crate c in Of(ofOrder, f.id))
             {
-                if (c.freight != f.id)
-                {
-                    continue;
-                }
                 if (c.place == CratePlace.Vehicle)
                 {
                     loaded++;
@@ -359,16 +355,20 @@ namespace CityGame.Freight
             Company goal = null;
             long vehicle = 0;
             int n = 0;
-            foreach (Crate c in crates.Values)
+            foreach (KeyValuePair<long, List<Crate>> car in inCar)
             {
-                Company owner = c.place == CratePlace.Vehicle && c.freight == 0 ? Companies.Find(c.company) : null;
-                if (owner == null || goal != null && (owner != goal || c.holder != vehicle) || !owner.May(player.owner, Handles) || owner.Can(Ability.Farms) && !fetched.Contains(c.id) || !KeyOf(player.owner, c.holder))
+                for (int i = 0; i < car.Value.Count; i++)
                 {
-                    continue;
+                    Crate c = car.Value[i];
+                    Company owner = c.freight == 0 ? Companies.Find(c.company) : null;
+                    if (owner == null || goal != null && (owner != goal || c.holder != vehicle) || !owner.May(player.owner, Handles) || owner.Can(Ability.Farms) && !fetched.Contains(c.id) || !KeyOf(player.owner, c.holder))
+                    {
+                        continue;
+                    }
+                    goal = owner;
+                    vehicle = c.holder;
+                    n++;
                 }
-                goal = owner;
-                vehicle = c.holder;
-                n++;
             }
             IGoodsStore home = HomeOf(goal);
             VehicleEntry van = home != null && VehicleService.Exists ? VehicleService.Current.FindId(vehicle) : null;

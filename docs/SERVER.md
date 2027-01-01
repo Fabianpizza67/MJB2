@@ -500,8 +500,10 @@ The money of an order and the guarantee of a driver wait in the account `shop:es
 | Setting | Default | What it is |
 |---|---|---|
 | `crate_items`, `car_litres_per_crate` | 40, 220 | things in a crate; an ordinary car takes one crate for every so many litres of boot |
-| `ground_hours` | 48 | a crate that nobody touches is cleared away |
-| `most_crates_company`, `most_crates` | 100, 2000 | crates of one company, of everybody |
+| `owner_hours`, `free_hours` | 1, 72 | how long only the owner may take a crate outside, and after how long it is for everybody; in between taking it is theft |
+| `waste_hours` | 24 | spoiled goods that are for everybody are swept up after this long. Nothing else is ever cleared away |
+| `hand_truck_cents`, `pallet_cart_cents` | 4500, 14000 | carts that move 4 and 10 crates at once |
+| `buyer_percent` | 45 | what the yard pays for a crate, of what the things in it are worth |
 | `break_damage`, `break_percent` | 14, 35 | damage in one hit from which crates break, and the chance for each crate |
 | `most_offers`, `most_orders`, `most_order_items` | 30, 12, 400 | goods a company offers, orders that wait, things in one order |
 | `answer_hours`, `fetch_hours`, `ride_minutes` | 24, 72, 45 | time to answer an order, to fetch it yourself, and for a driver |

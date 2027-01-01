@@ -54,7 +54,8 @@ namespace CityGame.Vehicles
             front = trailer ? model.length * 0.5f - (fridge ? CoolerDepth : 0.03f) - thick : new VehicleLayout(model).frontRowZ - 0.63f - thick;
             doorHalf = wall - 0.02f;
             doorTop = ceiling - 0.06f;
-            levels = 2;
+            // A truck is short: its crates stand four on top of each other, so there is still room behind the doors.
+            levels = trailer ? 2 : 4;
             tall = true;
             word = trailer ? "trailer" : "truck";
         }

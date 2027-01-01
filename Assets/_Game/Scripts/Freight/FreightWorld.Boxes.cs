@@ -8,14 +8,20 @@ namespace CityGame.Freight
 {
     /// <summary>
     /// Flat-pack boxes: furniture, and other big things, of one person instead of a company. They are ordinary crates with the account of the owner, below
-    /// zero, where a delivery has its number. So they are carried, loaded and stolen like all others, but never lost: what nobody fetches goes to the
-    /// storage of the town.
+    /// zero, where a delivery has its number. So they are carried, loaded and stolen like all others. A piece that was used before keeps its colours and
+    /// what is in it: the crate has its number.
     /// </summary>
     public sealed partial class FreightWorld
     {
         private const float HelpMetres = 15f;
 
         public static bool IsFurniture(string item)
+        {
+            return FurnitureBook.Of(item) != null;
+        }
+
+        /// <summary>It comes in a flat carton instead of a wooden crate.</summary>
+        public static bool IsFlat(string item)
         {
             return FurnitureBook.Made(FurnitureBook.Of(item));
         }
@@ -38,64 +44,40 @@ namespace CityGame.Freight
             return OwnerOf(c) != 0 ? life.NameOf(OwnerOf(c)) : NameOf(c.company);
         }
 
-        /// <summary>The owner is close by, or lives in the same home: helping somebody move is no theft.</summary>
-        private bool Helps(LifePlayer player, long owner)
-        {
-            if (player.owner == owner)
-            {
-                return true;
-            }
-            LifePlayer other = life.Player(life.ClientOf(owner));
-            Vector3? here = life.Where(player.client);
-            Vector3? there = other != null ? life.Where(other.client) : null;
-            return here.HasValue && there.HasValue && (here.Value - there.Value).sqrMagnitude < HelpMetres * HelpMetres || life.Housing.HomesOf(owner).Exists(h => h.Lives(player.owner));
-        }
-
-        private int BoxesOf(long owner)
-        {
-            int n = 0;
-            foreach (Crate c in crates.Values)
-            {
-                n += OwnerOf(c) == owner ? 1 : 0;
-            }
-            return n;
-        }
-
         /// <summary>Why this player cannot get a box in the arms now, or null.</summary>
         public string WhyNoBox(LifePlayer player)
         {
-            return Free(player) ?? (crates.Count >= Rules.most_crates ? TooMany : BoxesOf(player.owner) >= life.config.furniture.most_boxes ? "You have " + BoxesOf(player.owner) + " boxes around already. Unpack some first." : null);
+            return Free(player);
         }
 
         /// <summary>A box for a player, as part of a change with the reason for it. The caller asked <see cref="WhyNoBox"/> first.</summary>
-        internal void GiveBox(LifePlayer player, string item, int amount, int mark, LifeChange change)
+        internal void GiveBox(LifePlayer player, string item, int amount, int mark, LifeChange change, long piece = 0)
         {
-            Carried(player, item, amount, mark, 0, -player.owner, change);
+            Carried(player, item, amount, mark, 0, -player.owner, change, piece);
         }
 
-        private void Carried(LifePlayer player, string item, int amount, int mark, long company, long freight, LifeChange change)
+        private void Carried(LifePlayer player, string item, int amount, int mark, long company, long freight, LifeChange change, long piece = 0)
         {
-            Crate c = new Crate
+            Crate c = Make(change, item, amount, mark, company, freight, CratePlace.Carried, player.owner, life.Where(player.client) ?? Vector3.zero);
+            if (piece != 0)
             {
-                id = nextCrate++, company = company, item = item, amount = amount, mark = mark, place = CratePlace.Carried, holder = player.owner, at = life.Where(player.client) ?? Vector3.zero,
-                freight = freight, made = life.Now()
-            };
-            crates.Add(c.id, c);
-            Write(change, c);
-            Show(player, true);
+                c.piece = piece;
+                Write(change, c);
+            }
+            Show(player);
         }
 
         /// <summary>What somebody carries is used up, as part of a change.</summary>
         internal void UseUp(LifePlayer player, Crate c, LifeChange change)
         {
             Remove(change, c);
-            Show(player, false);
+            Show(player);
         }
 
         /// <summary>Big things that wait for a company at the harbour, in a crate of the company.</summary>
         public string PackBox(LifePlayer player, Company c, string item)
         {
-            string no = Free(player) ?? (crates.Count >= Rules.most_crates || CratesOf(c.id) >= Rules.most_crates_company ? TooMany : null);
+            string no = Free(player);
             if (no != null || c.closed || !c.May(player.owner, Handles) || !c.boxes[1].TryGetValue(item, out Pile pile))
             {
                 return no ?? "There is none of that here for you.";
@@ -108,22 +90,5 @@ namespace CityGame.Freight
             return "You carry a crate with " + ItemService.Amount(item, number) + ".";
         }
 
-        /// <summary>A box that nobody wants on the street: furniture goes to the storage of the town. False for other things.</summary>
-        private bool Keep(Crate c, LifeChange change)
-        {
-            if (!IsFurniture(c.item))
-            {
-                return false;
-            }
-            long owner = OwnerOf(c);
-            Remove(change, c);
-            for (int i = 0; i < c.amount; i++)
-            {
-                life.Housing.KeepFor(owner, c.item, change);
-            }
-            life.Store(change);
-            life.TellOwner(owner, "The town cleared away your " + FurnitureBook.NameOf(c.item).ToLowerInvariant() + ". It waits in the storage.");
-            return true;
-        }
     }
 }

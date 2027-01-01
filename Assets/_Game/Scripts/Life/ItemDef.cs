@@ -86,6 +86,10 @@ namespace CityGame.Life
         public const string Pills = "pills";
         public const string IdCard = "id_card";
 
+        /// <summary>For moving several crates at once; see FreightWorld.MostOnCart.</summary>
+        public const string HandTruck = "hand_truck";
+        public const string PalletCart = "pallet_cart";
+
         /// <summary>What food becomes when it goes off.</summary>
         public const string Spoiled = "spoiled";
         public const int MostStars = 3;
@@ -223,6 +227,11 @@ namespace CityGame.Life
             int design = def.clothes == null ? 0 : Math.Max(Characters.DesignItem.Of(id), Characters.ClothesMark.Design(mark));
             string own = design != 0 ? DesignName?.Invoke(design) : null;
             return string.IsNullOrEmpty(own) ? name : name + " \"" + own + "\"";
+        }
+
+        public static bool IsCart(ItemDef def)
+        {
+            return def != null && (def.id == HandTruck || def.id == PalletCart);
         }
 
         /// <summary>By the number that is sent; null for one that does not exist.</summary>

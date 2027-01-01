@@ -326,9 +326,8 @@ namespace CityGame.Freight
                 f.lost += gone;
                 PayLoss(change, f, gone);
             }
-            foreach (Crate c in crates.Values)
+            foreach (Crate c in new List<Crate>(Of(ofOrder, f.id)))
             {
-                if (c.freight == f.id)
                 {
                     // What stood ready was never paid, so it stays with the supplier.
                     c.company = IsReady(c, f) ? f.seller : f.carrier;

@@ -4217,3 +4217,15 @@ Television of players: channels, live shows, recordings and web videos. Made whi
 - **The new backup script** was run once on the VM and is right, but there was no recording yet. Copying and putting back a recording was tried there with a made up one, in scratch folders.
 - **Admin app 1.4** (versionCode 5) is signed with the same key, so it goes over the old one. The one before is `Builds\Admin\CityAdmin-1.3-kept.apk`.
 - Nothing was posted on Discord, because no webhook is set; the text is in `Builds\discord-message.txt`.
+
+## Build 34
+
+Real crates, deliveries at the door, build mode. Made while unattended.
+
+### Part 1 - Crates
+- **There is no end to crates.** The limits (12 boxes of one person, 100 of one company, 2000 together) are gone. Nothing is swept up any more, except spoiled food that is for everybody: 24 hours after that.
+- **Crates stand in piles.** What is put down next to other crates goes on top of them, up to three high, or beside them. When the lowest one is taken, the rest comes down.
+- **Put a crate down with the key for dropping** (G), anywhere, or with the Freight app as before.
+- **Two carts**: a hand truck (4 crates, 45 euro) and a pallet cart (10 crates, 140 euro), at the counter for keys and hardware, for everybody. Take it in the hand and pick up, load, take out or put down: it always does all crates at once. They are ordinary things, so they fit in a pocket when they are empty; putting one away with crates on it leaves one crate in the arms and the rest on the ground. With a cart people walk a little slower and cannot run.
+- **The box truck takes 48** (was 30), four on top of each other, so the crates stay inside it. Vans and cars are as they were.
+- **Many crates cost little**: a client only hears of crates within about 150 metres, all crates in a square of 16 metres are one shape, far ones are plain boxes, and only the 24 closest can be pointed at.

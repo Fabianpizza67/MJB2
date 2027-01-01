@@ -88,9 +88,9 @@ namespace CityGame.Freight
             {
                 page.text = "Crates, orders between companies and deliveries. What to do next is in the corner of your screen, with a marker at the place.";
                 Vector3? here = life.Where(player.client);
-                foreach (Crate c in crates.Values)
+                foreach (Crate c in here.HasValue ? Near(here.Value, ItemService.DropReach) : None)
                 {
-                    if (here.HasValue && c.place == CratePlace.Ground && (c.at - here.Value).sqrMagnitude < ItemService.DropReach * ItemService.DropReach)
+                    if (page.rows.Count < 12)
                     {
                         page.Item("Pick up: " + ItemService.Amount(c.item, c.amount) + " of " + Whose(c), "pick " + c.id, Items.Find(c.item));
                     }
@@ -243,8 +243,9 @@ namespace CityGame.Freight
             {
                 return page.Line("It is gone.");
             }
-            page.text = ItemService.Amount(c.item, c.amount) + " of " + Whose(c) + "." + (Taking(player, c) ? " Taking it is theft." : string.Empty);
-            return page.Item("Pick it up", "pick", Items.Find(c.item)).Button("Leave it", "leave");
+            CrateClaim claim = ClaimOf(player, c);
+            page.text = What(c) + " of " + Whose(c) + "." + (claim == CrateClaim.Theft ? " Taking it is theft." : claim == CrateClaim.Free ? " It stood here so long that anybody may have it." : claim == CrateClaim.Own ? string.Empty : " " + WhyNotTake(player, c));
+            return (claim == CrateClaim.Wait || claim == CrateClaim.Closed ? page : page.Item("Pick it up", "pick", Items.Find(c.item))).Button("Leave it", "leave");
         }
 
         private MenuPage CargoPage(LifePlayer player)
@@ -256,12 +257,9 @@ namespace CityGame.Freight
                 return page.Line(space.HasValue ? "It is locked." : "Stand at the back of a vehicle.").Button("Back", "back");
             }
             page.text = space.Value.name + ": " + InVehicle(space.Value.vehicle) + " of " + space.Value.room + " crates.";
-            foreach (Crate c in crates.Values)
+            foreach (Crate c in Of(inCar, space.Value.vehicle))
             {
-                if (c.place == CratePlace.Vehicle && c.holder == space.Value.vehicle)
-                {
-                    page.Item("Take out: " + ItemService.Amount(c.item, c.amount) + " of " + Whose(c), "take " + c.id, Items.Find(c.item));
-                }
+                page.Item("Take out: " + What(c) + " of " + Whose(c), "take " + c.id, Items.Find(c.item));
             }
             return page.Button("Back", "back");
         }

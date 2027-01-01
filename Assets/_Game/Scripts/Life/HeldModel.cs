@@ -58,6 +58,7 @@ namespace CityGame.Life
             ItemDef served = status.Has(LifeStatus.PlateFlag) ? def : null;
             // Others see the card that the character itself holds.
             def = served != null || def != null && def.id == Items.IdCard && !owner.IsOwner ? null : def;
+            def = Items.IsCart(def) ? null : def;
             item = def != null ? def.id : null;
             if (hand == null && def != null)
             {
@@ -85,6 +86,8 @@ namespace CityGame.Life
             }
             bool pushes = status.Marked(LifeStatus.PalletMark);
             ShowPallet(pushes);
+            ShowCart(status);
+            pushes |= status.Pushes;
             bool carries = status.Has(LifeStatus.CrateFlag) && !pushes || status.Has(LifeStatus.ParcelFlag) || served != null;
             if (carries && load == null)
             {
@@ -391,6 +394,10 @@ namespace CityGame.Life
                     kit.Box(new Vector3(-0.045f, 0f, 0f), new Vector3(0.07f, 0.07f, 0.012f), c);
                     kit.Box(new Vector3(0.045f, 0f, 0f), new Vector3(0.07f, 0.07f, 0.012f), c);
                     kit.Box(Vector3.zero, new Vector3(0.03f, 0.012f, 0.014f), dark);
+                    break;
+                case "handtruck":
+                case "palletcart":
+                    CartShape(kit, def.icon == "palletcart", c);
                     break;
                 case "videocamera":
                     // On the hand: the body, the lens with its hood, the handle on top and the small screen at the side.

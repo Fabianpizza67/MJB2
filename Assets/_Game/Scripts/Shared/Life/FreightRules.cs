@@ -13,12 +13,23 @@ namespace CityGame.Life
         /// <summary>An ordinary car takes one crate for every so many litres of boot.</summary>
         public float car_litres_per_crate = 220f;
 
-        /// <summary>A crate that nobody touches on the ground is cleared away after this long.</summary>
-        public float ground_hours = 48f;
+        /// <summary>A crate outside is only for its owner this long. Then taking it is theft, until it has stood there so long that it is for everybody.</summary>
+        [Rule(0d, 48d, "Crates: hours that only the owner can touch a crate outside")] public float owner_hours = 1f;
+        [Rule(1d, 720d, "Crates: hours after which a crate outside is free for everybody")] public float free_hours = 72f;
 
-        /// <summary>The most crates that exist at the same time, of one company and of everybody together.</summary>
-        public int most_crates_company = 100;
-        public int most_crates = 2000;
+        /// <summary>Spoiled food that is free for everybody is cleared away by the town after this many more hours.</summary>
+        public float waste_hours = 24f;
+
+        /// <summary>How many crates somebody moves at once with a hand truck and with a pallet cart. Fixed: every client draws them.</summary>
+        public const int HandTruck = 4;
+        public const int PalletCart = 10;
+
+        /// <summary>What these cost at the hardware counter.</summary>
+        public int hand_truck_cents = 4500;
+        public int pallet_cart_cents = 14000;
+
+        /// <summary>The crate buyer pays this much of what the goods are worth.</summary>
+        [Rule(1d, 95d, "Crates: what the crate buyer pays, in percent of the worth")] public float buyer_percent = 45f;
 
         /// <summary>Points of damage (all parts of a vehicle together) in one hit from which crates can break, and the chance for each crate.</summary>
         public float break_damage = 14f;
@@ -58,9 +69,12 @@ namespace CityGame.Life
         {
             crate_items = Mathf.Clamp(crate_items, 1, 200);
             car_litres_per_crate = Mathf.Clamp(car_litres_per_crate, 50f, 5000f);
-            ground_hours = Mathf.Clamp(ground_hours, 0.1f, 720f);
-            most_crates_company = Mathf.Clamp(most_crates_company, 1, 10000);
-            most_crates = Mathf.Clamp(most_crates, 1, 20000);
+            owner_hours = Mathf.Clamp(owner_hours, 0f, 48f);
+            free_hours = Mathf.Clamp(free_hours, Mathf.Max(1f, owner_hours), 720f);
+            waste_hours = Mathf.Clamp(waste_hours, 0f, 720f);
+            hand_truck_cents = Mathf.Clamp(hand_truck_cents, 0, 10000000);
+            pallet_cart_cents = Mathf.Clamp(pallet_cart_cents, 0, 10000000);
+            buyer_percent = Mathf.Clamp(buyer_percent, 1f, 95f);
             unknown_worth_cents = Mathf.Clamp(unknown_worth_cents, 0, 1000000);
             break_damage = Mathf.Clamp(break_damage, 1f, 600f);
             break_percent = Mathf.Clamp(break_percent, 0f, 100f);
@@ -81,11 +95,11 @@ namespace CityGame.Life
         }
     }
 
-    /// <summary>Migration 028.</summary>
+    /// <summary>Migration 028; out_at and piece_id are of migration 048.</summary>
     public static class FreightTables
     {
         public static readonly LifeTable Crates = new LifeTable("crates", 1, false, 0,
-            "id", "company_id", "item", "amount", "mark", "place", "holder", "x", "y", "z", "yaw", "freight_id", "made_at");
+            "id", "company_id", "item", "amount", "mark", "place", "holder", "x", "y", "z", "yaw", "freight_id", "made_at", "out_at", "piece_id");
         public static readonly LifeTable Offers = new LifeTable("supply_offers", 2, false, 0, "company_id", "item", "price_cents");
         public static readonly LifeTable Deals = new LifeTable("supply_deals", 2, false, 0, "company_a", "company_b", "since");
         public static readonly LifeTable Freights = new LifeTable("freights", 1, false, 0,

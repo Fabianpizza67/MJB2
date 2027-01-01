@@ -1,138 +1,311 @@
 using System.Collections.Generic;
-using CityGame.Core;
-using CityGame.Life;
-using CityGame.Vehicles;
 using CityGame.Characters;
 using CityGame.Characters.Body;
+using CityGame.Life;
 using UnityEngine;
 using UnityEngine.Rendering;
+using GraphicsSettings = CityGame.Settings.GraphicsSettings;
 
 namespace CityGame.Freight.Scene
 {
-    /// <summary>One press picks a crate up. The server asks first when it is of somebody else.</summary>
-    public sealed class CrateUse : Interactable
+    /// <summary>
+    /// The crates on the ground, on every computer with a picture. A street can have hundreds, so they are not things of their own: all crates in a square of
+    /// some metres are one shape in one material, simpler when it is far away, and only the few within reach can be pointed at.
+    /// </summary>
+    public sealed class CrateScene : MonoBehaviour
     {
-        private long id;
-        private bool box;
+        /// <summary>The side of a square that is drawn at once.</summary>
+        public const float TileMetres = 16f;
+        private const float PlainFrom = 34f;
+        private const float PlainBack = 30f;
+        private const float ReachMetres = 4.2f;
+        private const int Reachable = 24;
 
-        public override string Prompt => CargoPrompts.Carries ? "You already carry something" : box ? "E: Pick up the box" : "E: Pick up the crate";
-
-        public void Set(long crate, bool flat)
+        private struct Spot
         {
-            id = crate;
-            box = flat;
+            public long cell;
+            public Vector3 at;
+            public float yaw;
+            public bool flat;
+            public long tile;
         }
 
-        public override void Interact(bool repeat)
+        private sealed class Tile
         {
-            if (!repeat && !CargoPrompts.Carries)
-            {
-                LifeNet.Instance?.Ask(LifeAsk.Crate, id);
-            }
+            public readonly List<long> crates = new List<long>();
+            public GameObject go;
+            public MeshRenderer look;
+            public Mesh mesh;
+            public Vector3 middle;
+            public bool plain;
+            public bool dirty = true;
         }
-    }
 
-    /// <summary>The wooden crates on the ground, on every computer with a picture. One mesh and one material for all of them.</summary>
-    public static class CrateScene
-    {
-        private static readonly Dictionary<long, GameObject> Shown = new Dictionary<long, GameObject>();
-        private static readonly Vector3 Size = new Vector3(0.62f, 0.46f, 0.48f);
-        private static readonly Vector3 FlatSize = new Vector3(1.15f, 0.16f, 0.62f);
-        private static Mesh mesh;
-        private static Mesh flatMesh;
+        private static readonly Dictionary<long, Spot> Shown = new Dictionary<long, Spot>();
+        private static readonly Dictionary<long, Tile> Tiles = new Dictionary<long, Tile>();
+        private static readonly List<long> Left = new List<long>();
+        private static CrateScene runner;
+
+        private readonly CrateUse[] uses = new CrateUse[Reachable];
+        private readonly List<KeyValuePair<long, float>> close = new List<KeyValuePair<long, float>>();
+        private float look;
+        private float reach;
 
         public static int Count => Shown.Count;
 
-        public static void Set(long id, bool stands, Vector3 at, float yaw, bool flat = false)
+        /// <summary>A crate stands here now, also when it stood somewhere else.</summary>
+        public static void Set(long id, long cell, Vector3 at, float yaw, bool flat)
         {
-            Shown.TryGetValue(id, out GameObject go);
-            if (!stands)
+            Ensure();
+            long tile = ((long)Mathf.FloorToInt(at.x / TileMetres) << 32) ^ (uint)Mathf.FloorToInt(at.z / TileMetres);
+            if (Shown.TryGetValue(id, out Spot before))
+            {
+                Forget(id, before.tile, before.tile != tile);
+            }
+            Shown[id] = new Spot { cell = cell, at = at, yaw = yaw, flat = flat, tile = tile };
+            if (!Tiles.TryGetValue(tile, out Tile t))
+            {
+                Tiles.Add(tile, t = new Tile { middle = new Vector3((Mathf.Floor(at.x / TileMetres) + 0.5f) * TileMetres, at.y, (Mathf.Floor(at.z / TileMetres) + 0.5f) * TileMetres) });
+            }
+            if (!t.crates.Contains(id))
+            {
+                t.crates.Add(id);
+            }
+            t.dirty = true;
+            runner.reach = 0f;
+        }
+
+        public static void Remove(long id)
+        {
+            if (Shown.TryGetValue(id, out Spot s))
             {
                 Shown.Remove(id);
-                if (go != null)
-                {
-                    Object.Destroy(go);
-                }
-                return;
+                Forget(id, s.tile, true);
             }
-            if (go == null)
+        }
+
+        private static void Forget(long id, long tile, bool gone)
+        {
+            if (Tiles.TryGetValue(tile, out Tile t))
             {
-                Shown[id] = go = Make(id, flat);
+                t.dirty = true;
+                if (gone)
+                {
+                    t.crates.Remove(id);
+                }
             }
-            go.transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw + id % 7 * 9f, 0f));
+            if (runner != null)
+            {
+                runner.reach = 0f;
+            }
+        }
+
+        /// <summary>The player went away from this square of the map.</summary>
+        public static void RemoveCell(long cell)
+        {
+            Left.Clear();
+            foreach (KeyValuePair<long, Spot> pair in Shown)
+            {
+                if (pair.Value.cell == cell)
+                {
+                    Left.Add(pair.Key);
+                }
+            }
+            for (int i = 0; i < Left.Count; i++)
+            {
+                Remove(Left[i]);
+            }
         }
 
         public static void Clear()
         {
-            foreach (GameObject go in Shown.Values)
+            foreach (Tile t in Tiles.Values)
             {
-                if (go != null)
+                Drop(t);
+            }
+            Tiles.Clear();
+            Shown.Clear();
+            if (runner != null)
+            {
+                Destroy(runner.gameObject);
+                runner = null;
+            }
+        }
+
+        private static void Drop(Tile t)
+        {
+            if (t.go != null)
+            {
+                Destroy(t.go);
+            }
+            if (t.mesh != null)
+            {
+                Destroy(t.mesh);
+            }
+        }
+
+        private static void Ensure()
+        {
+            if (runner == null)
+            {
+                runner = new GameObject("Crates").AddComponent<CrateScene>();
+            }
+        }
+
+        private void Awake()
+        {
+            for (int i = 0; i < uses.Length; i++)
+            {
+                uses[i] = CrateUse.Make(transform);
+            }
+        }
+
+        /// <summary>Crates further away than this are not drawn.</summary>
+        private static float Far => Mathf.Clamp(GraphicsSettings.Instance != null ? GraphicsSettings.Instance.ViewDistance * 0.5f : 150f, 70f, 220f);
+
+        private void LateUpdate()
+        {
+            Camera eye = Camera.main;
+            if (eye == null)
+            {
+                return;
+            }
+            Vector3 here = eye.transform.position;
+            look -= Time.deltaTime;
+            if (look <= 0f)
+            {
+                look = 0.2f;
+                Draw(here);
+            }
+            reach -= Time.deltaTime;
+            if (reach <= 0f)
+            {
+                reach = 0.25f;
+                Reach(here);
+            }
+        }
+
+        private static readonly List<long> Empty = new List<long>();
+
+        /// <summary>At most two shapes are made at a time, the closest ones first.</summary>
+        private void Draw(Vector3 here)
+        {
+            float far = Far;
+            Empty.Clear();
+            for (int made = 0; made < 2; made++)
+            {
+                Tile next = null;
+                float nearest = float.MaxValue;
+                foreach (KeyValuePair<long, Tile> pair in Tiles)
                 {
-                    Object.Destroy(go);
+                    Tile t = pair.Value;
+                    if (t.crates.Count == 0)
+                    {
+                        if (made == 0)
+                        {
+                            Empty.Add(pair.Key);
+                        }
+                        continue;
+                    }
+                    float away = new Vector2(t.middle.x - here.x, t.middle.z - here.z).magnitude;
+                    bool plain = away > (t.plain ? PlainBack : PlainFrom);
+                    if (t.look != null && t.look.enabled != away < far)
+                    {
+                        t.look.enabled = away < far;
+                    }
+                    if (away < far && (t.dirty || plain != t.plain) && away < nearest)
+                    {
+                        nearest = away;
+                        next = t;
+                    }
+                }
+                if (next == null)
+                {
+                    break;
+                }
+                Build(next, nearest > (next.plain ? PlainBack : PlainFrom));
+            }
+            for (int i = 0; i < Empty.Count; i++)
+            {
+                Drop(Tiles[Empty[i]]);
+                Tiles.Remove(Empty[i]);
+            }
+        }
+
+        private void Build(Tile t, bool plain)
+        {
+            t.dirty = false;
+            t.plain = plain;
+            CombineInstance[] parts = new CombineInstance[t.crates.Count];
+            for (int i = 0; i < parts.Length; i++)
+            {
+                Spot s = Shown[t.crates[i]];
+                parts[i].mesh = CrateShapes.Of(s.flat, plain);
+                parts[i].transform = Matrix4x4.TRS(s.at - t.middle, Quaternion.Euler(0f, s.yaw, 0f), Vector3.one);
+            }
+            if (t.go == null)
+            {
+                t.go = new GameObject("Crates");
+                t.go.transform.SetParent(transform, false);
+                t.go.transform.position = t.middle;
+                t.mesh = new Mesh { name = "Crates", hideFlags = HideFlags.HideAndDontSave };
+                t.go.AddComponent<MeshFilter>().sharedMesh = t.mesh;
+                t.look = t.go.AddComponent<MeshRenderer>();
+                t.look.sharedMaterial = CharacterMeshCache.WorldMaterial;
+                t.look.shadowCastingMode = ShadowCastingMode.Off;
+            }
+            t.mesh.Clear();
+            t.mesh.indexFormat = parts.Length > 400 ? IndexFormat.UInt32 : IndexFormat.UInt16;
+            t.mesh.CombineMeshes(parts, true, true, false);
+        }
+
+        private static int Nearer(KeyValuePair<long, float> a, KeyValuePair<long, float> b)
+        {
+            return a.Value.CompareTo(b.Value);
+        }
+
+        private static readonly System.Comparison<KeyValuePair<long, float>> ByDistance = Nearer;
+
+        /// <summary>Only what is within arm's length can be pointed at.</summary>
+        private void Reach(Vector3 here)
+        {
+            close.Clear();
+            int x = Mathf.FloorToInt(here.x / TileMetres);
+            int z = Mathf.FloorToInt(here.z / TileMetres);
+            for (int i = -1; i <= 1; i++)
+            {
+                for (int k = -1; k <= 1; k++)
+                {
+                    if (!Tiles.TryGetValue(((long)(x + i) << 32) ^ (uint)(z + k), out Tile t))
+                    {
+                        continue;
+                    }
+                    for (int n = 0; n < t.crates.Count; n++)
+                    {
+                        float away = (Shown[t.crates[n]].at - here).sqrMagnitude;
+                        if (away < ReachMetres * ReachMetres)
+                        {
+                            close.Add(new KeyValuePair<long, float>(t.crates[n], away));
+                        }
+                    }
                 }
             }
-            Shown.Clear();
-        }
-
-        private static GameObject Make(long id, bool flat)
-        {
-            GameObject go = new GameObject("Crate " + id);
-            go.AddComponent<MeshFilter>().sharedMesh = flat ? Flat() : Shape();
-            MeshRenderer look = go.AddComponent<MeshRenderer>();
-            look.sharedMaterial = CharacterMeshCache.WorldMaterial;
-            look.shadowCastingMode = ShadowCastingMode.Off;
-            BoxCollider box = go.AddComponent<BoxCollider>();
-            // A little bigger than what is seen, and never in the way: crates are only on this computer, the server knows them by number.
-            box.isTrigger = true;
-            Vector3 size = flat ? FlatSize : Size;
-            box.center = new Vector3(0f, size.y * 0.5f, 0f);
-            box.size = size + new Vector3(0.3f, 0.3f, 0.3f);
-            go.AddComponent<CrateUse>().Set(id, flat);
-            return go;
-        }
-
-        /// <summary>Furniture in its flat box: carton with tape around it.</summary>
-        private static Mesh Flat()
-        {
-            if (flatMesh != null)
+            if (close.Count > uses.Length)
             {
-                return flatMesh;
+                close.Sort(ByDistance);
             }
-            BodyMeshKit kit = new BodyMeshKit();
-            float h = FlatSize.y;
-            kit.Box(new Vector3(0f, h * 0.5f, 0f), FlatSize, new Color32(184, 142, 92, 255));
-            for (int s = -1; s <= 1; s += 2)
+            for (int i = 0; i < uses.Length; i++)
             {
-                kit.Box(new Vector3(s * 0.34f, h * 0.5f, 0f), new Vector3(0.05f, h + 0.008f, FlatSize.z + 0.008f), new Color32(214, 190, 142, 255));
+                if (i < close.Count)
+                {
+                    Spot s = Shown[close[i].Key];
+                    uses[i].Set(close[i].Key, s.at, s.yaw, s.flat);
+                }
+                else
+                {
+                    uses[i].Off();
+                }
             }
-            kit.Box(new Vector3(0f, h * 0.5f, FlatSize.z * 0.5f), new Vector3(0.3f, h * 0.6f, 0.01f), new Color32(236, 232, 220, 255));
-            flatMesh = kit.ToMesh("Flat box");
-            flatMesh.hideFlags = HideFlags.HideAndDontSave;
-            return flatMesh;
-        }
-
-        /// <summary>One crate, standing on the origin.</summary>
-        public static Mesh CrateMesh => Shape();
-
-        private static Mesh Shape()
-        {
-            if (mesh != null)
-            {
-                return mesh;
-            }
-            BodyMeshKit kit = new BodyMeshKit();
-            Color32 wood = new Color32(176, 132, 82, 255);
-            Color32 dark = new Color32(132, 94, 56, 255);
-            float h = Size.y;
-            kit.Box(new Vector3(0f, h * 0.5f, 0f), Size, wood);
-            for (int s = -1; s <= 1; s += 2)
-            {
-                kit.Box(new Vector3(0f, h * 0.5f + s * (h * 0.5f - 0.03f), 0f), new Vector3(Size.x + 0.02f, 0.06f, Size.z + 0.02f), dark);
-                kit.Box(new Vector3(s * (Size.x * 0.5f - 0.03f), h * 0.5f, 0f), new Vector3(0.06f, h, Size.z + 0.02f), dark);
-            }
-            mesh = kit.ToMesh("Crate");
-            mesh.hideFlags = HideFlags.HideAndDontSave;
-            return mesh;
         }
     }
 }

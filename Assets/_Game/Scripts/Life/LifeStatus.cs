@@ -42,6 +42,9 @@ namespace CityGame.Life
         /// <summary>Percent that somebody walks slower (negative) or faster because of their body. Below zero there is no running.</summary>
         public sbyte paceChange;
 
+        /// <summary>How many crates are in the arms or on the hand truck.</summary>
+        public byte load;
+
         /// <summary>Two bits for every part of the body, see BodyState.Look.</summary>
         public ushort wounds;
 
@@ -67,6 +70,12 @@ namespace CityGame.Life
         /// <summary>Tied up with a rope.</summary>
         public const byte TiedMark = 32;
 
+        /// <summary>A hand truck or a pallet cart in the hands, with or without crates.</summary>
+        public bool Pushes => item != 0 && Items.IsCart(Items.At(item - 1));
+
+        /// <summary>How many crates the cart takes.</summary>
+        public int Room => Pushes ? CityGame.Freight.FreightWorld.MostOnCart(Items.At(item - 1).id) : 1;
+
         public bool Has(byte flag) => (flags & flag) != 0;
         public bool Marked(byte mark) => (marks & mark) != 0;
 
@@ -86,7 +95,7 @@ namespace CityGame.Life
                 {
                     return Stance.Cuffed;
                 }
-                if (Has(CrateFlag) || Has(ParcelFlag) || Has(PlateFlag))
+                if (Has(CrateFlag) || Has(ParcelFlag) || Has(PlateFlag) || Pushes)
                 {
                     return Stance.Carry;
                 }
@@ -105,12 +114,12 @@ namespace CityGame.Life
         }
 
         /// <summary>See PlayerController.Pace.</summary>
-        public float Pace => Has(DownFlag) || bed != 0 ? 0f : (Has(CuffedFlag) ? 0.5f : Marked(TiedMark) ? 0f : Has(BlockFlag) ? 0.65f : Has(CrateFlag) ? 0.55f : Has(HandsUpFlag) ? 0.6f : 1f) * (1f + paceChange * 0.01f);
+        public float Pace => Has(DownFlag) || bed != 0 ? 0f : (Has(CuffedFlag) ? 0.5f : Marked(TiedMark) ? 0f : Has(BlockFlag) ? 0.65f : Has(CrateFlag) ? Pushes ? 0.72f : 0.55f : Has(HandsUpFlag) ? 0.6f : 1f) * (1f + paceChange * 0.01f);
 
         public bool Equals(LifeStatus other)
         {
             return escortPlusOne == other.escortPlusOne && item == other.item && flags == other.flags && uniform == other.uniform && action == other.action && blow == other.blow && blowKind == other.blowKind
-                && marks == other.marks && paceChange == other.paceChange && wounds == other.wounds && bed == other.bed
+                && marks == other.marks && paceChange == other.paceChange && load == other.load && wounds == other.wounds && bed == other.bed
                 && rideId == other.rideId && rideSeat == other.rideSeat;
         }
     }

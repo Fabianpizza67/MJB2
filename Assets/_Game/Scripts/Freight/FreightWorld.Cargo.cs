@@ -137,7 +137,7 @@ namespace CityGame.Freight
                 page = "boot:" + e.saved.id;
                 return null;
             }
-            return CarriedBy(player.owner) != null ? LoadInto(player, space) : TakeOut(player, space, out page);
+            return CarriedBy(player.owner) != null ? LoadAll(player, space) : TakeOut(player, space, out page);
         }
 
         /// <summary>Why somebody cannot reach into the boot of a car now, or null.</summary>
@@ -162,7 +162,7 @@ namespace CityGame.Freight
         /// <summary>True when lifting this crate would be theft.</summary>
         private bool Taking(LifePlayer player, Crate c)
         {
-            return Foreign(player, c) && Belongs(c, o => Drives(player.owner, o), true) == null;
+            return ClaimOf(player, c) >= CrateClaim.Theft;
         }
 
         /// <summary>E at a crate on the ground: up it goes, or the page that asks first when it is of somebody else.</summary>
@@ -176,7 +176,7 @@ namespace CityGame.Freight
         }
 
         /// <summary>The crate that belongs here comes out first. Goods of others never come out by one press of a key.</summary>
-        public string TakeOut(LifePlayer player, CargoSpace space, out string page)
+        public string TakeOut(LifePlayer player, CargoSpace space, out string page, bool more = false)
         {
             page = null;
             Vector3? here = life.Where(player.client);
@@ -184,12 +184,8 @@ namespace CityGame.Freight
             Crate best = null;
             int rank = 2;
             int others = 0;
-            foreach (Crate c in crates.Values)
+            foreach (Crate c in Of(inCar, space.vehicle))
             {
-                if (c.place != CratePlace.Vehicle || c.holder != space.vehicle)
-                {
-                    continue;
-                }
                 FreightOrder f = Order(c.freight);
                 if (Taking(player, c))
                 {
@@ -209,6 +205,15 @@ namespace CityGame.Freight
                 return others > 0 ? null : "It is empty.";
             }
             string answer = UnloadFrom(player, best.id, space);
+            if (!more && CarriedBy(player.owner) == best && MostInHands(player) > 1)
+            {
+                // The cart is filled at once.
+                for (int i = MostInHands(player) - 1; i > 0 && InVehicle(space.vehicle) > others; i--)
+                {
+                    answer = TakeOut(player, space, out page, true);
+                }
+                return answer;
+            }
             int left = InVehicle(space.vehicle);
             return CarriedBy(player.owner) == best ? answer + " " + (left == 0 ? "That was the last one." : left + (left == 1 ? " crate" : " crates") + " left inside.") : answer;
         }

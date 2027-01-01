@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using CityGame.Life;
 using UnityEngine;
 
@@ -31,6 +32,26 @@ namespace CityGame.Freight
         /// <summary>The delivery it belongs to, 0 for none.</summary>
         public long freight;
         public DateTime made;
+
+        /// <summary>Since when it stands outside. Null for one that is not outside, or that waits until its owner has been in the city.</summary>
+        public DateTime? since;
+
+        /// <summary>The piece of furniture that is packed in it with its colours and contents (above zero), or the fitting of a company (below zero). 0 for ordinary goods.</summary>
+        public long piece;
+
+        // ---- not stored: worked out from the place
+
+        /// <summary>For one on the ground: the home, or the room of a company, that it stands in. 0 = outside.</summary>
+        public int inside;
+
+        /// <summary>Where the index of crates has it now.</summary>
+        internal List<Crate> byCompany;
+        internal List<Crate> byHolder;
+        internal List<Crate> byCell;
+        internal List<Crate> byOrder;
+        internal Vector3 seen;
+
+        public bool Outside => place == CratePlace.Ground && inside == 0;
     }
 
     public enum FreightState

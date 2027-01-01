@@ -46,7 +46,10 @@ namespace CityGame.Life
         GiveUp = 16,
 
         /// <summary>A piece of furniture: on or off, open or shut.</summary>
-        SwitchPiece = 17
+        SwitchPiece = 17,
+
+        /// <summary>Puts down the crate in the arms, or all crates of the cart.</summary>
+        CratesDown = 18
     }
 
     /// <summary>
@@ -386,6 +389,7 @@ namespace CityGame.Life
                         ServerShow(sender, whose);
                     }
                     return lifted;
+                case LifeAsk.CratesDown: return life.Freight.PutDown(life.Player(sender));
                 case LifeAsk.Arrived: return life.Arrived(sender);
                 case LifeAsk.GiveUp: return life.Medical.GiveUp(sender);
                 case LifeAsk.PlaceFitting: return life.Companies.Place(sender, a, b * Companies.ShopFloor.Grid, (c >> 2) * Companies.ShopFloor.Grid, (c & 3) * 90);

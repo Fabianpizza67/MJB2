@@ -89,7 +89,7 @@ namespace CityGame.Vehicles
                 if (on && load[i] == null)
                 {
                     load[i] = Part("Crate", out MeshFilter filter, transform);
-                    filter.sharedMesh = CrateScene.CrateMesh;
+                    filter.sharedMesh = CrateShapes.Of(false, false);
                     load[i].sharedMaterial = CityGame.Characters.Body.CharacterMeshCache.WorldMaterial;
                     load[i].shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                     load[i].transform.localPosition = VanCargo.CrateAt(net.Model, i);

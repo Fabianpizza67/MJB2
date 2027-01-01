@@ -31,7 +31,7 @@ namespace CityGame.Life.Scene
             GameObject shape = new GameObject("Shape");
             shape.transform.SetParent(go.transform, false);
             Mesh mesh = HeldModel.MeshOf(def);
-            float size = def.icon == "backpack" ? 2.6f : 1.35f;
+            float size = def.icon == "backpack" ? 2.6f : Items.IsCart(def) ? 1f : 1.35f;
             shape.transform.localScale = Vector3.one * size;
             shape.transform.localPosition = new Vector3(0f, -mesh.bounds.min.y * size + 0.005f, 0f);
             shape.AddComponent<MeshFilter>().sharedMesh = mesh;

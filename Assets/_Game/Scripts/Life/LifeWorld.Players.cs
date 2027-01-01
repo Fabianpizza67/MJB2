@@ -27,6 +27,9 @@ namespace CityGame.Life
         public double downUntil;
         public ulong escortedBy = ulong.MaxValue;
         public bool crate;
+
+        /// <summary>How many crates somebody carries or pushes.</summary>
+        public byte load;
         public bool parcel;
 
         /// <summary>Pushes a pallet truck with a pallet of a freight job.</summary>
@@ -187,9 +190,10 @@ namespace CityGame.Life
             flags |= player.crate || player.pallet ? LifeStatus.CrateFlag : (byte)0;
             flags |= player.parcel ? LifeStatus.ParcelFlag : (byte)0;
             flags |= plate != null ? LifeStatus.PlateFlag : (byte)0;
+            bool cart = Life.Items.IsCart(def) && (flags & ~LifeStatus.CrateFlag) == 0;
             LifeStatus status = new LifeStatus
             {
-                item = plate != null ? (byte)(plate.index + 1) : def != null && flags == 0 ? (byte)(def.index + 1) : (byte)0, flags = flags, uniform = player.uniform, action = player.action,
+                load = player.load, item = plate != null ? (byte)(plate.index + 1) : def != null && (flags == 0 || cart) ? (byte)(def.index + 1) : (byte)0, flags = flags, uniform = player.uniform, action = player.action,
                 escortPlusOne = player.Led ? player.escortedBy + 1 : 0, rideId = player.rideId, rideSeat = player.rideSeat
             };
             status.marks |= player.pallet ? LifeStatus.PalletMark : (byte)0;

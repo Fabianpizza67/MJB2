@@ -168,7 +168,7 @@ namespace CityGame.Freight
             Companies.ShowGoods(c.id);
             if (Find(crate.id) == null)
             {
-                Show(player, false);
+                Show(player);
             }
             return "Sold: " + what + " for " + Money.Format(cents) + ".";
         }

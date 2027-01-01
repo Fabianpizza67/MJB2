@@ -11,6 +11,7 @@ namespace CityGame.Vehicles
         private int crates = -1;
         private int room = -1;
         private bool locked;
+        private bool pushes;
         private string load;
         private string take;
         private string boot;
@@ -20,7 +21,13 @@ namespace CityGame.Vehicles
             this.net = net;
         }
 
-        /// <summary>The own player has a crate in the arms.</summary>
+        /// <summary>The own player pushes a hand truck or a pallet cart, with or without crates.</summary>
+        public static bool Pushes => PlayerLife.Local != null && PlayerLife.Local.Status.Pushes;
+
+        /// <summary>No more crates fit in the hands or on the cart.</summary>
+        public static bool Full => Carries && (!Pushes || PlayerLife.Local.Status.load >= PlayerLife.Local.Status.Room);
+
+        /// <summary>The own player has a crate in the arms, or crates on a cart.</summary>
         public static bool Carries => PlayerLife.Local != null && PlayerLife.Local.Status.Has(LifeStatus.CrateFlag) && !PlayerLife.Local.Status.Marked(LifeStatus.PalletMark);
 
         /// <summary>What E does with crates here now, or null when there is nothing to load or to take out.</summary>
@@ -28,14 +35,15 @@ namespace CityGame.Vehicles
         {
             get
             {
-                if (crates != net.Crates || room != net.CrateRoom || locked != net.Locked || load == null)
+                if (crates != net.Crates || room != net.CrateRoom || locked != net.Locked || pushes != Pushes || load == null)
                 {
+                    pushes = Pushes;
                     crates = net.Crates;
                     room = net.CrateRoom;
                     locked = net.Locked;
                     string more = locked ? ", locked" : string.Empty;
-                    load = crates >= room ? "It is full (" + crates + " of " + room + " crates)" : "E: Load the crate (" + crates + " of " + room + " inside" + more + ")";
-                    take = "E: Take out a crate (" + crates + " inside" + more + ")";
+                    load = crates >= room ? "It is full (" + crates + " of " + room + " crates)" : (pushes ? "E: Load the crates (" : "E: Load the crate (") + crates + " of " + room + " inside" + more + ")";
+                    take = (pushes ? "E: Fill the cart (" : "E: Take out a crate (") + crates + " inside" + more + ")";
                     boot = "E: Boot" + (crates > 0 ? " (" + crates + (crates == 1 ? " crate" : " crates") + " inside" + more + ")" : locked ? " (locked)" : string.Empty);
                 }
                 return Carries ? room > 0 ? load : null : net.HasBoot ? boot : room > 0 && crates > 0 ? take : null;

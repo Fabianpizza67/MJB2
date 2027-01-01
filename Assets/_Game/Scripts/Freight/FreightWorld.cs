@@ -53,6 +53,7 @@ namespace CityGame.Freight
             VehicleHealth = DefaultHealth;
             Licence = owner => life.Cars.HasLicence(owner);
             KeyOf = DefaultKey;
+            InFront = DefaultFront;
             foreach (LifeRow r in data.Rows(FreightTables.Crates))
             {
                 nextCrate = Math.Max(nextCrate, r.Long(0) + 1);
@@ -63,7 +64,8 @@ namespace CityGame.Freight
                 Crate c = new Crate
                 {
                     id = r.Long(0), company = r.Long(1), item = r.Text(2), amount = r.Int(3), mark = r.Int(4), place = (CratePlace)r.Int(5), holder = r.Long(6),
-                    at = new Vector3(r.Float(7), r.Float(8), r.Float(9)), yaw = r.Float(10), freight = r.Long(11), made = r.Time(12) ?? DateTime.UtcNow
+                    at = new Vector3(r.Float(7), r.Float(8), r.Float(9)), yaw = r.Float(10), freight = r.Long(11), made = r.Time(12) ?? DateTime.UtcNow,
+                    since = r.Time(13), piece = r.Long(14)
                 };
                 if (c.place == CratePlace.Carried)
                 {
@@ -72,6 +74,7 @@ namespace CityGame.Freight
                     c.holder = 0;
                 }
                 crates[c.id] = c;
+                Track(c);
             }
             foreach (LifeRow r in data.Rows(FreightTables.Freights))
             {
@@ -93,10 +96,11 @@ namespace CityGame.Freight
             AddHarbourMenus();
         }
 
-        private static void Write(LifeChange change, Crate c)
+        private void Write(LifeChange change, Crate c)
         {
+            Track(c);
             change.Write(FreightTables.Crates, c.id, c.company, c.item, c.amount, c.mark, (int)c.place, c.holder, Math.Round(c.at.x, 2), Math.Round(c.at.y, 2), Math.Round(c.at.z, 2),
-                Math.Round(c.yaw, 1), c.freight, c.made);
+                Math.Round(c.yaw, 1), c.freight, c.made, c.since, c.piece);
         }
 
         private static void Write(LifeChange change, FreightOrder f)
@@ -107,6 +111,7 @@ namespace CityGame.Freight
 
         private void Remove(LifeChange change, Crate c)
         {
+            Untrack(c);
             crates.Remove(c.id);
             change.Delete(FreightTables.Crates, c.id);
             CrateChanged?.Invoke(c.id, null);
@@ -120,29 +125,6 @@ namespace CityGame.Freight
         public FreightOrder Order(long id)
         {
             return orders.TryGetValue(id, out FreightOrder f) ? f : null;
-        }
-
-        /// <summary>What somebody has in their arms, or null.</summary>
-        public Crate CarriedBy(long owner)
-        {
-            foreach (Crate c in crates.Values)
-            {
-                if (c.place == CratePlace.Carried && c.holder == owner)
-                {
-                    return c;
-                }
-            }
-            return null;
-        }
-
-        public int InVehicle(long vehicle)
-        {
-            int n = 0;
-            foreach (Crate c in crates.Values)
-            {
-                n += c.place == CratePlace.Vehicle && c.holder == vehicle ? 1 : 0;
-            }
-            return n;
         }
 
         // ---------------------------------------------------------------- the clock
@@ -174,17 +156,14 @@ namespace CityGame.Freight
         public void VehicleGone(long vehicle, Vector3 at)
         {
             LifeChange change = new LifeChange();
-            foreach (Crate c in crates.Values)
+            List<Crate> inside = new List<Crate>(Of(inCar, vehicle));
+            List<Crate> around = new List<Crate>();
+            for (int i = 0; i < inside.Count; i++)
             {
-                if (c.place == CratePlace.Vehicle && c.holder == vehicle)
-                {
-                    c.place = CratePlace.Ground;
-                    c.holder = 0;
-                    c.at = at + new Vector3(0.6f * (c.id % 3 - 1), 0f, 0.6f * (c.id % 2));
-                    c.made = life.Now();
-                    Write(change, c);
-                    CrateChanged?.Invoke(c.id, c);
-                }
+                Vector3 place = at + new Vector3(CrateSpots.Along * (i / 3 % 6 - 2.5f), 0f, CrateSpots.Deep * (i / 18));
+                Stand(change, inside[i], place + Vector3.up * CrateSpots.TopAt(around, place.x, place.z, place.y), 0f, true);
+                around.Add(inside[i]);
+                CrateChanged?.Invoke(inside[i].id, inside[i]);
             }
             health.Remove(vehicle);
             life.Store(change);
@@ -208,11 +187,11 @@ namespace CityGame.Freight
         private void HitSecond()
         {
             loaded.Clear();
-            foreach (Crate c in crates.Values)
+            foreach (KeyValuePair<long, List<Crate>> car in inCar)
             {
-                if (c.place == CratePlace.Vehicle && !loaded.Contains(c.holder))
+                if (car.Value.Count > 0)
                 {
-                    loaded.Add(c.holder);
+                    loaded.Add(car.Key);
                 }
             }
             for (int i = 0; i < loaded.Count; i++)
@@ -230,9 +209,9 @@ namespace CityGame.Freight
         public void Hit(long vehicle)
         {
             broken.Clear();
-            foreach (Crate c in crates.Values)
+            foreach (Crate c in Of(inCar, vehicle))
             {
-                if (c.place == CratePlace.Vehicle && c.holder == vehicle && OwnerOf(c) == 0 && life.random.NextDouble() * 100d < Rules.break_percent)
+                if (OwnerOf(c) == 0 && !IsFlat(c.item) && life.random.NextDouble() * 100d < Rules.break_percent)
                 {
                     broken.Add(c);
                 }

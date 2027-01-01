@@ -409,6 +409,20 @@ namespace CityGame.Farms
             }
         }
 
+        /// <summary>The numbers of the fields of a company.</summary>
+        public List<int> FieldsOf(long company)
+        {
+            List<int> list = new List<int>();
+            for (int i = 0; i < fields.Length; i++)
+            {
+                if (fields[i].company == company)
+                {
+                    list.Add(i);
+                }
+            }
+            return list;
+        }
+
         /// <summary>The posts of all fields of a company, as places where goods are.</summary>
         public List<IGoodsStore> StoresOf(Company c)
         {

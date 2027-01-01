@@ -54,7 +54,10 @@ namespace CityGame.Companies
             Company c = FromArg(arg);
             if (c == null)
             {
-                page.text = "Fittings for a shop, and copies of its key.";
+                page.text = "Carts to move crates with, and for companies: fittings for a shop and copies of its key.";
+                CartRow(page, Items.HandTruck);
+                CartRow(page, Items.PalletCart);
+                page.Button("Pay with: " + (player.payCash ? "cash" : "bank card"), "with");
                 foreach (Company mine in companies.Values)
                 {
                     if (mine.May(player.owner, Rights.Manage) || HasKey(player.owner, mine))
@@ -62,7 +65,7 @@ namespace CityGame.Companies
                         page.Button("For " + mine.name, "for " + mine.id);
                     }
                 }
-                return page.rows.Count > 0 ? page : page.Line("Only for people with a company. You can start one at the town hall.");
+                return page;
             }
             page.text = "For " + c.name + ". Paid from its account (" + Money.Format(Funds(c)) + "), or by you when that has too little. Delivered to the shop at once: put it in its place there.";
             if (c.May(player.owner, Rights.Manage))
@@ -90,6 +93,15 @@ namespace CityGame.Companies
 
         private string HardwareAct(LifePlayer player, string arg, string act, string typed)
         {
+            if (act == "with")
+            {
+                player.payCash = !player.payCash;
+                return null;
+            }
+            if (act.StartsWith("cart ", StringComparison.Ordinal))
+            {
+                return BuyCart(player, act.Substring(5));
+            }
             if (act.StartsWith("for ", StringComparison.Ordinal))
             {
                 life.GoTo("hardware:" + act.Substring(4));
@@ -107,6 +119,38 @@ namespace CityGame.Companies
             }
             return act.StartsWith("buy ", StringComparison.Ordinal) && int.TryParse(act.Substring(4), out int kind) && kind >= 0 && kind <= (int)ShopFloor.Last && FitsType(c, (FittingKind)kind)
                 ? BuyFitting(player, c, (FittingKind)kind) : null;
+        }
+
+        private void CartRow(MenuPage page, string item)
+        {
+            page.Item(Items.Find(item).name + ", " + CityGame.Freight.FreightWorld.MostOnCart(item) + " crates at once   " + Money.Format(CartCents(item)), "cart " + item, Items.Find(item));
+        }
+
+        private long CartCents(string item)
+        {
+            return item == Items.HandTruck ? life.config.freight.hand_truck_cents : life.config.freight.pallet_cart_cents;
+        }
+
+        private string BuyCart(LifePlayer player, string item)
+        {
+            if (CityGame.Freight.FreightWorld.MostOnCart(item) == 0)
+            {
+                return null;
+            }
+            LifeChange change = new LifeChange();
+            Pack pack = life.Items.PackOf(player.owner);
+            if (pack.Room(Items.Find(item)) < 1)
+            {
+                return "Your pockets are full.";
+            }
+            string no = PlayerPays(player, CartCents(item), player.payCash, WalletAccounts.External, "Hardware: " + Items.Find(item).name.ToLowerInvariant(), change, out _);
+            if (no != null)
+            {
+                return no;
+            }
+            pack.Put(Items.Find(item), 1, change);
+            life.Items.Done(player.owner, change);
+            return "Yours. Take it in your hands and pick up crates with it.";
         }
 
         /// <summary>Kitchen things are for companies that cook, tables for those that serve, workbenches for those that make furniture. A fridge is for everybody.</summary>

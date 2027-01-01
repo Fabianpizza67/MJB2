@@ -50,7 +50,9 @@ namespace CityGame.Freight.EditorTools
             FullStorage();
             NewPrices();
             Stopping();
-            Limits();
+            NoLimits();
+            Clock();
+            Carts();
             AtTheMarket();
             AnyDay();
             FromTheFarm();
@@ -228,14 +230,16 @@ namespace CityGame.Freight.EditorTools
             Crate c = t.Freight.CarriedBy(1);
             Check(c != null && c.amount == 40 && t.P(Ann).crate && t.rig.life.Companies.InCrates(t.mill, Flour) == 50 && Things(t, Flour) == 90, "a crate of forty leaves the storage");
             Check(t.Freight.Pack(t.P(Ann), Store(t, t.mill), Flour, 5).Contains("full") && Things(t, Flour) == 90, "one crate at a time");
+            t.rig.places[Ann] = Street;
             t.Freight.PutDown(t.P(Ann));
             Check(c.place == CratePlace.Ground && !t.P(Ann).crate, "put down");
             t.rig.places[Bob] = c.at + new Vector3(20f, 0f, 0f);
             Check(t.Freight.PickUp(t.P(Bob), c.id).Contains("far"), "not from far away");
             t.rig.places[Bob] = c.at;
             t.rig.told.Clear();
+            t.rig.now = t.rig.now.AddHours(2);
             t.Freight.PickUp(t.P(Bob), c.id);
-            Check(t.Freight.CarriedBy(2) == c && t.rig.told.Exists(s => s.Contains("carries off")), "anybody can take it, and the owner hears of it");
+            Check(t.Freight.CarriedBy(2) == c && t.rig.told.Exists(s => s.Contains("carries off")), "after an hour anybody can take it, and the owner hears of it");
             Check(t.Freight.PickUp(t.P(Ann), c.id).Contains("gone"), "but not two people");
             Stand(t, Bob, t.bakery);
             Check(t.Freight.Empty(t.P(Bob), Store(t, t.bakery)).Contains("does not belong"), "stolen goods do not go in a storage by the crate");
@@ -406,7 +410,7 @@ namespace CityGame.Freight.EditorTools
             Crate c = t.Freight.CarriedBy(1);
             Check(c.mark > Marks.Minute(t.rig.now), "the crate knows how fresh it is");
             t.Freight.PutDown(t.P(Ann));
-            t.rig.life.config.freight.ground_hours = 720f;
+            t.rig.life.config.freight.waste_hours = 720f;
             t.rig.now = t.rig.now.AddDays(20);
             t.rig.Pass(30f);
             Check(c.item == Items.Spoiled && c.amount == 30 && Things(t, Items.Spoiled) == 30 && Things(t, "tomato") == 0, "after weeks thirty spoiled ones are in it");

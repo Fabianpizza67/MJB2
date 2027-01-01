@@ -33,9 +33,6 @@ namespace CityGame.Life
         public float order_hours = 72f;
         public float pickup_hours = 168f;
 
-        /// <summary>Flat-pack boxes of one person that stand around, lie in cars and are carried.</summary>
-        public int most_boxes = 12;
-
         /// <summary>The plain range of the harbour costs this much, in percent of what the same thing is worth in the town.</summary>
         [Rule(100d, 1000d, "Furniture: what the harbour asks, in percent of the worth")] public float harbour_percent = 160f;
 
@@ -79,7 +76,6 @@ namespace CityGame.Life
             most_orders_customer = Mathf.Clamp(most_orders_customer, 0, 50);
             order_hours = Mathf.Clamp(order_hours, 0.05f, 720f);
             pickup_hours = Mathf.Clamp(pickup_hours, 0.05f, 2000f);
-            most_boxes = Mathf.Clamp(most_boxes, 1, 200);
             // Never cheaper than what town people pay: nobody can live from carrying boxes from the harbour to a showroom.
             harbour_percent = Mathf.Clamp(harbour_percent, 110f, 1000f);
             store_percent = Mathf.Clamp(store_percent, 110f, 1000f);

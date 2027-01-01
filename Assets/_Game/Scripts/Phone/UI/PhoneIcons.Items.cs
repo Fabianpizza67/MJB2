@@ -210,6 +210,21 @@ namespace CityGame.Phones.UI
                     Box(14, 46, 34, 50, 2);
                     Cut(18, 37, 3);
                     break;
+                case "handtruck":
+                    Line(14, 56, 30, 14, 4);
+                    Line(10, 58, 20, 58, 4);
+                    Line(30, 14, 50, 20, 4);
+                    Box(30, 22, 52, 40, 2);
+                    Disc(30, 12, 6);
+                    break;
+                case "palletcart":
+                    Box(6, 16, 50, 22, 1);
+                    Line(50, 18, 58, 52, 4);
+                    Disc(14, 12, 5);
+                    Disc(42, 12, 5);
+                    Box(10, 24, 27, 40, 2);
+                    Box(29, 24, 46, 40, 2);
+                    break;
                 case "microphone":
                     Disc(40, 42, 12);
                     Line(34, 36, 14, 14, 9);

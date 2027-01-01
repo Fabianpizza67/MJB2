@@ -221,23 +221,5 @@ namespace CityGame.Freight.EditorTools
             LifeDatabase.Same("freight at the market", t.rig);
         }
 
-        /// <summary>Crates cost nothing to make, so there is an end to them.</summary>
-        private static void Limits()
-        {
-            Town t = Make();
-            Stock(t, t.mill, Flour, 30);
-            Stand(t, Ann, t.mill);
-            t.rig.life.config.freight.most_crates_company = 2;
-            for (int i = 0; i < 2; i++)
-            {
-                t.Freight.Pack(t.P(Ann), Store(t, t.mill), Flour, 1);
-                t.Freight.PutDown(t.P(Ann));
-            }
-            string no = t.Freight.Pack(t.P(Ann), Store(t, t.mill), Flour, 1);
-            Check(no.Contains("too many") && t.Freight.CarriedBy(1) == null && Things(t, Flour) == 30, "one company cannot fill the town with crates: " + no);
-            t.rig.life.config.freight.most_crates_company = 100;
-            t.rig.life.config.freight.most_crates = 2;
-            Check(t.Freight.Pack(t.P(Ann), Store(t, t.mill), Flour, 1).Contains("too many"), "and all of them together neither");
-        }
     }
 }

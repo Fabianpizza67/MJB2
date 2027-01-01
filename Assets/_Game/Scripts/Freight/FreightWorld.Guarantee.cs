@@ -93,15 +93,5 @@ namespace CityGame.Freight
                 }
             }
         }
-
-        private int CratesOf(long company)
-        {
-            int n = 0;
-            foreach (Crate c in crates.Values)
-            {
-                n += c.company == company ? 1 : 0;
-            }
-            return n;
-        }
     }
 }

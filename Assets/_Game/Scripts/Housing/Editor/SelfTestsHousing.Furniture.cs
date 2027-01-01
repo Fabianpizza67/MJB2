@@ -287,6 +287,8 @@ namespace CityGame.Housing.EditorTools
             r.rig.places[Bob] = new Vector3(2000f, 0f, 2000f);
             life.Freight.PutDown(life.Player(Bob));
             r.rig.places[Cor] = r.rig.places[Bob];
+            Check(life.Freight.PickUp(life.Player(Cor), box.id).Contains("only") && life.Freight.CarriedBy(3) == null, "the first hour nobody else touches it");
+            r.rig.now = r.rig.now.AddHours(1.1);
             life.Freight.PickUp(life.Player(Cor), box.id);
             Check(!r.rig.told.Exists(t => t.StartsWith(Bob + ":", StringComparison.Ordinal) && t.Contains("carries off")), "a friend next to you helps");
             life.Freight.PutDown(life.Player(Cor));
@@ -294,9 +296,9 @@ namespace CityGame.Housing.EditorTools
             life.Freight.PickUp(life.Player(Cor), box.id);
             Check(r.rig.told.Exists(t => t.StartsWith(Bob + ":", StringComparison.Ordinal) && t.Contains("carries off")), "a stranger steals");
             life.Freight.PutDown(life.Player(Cor));
-            r.rig.now = r.rig.now.AddHours(life.config.freight.ground_hours + 1f);
+            r.rig.now = r.rig.now.AddHours(life.config.freight.free_hours + 1f);
             r.rig.Pass(7f);
-            Check(CratesNow(r) == 0 && r.World.StoredBy(2).Count == 1 && r.World.StoredBy(2)[0].item == "f_dresser", "what is left on the street waits in the storage");
+            Check(CratesNow(r) == 1 && life.Freight.IsFree(box), "what is left on the street stays there, for everybody");
 
             HomePiece full = PutDown(r, Bob, home, "f_dresser");
             r.rig.Give(Bob, "apple", 3);

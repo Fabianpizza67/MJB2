@@ -50,7 +50,7 @@ namespace CityGame.Freight
         public int ReadyFor(FreightOrder f)
         {
             int n = 0;
-            foreach (Crate c in crates.Values)
+            foreach (Crate c in Of(ofOrder, f.id))
             {
                 n += IsReady(c, f) ? c.amount : 0;
             }
@@ -191,10 +191,6 @@ namespace CityGame.Freight
                 Carry(player, ready, life.Where(player.client) ?? ready.at);
                 return Carrying(CarriedBy(player.owner), f);
             }
-            if (crates.Count >= Rules.most_crates || !drives && CratesOf(store.Company.id) >= Rules.most_crates_company)
-            {
-                return TooMany;
-            }
             int want = Math.Min(ToPack(f), CrateMost(f.item));
             if (want <= 0)
             {
@@ -207,12 +203,7 @@ namespace CityGame.Freight
             {
                 return store.Company.name + " has none of it here now.";
             }
-            Crate c = new Crate
-            {
-                id = nextCrate++, company = f.seller, item = item, amount = number, mark = mark, place = CratePlace.Carried, holder = player.owner, at = life.Where(player.client) ?? store.Place,
-                freight = f.id, made = life.Now()
-            };
-            crates.Add(c.id, c);
+            Crate c = Make(change, item, number, mark, f.seller, f.id, CratePlace.Carried, player.owner, life.Where(player.client) ?? store.Place);
             if (drives)
             {
                 HandOver(change, f, c);
@@ -224,7 +215,7 @@ namespace CityGame.Freight
                 from[i].Changed();
             }
             Changed(f);
-            Show(player, true);
+            Show(player);
             string text = Carrying(c, f);
             EndIfDone(f);
             return text;
@@ -244,7 +235,7 @@ namespace CityGame.Freight
         {
             Crate best = null;
             float nearest = 12f * 12f;
-            foreach (Crate c in crates.Values)
+            foreach (Crate c in Of(ofOrder, f.id))
             {
                 float far = c.place == CratePlace.Ground && IsReady(c, f) ? (c.at - here).sqrMagnitude : float.MaxValue;
                 if (far < nearest)
@@ -316,13 +307,9 @@ namespace CityGame.Freight
                 return;
             }
             bool carried = c.place == CratePlace.Carried;
-            Crate rest = new Crate
-            {
-                id = nextCrate++, company = c.company, item = c.item, amount = c.amount - keep, mark = c.mark, place = carried ? CratePlace.Ground : c.place, holder = carried ? 0 : c.holder,
-                at = carried ? here : c.at, yaw = c.yaw, made = life.Now()
-            };
+            Crate rest = Make(change, c.item, c.amount - keep, c.mark, c.company, 0, carried ? CratePlace.Ground : c.place, carried ? 0 : c.holder, carried ? here : c.at, c.yaw);
+            rest.since = rest.Outside ? life.Now() : (DateTime?)null;
             c.amount = keep;
-            crates.Add(rest.id, rest);
             Write(change, rest);
             CrateChanged?.Invoke(rest.id, rest);
         }
