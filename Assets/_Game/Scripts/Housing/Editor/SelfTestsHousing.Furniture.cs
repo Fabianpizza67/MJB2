@@ -25,6 +25,8 @@ namespace CityGame.Housing.EditorTools
             HarbourRange();
             StoreOfTheTown();
             ImportedPieces();
+            EveryBusinessRoom();
+            DecoratedShop();
             TownBuysFurniture();
             RestartWithBoxes();
         }

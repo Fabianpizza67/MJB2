@@ -84,6 +84,11 @@ namespace CityGame.Companies.Scene
             List<Fitting> before = f.company == company ? f.fittings : null;
             f.company = company;
             f.fittings = fittings;
+            HomeSpot spot = HomeBook.Of(HomeBook.Work + building);
+            if (spot != null)
+            {
+                spot.fittings = fittings;
+            }
             f.workers = workers;
             f.room = Rooms.TryGetValue(building, out Transform room) ? room : null;
             if (f.room != null)
@@ -231,9 +236,12 @@ namespace CityGame.Companies.Scene
                     read = now;
                     ReadTable(now);
                 }
-                return UI.ShopPlacing.Active ? null : prompt;
+                return Placing ? null : prompt;
             }
         }
+
+        /// <summary>The same key puts something down now.</summary>
+        private static bool Placing => UI.ShopPlacing.Active || CityGame.Housing.UI.HomePlacing.Active;
 
         private void ReadTable(IReadOnlyList<Fitting> now)
         {
@@ -264,7 +272,7 @@ namespace CityGame.Companies.Scene
 
         public override void Interact(bool repeat)
         {
-            if (!UI.ShopPlacing.Active)
+            if (!Placing)
             {
                 LifeNet.Instance?.OpenPage(key);
             }

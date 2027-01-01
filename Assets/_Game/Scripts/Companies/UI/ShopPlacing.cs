@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using CityGame.Companies.Scene;
 using CityGame.Core;
+using CityGame.Housing;
+using CityGame.Housing.Scene;
 using CityGame.Life;
 using CityGame.Player;
 using CityGame.UI;
@@ -153,7 +155,7 @@ namespace CityGame.Companies.UI
             float reach = along.y < -0.05f ? Mathf.Min(Farthest, -from.y / along.y) : Farthest;
             x = ShopFloor.Snap(from.x + along.x * reach);
             z = ShopFloor.Snap(from.z + along.z * reach);
-            string no = ShopFloor.WhyNot(building, others, kind, x, z, turn, fitting);
+            string no = ShopFloor.WhyNot(building, others, kind, x, z, turn, fitting) ?? HomeFloor.WhyNoFitting(HomeScene.PiecesOf(HomeBook.Work + number), kind, x, z, turn);
             if (no != shownNo)
             {
                 shownNo = no;

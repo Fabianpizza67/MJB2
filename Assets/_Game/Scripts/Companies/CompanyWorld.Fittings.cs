@@ -295,7 +295,7 @@ namespace CityGame.Companies
             }
             string no = MayFit(player, c.id.ToString());
             IslandBuilding b = ShopFloor.Of(c.premises.building);
-            no = no ?? ShopFloor.WhyNot(b, c.fittings, f.kind, x, z, turn, f.id);
+            no = no ?? ShopFloor.WhyNot(b, c.fittings, f.kind, x, z, turn, f.id) ?? life.Housing.WhyNoFitting(c.premises.building, f.kind, x, z, turn);
             if (no != null)
             {
                 return no;
@@ -328,6 +328,7 @@ namespace CityGame.Companies
             life.Store(change);
             Floored(c);
             Fronted(c.premises.building);
+            life.Housing.FittingsMoved(c.premises.building);
             return null;
         }
 

@@ -30,7 +30,8 @@ namespace CityGame.Life.UI
                 return;
             }
             ColorUtility.TryParseHtmlString(row.colour, out Color colour);
-            LifeUi.Icon(place, row.icon, LifeUi.OnCard(colour));
+            // A colour to choose is shown as it is, also a dark one.
+            LifeUi.Icon(place, row.icon, row.icon == "swatch" ? colour : LifeUi.OnCard(colour));
         }
     }
 }

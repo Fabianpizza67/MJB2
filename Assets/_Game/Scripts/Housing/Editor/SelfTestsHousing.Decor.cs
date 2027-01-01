@@ -16,7 +16,7 @@ namespace CityGame.Housing.EditorTools
         private static HomePiece PutUp(Rig r, ulong who, int number, string item)
         {
             HomePiece p = r.World.TestPiece(r.rig.owners[who], number, item, null, r.rig.life);
-            Home h = r.World.Look(number);
+            Home h = r.World.HomeAt(number);
             GoIn(r, who, number);
             bool found = HomeFill.Find(h.Spot, h.pieces, FurnitureBook.Of(item), out Vector3 at, out int turn);
             string no = r.World.Place(who, p.id, at.x, at.y, at.z, turn);

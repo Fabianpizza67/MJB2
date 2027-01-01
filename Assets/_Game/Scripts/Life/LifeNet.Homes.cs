@@ -37,6 +37,13 @@ namespace CityGame.Life
                     OnPieces(h.number);
                 }
             }
+            foreach (Home w in life.Housing.WorkPlaces)
+            {
+                if (w.Spot != null && w.pieces.Count > 0)
+                {
+                    OnPieces(w.number);
+                }
+            }
             homeWallets = CityGame.Economy.Wallets.Service;
             homeWallets.Moved += life.Housing.OnMoney;
         }

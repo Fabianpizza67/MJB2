@@ -21,7 +21,9 @@ namespace CityGame.Life
             page.Line("Putting it down: you see the real piece where you point, green when it can go there. {Placing/Rotate} or the mouse wheel turns it, {Player/Interact} puts it down, {Placing/Cancel} stops. {Placing/Snap} changes between "
                 + "in line and free, for steps of a centimetre and small turns.");
             page.Line("Paintings, mirrors and shelves go on a wall, hanging lamps under the ceiling, small things on tables, shelves and worktops. A rug lies under everything. Move a table, and what stands on it goes along.");
-            page.Line("Look at something at home and press {Placing/Change} to move it, pack it or change it.");
+            page.Line("Look at something at home and press {Placing/Change} to move it, pack it, or give it another colour (" + Economy.Money.Format(r.paint_cents) + ") or material (" + Economy.Money.Format(r.material_cents) + ").");
+            page.Line("Posters, frames, canvases and two rugs show one of your own pictures. Hang one up, use it, and choose the picture.");
+            page.Line("Do you run a company? Decorate its building in the same way: unpack furniture there, or Company app, Decorate. At most " + r.business_pieces + " pieces, in every kind of company. They stay yours, and go to your storage when you leave.");
             page.Line("Everybody who is there can use lamps, curtains, fires and televisions with {Player/Interact}. In a bed you lie down.");
             page.Line("A furniture company makes pieces at the workbench, or has finished ones brought by the harbour for " + Whole(r.company_import_percent) + "% of what town people pay. The Meubelhal asks " + Whole(r.store_percent) + "%.");
         }

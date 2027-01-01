@@ -176,6 +176,9 @@ namespace CityGame.Phones.UI
                     CutLine(41, 46, 51, 46, 1.8f);
                     CutLine(46, 41, 46, 51, 1.8f);
                     break;
+                case "swatch":
+                    Box(8, 8, 56, 56, 8);
+                    break;
                 case "lamp":
                     Disc(24, 32, 13);
                     CutBox(8, 18, 24, 46);

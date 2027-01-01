@@ -364,15 +364,20 @@ namespace CityGame.Housing
             }
         }
 
-        /// <summary>After a change of owner, tenant or roommates is stored: the street, the phones and those who left.</summary>
-        private void Changed(Home h)
+        private void TellRooms()
         {
-            Refresh(h);
             for (int i = 0; i < pendingPieces.Count; i++)
             {
                 PiecesChanged?.Invoke(pendingPieces[i]);
             }
             pendingPieces.Clear();
+        }
+
+        /// <summary>After a change of owner, tenant or roommates is stored: the street, the phones and those who left.</summary>
+        private void Changed(Home h)
+        {
+            Refresh(h);
+            TellRooms();
             List<long> gone = new List<long>(left);
             left.Clear();
             for (int i = 0; i < gone.Count; i++)

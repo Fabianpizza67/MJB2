@@ -10,7 +10,7 @@ using UnityEngine;
 namespace CityGame.Housing.Scene
 {
     /// <summary>
-    /// The furniture in homes: boxes to bump into and to aim at (server and clients), and one mesh for a whole home, made beside the game. It comes and
+    /// The furniture in homes and in the rooms of companies: boxes to bump into and to aim at (server and clients), and one mesh for a whole home, made beside the game. It comes and
     /// goes with the room, so a home far away costs nothing.
     /// </summary>
     public static class HomeScene
@@ -43,12 +43,13 @@ namespace CityGame.Housing.Scene
 
         private static void OnRoom(InteriorPart part, GameObject room, bool there)
         {
-            if (part.number != 0 || part.building.kind != "units" && !part.building.IsHome)
+            if (part.number != 0)
             {
                 return;
             }
-            int first = HomeBook.NumberOf(part.building, 0);
-            for (int number = first; number < first + 2; number++)
+            bool home = part.building.kind == "units" || part.building.IsHome;
+            int first = home ? HomeBook.NumberOf(part.building, 0) : HomeBook.Work + CityPlaces.NumberOf(part.building);
+            for (int number = first; number < first + (home ? 2 : 1); number++)
             {
                 if (HomeBook.Of(number) == null)
                 {

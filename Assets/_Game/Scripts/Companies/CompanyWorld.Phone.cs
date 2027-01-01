@@ -179,6 +179,7 @@ namespace CityGame.Companies
                 if (InShop(player.client, c))
                 {
                     page.Button("Fittings: put down, move, pick up", "fit");
+                    page.Button("Decorate: furniture, lamps and pictures", "decorate");
                 }
                 page.input = "Opening hours, like 9-18";
                 page.Button("Set these opening hours", "typed hours");
@@ -206,6 +207,7 @@ namespace CityGame.Companies
                 case "money": life.GoTo("comoney:" + c.id); return null;
                 case "books": life.GoTo("cobooks:" + c.id); return null;
                 case "workers": life.GoTo("coworkers:" + c.id); return null;
+                case "decorate" when c.premises != null: life.GoTo(Housing.HousingWorld.FurnishKey(c.premises.building)); return null;
                 case "fit": life.GoTo("fit:" + c.id); return null;
                 default: return null;
             }

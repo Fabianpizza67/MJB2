@@ -143,40 +143,53 @@ namespace CityGame.World.EditorTools
             string only = asked >= 0 && asked + 1 < args.Length ? args[asked + 1] : string.Empty;
             for (int i = 0; i < Shots.Length; i++)
             {
-                if (only != "furnished" && Shots[i].name.StartsWith(only, System.StringComparison.Ordinal))
+                if (only != "furnished" && only != "business" && Shots[i].name.StartsWith(only, System.StringComparison.Ordinal))
                 {
                     One(Shots[i], camera, target, picture, folder, sizes);
                 }
             }
             if (only.Length == 0 || only == "furnished")
             {
-                Furnished(camera, target, picture, folder, sizes);
+                HomeSpot villa = null;
+                for (int i = 0; i < HomeBook.All.Count && villa == null; i++)
+                {
+                    villa = HomeBook.All[i].type == HomeType.Detached ? HomeBook.All[i] : null;
+                }
+                HomeLooks.Set(villa.number, new HomeLook(true, 0, 0, 0));
+                Furnished(villa, "furnished", camera, target, picture, folder, sizes);
+                HomeLooks.Clear();
+            }
+            if (only.Length == 0 || only == "business")
+            {
+                HomeSpot shop = HomeBook.Of(HomeBook.Work + new List<int>(CityGame.Companies.ShopFloor.Rentable).Find(b => CityGame.Companies.ShopFloor.TypeOf(b) == "Shop"));
+                RentedRooms.Set(shop.building, true);
+                Furnished(shop, "business", camera, target, picture, folder, sizes);
+                RentedRooms.Set(shop.building, false);
             }
             File.WriteAllLines(Path.Combine(folder, "sizes.txt"), sizes);
             Debug.Log("[Rooms] Pictures are in " + folder);
         }
 
-        /// <summary>A detached house as full as it may be, twice: plain, and with three stars. Also what that costs to draw.</summary>
-        private static void Furnished(Camera camera, RenderTexture target, Texture2D picture, string folder, List<string> sizes)
+        /// <summary>A room as full as it may be, twice: plain, and with three stars. In a business every piece in another colour or material. Also what that costs to draw.</summary>
+        private static void Furnished(HomeSpot villa, string name, Camera camera, RenderTexture target, Texture2D picture, string folder, List<string> sizes)
         {
-            HomeSpot villa = null;
-            for (int i = 0; i < HomeBook.All.Count && villa == null; i++)
-            {
-                villa = HomeBook.All[i].type == HomeType.Detached ? HomeBook.All[i] : null;
-            }
-            HomeLooks.Set(villa.number, new HomeLook(true, 0, 0, 0));
             InteriorPart part = new List<InteriorPart>(InteriorPlans.Parts).Find(p => p.building == villa.building);
             CityMesh bare = InteriorPlans.Build(part, new List<DeskSpec>(), false);
             for (int star = 1; star <= 3; star += 2)
             {
                 List<HomePiece> pieces = CityGame.Housing.EditorTools.HomeFill.Full(villa, 60, star);
+                for (int i = 0; i < pieces.Count && villa.type == HomeType.Work; i++)
+                {
+                    pieces[i].colour = i % 2 == 0 ? i * 7 % FurnitureLooks.Colours.Length + 1 : 0;
+                    pieces[i].cloth = i % 3 == 0 ? i % FurnitureLooks.Materials.Length + 1 : 0;
+                }
                 System.Diagnostics.Stopwatch watch = System.Diagnostics.Stopwatch.StartNew();
                 CityMesh mesh = new CityMesh();
                 FurnitureLooks.Home(mesh, pieces.ToArray(), villa.building, new List<Vector3>(HomeFloor.LampsOf(villa)).ToArray());
                 long made = watch.ElapsedMilliseconds;
                 watch.Restart();
                 Mesh shown = mesh.ToMesh("Furniture");
-                sizes.Add("furnished" + star + ": " + pieces.Count + " pieces, " + mesh.vertices.Count + " corners, " + mesh.triangles.Count / 3 + " triangles, made in " + made + " ms beside the game and " + watch.ElapsedMilliseconds
+                sizes.Add(name + star + ": " + pieces.Count + " pieces, " + mesh.vertices.Count + " corners, " + mesh.triangles.Count / 3 + " triangles, made in " + made + " ms beside the game and " + watch.ElapsedMilliseconds
                     + " ms in it; the bare house has " + bare.triangles.Count / 3 + " triangles");
                 GameObject root = new GameObject("Home");
                 IslandWorld.MeshObject(root.transform, "Room", bare.ToMesh("Room"), IslandWorld.Material, false);
@@ -191,12 +204,11 @@ namespace CityGame.World.EditorTools
                     RenderTexture.active = target;
                     picture.ReadPixels(new Rect(0, 0, 960, 540), 0, 0);
                     picture.Apply();
-                    File.WriteAllBytes(Path.Combine(folder, "furnished" + star + "_" + view + ".png"), picture.EncodeToPNG());
+                    File.WriteAllBytes(Path.Combine(folder, name + star + "_" + view + ".png"), picture.EncodeToPNG());
                     RenderTexture.active = null;
                 }
                 Object.DestroyImmediate(root);
             }
-            HomeLooks.Clear();
         }
 
         private static void One(Shot shot, Camera camera, RenderTexture target, Texture2D picture, string folder, List<string> sizes)

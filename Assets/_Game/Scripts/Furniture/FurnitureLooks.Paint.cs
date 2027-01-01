@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using CityGame.Housing;
 using CityGame.World.Interiors;
+using CityGame.World.Island;
 using UnityEngine;
 
 namespace CityGame.Furniture
@@ -69,6 +70,38 @@ namespace CityGame.Furniture
         {
             Color32 c = p != null && p.colour > 0 && p.colour <= Colours.Length ? Colours[p.colour - 1].colour : Own(d);
             return new Look(c.r, c.g, c.b, p != null && p.cloth > 0 && p.cloth <= Materials.Length ? Materials[p.cloth - 1].skin : skin);
+        }
+
+        private static readonly Dictionary<int, bool> Changing = new Dictionary<int, bool>();
+
+        /// <summary>Another colour or material can be seen on this piece. Found out by drawing it in two of them. Main thread.</summary>
+        public static bool Changes(FurnitureDesign d, int star, bool material)
+        {
+            int key = d.index * 8 + star * 2 + (material ? 1 : 0);
+            if (!Changing.TryGetValue(key, out bool changes))
+            {
+                List<CityMesh.Vertex> a = Try(d, star, material ? 0 : 11, material ? 5 : 0);
+                List<CityMesh.Vertex> b = Try(d, star, material ? 0 : 24, material ? 6 : 0);
+                changes = a.Count != b.Count;
+                for (int i = 0; !changes && i < a.Count; i++)
+                {
+                    Color32 ca = a[i].colour;
+                    Color32 cb = b[i].colour;
+                    Color32 pa = a[i].pane;
+                    Color32 pb = b[i].pane;
+                    changes = ca.r != cb.r || ca.g != cb.g || ca.b != cb.b || ca.a != cb.a || a[i].uv != b[i].uv || pa.r != pb.r || pa.g != pb.g || pa.b != pb.b || pa.a != pb.a;
+                }
+                Changing[key] = changes;
+            }
+            return changes;
+        }
+
+        private static List<CityMesh.Vertex> Try(FurnitureDesign d, int star, int colour, int cloth)
+        {
+            CityMesh m = new CityMesh { Cut = 100f, EdgeCut = 0f };
+            RoomKit k = new RoomKit(m, new IslandBuilding { kind = "ghost" }, 0.8f);
+            Draw(k, d, star, new HomePiece { id = 1, item = d.id, state = PieceState.Placed, colour = colour, cloth = cloth, things = new Companies.StockPlace[d.SlotsFor(star)] });
+            return m.vertices;
         }
 
         private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, Color32> OwnColours = new System.Collections.Concurrent.ConcurrentDictionary<string, Color32>();

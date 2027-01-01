@@ -4125,3 +4125,16 @@ The work was done in a private clone of the public files, so the user's open pro
 - **Only furniture companies import**, two of the same at a time and with the daily limit of the wholesale desk. The harbour never buys furniture back, so nobody earns by carrying it around.
 - **Lists are by room** (living room, bedroom, ...) at every desk, because 190 rows in one list cannot be used. A desk remembers the last choice.
 - **A mirror does not reflect.** Real reflections draw the room twice, which is too much for the weak laptop.
+
+### Part 4 - Better decorating
+- **Hanging, standing on tables, placing in line or free, the preview and moving** came with part 3 already. Part 4 is colours, materials, own pictures and businesses.
+- **30 colours and 12 materials per piece**, on the page of key C. A colour costs 15 euro, a material 40 (config `furniture`: `paint_cents`, `material_cents`). Back to how it was made is free. The game finds out by itself which pieces have
+  something to colour; a page that would change nothing is not shown.
+- **Own pictures** go on the easel, the poster, three frames, the large canvas, the photo and two rugs. A picture fills its frame, and what does not fit is cut off at the sides.
+- **Every building that a company rents can be decorated**: shops, offices and warehouses, so restaurants, garages, clothing shops and all others too. It is the same code as in homes, with at most 60 pieces besides the fittings
+  (`business_pieces`). A market stall is no room and cannot be decorated.
+- **Who may decorate**: the owner and staff with the right to run the company. Everybody inside can sit, and switch lamps on and off.
+- **Furniture stays of the player who brought it**, also in a company. It goes to the storage of that player when they do not run the company any more, or when the company leaves the building. So a company that is sold or goes broke never takes
+  somebody's furniture, and a new owner starts with an empty room.
+- **Fittings and furniture keep out of each other's way**, both ways. Small things can stand on a shelf or table of the shop; when that is moved they go in their box.
+- **Town customers still walk in a straight line** to the shelf and the register, also through furniture, as they already did through fittings. Leave a path free if you want it to look good.

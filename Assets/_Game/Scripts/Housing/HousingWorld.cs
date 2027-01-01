@@ -112,6 +112,10 @@ namespace CityGame.Housing
         /// <summary>The home of a number, made when it was not in the list yet. Null for a number without a home.</summary>
         public Home HomeAt(int number)
         {
+            if (HomeBook.IsWork(number))
+            {
+                return WorkAt(number);
+            }
             if (homes.TryGetValue(number, out Home home))
             {
                 return home;
@@ -130,7 +134,7 @@ namespace CityGame.Housing
         /// <summary>The home of a number, or null: also when the number is wrong. Does not add anything.</summary>
         public Home Look(int number)
         {
-            return homes.TryGetValue(number, out Home home) ? home : HomeBook.Of(number) != null ? HomeAt(number) : null;
+            return HomeBook.IsWork(number) ? null : homes.TryGetValue(number, out Home home) ? home : HomeBook.Of(number) != null ? HomeAt(number) : null;
         }
 
         private static int NumberIn(string arg)
@@ -371,6 +375,7 @@ namespace CityGame.Housing
                 CollectDebts();
                 DeliveriesSecond();
                 StartersBack();
+                WorkSecond();
             }
         }
 

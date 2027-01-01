@@ -18,7 +18,8 @@ namespace CityGame.Housing
 
         private void AddLivingMenus()
         {
-            life.AddMenu("furnish", MayFurnish, (p, a) => FurnishPage(p, Look(NumberIn(a))), (p, a, act, t) => FurnishAct(p, Look(NumberIn(a)), act));
+            life.AddMenu("furnish", MayFurnish, (p, a) => FurnishPage(p, Room(NumberIn(a))), (p, a, act, t) => FurnishAct(p, Room(NumberIn(a)), act));
+            AddPaintMenu();
             AddKitchenMenus();
             AddBreakMenu();
             AddBoxMenus();
@@ -27,23 +28,29 @@ namespace CityGame.Housing
 
         private string MayFurnish(LifePlayer player, string arg)
         {
-            Home h = Look(NumberIn(arg));
-            return h == null || !h.Lives(player.owner) ? "You do not live there." : !IsInside(player, h.number) ? "Go inside first." : life.Blocked(player.client);
+            Home h = Room(NumberIn(arg));
+            return h == null || !h.Lives(player.owner) ? HomeBook.IsWork(NumberIn(arg)) ? "That is not your company." : "You do not live there." : !IsInside(player, h.number) ? "Go inside first." : life.Blocked(player.client);
         }
 
         /// <summary>This player can move the furniture of that home.</summary>
         public bool MayDecorate(ulong client, int number)
         {
             LifePlayer player = life.Player(client);
-            Home h = player != null ? Look(number) : null;
+            Home h = player != null ? Room(number) : null;
             return h != null && h.Lives(player.owner);
         }
 
         private MenuPage FurnishPage(LifePlayer player, Home h)
         {
             MenuPage page = new MenuPage { title = "Furniture at " + h.Address };
-            int most = TypeOf(h).most_pieces;
-            page.text = h.pieces.Count + " of at most " + most + " pieces. Furniture is sold by furniture companies and at the harbour.";
+            int most = MostPieces(h);
+            bool work = HomeBook.IsWork(h.number);
+            page.text = h.pieces.Count + " of at most " + most + " pieces. Furniture is sold by furniture companies, in the Meubelhal and at the harbour." + (work ? " What you bring stays yours." : string.Empty);
+            int stored = work ? StoredBy(player.owner).Count : 0;
+            if (stored > 0)
+            {
+                page.Button("Bring your " + stored + " things from the storage of the town here" + (PersonOf(player.owner).storeOwed ? ", " + Economy.Money.Format(Rules.storage_fee_cents) : string.Empty), "fetch");
+            }
             if (CanUnpack(player) == null)
             {
                 page.Button("Unpack the " + FurnitureBook.NameOf(life.Freight.CarriedBy(player.owner).item).ToLowerInvariant() + " that you carry", "unpack");
@@ -68,7 +75,7 @@ namespace CityGame.Housing
                     page.Line("On its way: " + FurnitureBook.NameOf(p.item) + ", about " + DutchTime.FromUtc(p.due.Value).ToString("H:mm") + ".");
                 }
             }
-            return page.Button("Back", "go homemine:" + h.number);
+            return page.Button("Back", work ? "go co:" + h.company.id : "go homemine:" + h.number);
         }
 
         private static string WhereIn(Home h, HomePiece p)
@@ -79,7 +86,7 @@ namespace CityGame.Housing
 
         private string FurnishAct(LifePlayer player, Home h, string act)
         {
-            return act == "unpack" ? Unpack(player) : Go(act);
+            return act == "unpack" ? Unpack(player) : act == "fetch" && HomeBook.IsWork(h.number) ? Fetch(player, h.number) : Go(act);
         }
 
         // ---------------------------------------------------------------- one piece: "own:<id>"
@@ -97,6 +104,11 @@ namespace CityGame.Housing
             if (p.state == PieceState.Placed)
             {
                 page.Button("Pack it in its box", "pack");
+                PaintRows(p, d, page);
+                if (ShowsPicture(p))
+                {
+                    page.Button(p.picture == 0 ? "Put one of your pictures on it" : "Another picture on it", "go piecepicture:" + p.id);
+                }
             }
             BoxRows(player, p, page);
             return page.Button("Back", "go furnish:" + p.number);
@@ -224,7 +236,7 @@ namespace CityGame.Housing
             for (int i = 0; i < life.Players.Count; i++)
             {
                 Vector3? at = life.Where(life.Players[i].client);
-                if (at.HasValue && HomeBook.At(at.Value) == h.number)
+                if (at.HasValue && HomeBook.PlaceAt(at.Value) == h.number)
                 {
                     Vector3 local = h.Spot.building.Local(at.Value);
                     if (foot.Cuts(new FloorBox(local.x, local.z, 0.6f, 0.6f, 0f)))

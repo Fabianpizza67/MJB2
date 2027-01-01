@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using CityGame.Companies;
 using CityGame.Furniture;
 using CityGame.World.Interiors;
 using UnityEngine;
@@ -134,6 +135,17 @@ namespace CityGame.Housing
                     reach = far;
                     found = true;
                     place = Put(shell.boxes[i], point, d, turn, shell.heights[i].y, snap);
+                }
+            }
+            for (int i = 0; i < FittingsIn(spot); i++)
+            {
+                Fitting f = spot.fittings[i];
+                float high = f.placed && ShopFloor.Stands(f.kind) ? WorkRooms.TopOf(f.kind) : 0f;
+                if (high > 0f && Above(Foot(f), from, along, high, reach, out float far, out Vector2 point))
+                {
+                    reach = far;
+                    found = true;
+                    place = Put(Foot(f), point, d, turn, high, snap);
                 }
             }
             return found;

@@ -52,8 +52,16 @@ namespace CityGame.Housing
         /// <summary>The one who lives there with all rights: the tenant, or an owner without a tenant. 0 = nobody.</summary>
         public long Head => let != null ? let.tenant : owner;
 
+        /// <summary>The company that rents it now, for a room with a number from HomeBook.Work.</summary>
+        public Companies.Company company;
+
+        /// <summary>For the room of a company: whoever may run that company does with the furniture what somebody does at home.</summary>
         public bool Lives(long account)
         {
+            if (HomeBook.IsWork(number))
+            {
+                return account != 0 && company != null && company.May(account, Companies.Rights.Manage);
+            }
             return account != 0 && (Head == account || mates.Contains(account));
         }
 

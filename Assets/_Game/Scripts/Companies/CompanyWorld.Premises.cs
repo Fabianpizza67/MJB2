@@ -350,6 +350,7 @@ namespace CityGame.Companies
             life.Store(change);
             Fronted(building);
             FloorChanged?.Invoke(building);
+            life.Housing.WorkSecond();
             Refresh(c);
             LifeWorld.Log("Company " + c.id + ": " + why + ".");
         }

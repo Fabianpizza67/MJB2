@@ -30,8 +30,8 @@ namespace CityGame.Housing
                 return "You carry no box with furniture of your own.";
             }
             UnityEngine.Vector3? at = life.Where(player.client);
-            int number = at.HasValue ? HomeBook.At(at.Value) : 0;
-            return number < HomeBook.First ? "Take it to your home first." : WhyNotBring(player.owner, number) ?? life.Blocked(player.client);
+            int number = at.HasValue ? HomeBook.PlaceAt(at.Value) : 0;
+            return number < HomeBook.First ? "Take it to your home or your company first." : WhyNotBring(player.owner, number) ?? life.Blocked(player.client);
         }
 
         /// <summary>The crate becomes a piece in the home, in one stored change.</summary>
@@ -44,7 +44,7 @@ namespace CityGame.Housing
             }
             Crate c = life.Freight.CarriedBy(player.owner);
             LifeChange change = new LifeChange();
-            HomePiece p = NewPiece(player.owner, HomeBook.At(life.Where(player.client).Value), c.item, change);
+            HomePiece p = NewPiece(player.owner, HomeBook.PlaceAt(life.Where(player.client).Value), c.item, change);
             life.Freight.UseUp(player, c, change);
             life.Store(change);
             life.GoTo(string.Empty);
@@ -55,8 +55,8 @@ namespace CityGame.Housing
         /// <summary>Why no furniture can go to this home for somebody, or null.</summary>
         public string WhyNotBring(long account, int number)
         {
-            Home h = number >= HomeBook.First ? Look(number) : null;
-            return h == null || !h.Lives(account) ? "You do not live there." : h.pieces.Count >= TypeOf(h).most_pieces ? "There is no room for more furniture in " + h.Address + "." : null;
+            Home h = number >= HomeBook.First ? Room(number) : null;
+            return h == null || !h.Lives(account) ? HomeBook.IsWork(number) ? "That is not your company." : "You do not live there." : h.pieces.Count >= MostPieces(h) ? "There is no room for more furniture in " + h.Address + "." : null;
         }
 
         /// <summary>A delivery to a home, as part of the change that pays for it. The caller asked <see cref="WhyNotBring"/>.</summary>
@@ -85,7 +85,7 @@ namespace CityGame.Housing
                     p.state = PieceState.Boxed;
                     p.due = null;
                     Write(change = change ?? new LifeChange(), p);
-                    life.TellOwner(p.owner, "Your " + FurnitureBook.NameOf(p.item).ToLowerInvariant() + " was brought to " + HomeBook.Address(p.number) + ". Put it down with the Homes app.");
+                    life.TellOwner(p.owner, "Your " + FurnitureBook.NameOf(p.item).ToLowerInvariant() + " was brought to " + HomeBook.Address(p.number) + ". Put it down with the " + (HomeBook.IsWork(p.number) ? "Company" : "Homes") + " app.");
                 }
             }
             if (change != null)
@@ -171,12 +171,12 @@ namespace CityGame.Housing
         {
             page.Button("Pay with: " + (player.payCash ? "cash" : "bank card"), "with");
             page.Button((now ? "Take the box along: " : "Fetch it here: ") + Money.Format(price), verb + " 0 " + price, true);
-            List<Home> homesOf = HomesOf(player.owner);
+            List<Home> homesOf = RoomsOf(player.owner);
             for (int i = 0; i < homesOf.Count; i++)
             {
                 if (WhyNotBring(player.owner, homesOf[i].number) == null)
                 {
-                    page.Button("Have it brought to " + homesOf[i].Address + ": " + Money.Format(price) + " + " + Money.Format(Trade.delivery_cents), verb + " " + homesOf[i].number + " " + price, true);
+                    page.Button("Have it brought to " + (homesOf[i].company != null ? homesOf[i].company.name + ", " : string.Empty) + homesOf[i].Address + ": " + Money.Format(price) + " + " + Money.Format(Trade.delivery_cents), verb + " " + homesOf[i].number + " " + price, true);
                 }
             }
         }

@@ -16,6 +16,7 @@ namespace CityGame.Housing.EditorTools
             EveryHomeFits();
             Placing();
             Decorating();
+            Painting();
             Lying();
             Storing();
             Cooking();
@@ -32,7 +33,7 @@ namespace CityGame.Housing.EditorTools
         internal static HomePiece PutDown(Rig r, ulong who, int number, string item)
         {
             HomePiece p = r.World.TestPiece(r.rig.owners[who], number, item, null, r.rig.life);
-            Home h = r.World.Look(number);
+            Home h = r.World.HomeAt(number);
             GoIn(r, who, number);
             bool found = HomeFloor.Find(h.Spot, h.pieces, FurnitureBook.Of(item), 0, out float x, out float z);
             string no = r.World.Place(who, p.id, x, z, 0);

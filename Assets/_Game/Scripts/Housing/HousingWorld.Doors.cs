@@ -71,7 +71,7 @@ namespace CityGame.Housing
         private bool IsInside(LifePlayer player, int number)
         {
             Vector3? at = life.Where(player.client);
-            return at.HasValue && HomeBook.At(at.Value) == number;
+            return at.HasValue && HomeBook.PlaceAt(at.Value) == number;
         }
 
         /// <summary>A place on the street side of a front door.</summary>

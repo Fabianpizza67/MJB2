@@ -188,16 +188,16 @@ namespace CityGame.Housing
         private string Fetch(LifePlayer player, int number)
         {
             List<HomePiece> stored = StoredBy(player.owner);
-            Home h = Look(number);
+            Home h = Room(number);
             HomePiece starter = h == null ? StarterBox(player.owner) : null;
             if (stored.Count == 0 || h != null && !h.Lives(player.owner) || h == null && starter == null)
             {
                 return "There is nothing to bring.";
             }
-            int room = h != null ? TypeOf(h).most_pieces - h.pieces.Count : 0;
+            int room = h != null ? MostPieces(h) - h.pieces.Count : 0;
             if (h != null && room <= 0)
             {
-                return "There is no room for more furniture in this home.";
+                return "There is no room for more furniture here.";
             }
             if (h == null && !stored.Exists(p => p.HasThings))
             {

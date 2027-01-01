@@ -28,7 +28,7 @@ namespace CityGame.Housing.Scene
         {
             get
             {
-                if (HomePlacing.Active)
+                if (Placing)
                 {
                     return null;
                 }
@@ -46,6 +46,8 @@ namespace CityGame.Housing.Scene
                 return prompt.Length > 0 ? prompt : null;
             }
         }
+
+        private static bool Placing => HomePlacing.Active || Companies.UI.ShopPlacing.Active;
 
         private bool Opens => design.Stores || design.kind == "music" || design.kind == "picture";
 
@@ -78,7 +80,7 @@ namespace CityGame.Housing.Scene
                 change?.Enable();
                 return;
             }
-            if (change.WasPressedThisFrame() && !HomePlacing.Active && PlayerInteractor.Local != null && PlayerInteractor.Local.Target is HomePieceUse aimed && HomeScene.IsMine(aimed.number))
+            if (change.WasPressedThisFrame() && !Placing && PlayerInteractor.Local != null && PlayerInteractor.Local.Target is HomePieceUse aimed && HomeScene.IsMine(aimed.number))
             {
                 LifeNet.Instance?.OpenPage("own:" + aimed.id);
             }
@@ -86,7 +88,7 @@ namespace CityGame.Housing.Scene
 
         public override void Interact(bool repeat)
         {
-            if (HomePlacing.Active || repeat)
+            if (Placing || repeat)
             {
                 return;
             }

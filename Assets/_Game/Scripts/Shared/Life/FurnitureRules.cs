@@ -48,8 +48,18 @@ namespace CityGame.Life
         public int delivery_cents = 1500;
         public float delivery_minutes = 10f;
 
+        /// <summary>Another colour or another material for one piece that somebody has.</summary>
+        public int paint_cents = 1500;
+        public int material_cents = 4000;
+
+        /// <summary>The most pieces of furniture in the building of a company, besides its fittings.</summary>
+        public int business_pieces = 60;
+
         public void Limit()
         {
+            paint_cents = Mathf.Clamp(paint_cents, 0, 10000000);
+            material_cents = Mathf.Clamp(material_cents, 0, 10000000);
+            business_pieces = Mathf.Clamp(business_pieces, 1, 120);
             workbench_cents = Mathf.Clamp(workbench_cents, 0, 10000000);
             showroom_cents = Mathf.Clamp(showroom_cents, 0, 10000000);
             saw_seconds = Mathf.Clamp(saw_seconds, 1f, 60f);

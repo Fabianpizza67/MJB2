@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using CityGame.Companies;
 using CityGame.Furniture;
 using CityGame.World.Interiors;
 using CityGame.World.Island;
@@ -84,12 +85,13 @@ namespace CityGame.Housing
             {
                 if (all[i].building == b)
                 {
-                    shell.doors.Add(new FloorBox(all[i].local.x, all[i].local.z, all[i].width + 0.1f, 2f * (all[i] == front ? FrontDoorDeep : DoorDeep), all[i].turn));
+                    bool wide = all[i] == front || spot.type == HomeType.Work && all[i].kind == DoorKind.Entrance;
+                    shell.doors.Add(new FloorBox(all[i].local.x, all[i].local.z, all[i].width + 0.1f, 2f * (wide ? FrontDoorDeep : DoorDeep), all[i].turn));
                     shell.openings.Add(new FloorBox(all[i].local.x, all[i].local.z, all[i].width + 0.1f, 0.3f, all[i].turn));
                 }
             }
-            // While nobody lives there the furniture of the model home is in the way: that answer is not kept.
-            if (HomeLooks.Of(spot.number).lived)
+            // While nobody lives or works there the furniture of the town is in the way: that answer is not kept.
+            if (spot.type == HomeType.Work ? RentedRooms.Has(b) : HomeLooks.Of(spot.number).lived)
             {
                 Shells[spot.number] = shell;
             }
@@ -199,6 +201,10 @@ namespace CityGame.Housing
                     return "The house is in the way there.";
                 }
             }
+            if (InFitting(spot, d, foot, y, high, ref carried))
+            {
+                return "A fitting of the shop is in the way.";
+            }
             for (int i = 0; i < others.Count; i++)
             {
                 HomePiece o = others[i];
@@ -294,6 +300,13 @@ namespace CityGame.Housing
             for (int i = 0; i < shell.boxes.Count; i++)
             {
                 if (shell.heights[i].x < 1.8f && body.Cuts(shell.boxes[i]))
+                {
+                    return false;
+                }
+            }
+            for (int i = 0; i < FittingsIn(spot); i++)
+            {
+                if (spot.fittings[i].placed && ShopFloor.Stands(spot.fittings[i].kind) && body.Cuts(Foot(spot.fittings[i])))
                 {
                     return false;
                 }

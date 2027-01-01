@@ -75,6 +75,12 @@ namespace CityGame.World.Interiors
             }
         }
 
+        /// <summary>How high small things can stand on it, 0 for a fitting that is no place for those.</summary>
+        public static float TopOf(FittingKind kind)
+        {
+            return kind == FittingKind.Shelf ? ShelfTop + 0.03f : kind == FittingKind.Table ? TableTop : 0f;
+        }
+
         public static float HeightOf(FittingKind kind)
         {
             return kind == FittingKind.Shelf ? ShelfTop : kind == FittingKind.Register ? CounterTop + 0.4f : kind == FittingKind.Crate ? 0.9f : kind == FittingKind.Workbench ? 1f : kind == FittingKind.Showroom ? ShowHeight
