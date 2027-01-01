@@ -6,6 +6,7 @@ using CityGame.Housing.Scene;
 using CityGame.Life;
 using CityGame.Pictures.Scene;
 using CityGame.Player;
+using CityGame.Settings;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -29,6 +30,9 @@ namespace CityGame.Tv.Scene
         private static readonly Dictionary<long, Vector3> Places = new Dictionary<long, Vector3>();
         private static readonly List<HomePiece> Around = new List<HomePiece>();
         private static readonly List<long> Old = new List<long>();
+
+        /// <summary>The channels with a web video that may run now: the nearest ones.</summary>
+        private static readonly List<long> Films = new List<long>();
         private static long[] told = new long[0];
         private static bool[] toldSees = new bool[0];
         private static float nextLook;
@@ -51,6 +55,7 @@ namespace CityGame.Tv.Scene
             Screens.Clear();
             SeenAt.Clear();
             Places.Clear();
+            Films.Clear();
             told = new long[0];
             toldSees = new bool[0];
             Sign = default;
@@ -65,12 +70,26 @@ namespace CityGame.Tv.Scene
                 s.Free();
             }
             Forget();
+            TvCopies.Clear();
             TvLights.Clear();
         }
 
         internal static TvScreen Of(long channel)
         {
             return Screens.TryGetValue(channel, out TvScreen s) ? s : null;
+        }
+
+        /// <summary>A television near here plays this web video.</summary>
+        internal static bool Plays(long video)
+        {
+            foreach (TvScreen s in Screens.Values)
+            {
+                if (s.Head.kind == TvKind.Video && s.Head.video == video)
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         /// <summary>For tests: parts with movements that came for a channel.</summary>
@@ -119,8 +138,11 @@ namespace CityGame.Tv.Scene
             }
             foreach (KeyValuePair<long, TvScreen> pair in Screens)
             {
-                pair.Value.voices.Step(Places.TryGetValue(pair.Key, out Vector3 at) ? at : (Vector3?)null, ears);
+                Vector3? at = Places.TryGetValue(pair.Key, out Vector3 place) ? place : (Vector3?)null;
+                pair.Value.voices.Step(at, ears);
+                pair.Value.Film(at, ears, Films.Contains(pair.Key));
             }
+            TvCopies.Tick();
         }
 
         private static void Look(Vector3 ears)
@@ -128,6 +150,8 @@ namespace CityGame.Tv.Scene
             float now = Time.unscaledTime;
             HomeScene.Screens(ears, TvVoices.Hear, TvWorld.MostScreens, Around);
             Places.Clear();
+            Films.Clear();
+            int most = TvFilm.MostOf(QualityTier.Exact);
             bool differs = Around.Count != told.Length;
             for (int i = 0; i < Around.Count; i++)
             {
@@ -143,6 +167,10 @@ namespace CityGame.Tv.Scene
                     differs = true;
                 }
                 s.needed = now;
+                if (s.Head.kind == TvKind.Video && Films.Count < most && !Films.Contains(p.channel))
+                {
+                    Films.Add(p.channel);
+                }
                 if (!Places.ContainsKey(p.channel))
                 {
                     // The list begins with the nearest.

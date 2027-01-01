@@ -80,7 +80,7 @@ namespace CityGame.Tv
 
         private void Add(TvChannel c)
         {
-            c.hub = new TvHub(c.id) { Send = (client, channel, part, data) => Send(client, channel, part, data), Skips = Skips };
+            c.hub = new TvHub(c.id) { Send = (client, channel, part, data) => Send(client, channel, part, data), Skips = Skips, Fresh = () => c.playKind == TvKind.Video ? HeadNow(c) : null };
             channels[c.id] = c;
             order.Add(c);
             nextChannel = Math.Max(nextChannel, c.id + 1);
@@ -202,6 +202,11 @@ namespace CityGame.Tv
         /// <summary>Tells the screens what is on now: a live show first, else what the owner lets it play, else only the logo.</summary>
         private void TellHead(TvChannel c)
         {
+            c.hub.Head(HeadNow(c));
+        }
+
+        private byte[] HeadNow(TvChannel c)
+        {
             TvHead head = new TvHead { kind = TvKind.Nothing, name = c.name, picture = LogoOf(c) };
             if (c.show != null && c.show.live)
             {
@@ -211,7 +216,7 @@ namespace CityGame.Tv
             {
                 FillPlaying(c, ref head);
             }
-            c.hub.Head(HeadOf(head));
+            return HeadOf(head);
         }
 
         /// <summary>A few words about what is on now.</summary>

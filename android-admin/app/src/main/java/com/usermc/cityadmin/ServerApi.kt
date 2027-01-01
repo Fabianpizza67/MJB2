@@ -28,9 +28,16 @@ class ServerApi(private val token: () -> String?) {
     fun pair(email: String, password: String, device: String) =
         call("POST", "/admin/pair", JSONObject().put("email", email).put("password", password).put("device", device), null)
 
+    /** A piece of the copy of a web video, or null and why not. */
+    fun part(id: Long, from: Long): Pair<ByteArray?, String?> {
+        var data: ByteArray? = null
+        val reply = call("POST", "/admin/tv/videos/part", JSONObject().put("id", id).put("from", from), token()) { data = it }
+        return data to if (data == null) reply.message else null
+    }
+
     fun isReachable() = call("GET", "/health", null, null).status == 200
 
-    private fun call(method: String, path: String, body: JSONObject?, key: String?): Reply {
+    private fun call(method: String, path: String, body: JSONObject?, key: String?, file: ((ByteArray) -> Unit)? = null): Reply {
         var connection: HttpURLConnection? = null
         return try {
             connection = URL(BuildConfig.SERVER_URL + path).openConnection() as HttpURLConnection
@@ -50,6 +57,10 @@ class ServerApi(private val token: () -> String?) {
             }
             val status = connection.responseCode
             val stream = if (status < 400) connection.inputStream else connection.errorStream
+            if (file != null && status == 200) {
+                file(stream.use { it.readBytes() })
+                return Reply(status, JSONObject().put("ok", true))
+            }
             val text = stream?.use { it.readBytes().toString(Charsets.UTF_8) }.orEmpty()
             Reply(status, readJson(text) ?: problem(textFor(status)))
         } catch (_: IOException) {

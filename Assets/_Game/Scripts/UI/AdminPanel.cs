@@ -15,7 +15,7 @@ namespace CityGame.UI
         private const float LeastHeight = 640f;
         private const float Width = 860f;
         private const float Height = 800f;
-        private static readonly string[] Tabs = { "Players", "Logins", "Money log", "Admin actions", "Invites", "Give / take money", "Apartments", "Items", "Jobs", "Police and law", "Companies", "Cars", "Boats, races", "Bikes, buses", "Town", "Town rules", "Contracts", "Fields", "Freight", "Homes and loans", "Hospital", "Hospital numbers", "Drugs", "Drug numbers", "Money numbers", "Pictures", "Picture numbers", "TV channels", "TV recordings", "TV reports" };
+        private static readonly string[] Tabs = { "Players", "Logins", "Money log", "Admin actions", "Invites", "Give / take money", "Apartments", "Items", "Jobs", "Police and law", "Companies", "Cars", "Boats, races", "Bikes, buses", "Town", "Town rules", "Contracts", "Fields", "Freight", "Homes and loans", "Hospital", "Hospital numbers", "Drugs", "Drug numbers", "Money numbers", "Pictures", "Picture numbers", "TV channels", "TV recordings", "TV videos", "TV reports" };
         private static readonly AdminRequest[] TabRequests = { AdminRequest.Players, AdminRequest.LoginLog, AdminRequest.MoneyLog, AdminRequest.AdminLog, AdminRequest.InviteList, AdminRequest.Players, AdminRequest.Apartment, AdminRequest.Life, AdminRequest.Life, AdminRequest.Life, AdminRequest.Life, AdminRequest.Life, AdminRequest.Life, AdminRequest.Life, AdminRequest.Life, AdminRequest.Life, AdminRequest.Life, AdminRequest.Life, AdminRequest.Life, AdminRequest.Life, AdminRequest.Life, AdminRequest.Life, AdminRequest.Life, AdminRequest.Life, AdminRequest.Life, AdminRequest.Life, AdminRequest.Life };
         private const int InvitesTab = 4;
         private const int MoneyTab = 5;
@@ -95,11 +95,12 @@ namespace CityGame.UI
         }
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-        /// <summary>For the test client: opens the panel on this tab.</summary>
-        public void TestShow(int number)
+        /// <summary>For the test client: opens the panel on this tab, with this in the first field.</summary>
+        public void TestShow(int number, string chosen)
         {
             SetOpen(Available);
             wantedTab = number;
+            lifeFields[0] = chosen;
         }
 #endif
 
@@ -184,7 +185,7 @@ namespace CityGame.UI
             {
                 return;
             }
-            if (request == TabRequests[tab])
+            if (tab < TabRequests.Length && request == TabRequests[tab])
             {
                 lines = answer;
                 return;

@@ -13,6 +13,8 @@ namespace CityGame.Tv.Scene
         private readonly byte[] packet = new byte[256];
         private TvStage stage;
         private bool drawn;
+        private TvFilm film;
+        private float headAt;
 
         public TvHead Head;
         public string Title = string.Empty;
@@ -125,7 +127,13 @@ namespace CityGame.Tv.Scene
                 PictureClient.Release(Head.picture);
                 holdsLogo = false;
             }
+            if (film != null && head.video != Head.video)
+            {
+                film.Free();
+                film = null;
+            }
             Head = head;
+            headAt = Time.unscaledTime;
             if (!holdsLogo && head.picture != 0 && !HeadlessMode.Active)
             {
                 PictureClient.Keep(head.picture);
@@ -151,7 +159,7 @@ namespace CityGame.Tv.Scene
         // ---------------------------------------------------------------- the picture
 
         /// <summary>The televisions can show this without a new picture every time: a card.</summary>
-        public Texture Still => Card && painted ? Words : null;
+        public Texture Still => film != null && film.Picture != null && Head.kind == TvKind.Video && !FilmOver ? film.Picture : Card && painted ? Words : null;
 
         /// <summary>There is a show to draw.</summary>
         public bool Moves => Head.kind == TvKind.Live || Head.kind == TvKind.Recording;
@@ -174,6 +182,43 @@ namespace CityGame.Tv.Scene
             return ok;
         }
 
+        // ---------------------------------------------------------------- a web video
+
+        /// <summary>At which second a video is now.</summary>
+        private double Second
+        {
+            get
+            {
+                double since = Head.since + (Time.unscaledTime - headAt);
+                return Head.again && Head.seconds > 0f ? since % Head.seconds : since;
+            }
+        }
+
+        private bool FilmOver => !Head.again && Second > Head.seconds;
+
+        /// <summary>Every frame for a channel with a video: gets the copy of the server, and plays it where the nearest television is.</summary>
+        public void Film(Vector3? at, Vector3 ears, bool may)
+        {
+            if (Head.kind != TvKind.Video || HeadlessMode.Active)
+            {
+                return;
+            }
+            TvCopy copy = at.HasValue && may && !FilmOver ? TvCopies.Get(Head.video, Head.hash, Head.ending, Head.bytes) : null;
+            string note = FilmOver ? "Nothing on now" : !may ? "Another television plays now" : copy == null || copy.failed || film != null && film.Broken ? "This video does not play here" : copy.ready ? "Starting" : "Getting the video: " + copy.Percent / 5 * 5 + "%";
+            if (note != Note)
+            {
+                Note = note;
+                Repaint();
+            }
+            if (copy == null || !copy.ready)
+            {
+                film?.Rest();
+                return;
+            }
+            film = film ?? new TvFilm(copy.file, true);
+            film.Step(Second, at.Value, ears);
+        }
+
         private static void Over(Texture words, RenderTexture into)
         {
             RenderTexture active = RenderTexture.active;
@@ -194,6 +239,7 @@ namespace CityGame.Tv.Scene
                 PictureClient.Release(Head.picture);
             }
             stage?.Free();
+            film?.Free();
             voices.Free();
             if (Words != null)
             {

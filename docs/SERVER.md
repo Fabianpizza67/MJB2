@@ -581,6 +581,21 @@ Clothes are in the block `clothes` of `life.config.json`: how fast they wear out
 - `company.self_checkout_cents` and `company.scan_seconds` are the self-checkout; `company.workers.minutes_per_customer` is the paid time of a town worker for one customer.
 - Everybody gets the clothes they have on now as things, once, when they come into the world with build 31 for the first time.
 
+### Television of players
+
+Numbers are in the block `tv` of `life.config.json` (an older file without it uses the numbers of the game): how many channels, recordings and web videos one player may have, how long and large they are, how many shows at a time, from how close a microphone hears, and how fast videos go to players.
+
+- **Files.** Recordings and web videos are files in `/var/lib/cityserver/media`, or in `media_dir` of `server.config.json`. Use a full path there, outside the game folder, because an update replaces that folder. `recordings` and `videos` are each at most 2000 MB, and nothing is recorded or fetched with less than 3000 MB free (`least_free_disk_mb`).
+- **Commands** (console, app and F10): `channels`, `recordings`, `videos` and `tvreports` show lists, the first three also of one player. `cutchannel <id>` stops a channel at once and `openchannel <id>` lets it go on. `deletechannel <id>`, `deleterecording <id>`, `closetvreport <id>`, and `tvban <name> <days>`, with 0 to end it.
+- **Web videos.** `fetchvideo <id>` lets the server get the file, then watch it in F10 (tab TV videos) or in the admin app, then `approvevideo <id>` or `rejectvideo <id> [why]`. Look into it before approving: you see exactly the bytes that players get. The server needs to reach port 443 of the internet for this, as it does for the radio.
+- **Connection.** A busy show with four people, a car and somebody who talks costs 7 KB a second for each viewer, so 73 KB a second for ten. An approved video is sent once to everybody near a television that plays it: 400 KB a second for one player, 2000 KB a second for all together (16 Mbit). Lower `video_all_kb_per_second` when the upload of the VM is small.
+- **Backups.** The nightly backup also has `recordings`: one copy of each, not seven. A recording that is deleted in the game goes from there after 7 days. Web videos are not in it, because a rejected one has to be gone at once; after losing the disk an admin fetches them again. `restore-backup.sh` puts recordings back that are missing. The VM uses the old script until `update-server.sh` of build 33 has run, or `setup-vm.sh` again.
+- **Terms.** The rules text says that broadcasts and recordings include voices (`GameVersion.Rules` 2), so everybody has to accept it once more at the next login.
+
+### Going back to before build 33
+
+Build 33 (protocol 35) is not live yet. Migration 047 only adds the tables `tv_channels`, `tv_recordings`, `tv_videos`, `tv_reports` and `tv_people`, and the column `channel_id` with a fixed value to `home_pieces`. Nothing has to be run first. The media folder can stay. Players need build 32 again, because of the protocol.
+
 ### Going back to before build 32
 
 Build 32 (protocol 34) is live since 1 January 2027. `/opt/cityserver.previous` and `/opt/cityserver/game.old` are the server of build 31. It has migration 046, which only adds tables (`pictures`, `picture_data`, `picture_reporters`, `clothing_designs`, `design_rights`) and columns with a fixed value to `home_pieces`. Nothing has to be run first: stop the new server normally, put the old one back and start it. It leaves out furniture that it does not know, and that is back when build 32 starts again. Tried on a copy of the live database, on Linux, also with pictures, a design and new furniture in it: the server of build 31 starts, no balance changes, it leaves all of that alone, and it is there again with build 32. Nobody rented Loods G when build 32 went live. Players need build 31 again, because of the protocol: delete release v32 (see [UPDATES.md](UPDATES.md), "Something is wrong with an update"), and who already has build 32 needs the archive from `Builds\Build-31-kept`. Publishing a repaired newer build is easier for players.

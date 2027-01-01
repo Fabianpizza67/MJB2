@@ -73,6 +73,23 @@ namespace CityGame.Network.Server.EditorTools
                 return Said((keep ? "keep " : "remove ") + id).Result;
             }
 
+            public string video;
+
+            public AdminAppTv AppTv()
+            {
+                return new AdminAppTv { ok = true, videos = { new AdminAppTvRow { id = 3, kind = "waiting" } } };
+            }
+
+            public string AppTvAct(string command, List<string> args)
+            {
+                return Said(command + " " + string.Join("|", args)).Result;
+            }
+
+            public string AppVideoFile(long id)
+            {
+                return id == 3 ? video : null;
+            }
+
             public Task<string> AppCommand(string line)
             {
                 return Said("run " + line);
@@ -283,6 +300,8 @@ namespace CityGame.Network.Server.EditorTools
                 invites = JsonUtility.FromJson<AdminAppInvites>(rig.Send("GET", "/admin/invites", null, token).json);
                 Check(!invites.invites.Exists(i => i.invite == made.code), "a cancelled invite is gone");
                 Check(!JsonUtility.FromJson<AdminAppAnswer>(rig.Send("POST", "/admin/invites/make", new AdminAppRequest { uses = "x" }, token).json).ok, "a wrong invite is not ok");
+
+                Television(rig, token);
 
                 Check(rig.Send("POST", "/admin/restart", new AdminAppRequest(), token).status == 409 && !rig.game.asked.Contains("restart"), "restart asks first");
                 Check(rig.Send("POST", "/admin/restart", new AdminAppRequest { confirm = true }, token).status == 200 && rig.game.asked.Contains("restart"), "restart after a yes");
@@ -506,6 +525,49 @@ namespace CityGame.Network.Server.EditorTools
             }
             all.AddRange(content);
             return all.ToArray();
+        }
+
+        private static void Television(Rig rig, string token)
+        {
+            Check(JsonUtility.FromJson<AdminAppTv>(rig.Send("GET", "/admin/tv", null, token).json).videos[0].id == 3, "television in one list");
+            string[,] asks =
+            {
+                { "tv/cut", "cutchannel 3" }, { "tv/open", "openchannel 3" }, { "tv/recordings/delete", "deleterecording 3" }, { "tv/reports/close", "closetvreport 3" },
+                { "tv/videos/fetch", "fetchvideo 3" }, { "tv/videos/approve", "approvevideo 3" }, { "tv/videos/reject", "rejectvideo 3|not good" }, { "tv/ban", "tvban Somebody|2" }
+            };
+            for (int i = 0; i < asks.GetLength(0); i++)
+            {
+                string path = "/admin/" + asks[i, 0];
+                AdminAppRequest body = new AdminAppRequest { id = 3, reason = "not good", name = "Somebody", days = "2" };
+                int before = rig.game.asked.Count;
+                Check(rig.Send("POST", path, body).status == 401 && rig.Send("GET", path, null, token).status == 405 && rig.game.asked.Count == before, asks[i, 0] + " only for the paired device, and only as an action");
+                Check(rig.Send("POST", path, body, token).status == 200 && rig.game.asked[before] == asks[i, 1], asks[i, 0] + " does " + asks[i, 1]);
+            }
+            byte[] film = new byte[AdminAppApi.VideoPiece + 1000];
+            new System.Random(5).NextBytes(film);
+            string file = System.IO.Path.GetTempFileName();
+            System.IO.File.WriteAllBytes(file, film);
+            rig.game.video = file;
+            AdminAppRequest part = new AdminAppRequest { id = 3 };
+            Check(rig.Send("POST", "/admin/tv/videos/part", part).status == 401, "the copy of a video only for the paired device");
+            byte[] one = rig.Send("POST", "/admin/tv/videos/part", part, token).data;
+            part.from = one.Length;
+            byte[] two = rig.Send("POST", "/admin/tv/videos/part", part, token).data;
+            bool same = one.Length + two.Length == film.Length;
+            for (int i = 0; same && i < film.Length; i++)
+            {
+                same = film[i] == (i < one.Length ? one[i] : two[i - one.Length]);
+            }
+            Check(same && one.Length == AdminAppApi.VideoPiece, "the copy comes in pieces, the same to the last byte");
+            part.from = film.Length;
+            Check(rig.Send("POST", "/admin/tv/videos/part", part, token).status == 404, "nothing after the end");
+            part.from = -1;
+            Check(rig.Send("POST", "/admin/tv/videos/part", part, token).status == 404, "nothing before the beginning");
+            part.from = 0;
+            System.IO.File.Delete(file);
+            Check(rig.Send("POST", "/admin/tv/videos/part", part, token).status == 404, "a copy that is deleted is not sent");
+            part.id = 4;
+            Check(rig.Send("POST", "/admin/tv/videos/part", part, token).status == 404, "no copy of something else");
         }
     }
 }

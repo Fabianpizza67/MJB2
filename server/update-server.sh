@@ -6,6 +6,7 @@ set -euo pipefail
 NEW="${1:-}"
 GAME=/opt/cityserver/game
 OLD=/opt/cityserver/game.old
+HERE="$(cd "$(dirname "$0")" && pwd)"
 
 if [ -z "$NEW" ] || [ ! -f "$NEW/cityserver.x86_64" ] || [ ! -d "$NEW/migrations" ]; then
     echo "Use: sudo bash update-server.sh /path/to/Server   (the folder with cityserver.x86_64 and migrations in it)"
@@ -38,6 +39,8 @@ chmod 750 "$STAGE" "$STAGE/cityserver.x86_64"
 
 echo "Saving and stopping the server..."
 systemctl stop cityserver || true
+# The newest backup script, when it is beside this one.
+if [ -f "$HERE/backup.sh" ]; then install -o root -g root -m 755 "$HERE/backup.sh" /usr/local/sbin/cityserver-backup; fi
 if [ -f "$GAME/cityserver.x86_64" ]; then
     /usr/local/sbin/cityserver-backup || { echo "The backup failed, nothing was changed."; systemctl start cityserver; exit 1; }
 fi

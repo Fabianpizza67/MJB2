@@ -19,6 +19,9 @@ namespace CityGame.Server
         public string code;
         public long id;
         public long price_cents;
+
+        /// <summary>From which byte of a file.</summary>
+        public long from;
         public string command;
         public string push_token;
 
@@ -67,6 +70,10 @@ namespace CityGame.Server
         public int plans_waiting;
         public int reports_open;
         public int pictures_reported;
+
+        /// <summary>Reports about television, and web videos that somebody has to look at.</summary>
+        public int tv_reports;
+        public int tv_videos;
         public long newest_warning;
         public bool push_on;
     }

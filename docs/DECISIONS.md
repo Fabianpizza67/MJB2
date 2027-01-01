@@ -4188,3 +4188,23 @@ Television of players: channels, live shows, recordings and web videos. Made whi
 - **A recording can be made without broadcasting.** The sign then says RECORDING.
 - **When the channel is thrown away** the recordings stay with the player.
 - **Numbers are never used twice**, also when the database is an older copy than the files. Files that nothing belongs to are kept 14 days and then deleted.
+
+### Part 3 - Web videos
+- **Nothing happens with a link until an admin acts.** It is only looked at as text: https, port 443, a real name and no number, no password in it.
+- **Fetching**: every address behind the name must be on the public internet, and the address that was looked at is the one that is connected to, so a name cannot change in between. The same again after every time the website sends the server on (at most 3 times). At most 60 MB, 15 minutes long, and 3 minutes to fetch. One at a time.
+- **Real video files only**: the server reads the inside of the file, not its name. MP4 with H.264 and AAC or MP3, or WebM with VP8 and Vorbis, at most 1920 wide, with its length known, and nothing in it that points to another file. HEVC, VP9 and AV1 are refused: many computers cannot play them in the game. The server never decodes a picture.
+- **The admin watches the copy of the server**, in F10 (tab TV videos) or the admin app. The copy for looking is deleted from that computer afterwards.
+- **Approved means this copy.** Its SHA-256 is kept in the database. Every player's computer checks it before playing, and again every time it is used. Players never see or get the link.
+- **Rejected is deleted at once**, also when it was approved before and plays at that moment.
+- **Limits**: 5 videos for one player, 2 waiting, 2000 MB for everybody. Nobody gets a copy who is not near a television that plays it. 400 KB a second for one player, 2000 KB a second for all together.
+- **On a player's computer** the copies are in the temporary folder, at most 600 MB. On Low and Medium one video runs at a time, on High 2, on Ultra 3; further televisions say that another one plays.
+- **An admin who is made or stopped with `setadmin`** now counts as such at once for reported pictures and waiting videos. Before, that was only after the next login.
+
+### Part 4 - Safety
+- **The sign and the light come before anything is sent**, and a voice is only taken two seconds after its owner got the sign. The sign says whether your voice is heard, the red light is on the camera or microphone itself.
+- **The admin app has a screen Television** (version 1.4), opened from Reports, Home or the notification: reports, web videos, channels, recordings, and banning from broadcasting. It uses the same commands as F10 and the console, and everything is in the admin log.
+- **Watching a web video in the app**: the phone gets the copy of the server in pieces of 512 KB over the same address as the rest, checks its SHA-256, and deletes it when the video or the screen is closed. An admin cannot watch a live show or a recording in the app: those are no video files. In the game any television shows them.
+- **A notification for television** has a fixed text, never a name or a link, and comes at most once a minute.
+- **Banned from broadcasting** means no live shows, recordings or web videos, also as the one who holds the camera for somebody else. Watching stays possible.
+- **The terms** have one more line, so their version went from 1 to 2 and everybody accepts them again at the next login.
+- **Backups** keep one copy of each recording, and deleted ones 7 days longer, as long as the databases beside them. Web videos stay out, so that rejected really means gone.

@@ -20,7 +20,8 @@ namespace CityGame.Server
             PairingFailed,
             Paired,
             Unpaired,
-            Picture
+            Picture,
+            Television
         }
 
         private struct Item
@@ -92,6 +93,8 @@ namespace CityGame.Server
                     return new PushMessage { title = "Player report", body = "A player sent a report.", screen = "reports" };
                 case Kind.Picture:
                     return new PushMessage { title = "Picture reported", body = "It is hidden until you have looked at it.", screen = "reports" };
+                case Kind.Television:
+                    return new PushMessage { title = "Television", body = "A report or a web video waits for you.", screen = "tv" };
                 case Kind.Started:
                     return new PushMessage { title = "Server started", body = "The server is running.", screen = "home" };
                 case Kind.PairingFailed:

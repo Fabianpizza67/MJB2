@@ -40,6 +40,7 @@ namespace CityGame.Network.Server
             {
                 PictureSaver disk = new PictureSaver(queue, store, folder);
                 life.Tv.UseMedia(new TvMedia(folder) { Free = disk.FreeMb }, OrphanDays);
+                life.Tv.Fetcher = Tv.Videos.VideoFetcher.Fetch;
             }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException || e is ArgumentException || e is NotSupportedException)
             {

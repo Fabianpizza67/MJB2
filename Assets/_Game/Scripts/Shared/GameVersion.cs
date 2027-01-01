@@ -23,6 +23,6 @@ namespace CityGame.Net
         /// <summary>
         /// Version of Resources/Rules.txt. Raise it when the rules text changes: every player must accept again.
         /// </summary>
-        public const int Rules = 1;
+        public const int Rules = 2;
     }
 }

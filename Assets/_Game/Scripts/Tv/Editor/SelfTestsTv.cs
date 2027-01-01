@@ -31,6 +31,8 @@ namespace CityGame.Tv.EditorTools
             Recordings();
             Limits();
             Reports();
+            Videos();
+            TenViewers();
         }
 
         private sealed class Sent

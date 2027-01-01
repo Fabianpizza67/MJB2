@@ -55,6 +55,7 @@ import com.usermc.cityadmin.ui.PairScreen
 import com.usermc.cityadmin.ui.PlansScreen
 import com.usermc.cityadmin.ui.PlayersScreen
 import com.usermc.cityadmin.ui.ReportsScreen
+import com.usermc.cityadmin.ui.TvScreen
 import kotlinx.coroutines.delay
 
 class MainActivity : ComponentActivity() {
@@ -130,6 +131,7 @@ private fun Main(model: AdminModel) {
                 Screen.Reports -> ReportsScreen(model)
                 Screen.Economy -> EconomyScreen(model)
                 Screen.Console -> ConsoleScreen(model)
+                Screen.Tv -> TvScreen(model)
             }
         }
     }
@@ -150,15 +152,15 @@ private fun Header(model: AdminModel) {
 @Composable
 private fun Tabs(model: AdminModel) {
     NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
-        Screen.entries.forEach { screen ->
+        Screen.entries.filter { it.inBar }.forEach { screen ->
             val count = when (screen) {
                 Screen.Plans -> model.plansWaiting
-                Screen.Reports -> model.reportsOpen
+                Screen.Reports -> model.reportsOpen + model.tvReports + model.tvVideos
                 else -> 0
             }
             val dot = screen == Screen.Reports && model.newWarnings
             NavigationBarItem(
-                selected = model.screen == screen,
+                selected = model.screen == screen || screen == Screen.Reports && model.screen == Screen.Tv,
                 onClick = { model.open(screen) },
                 icon = {
                     BadgedBox({ if (count > 0) Badge { Text(count.toString()) } else if (dot) Badge() }) { Icon(painterResource(screen.icon), null) }

@@ -37,5 +37,16 @@ echo "Making a backup of how it is now, just in case..."
 /usr/local/sbin/cityserver-backup
 "$SQL" -e "DROP DATABASE \`$DB\`; CREATE DATABASE \`$DB\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
 gzip -dc "$WORK" | "$SQL" "$DB"
+# Recordings that the older database knows and that are gone now. Nothing that is there is changed.
+MEDIA="$(setting media_dir "")"
+MEDIA="${MEDIA:-/var/lib/cityserver/media}"
+if [ -d "$DIR/recordings" ]; then
+    install -d -o cityserver -g cityserver -m 750 "$MEDIA" "$MEDIA/recordings"
+    for path in "$DIR"/recordings/*.show; do
+        [ -f "$path" ] || continue
+        target="$MEDIA/recordings/$(basename "$path")"
+        [ -e "$target" ] || install -o cityserver -g cityserver -m 640 "$path" "$target"
+    done
+fi
 systemctl start cityserver
 echo "Restored. The server is starting again."

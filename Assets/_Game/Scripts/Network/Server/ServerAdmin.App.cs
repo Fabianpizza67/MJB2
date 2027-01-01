@@ -93,6 +93,8 @@ namespace CityGame.Network.Server
             status.worst_tick_ms = host.Health.WorstTickMs;
             status.target_tick_rate = Application.targetFrameRate;
             status.pictures_reported = LifeWorld.Current != null ? LifeWorld.Current.Pictures.Waiting().Count : 0;
+            status.tv_reports = LifeWorld.Current != null ? LifeWorld.Current.Tv.Reports.Count : 0;
+            status.tv_videos = LifeWorld.Current != null ? LifeWorld.Current.Tv.VideosWaiting : 0;
             status.reports_open = PhoneService.Exists ? PhoneService.Current.OpenReports().Count : 0;
         }
 

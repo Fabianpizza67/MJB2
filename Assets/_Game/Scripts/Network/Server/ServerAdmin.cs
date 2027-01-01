@@ -161,6 +161,12 @@ namespace CityGame.Network.Server
             if (session != null)
             {
                 session.isAdmin = value;
+                if (PlayerAccounts.TryGet(session.clientId, out PlayerAccounts.Entry entry))
+                {
+                    // What others look at too, such as who may see reported pictures: at once, not after the next login.
+                    entry.isAdmin = value;
+                    PlayerAccounts.Set(session.clientId, entry);
+                }
                 NetworkObject player = PlayerRegistry.Get(session.clientId);
                 if (player != null)
                 {

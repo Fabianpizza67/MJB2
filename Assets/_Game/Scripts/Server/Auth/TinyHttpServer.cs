@@ -32,10 +32,21 @@ namespace CityGame.Server
         public int status;
         public string json;
 
+        /// <summary>Instead of text: a piece of a file.</summary>
+        public byte[] data;
+
         public HttpReply(int status, string json)
         {
             this.status = status;
             this.json = json;
+            data = null;
+        }
+
+        public HttpReply(byte[] data)
+        {
+            status = 200;
+            json = string.Empty;
+            this.data = data;
         }
     }
 
@@ -161,9 +172,9 @@ namespace CityGame.Server
                     reply = new HttpReply(500, "{\"ok\":false,\"code\":\"unavailable\",\"message\":\"Server error.\"}");
                 }
             }
-            byte[] body = Encoding.UTF8.GetBytes(reply.json);
+            byte[] body = reply.data ?? Encoding.UTF8.GetBytes(reply.json);
             byte[] head = Encoding.ASCII.GetBytes("HTTP/1.1 " + reply.status.ToString(CultureInfo.InvariantCulture) + " " + Reason(reply.status)
-                + "\r\nContent-Type: application/json; charset=utf-8\r\nContent-Length: " + body.Length.ToString(CultureInfo.InvariantCulture)
+                + "\r\nContent-Type: " + (reply.data != null ? "application/octet-stream" : "application/json; charset=utf-8") + "\r\nContent-Length: " + body.Length.ToString(CultureInfo.InvariantCulture)
                 + "\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n");
             stream.Write(head, 0, head.Length);
             stream.Write(body, 0, body.Length);

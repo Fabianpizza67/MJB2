@@ -42,6 +42,10 @@ namespace CityGame.Life
             page.Line("Is a camera or microphone near you on air or recording? Then there is always a red sign at the top of your screen, and it says if your voice is heard. Nobody hears you on television without that sign. Walk away if you do not want it.");
             page.Line("Nobody sees the cameras in your home but you, until you put one on air yourself.");
             page.Line("Recording: a show can be kept and played again on your channel, once or again and again. At most " + r.recordings_per_player + " recordings of " + r.recording_minutes + " minutes.");
+            if (Tv.HasVideos)
+            {
+                page.Line("A video from the internet: TV app, \"Your web videos\", send in the https link of a video file (MP4 or WebM, at most " + r.video_mb + " MB). An admin looks at it first. When it is approved you can play it on your channels. Only send what you made yourself or may use.");
+            }
             page.Line("Do you see something that does not belong here? Report the channel or the recording in the TV app, or at the television. An admin can stop a channel at once.");
         }
 

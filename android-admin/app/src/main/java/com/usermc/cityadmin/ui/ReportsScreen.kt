@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import com.usermc.cityadmin.AdminModel
+import com.usermc.cityadmin.Screen
 import com.usermc.cityadmin.localTime
 import com.usermc.cityadmin.rows
 
@@ -25,6 +26,12 @@ fun ReportsScreen(model: AdminModel) = Page {
     val warnings = model.answers["warnings"]?.rows("warnings")
     val pictures = model.answers["pictures"]?.rows("pictures")
     item { Problem(model.problems["reports"] ?: model.problems["pictures"] ?: model.problems["warnings"]) }
+    item {
+        Panel("Television") {
+            Quiet("${model.tvReports} reports and ${model.tvVideos} web videos wait for you. Channels and recordings are here too.")
+            MainButton("Open television") { model.open(Screen.Tv) }
+        }
+    }
     item { Text("Player reports", style = MaterialTheme.typography.titleLarge) }
     if (reports == null) item { Quiet("Looking...") }
     if (reports?.isEmpty() == true) item { Panel { Quiet("There are no open reports.") } }

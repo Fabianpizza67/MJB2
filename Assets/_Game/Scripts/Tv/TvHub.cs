@@ -39,6 +39,9 @@ namespace CityGame.Tv
         /// <summary>The screens get these parts. A show that is only recorded has it off.</summary>
         public bool on = true;
 
+        /// <summary>The head as it is at this moment, for somebody who comes later: a video says how far it is. Null: the one of before.</summary>
+        public Func<byte[]> Fresh = () => null;
+
         /// <summary>A live show that the screens see now instead of this one.</summary>
         public TvHub Over;
 
@@ -86,7 +89,7 @@ namespace CityGame.Tv
                 viewers.Add(new TvViewer { client = client, sees = sees });
                 if (head != null)
                 {
-                    Send(client, channel, TvPart.Head, head);
+                    Send(client, channel, TvPart.Head, Fresh() ?? head);
                 }
             }
             if (sees && !knows)

@@ -44,9 +44,11 @@ fun HomeScreen(model: AdminModel) = Page {
         Panel("Waiting for you") {
             val plans = model.plansWaiting
             val reports = model.reportsOpen
-            if (plans == 0 && reports == 0 && !model.newWarnings) Quiet("Nothing. Everything is calm.")
+            if (plans == 0 && reports == 0 && model.tvReports == 0 && model.tvVideos == 0 && !model.newWarnings) Quiet("Nothing. Everything is calm.")
             if (plans > 0) Waiting(if (plans == 1) "1 council plan" else "$plans council plans") { model.open(Screen.Plans) }
             if (reports > 0) Waiting(if (reports == 1) "1 player report" else "$reports player reports") { model.open(Screen.Reports) }
+            if (model.tvReports > 0) Waiting(if (model.tvReports == 1) "1 television report" else "${model.tvReports} television reports") { model.open(Screen.Tv) }
+            if (model.tvVideos > 0) Waiting(if (model.tvVideos == 1) "1 web video" else "${model.tvVideos} web videos") { model.open(Screen.Tv) }
             if (model.newWarnings) Waiting("New warnings") { model.open(Screen.Reports) }
         }
     }

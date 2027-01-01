@@ -535,3 +535,18 @@ graphics are the ones **built into the processor** of this PC (Ryzen 7 7700X, AM
 than with it on, so what it costs is below what this can measure; one picture of a camera was measured apart at about 0.45 ms.
 
 **Not measured:** a real i3 laptop, a MacBook Air M3, Medium and Ultra, and many players in one full home.
+
+## Television of players on Low (build 33, 1 January 2027)
+
+One window of 1280x720 on Low, on the built-in graphics of the PC where the game is made, in a furnished home, looking at a very large television. 8 seconds for each row.
+
+| Television | Middle frame | 95% under | Longest | Draw calls |
+|---|---|---|---|---|
+| nothing on | 4.00 ms | 5.44 ms | 16.9 ms | 97 |
+| live show from the same home | 4.02 ms | 5.50 ms | 8.4 ms | 102 |
+| web video of 640x360 | 4.03 ms | 5.18 ms | 8.4 ms | 109 |
+| stopped by an admin | 4.00 ms | 5.21 ms | 7.0 ms | 99 |
+
+So on Low television costs less than can be measured here. One moving picture runs at a time, 192 wide and 5 times a second; a video is decoded by the system. **Not measured: a 10th generation i3 and a MacBook Air.** This PC is much faster.
+
+What the server sends, worked out with the real streams: a show with four people who walk, a car and one voice without a pause is 7.3 KB a second for one viewer and 73.1 KB a second for ten. In the game with two people it was 4.9 KB a second. Eleven windows of the game had one show on at the same time. Nothing is sent when nobody is near a television with that channel.

@@ -51,8 +51,8 @@ android {
         applicationId = appId
         minSdk = 30
         targetSdk = 36
-        versionCode = 4
-        versionName = "1.3"
+        versionCode = 5
+        versionName = "1.4"
         buildConfigField("String", "SERVER_URL", "\"$serverUrl\"")
         buildConfigField("boolean", "PUSH", firebase.isNotEmpty().toString())
         firebase.forEach { (name, value) -> resValue("string", name, value) }

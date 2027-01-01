@@ -221,7 +221,7 @@ namespace CityGame.Tv
             string text = days.ToString("0.#", CultureInfo.InvariantCulture);
             life.LogAdmin(by, "tvban " + who.username + " " + text);
             life.TellOwner(who.id, days > 0d ? BanText(who.id) : "You can broadcast again.");
-            return days > 0d ? who.username + " cannot broadcast for " + text + " days. What was on is off the air." : who.username + " can broadcast again.";
+            return days > 0d ? who.username + " cannot broadcast for " + text + (days == 1d ? " day" : " days") + ". What was on is off the air." : who.username + " can broadcast again.";
         }
 
         public string RemoveRecording(string by, long id)

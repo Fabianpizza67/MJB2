@@ -27,7 +27,6 @@ namespace CityGame.Radio
     /// </summary>
     public sealed class WebConnection : IDisposable
     {
-        private const int MaxRedirects = 6;
         private const int MaxHeaderBytes = 32 * 1024;
         private const string Agent = "GameRadio/1.0";
 
@@ -43,6 +42,13 @@ namespace CityGame.Radio
 
         /// <summary>Sockets that are open now, of all connections (for tests).</summary>
         public static int OpenSockets => Volatile.Read(ref openSockets);
+
+        /// <summary>How often the server may send this on to another address.</summary>
+        public int MostRedirects = 6;
+
+        /// <summary>Asked for every number that a name has, before anything is connected, also after a redirect. One that is not allowed stops everything: a name must not
+        /// have a public and a private number. What was asked is what is connected to, so the name cannot change in between.</summary>
+        public Func<IPAddress, bool> MayConnect;
 
         public int Status { get; private set; }
 
@@ -63,7 +69,7 @@ namespace CityGame.Radio
         /// <param name="allowed">Asked for every address, also after a redirect. Null allows all http(s) addresses.</param>
         public void Open(Uri address, long fromByte = 0, Func<Uri, bool> allowed = null)
         {
-            for (int i = 0; i <= MaxRedirects; i++)
+            for (int i = 0; i <= MostRedirects; i++)
             {
                 if (address.Scheme != Uri.UriSchemeHttp && address.Scheme != Uri.UriSchemeHttps || allowed != null && !allowed(address))
                 {
@@ -94,6 +100,10 @@ namespace CityGame.Radio
         private void Connect(Uri address)
         {
             IPAddress[] found = IPAddress.TryParse(address.DnsSafeHost, out IPAddress literal) ? new[] { literal } : Dns.GetHostAddresses(address.DnsSafeHost);
+            if (MayConnect != null && !Array.TrueForAll(found, a => MayConnect(a)))
+            {
+                throw new WebAnswerException("address not allowed", 0);
+            }
             // IPv4 first: on a computer with broken IPv6 the other order waits for nothing.
             Array.Sort(found, (a, b) => (a.AddressFamily == AddressFamily.InterNetwork ? 0 : 1) - (b.AddressFamily == AddressFamily.InterNetwork ? 0 : 1));
             SocketException problem = null;

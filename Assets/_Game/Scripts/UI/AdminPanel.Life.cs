@@ -226,6 +226,15 @@ namespace CityGame.UI
             },
             new LifeTab
             {
+                list = VideoList, first = 60f, fields = new[] { "Video number or player", "Why not (when you reject)", string.Empty },
+                buttons = new[]
+                {
+                    new[] { "Fetch it, to watch it here", "fetchvideo {0}" }, new[] { "APPROVE this copy", "?approvevideo {0}" }, new[] { "REJECT and delete it", "?rejectvideo {0} {1}" },
+                    new[] { "Videos of this player", "videos {0}" }, new[] { "All videos (look again)", VideoList }
+                }
+            },
+            new LifeTab
+            {
                 list = "tvreports", first = 60f, fields = new[] { "Report number", string.Empty, string.Empty },
                 buttons = new[]
                 {
@@ -236,6 +245,7 @@ namespace CityGame.UI
 
         private const int ButtonsPerRow = 7;
         private const string PictureList = "pictures";
+        private const string VideoList = "videos";
 
         private readonly string[] lifeFields = { string.Empty, string.Empty, string.Empty };
         private int lifeArmed = -1;
@@ -262,6 +272,7 @@ namespace CityGame.UI
             else if (IsLifeTab)
             {
                 lines = answer;
+                CityGame.Tv.Scene.TvReview.Again();
             }
             return true;
         }
@@ -269,7 +280,7 @@ namespace CityGame.UI
         private void DrawLife()
         {
             LifeTab page = LifeTabs[tab - FirstLifeTab];
-            scroll = GUILayout.BeginScrollView(scroll, GUI.skin.box, GUILayout.ExpandHeight(true));
+            scroll = GUILayout.BeginScrollView(scroll, GUI.skin.box, GUILayout.ExpandHeight(true), GUILayout.MinHeight(page.list == VideoList ? 130f : 60f));
             for (int i = 0; i < lines.Length; i++)
             {
                 string[] parts = lines[i].Split('\t');
@@ -300,6 +311,10 @@ namespace CityGame.UI
             if (page.list == PictureList)
             {
                 DrawPicked();
+            }
+            if (page.list == VideoList)
+            {
+                CityGame.Tv.Scene.TvReview.Draw(long.TryParse(lifeFields[0].Trim(), out long video) ? video : 0);
             }
             GUILayout.BeginHorizontal();
             for (int i = 0; i < page.fields.Length; i++)

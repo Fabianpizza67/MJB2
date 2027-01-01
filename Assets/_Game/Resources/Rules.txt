@@ -5,5 +5,6 @@ PLACEHOLDER RULES (the real terms of service will follow)
 3. Do not share your account or pretend to be someone else.
 4. Activity is logged for security and anti-cheat: logins with IP address, money movements and admin actions. Logs are kept for a limited time and then deleted.
 5. Admins can kick or ban players who break these rules.
+6. Television in the game: broadcasts and recordings include the voices of everybody near a camera or microphone that is on. Your screen shows a red sign when one near you is. Recordings are kept on the server until they are deleted.
 
 These are temporary rules. Real terms of service and a privacy statement will replace them before the game opens to everyone, and you will be asked to accept them again.

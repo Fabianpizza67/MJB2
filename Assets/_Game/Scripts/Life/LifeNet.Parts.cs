@@ -56,6 +56,7 @@ namespace CityGame.Life
             EndCrime();
             EndPictures();
             EndTv();
+            EndVideos();
             toldCustomers.Clear();
         }
 
@@ -66,6 +67,7 @@ namespace CityGame.Life
             life.Crime.Step();
             life.Tv.Step();
             TickPictures();
+            TickVideos();
         }
 
         partial void TickParts()

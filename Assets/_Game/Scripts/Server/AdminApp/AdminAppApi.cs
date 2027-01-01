@@ -10,7 +10,7 @@ namespace CityGame.Server
     /// also for paths that do not exist. Runs on the web threads; whatever touches the game goes through <see cref="MainThreadCalls"/>.
     /// Every call is written to the server log, and every action also to the admin log, by the code that does it.
     /// </summary>
-    public sealed class AdminAppApi
+    public sealed partial class AdminAppApi
     {
         private const string Root = "/admin/";
         private const string Bearer = "Bearer ";
@@ -63,7 +63,11 @@ namespace CityGame.Server
                 LogRefusal(ip);
                 return Refuse(401, "not_paired", "This device is not paired.");
             }
-            ServerLog.Info("Admin app: " + request.method + " " + (IsKnown(path) ? path : "unknown path"));
+            if (path != "tv/videos/part" || body == null || body.from == 0)
+            {
+                // The further pieces of a video are not written down: it is one thing that somebody looks at.
+                ServerLog.Info("Admin app: " + request.method + " " + (IsKnown(path) ? path : "unknown path"));
+            }
             try
             {
                 return Answer(path, request.method == "POST", body, device);
@@ -82,16 +86,21 @@ namespace CityGame.Server
         private const int PictureSide = 256;
         private const int MostPictureSide = 1024;
 
-        private static readonly string[] Views = { "status", "players", "invites", "economy", "reports", "pictures", "warnings", "plans" };
+        private static readonly string[] Views = { "status", "players", "invites", "economy", "reports", "pictures", "warnings", "plans", "tv" };
 
         private static readonly string[] Actions =
         {
-            "kick", "ban", "unban", "invites/make", "invites/cancel", "reports/clear", "pictures/keep", "pictures/remove", "plans/approve", "plans/reject", "console", "restart", "push-token"
+            "kick", "ban", "unban", "invites/make", "invites/cancel", "reports/clear", "pictures/keep", "pictures/remove", "plans/approve", "plans/reject", "console", "restart", "push-token", "tv/videos/part"
         };
 
         private static bool IsKnown(string path)
         {
-            return Array.IndexOf(Views, path) >= 0 || Array.IndexOf(Actions, path) >= 0;
+            return Array.IndexOf(Views, path) >= 0 || IsAction(path);
+        }
+
+        private static bool IsAction(string path)
+        {
+            return Array.IndexOf(Actions, path) >= 0 || TvCommand(path) != null;
         }
 
         private HttpReply Answer(string path, bool post, AdminAppRequest body, AdminDevice device)
@@ -100,7 +109,7 @@ namespace CityGame.Server
             {
                 return Refuse(404, "unknown", "The server does not know this request.");
             }
-            if (post != Array.IndexOf(Actions, path) >= 0)
+            if (post != IsAction(path))
             {
                 return Refuse(405, "method", "Wrong kind of request.");
             }
@@ -108,8 +117,17 @@ namespace CityGame.Server
             {
                 return Refuse(400, "bad_request", "Bad request.");
             }
+            string tv = TvCommand(path);
+            if (tv != null)
+            {
+                return TvAct(tv, body);
+            }
             switch (path)
             {
+                case "tv":
+                    return Json(calls.Ask(() => game.AppTv()));
+                case "tv/videos/part":
+                    return VideoPart(body);
                 case "status":
                     return Status();
                 case "players":

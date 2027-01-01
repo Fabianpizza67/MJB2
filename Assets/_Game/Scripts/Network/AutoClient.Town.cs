@@ -70,7 +70,7 @@ namespace CityGame.Network
                     break;
                 }
                 case "admintab":
-                    Object.FindAnyObjectByType<UI.AdminPanel>().TestShow((int)Number(words, 1));
+                    Object.FindAnyObjectByType<UI.AdminPanel>().TestShow((int)Number(words, 1), words.Length > 2 ? words[2] : string.Empty);
                     break;
                 case "frames":
                     yield return Frames(Number(words, 1), words.Length > 2 ? words[2] : string.Empty);

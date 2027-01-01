@@ -27,6 +27,15 @@ namespace CityGame.Server
         /// <summary>A reported picture is fine (true) or goes for good (false).</summary>
         string AppJudgePicture(long id, bool keep);
 
+        /// <summary>Everything about television of players.</summary>
+        AdminAppTv AppTv();
+
+        /// <summary>Does one of the television commands.</summary>
+        string AppTvAct(string command, List<string> args);
+
+        /// <summary>The file with the copy of a web video, or null. The one who asks is an admin.</summary>
+        string AppVideoFile(long id);
+
         /// <summary>Runs one console line and returns what the console would show.</summary>
         Task<string> AppCommand(string line);
 

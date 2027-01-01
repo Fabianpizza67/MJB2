@@ -12,16 +12,20 @@ import com.usermc.cityadmin.widget.StatusWidget
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
 import org.json.JSONObject
 
 /** The screens. [path] is what the server is asked when the screen opens (null = nothing). */
-enum class Screen(val title: String, val icon: Int, val paths: List<String>) {
+enum class Screen(val title: String, val icon: Int, val paths: List<String>, val inBar: Boolean = true) {
     Home("Home", R.drawable.ic_home, listOf("status")),
     Players("Players", R.drawable.ic_players, listOf("players", "invites")),
     Plans("Plans", R.drawable.ic_plans, listOf("plans")),
     Reports("Reports", R.drawable.ic_reports, listOf("reports", "pictures", "warnings")),
     Economy("Economy", R.drawable.ic_economy, listOf("economy")),
-    Console("Console", R.drawable.ic_console, emptyList());
+    Console("Console", R.drawable.ic_console, emptyList()),
+
+    /** Opened from Reports, Home or a notification. */
+    Tv("Television", R.drawable.ic_tv, listOf("tv"), inBar = false);
 
     companion object {
         fun named(name: String?) = entries.firstOrNull { it.name.equals(name, ignoreCase = true) }
@@ -31,6 +35,9 @@ enum class Screen(val title: String, val icon: Int, val paths: List<String>) {
 /** A question the owner must answer before something is done. */
 class Question(val title: String, val text: String, val button: String, val yes: () -> Unit)
 
+/** A web video that is opened to look at; [file] is null while it comes. */
+class OpenVideo(val id: Long, val percent: Int, val file: File?)
+
 class ConsoleEntry(val command: String, val output: String, val good: Boolean)
 
 /** Everything the screens show, and everything they can do. */
@@ -38,6 +45,10 @@ class AdminModel(application: Application) : AndroidViewModel(application) {
     private val vault = KeyVault(application)
     private var key: String? = vault.token
     private val api = ServerApi { key }
+    private val copies = VideoCopy(application, api)
+
+    var video by mutableStateOf<OpenVideo?>(null)
+        private set
 
     var paired by mutableStateOf(key != null)
         private set
@@ -70,6 +81,8 @@ class AdminModel(application: Application) : AndroidViewModel(application) {
     val status get() = answers["status"]
     val plansWaiting get() = maxOf(0, status?.optInt("plans_waiting") ?: 0)
     val reportsOpen get() = maxOf(0, status?.optInt("reports_open") ?: 0) + maxOf(0, status?.optInt("pictures_reported") ?: 0)
+    val tvReports get() = maxOf(0, status?.optInt("tv_reports") ?: 0)
+    val tvVideos get() = maxOf(0, status?.optInt("tv_videos") ?: 0)
     val newWarnings get() = (status?.optLong("newest_warning") ?: 0) > seenWarning
 
     init {
@@ -77,6 +90,7 @@ class AdminModel(application: Application) : AndroidViewModel(application) {
     }
 
     private fun begin() {
+        viewModelScope.launch(Dispatchers.IO) { copies.clear() }
         PushService.register(getApplication())
         ReachWorker.start(getApplication())
     }
@@ -214,6 +228,57 @@ class AdminModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun cutChannel(id: Long, name: String) {
+        question = Question("Stop this channel?", "\"$name\" goes off the air at once, and nothing is on until you let it go on.", "Stop it") { act("tv/cut", JSONObject().put("id", id)) }
+    }
+
+    fun openChannel(id: Long) = act("tv/open", JSONObject().put("id", id))
+
+    fun deleteRecording(id: Long, name: String) {
+        question = Question("Delete this recording?", "\"$name\" is gone for good.", "Delete") { act("tv/recordings/delete", JSONObject().put("id", id)) }
+    }
+
+    fun closeTvReport(id: Long) = act("tv/reports/close", JSONObject().put("id", id))
+
+    fun banFromTv(name: String, days: String) = act("tv/ban", JSONObject().put("name", name.trim()).put("days", days.trim()))
+
+    fun fetchVideo(id: Long) = act("tv/videos/fetch", JSONObject().put("id", id))
+
+    fun approveVideo(id: Long, name: String) {
+        question = Question("Approve this video?", "Exactly the copy that the server has of \"$name\" can then be played by its owner.", "Approve") {
+            closeVideo()
+            act("tv/videos/approve", JSONObject().put("id", id))
+        }
+    }
+
+    fun rejectVideo(id: Long, reason: String) {
+        closeVideo()
+        act("tv/videos/reject", JSONObject().put("id", id).put("reason", reason.trim()))
+    }
+
+    /** Gets the copy of the server and shows it. Only one at a time. */
+    fun watchVideo(row: JSONObject) {
+        val id = row.optLong("id")
+        val mine = OpenVideo(id, 0, null)
+        video = mine
+        watching = mine
+        viewModelScope.launch {
+            val file = withContext(Dispatchers.IO) {
+                copies.get(id, row.optLong("bytes"), row.optString("hash"), row.optString("ending"), { percent ->
+                    viewModelScope.launch { if (watching === mine && video?.file == null) video = OpenVideo(id, percent, null) }
+                    watching === mine
+                }) { text -> viewModelScope.launch { note = text } }
+            }
+            if (watching === mine) video = file?.let { OpenVideo(id, 100, it) } else file?.delete()
+        }
+    }
+
+    fun closeVideo() {
+        watching = null
+        video?.file?.delete()
+        video = null
+    }
+
     fun clearReport(id: Long) = act("reports/clear", JSONObject().put("id", id))
 
     fun approve(id: Long, title: String, cents: Long) {
@@ -243,6 +308,10 @@ class AdminModel(application: Application) : AndroidViewModel(application) {
     fun clearConsole() {
         console = emptyList()
     }
+
+    /** The one that is wanted now; another thread looks at it between two pieces. */
+    @Volatile
+    private var watching: OpenVideo? = null
 
     private companion object {
         const val CONSOLE_KEPT = 100
