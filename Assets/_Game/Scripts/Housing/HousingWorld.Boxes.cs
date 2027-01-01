@@ -277,7 +277,7 @@ namespace CityGame.Housing
         internal void BuyRows(LifePlayer player, MenuPage page, string verb, long price, bool now)
         {
             page.Button("Pay with: " + (player.payCash ? "cash" : "bank card"), "with");
-            page.Button((now ? "Take the crate along: " : "Fetch it here: ") + Money.Format(price), verb + " 0 " + price, true);
+            page.Button((now ? "Take the crate along in your arms: " : "Fetch it here: ") + Money.Format(price), verb + " 0 " + price, true);
             List<Home> homesOf = RoomsOf(player.owner);
             for (int i = 0; i < homesOf.Count; i++)
             {

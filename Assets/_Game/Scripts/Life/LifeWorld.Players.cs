@@ -68,6 +68,9 @@ namespace CityGame.Life
         /// <summary>The kind of furniture chosen last at a desk, or -1.</summary>
         public int furnitureGroup = -1;
 
+        /// <summary>The furniture store puts what this person buys straight into their vehicle outside.</summary>
+        public bool loadBought;
+
         /// <summary>The hospital bed this player lies in, or -1.</summary>
         public int bed = -1;
 

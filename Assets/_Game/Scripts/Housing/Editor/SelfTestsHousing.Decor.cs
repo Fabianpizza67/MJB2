@@ -144,6 +144,44 @@ namespace CityGame.Housing.EditorTools
             HomeSeats.Clear();
         }
 
+        /// <summary>The store loads what somebody buys into the vehicle that they parked outside; the harbour does not.</summary>
+        private static void LoadedOutside(Rig r)
+        {
+            CityGame.Freight.FreightWorld freight = r.rig.life.Freight;
+            CityGame.Freight.CargoSpace van = new CityGame.Freight.CargoSpace { vehicle = 77, name = "van", room = 2, open = false, hasKey = true };
+            bool there = false;
+            Vector3 asked = Vector3.zero;
+            freight.VehicleHealth = id => 100f;
+            freight.ParkedNear = (p, door) =>
+            {
+                asked = door;
+                return there && p.client == Bob ? van : (CityGame.Freight.CargoSpace?)null;
+            };
+            long bob = r.Bank(Bob);
+            Check(r.rig.Read(Bob, "furniturestore:f_lamp").Contains("outside: OFF") && !r.rig.Read(Bob, "furniturestore:f_lamp").Contains("straight into"), "the store asks first");
+            r.rig.Choose(Bob, "furniturestore", "Load what I buy");
+            Check(r.rig.Read(Bob, "furniturestore:f_lamp").Contains("outside: ON") && r.rig.Read(Bob, "furniturestore:f_lamp").Contains("No vehicle of yours") && !r.rig.Read(Bob, "furniturestore:f_lamp").Contains("straight into"), "it says when there is no vehicle");
+            there = true;
+            string answer = r.rig.Choose(Bob, "furniturestore:f_lamp", "Buy it, straight into van");
+            long price = bob - r.Bank(Bob);
+            Check(freight.InVehicle(77) == 1 && freight.CarriedBy(2) == null && price == r.World.StorePrice(FurnitureBook.Of("f_lamp")) && freight.CountOf(2) == 2, "one lamp is paid and in the van: " + answer);
+            r.rig.Choose(Bob, "furniturestore:f_lamp", "Buy it, straight into van");
+            Check(freight.InVehicle(77) == 2 && r.rig.Read(Bob, "furniturestore:f_lamp").Contains("Full: van (2 of 2"), "until it is full");
+            bob = r.Bank(Bob);
+            Check(r.rig.Choose(Bob, "furniturestore:f_lamp", "Buy it, straight into").StartsWith("no row", StringComparison.Ordinal) && r.Bank(Bob) == bob, "then not one more");
+            van.room = 3;
+            MenuPage page = r.rig.life.Open(Bob, "furniturestore:f_lamp", out _);
+            MenuRow row = page.rows.Find(o => o.text.Contains("straight into"));
+            there = false;
+            r.rig.life.Choose(Bob, page.key, page.serial, row.act, string.Empty, out answer);
+            Check(answer.Contains("No vehicle") && r.Bank(Bob) == bob && freight.InVehicle(77) == 2, "a van that just drove off costs nothing: " + answer);
+            there = true;
+            r.rig.desk = DeskKind.Wholesale;
+            Check(!r.rig.Read(Bob, "harbourhome:f_stool").Contains("straight into"), "the harbour does not load");
+            r.rig.desk = DeskKind.FurnitureStore;
+            Check((asked - CityGame.World.Island.CityPlaces.Named(CityGame.World.Island.CityPlaces.FurnitureStore).World(Vector3.zero)).magnitude < 20f, "it looks at the door of the store");
+        }
+
         private static void StoreOfTheTown()
         {
             Rig r = Make(1000000);
@@ -167,6 +205,8 @@ namespace CityGame.Housing.EditorTools
             long bob = r.Bank(Bob);
             string answer = r.rig.Choose(Bob, "furniturestore:f_toilet", "Take the crate along");
             Check(r.Bank(Bob) == bob - 12400 && life.Freight.CarriedBy(2)?.item == "f_toilet", "Bob buys a toilet: " + answer);
+            life.Freight.PutDown(life.Player(Bob));
+            LoadedOutside(r);
             Check(!ShopFloor.CanRent(CityGame.World.Island.CityPlaces.NumberOf(CityGame.World.Island.CityPlaces.Named(CityGame.World.Island.CityPlaces.FurnitureStore))), "nobody rents the store");
         }
 

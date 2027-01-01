@@ -4256,3 +4256,8 @@ Real crates, deliveries at the door, build mode. Made while unattended.
 - **Taking a crate is now a crime that the city reacts to** ("Stealing a crate", fine 125 euro, in the file of the thief). It was written down before, but people on the street and the police did not know that kind. Now somebody who sees it calls the police, and cameras and fingerprints work as with other thefts.
 - **The crate buyer** sits at the wholesale desk in the harbour office: nearly everything by the crate, for 45% of what it is worth, and never more than 90% of what it costs by the crate there. For everybody, at most 500 euro a day for each person, so nobody lives from it. Also for a whole hand truck at once. Settings `buyer_percent` and `buyer_day_cents` in the block `freight`.
 - **Selling a stolen crate is theft again**, pays in stolen cash, and the owner hears that it was sold. Goods of a company bring money for the company. Goods of an order cannot be sold by the driver.
+
+### Part 4 - The furniture store loads your vehicle
+- A switch in the menu of the furniture store: **"Load what I buy into my vehicle outside"**. With it on, the page says which vehicle and how full it is, and buying has an extra choice "straight into ...". The other ways to buy stay.
+- **Which vehicle**: the closest one that you have a key of (your own, or of your company), that stands still within 45 metres of the door and has room. It may be locked: you have the key.
+- No extra price. Without a vehicle or without room nothing is sold that way. Only in this store, not at the harbour or in shops of players.

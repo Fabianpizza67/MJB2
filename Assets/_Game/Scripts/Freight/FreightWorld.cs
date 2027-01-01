@@ -49,6 +49,7 @@ namespace CityGame.Freight
         {
             this.life = life;
             SpaceNear = DefaultSpace;
+            ParkedNear = DefaultParked;
             VehicleAt = id => VehicleService.Exists && VehicleService.Current.FindId(id) != null ? VehicleService.PlaceOf(VehicleService.Current.FindId(id)) : (Vector3?)null;
             VehicleHealth = DefaultHealth;
             Licence = owner => life.Cars.HasLicence(owner);
