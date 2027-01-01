@@ -221,6 +221,7 @@ namespace CityGame.Life
             Drugs.PersonRows(player, page);
             Crime.PersonRows(player, near, page);
             ShowCardRow(player, near, page);
+            Designs.PersonRows(player, near, page);
             VehicleEntry car = CarNear(player.client);
             if (car != null)
             {
@@ -254,6 +255,9 @@ namespace CityGame.Life
             bool police = player.duty == Jobs.Police;
             switch (parts[0])
             {
+                case "design":
+                    GoTo("picture:" + rest + ":world");
+                    return null;
                 case "med":
                     return Medical.PersonAct(player, rest);
                 case "drug":

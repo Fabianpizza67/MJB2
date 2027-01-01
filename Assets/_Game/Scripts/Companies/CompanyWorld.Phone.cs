@@ -239,8 +239,8 @@ namespace CityGame.Companies
             foreach (KeyValuePair<string, int> pair in shelves)
             {
                 ItemDef def = Items.Find(pair.Key);
-                page.Item(def.name + "   " + Money.Format(prices[pair.Key]) + "   " + pair.Value + (HasStall(c) ? " on the shelves and the stall" : " on the shelves") + (crates.TryGetValue(pair.Key, out int back) ? ", " + back + " in the back" : string.Empty),
-                    "price " + pair.Key, def);
+                page.Item(Items.NameOf(pair.Key) + "   " + Money.Format(prices[pair.Key]) + "   " + pair.Value + (HasStall(c) ? " on the shelves and the stall" : " on the shelves") + (crates.TryGetValue(pair.Key, out int back) ? ", " + back + " in the back" : string.Empty),
+                    "price " + pair.Key, pair.Key);
             }
             foreach (KeyValuePair<string, int> pair in crates)
             {
@@ -283,10 +283,10 @@ namespace CityGame.Companies
             // Goods with stars have a dot in their name.
             string[] parts = arg.Split(new[] { '.' }, 2);
             ItemDef def = Items.Find(parts.Length == 2 ? parts[1] : null);
-            MenuPage page = new MenuPage { title = def != null ? def.name : "Price" };
+            MenuPage page = new MenuPage { title = def != null ? Items.NameOf(parts[1]) : "Price" };
             if (def != null)
             {
-                page.text = "The price is " + Money.Format(FirstPrice(FromArg(parts[0]), def.id)) + ". " + Hint(def.id);
+                page.text = "The price is " + Money.Format(FirstPrice(FromArg(parts[0]), parts[1])) + ". " + Hint(parts[1]);
                 page.input = "New price, like 1.25";
                 page.Button("Set this price", "typed price");
             }

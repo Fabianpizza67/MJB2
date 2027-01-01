@@ -124,9 +124,11 @@ namespace CityGame.Characters.Body
             const float open = 0.42f;
             int across = fine ? 34 : 18;
             int along = fine ? 20 : 10;
+            byte tag = Kit.Tag;
             for (int layer = 0; layer < 2; layer++)
             {
-                // Outside and lining.
+                // Outside and lining; the lining never has a design.
+                Kit.Tag = layer == 0 ? tag : (byte)0;
                 Kit.Bend((int)Bone.Hips, (int)Bone.Spine, 1.02f, 1.20f);
                 Kit.Begin(across, along, false);
                 for (int r = 0; r < along; r++)
@@ -147,6 +149,7 @@ namespace CityGame.Characters.Body
                 Kit.End(layer == 1);
             }
             Kit.Folds = 0f;
+            Kit.Tag = tag;
             // The collar of the coat stands up in the neck.
             Kit.Bone((int)Bone.Spine);
             int around = Around(20);
@@ -198,6 +201,8 @@ namespace CityGame.Characters.Body
             Kit.Stuff = BodyStuff.Leather;
             Kit.Bone((int)Bone.Hips);
             Pouch(new Vector3(-body.waist * 1.09f - 0.036f, 0.93f, -0.01f), new Vector3(0.034f, 0.105f, 0.125f), colour);
+            byte tag = Kit.Tag;
+            Kit.Tag = 0;
             Kit.Bone((int)Bone.Spine);
             int along = fine ? 27 : 15;
             for (int half = 0; half < 2; half++)
@@ -220,6 +225,7 @@ namespace CityGame.Characters.Body
                 Kit.End();
             }
             Kit.Stuff = BodyStuff.Cloth;
+            Kit.Tag = tag;
         }
 
         /// <summary>A box with round corners.</summary>

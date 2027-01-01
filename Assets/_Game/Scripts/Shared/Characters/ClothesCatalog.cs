@@ -325,6 +325,7 @@ namespace CityGame.Characters
 
         private static bool Split(string item, out string id, out int colour)
         {
+            item = DesignItem.Plain(item);
             int at = item != null && item.StartsWith(ClothesKind.Prefix, StringComparison.Ordinal) ? item.LastIndexOf(ColourMark, StringComparison.Ordinal) : -1;
             colour = 0;
             id = at > 0 ? item.Substring(0, at) : null;

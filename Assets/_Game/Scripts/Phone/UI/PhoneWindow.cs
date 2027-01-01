@@ -86,6 +86,7 @@ namespace CityGame.Phones.UI
             Add(PhoneApps.Rides, new Life.UI.LifePhonePage("rides", "Rides"));
             Add(PhoneApps.Emergency, new Life.UI.LifePhonePage("emergency", "112"));
             Add(PhoneApps.Pictures, new Life.UI.LifePhonePage("pictures", "Pictures"));
+            Add(PhoneApps.Designs, new Life.UI.LifePhonePage("designs", "Clothes designer"));
             Add(PhoneApps.Races, new Life.UI.LifePhonePage("races", "Races"));
             Add(PhoneApps.Welcome, new Life.UI.LifePhonePage("welcome", "Help"));
             Add(PhoneApps.Store, new StorePage());

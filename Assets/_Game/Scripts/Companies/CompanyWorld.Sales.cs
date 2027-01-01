@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using CityGame.Characters;
 using CityGame.Economy;
 using CityGame.Life;
 
@@ -100,6 +101,7 @@ namespace CityGame.Companies
             life.AddMenu("till", AtFitting, TillPage, TillAct);
             life.AddMenu("scan", AtFitting, ScanPage, ScanAct);
             life.AddMenu("fitroom", AtFitting, FitRoomPage, FitRoomAct);
+            life.AddMenu("ownmade", AtFitting, OwnMadePage, OwnMadeAct);
         }
 
         public Basket BasketOf(ulong client)
@@ -113,6 +115,7 @@ namespace CityGame.Companies
             Basket basket = BasketOf(player.client);
             page.text = basket != null && basket.company == c ? "In your basket: " + basket.Things + " things, " + Money.Format(basket.Total) + ". Pay at the " + TillText(c) + (c.Can(Ability.Dresses) && c.Has(FittingKind.FittingRoom, true) ? ", or try it on in a fitting room first." : ".") : "Take what you want and pay at the " + TillText(c) + (c.Can(Ability.Dresses) && c.Has(FittingKind.FittingRoom, true) ? ". You can try it on in a fitting room first." : ".");
             GoodsRows(page, player, f);
+            DesignRows(page, f);
             if (Runs(player, c))
             {
                 page.Button("Back to filling the " + ShopFloor.NameOf(f.kind).ToLowerInvariant(), "back");
@@ -130,7 +133,7 @@ namespace CityGame.Companies
                 if (s != null && s.Free > 0 && s.price > 0)
                 {
                     count++;
-                    page.Item(Items.Find(s.item).name + "   " + Money.Format(s.price) + "   (" + s.Free + " left)", "take " + i, Items.Find(s.item));
+                    page.Item(Items.NameOf(s.item) + "   " + Money.Format(s.price) + "   (" + s.Free + " left)", "take " + i, s.item);
                 }
             }
             if (count == 0)
@@ -249,6 +252,7 @@ namespace CityGame.Companies
                 page.text = Cashier(c) ?? (c.Can(Ability.Counter) ? WhyNoCashier(c) ?? "The town workers help you today." : "Take something from a shelf first. You can pay here yourself.");
             }
             GuestRows(page, player, c);
+            OwnMadeRow(page, player, c);
             RobRow(player, c, page);
             life.Crime.TillRows(player, c, page);
             if (c.Can(Ability.Repairs))
@@ -309,6 +313,9 @@ namespace CityGame.Companies
                 case "back":
                     EmptyBasket(player.client, null);
                     return "You put everything back.";
+                case "ownmade":
+                    life.GoTo("ownmade:" + c.id + "." + f.id);
+                    return null;
                 case "cars":
                     life.GoTo("cargarage:" + c.id);
                     return null;
@@ -358,7 +365,7 @@ namespace CityGame.Companies
             for (int i = 0; i < basket.lines.Count; i++)
             {
                 BasketLine l = basket.lines[i];
-                pack.Put(Items.Find(l.item), l.amount, change, MarkOut(l.fitting, l.fitting.places[l.place].mark));
+                pack.Put(Items.Find(l.item), l.amount, change, DesignItem.Mark(l.item, MarkOut(l.fitting, l.fitting.places[l.place].mark)));
             }
             baskets.Remove(player.client);
             life.Clothing.StopTrying(player.client);

@@ -151,13 +151,22 @@ namespace CityGame.Companies
             {
                 return "That was all for " + c.name + " today. Tomorrow there is more.";
             }
-            long cents = CrateCost(def, bring);
+            // Only what the harbour has: an own design is made somewhere else, by who may use it.
+            return item != def.id ? "That is not sold here." : PayCrate(player, c, item, CrateCost(def, bring), bring, "Wholesale: " + def.name.ToLowerInvariant(), out _);
+        }
+
+        /// <summary>A crate that may be bought: the account of the company pays, and it comes, or waits at the harbour.</summary>
+        private string PayCrate(LifePlayer player, Company c, string item, long cents, bool bring, string reason, out bool paid)
+        {
+            paid = false;
+            ItemDef def = Items.Find(item);
             LifeChange change = new LifeChange();
             Ready(c.Account);
-            if (!Move(c.Account, MoneyKind.Bank, WalletAccounts.External, MoneyKind.Bank, cents, "Wholesale: " + def.name.ToLowerInvariant(), change))
+            if (!Move(c.Account, MoneyKind.Bank, WalletAccounts.External, MoneyKind.Bank, cents, reason, change))
             {
                 return NotEnough(c, cents) + " Put money in with the bank app.";
             }
+            paid = true;
             string today = Today;
             if (!c.bought.TryGetValue(item, out CratesBought had) || had.day != today)
             {

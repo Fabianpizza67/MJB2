@@ -201,10 +201,28 @@ namespace CityGame.Life
             return star == def.star ? def : star == 1 ? Find(def.plain) : Find(def.plain + "." + star);
         }
 
+        /// <summary>Clothes with an own design are found too, as the thing that they are without it.</summary>
         public static ItemDef Find(string id)
         {
             Load();
-            return id != null && byId.TryGetValue(id, out ItemDef item) ? item : null;
+            return id == null ? null : byId.TryGetValue(id, out ItemDef item) ? item : id.IndexOf(Characters.DesignItem.Sign) > 0 && byId.TryGetValue(Characters.DesignItem.Plain(id), out item) ? item : null;
+        }
+
+        /// <summary>The name that a player gave to a design. Set by the server; on a client the name of the clothing is enough.</summary>
+        public static Func<int, string> DesignName { get; set; }
+
+        /// <summary>The name of a thing, with the name of the own design that is on it. In a shop the number is in the key, in pockets in the mark.</summary>
+        public static string NameOf(string id, int mark = 0, bool small = false)
+        {
+            ItemDef def = Find(id);
+            if (def == null)
+            {
+                return id ?? string.Empty;
+            }
+            string name = small ? def.name.ToLowerInvariant() : def.name;
+            int design = def.clothes == null ? 0 : Math.Max(Characters.DesignItem.Of(id), Characters.ClothesMark.Design(mark));
+            string own = design != 0 ? DesignName?.Invoke(design) : null;
+            return string.IsNullOrEmpty(own) ? name : name + " \"" + own + "\"";
         }
 
         /// <summary>By the number that is sent; null for one that does not exist.</summary>

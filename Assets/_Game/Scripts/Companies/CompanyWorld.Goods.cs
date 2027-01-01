@@ -22,7 +22,7 @@ namespace CityGame.Companies
             ClothesKind clothes = ClothesCatalog.Of(item);
             if (clothes != null)
             {
-                return Fashion.Of(clothes).cents;
+                return DesignItem.Of(item) == 0 ? Fashion.Of(clothes).cents : Math.Max(1, CompanyRules.Part(Fashion.Of(clothes).cents, Fashion.design_town_percent));
             }
             PriceEntry entry = PriceIn(life.config.shops.supermarket, item);
             return entry != null ? entry.cents : life.config.goods.TownBuys(item) ? life.config.goods.ValueOf(item) : 0;
@@ -48,7 +48,7 @@ namespace CityGame.Companies
             }
             if (def.clothes != null)
             {
-                return Math.Max(1, CompanyRules.Part(Fashion.Of(def.clothes).cents, Fashion.import_percent));
+                return Math.Max(1, CompanyRules.Part(Fashion.Of(def.clothes).cents, DesignItem.Of(item) == 0 ? Fashion.import_percent : Fashion.design_cost_percent));
             }
             GoodsEntry goods = life.config.goods.Of(item);
             if (goods != null && goods.import_percent > 0f)

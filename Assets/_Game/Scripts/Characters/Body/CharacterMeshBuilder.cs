@@ -99,6 +99,7 @@ namespace CityGame.Characters.Body
                 Trousers = Bottoms[looks.bottom % Bottoms.Length];
             }
             Build b = Builds[Mathf.Min(looks.bodyType, (byte)(Builds.Length - 1))];
+            Kit.Body = b;
             Color32 skin = CharacterCatalog.SkinOf(looks);
             Color32 hair = CharacterCatalog.HairOf(looks);
             Color32 eyes = CharacterCatalog.EyesOf(looks);
@@ -114,6 +115,7 @@ namespace CityGame.Characters.Body
                 Torso(b);
                 Arms(b, skin);
             }
+            Kit.Tag = 0;
             Kit.SetBone((int)Bone.Head);
             Kit.Box(new Vector3(0f, 1.465f, 0f), new Vector3(0.09f, 0.13f, 0.09f), BodyMeshKit.Shade(skin, 0.93f));
 
@@ -136,7 +138,7 @@ namespace CityGame.Characters.Body
             {
                 bindposes[i] = Matrix4x4.Translate(-Pivots[i]);
             }
-            return Kit.ToMesh("Character_" + looks.PackBody().ToString("X"), bindposes);
+            return Kit.ToMesh("Character_" + looks.PackBody().ToString("X"), bindposes, b);
         }
 
         private static void Legs(Build b)

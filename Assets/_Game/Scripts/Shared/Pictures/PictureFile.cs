@@ -45,13 +45,14 @@ namespace CityGame.Pictures
             return at;
         }
 
-        public static PictureFile Make(RawPicture picture)
+        /// <param name="clear">Always keep how solid every dot is, also when nothing can be seen through (designs on clothes all have the same kind of blocks).</param>
+        public static PictureFile Make(RawPicture picture, bool clear = false)
         {
             if (picture.width % 4 != 0 || picture.height % 4 != 0)
             {
                 throw new ArgumentException("The sides of a picture must be a multiple of 4.");
             }
-            PictureFile f = new PictureFile { width = picture.width, height = picture.height, solid = !picture.SeeThrough, levels = LevelsOf(picture.width, picture.height) };
+            PictureFile f = new PictureFile { width = picture.width, height = picture.height, solid = !clear && !picture.SeeThrough, levels = LevelsOf(picture.width, picture.height) };
             RawPicture[] sizes = new RawPicture[f.levels];
             sizes[0] = new RawPicture(picture.width, picture.height, (byte[])picture.rgba.Clone());
             for (int i = 1; i < f.levels; i++)

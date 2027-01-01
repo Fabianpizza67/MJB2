@@ -69,8 +69,8 @@ namespace CityGame.Pictures
     public sealed partial class PictureWorld
     {
         public const int LongestName = 40;
-        private const int DesignWidth = 1024;
-        private const int DesignHeight = 512;
+        public const int DesignWidth = 1024;
+        public const int DesignHeight = 512;
 
         private readonly LifeWorld life;
         private readonly Dictionary<long, Picture> pictures = new Dictionary<long, Picture>();
@@ -205,14 +205,34 @@ namespace CityGame.Pictures
             {
                 return new Made { problem = "This picture has a size that the game cannot use." };
             }
-            PictureFile file = PictureFile.Make(dots);
+            if (design && !Drawn(dots))
+            {
+                return new Made { problem = "There is nothing drawn on it." };
+            }
+            PictureFile file = PictureFile.Make(dots, design);
             return new Made { file = file, data = file.Save(), hash = file.Hash() };
+        }
+
+        private static bool Drawn(RawPicture p)
+        {
+            for (int i = 3; i < p.rgba.Length; i += 4)
+            {
+                if (p.rgba[i] > 8)
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         /// <summary>Keeps it. Null with the reason in <paramref name="no"/> when it may not be there.</summary>
         public Picture Add(long owner, PictureKind kind, string name, Made made, out string no)
         {
             no = made.problem ?? WhyNotAdd(owner, kind, made.data.Length);
+            if (no == null && kind == PictureKind.Design && nextPicture >= CityGame.Characters.ClothesMark.MostDesign)
+            {
+                no = "There are too many designs on this server.";
+            }
             if (no != null)
             {
                 return null;

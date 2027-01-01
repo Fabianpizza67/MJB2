@@ -2309,6 +2309,11 @@
         "fitting_room_cents": 12000,
         "rack_place_amount": 10,
         "mannequin_pull_percent": 10.0,
+        "most_designs": 40,
+        "design_cost_percent": 65.0,
+        "design_town_percent": 130.0,
+        "design_order_percent": 150.0,
+        "design_right_most_cents": 10000000,
         "kinds": [
             {
                 "item": "wear_cap",

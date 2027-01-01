@@ -14,11 +14,17 @@ namespace CityGame.Characters.Body
         private readonly List<Color32> colors = new List<Color32>(4096);
         private readonly List<int> triangles = new List<int>(4096);
         private readonly List<byte> bones = new List<byte>(4096);
+        private readonly List<byte> tags = new List<byte>(4096);
+        private readonly List<Vector3> cloths = new List<Vector3>();
+        private readonly List<int> copies = new List<int>();
         private byte bone;
         private byte lowerBone;
         private float splitY = float.NegativeInfinity;
 
         public int TriangleCount => triangles.Count / 3;
+
+        /// <summary>What a design is drawn on, see <see cref="ClothUv"/>; 0 for skin.</summary>
+        public byte Tag { get; set; }
 
         public void Clear()
         {
@@ -27,6 +33,8 @@ namespace CityGame.Characters.Body
             colors.Clear();
             triangles.Clear();
             bones.Clear();
+            tags.Clear();
+            Tag = 0;
             SetBone(0);
         }
 
@@ -46,7 +54,43 @@ namespace CityGame.Characters.Body
             splitY = split;
         }
 
+        /// <summary>For designs: large faces are cut where two pieces of the flat pattern meet, so that the seam is straight. Set by <see cref="ClothUv"/> users.</summary>
+        public CharacterMeshBuilder.Build Body { get; set; }
+
+        private static Vector3 Cut(Vector3 a, Vector3 b, int axis, float at)
+        {
+            return Vector3.Lerp(a, b, Mathf.Clamp01((at - a[axis]) / (b[axis] - a[axis])));
+        }
+
         public void Triangle(Vector3 a, Vector3 b, Vector3 c, Color32 color)
+        {
+            if (Tag == 0 || !ClothUv.Seam(Tag, (a.x + b.x + c.x) / 3f, Body, out int axis, out float at))
+            {
+                Whole(a, b, c, color);
+                return;
+            }
+            // Turned until the first corner is alone on its side.
+            for (int i = 0; i < 3; i++)
+            {
+                bool side = a[axis] > at;
+                if (side != b[axis] > at && side != c[axis] > at)
+                {
+                    Vector3 ab = Cut(a, b, axis, at);
+                    Vector3 ac = Cut(a, c, axis, at);
+                    Whole(a, ab, ac, color);
+                    Whole(ab, b, c, color);
+                    Whole(ab, c, ac, color);
+                    return;
+                }
+                Vector3 first = a;
+                a = b;
+                b = c;
+                c = first;
+            }
+            Whole(a, b, c, color);
+        }
+
+        private void Whole(Vector3 a, Vector3 b, Vector3 c, Color32 color)
         {
             Vector3 normal = Vector3.Cross(b - a, c - a);
             if (normal.sqrMagnitude < 1e-12f)
@@ -67,6 +111,9 @@ namespace CityGame.Characters.Body
             bones.Add(a.y < splitY ? lowerBone : bone);
             bones.Add(b.y < splitY ? lowerBone : bone);
             bones.Add(c.y < splitY ? lowerBone : bone);
+            tags.Add(Tag);
+            tags.Add(Tag);
+            tags.Add(Tag);
             triangles.Add(start);
             triangles.Add(start + 1);
             triangles.Add(start + 2);
@@ -160,12 +207,26 @@ namespace CityGame.Characters.Body
         }
 
         /// <summary>With bind poses the mesh is skinned: every vertex follows exactly one bone (no blending, cheap).</summary>
-        public Mesh ToMesh(string name, Matrix4x4[] bindposes)
+        public Mesh ToMesh(string name, Matrix4x4[] bindposes, CharacterMeshBuilder.Build body = default)
         {
             Mesh mesh = new Mesh { name = name };
+            bool designs = bindposes != null && ClothUv.Wanted;
+            if (designs)
+            {
+                ClothUv.Make(vertices, normals, triangles, tags, body, cloths, copies);
+                for (int i = 0; i < copies.Count; i++)
+                {
+                    colors.Add(colors[copies[i]]);
+                    bones.Add(bones[copies[i]]);
+                }
+            }
             mesh.SetVertices(vertices);
             mesh.SetNormals(normals);
             mesh.SetColors(colors);
+            if (designs)
+            {
+                mesh.SetUVs(1, cloths);
+            }
             mesh.SetTriangles(triangles, 0, true);
             if (bindposes != null)
             {

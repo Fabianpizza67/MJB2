@@ -491,8 +491,7 @@ namespace CityGame.Life
 
         public static string Amount(string item, int number)
         {
-            ItemDef def = Items.Find(item);
-            string name = def != null ? def.name.ToLowerInvariant() : item;
+            string name = Items.NameOf(item, 0, true);
             return number == 1 ? "1 " + name : number + " x " + name;
         }
     }

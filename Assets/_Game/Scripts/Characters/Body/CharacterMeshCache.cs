@@ -15,6 +15,7 @@ namespace CityGame.Characters.Body
         {
             public Mesh mesh;
             public int users;
+            public float[] cloths;
         }
 
         private static readonly Dictionary<ulong, Entry> Meshes = new Dictionary<ulong, Entry>();
@@ -62,7 +63,16 @@ namespace CityGame.Characters.Body
             ulong key = Key(looks, step);
             if (!Meshes.TryGetValue(key, out Entry entry))
             {
-                entry = new Entry { mesh = step == 0 ? CharacterMeshBuilder.Create(looks) : FineBody.Create(looks, step) };
+                entry = new Entry();
+                DesignTextures.Prepare();
+                if (looks.uniform == 0 && looks.clothes.HasDesign)
+                {
+                    entry.cloths = new float[WornClothes.Slots];
+                    DesignTextures.Take(looks.clothes, entry.cloths);
+                    entry.cloths.CopyTo(ClothUv.Cloths, 0);
+                }
+                entry.mesh = step == 0 ? CharacterMeshBuilder.Create(looks) : FineBody.Create(looks, step);
+                System.Array.Clear(ClothUv.Cloths, 0, ClothUv.Cloths.Length);
                 Meshes.Add(key, entry);
             }
             entry.users++;
@@ -80,6 +90,7 @@ namespace CityGame.Characters.Body
             if (entry.users <= 0)
             {
                 Meshes.Remove(key);
+                DesignTextures.Release(entry.cloths);
                 Object.Destroy(entry.mesh);
             }
         }

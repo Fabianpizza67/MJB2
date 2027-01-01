@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using CityGame.Characters.Body;
+using CityGame.Pictures;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -75,6 +76,132 @@ namespace CityGame.Characters.EditorTools
             }
             File.WriteAllText(Path.Combine(folder, "sizes.txt"), sizes.ToString());
             Debug.Log("[Clothes] pictures are in " + folder);
+        }
+
+        /// <summary>
+        /// The same with an own design on everything: a grid, and on every piece of the pattern an F and a round dot, so that it is seen at once when a piece is
+        /// mirrored, turned or stretched.
+        /// </summary>
+        [MenuItem("CityGame/Art/Pictures of designs on clothes")]
+        public static void TakeDesigns()
+        {
+            string folder = Path.Combine(Directory.GetParent(Application.dataPath).FullName, "Logs", "designs");
+            Directory.CreateDirectory(folder);
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+            RenderSettings.ambientLight = new Color(0.55f, 0.58f, 0.62f);
+            new GameObject("Sun").AddComponent<Light>().type = LightType.Directional;
+            StringBuilder sizes = new StringBuilder();
+            for (int slot = 0; slot < ClothesCatalog.SlotNames.Length; slot++)
+            {
+                PictureClient.Put(900 + slot, PictureFile.Make(Grid((ClothesSlot)slot), true));
+                foreach (int step in new[] { 0, 2 })
+                {
+                    List<CharacterLooks> row = new List<CharacterLooks>();
+                    for (int number = 1; number <= 10; number++)
+                    {
+                        CharacterLooks looks = One((ClothesSlot)slot, number, 0);
+                        looks.clothes.SetDesign((ClothesSlot)slot, 900 + slot);
+                        row.Add(looks);
+                    }
+                    string name = ((ClothesSlot)slot).ToString().ToLowerInvariant() + (step == 0 ? "_low" : "_fine");
+                    Row(folder, name + "1", row.GetRange(0, 5), step, (ClothesSlot)slot, sizes);
+                    Row(folder, name + "2", row.GetRange(5, 5), step, (ClothesSlot)slot, sizes);
+                }
+            }
+            Debug.Log("[Clothes] pictures are in " + folder);
+        }
+
+        /// <summary>What the clothes designer makes: a line painted over the body, a repeated sticker under it, and one on the back. On a shirt and on shoes.</summary>
+        [MenuItem("CityGame/Art/Pictures of the clothes designer")]
+        public static void TakeDrawing()
+        {
+            string folder = Path.Combine(Directory.GetParent(Application.dataPath).FullName, "Logs", "designs");
+            Directory.CreateDirectory(folder);
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+            RenderSettings.ambientLight = new Color(0.55f, 0.58f, 0.62f);
+            new GameObject("Sun").AddComponent<Light>().type = LightType.Directional;
+            foreach (ClothesSlot slot in new[] { ClothesSlot.Top, ClothesSlot.Jacket, ClothesSlot.Shoes })
+            {
+                CharacterLooks looks = One(slot, 1, 0);
+                looks.clothes.SetDesign(slot, DesignTextures.Drawing);
+                CityGame.Clothing.Drawing.ClothSurface surface = new CityGame.Clothing.Drawing.ClothSurface(CharacterMeshCache.Acquire(looks, 2));
+                CityGame.Clothing.Drawing.ClothCanvas canvas = new CityGame.Clothing.Drawing.ClothCanvas(slot);
+                RawPicture star = new RawPicture(64, 64);
+                for (int i = 0; i < 64 * 64; i++)
+                {
+                    Vector2 at = new Vector2(i % 64 - 31.5f, i / 64 - 31.5f);
+                    bool on = at.magnitude < 30f * (0.62f + 0.38f * Mathf.Cos(Mathf.Atan2(at.x, -at.y) * 5f));
+                    star.rgba[i * 4] = 250;
+                    star.rgba[i * 4 + 1] = (byte)(i / 64 * 3);
+                    star.rgba[i * 4 + 2] = 40;
+                    star.rgba[i * 4 + 3] = (byte)(on ? 255 : 0);
+                }
+                canvas.AddSticker(1, "star", star);
+                canvas.Active.wide = slot == ClothesSlot.Shoes ? 0.03f : 0.07f;
+                canvas.Active.repeat = true;
+                canvas.AddPaint();
+                canvas.Remember(true);
+                Bounds room = surface.Room;
+                // A wave right around the body, as somebody would draw it while turning.
+                for (int i = 0; i < 400; i++)
+                {
+                    float turn = i / 400f * Mathf.PI * 2f;
+                    Vector3 way = new Vector3(Mathf.Sin(turn), 0f, Mathf.Cos(turn));
+                    Vector3 from = room.center + way * 2f + Vector3.up * (room.size.y * 0.12f * Mathf.Sin(turn * 6f));
+                    if (surface.Ray(from, -way, out CityGame.Clothing.Drawing.ClothSurface.Hit hit))
+                    {
+                        canvas.DabOn(surface, hit.place, hit.normal, slot == ClothesSlot.Shoes ? 0.006f : 0.014f, new Color32(20, 60, 200, 255), 1f, 0.2f, false);
+                    }
+                }
+                canvas.EndStroke();
+                canvas.Compose();
+                Texture2D cloth = new Texture2D(DesignTextures.Width, DesignTextures.Height, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Clamp };
+                cloth.SetPixels32(canvas.Result);
+                cloth.Apply(true);
+                DesignTextures.Draw(cloth);
+                File.WriteAllBytes(Path.Combine(folder, "drawing_flat_" + slot + ".png"), cloth.EncodeToPNG());
+                Row(folder, "drawing_" + slot.ToString().ToLowerInvariant(), new List<CharacterLooks> { looks }, 2, slot, new StringBuilder());
+            }
+            Debug.Log("[Clothes] pictures are in " + folder);
+        }
+
+        private static RawPicture Grid(ClothesSlot slot)
+        {
+            const int w = DesignTextures.Width;
+            const int h = DesignTextures.Height;
+            RawPicture p = new RawPicture(w, h);
+            Color32[] colours = { new Color32(230, 90, 80, 255), new Color32(80, 140, 230, 255), new Color32(90, 190, 90, 255), new Color32(235, 180, 60, 255) };
+            ClothChart[] charts = ClothUv.Charts(slot);
+            Vector2 size = ClothUv.MetresPerDot(slot, w, h);
+            for (int y = 0; y < h; y++)
+            {
+                for (int x = 0; x < w; x++)
+                {
+                    int c = 0;
+                    while (c < charts.Length - 1 && x >= charts[c].to * w)
+                    {
+                        c++;
+                    }
+                    // In dots of a large letter, from the middle of the piece; the top row is the first.
+                    float across = (x - (charts[c].from + charts[c].to) * 0.5f * w) * size.x;
+                    float up = (h * 0.55f - y) * size.y;
+                    float one = (slot == ClothesSlot.Top || slot == ClothesSlot.Jacket ? c < 2 ? 0.14f : 0.07f : slot == ClothesSlot.Bottom ? 0.14f : slot == ClothesSlot.Bag ? 0.10f : 0.045f) / 5f;
+                    int i = Mathf.FloorToInt(across / one + 2f);
+                    int j = Mathf.FloorToInt(up / one + 2.5f);
+                    bool letter = i >= 0 && i < 4 && j >= 0 && j < 5 && (i == 0 || j == 4 || j == 2 && i < 3);
+                    bool dot = new Vector2(across, up - one * 4.5f).magnitude < one * 1.2f;
+                    bool line = x % 64 == 0 || y % 64 == 0;
+                    Color32 colour = letter ? new Color32(20, 20, 24, 255) : dot ? new Color32(250, 250, 250, 255) : line ? new Color32(255, 255, 255, 255) : colours[c];
+                    int at = (y * w + x) * 4;
+                    p.rgba[at] = colour.r;
+                    p.rgba[at + 1] = colour.g;
+                    p.rgba[at + 2] = colour.b;
+                    p.rgba[at + 3] = 255;
+                }
+            }
+            return p;
         }
 
         private static CharacterLooks Before(CharacterLooks looks)

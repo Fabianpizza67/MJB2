@@ -90,7 +90,7 @@ namespace CityGame.Clothing
                 ItemDef def = Items.Find(pack.ItemAt(i));
                 if (def?.clothes != null && def.clothes.slot == slot)
                 {
-                    page.Item("From your pocket: " + def.name + " (" + ClothesMark.StateName(pack.MarkAt(i)) + ")", "in " + i + " " + def.id, def);
+                    page.Item("From your pocket: " + Items.NameOf(def.id, pack.MarkAt(i)) + " (" + ClothesMark.StateName(pack.MarkAt(i)) + ")", "in " + i + " " + def.id, def);
                 }
             }
             foreach (ClothesPiece piece in w.pieces)

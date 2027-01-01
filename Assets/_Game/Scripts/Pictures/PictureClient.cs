@@ -110,6 +110,12 @@ namespace CityGame.Pictures
             return e.hidden ? HiddenPicture() : e.texture != null ? e.texture : Waiting();
         }
 
+        /// <summary>Keeps one in memory without a material (a design on clothes). Call <see cref="Release"/> when it is not needed any more.</summary>
+        public static void Keep(long id)
+        {
+            Of(id).users++;
+        }
+
         /// <summary>For something in the world. Call <see cref="Release"/> when it goes.</summary>
         public static Material Hold(long id)
         {
@@ -370,7 +376,8 @@ namespace CityGame.Pictures
             {
                 UnityEngine.Object.Destroy(e.texture);
             }
-            e.texture = TextureOf(file, "Picture " + e.id, QualityTier.Current == GraphicsPreset.Low ? 256 : MostSide);
+            bool design = file.width == PictureWorld.DesignWidth && file.height == PictureWorld.DesignHeight;
+            e.texture = TextureOf(file, "Picture " + e.id, design ? Characters.Body.DesignTextures.Side : QualityTier.Current == GraphicsPreset.Low ? 256 : MostSide);
             Show(e);
         }
 

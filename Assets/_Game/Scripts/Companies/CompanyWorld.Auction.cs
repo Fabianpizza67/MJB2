@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using CityGame.Characters;
 using CityGame.Economy;
 using CityGame.Life;
 using CityGame.World.Interiors;
@@ -406,7 +407,7 @@ namespace CityGame.Companies
             }
             else
             {
-                pack.Put(def, part, change, l.mark);
+                pack.Put(def, part, change, DesignItem.Mark(l.item, l.mark));
             }
             l.amount -= part;
             if (l.amount > 0)

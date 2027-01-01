@@ -13,7 +13,7 @@ namespace CityGame.Kitchen.EditorTools
     public static partial class SelfTestsKitchen
     {
         /// <summary>Over the network and back, like a player gets it.</summary>
-        private static T Sent<T>(T value) where T : struct, INetworkSerializable
+        internal static T Sent<T>(T value) where T : struct, INetworkSerializable
         {
             using (FastBufferWriter writer = new FastBufferWriter(1024, Allocator.Temp, 65536))
             {

@@ -39,6 +39,15 @@ namespace CityGame.Life
         public int fitting_room_cents = 12000;
         public int rack_place_amount = 10;
         [Rule(0d, 100d, "Clothes: percent more customers from the town for every mannequin that wears at least three things")] public float mannequin_pull_percent = 10f;
+
+        /// <summary>Own designs. Drawing one costs nothing; the pieces are paid, and town people pay something more for them than for clothes from the factory.</summary>
+        [Rule(0d, 1000d, "Clothes: how many own designs one player may have")] public int most_designs = 40;
+        [Rule(1d, 1000d, "Clothes: what a shop pays to have a piece of a design made, in percent of what the plain piece costs")] public float design_cost_percent = 65f;
+        [Rule(1d, 1000d, "Clothes: what town people pay at most for a piece with an own design, in percent of the plain piece")] public float design_town_percent = 130f;
+        [Rule(1d, 5000d, "Clothes: what a shop asks somebody for one piece of their own design, in percent of the plain piece")] public float design_order_percent = 150f;
+
+        /// <summary>The most that somebody can ask for the right to use a design.</summary>
+        public int design_right_most_cents = 10000000;
         public ClothesEntry[] kinds = Normal();
 
         [NonSerialized] private Dictionary<string, ClothesEntry> byItem;
@@ -75,6 +84,11 @@ namespace CityGame.Life
             rack_place_amount = Mathf.Clamp(rack_place_amount, 1, 200);
             mannequin_pull_percent = Mathf.Clamp(mannequin_pull_percent, 0f, 100f);
             most_outfits = Mathf.Clamp(most_outfits, 0, 30);
+            most_designs = Mathf.Clamp(most_designs, 0, 1000);
+            design_cost_percent = Mathf.Clamp(design_cost_percent, 1f, 1000f);
+            design_town_percent = Mathf.Clamp(design_town_percent, 1f, 1000f);
+            design_order_percent = Mathf.Clamp(design_order_percent, design_cost_percent, 5000f);
+            design_right_most_cents = Mathf.Clamp(design_right_most_cents, 100, 1000000000);
             Dictionary<string, ClothesEntry> known = new Dictionary<string, ClothesEntry>(StringComparer.Ordinal);
             for (int i = 0; kinds != null && i < kinds.Length; i++)
             {

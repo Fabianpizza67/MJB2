@@ -29,6 +29,7 @@ namespace CityGame.Pictures.UI
         private InputAction close;
         private bool open;
         private string then;
+        private Action<long, string> got;
         private string folder;
         private string problem;
         private readonly List<string> folders = new List<string>();
@@ -45,7 +46,8 @@ namespace CityGame.Pictures.UI
         public static bool IsOpen => instance != null && instance.open;
 
         /// <summary><paramref name="page"/>: opened again when the picture is on the server; null for the phone, which stays open.</summary>
-        public static void Show(string page)
+        /// <param name="whenThere">Called with the number and the name when the picture is on the server, instead of opening a page.</param>
+        public static void Show(string page, Action<long, string> whenThere = null)
         {
             if (instance == null)
             {
@@ -54,6 +56,7 @@ namespace CityGame.Pictures.UI
                 instance = go.AddComponent<PicturePicker>();
                 instance.close = VehicleControlsWindow.Controls.FindAction("System/ReleaseCursor", true);
             }
+            instance.got = whenThere;
             instance.Open(page);
         }
 
@@ -256,8 +259,12 @@ namespace CityGame.Pictures.UI
                     problem = no;
                     return;
                 }
-                GameMessages.Show("Your picture is there. Everybody can see it where you put it.");
+                if (got == null)
+                {
+                    GameMessages.Show("Your picture is there. Everybody can see it where you put it.");
+                }
                 Close();
+                got?.Invoke(id, title);
                 if (page != null)
                 {
                     LifeNet.Instance?.OpenPage(page);

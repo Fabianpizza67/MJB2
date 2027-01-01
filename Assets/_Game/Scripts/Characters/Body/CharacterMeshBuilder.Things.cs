@@ -8,10 +8,15 @@ namespace CityGame.Characters.Body
     {
         private static void LowThings(WornClothes w, Build b, HeadShape head)
         {
+            Kit.Tag = (byte)((int)ClothesSlot.Glasses + 1);
             LowGlasses((Eyewear)w.Kind(ClothesSlot.Glasses), ColourOf(w, ClothesSlot.Glasses), head);
+            Kit.Tag = (byte)((int)ClothesSlot.Hat + 1);
             LowHat((Hats)w.Kind(ClothesSlot.Hat), ColourOf(w, ClothesSlot.Hat));
+            Kit.Tag = (byte)((int)ClothesSlot.Jewellery + 1);
             LowJewel((Jewels)w.Kind(ClothesSlot.Jewellery), ColourOf(w, ClothesSlot.Jewellery), b, head);
+            Kit.Tag = (byte)((int)ClothesSlot.Bag + 1);
             LowBag((Bags)w.Kind(ClothesSlot.Bag), ColourOf(w, ClothesSlot.Bag), b, w.Kind(ClothesSlot.Jacket) != 0 ? 0.015f : 0f);
+            Kit.Tag = 0;
         }
 
         private static void Crown(Color32 c, float low, float top, float tight = 0.72f)
@@ -177,8 +182,11 @@ namespace CityGame.Characters.Body
             float back = -b.depth - above;
             bool across = kind == Bags.ShoulderBag || kind == Bags.SportsBag || kind == Bags.SlingBag || kind == Bags.LaptopBag;
             Kit.SetBone((int)Bone.Spine);
+            byte tag = Kit.Tag;
             if (across)
             {
+                // Straps have no design.
+                Kit.Tag = 0;
                 // The strap: once in front and once behind.
                 float reach = b.shoulder + b.waist * 0.9f;
                 float turn = Mathf.Atan2(0.36f, reach) * Mathf.Rad2Deg;
@@ -188,6 +196,7 @@ namespace CityGame.Characters.Body
                     Kit.Box(new Vector3(-b.shoulder * 0.12f, 1.22f, s * (b.depth * 1.02f + 0.008f + above)), new Vector3(length * 0.92f, 0.03f, 0.012f), Quaternion.Euler(0f, 0f, turn), dark);
                 }
             }
+            Kit.Tag = tag;
             switch (kind)
             {
                 case Bags.Rucksack:
@@ -198,6 +207,7 @@ namespace CityGame.Characters.Body
                     {
                         Kit.Box(new Vector3(0f, 1.15f, back - 0.13f), new Vector3(0.18f, 0.13f, 0.03f), dark);
                     }
+                    Kit.Tag = 0;
                     for (int s = -1; s <= 1; s += 2)
                     {
                         Kit.Box(new Vector3(s * b.shoulder * 0.55f, 1.27f, b.depth * 1.04f + 0.006f + above), new Vector3(gym ? 0.012f : 0.035f, 0.32f, 0.012f), gym ? SockWhite : dark);
@@ -205,7 +215,9 @@ namespace CityGame.Characters.Body
                     break;
                 case Bags.HipBag:
                     Kit.SetBone((int)Bone.Hips);
+                    Kit.Tag = 0;
                     Kit.Box(new Vector3(0f, 1.015f, 0f), new Vector3((b.waist + above) * 2f + 0.03f, 0.03f, (b.depth + above) * 2f + 0.02f), dark);
+                    Kit.Tag = tag;
                     Kit.Box(new Vector3(0.01f, 1.0f, b.depth + above + 0.035f), new Vector3(0.19f, 0.1f, 0.06f), c);
                     break;
                 case Bags.SlingBag:
@@ -228,11 +240,13 @@ namespace CityGame.Characters.Body
                     float low = small ? 0.98f : 0.78f;
                     float high = small ? 1.12f : kind == Bags.Basket ? 1.0f : 1.09f;
                     float bottom = kind == Bags.Basket ? 0.1f : small ? 0.115f : 0.145f;
+                    Kit.Tag = 0;
                     for (int s = -1; s <= 1; s += 2)
                     {
                         Kit.Box(new Vector3(-b.shoulder * 0.98f, 1.28f, s * (b.depth * 0.85f + above)), new Vector3(0.02f, 0.34f, 0.014f), dark);
                     }
                     Kit.Box(new Vector3(-b.shoulder * 0.86f, 1.452f, 0f), new Vector3(0.03f, 0.012f, b.depth * 1.8f + above * 2f), dark);
+                    Kit.Tag = tag;
                     Kit.SetBone((int)Bone.Hips);
                     Kit.Tapered(new Vector3(hip - 0.045f, low, 0f), new Vector2(small ? 0.034f : 0.028f, bottom), new Vector3(hip - 0.045f, high, 0f), new Vector2(kind == Bags.Basket ? 0.06f : 0.03f, kind == Bags.Basket ? 0.14f : bottom), c);
                     break;

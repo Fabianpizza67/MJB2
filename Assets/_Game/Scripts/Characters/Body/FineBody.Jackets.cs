@@ -151,8 +151,11 @@ namespace CityGame.Characters.Body
             int across = fine ? 34 : 18;
             int along = cut.number > 0 ? (fine ? cut.number * 4 + 1 : cut.number * 2 + 1) : fine ? 16 : 8;
             Kit.Stuff = cut.stuff;
+            byte tag = Kit.Tag;
             for (int layer = 0; layer < 2; layer++)
             {
+                // No design on the lining.
+                Kit.Tag = layer == 0 ? tag : (byte)0;
                 Kit.Bend((int)Bone.Hips, (int)Bone.Spine, 1.02f, 1.20f);
                 Kit.Begin(across, along, false);
                 for (int r = 0; r < along; r++)
@@ -173,6 +176,7 @@ namespace CityGame.Characters.Body
                 }
                 Kit.End(layer == 1);
             }
+            Kit.Tag = tag;
             Kit.Folds = 0f;
             Kit.Bone((int)Bone.Spine);
             Yoke(colour, cut.thick, cut.openHigh);

@@ -4090,3 +4090,22 @@ The work was done in a private clone of the public files, so the user's open pro
 - **The owner cannot throw a reported picture away**, otherwise it would be gone before an admin has seen who does this.
 - **The easel** is the first thing that shows one. Frames, posters and rugs come with part 4 and use the same code.
 - **New furniture stands at the end of the list of items**, after the clothes, because what can be in a hand needs a number below 255.
+
+### Part 2 - Clothing editor
+- **Drawing happens on the computer of the player.** The server gets only the finished cloth: a picture of 1024 x 512, read and made anew like every other picture. Layers stay in files on that computer (`Designs` beside the settings), so
+  somebody can stop and go on, and a finished design can be changed and finished again as a new one.
+- **All eighty kinds of clothing have a flat pattern** (front, back, sleeves; four sides for shoes). Patterns are worked out from the shape of the body, so the simple body of Low and the round one show the same drawing in the same place.
+- **Painting on the body works with distance**: everything near the brush that faces the same way is painted, so a line goes over a seam. On the flat pattern a brush stops at the edge of a piece.
+- **24 steps back, 12 layers.** One line is one step, and going over the same place twice in one line does not make it darker.
+- **Stickers are your own pictures** from the Pictures app, or a new one from the computer. One sticker stops at the seam of its piece; repeated it covers everything.
+- **The mouse and Ctrl+Z are read by the window itself**, not through the Input Actions, like typing in every other window. The editor needs a mouse; a controller cannot use it.
+- **One stack of cloths for everybody.** A person stays one mesh and one draw call. 40 designs can be seen at the same time (24 on Low, half as sharp); with more, a piece has its plain colour until there is room.
+- **A design has the number of its picture**, kept in the free bits of the mark of the piece. In a shop the number is in the name of the goods, so every design has its own place on the rack and its own price, and never gets mixed with plain pieces.
+- **Prices** (config `clothes`): a piece costs a shop 65% of the normal price (the harbour asks 50% for plain clothes), town people pay up to 130%, and somebody without a shop pays 150% for one piece at the counter. The shop keeps what is
+  left after making it, the sales tax and the card fee. The daily limits for town people did not change, so it is a better margin and not more money without end.
+- **The right to use a design** is paid once, by the account of a clothing shop to the bank account of the designer, and belongs to the owner of that shop for all clothing shops they have. It stays when the designer stops selling it.
+  Pieces that somebody bought are theirs: they may sell a new one again, but not have more made.
+- **Everybody who may order at a shop can have pieces made** there, when the owner of that shop may use the design.
+- **The same cloth cannot be sent again by somebody else.** Like with pictures, a changed dot gets past that; then the designer can report it.
+- **A design with pieces can only be hidden from the list, never thrown away**, otherwise clothes of other people would lose their picture.
+- **Reporting** is in the menu about a person (what they wear) and at racks and mannequins. A reported design is hidden on everybody at once, and no pieces can be made.

@@ -44,7 +44,7 @@ namespace CityGame.Clothing
             items.RemoveAll(i => ClothesCatalog.Of(i).slot == kind.slot);
             items.Add(item);
             Dress(Of(life.OwnerOf(client)));
-            return "You try it on: " + Lower(Items.Find(item).name) + ". Look in the mirror.";
+            return "You try it on: " + Items.NameOf(item, 0, true) + ". Look in the mirror.";
         }
 
         /// <summary>One thing goes off again, or everything: when it was paid or put back.</summary>
@@ -70,7 +70,7 @@ namespace CityGame.Clothing
                 ItemDef def = Items.Find(pack.ItemAt(i));
                 if (def?.clothes != null)
                 {
-                    page.Item("Put on: " + def.name + " (" + ClothesMark.StateName(pack.MarkAt(i)) + ")", "wear " + i + " " + def.id, def);
+                    page.Item("Put on: " + Items.NameOf(def.id, pack.MarkAt(i)) + " (" + ClothesMark.StateName(pack.MarkAt(i)) + ")", "wear " + i + " " + def.id, def);
                 }
             }
             Wardrobe w = Of(player.owner);

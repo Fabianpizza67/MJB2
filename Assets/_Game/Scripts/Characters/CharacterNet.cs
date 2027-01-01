@@ -5,7 +5,7 @@ using Unity.Netcode;
 namespace CityGame.Characters
 {
     /// <summary>
-    /// The look of a character as everyone receives it: 34 bytes (two packed numbers, the uniform, the width and the clothes). Late joiners get it
+    /// The look of a character as everyone receives it: 36 bytes (two packed numbers, the uniform, the width and the clothes), and 24 more with own designs. Late joiners get it
     /// with the player object, like every NetworkVariable.
     /// </summary>
     public struct LooksState : INetworkSerializable, IEquatable<LooksState>
@@ -39,9 +39,23 @@ namespace CityGame.Characters
             serializer.SerializeValue(ref outfit);
             serializer.SerializeValue(ref uniform);
             serializer.SerializeValue(ref width);
+            LooksState.Send(serializer, ref clothes);
+            serializer.SerializeValue(ref made);
+        }
+
+        /// <summary>The designs only go along when there are any.</summary>
+        public static void Send<T>(BufferSerializer<T> serializer, ref WornClothes clothes) where T : IReaderWriter
+        {
             serializer.SerializeValue(ref clothes.first);
             serializer.SerializeValue(ref clothes.second);
-            serializer.SerializeValue(ref made);
+            bool own = clothes.HasDesign;
+            serializer.SerializeValue(ref own);
+            if (own)
+            {
+                serializer.SerializeValue(ref clothes.designsA);
+                serializer.SerializeValue(ref clothes.designsB);
+                serializer.SerializeValue(ref clothes.designsC);
+            }
         }
 
         public bool Equals(LooksState other)
@@ -176,8 +190,7 @@ namespace CityGame.Characters
             serializer.SerializeValue(ref body);
             serializer.SerializeValue(ref outfit);
             serializer.SerializeValue(ref width);
-            serializer.SerializeValue(ref clothes.first);
-            serializer.SerializeValue(ref clothes.second);
+            LooksState.Send(serializer, ref clothes);
         }
 
         public static ShownCard From(CharacterRecord record, long licence, string signature)

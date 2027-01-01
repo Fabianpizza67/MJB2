@@ -17,6 +17,7 @@ namespace CityGame.Companies.EditorTools
             ClothesStock();
             ClothesCustomers();
             ClothesTown();
+            Designs();
             Groceries();
         }
 

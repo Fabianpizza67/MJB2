@@ -26,12 +26,18 @@ namespace CityGame.Characters.Body
         private readonly List<Vector4> stuffs = new List<Vector4>(8192);
         private readonly List<BoneWeight> weights = new List<BoneWeight>(8192);
         private readonly List<int> triangles = new List<int>(32768);
+        private readonly List<byte> tags = new List<byte>(8192);
+        private readonly List<Vector3> cloths = new List<Vector3>();
+        private readonly List<int> copies = new List<int>();
         private int from;
         private int columns;
         private int rows;
         private bool round;
 
         public BodyStuff Stuff { get; set; } = BodyStuff.Cloth;
+
+        /// <summary>What a design is drawn on, see <see cref="ClothUv"/>. Skin never has one.</summary>
+        public byte Tag { get; set; }
 
         /// <summary>How many folds the cloth has here, 0 to 0.95.</summary>
         public float Folds { get; set; }
@@ -49,6 +55,8 @@ namespace CityGame.Characters.Body
             stuffs.Clear();
             weights.Clear();
             triangles.Clear();
+            tags.Clear();
+            Tag = 0;
             Folds = 0f;
             Bone(0);
         }
@@ -103,6 +111,7 @@ namespace CityGame.Characters.Body
             colours.Add(colour);
             stuffs.Add(stuff);
             weights.Add(WeightAt(at.y));
+            tags.Add(Stuff == BodyStuff.Skin ? (byte)0 : Tag);
         }
 
         /// <summary>Joins the points. The front is where columns run to the left when rows run up (seen from outside), or the other way round when turned.</summary>
@@ -295,13 +304,28 @@ namespace CityGame.Characters.Body
             End();
         }
 
-        public Mesh ToMesh(string name, Matrix4x4[] bindposes)
+        public Mesh ToMesh(string name, Matrix4x4[] bindposes, CharacterMeshBuilder.Build body)
         {
             Mesh mesh = new Mesh { name = name };
+            bool designs = ClothUv.Wanted;
+            if (designs)
+            {
+                ClothUv.Make(places, normals, triangles, tags, body, cloths, copies);
+                for (int i = 0; i < copies.Count; i++)
+                {
+                    colours.Add(colours[copies[i]]);
+                    stuffs.Add(stuffs[copies[i]]);
+                    weights.Add(weights[copies[i]]);
+                }
+            }
             mesh.SetVertices(places);
             mesh.SetNormals(normals);
             mesh.SetColors(colours);
             mesh.SetUVs(0, stuffs);
+            if (designs)
+            {
+                mesh.SetUVs(1, cloths);
+            }
             mesh.SetTriangles(triangles, 0, true);
             mesh.boneWeights = weights.ToArray();
             mesh.bindposes = bindposes;

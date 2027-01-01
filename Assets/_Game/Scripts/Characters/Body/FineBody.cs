@@ -53,6 +53,7 @@ namespace CityGame.Characters.Body
                 Torso();
                 Arms();
             }
+            Kit.Tag = 0;
             HeadShape head = HeadShape.For(looks.faceShape);
             float seed = (looks.PackBody() * 2654435761UL % 251UL) / 251f;
             Head(head, eyes, hair, seed);
@@ -74,7 +75,7 @@ namespace CityGame.Characters.Body
                 bindposes[i] = Matrix4x4.Translate(-Pivots[i]);
             }
             LastTriangles = Kit.TriangleCount;
-            return Kit.ToMesh("Person_" + looks.PackBody().ToString("X"), bindposes);
+            return Kit.ToMesh("Person_" + looks.PackBody().ToString("X"), bindposes, body);
         }
 
         private static Color32 Shade(Color32 c, float by)

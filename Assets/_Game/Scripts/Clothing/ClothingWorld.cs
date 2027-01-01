@@ -31,7 +31,7 @@ namespace CityGame.Clothing
             Kind = ClothesCatalog.Of(item);
         }
 
-        public string Name => Items.Find(item).name;
+        public string Name => Items.NameOf(item, mark);
     }
 
     /// <summary>The clothes of one person.</summary>

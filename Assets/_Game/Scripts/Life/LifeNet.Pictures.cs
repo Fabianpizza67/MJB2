@@ -87,7 +87,8 @@ namespace CityGame.Life
                 return;
             }
             long owner = life.OwnerOf(sender);
-            string no = uploads.TryGetValue(sender, out Upload before) && before.work != null ? "Your last picture is not ready yet." : life.Pictures.WhyNotAdd(owner, (PictureKind)kind, bytes);
+            string no = uploads.TryGetValue(sender, out Upload before) && before.work != null ? "Your last picture is not ready yet."
+                : ((PictureKind)kind == PictureKind.Design ? life.Designs.WhyNotAdd(owner, name) : null) ?? life.Pictures.WhyNotAdd(owner, (PictureKind)kind, bytes);
             if (no == null)
             {
                 uploads[sender] = new Upload { kind = (PictureKind)kind, name = name, data = new byte[bytes], last = Time.unscaledTime };
@@ -122,6 +123,38 @@ namespace CityGame.Life
             }
         }
 
+        /// <summary>Client: which pictures of mine are there? The answer goes to <see cref="OwnPictures"/>.</summary>
+        public void AskOwnPictures()
+        {
+            OwnPicturesRpc();
+        }
+
+        [Rpc(SendTo.Server)]
+        private void OwnPicturesRpc(RpcParams rpcParams = default)
+        {
+            ulong sender = rpcParams.Receive.SenderClientId;
+            if (!RpcGuard.Allow(sender, RpcGuard.Kind.Action) || life == null || life.Player(sender) == null)
+            {
+                return;
+            }
+            List<Picture> own = life.Pictures.Of(life.OwnerOf(sender), PictureKind.Picture);
+            own.RemoveAll(p => !p.Visible);
+            long[] ids = new long[own.Count];
+            string names = string.Empty;
+            for (int i = 0; i < own.Count; i++)
+            {
+                ids[i] = own[i].id;
+                names += (i > 0 ? "\n" : string.Empty) + own[i].name.Replace('\n', ' ');
+            }
+            OwnPicturesListRpc(ids, names, RpcTarget.Single(sender, RpcTargetUse.Temp));
+        }
+
+        [Rpc(SendTo.SpecifiedInParams)]
+        private void OwnPicturesListRpc(long[] ids, string names, RpcParams rpcParams)
+        {
+            OwnPictures.OnList(ids, names);
+        }
+
         private void TickUploads()
         {
             foreach (KeyValuePair<ulong, Upload> pair in uploads)
@@ -136,8 +169,12 @@ namespace CityGame.Life
                     pictureGone.Add(pair.Key);
                     string no = "This is not a picture that the game can read.";
                     long owner = life.OwnerOf(pair.Key);
-                    Picture made = u.work.IsFaulted ? null : life.Pictures.Add(owner, u.kind, u.name, u.work.Result, out no);
-                    UploadDoneRpc(made?.id ?? 0, made != null ? string.Empty : no, RpcTarget.Single(pair.Key, RpcTargetUse.Temp));
+                    long made = 0;
+                    if (!u.work.IsFaulted)
+                    {
+                        made = u.kind == PictureKind.Design ? life.Designs.Add(owner, u.name, u.work.Result, out no)?.id ?? 0 : life.Pictures.Add(owner, u.kind, u.name, u.work.Result, out no)?.id ?? 0;
+                    }
+                    UploadDoneRpc(made, made != 0 ? string.Empty : no, RpcTarget.Single(pair.Key, RpcTargetUse.Temp));
                     life.Notify(owner, LifeView.Phone);
                 }
             }

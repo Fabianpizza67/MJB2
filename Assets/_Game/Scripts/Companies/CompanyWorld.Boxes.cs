@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using CityGame.Characters;
 using CityGame.Economy;
 using CityGame.Life;
 
@@ -120,7 +121,7 @@ namespace CityGame.Companies
                 }
                 else
                 {
-                    pack.Put(def, part, change, mark);
+                    pack.Put(def, part, change, DesignItem.Mark(items[i], mark));
                 }
                 moved += part;
             }

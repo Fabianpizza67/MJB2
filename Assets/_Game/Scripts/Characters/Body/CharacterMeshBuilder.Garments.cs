@@ -16,13 +16,17 @@ namespace CityGame.Characters.Body
         {
             Outfit o = DressedOutfit(looks);
             Shirt = o.shirt;
+            Kit.Tag = (byte)((int)ClothesSlot.Bottom + 1);
             LowBottom(o, b, skin, looks.gender);
+            Kit.Tag = (byte)((int)ClothesSlot.Shoes + 1);
             for (int side = -1; side <= 1; side += 2)
             {
                 LowShoe((Footwear)o.clothes.Kind(ClothesSlot.Shoes), o.shoes, b, skin, side);
             }
+            Kit.Tag = (byte)((int)ClothesSlot.Top + 1);
             LowTop(o, b, skin, looks.gender);
             LowArms(o, b, skin);
+            Kit.Tag = (byte)((int)ClothesSlot.Jacket + 1);
             LowJacket((Jackets)o.clothes.Kind(ClothesSlot.Jacket), o, b);
         }
 
@@ -54,7 +58,9 @@ namespace CityGame.Characters.Body
             {
                 if (bare)
                 {
+                    Kit.Tag = 0;
                     LowLeg(b, side, skin, 0.05f, 0.88f, 0.82f);
+                    Kit.Tag = (byte)((int)ClothesSlot.Bottom + 1);
                 }
                 int thigh = (int)(side > 0 ? Bone.ThighRight : Bone.ThighLeft);
                 int shin = (int)(side > 0 ? Bone.ShinRight : Bone.ShinLeft);
@@ -146,7 +152,9 @@ namespace CityGame.Characters.Body
                     Kit.Box(new Vector3(x, 0.13f, 0f), new Vector3(wide * 0.76f, 0.12f, 0.125f), SockWhite);
                     return;
                 case Footwear.Sandals:
+                    Kit.Tag = 0;
                     Kit.Box(new Vector3(x, 0.05f, 0.03f), new Vector3(wide * 0.8f, 0.055f, 0.23f), skin);
+                    Kit.Tag = (byte)((int)ClothesSlot.Shoes + 1);
                     Kit.Box(new Vector3(x, 0.013f, 0.035f), new Vector3(wide * 0.92f, 0.026f, 0.26f), c);
                     Kit.Box(new Vector3(x, 0.052f, 0.08f), new Vector3(wide * 0.86f, 0.064f, 0.03f), c);
                     return;
@@ -204,7 +212,9 @@ namespace CityGame.Characters.Body
             float front = b.depth * 1.05f;
             if (kind == Tops.None || kind == Tops.TankTop)
             {
+                Kit.Tag = 0;
                 LowChest(b, skin);
+                Kit.Tag = (byte)((int)ClothesSlot.Top + 1);
                 if (kind == Tops.TankTop || gender == 2)
                 {
                     Band(b, 1.18f, 0.32f, c);
@@ -292,13 +302,18 @@ namespace CityGame.Characters.Body
                 Vector3 elbow = new Vector3(side * (x + 0.012f), 1.13f, 0.005f);
                 Vector3 wrist = new Vector3(side * (x + 0.02f), 0.84f, 0.02f);
                 Kit.SetBone((int)(side > 0 ? Bone.UpperArmRight : Bone.UpperArmLeft));
+                byte cloth = (byte)((int)(sleeved ? ClothesSlot.Jacket : ClothesSlot.Top) + 1 | ClothUv.Sleeve);
+                Kit.Tag = !sleeved && (top == Tops.None || top == Tops.TankTop) ? (byte)0 : cloth;
                 Kit.Tapered(elbow, new Vector2(b.arm * 1.05f, b.arm * 1.05f) * grow, shoulder, new Vector2(b.arm * 1.15f, b.arm * 1.2f) * grow, upper);
                 Kit.SetBone((int)(side > 0 ? Bone.ForearmRight : Bone.ForearmLeft));
                 float low = o.longSleeves ? 0.92f * grow : 0.72f;
+                Kit.Tag = o.longSleeves ? cloth : (byte)0;
                 Kit.Tapered(wrist, new Vector2(b.arm * low, b.arm * low), elbow, new Vector2(b.arm * 0.88f, b.arm * 0.88f) * (o.longSleeves ? 1.12f * grow : 1f), o.longSleeves ? c : skin, false);
+                Kit.Tag = 0;
                 Kit.Box(wrist + new Vector3(0f, -0.045f, 0.005f), new Vector3(b.arm * 1.3f, 0.09f, b.arm * 1.9f), BodyMeshKit.Shade(skin, 0.96f));
                 if (jacket == Jackets.TrackJacket)
                 {
+                    Kit.Tag = cloth;
                     Kit.Box(new Vector3(side * (x + 0.02f + b.arm * 1.05f), 0.98f, 0.012f), new Vector3(0.012f, 0.27f, 0.025f), SockWhite);
                 }
             }

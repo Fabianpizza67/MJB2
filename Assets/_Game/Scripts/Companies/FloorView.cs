@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using CityGame.Characters;
 using CityGame.Life;
 using Unity.Netcode;
 
@@ -21,6 +22,9 @@ namespace CityGame.Companies
         public short[] amounts;
         public int[] prices;
 
+        /// <summary>The own designs on clothes: the number of the place in this list, then the number of the design.</summary>
+        public int[] designs;
+
         /// <summary>For every table, one after the other: who sits there (15 bits), whether the plate is before them (1 bit) and the dish plus one (the rest).</summary>
         public int[] tables;
 
@@ -38,6 +42,7 @@ namespace CityGame.Companies
             serializer.SerializeValue(ref items);
             serializer.SerializeValue(ref amounts);
             serializer.SerializeValue(ref prices);
+            serializer.SerializeValue(ref designs);
             serializer.SerializeValue(ref tables);
             serializer.SerializeValue(ref workers);
         }
@@ -57,6 +62,7 @@ namespace CityGame.Companies
                 items = new short[places], amounts = new short[places], prices = new int[places], workers = open && c.workers.hired,
                 tables = new int[placed.FindAll(f => f.kind == FittingKind.Table).Count]
             };
+            List<int> designs = new List<int>();
             int at = 0;
             int table = 0;
             for (int i = 0; i < n; i++)
@@ -80,8 +86,15 @@ namespace CityGame.Companies
                     view.items[at] = s != null ? (short)(shelf ? Items.Find(s.item).index + 1 : 1) : (short)0;
                     view.amounts[at] = s != null ? (short)(shelf ? s.Free : 1) : (short)0;
                     view.prices[at] = s != null && shelf ? (int)s.price : 0;
+                    int design = s != null && shelf ? DesignItem.Of(s.item) : 0;
+                    if (design != 0)
+                    {
+                        designs.Add(at);
+                        designs.Add(design);
+                    }
                 }
             }
+            view.designs = designs.ToArray();
             return view;
         }
 
@@ -114,7 +127,12 @@ namespace CityGame.Companies
                 for (int p = 0; p < f.places.Length; p++, at++)
                 {
                     ItemDef def = Items.At(items[at] - 1);
-                    f.places[p] = def != null ? new StockPlace { item = def.id, amount = amounts[at], price = prices[at] } : null;
+                    int design = 0;
+                    for (int d = 0; designs != null && d + 1 < designs.Length; d += 2)
+                    {
+                        design = designs[d] == at ? designs[d + 1] : design;
+                    }
+                    f.places[p] = def != null ? new StockPlace { item = DesignItem.With(def.id, design), amount = amounts[at], price = prices[at] } : null;
                 }
                 list.Add(f);
             }

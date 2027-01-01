@@ -181,7 +181,9 @@ namespace CityGame.Characters.Body
                 {
                     WornLeg(side, kind);
                 }
+                Kit.Tag = (byte)((int)ClothesSlot.Shoes + 1);
                 Foot(side);
+                Kit.Tag = (byte)((int)ClothesSlot.Bottom + 1);
             }
             if (kind == Bottoms.None)
             {
@@ -346,6 +348,7 @@ namespace CityGame.Characters.Body
                     Shoe(x, size, c, DarkSole, BodyStuff.Leather, 0.018f, 0.72f);
                     Kit.Stuff = BodyStuff.Leather;
                     OverFoot(x, 0.070f, 0.011f, 0.056f, wide * 1.08f, Shade(c, 0.6f));
+                    Kit.Tag = 0;
                     Shaft(x, 0.13f, 0.90f, Socks, BodyStuff.Cloth);
                     break;
                 case Footwear.RunningShoes:
@@ -369,6 +372,7 @@ namespace CityGame.Characters.Body
                 case Footwear.Clogs:
                     Shoe(x, size * 1.22f, c, Shade(c, 0.8f), BodyStuff.Leather, 0.026f, 1.05f);
                     Kit.Ball(new Vector3(x, 0.052f, 0.186f), new Vector3(0.021f, 0.016f, 0.026f), Quaternion.Euler(-38f, 0f, 0f), Around(10), 6, c);
+                    Kit.Tag = 0;
                     Shaft(x, 0.14f, 0.92f, Socks, BodyStuff.Cloth);
                     break;
                 default:
@@ -378,6 +382,7 @@ namespace CityGame.Characters.Body
             if (wear.clothes.State(ClothesSlot.Shoes) == 3 && kind != Footwear.Sandals && kind != Footwear.None)
             {
                 // The sole lets go: a sock looks out.
+                Kit.Tag = 0;
                 Kit.Stuff = BodyStuff.Cloth;
                 Kit.Ball(new Vector3(x + 0.010f, 0.040f, 0.172f), new Vector3(0.018f, 0.012f, 0.016f), Quaternion.identity, Around(8), 4, Socks);
             }

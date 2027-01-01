@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using CityGame.Crime;
+using CityGame.Characters;
 using CityGame.Economy;
 using CityGame.Life;
 using UnityEngine;
@@ -116,13 +117,13 @@ namespace CityGame.Companies
                 Fitting f = shelves[life.random.Next(shelves.Count)];
                 int place = Array.FindIndex(f.places, s => s != null && s.Free > 0);
                 ItemDef def = place >= 0 ? Items.Find(f.places[place].item) : null;
-                if (def == null || !pack.Put(def, 1, change, MarkOut(f, f.places[place].mark)))
+                if (def == null || !pack.Put(def, 1, change, DesignItem.Mark(f.places[place].item, MarkOut(f, f.places[place].mark))))
                 {
                     continue;
                 }
                 f.places[place].amount--;
                 WritePlace(change, f, place);
-                goods = (goods == null ? string.Empty : goods + ", ") + def.name.ToLowerInvariant();
+                goods = (goods == null ? string.Empty : goods + ", ") + Items.NameOf(f.places[place].item, 0, true);
             }
             string loot = cents > 0 && goods != null ? Money.Format(cents) + " and " + goods : cents > 0 ? Money.Format(cents) : goods ?? "nothing";
             Book(change, c, "robbery", -cents, 0, 0, "Robbery: " + loot);

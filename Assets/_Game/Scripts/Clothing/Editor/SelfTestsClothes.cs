@@ -29,6 +29,7 @@ namespace CityGame.Clothing.EditorTools
             AtHome();
             Outfits();
             Wearing();
+            SelfTestsDesigns.Run();
         }
 
         internal static string Item(ClothesSlot slot, int number, int colour = 0)

@@ -16,7 +16,7 @@ namespace CityGame.Characters
     }
 
     /// <summary>
-    /// What somebody wears, as others see it: for every slot the kind, the colour and how worn out it is. Sixteen bytes, sent with the look. Without
+    /// What somebody wears, as others see it: for every slot the kind, the colour and how worn out it is, and the own design on it. Sent with the look. Without
     /// <see cref="Dressed"/> it says nothing, and the basic outfit of <see cref="CharacterLooks"/> is drawn.
     /// </summary>
     public struct WornClothes : IEquatable<WornClothes>
@@ -26,6 +26,41 @@ namespace CityGame.Characters
 
         public ulong first;
         public ulong second;
+
+        /// <summary>The numbers of the own designs, 20 bits each: three, three and two.</summary>
+        public ulong designsA;
+        public ulong designsB;
+        public ulong designsC;
+
+        public bool HasDesign => (designsA | designsB | designsC) != 0;
+
+        /// <summary>The number of the picture that is drawn on it, or 0.</summary>
+        public int Design(ClothesSlot slot)
+        {
+            int at = (int)slot;
+            ulong word = at < 3 ? designsA : at < 6 ? designsB : designsC;
+            return (int)(word >> at % 3 * 20 & ClothesMark.MostDesign);
+        }
+
+        public void SetDesign(ClothesSlot slot, int design)
+        {
+            int at = (int)slot;
+            int shift = at % 3 * 20;
+            ulong off = ~((ulong)ClothesMark.MostDesign << shift);
+            ulong on = (ulong)(design & ClothesMark.MostDesign) << shift;
+            if (at < 3)
+            {
+                designsA = designsA & off | on;
+            }
+            else if (at < 6)
+            {
+                designsB = designsB & off | on;
+            }
+            else
+            {
+                designsC = designsC & off | on;
+            }
+        }
 
         /// <summary>False: nobody decided yet what they wear (then the old outfit counts). An empty slot of somebody who is dressed is really empty.</summary>
         public bool Dressed
@@ -71,13 +106,16 @@ namespace CityGame.Characters
             }
         }
 
+        /// <summary>A piece of clothing with its mark. The item may be one from a shop, that says itself which design it has (see <see cref="DesignItem"/>).</summary>
         public void Set(ClothesSlot slot, string item, int mark)
         {
             ClothesKind kind = ClothesCatalog.Of(item);
-            Set(slot, kind != null && kind.slot == slot ? kind.number : 0, ClothesCatalog.ColourOf(item), ClothesMark.State(mark));
+            bool fits = kind != null && kind.slot == slot;
+            Set(slot, fits ? kind.number : 0, ClothesCatalog.ColourOf(item), ClothesMark.State(mark));
+            SetDesign(slot, !fits ? 0 : Math.Max(ClothesMark.Design(mark), DesignItem.Of(item)));
         }
 
-        public ulong Hash => first * 0x9E3779B97F4A7C15UL ^ second * 0xC2B2AE3D27D4EB4FUL;
+        public ulong Hash => first * 0x9E3779B97F4A7C15UL ^ second * 0xC2B2AE3D27D4EB4FUL ^ designsA * 0x165667B19E3779F9UL ^ designsB * 0x27D4EB2F165667C5UL ^ designsC * 0x85EBCA77C2B2AE63UL;
 
         /// <summary>Everything but how worn out it is: what somebody is recognised by.</summary>
         public WornClothes Plain
@@ -93,7 +131,7 @@ namespace CityGame.Characters
 
         public bool Equals(WornClothes other)
         {
-            return first == other.first && second == other.second;
+            return first == other.first && second == other.second && designsA == other.designsA && designsB == other.designsB && designsC == other.designsC;
         }
 
         public override bool Equals(object obj)
@@ -109,7 +147,7 @@ namespace CityGame.Characters
 
     /// <summary>
     /// The number that stays with a piece of clothing wherever it goes (the "mark" of the item): how worn out it is, and which own design is on it. A new piece
-    /// from a shop has 0. Nothing makes own designs yet; the place for their number is kept here, so that every piece in the game can get one later.
+    /// from a shop has 0, or only the number of its design.
     /// </summary>
     public static class ClothesMark
     {
@@ -133,7 +171,7 @@ namespace CityGame.Characters
         /// <summary>0 is new, <see cref="Gone"/> is nothing left.</summary>
         public static int Wear(int mark) => Math.Min(mark & 1023, Gone);
 
-        /// <summary>0: as it came from the factory. Kept for later.</summary>
+        /// <summary>The number of the picture on it; 0: as it came from the factory.</summary>
         public static int Design(int mark) => mark >> 10 & MostDesign;
 
         public static int WithWear(int mark, int wear)
@@ -151,6 +189,41 @@ namespace CityGame.Characters
         {
             int wear = Wear(mark);
             return wear == 0 ? "new" : wear < Used ? "good" : wear < Shabby ? "used" : wear < Torn ? "shabby" : wear < 960 ? "torn" : "almost falling apart";
+        }
+    }
+
+    /// <summary>
+    /// Clothes with an own design, as the racks and crates of a shop know them: the item, a # and the number of the design. So every design has its own place and
+    /// its own price. In pockets and wardrobes the number is in the mark.
+    /// </summary>
+    public static class DesignItem
+    {
+        public const char Sign = '#';
+
+        /// <summary>The number of the design, or 0.</summary>
+        public static int Of(string item)
+        {
+            int at = item != null ? item.IndexOf(Sign) : -1;
+            return at > 0 && int.TryParse(item.Substring(at + 1), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out int n) && n <= ClothesMark.MostDesign ? n : 0;
+        }
+
+        /// <summary>The ordinary item.</summary>
+        public static string Plain(string item)
+        {
+            int at = item != null ? item.IndexOf(Sign) : -1;
+            return at > 0 ? item.Substring(0, at) : item;
+        }
+
+        /// <summary>The mark that a piece has in pockets, when it was this in a shop.</summary>
+        public static int Mark(string item, int mark)
+        {
+            int design = Of(item);
+            return design == 0 ? mark : ClothesMark.Make(ClothesMark.Wear(mark), design);
+        }
+
+        public static string With(string item, int design)
+        {
+            return design <= 0 ? Plain(item) : Plain(item) + Sign + design.ToString(System.Globalization.CultureInfo.InvariantCulture);
         }
     }
 }

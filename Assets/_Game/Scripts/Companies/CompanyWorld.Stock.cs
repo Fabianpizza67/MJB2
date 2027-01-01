@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using CityGame.Characters;
 using CityGame.Economy;
 using CityGame.Life;
 using UnityEngine;
@@ -98,14 +99,14 @@ namespace CityGame.Companies
             {
                 StockPlace s = f.places[i];
                 ItemDef def = s != null ? Items.Find(s.item) : null;
-                string text = i + 1 + ".  " + (def == null ? "empty" : def.name + "   " + s.amount + (Sells(f.kind) ? "   " + Money.Format(s.price) : string.Empty));
+                string text = i + 1 + ".  " + (def == null ? "empty" : Items.NameOf(s.item) + "   " + s.amount + (Sells(f.kind) ? "   " + Money.Format(s.price) : string.Empty));
                 if (def == null)
                 {
                     page.Button(text, "place " + i);
                 }
                 else
                 {
-                    page.Item(text, "place " + i, def);
+                    page.Item(text, "place " + i, s.item);
                 }
             }
             if (Hand(f.kind))
@@ -133,6 +134,11 @@ namespace CityGame.Companies
             if (life.Freight.StoreAct(player, act, out string freight))
             {
                 return freight;
+            }
+            if (act.StartsWith("go picture:", StringComparison.Ordinal))
+            {
+                life.GoTo(act.Substring(3));
+                return null;
             }
             if (act.StartsWith("take ", StringComparison.Ordinal) && int.TryParse(act.Substring(5), out int place))
             {
@@ -180,11 +186,12 @@ namespace CityGame.Companies
             if (s != null)
             {
                 ItemDef def = Items.Find(s.item);
-                page.text = def.name + ": " + s.amount + " of at most " + MostAt(f, s.item) + (s.reserved > 0 ? ", " + s.reserved + " in a basket" : string.Empty) + "."
+                page.text = Items.NameOf(s.item) + ": " + s.amount + " of at most " + MostAt(f, s.item) + (s.reserved > 0 ? ", " + s.reserved + " in a basket" : string.Empty) + "."
                     + (sells ? "\nPrice: " + Money.Format(s.price) + ". " + Hint(s.item) : string.Empty);
-                if (pack.Count(s.item) > 0)
+                int with = CountNew(pack, s.item);
+                if (with > 0)
                 {
-                    page.Item("Put here from your pockets (you have " + pack.Count(s.item) + ")", "put " + s.item, def);
+                    page.Item("Put here from your pockets (you have " + with + ")", "put " + s.item, s.item);
                 }
                 if (shelf && InCrates(c, s.item) > 0)
                 {
@@ -214,8 +221,8 @@ namespace CityGame.Companies
                 if (sells && c.May(player.owner, Rights.Prices))
                 {
                     page.input = "New price, like 1.25";
-                    page.Button("Set this price for " + def.name.ToLowerInvariant() + (HasStall(c) ? " in the shop and on the market" : " in the whole shop"), "typed price");
-                    if (def.clothes != null)
+                    page.Button("Set this price for " + Items.NameOf(s.item, 0, true) + (HasStall(c) ? " in the shop and on the market" : " in the whole shop"), "typed price");
+                    if (def.clothes != null && DesignItem.Of(s.item) == 0)
                     {
                         page.Button("Set this price for every colour of " + def.clothes.name.ToLowerInvariant(), "typed allprice");
                     }
@@ -227,9 +234,9 @@ namespace CityGame.Companies
             for (int i = 0; i < pack.Size; i++)
             {
                 ItemDef def = Items.Find(pack.ItemAt(i));
-                if (def != null && Suits(f.kind, def.id) && !def.police && !def.illegal && !def.contraband && def.use != "read" && (def.clothes == null || pack.MarkAt(i) == 0) && seen.Add(def.id))
+                if (def != null && Suits(f.kind, def.id) && !def.police && !def.illegal && !def.contraband && def.use != "read" && (def.clothes == null || ClothesMark.Wear(pack.MarkAt(i)) == 0) && seen.Add(KeyAt(pack, i)))
                 {
-                    page.Item("From your pockets: " + ItemService.Amount(def.id, pack.Count(def.id)), "put " + def.id, def);
+                    page.Item("From your pockets: " + ItemService.Amount(KeyAt(pack, i), CountNew(pack, KeyAt(pack, i))), "put " + KeyAt(pack, i), KeyAt(pack, i));
                 }
             }
             seen.Clear();
@@ -240,7 +247,7 @@ namespace CityGame.Companies
                     StockPlace o = c.fittings[i].places[p];
                     if (o != null && o.amount > 0 && Suits(f.kind, o.item) && seen.Add(o.item))
                     {
-                        page.Item("From the storage crates: " + ItemService.Amount(o.item, InCrates(c, o.item)), "fill " + o.item, Items.Find(o.item));
+                        page.Item("From the storage crates: " + ItemService.Amount(o.item, InCrates(c, o.item)), "fill " + o.item, o.item);
                     }
                 }
             }
@@ -322,20 +329,20 @@ namespace CityGame.Companies
             ItemDef def = Items.Find(item);
             Pack pack = life.Items.PackOf(player.owner);
             StockPlace s = f.places[place];
-            if (def == null || pack.Count(item) == 0 || !Suits(f.kind, item) || s != null && s.item != item)
+            if (def == null || pack.Count(def.id) == 0 || !Suits(f.kind, item) || s != null && s.item != item)
             {
                 return "That does not go here.";
             }
             // The number of a paper says which one it is: on a pile with others it would become another paper.
             string no = def.police || def.illegal || def.contraband || def.use == "read" ? "That cannot be sold." : life.Items.Keep(player.client, def);
             no = no ?? (def.clothes != null ? WhyNotNew(pack, item, ref most) : null);
-            int part = Math.Min(Math.Min(pack.Count(item), most), MostAt(f, item) - (s != null ? s.amount : 0));
+            int part = Math.Min(Math.Min(pack.Count(def.id), most), MostAt(f, item) - (s != null ? s.amount : 0));
             if (no != null || part <= 0)
             {
                 return no ?? "This place is full.";
             }
             LifeChange change = new LifeChange();
-            if (!TakeNew(pack, def, part, change, out int mark))
+            if (!TakeNew(pack, item, part, change, out int mark))
             {
                 return "You do not have that.";
             }
@@ -407,12 +414,12 @@ namespace CityGame.Companies
                 return s != null && s.Free > 0 ? "Your pockets are full." : "There is nothing to take.";
             }
             LifeChange change = new LifeChange();
-            life.Items.PackOf(player.owner).Put(def, part, change, MarkOut(f, s.mark));
+            life.Items.PackOf(player.owner).Put(def, part, change, DesignItem.Mark(s.item, MarkOut(f, s.mark)));
             s.amount -= part;
             WritePlace(change, f, place);
             life.Items.Done(player.owner, change);
             Floored(c);
-            return ItemService.Amount(def.id, part) + " in your pockets.";
+            return ItemService.Amount(s.item, part) + " in your pockets.";
         }
 
         public string SetPrice(LifePlayer player, Company c, string item, string typed)
@@ -445,7 +452,7 @@ namespace CityGame.Companies
             life.Store(change);
             Floored(c);
             life.Notify(player.owner, LifeView.Phone);
-            return Items.Find(item).name + " costs " + Money.Format(cents) + " now.";
+            return Items.NameOf(item) + " costs " + Money.Format(cents) + " now.";
         }
     }
 }

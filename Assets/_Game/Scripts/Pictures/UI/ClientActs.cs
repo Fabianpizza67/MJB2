@@ -24,6 +24,18 @@ namespace CityGame.Pictures.UI
             {
                 PicturePicker.Show(phone ? null : page);
             }
+            else if (act == "client:drafts")
+            {
+                Clothing.UI.ClothEditor.Drafts();
+            }
+            else if (act.StartsWith("client:design ", StringComparison.Ordinal))
+            {
+                Clothing.UI.ClothEditor.New(act.Substring(14));
+            }
+            else if (act.StartsWith("client:look ", StringComparison.Ordinal))
+            {
+                Clothing.UI.ClothEditor.Look(act.Substring(12));
+            }
             return true;
         }
     }

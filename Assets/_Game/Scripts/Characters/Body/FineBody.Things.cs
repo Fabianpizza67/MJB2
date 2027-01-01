@@ -10,13 +10,18 @@ namespace CityGame.Characters.Body
         private static void Things(in HeadShape head)
         {
             WornClothes w = wear.clothes;
+            Kit.Tag = (byte)((int)ClothesSlot.Glasses + 1);
             Glasses(head, (Eyewear)w.Kind(ClothesSlot.Glasses), CharacterMeshBuilder.ColourOf(w, ClothesSlot.Glasses));
+            Kit.Tag = (byte)((int)ClothesSlot.Hat + 1);
             Hat((Hats)w.Kind(ClothesSlot.Hat), CharacterMeshBuilder.ColourOf(w, ClothesSlot.Hat));
+            Kit.Tag = (byte)((int)ClothesSlot.Jewellery + 1);
             Jewel(head, (Jewels)w.Kind(ClothesSlot.Jewellery), CharacterMeshBuilder.ColourOf(w, ClothesSlot.Jewellery));
             // Bags and what hangs on the chest lie on the jacket.
             loose = w.Kind(ClothesSlot.Jacket) != 0 ? 0.016f : w.Kind(ClothesSlot.Top) == (int)Tops.Hoodie || w.Kind(ClothesSlot.Top) == (int)Tops.Sweater ? KnitLoose : 0f;
+            Kit.Tag = (byte)((int)ClothesSlot.Bag + 1);
             Bag((Bags)w.Kind(ClothesSlot.Bag), CharacterMeshBuilder.ColourOf(w, ClothesSlot.Bag));
             loose = 0f;
+            Kit.Tag = 0;
             Kit.Stuff = BodyStuff.Cloth;
         }
 

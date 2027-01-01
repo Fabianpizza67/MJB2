@@ -55,7 +55,11 @@ namespace CityGame.Pictures
             {
                 page.text = "From " + life.NameOf(p.owner) + ".";
             }
-            if (own)
+            if (own && p.kind == PictureKind.Design)
+            {
+                page.Button("Go to this design of yours", "go design:" + p.id);
+            }
+            else if (own)
             {
                 page.input = "Another name";
                 page.Button("Use this name", "typed");
@@ -65,12 +69,16 @@ namespace CityGame.Pictures
             {
                 page.Button("Report it. It is hidden until an admin has looked at it.", "report", true);
             }
-            return arg.IndexOf(':') < 0 ? page.Button("Back", "go pictures") : page;
+            return arg.IndexOf(':') < 0 && p.kind == PictureKind.Picture ? page.Button("Back", "go pictures") : page;
         }
 
         private string OneAct(LifePlayer player, string arg, string act, string typed)
         {
             long id = IdIn(arg);
+            if (Find(id)?.kind == PictureKind.Design && act != "report")
+            {
+                return Go(act);
+            }
             switch (act)
             {
                 case "typed":

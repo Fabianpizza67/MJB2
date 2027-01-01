@@ -138,6 +138,7 @@ namespace CityGame.Life
 
         public static readonly LifeTable[] All =
         {
+            DesignTables.Designs, DesignTables.Rights,
             Citizens, Slots, Drops, Jobs, Duty, Pay, Fines, Records, Detentions, Crimes, Stolen, Gear, FirstHour,
             Companies, CompanyStaff, CompanyKeys, Premises, Fittings, Stock, Boxes, Orders, Bought, CompanyDays, Owed, CompanyLedger, TownLedger,
             CarPapers, CarAdverts, CarSales, Licences, Stations, DrivingTests, CarGuards, CarThefts,

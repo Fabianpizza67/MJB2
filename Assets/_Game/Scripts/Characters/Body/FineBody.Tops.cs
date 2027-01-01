@@ -20,13 +20,16 @@ namespace CityGame.Characters.Body
         private static void Dressed(byte gender)
         {
             loose = 0f;
+            Kit.Tag = (byte)((int)ClothesSlot.Bottom + 1);
             Below(gender);
             Jackets jacket = (Jackets)wear.clothes.Kind(ClothesSlot.Jacket);
             Tops top = (Tops)wear.clothes.Kind(ClothesSlot.Top);
             bool sleeved = jacket != Jackets.None && jacket != Jackets.BodyWarmer;
+            Kit.Tag = (byte)((int)ClothesSlot.Top + 1);
             Top(top, gender, sleeved);
             if (jacket != Jackets.None)
             {
+                Kit.Tag = (byte)((int)ClothesSlot.Jacket + 1);
                 Jacket(jacket);
             }
             loose = 0f;
@@ -71,9 +74,11 @@ namespace CityGame.Characters.Body
             float x = body.shoulder + arm * 0.58f;
             Kit.Stuff = stuff;
             Kit.Bend((int)(side > 0 ? Bone.ForearmRight : Bone.ForearmLeft), (int)(side > 0 ? Bone.UpperArmRight : Bone.UpperArmLeft), 1.09f, 1.17f);
+            Kit.Tag |= ClothUv.Sleeve;
             if (rolls > 0f)
             {
                 Rolls(side, grow, rolls, cloth);
+                Kit.Tag &= 15;
                 return;
             }
             bool half = from > 0;
@@ -92,6 +97,7 @@ namespace CityGame.Characters.Body
                     k == 0 ? Shade(cuff ?? cloth, 0.7f) : k == 1 && cuff.HasValue ? cuff.Value : cloth, SleeveFolds[k] * folds);
             }
             Kit.Tube(rings, Around(16), Between, 2.1f, false, true);
+            Kit.Tag &= 15;
         }
 
         /// <summary>The quilted sleeve of a winter coat.</summary>
@@ -127,6 +133,7 @@ namespace CityGame.Characters.Body
             int along = fine ? 14 : 8;
             Kit.Stuff = BodyStuff.Cloth;
             Kit.Bend((int)(side > 0 ? Bone.ForearmRight : Bone.ForearmLeft), (int)(side > 0 ? Bone.UpperArmRight : Bone.UpperArmLeft), 1.09f, 1.17f);
+            Kit.Tag |= ClothUv.Sleeve;
             Kit.Begin(3, along, false);
             for (int r = 0; r < along; r++)
             {
@@ -146,6 +153,7 @@ namespace CityGame.Characters.Body
                 }
             }
             Kit.End();
+            Kit.Tag &= 15;
         }
 
         // ------------------------------------------------------------------ shirts

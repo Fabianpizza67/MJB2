@@ -55,6 +55,7 @@ namespace CityGame.Phones
         public const string Rides = "rides";
         public const string Emergency = "emergency";
         public const string Pictures = "pictures";
+        public const string Designs = "designs";
         public const string NeedsCarText = "Needs a compatible car";
 
         public static readonly PhoneAppInfo[] All =
@@ -79,6 +80,7 @@ namespace CityGame.Phones
             Life(Rides, "Rides", "ride", 0x3A7D5C, "Somebody drives you in their own car, or you drive others."),
             Life(Emergency, "112", "emergency", 0xB3322E, "Police or ambulance. 112 and 911 also work in the Phone app."),
             Life(Pictures, "Pictures", "picture", 0x9A5B86, "Your own pictures, for the wall, the floor and your clothes."),
+            Life(Designs, "Clothes designer", "tshirt", 0x4A6FA5, "Draw your own clothes, and let shops use your designs."),
             Life(Races, "Races", "races", 0x8E2D3A, "The racetrack: races, bets, records and your pit stop."),
             Life(Welcome, "Help", "welcome", 0xD07A2E, "What you can do now, all the keys, and how the city works."),
             Fixed(Store, "App store", 0x5B55B8, "Add and remove apps."),

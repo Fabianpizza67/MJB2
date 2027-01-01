@@ -76,6 +76,9 @@ namespace CityGame.Life
         /// <summary>Pictures of players: who has which, and reports.</summary>
         public CityGame.Pictures.PictureWorld Pictures { get; private set; }
 
+        /// <summary>Clothes that players drew, and who may use them.</summary>
+        public CityGame.Clothing.DesignWorld Designs { get; private set; }
+
         private ServicePrices services;
 
         partial void LoadParts(LifeData data)
@@ -100,6 +103,7 @@ namespace CityGame.Life
             Police = new PoliceChief(this, data);
             Pictures = new CityGame.Pictures.PictureWorld(this, data);
             Pictures.Reported += () => PictureReported?.Invoke();
+            Designs = new CityGame.Clothing.DesignWorld(this, data);
             Clothing = new CityGame.Clothing.ClothingWorld(this, data);
             Medical = new CityGame.Medical.MedicalWorld(this, data);
             Drugs = new CityGame.Drugs.DrugWorld(this, data);

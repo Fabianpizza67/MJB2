@@ -60,12 +60,17 @@ Shader "CityGame/Character"
             #include "CityPerson.hlsl"
             #endif
 
+            // The own designs on clothes: a few cloths that everybody in sight shares, and the one that is being drawn now.
+            TEXTURE2D_ARRAY(_Designs);
+            TEXTURE2D(_DesignEdit);
+
             struct Attributes
             {
                 float4 positionOS : POSITION;
                 float3 normalOS : NORMAL;
                 half4 color : COLOR;
                 float4 stuff : TEXCOORD0;
+                float3 cloth : TEXCOORD1;
             };
 
             struct Varyings
@@ -74,6 +79,7 @@ Shader "CityGame/Character"
                 float3 positionWS : TEXCOORD0;
                 half3 normalWS : TEXCOORD1;
                 half4 color : TEXCOORD2;
+                float3 cloth : TEXCOORD5;
                 #if !defined(_CITY_LIGHT)
                 float4 stuff : TEXCOORD3;
                 nointerpolation float packed : TEXCOORD4;
@@ -92,6 +98,7 @@ Shader "CityGame/Character"
                 c.rgb = SRGBToLinear(c.rgb);
                 #endif
                 output.color = half4(c.rgb * _Tint.rgb, c.a);
+                output.cloth = input.cloth;
                 #if !defined(_CITY_LIGHT)
                 output.stuff = input.stuff;
                 output.packed = input.stuff.z;
@@ -103,6 +110,14 @@ Shader "CityGame/Character"
             {
                 FadeClip(input.positionCS);
                 half3 n = normalize(input.normalWS);
+                float2 clothX = ddx(input.cloth.xy);
+                float2 clothY = ddy(input.cloth.xy);
+                [branch] if (input.cloth.z > 0.5)
+                {
+                    half4 drawn = input.cloth.z > 199.5 ? SAMPLE_TEXTURE2D_GRAD(_DesignEdit, sampler_LinearClamp, input.cloth.xy, clothX, clothY)
+                        : SAMPLE_TEXTURE2D_ARRAY_GRAD(_Designs, sampler_LinearClamp, input.cloth.xy, round(input.cloth.z) - 1.0, clothX, clothY);
+                    input.color.rgb = lerp(input.color.rgb, drawn.rgb * _Tint.rgb, drawn.a);
+                }
                 #if !defined(_CITY_LIGHT)
                 CityPersonLook look = CityPersonAt(input.stuff, input.packed, input.color, input.positionWS, n);
                 n = look.normal;

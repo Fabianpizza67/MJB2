@@ -78,6 +78,14 @@ namespace CityGame.Life
             return this;
         }
 
+        /// <summary>Goods by their key, so that an own design on clothes is shown too.</summary>
+        public MenuPage Item(string line, string act, string item)
+        {
+            Item(line, act, Items.Find(item));
+            rows[rows.Count - 1].picture = Characters.DesignItem.Of(item);
+            return this;
+        }
+
         public MenuPage Item(string line, string act, ItemDef item)
         {
             rows.Add(new MenuRow { text = line, act = act, icon = item.icon, colour = item.colour });

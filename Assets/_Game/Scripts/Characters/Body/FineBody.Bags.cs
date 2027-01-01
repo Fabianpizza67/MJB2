@@ -9,6 +9,8 @@ namespace CityGame.Characters.Body
         /// <summary>A strap from the left hip over the right shoulder and down the back.</summary>
         private static void CrossStrap(Color32 colour, float half = 0.016f)
         {
+            byte tag = Kit.Tag;
+            Kit.Tag = 0;
             Kit.Stuff = BodyStuff.Leather;
             Kit.Bone((int)Bone.Spine);
             int along = fine ? 27 : 15;
@@ -29,22 +31,28 @@ namespace CityGame.Characters.Body
                 }
                 Kit.End();
             }
+            Kit.Tag = tag;
         }
 
         /// <summary>Two straps over the shoulders, for what hangs on the back.</summary>
         private static void BackStraps(Color32 colour, float half, float low)
         {
+            byte tag = Kit.Tag;
+            Kit.Tag = 0;
             Kit.Bone((int)Bone.Spine);
             for (int s = -1; s <= 1; s += 2)
             {
                 Panel(s * 0.70f - half, s * 0.70f + half, low, 1.434f, 0.007f, colour, 3, fine ? 9 : 5);
                 Panel(Pi + s * 0.66f - half, Pi + s * 0.66f + half, 1.30f, 1.434f, 0.007f, colour, 3, fine ? 5 : 3);
             }
+            Kit.Tag = tag;
         }
 
         /// <summary>Two handles from a bag at the left side up over the left shoulder.</summary>
         private static void ShoulderLoop(Color32 colour, float x, float from, float apart)
         {
+            byte tag = Kit.Tag;
+            Kit.Tag = 0;
             Kit.Stuff = BodyStuff.Cloth;
             Kit.Bone((int)Bone.Spine);
             float top = -body.shoulder * 0.72f;
@@ -53,6 +61,7 @@ namespace CityGame.Characters.Body
                 new Vector3(x, from, apart), new Vector3(x + 0.012f, 1.22f, apart * 1.1f + 0.010f), new Vector3(-body.shoulder * 0.96f - 0.01f, 1.36f, body.depth * 0.62f + loose), new Vector3(top, 1.444f + loose, 0.012f),
                 new Vector3(-body.shoulder * 0.96f - 0.01f, 1.36f, -body.depth * 0.72f - loose), new Vector3(x + 0.012f, 1.22f, -apart * 1.1f - 0.012f), new Vector3(x, from, -apart)
             }, new[] { 0.006f, 0.006f, 0.007f, 0.008f, 0.007f, 0.006f, 0.006f }, fine ? 7 : 5, colour);
+            Kit.Tag = tag;
         }
 
         private static void Bag(Bags kind, Color32 c)
@@ -84,12 +93,15 @@ namespace CityGame.Characters.Body
                     break;
                 case Bags.HipBag:
                     Kit.Bone((int)Bone.Hips);
+                    byte hipTag = Kit.Tag;
+                    Kit.Tag = 0;
                     Kit.Stuff = BodyStuff.Leather;
                     Kit.Tube(new[]
                     {
                         new SmoothBodyKit.Ring(0f, 1.000f, -0.002f, body.waist * 1.10f + loose, body.depth * 1.10f + loose, dark), new SmoothBodyKit.Ring(0f, 1.028f, -0.001f, body.waist * 1.09f + loose, body.depth * 1.09f + loose, dark)
                     }, Around(26), 1, 2.4f, false, false);
                     Kit.Stuff = BodyStuff.Cloth;
+                    Kit.Tag = hipTag;
                     Pouch(new Vector3(0.012f, 1.000f, body.depth * 1.08f + 0.030f + loose), new Vector3(0.100f, 0.052f, 0.034f), c);
                     Pouch(new Vector3(0.012f, 1.022f, body.depth * 1.08f + 0.062f + loose), new Vector3(0.075f, 0.004f, 0.004f), silver);
                     break;

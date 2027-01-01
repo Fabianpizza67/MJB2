@@ -30,8 +30,7 @@ namespace CityGame.Homes
             serializer.SerializeValue(ref body);
             serializer.SerializeValue(ref outfit);
             serializer.SerializeValue(ref width);
-            serializer.SerializeValue(ref clothes.first);
-            serializer.SerializeValue(ref clothes.second);
+            LooksState.Send(serializer, ref clothes);
             serializer.SerializeValue(ref position);
             serializer.SerializeValue(ref yaw);
             serializer.SerializeValue(ref lying);

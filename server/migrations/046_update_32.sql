@@ -48,3 +48,26 @@ ALTER TABLE home_pieces ADD COLUMN IF NOT EXISTS cloth INT NOT NULL DEFAULT 0;
 ALTER TABLE home_pieces ADD COLUMN IF NOT EXISTS picture_id BIGINT NOT NULL DEFAULT 0;
 ALTER TABLE home_pieces ADD COLUMN IF NOT EXISTS link_id BIGINT NOT NULL DEFAULT 0;
 ALTER TABLE home_pieces ADD COLUMN IF NOT EXISTS is_on TINYINT(1) NOT NULL DEFAULT 1;
+
+-- 3: clothes that players drew. The number is the one of the picture with the cloth. right_cents: what another shop owner pays once to use it, 0 = not for sale.
+CREATE TABLE IF NOT EXISTS clothing_designs (
+    id BIGINT NOT NULL,
+    account_id BIGINT NOT NULL,
+    item VARCHAR(40) NOT NULL,
+    name VARCHAR(60) NOT NULL DEFAULT '',
+    right_cents BIGINT NOT NULL DEFAULT 0,
+    made INT NOT NULL DEFAULT 0,
+    hidden TINYINT(1) NOT NULL DEFAULT 0,
+    made_at DATETIME NOT NULL,
+    PRIMARY KEY (id),
+    KEY clothing_designs_account (account_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Who bought the right to use the design of somebody else.
+CREATE TABLE IF NOT EXISTS design_rights (
+    design_id BIGINT NOT NULL,
+    account_id BIGINT NOT NULL,
+    paid_cents BIGINT NOT NULL DEFAULT 0,
+    bought_at DATETIME NOT NULL,
+    PRIMARY KEY (design_id, account_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

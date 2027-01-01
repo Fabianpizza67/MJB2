@@ -31,6 +31,7 @@ namespace CityGame.Life
             new HelpPage { id = "food", title = "Food and water", fill = (life, page) => life.HelpFood(page) },
             new HelpPage { id = "clothes", title = "Clothes", fill = (life, page) => life.HelpClothes(page) },
             new HelpPage { id = "pictures", title = "Your own pictures", fill = (life, page) => life.HelpPictures(page) },
+            new HelpPage { id = "designs", title = "Designing clothes", fill = (life, page) => life.HelpDesigns(page) },
             new HelpPage { id = "health", title = "Health and the hospital", fill = (life, page) => life.HelpHealth(page) },
             new HelpPage { id = "cars", title = "Cars and licences", fill = (life, page) => life.HelpCars(page) },
             new HelpPage { id = "fuel", title = "Fuel, repairs and towing", fill = (life, page) => life.HelpFuel(page) },

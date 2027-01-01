@@ -4,7 +4,7 @@ For whoever goes on with it. The request: player pictures (1), a clothing editor
 Choices are in [DECISIONS.md](DECISIONS.md) under "Build 32". Nothing of it is published or deployed.
 
 - [x] 1 Player pictures (protocol 34 and migration 046 began here; later parts add to the same migration)
-- [ ] 2 Clothing editor, selling designs
+- [x] 2 Clothing editor, selling designs (the window itself was not seen in a running game yet: look at it in the finish)
 - [ ] 3 Furniture: 150 new pieces, the furniture store of the town, big things at the harbour
 - [ ] 4 Decorating: walls, ceilings, on tables, colours, posters and rugs, also in businesses
 - [ ] 5 Cameras on TVs
@@ -14,7 +14,7 @@ Choices are in [DECISIONS.md](DECISIONS.md) under "Build 32". Nothing of it is p
 
 - **Pictures** go through the game connection in pieces (no new path in the web server). The client makes a PNG of at most 512 (designs 1024 x 512); the server reads it with its own code on another thread, and keeps
   only blocks of colour that it made itself (DXT5, packed). Every picture has a number; clients keep what they have seen on their own disk. Posters, rugs and designs only name the number.
-- **Designs**: the recipe (strokes and stickers) is stored as text, the finished cloth is a picture. The number of the design is in the 20 free bits of `ClothesMark`. All cloth pictures are slices of one texture array
+- **Designs**: layers are files on the computer of the player, the finished cloth is a picture on the server. The number of the design is in the 20 free bits of `ClothesMark`. All cloth pictures are slices of one texture array
   in `CityCharacter.shader`, and the corner says which slice, so a person stays one draw call.
 - **Furniture**: new designs stand in a second file and come after all other items, because what can be in a hand needs a number below 255. Numbers of designs are sent as two bytes.
 - **Decorating**: a piece gets a height, what it hangs on, a colour, a material and a picture. Rooms of companies get a number of their own beside the homes, so both use the same code.
