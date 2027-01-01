@@ -4208,3 +4208,12 @@ Television of players: channels, live shows, recordings and web videos. Made whi
 - **Banned from broadcasting** means no live shows, recordings or web videos, also as the one who holds the camera for somebody else. Watching stays possible.
 - **The terms** have one more line, so their version went from 1 to 2 and everybody accepts them again at the next login.
 - **Backups** keep one copy of each recording, and deleted ones 7 days longer, as long as the databases beside them. Web videos stay out, so that rejected really means gone.
+
+### Build 33 published and deployed
+
+- Release v33 and the server (protocol 35, migration 047) are live since 1 January 2027, clients first, the server right after the public `latest.json` and all three archives were checked. Nobody was online; the server was away for about 8 seconds.
+- On a copy of the live database, and then live, all money together was the same to the cent and 154 of 159 tables were identical row by row, the furniture too. The other five are the cars (save time, height, fuel), the time of day, the console log, the list of migrations and the marker of the last write.
+- **Disk of the VM:** 43 GB, 25 GB free after the update. Full recordings (2 GB), videos (2 GB) and the copy of the recordings (2 GB, a bit more while deleted ones wait) leave about 19 GB. The server stops recording and fetching below 3 GB free.
+- **The new backup script** was run once on the VM and is right, but there was no recording yet. Copying and putting back a recording was tried there with a made up one, in scratch folders.
+- **Admin app 1.4** (versionCode 5) is signed with the same key, so it goes over the old one. The one before is `Builds\Admin\CityAdmin-1.3-kept.apk`.
+- Nothing was posted on Discord, because no webhook is set; the text is in `Builds\discord-message.txt`.

@@ -282,7 +282,7 @@ Release v32 and the server are live since 1 January 2027. Pictures of players, a
 
 ## Build 33 (protocol 35)
 
-Television of players: channels, live shows, recordings and web videos that an admin approves. There are new messages, so everybody needs the new client **and** the server has to be new: publish the clients first and deploy the server straight after.
+Release v33 and the server are live since 1 January 2027. Television of players: channels, live shows, recordings and web videos that an admin approves. There are new messages, so everybody needs the new client **and** the server has to be new: publish the clients first and deploy the server straight after.
 
 - One migration, by itself at the start of the server: `047_update_33.sql` adds five tables and one column with a fixed value to `home_pieces`. No money and no furniture changes. **Make a backup first**, like always.
 - `life.config.json` needs no change: a file without the block `tv` uses the numbers of the game. All of them are in the example file.
