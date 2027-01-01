@@ -206,8 +206,14 @@ namespace CityGame.Characters.Body
             return ToMesh(name, null);
         }
 
+        /// <summary>One that is put together with others later: it stays in the memory of the processor too.</summary>
+        public Mesh ToReadableMesh(string name)
+        {
+            return ToMesh(name, null, default, true);
+        }
+
         /// <summary>With bind poses the mesh is skinned: every vertex follows exactly one bone (no blending, cheap).</summary>
-        public Mesh ToMesh(string name, Matrix4x4[] bindposes, CharacterMeshBuilder.Build body = default)
+        public Mesh ToMesh(string name, Matrix4x4[] bindposes, CharacterMeshBuilder.Build body = default, bool readable = false)
         {
             Mesh mesh = new Mesh { name = name };
             bool designs = bindposes != null && ClothUv.Wanted;
@@ -239,7 +245,7 @@ namespace CityGame.Characters.Body
                 mesh.bindposes = bindposes;
             }
             // Skinned meshes stay readable, so skinning also works where it runs on the CPU.
-            mesh.UploadMeshData(bindposes == null);
+            mesh.UploadMeshData(bindposes == null && !readable);
             return mesh;
         }
 

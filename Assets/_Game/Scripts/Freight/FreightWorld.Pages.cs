@@ -17,7 +17,21 @@ namespace CityGame.Freight
             life.AddMenu("freight", null, (p, a) => HomePage(p), (p, a, act, t) => HomeAct(p, act));
             life.AddMenu("pack", null, (p, a) => PackPage(p), (p, a, act, t) => PackAct(p, act, t));
             life.AddMenu("cargo", null, (p, a) => CargoPage(p), (p, a, act, t) => act.StartsWith("take ", StringComparison.Ordinal) ? Unload(p, Number(act, 5)) : Go("freight"));
-            life.AddMenu("crate", null, CratePage, (p, a, act, t) => act == "pick" ? PickUp(p, Number(a, 0)) : Go(string.Empty));
+            life.AddMenu("crate", null, CratePage, (p, a, act, t) => act == "pick" ? PickFrom(p, Number(a, 0)) : Go(string.Empty));
+        }
+
+        /// <summary>With the crate in the arms the page has nothing more to say, and while it is open G would not put the crate down.</summary>
+        private string PickFrom(LifePlayer player, long id)
+        {
+            string answer = PickUp(player, id);
+            Crate c = Find(id);
+            return c != null && c.place == CratePlace.Carried && c.holder == player.owner ? Said(answer) : answer;
+        }
+
+        private string Said(string answer)
+        {
+            life.GoTo(string.Empty);
+            return answer;
         }
 
         private void AddHarbourMenus()

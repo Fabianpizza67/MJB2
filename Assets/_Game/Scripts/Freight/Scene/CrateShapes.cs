@@ -34,7 +34,7 @@ namespace CityGame.Freight.Scene
                 {
                     Crate(kit);
                 }
-                Made[i] = kit.ToMesh(flat ? "Flat box" : "Crate");
+                Made[i] = kit.ToReadableMesh(flat ? "Flat box" : "Crate");
                 Made[i].hideFlags = HideFlags.HideAndDontSave;
             }
             return Made[i];

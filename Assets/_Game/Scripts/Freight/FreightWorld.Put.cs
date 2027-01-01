@@ -48,7 +48,7 @@ namespace CityGame.Freight
             }
             SetDown(player, mine, front.Value.at, front.Value.yaw);
             Show(player);
-            return (mine.Count == 1 ? "You put the crate down. " : "You put " + mine.Count + " crates down. ") + Warning(mine[0]);
+            return (mine.Count == 1 ? "You put the crate down. " : "You put " + mine.Count + " crates down. ") + (Foreign(player, mine[0]) ? string.Empty : Warning(mine[0]));
         }
 
         /// <summary>What can happen to a crate that stands here.</summary>
