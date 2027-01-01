@@ -84,9 +84,9 @@ namespace CityGame.Farms
             {
                 page.text += "\nNext: " + next.Value.text;
             }
-            foreach (KeyValuePair<string, FarmPile> pile in f.store)
+            foreach (KeyValuePair<string, int> pile in AtGate(f))
             {
-                page.Item("At the gate: " + ItemService.Amount(pile.Key, pile.Value.amount) + ". Take what fits in your pockets", "take " + pile.Key, Items.Find(pile.Key));
+                page.Item("At the gate: " + ItemService.Amount(pile.Key, pile.Value) + ". Take what fits in your pockets", "take " + pile.Key, Items.Find(pile.Key));
             }
             if (c.May(player.owner, Rights.Farm))
             {
@@ -224,7 +224,7 @@ namespace CityGame.Farms
             {
                 foreach (FarmField f in Of(c))
                 {
-                    page.Line(PolderPlan.Name(f.index) + " (" + c.name + "): " + About(f) + (f.Stored > 0 ? " At the gate: " + f.Stored + " pieces." : string.Empty));
+                    page.Line(PolderPlan.Name(f.index) + " (" + c.name + "): " + About(f) + (Stored(f) > 0 ? " At the gate: " + Stored(f) + " pieces." : string.Empty));
                 }
             }
             int free = 0;
@@ -258,7 +258,7 @@ namespace CityGame.Farms
               "  fields                               all fields: who rents them and what grows\n"
             + "  field <number>                       one field, with what lies at its gate\n"
             + "  growfield <number>                   makes it ripe now\n"
-            + "  freefield <number>                   back to the town; the harvest goes to the storage of the company\n";
+            + "  freefield <number>                   back to the town; the harvest goes in crates to the front door of the company\n";
 
         private string NameOf(FarmField f)
         {
@@ -282,7 +282,7 @@ namespace CityGame.Farms
                 string text = "Fields: " + fields.Length;
                 for (int i = 0; i < fields.Length; i++)
                 {
-                    text += "\n" + (i + 1) + "\t" + (fields[i].company == 0 ? "for rent" : NameOf(fields[i]) + "\t" + About(fields[i]) + "\t" + fields[i].Stored + " at the gate");
+                    text += "\n" + (i + 1) + "\t" + (fields[i].company == 0 ? "for rent" : NameOf(fields[i]) + "\t" + About(fields[i]) + "\t" + Stored(fields[i]) + " at the gate");
                 }
                 return text;
             }
@@ -317,9 +317,9 @@ namespace CityGame.Farms
                 return PolderPlan.Name(f.index) + " is for rent again.";
             }
             string about = PolderPlan.Name(f.index) + ", " + NameOf(f) + ": " + About(f);
-            foreach (KeyValuePair<string, FarmPile> pile in f.store)
+            foreach (KeyValuePair<string, int> pile in AtGate(f))
             {
-                about += "\n" + ItemService.Amount(pile.Key, pile.Value.amount);
+                about += "\n" + ItemService.Amount(pile.Key, pile.Value);
             }
             return about;
         }

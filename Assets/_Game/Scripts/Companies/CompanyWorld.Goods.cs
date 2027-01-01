@@ -138,24 +138,6 @@ namespace CityGame.Companies
                     WritePlace(change, f, p);
                 }
             }
-            for (int box = 0; box < c.boxes.Length; box++)
-            {
-                List<string> old = null;
-                foreach (KeyValuePair<string, Pile> pair in c.boxes[box])
-                {
-                    if (Marks.Off(pair.Key, pair.Value.mark, now))
-                    {
-                        (old = old ?? new List<string>()).Add(pair.Key);
-                    }
-                }
-                for (int i = 0; old != null && i < old.Count; i++)
-                {
-                    int amount = c.boxes[box][old[i]].amount;
-                    gone += amount;
-                    TakeFromBox(change, c, box, old[i], amount);
-                    AddToBox(change, c, box, Items.Spoiled, amount, 0);
-                }
-            }
             if (gone == 0)
             {
                 return;
@@ -233,14 +215,14 @@ namespace CityGame.Companies
         /// <summary>Finds places with goods near a point, within a number of metres. Every part of the game with a store of its own adds one.</summary>
         public readonly List<Func<Vector3, float, IGoodsStore>> StoreFinders = new List<Func<Vector3, float, IGoodsStore>>();
 
-        /// <summary>The nearest store of goods, or null: the crates in the building of a company, or the edge of a field.</summary>
+        /// <summary>The nearest store of goods, or null: the crates in and at the building of a company, or at the gate of a field.</summary>
         public IGoodsStore StoreNear(Vector3 at, float metres)
         {
             IGoodsStore best = null;
             float nearest = float.MaxValue;
             foreach (Company c in companies.Values)
             {
-                if (c.premises == null || !c.Has(FittingKind.Crate, true))
+                if (c.premises == null)
                 {
                     continue;
                 }

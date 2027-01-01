@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using CityGame.Freight;
 using CityGame.Life;
 using UnityEngine;
 
@@ -12,6 +13,9 @@ namespace CityGame.Companies
 
         /// <summary>Where somebody or a vehicle has to be near.</summary>
         Vector3 Place { get; }
+
+        /// <summary>Crates that are brought here stand at this door.</summary>
+        CrateDoor Door { get; }
 
         /// <summary>Orders arrive here and are fetched here. False for a stall of the market, where only crates of the company itself are used.</summary>
         bool Main { get; }
@@ -32,7 +36,7 @@ namespace CityGame.Companies
         void Changed();
     }
 
-    /// <summary>The storage crates in the building of a company.</summary>
+    /// <summary>The goods in the building of a company and at its door.</summary>
     public sealed class PremisesStore : IGoodsStore
     {
         private readonly CompanyWorld all;
@@ -49,32 +53,21 @@ namespace CityGame.Companies
 
         public Vector3 Place => Company.premises != null ? ShopFloor.Of(Company.premises.building).Origin : Vector3.zero;
 
+        public CrateDoor Door => all.Life.Freight.DoorOf(Company);
+
         public bool Main => true;
 
         public List<KeyValuePair<string, int>> Goods
         {
             get
             {
-                List<KeyValuePair<string, int>> list = new List<KeyValuePair<string, int>>();
-                HashSet<string> seen = new HashSet<string>();
-                for (int i = 0; i < Company.fittings.Count; i++)
-                {
-                    Fitting f = Company.fittings[i];
-                    for (int p = 0; CompanyWorld.Stores(f.kind) && f.placed && p < f.places.Length; p++)
-                    {
-                        if (f.places[p] != null && f.places[p].amount > 0 && seen.Add(f.places[p].item))
-                        {
-                            list.Add(new KeyValuePair<string, int>(f.places[p].item, all.InCrates(Company, f.places[p].item)));
-                        }
-                    }
-                }
-                return list;
+                return new List<KeyValuePair<string, int>>(all.AtHand(Company));
             }
         }
 
         public int Room(string item)
         {
-            return all.CrateRoom(Company, item);
+            return int.MaxValue;
         }
 
         public bool Take(LifeChange change, string item, int amount, out int mark)
@@ -90,7 +83,7 @@ namespace CityGame.Companies
 
         public bool Put(LifeChange change, string item, int amount, int mark)
         {
-            if (amount <= 0 || all.CrateRoom(Company, item) < amount)
+            if (amount <= 0)
             {
                 return false;
             }

@@ -179,7 +179,7 @@ namespace CityGame.Freight
             bool drives = f != null && Drives(player.owner, f);
             if (no != null || f == null || store == null || !store.Main || store.Company.id != f.seller || f.way == FreightWay.Courier || !drives && !store.Company.May(player.owner, Handles))
             {
-                return no ?? "Stand at the storage of the supplier.";
+                return no ?? "Stand at the building of the supplier.";
             }
             if (store.Company.frozen)
             {

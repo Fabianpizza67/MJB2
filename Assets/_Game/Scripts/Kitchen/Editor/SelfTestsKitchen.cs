@@ -214,6 +214,7 @@ namespace CityGame.Kitchen.EditorTools
             LifePlayer ann = rig.life.Player(Ann);
             Fitting fridge = Of(c, FittingKind.Fridge);
             Fitting crate = Of(c, FittingKind.Crate);
+            rig.Pass(1f);
             rig.Give(Ann, "omelette", 3);
             Pack pack = rig.life.Items.PackOf(ann.owner);
             int Mark()

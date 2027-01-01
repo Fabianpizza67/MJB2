@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using CityGame.Economy;
+using CityGame.Freight.EditorTools;
 using CityGame.Life;
 using CityGame.Life.EditorTools;
 using CityGame.World.Interiors;
@@ -110,7 +111,7 @@ namespace CityGame.Companies.EditorTools
             Enter(rig, c, FittingKind.Shelf, Bob);
             all.TakeGoods(rig.life.Player(Bob), c, Of(c, FittingKind.Shelf), 0, 2);
             all.GiveUp(c, "test");
-            Check(all.BasketOf(Bob) == null && c.boxes[0]["soda"] == 5 && c.premises == null, "a shop that closes for good takes the baskets with it, all five go to the storage");
+            Check(all.BasketOf(Bob) == null && LooseCrates.Of(rig, c, "soda") == 5 && c.premises == null, "a shop that closes for good takes the baskets with it, all five go in a crate");
         }
 
         private static void Wholesaling()
@@ -124,30 +125,25 @@ namespace CityGame.Companies.EditorTools
             rig.desk = DeskKind.Wholesale;
             Check(rig.Read(Bob, key).Contains("do not order"), "only for companies");
             string answer = rig.Choose(Ann, key, "Bread roll");
-            Check(wallet.GetBank(c.Account) == 40000 - 360 && c.boxes[1]["bread_roll"] == 10, "a crate of ten: " + answer);
+            Check(wallet.GetBank(c.Account) == 40000 - 360 && LooseCrates.Of(rig, c, "bread_roll") == 10, "a crate of ten: " + answer);
             for (int i = 0; i < 8; i++)
             {
                 answer = rig.Choose(Ann, key, "Bread roll");
             }
-            Check(c.boxes[1]["bread_roll"] == 60 && wallet.GetBank(c.Account) == 40000 - 6 * 360 && answer.Contains("today"), "six crates of one thing a day: " + answer);
-            rig.Choose(Ann, key, "Take what fits");
-            Check(rig.Count(Ann, "bread_roll") == 60 && c.boxes[1].Count == 0, "taken along in the pockets");
-            Fitting crate = Of(c, FittingKind.Crate);
-            Check(crate != null && crate.placed, "the storage came with the building");
-            for (int i = 1; i < crate.places.Length; i++)
-            {
-                crate.places[i] = new StockPlace { item = "cheese", amount = 60 };
-            }
-            crate.places[0] = new StockPlace { item = "soda", amount = 55 };
+            Check(LooseCrates.Of(rig, c, "bread_roll") == 60 && LooseCrates.Standing(rig, c).Count == 6 && wallet.GetBank(c.Account) == 40000 - 6 * 360 && answer.Contains("today"), "six crates of one thing a day: " + answer);
+            CityGame.Freight.CrateDoor harbour = CityGame.Freight.FreightWorld.HarbourDoor;
+            Check(LooseCrates.Standing(rig, c).TrueForAll(x => x.Outside && (x.at - harbour.Place).magnitude < 15f) && all.InCrates(c, "bread_roll") == 0, "they stand outside the harbour office, not in the shop");
+            LooseCrates.Clear(rig, c);
             long before = wallet.GetBank(c.Account);
             rig.Choose(Ann, key + ".b", "Soda");
             Check(before - wallet.GetBank(c.Account) == 660 + 33 && c.orders.Count == 1, "delivery is five percent more: " + (before - wallet.GetBank(c.Account)));
             LifeRig next = new LifeRig(null, new StoreReplay(rig).data);
             Check(next.life.Companies.Find(c.id).orders.Count == 1, "an order is kept over a restart");
             rig.Pass(590f, 10f);
-            Check(c.orders.Count == 1 && crate.places[0].amount == 55, "it takes ten minutes");
+            Check(c.orders.Count == 1 && LooseCrates.Of(rig, c) == 0, "it takes ten minutes");
             rig.Pass(20f, 10f);
-            Check(c.orders.Count == 0 && crate.places[0].amount == 60 && c.boxes[1]["soda"] == 5, "what does not fit in the crate waits at the desk");
+            CityGame.Freight.Crate soda = LooseCrates.Standing(rig, c)[0];
+            Check(c.orders.Count == 0 && soda.Outside && soda.amount == 10 && all.InCrates(c, "soda") == 10 && (soda.at - rig.life.Freight.DoorOf(c).Place).magnitude < 12f, "it stands outside the front door, and the shop can use it from there");
             rig.now = rig.now.AddDays(1);
             Check(rig.Read(Ann, key).Contains("6 crates left"), "tomorrow there is more");
             LifeDatabase.Same("wholesale", rig);

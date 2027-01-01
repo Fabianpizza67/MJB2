@@ -18,7 +18,7 @@ namespace CityGame.Companies
             }
             bool bring = parts.Length > 1 && parts[1] == "b";
             MenuPage page = new MenuPage { title = "Furniture for " + c.name };
-            page.text = "In the account: " + Money.Format(Funds(c)) + ". " + Furnish.import_pieces + " of the same at a time" + (bring ? ", brought to your shop." : ", to take along.")
+            page.text = "In the account: " + Money.Format(Funds(c)) + ". " + Furnish.import_pieces + " of the same at a time" + (bring ? ", brought to your door." : ", to take along.")
                 + " The store of the town asks a lot more, so you can sell for less than it does. Making things yourself is cheaper still.";
             life.Housing.GroupRows(player, page, FurnitureBook.Made, d =>
             {

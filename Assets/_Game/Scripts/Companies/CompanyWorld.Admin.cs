@@ -19,7 +19,7 @@ namespace CityGame.Companies
             + "  auctions                             the lots at the auction\n"
             + "  companyworkers <number or name>      the town workers of a company: what they do, cost and still have to get\n"
             + "  stalls                               the stalls on the market: who rents them, what is on them and who sells\n"
-            + "  freestall <number>                   takes a stall back; its goods go to the storage at the town hall\n"
+            + "  freestall <number>                   takes a stall back; its goods go in crates to the front door of the company\n"
             + "  townmoney [YYYY-MM-DD]               money in from town people, out for wages, wholesale, rent and tax on a day\n"
             + "  townrules [start of a name]          the numbers that the town can change, like the sales tax; also medical_, drugs_, jobs_, cars_, housing_ ...\n"
             + "  townrule <name> <number or file>     changes one now and for later; \"file\" follows life.config.json again\n"

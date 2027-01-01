@@ -386,10 +386,6 @@ namespace CityGame.Companies
             {
                 return "Empty it first.";
             }
-            if (f.kind == FittingKind.Crate && c.fittings.FindAll(o => o.kind == FittingKind.Crate && o.placed).Count == 1)
-            {
-                return "Every building keeps one storage crate, so goods can always be brought. You can move it.";
-            }
             EndVisits(v => v.company == c && v.stall == null);
             f.placed = false;
             LifeChange change = new LifeChange();

@@ -74,21 +74,5 @@ namespace CityGame.Freight
             Show(player);
         }
 
-        /// <summary>Big things that wait for a company at the harbour, in a crate of the company.</summary>
-        public string PackBox(LifePlayer player, Company c, string item)
-        {
-            string no = Free(player);
-            if (no != null || c.closed || !c.May(player.owner, Handles) || !c.boxes[1].TryGetValue(item, out Pile pile))
-            {
-                return no ?? "There is none of that here for you.";
-            }
-            int number = Math.Min(pile.amount, CrateMost(item));
-            LifeChange change = new LifeChange();
-            int mark = CompanyWorld.TakeFromBox(change, c, 1, item, number);
-            Carried(player, item, number, mark, c.id, 0, change);
-            life.Store(change);
-            return "You carry a crate with " + ItemService.Amount(item, number) + ".";
-        }
-
     }
 }

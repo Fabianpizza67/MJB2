@@ -136,6 +136,8 @@ namespace CityGame.Farms
 
         /// <summary>The part of the next product that animals have made.</summary>
         public double made;
+
+        /// <summary>What lay at the gate before there were crates: only read once, see FarmWorld.EmptyOldStorage.</summary>
         public readonly SortedDictionary<string, FarmPile> store = new SortedDictionary<string, FarmPile>(StringComparer.Ordinal);
 
         public FarmField(int index)
@@ -151,19 +153,6 @@ namespace CityGame.Farms
                 n += cells[i] == state ? 1 : 0;
             }
             return n;
-        }
-
-        public int Stored
-        {
-            get
-            {
-                int n = 0;
-                foreach (FarmPile p in store.Values)
-                {
-                    n += p.amount;
-                }
-                return n;
-            }
         }
 
         public string CellText()

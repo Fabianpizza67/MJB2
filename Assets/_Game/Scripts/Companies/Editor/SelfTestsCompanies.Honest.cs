@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using CityGame.Economy;
+using CityGame.Freight.EditorTools;
 using CityGame.Life;
 using CityGame.Life.EditorTools;
 using CityGame.World.Interiors;
@@ -85,17 +86,12 @@ namespace CityGame.Companies.EditorTools
             string no = all.EndRent(ann, c);
             Check(c.premises != null && no.Contains("First pay the rent"), "leaving does not make it go away: " + no);
             all.PutIn(ann, c, 2000);
-            c.boxPaid = true;
             string yes = all.EndRent(ann, c);
-            Check(c.premises == null && c.boxes[0]["milk"] == 5 && !c.boxPaid, "paid: over. The storage asks its fee for the new goods, also when it was paid before: " + yes);
+            Check(c.premises == null && LooseCrates.Of(rig, c, "milk") == 5, "paid: over. The goods stand at the door of the owner: " + yes);
 
             // What a closed company has is for the people that it owes.
             all.CloseDown(c, "test");
-            LifeChange change = new LifeChange();
-            CompanyWorld.AddToBox(change, c, 1, "soda", 3, 0);
-            rig.life.Store(change);
-            no = all.EmptyBox(ann, c, 1, false);
-            Check(rig.Count(Ann, "soda") == 0 && c.boxes[1]["soda"] == 3 && no.Contains("closed"), "the owner of a closed company takes nothing out of its storage: " + no);
+            Check(LooseCrates.Of(rig, c) == 0 && all.Lots.Count == 1 && all.Lots[0].amount == 5 && ann != null, "the crates of a closed company go to the auction at once");
         }
 
         private static void WhoMayWhat()

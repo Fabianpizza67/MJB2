@@ -35,10 +35,6 @@ namespace CityGame.Companies
             {
                 return c.closed ? ClosedText(c) : "The town froze this company.";
             }
-            if (c.premises == null || !c.Has(FittingKind.Crate, true))
-            {
-                return "Rent a building first: it comes with storage for the pieces.";
-            }
             string key = d.Piece(item);
             if (CratesLeft(c, key) <= 0)
             {

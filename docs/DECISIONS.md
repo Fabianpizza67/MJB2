@@ -4229,3 +4229,14 @@ Real crates, deliveries at the door, build mode. Made while unattended.
 - **Two carts**: a hand truck (4 crates, 45 euro) and a pallet cart (10 crates, 140 euro), at the counter for keys and hardware, for everybody. Take it in the hand and pick up, load, take out or put down: it always does all crates at once. They are ordinary things, so they fit in a pocket when they are empty; putting one away with crates on it leaves one crate in the arms and the rest on the ground. With a cart people walk a little slower and cannot run.
 - **The box truck takes 48** (was 30), four on top of each other, so the crates stay inside it. Vans and cars are as they were.
 - **Many crates cost little**: a client only hears of crates within about 150 metres, all crates in a square of 16 metres are one shape, far ones are plain boxes, and only the 24 closest can be pointed at.
+
+### Part 2 - Deliveries and storage: companies, harbour, farms
+- **A company has no storage of its own any more.** What it has stands in crates, in its building or outside its front door (about 12 metres). The shop, the kitchen, the workbench, the garage and town workers use those: first what stands outside, then the crates with the least in them.
+- **What is made or taken off a shelf** is added to a crate of the same thing, else it gets a new crate in the back of the building, and outside the door when there is no room inside.
+- **Deliveries are put down outside the front door**: couriers, harbour orders, imported furniture and clothes. Ordered without a building: at the front door of the owner. "Take it along" puts the crates outside the harbour office.
+- **A delivery waits for its owner.** The clock of Part 3 (one hour, three days) only starts when the owner, a household member or staff is online. Otherwise things would be stolen from people who are asleep.
+- **The storage crate became a "Storage rack"**: it still holds goods like a shelf, but a new building does not come with one, and the last one can be taken away.
+- **A farm harvests into crates at the gate.** The limit of 400 things is gone, so workers never stop because the gate is full. `store_most` is out of the settings; an old settings file that still has it does no harm.
+- **Closing, losing the building or a market stall**: the goods go to the front door of the owner, without the old fee of 25 euro. A company that goes bankrupt sells its crates in the auction. A company that stops leaves its crates to the owner.
+- **Goods for your pockets**: the page of your own crate has "take 1" and "as many as fit". Spoiled food has "throw it away".
+- **The change from before** happens once, at the first start, in one stored change, with a mark in `town_rules` (`storage_is_crates`). Stored goods of companies, of racks and of farm gates become crates. Nothing is thrown away, and a second start does nothing.

@@ -152,14 +152,6 @@ namespace CityGame.Freight
             }
         }
 
-        /// <summary>A crate that somebody carries goes in the piles beside a door.</summary>
-        private void DeliverCarried(LifeChange change, Crate c, in CrateDoor door)
-        {
-            int pile = 0;
-            Stand(change, c, CrateSpots.Next(door, new List<Crate>(Near(door.Place, 40f)), CrateSpots.TallOf(c), ref pile), door.Yaw, true);
-            CrateChanged?.Invoke(c.id, c);
-        }
-
         /// <summary>The front door of a person: of their home, else of the block with their starter apartment, else of the town hall.</summary>
         public CrateDoor DoorOf(long person)
         {
@@ -170,10 +162,12 @@ namespace CityGame.Freight
         /// <summary>Where a company gets its goods: its building, else its first field, else the front door of its owner.</summary>
         public CrateDoor DoorOf(Company c)
         {
-            if (c.premises != null)
-            {
-                return CrateSpots.Of(HomeBook.Work + c.premises.building);
-            }
+            return c.premises != null ? CrateSpots.Of(HomeBook.Work + c.premises.building) : DoorWithout(c);
+        }
+
+        /// <summary>The same, for a company that is leaving its building.</summary>
+        internal CrateDoor DoorWithout(Company c)
+        {
             List<int> fields = life.Farms.FieldsOf(c.id);
             return fields.Count > 0 ? new CrateDoor(fields[0]) : DoorOf(c.owner);
         }

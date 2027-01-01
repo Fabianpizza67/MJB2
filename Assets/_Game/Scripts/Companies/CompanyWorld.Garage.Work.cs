@@ -76,7 +76,7 @@ namespace CityGame.Companies
                 page.Line("No car waits for work.");
             }
             TowRows(page, player, c);
-            page.Line("Parts in the storage: " + PartsText(c));
+            page.Line("Parts in the crates: " + PartsText(c));
             if (c.May(player.owner, Rights.Prices))
             {
                 page.Button("What we ask", "prices");
@@ -247,7 +247,7 @@ namespace CityGame.Companies
             for (int i = 0; i < open.Count; i++)
             {
                 int need = PartsFor(car, open[i].kind, open[i].value, out string item);
-                string text = JobName(car, open[i].kind, open[i].value) + "   " + Money.Format(open[i].price) + (need > 0 ? "\nNeeds " + ItemService.Amount(item, need) + ", " + InCrates(c, item) + " in the storage" : "\nNeeds no part")
+                string text = JobName(car, open[i].kind, open[i].value) + "   " + Money.Format(open[i].price) + (need > 0 ? "\nNeeds " + ItemService.Amount(item, need) + ", " + InCrates(c, item) + " in the crates" : "\nNeeds no part")
                     + ". Stand " + VehicleService.SideOf(VehicleService.PlaceOn(car, open[i].kind)) + ".";
                 if (no != null)
                 {
@@ -327,7 +327,7 @@ namespace CityGame.Companies
         private string WhyNoPart(Company c, VehicleEntry car, CarJob j)
         {
             int need = PartsFor(car, j.kind, j.value, out string item);
-            return need > 0 && InCrates(c, item) < need ? "You need " + ItemService.Amount(item, need) + " in the storage crates. The harbour sells them." : null;
+            return need > 0 && InCrates(c, item) < need ? "You need " + ItemService.Amount(item, need) + " in the crates here. The harbour sells them." : null;
         }
 
         /// <summary>One press on a bar. After the last one the work is good or has to be done again.</summary>
@@ -361,7 +361,7 @@ namespace CityGame.Companies
             return words + " " + FinishJob(player, c, car, j);
         }
 
-        /// <summary>The job is done: parts out of the storage, the money to the garage, and the car really changes.</summary>
+        /// <summary>The job is done: parts out of the crates, the money to the garage, and the car really changes.</summary>
         internal string FinishJob(LifePlayer player, Company c, VehicleEntry car, CarJob j)
         {
             string gone = IsRepair(j.kind) ? BrokenThing(car, j.kind).HasValue ? null : "It is whole already." : car.saved.ownerAccountId == j.customer ? null : "The car has another owner now.";

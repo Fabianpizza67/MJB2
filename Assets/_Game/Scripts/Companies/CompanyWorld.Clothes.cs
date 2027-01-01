@@ -265,22 +265,17 @@ namespace CityGame.Companies
             if (now != null)
             {
                 page.text = "It wears: " + Items.NameOf(now.item) + ".";
-                page.Button("Take it off and put it in the storage", "off " + place);
+                page.Button("Take it off and put it with the goods", "off " + place);
             }
             HashSet<string> seen = new HashSet<string>();
-            for (int i = 0; i < c.fittings.Count; i++)
+            foreach (KeyValuePair<string, int> pair in AtHand(c))
             {
-                for (int p = 0; Stores(c.fittings[i].kind) && c.fittings[i].placed && p < c.fittings[i].places.Length; p++)
+                ItemDef def = Items.Find(pair.Key);
+                if (def?.clothes != null && (int)def.clothes.slot == place)
                 {
-                    StockPlace s = c.fittings[i].places[p];
-                    ItemDef def = s != null && s.amount > 0 ? Items.Find(s.item) : null;
-                    if (def?.clothes != null && (int)def.clothes.slot == place && seen.Add(s.item))
-                    {
-                        page.Item("From the storage crates: " + Items.NameOf(s.item), "crate " + s.item, s.item);
-                    }
+                    page.Item("From the crates: " + Items.NameOf(pair.Key), "crate " + pair.Key, pair.Key);
                 }
             }
-            seen.Clear();
             Pack pack = life.Items.PackOf(player.owner);
             for (int i = 0; i < pack.Size; i++)
             {
@@ -292,7 +287,7 @@ namespace CityGame.Companies
             }
             if (page.rows.Count == 0)
             {
-                page.Line("There is nothing in the storage crates or your pockets for this.");
+                page.Line("There is nothing in the crates or your pockets for this.");
             }
             return page.Button("Back", "back");
         }
@@ -335,20 +330,16 @@ namespace CityGame.Companies
             {
                 return null;
             }
-            if (CrateRoom(c, s.item) < s.amount)
-            {
-                return "The storage crates are full.";
-            }
             LifeChange change = new LifeChange();
             f.places[place] = null;
             WritePlace(change, f, place);
             PutInCrates(change, c, s.item, s.amount, s.mark);
             life.Store(change);
             Floored(c);
-            return Items.NameOf(s.item) + " is back in the storage.";
+            return Items.NameOf(s.item) + " is with the goods again.";
         }
 
-        /// <summary>One new piece on the mannequin; what it wore goes back to the storage in the same change.</summary>
+        /// <summary>One new piece on the mannequin; what it wore goes back to the goods in the same change.</summary>
         private string DressWith(LifePlayer player, Company c, Fitting f, int place, string item, bool pocket)
         {
             ItemDef def = Items.Find(item);
@@ -363,10 +354,6 @@ namespace CityGame.Companies
                 return "That is not there any more.";
             }
             StockPlace before = f.places[place];
-            if (before != null && CrateRoom(c, before.item) < before.amount)
-            {
-                return "The storage crates are full.";
-            }
             LifeChange change = new LifeChange();
             if (pocket)
             {

@@ -94,7 +94,7 @@ namespace CityGame.Companies
             }
             if (c.closed)
             {
-                AuctionBoxes(c);
+                AuctionGoods(c);
                 return;
             }
             if (c.owed.Count == 0 || c.frozen)
@@ -138,38 +138,42 @@ namespace CityGame.Companies
             WriteCompany(change, c);
             Book(change, c, "closed", 0, 0, 0, "Closed: " + why);
             life.Store(change);
-            AuctionBoxes(c);
+            AuctionGoods(c);
             Refresh(c);
             life.TellOwner(c.owner, c.name + " is closed: " + why + ". Its goods go to the auction in the town hall.");
             LifeWorld.Log("Company " + c.id + " \"" + c.name + "\" is closed: " + why + ".");
         }
 
-        /// <summary>Everything a closed company has in storage becomes lots. The goods and the lots are one stored change.</summary>
-        private void AuctionBoxes(Company c)
+        /// <summary>Every crate that a closed company has standing somewhere becomes lots. The goods and the lots are one stored change.</summary>
+        private void AuctionGoods(Company c)
         {
             LifeChange change = new LifeChange();
-            for (int box = 0; box < c.boxes.Length; box++)
+            SortedDictionary<string, Pile> piles = new SortedDictionary<string, Pile>(StringComparer.Ordinal);
+            List<CityGame.Freight.Crate> crates = life.Freight.Collected(change, c.id);
+            for (int i = 0; i < crates.Count; i++)
             {
-                List<string> items = new List<string>(c.boxes[box].Keys);
-                for (int i = 0; i < items.Count; i++)
+                piles.TryGetValue(crates[i].item, out Pile p);
+                piles[crates[i].item] = new Pile { amount = p.amount + crates[i].amount, mark = Marks.Join(p.amount, p.mark, crates[i].amount, crates[i].mark) };
+            }
+            foreach (KeyValuePair<string, Pile> pile in piles)
+            {
+                for (int left = pile.Value.amount; left > 0;)
                 {
-                    int left = c.boxes[box][items[i]];
-                    int mark = TakeFromBox(change, c, box, items[i], left);
-                    while (left > 0)
+                    int part = Math.Min(left, Rules.auction_lot_items);
+                    left -= part;
+                    AuctionLot l = new AuctionLot
                     {
-                        int part = Math.Min(left, Rules.auction_lot_items);
-                        left -= part;
-                        AuctionLot l = new AuctionLot
-                        {
-                            id = nextLot++, company = c.id, item = items[i], amount = part, mark = KeptCool(items[i], mark), ends = life.Now().AddHours(Rules.auction_hours),
-                            start = CompanyRules.Part(WorthOf(items[i]) * part, Rules.auction_start_percent)
-                        };
-                        lots.Add(l);
-                        WriteLot(change, l);
-                    }
+                        id = nextLot++, company = c.id, item = pile.Key, amount = part, mark = KeptCool(pile.Key, pile.Value.mark), ends = life.Now().AddHours(Rules.auction_hours),
+                        start = CompanyRules.Part(WorthOf(pile.Key) * part, Rules.auction_start_percent)
+                    };
+                    lots.Add(l);
+                    WriteLot(change, l);
                 }
             }
-            life.Store(change);
+            if (!change.Empty)
+            {
+                life.Store(change);
+            }
         }
 
         /// <summary>The auction house keeps food cool: it does not go off before the buyer had a day to fetch it.</summary>

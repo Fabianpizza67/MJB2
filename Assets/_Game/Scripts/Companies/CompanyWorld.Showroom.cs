@@ -134,7 +134,7 @@ namespace CityGame.Companies
         /// <summary>Designs to put on an empty place without having one: customers can order it.</summary>
         private MenuPage ModelRows(LifePlayer player, MenuPage page)
         {
-            page.text += " Fill it from the storage, or show a model that people can order.";
+            page.text += " Fill it from the crates, or show a model that people can order.";
             return life.Housing.GroupRows(player, page, FurnitureBook.Made, d => page.Item("Only a model: " + d.name, "model " + d.id, Items.Find(d.id)));
         }
 
@@ -152,14 +152,14 @@ namespace CityGame.Companies
             return "People can order it now.";
         }
 
-        /// <summary>What stands ready goes back in the storage crates; the model stays.</summary>
+        /// <summary>What stands ready goes back in crates; the model stays.</summary>
         private string BackInCrates(Company c, Fitting f, int place)
         {
             StockPlace s = f.places[place];
-            int part = f.kind == FittingKind.Showroom && s != null ? Math.Min(s.Free, CrateRoom(c, s.item)) : 0;
+            int part = f.kind == FittingKind.Showroom && s != null ? s.Free : 0;
             if (part <= 0)
             {
-                return "There is no room in the storage crates.";
+                return "There is nothing to put away.";
             }
             LifeChange change = new LifeChange();
             s.amount -= part;
@@ -167,7 +167,7 @@ namespace CityGame.Companies
             PutInCrates(change, c, s.item, part, s.mark);
             life.Store(change);
             Floored(c);
-            return ItemService.Amount(s.item, part) + " in the storage.";
+            return ItemService.Amount(s.item, part) + " in crates.";
         }
     }
 }

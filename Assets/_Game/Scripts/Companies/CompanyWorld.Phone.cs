@@ -230,10 +230,9 @@ namespace CityGame.Companies
                     {
                         continue;
                     }
-                    Dictionary<string, int> into = Sells(f.kind) ? shelves : crates;
-                    into[s.item] = (into.TryGetValue(s.item, out int n) ? n : 0) + s.amount;
                     if (Sells(f.kind))
                     {
+                        shelves[s.item] = (shelves.TryGetValue(s.item, out int n) ? n : 0) + s.amount;
                         prices[s.item] = s.price;
                     }
                 }
@@ -251,13 +250,10 @@ namespace CityGame.Companies
                     page.Line(ItemService.Amount(pair.Key, pair.Value) + " in the back only");
                 }
             }
-            if (c.boxes[1].Count > 0)
+            int elsewhere = life.Freight.Elsewhere(c);
+            if (elsewhere > 0)
             {
-                page.Line("At the wholesale desk: " + BoxText(c, 1));
-            }
-            if (c.boxes[0].Count > 0)
-            {
-                page.Line("In the storage at the town hall: " + BoxText(c, 0));
+                page.Line(elsewhere + (elsewhere == 1 ? " crate stands" : " crates stand") + " somewhere else, not at the building.");
             }
             for (int i = 0; i < c.orders.Count; i++)
             {

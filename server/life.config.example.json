@@ -1084,7 +1084,6 @@
         "storm_percent": 70.0,
         "fresh_part": 0.5,
         "good_growth_percent": 85.0,
-        "store_most": 400,
         "work_slowest_kmh": 0.5,
         "work_fastest_kmh": 20.0,
         "most_cows": 4,

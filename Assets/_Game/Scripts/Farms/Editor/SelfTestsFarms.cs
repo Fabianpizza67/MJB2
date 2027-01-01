@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using CityGame.Companies;
 using CityGame.Core.EditorTools;
 using CityGame.Economy;
+using CityGame.Freight.EditorTools;
 using CityGame.Life;
 using CityGame.Life.EditorTools;
 using UnityEngine;
@@ -139,18 +140,18 @@ namespace CityGame.Farms.EditorTools
             rig.Pass(6f);
             Check(f.ripe.HasValue, "with rain the rest goes faster: " + f.grown);
             Check(farms.StarsOf(f, rig.life.config.farm.Crop("wheat")) == 2, "in time, but it was winter: two stars");
-            Check(Tractor(rig, farms, 0, FarmTool.Harvest) == 50 && f.store.Count == 1 && f.store["wheat.2"].amount == 200 && f.crop.Length == 0, "harvested once: two hundred wheat at the gate");
-            Check(Tractor(rig, farms, 0, FarmTool.Harvest) == 0 && f.store["wheat.2"].amount == 200, "and not again");
+            Check(Tractor(rig, farms, 0, FarmTool.Harvest) == 50 && farms.AtGate(f).Count == 1 && farms.AtGate(f)["wheat.2"] == 200 && f.crop.Length == 0, "harvested once: two hundred wheat at the gate");
+            Check(Tractor(rig, farms, 0, FarmTool.Harvest) == 0 && farms.AtGate(f)["wheat.2"] == 200, "and not again");
             Check(f.Count(CellState.Picked) == 50, "stubble");
             int had = rig.Count(Ann, "wheat.2");
             answer = farms.TakeOut(ann, f, "wheat.2");
             int got = rig.Count(Ann, "wheat.2") - had;
-            Check(got > 0 && got + f.store["wheat.2"].amount == 200, "in the pockets, and the rest stays: " + answer);
+            Check(got > 0 && got + farms.AtGate(f)["wheat.2"] == 200, "in the pockets, and the rest stays: " + answer);
             Check(farms.TakeOut(rig.life.Player(Bob), f, "wheat.2") != null && rig.Count(Bob, "wheat.2") == 0 && farms.TakeOut(ann, f, "tomato") != null, "not for strangers, and not what is not there");
             IGoodsStore gate = rig.life.Companies.StoreFinders[rig.life.Companies.StoreFinders.Count - 1](PolderPlan.Sign(0), 5f);
             LifeChange change = new LifeChange();
-            Check(gate != null && gate.Company == c && !gate.Take(change, "wheat.2", 1000, out _) && !gate.Take(change, "wheat.2", -5, out _) && !gate.Put(change, "wheat.2", -5, 0) && !gate.Put(change, "wheat.2", 1000, 0),
-                "a van at the gate cannot take or bring what is not there, less than nothing or too much");
+            Check(gate != null && gate.Company == c && !gate.Take(change, "wheat.2", 1000, out _) && !gate.Take(change, "wheat.2", -5, out _) && !gate.Put(change, "wheat.2", -5, 0),
+                "a van at the gate cannot take or bring what is not there, or less than nothing");
             LifeDatabase.Same("a field from ploughed to harvested", rig);
         }
 
@@ -169,7 +170,7 @@ namespace CityGame.Farms.EditorTools
             Check(f.ripe.HasValue && farms.StarsOf(f, rig.life.config.farm.Crop("carrot")) == 2, "late in the ripe time one star less");
             rig.now = rig.now.AddHours(19d);
             rig.Pass(6f);
-            Check(!f.ripe.HasValue && f.crop.Length == 0 && f.Count(CellState.Sown) == 0 && f.Stored == 0, "after two days it has rotted and gives nothing");
+            Check(!f.ripe.HasValue && f.crop.Length == 0 && f.Count(CellState.Sown) == 0 && farms.Stored(f) == 0, "after two days it has rotted and gives nothing");
             Check(Tractor(rig, farms, 0, FarmTool.Harvest) == 0 && Tractor(rig, farms, 0, FarmTool.Plough) == 50, "and the field can be ploughed again");
         }
 
@@ -188,12 +189,12 @@ namespace CityGame.Farms.EditorTools
             string answer = rig.Choose(Ann, "tree:0.3", "Pick the fruit");
             Check(rig.Count(Ann, "apple.2") == 8, "eight apples of a tree: " + answer);
             farms.Pick(ann, f, 3);
-            Check(rig.Count(Ann, "apple.2") + f.Stored == 8, "a tree is picked once");
+            Check(rig.Count(Ann, "apple.2") + farms.Stored(f) == 8, "a tree is picked once");
             for (int i = 0; i < 10; i++)
             {
                 farms.Pick(ann, f, i);
             }
-            Check(rig.Count(Ann, "apple.2") + f.Stored == 80 && f.Count(CellState.Sown) == 10 && !f.ripe.HasValue, "eighty in all, then the trees start again");
+            Check(rig.Count(Ann, "apple.2") + farms.Stored(f) == 80 && f.Count(CellState.Sown) == 10 && !f.ripe.HasValue, "eighty in all, then the trees start again");
             Check(farms.Pick(ann, f, -1) != null && farms.Pick(ann, f, 10) != null && farms.Pick(rig.life.Player(Bob), f, 0) != null, "no trees that are not there, and no strangers");
             LifeDatabase.Same("an orchard", rig);
         }
@@ -211,24 +212,30 @@ namespace CityGame.Farms.EditorTools
             Check(f.animals == 4, "four cows at most: " + f.animals);
             rig.now = rig.now.AddHours(10d);
             rig.Pass(6f);
-            Check(f.Stored == 0 && f.animals == 4, "hungry cows give nothing, and stay alive");
+            Check(farms.Stored(f) == 0 && f.animals == 4, "hungry cows give nothing, and stay alive");
             long before = CompanyWorld.Funds(c);
             Check(farms.Feed(ann, f).StartsWith("Fed") && before - CompanyWorld.Funds(c) == 1200, "feed for four");
             rig.now = rig.now.AddHours(10d);
             rig.Pass(6f);
-            Check(f.Stored == 20, "ten hours, four cows, one milk each two hours: " + f.Stored);
+            Check(farms.Stored(f) == 20, "ten hours, four cows, one milk each two hours: " + farms.Stored(f));
             rig.now = rig.now.AddHours(100d);
             rig.Pass(6f);
-            Check(f.Stored == 48 && f.animals == 4, "after a day of feed it stops, and nobody dies: " + f.Stored);
-            rig.now = rig.now.AddHours(24d * 60d);
-            rig.Pass(6f);
-            Check(f.Stored == 48 && f.store.Count == 1 && f.store.ContainsKey(Items.Spoiled), "milk that nobody takes away goes off");
+            Check(farms.Stored(f) == 48 && f.animals == 4, "after a day of feed it stops, and nobody dies: " + farms.Stored(f));
+            rig.life.config.freight.waste_hours = 9999f;
+            rig.now = rig.now.AddHours(Items.Find("milk").keeps + 1f);
+            rig.Pass(45f, 5f);
+            Check(farms.Stored(f) == 48 && farms.AtGate(f).Count == 1 && farms.AtGate(f).ContainsKey(Items.Spoiled), "milk that nobody takes away goes off");
+            rig.life.config.freight.waste_hours = 24f;
+            rig.Pass(45f, 5f);
+            Check(farms.Stored(f) == 0, "waste that nobody cleared away for days is swept up in the end");
             farms.Feed(ann, f);
             farms.Feed(ann, f);
             before = CompanyWorld.Funds(c);
             Check(!farms.Feed(ann, f).StartsWith("Fed") && CompanyWorld.Funds(c) == before, "not more than two days ahead");
+            rig.now = rig.now.AddHours(10d);
+            rig.Pass(6f);
             rig.life.Admin("Tester", "freefield", new List<string> { "1" });
-            Check(f.company == 0 && f.animals == 0 && f.Stored == 0 && c.boxes[0].Count > 0, "a field that is taken back leaves its milk in the storage");
+            Check(f.company == 0 && f.animals == 0 && farms.Stored(f) == 0 && LooseCrates.Of(rig, c) > 0, "a field that is taken back leaves its milk at the door of the owner");
             LifeDatabase.Same("cows", rig);
         }
 

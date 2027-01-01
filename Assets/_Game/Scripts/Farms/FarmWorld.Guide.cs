@@ -157,10 +157,6 @@ namespace CityGame.Farms
             rank = 0;
             if (f.ripe.HasValue && crop != null)
             {
-                if (RoomIn(f) < crop.yield)
-                {
-                    return new FarmStep { text = "The post of " + name + " is full: take what lies there away before you harvest more.", place = sign };
-                }
                 if (crop.kind == "tree")
                 {
                     int tree = First(f, CellState.Sown, PolderPlan.Trees);
@@ -183,11 +179,11 @@ namespace CityGame.Farms
                     : rough > 0 ? WithTractor(player, c, f, FarmTool.Plough, "Plough " + name + ": " + rough + " squares to go.", here, s => s == CellState.Rough || s == CellState.Picked) : null;
             }
             rank = 3;
-            if (f.Stored > 0 && (crop == null || crop.kind != "crop"))
+            if (Stored(f) > 0 && (crop == null || crop.kind != "crop"))
             {
                 return new FarmStep
                 {
-                    text = f.Stored + " pieces wait at the post of " + name + ". Press {Player/Interact} there to pack a crate or fill your pockets. The harbour, bakeries and restaurants buy them.", place = sign
+                    text = Stored(f) + " pieces wait at the post of " + name + ". Press {Player/Interact} there to pack a crate or fill your pockets. The harbour, bakeries and restaurants buy them.", place = sign
                 };
             }
             rank = 4;
@@ -329,8 +325,7 @@ namespace CityGame.Farms
                 return crop == null ? "There is no seed for " + name + ": choose what grows here at its post." : f.seeds == 0 ? AfterSow(f, crop)
                     : here == CellState.Rough || here == CellState.Picked ? "This square is not ploughed yet. Plough first, then sow." : null;
             }
-            return crop == null ? "There is nothing to harvest on " + name + "." : !f.ripe.HasValue ? "The " + crop.id + " is not ripe yet." : here == CellState.Sown && RoomIn(f) < crop.yield
-                ? "The post of " + name + " is full. Take away what lies there, then harvest on." : null;
+            return crop == null ? "There is nothing to harvest on " + name + "." : !f.ripe.HasValue ? "The " + crop.id + " is not ripe yet." : null;
         }
 
         private string AfterPlough(FarmField f)
@@ -346,7 +341,7 @@ namespace CityGame.Farms
 
         private string AfterHarvest(FarmField f)
         {
-            return PolderPlan.Name(f.index) + " is harvested: " + f.Stored + " pieces lie at its post. Pack them in crates there and sell them at the harbour, or offer them to other companies with the Freight app.";
+            return PolderPlan.Name(f.index) + " is harvested: " + Stored(f) + " pieces lie at its post. Pack them in crates there and sell them at the harbour, or offer them to other companies with the Freight app.";
         }
 
         private double HoursLeft(FarmField f, CropEntry crop)

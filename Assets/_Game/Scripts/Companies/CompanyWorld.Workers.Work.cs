@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using CityGame.Life;
 
 namespace CityGame.Companies
@@ -118,7 +119,7 @@ namespace CityGame.Companies
                     return "waiting: there is not enough " + (Items.Find(r.needs[i].item)?.name ?? r.needs[i].item).ToLowerInvariant() + " in the crates.";
                 }
             }
-            return InCrates(c, r.product) + OnShelves(c, r.product) >= Workers.most_stock ? "waiting: there is enough of everything." : CrateRoom(c, r.product) < r.amount ? "waiting: the storage crates are full." : null;
+            return InCrates(c, r.product) + OnShelves(c, r.product) >= Workers.most_stock ? "waiting: there is enough of everything." : null;
         }
 
         /// <summary>What there is least of comes first.</summary>
@@ -245,17 +246,12 @@ namespace CityGame.Companies
                     }
                 }
             }
-            for (int i = 0; i < c.fittings.Count; i++)
+            foreach (KeyValuePair<string, int> pair in AtHand(c))
             {
-                Fitting f = c.fittings[i];
-                for (int p = 0; Stores(f.kind) && f.placed && p < f.places.Length; p++)
+                if (ForShelf(c, pair.Key) && !HasShelf(c, pair.Key) && FreePlace(c, pair.Key, out shelf, out place))
                 {
-                    StockPlace s = f.places[p];
-                    if (s != null && s.amount > 0 && ForShelf(c, s.item) && !HasShelf(c, s.item) && FreePlace(c, s.item, out shelf, out place))
-                    {
-                        item = s.item;
-                        return true;
-                    }
+                    item = pair.Key;
+                    return true;
                 }
             }
             return false;

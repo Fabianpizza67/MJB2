@@ -59,7 +59,7 @@ namespace CityGame.Freight.EditorTools
             LifeDatabase.Same("freight, mad prices", t.rig);
         }
 
-        /// <summary>The storage of the buyer is full: that is not the fault of whoever brings it.</summary>
+        /// <summary>A delivery stands where it is put down in the building, and is part of what the buyer has at hand.</summary>
         private static void FullStorage()
         {
             Town t = Make();
@@ -68,14 +68,15 @@ namespace CityGame.Freight.EditorTools
             t.Freight.TakeRide(t.P(Cor), f);
             Stand(t, Cor, t.mill);
             t.Freight.Collect(t.P(Cor), f, Store(t, t.mill));
-            int room = Store(t, t.bakery).Room("apple");
-            Stock(t, t.bakery, "apple", room);
-            Check(room > 0 && Store(t, t.bakery).Room(Flour) == 0, "nothing fits in the bakery any more");
             Stand(t, Cor, t.bakery);
             string answer = t.Freight.Empty(t.P(Cor), Store(t, t.bakery));
             Check(t.Freight.Order(f.id) == null && t.wallet.GetBank(Wallets.PlayerAccount(Cor)) == cor + 2000 && Escrow(t) == 0, "the driver gets the pay and the guarantee: " + answer);
-            Check(t.bakery.boxes[1].TryGetValue(Flour, out Pile there) && there.amount == 40 && Things(t, Flour) == 40, "and the flour waits for the bakery at the harbour");
-            LifeDatabase.Same("freight, a full storage", t.rig);
+            Crate there = LooseCrates.Standing(t.rig, t.bakery).Find(x => x.item == Flour);
+            Check(there != null && there.amount == 40 && there.freight == 0 && Things(t, Flour) == 40 && Store(t, t.bakery).Goods.Exists(g => g.Key == Flour && g.Value == 40), "and the flour stands in the bakery, ready to use");
+            LifeChange change = new LifeChange();
+            Check(Store(t, t.bakery).Take(change, Flour, 15, out _) && there.amount == 25 && Store(t, t.bakery).Take(change, Flour, 25, out _) && t.Freight.Find(there.id) == null && !Store(t, t.bakery).Take(change, Flour, 1, out _), "it is used out of the crate, and an empty crate is gone");
+            t.rig.life.Store(change);
+            LifeDatabase.Same("freight, a delivery that is used", t.rig);
         }
 
         /// <summary>Nobody pays a price that was not on the page when they chose.</summary>
@@ -209,15 +210,7 @@ namespace CityGame.Freight.EditorTools
             Stand(t, Cor, t.bakery);
             t.Freight.Empty(t.P(Cor), Store(t, t.bakery));
             Check(all.InCrates(t.bakery, Flour) == 15 && t.Freight.CarriedBy(3) == null, "but to the bakery");
-            int flour = 0;
-            foreach (MarketStall stall in new[] { mill, bakery })
-            {
-                foreach (StockPlace s in stall.table.places)
-                {
-                    flour += s != null && s.item == Flour ? s.amount : 0;
-                }
-            }
-            Check(Things(t, Flour) + flour == 75 && Escrow(t) == 0, "and all flour is still there: " + (Things(t, Flour) + flour));
+            Check(Things(t, Flour) == 75 && Escrow(t) == 0, "and all flour is still there: " + Things(t, Flour));
             LifeDatabase.Same("freight at the market", t.rig);
         }
 

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using CityGame.Companies;
 using CityGame.Economy;
+using CityGame.Freight;
 using CityGame.Life;
 using CityGame.World;
 using UnityEngine;
@@ -121,49 +122,66 @@ namespace CityGame.Farms
 
         // ---------------------------------------------------------------- what lies at the gate
 
-        public int RoomIn(FarmField f)
+        /// <summary>The place at the gate where the crates of a field stand.</summary>
+        private static CrateDoor GateOf(FarmField f)
         {
-            return Math.Max(0, Rules.store_most - f.Stored);
+            return new CrateDoor(f.index);
         }
 
-        /// <summary>Puts as much as fits at the gate and says how much that was.</summary>
-        private int PutAway(LifeChange change, FarmField f, ItemDef def, int amount, int mark = 0)
+        /// <summary>How many things lie ready in crates at the gate.</summary>
+        public int Stored(FarmField f)
         {
-            amount = Math.Min(amount, RoomIn(f));
-            if (amount <= 0 || def == null)
+            int n = 0;
+            foreach (KeyValuePair<string, int> pair in AtGate(f))
             {
-                return 0;
+                n += pair.Value;
             }
-            mark = mark == 0 ? Marks.Fresh(def, life.Now()) : mark;
-            if (!f.store.TryGetValue(def.id, out FarmPile pile))
-            {
-                f.store[def.id] = pile = new FarmPile();
-            }
-            pile.mark = Marks.Join(pile.amount, pile.mark, amount, mark);
-            pile.amount += amount;
-            change.Write(LifeTables.FarmStore, f.index, def.id, pile.amount, pile.mark);
-            return amount;
+            return n;
         }
 
-        private static bool TakeAway(LifeChange change, FarmField f, string item, int amount, out int mark)
+        /// <summary>What lies ready in crates at the gate, by name.</summary>
+        public SortedDictionary<string, int> AtGate(FarmField f)
+        {
+            SortedDictionary<string, int> all = new SortedDictionary<string, int>(StringComparer.Ordinal);
+            if (f.company != 0)
+            {
+                life.Freight.CountAtHand(f.company, GateOf(f), all);
+            }
+            return all;
+        }
+
+        /// <summary>Puts a harvest in the crates at the gate.</summary>
+        private void PutAway(LifeChange change, FarmField f, ItemDef def, int amount, int mark = 0)
+        {
+            Company c = CompanyOf(f);
+            if (amount > 0 && def != null && c != null)
+            {
+                life.Freight.PutAtHand(change, c, GateOf(f), def.id, amount, mark == 0 ? Marks.Fresh(def, life.Now()) : mark);
+            }
+        }
+
+        private bool TakeAway(LifeChange change, FarmField f, string item, int amount, out int mark)
         {
             mark = 0;
-            if (amount <= 0 || !f.store.TryGetValue(item, out FarmPile pile) || pile.amount < amount)
+            return amount > 0 && life.Freight.AtHand(f.company, GateOf(f), item) >= amount && life.Freight.TakeAtHand(change, f.company, GateOf(f), item, amount, ref mark) == amount;
+        }
+
+        /// <summary>Once: what lay at the gates in an older version, in crates at the same place. Gives the number of things.</summary>
+        internal int EmptyOldStorage(LifeChange change)
+        {
+            int n = 0;
+            for (int i = 0; i < fields.Length; i++)
             {
-                return false;
+                Company c = CompanyOf(fields[i]);
+                foreach (KeyValuePair<string, FarmPile> pile in fields[i].store)
+                {
+                    life.Freight.Deliver(change, c != null ? GateOf(fields[i]) : FreightWorld.HarbourDoor, c != null ? c.id : 0, 0, pile.Key, pile.Value.amount, pile.Value.mark, true);
+                    change.Delete(LifeTables.FarmStore, i, pile.Key);
+                    n += pile.Value.amount;
+                }
+                fields[i].store.Clear();
             }
-            mark = pile.mark;
-            pile.amount -= amount;
-            if (pile.amount == 0)
-            {
-                f.store.Remove(item);
-                change.Delete(LifeTables.FarmStore, f.index, item);
-            }
-            else
-            {
-                change.Write(LifeTables.FarmStore, f.index, item, pile.amount, pile.mark);
-            }
-            return true;
+            return n;
         }
 
         private void Clean(FarmField f)
@@ -218,7 +236,7 @@ namespace CityGame.Farms
                     continue;
                 }
                 LifeChange change = new LifeChange();
-                if (Grow(fields[i], change) | GoOff(fields[i], change) || store && fields[i].crop.Length > 0)
+                if (Grow(fields[i], change) || store && fields[i].crop.Length > 0)
                 {
                     Done(fields[i], change);
                 }
@@ -277,27 +295,6 @@ namespace CityGame.Farms
             return Step(f) != before;
         }
 
-        /// <summary>What lay at the gate too long is only waste.</summary>
-        private bool GoOff(FarmField f, LifeChange change)
-        {
-            int now = Marks.Minute(life.Now());
-            List<string> old = null;
-            foreach (KeyValuePair<string, FarmPile> pile in f.store)
-            {
-                if (Marks.Off(pile.Key, pile.Value.mark, now))
-                {
-                    (old = old ?? new List<string>()).Add(pile.Key);
-                }
-            }
-            for (int i = 0; old != null && i < old.Count; i++)
-            {
-                int amount = f.store[old[i]].amount;
-                TakeAway(change, f, old[i], amount, out _);
-                PutAway(change, f, Items.Find(Items.Spoiled), amount);
-            }
-            return old != null;
-        }
-
         /// <summary>What can be seen from the road: ten steps of growing.</summary>
         public static int Step(FarmField f)
         {
@@ -331,7 +328,7 @@ namespace CityGame.Farms
             Rest(f);
         }
 
-        /// <summary>Animals only make something while they are fed and there is room at the gate. They never die.</summary>
+        /// <summary>Animals only make something while they are fed They never die.</summary>
         private bool Produce(FarmField f, CropEntry crop, LifeChange change, DateTime now)
         {
             DateTime until = f.fed.HasValue && f.fed.Value < now ? f.fed.Value : now;
@@ -343,15 +340,14 @@ namespace CityGame.Farms
             }
             f.made += hours * f.animals * crop.Month(DutchTime.FromUtc(now).Month) / crop.hours * crop.yield;
             // A little is added for the rounding of the hours.
-            int whole = (int)Math.Min(f.made + 0.0001d, Rules.store_most);
+            int whole = (int)Math.Min(f.made + 0.0001d, 1000000d);
             if (whole <= 0)
             {
                 return false;
             }
             f.made = Math.Max(0d, f.made - whole);
-            int put = PutAway(change, f, Items.WithStars(crop.item, f.fed > now ? 2 : 1), whole);
-            f.made = put < whole ? 0d : f.made;
-            return put > 0;
+            PutAway(change, f, Items.WithStars(crop.item, f.fed > now ? 2 : 1), whole);
+            return true;
         }
 
         private void TellFarm(FarmField f, string text)

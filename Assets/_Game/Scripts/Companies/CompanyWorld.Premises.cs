@@ -21,7 +21,6 @@ namespace CityGame.Companies
         {
             life.AddMenu("premises", AtDesk, (p, a) => PremisesPage(a), (p, a, act, t) => PremisesAct(a, act));
             life.AddMenu("rent", AtDesk, RentPage, RentAct);
-            life.AddMenu("cobox", AtDesk, (p, a) => BoxesPage(p), (p, a, act, t) => BoxesAct(p, act));
         }
 
         // ---------------------------------------------------------------- choosing and renting
@@ -175,7 +174,6 @@ namespace CityGame.Companies
             change.Write(LifeTables.CompanyKeys, c.id, c.owner, 1);
             StartKit(c, c.Can(Ability.Builds) ? FittingKind.Showroom : c.Can(Ability.Dresses) ? FittingKind.ClothesRack : FittingKind.Shelf, change);
             StartKit(c, FittingKind.Register, change);
-            StartKit(c, FittingKind.Crate, change);
             Book(change, c, "rent", company ? -Rules.rent_per_day_cents : 0, 0, player.owner, "Rented " + ShopFloor.Address(building) + (company ? string.Empty : ", first day paid by the owner"));
             BookTown(change, "rent", Rules.rent_per_day_cents, c.id, ShopFloor.Address(building));
             CompanyDay day = DayOf(c.id, Today);
@@ -200,47 +198,12 @@ namespace CityGame.Companies
             }
             IslandBuilding b = ShopFloor.Of(c.premises.building);
             f.placed = ShopFloor.Start(b, c.fittings, kind, out f.x, out f.z, out f.turn);
-            for (int turn = 0; kind == FittingKind.Crate && !f.placed && turn < 360; turn += 90)
-            {
-                f.turn = turn;
-                f.placed = ShopFloor.Find(b, c.fittings, kind, ref f.x, ref f.z, turn);
-            }
-            // Goods can always be brought to a building, also when the floor is full: then the crate stands half in the way until somebody moves it.
-            f.placed |= kind == FittingKind.Crate;
             WriteFitting(change, c, f);
             Fitting sign = c.fittings.Find(o => o.kind == FittingKind.Sign);
             if (sign != null && !sign.placed)
             {
                 sign.placed = true;
                 WriteFitting(change, c, sign);
-            }
-        }
-
-        private bool stored;
-
-        /// <summary>Once after a start: every building that was rented before storage came with it gets its crate now.</summary>
-        private void GiveStorage()
-        {
-            if (stored)
-            {
-                return;
-            }
-            stored = true;
-            LifeChange change = new LifeChange();
-            int n = 0;
-            foreach (Company c in companies.Values)
-            {
-                if (c.premises != null && !c.Has(FittingKind.Crate, true))
-                {
-                    StartKit(c, FittingKind.Crate, change);
-                    Floored(c);
-                    n++;
-                }
-            }
-            if (n > 0)
-            {
-                life.Store(change);
-                LifeWorld.Log("Storage: " + n + " buildings got their storage crate.");
             }
         }
 
@@ -294,7 +257,7 @@ namespace CityGame.Companies
             {
                 string place = ShopFloor.Address(p.building);
                 GiveUp(c, "Lost " + place + ": " + p.unpaidDays + " days of rent were not paid");
-                life.TellOwner(c.owner, c.name + " lost " + place + ": the rent was not paid. The goods are in the storage at the town hall.");
+                life.TellOwner(c.owner, c.name + " lost " + place + ": the rent was not paid. The goods stand in crates at the door of " + life.Freight.DoorOf(c).name + ".");
             }
             else if (p.unpaidDays > 0)
             {
@@ -335,7 +298,7 @@ namespace CityGame.Companies
             WriteDay(change, day);
         }
 
-        /// <summary>The owner ends the rent, or lost the building: goods go to the town hall, fittings are kept for a next building.</summary>
+        /// <summary>The owner ends the rent, or lost the building: goods go in crates to the door of the owner or a field, fittings are kept for a next building.</summary>
         public void GiveUp(Company c, string why)
         {
             EndVisits(v => v.company == c && v.stall == null);
@@ -355,9 +318,10 @@ namespace CityGame.Companies
             LifeWorld.Log("Company " + c.id + ": " + why + ".");
         }
 
-        /// <summary>All goods to the storage of the town, the fittings packed, and the keys and the contract gone.</summary>
+        /// <summary>All goods as crates to where the company gets its things from now on, the fittings packed, and the keys and the contract gone.</summary>
         private void Leave(LifeChange change, Company c, int building)
         {
+            CityGame.Freight.CrateDoor to = life.Freight.DoorWithout(c);
             for (int i = 0; i < c.fittings.Count; i++)
             {
                 Fitting f = c.fittings[i];
@@ -372,13 +336,14 @@ namespace CityGame.Companies
                     {
                         continue;
                     }
-                    ToStorage(change, c, f.places[p].item, f.places[p].amount, MarkOut(f, f.places[p].mark));
+                    life.Freight.Deliver(change, to, c.id, 0, f.places[p].item, f.places[p].amount, MarkOut(f, f.places[p].mark), true);
                     f.places[p] = null;
                     WritePlace(change, f, p);
                 }
                 f.placed = false;
                 WriteFitting(change, c, f);
             }
+            life.Freight.MoveOut(change, c, building);
             foreach (long holder in c.keys.Keys)
             {
                 change.Delete(LifeTables.CompanyKeys, c.id, holder);
@@ -401,7 +366,7 @@ namespace CityGame.Companies
                 {
                     Leave(change, c, taken[i].building);
                     Book(change, c, "left", 0, 0, 0, "The town needed the building itself");
-                    life.TellOwner(c.owner, c.name + " had to leave its building: the town uses it now. Your goods are in the storage at the town hall and your fittings are kept. You can rent another building there.");
+                    life.TellOwner(c.owner, c.name + " had to leave its building: the town uses it now. Your goods stand in crates at the door of " + life.Freight.DoorOf(c).name + " and your fittings are kept. You can rent another building there.");
                 }
                 else
                 {
@@ -429,7 +394,7 @@ namespace CityGame.Companies
                 return "First pay the rent that is still open: put " + Money.Format(Rules.rent_per_day_cents * (long)c.premises.unpaidDays) + " in the account of " + c.name + ".";
             }
             GiveUp(c, "Gave up " + place);
-            return "You gave back the keys of " + place + ". Goods that were left are in the storage at the town hall.";
+            return "You gave back the keys of " + place + ". Goods that were left stand in crates at " + life.Freight.DoorOf(c).name + ".";
         }
 
         // ---------------------------------------------------------------- the door

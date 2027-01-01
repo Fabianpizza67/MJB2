@@ -475,7 +475,6 @@ Numbers in the block `farm` of `life.config.json`:
 | `crops` | see the file | one line per crop, tree and animal: price, hours until it is ripe, how much it gives, hours until it rots (`ripe_hours`) and how well it grows in each month (100 = normal) |
 | `rain_percent`, `storm_percent` | 125, 70 | how fast everything grows in the rain and in a storm |
 | `fresh_part`, `good_growth_percent` | 0.5, 85 | one star more when it is harvested in this first part of the ripe hours, and one more when it grew at least this well |
-| `store_most` | 400 | things at the gate of one field |
 | `work_slowest_kmh`, `work_fastest_kmh` | 0.5, 20 | a tool behind the tractor only works between these speeds |
 | `most_cows`, `most_chickens`, `cow_feed_cents`, `chicken_feed_cents`, `feed_hours` | 4, 12, 300, 25, 24 | animals on one field, and their feed for so many hours |
 | `mill_fee_cents` | 3 | what the windmill asks to make one flour |

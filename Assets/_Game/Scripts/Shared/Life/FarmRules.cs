@@ -52,9 +52,6 @@ namespace CityGame.Life
         public float fresh_part = 0.5f;
         public float good_growth_percent = 85f;
 
-        /// <summary>What a field keeps at its gate.</summary>
-        public int store_most = 400;
-
         /// <summary>How fast a tractor may go to do its work, in km/h.</summary>
         public float work_slowest_kmh = 0.5f;
         public float work_fastest_kmh = 20f;
@@ -114,7 +111,6 @@ namespace CityGame.Life
             storm_percent = Mathf.Clamp(storm_percent, 10f, 500f);
             fresh_part = Mathf.Clamp(fresh_part, 0f, 1f);
             good_growth_percent = Mathf.Clamp(good_growth_percent, 0f, 1000f);
-            store_most = Mathf.Clamp(store_most, 10, 5000);
             work_slowest_kmh = Mathf.Clamp(work_slowest_kmh, 0.1f, 5f);
             work_fastest_kmh = Mathf.Clamp(work_fastest_kmh, 5f, 60f);
             most_cows = Mathf.Clamp(most_cows, 1, 12);

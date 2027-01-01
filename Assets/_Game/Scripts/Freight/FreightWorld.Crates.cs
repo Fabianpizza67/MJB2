@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using CityGame.Companies;
 using CityGame.Life;
+using CityGame.World.Interiors;
 using UnityEngine;
 
 namespace CityGame.Freight
@@ -54,7 +55,7 @@ namespace CityGame.Freight
             string no = Free(player);
             if (no != null || store == null)
             {
-                return no ?? "There is no storage near you.";
+                return no ?? "There are no goods of a company near you.";
             }
             if (!store.Company.May(player.owner, Handles))
             {
@@ -257,7 +258,7 @@ namespace CityGame.Freight
             string no = life.Blocked(player.client);
             if (no != null || c == null || store == null)
             {
-                return no ?? (c == null ? "You carry no crate." : "There is no storage near you.");
+                return no ?? (c == null ? "You carry no crate." : "There are no goods of a company near you.");
             }
             // A crate that the supplier packed without the order counts for it here as well.
             FreightOrder f = Order(c.freight) ?? (c.company != store.Company.id ? Belongs(c, o => o.buyer == store.Company.id, true) : null);
@@ -267,7 +268,7 @@ namespace CityGame.Freight
             bool own = c.company == store.Company.id || OwnerOf(c) == player.owner || nobodys;
             if (!delivery && (f != null && !(ready && own) || !own || !store.Company.May(player.owner, Handles)))
             {
-                return f != null && !ready ? "This crate has to go to " + NameOf(f.buyer) + "." : c.company == store.Company.id ? "Only people who work with the goods of " + store.Name + " can empty a crate here. Put it down for them."
+                return f != null && !ready ? "This crate has to go to " + NameOf(f.buyer) + "." : c.company == store.Company.id ? "Only people who work with the goods of " + store.Name + " can do that here. Put it down for them."
                     : f != null ? "This crate is packed for " + NameOf(f.buyer) + "." : "This crate does not belong here.";
             }
             if (delivery && !store.Main)
@@ -284,24 +285,24 @@ namespace CityGame.Freight
                 Split(change, c, c.freight == f.id ? c.amount : ToPack(f), life.Where(player.client) ?? c.at);
                 HandOver(change, f, c);
             }
-            int part = Math.Min(c.amount, store.Room(c.item));
-            if (part > 0 && !store.Put(change, c.item, part, c.mark))
+            int part = store.Main ? c.amount : Math.Min(c.amount, store.Room(c.item));
+            if (part > 0 && !store.Main && !store.Put(change, c.item, part, c.mark))
             {
                 part = 0;
-            }
-            string text = ItemService.Amount(c.item, part) + (store.Main ? " in the storage of " : " on the stall of ") + store.Company.name + ".";
-            if (delivery && part < c.amount)
-            {
-                // A full storage is not the problem of who brings it: the rest waits for the buyer at the wholesale desk.
-                text = (part > 0 ? text + " " : string.Empty) + ItemService.Amount(c.item, c.amount - part) + " did not fit, and wait" + (c.amount - part == 1 ? "s" : string.Empty) + " for them at the harbour.";
-                CompanyWorld.AddToBox(change, store.Company, 1, c.item, c.amount - part, c.mark);
-                part = c.amount;
             }
             if (part <= 0)
             {
                 return "There is no room for it here.";
             }
-            Lessen(change, c, part);
+            string text = ItemService.Amount(c.item, part) + (store.Main ? " for " : " on the stall of ") + store.Company.name + ".";
+            if (store.Main)
+            {
+                Arrived(change, player, c, store);
+            }
+            else
+            {
+                Lessen(change, c, part);
+            }
             if (delivery)
             {
                 f.arrived += f.way == FreightWay.Fetch ? 0 : part;
@@ -317,6 +318,24 @@ namespace CityGame.Freight
                 text += over != null ? " " + over : " " + (f.Open + f.Travelling) + " more to come.";
             }
             return text;
+        }
+
+        /// <summary>A crate that somebody brought is of the company now. In its building it stands where they are, else in the piles at the door.</summary>
+        private void Arrived(LifeChange change, LifePlayer player, Crate c, IGoodsStore store)
+        {
+            c.company = store.Company.id;
+            c.freight = 0;
+            CrateDoor door = store.Door;
+            (Vector3 at, float yaw)? front = InFront(player.client);
+            Vector3? here = life.Where(player.client);
+            if (door.number == 0 || !front.HasValue || !here.HasValue || HomeBook.PlaceAt(here.Value) != door.number || HomeBook.PlaceAt(front.Value.at) != door.number)
+            {
+                ToDoor(change, c, door, false);
+                return;
+            }
+            float top = CrateSpots.TopAt(Near(front.Value.at, 6f), front.Value.at.x, front.Value.at.z, front.Value.at.y);
+            Stand(change, c, front.Value.at + Vector3.up * (top + CrateSpots.TallOf(c) <= CrateSpots.Highest ? top : 0f), front.Value.yaw, true);
+            CrateChanged?.Invoke(c.id, c);
         }
 
         private void Lessen(LifeChange change, Crate c, int part)

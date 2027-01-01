@@ -172,7 +172,7 @@ namespace CityGame.Housing.EditorTools
             all.PutIn(r.rig.life.Player(Ann), c, 200000);
             had = r.wallet.GetBank(c.Account);
             string answer = r.rig.Choose(Ann, page, "Television:");
-            Check(had - r.wallet.GetBank(c.Account) == 2 * 15840 && c.boxes[1].TryGetValue("f_tv", out Pile pile) && pile.amount == 2, "a furniture company brings in two televisions: " + answer);
+            Check(had - r.wallet.GetBank(c.Account) == 2 * 15840 && CityGame.Freight.EditorTools.LooseCrates.Of(r.rig, c, "f_tv") == 2, "a furniture company brings in two televisions: " + answer);
             Check(!r.rig.Read(Ann, "wholesale:" + c.id).Contains("Bar with"), "the normal list stays short");
             Check(r.rig.Read(Bob, page).Contains("only brings finished furniture"), "nobody else");
             Check(all.BuyCrate(r.rig.life.Player(Ann), c, "f_tv.3", false).Contains("not sold here"), "and never with stars");

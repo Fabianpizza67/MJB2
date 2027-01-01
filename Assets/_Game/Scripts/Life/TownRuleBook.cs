@@ -142,6 +142,18 @@ namespace CityGame.Life
             return name + " is " + Text(Get(name)) + " now.";
         }
 
+        /// <summary>True the first time that this is asked in the life of the town. It is written down in the same change as what is done then.</summary>
+        internal bool Once(string name, LifeChange change)
+        {
+            if (changed.ContainsKey(name))
+            {
+                return false;
+            }
+            changed[name] = 1d;
+            change.Write(LifeTables.TownRules, name, 1d, "update", life.Now());
+            return true;
+        }
+
         /// <summary>All rules, or only those whose name starts like this. The long lists of money, the hospital and the drugs only come when they are asked for.</summary>
         public string List(string front = "")
         {

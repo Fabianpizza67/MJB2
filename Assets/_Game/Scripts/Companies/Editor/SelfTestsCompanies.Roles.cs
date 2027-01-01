@@ -1,5 +1,6 @@
 using System;
 using CityGame.Economy;
+using CityGame.Freight.EditorTools;
 using CityGame.Life;
 using CityGame.Life.EditorTools;
 using CityGame.World.Interiors;
@@ -162,7 +163,7 @@ namespace CityGame.Companies.EditorTools
             Check(!c.closed && c.premises != null, "two days later it is still open");
             c.premises.unpaidDays = 0;
             Midnight(rig);
-            Check(c.closed && c.premises == null && c.staff.Count == 0 && all.Lots.Count == 2 && c.boxes[0].Count == 0 && c.owed.Count == 1, "after three days it closes, and its goods are lots");
+            Check(c.closed && c.premises == null && c.staff.Count == 0 && all.Lots.Count == 2 && LooseCrates.Of(rig, c) == 0 && c.owed.Count == 1, "after three days it closes, and its goods are lots");
             Check(all.Rent(rig.life.Player(Ann), c, Shop).Contains("owes") && all.Invite(c, rig.life.FindPerson("Cor")).Contains("owes") && all.Stop(rig.life.Player(Ann), c).Contains("auction"), "a closed company does nothing new");
 
             // Bidding: set aside at once, back when somebody bids more.

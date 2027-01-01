@@ -35,6 +35,7 @@ namespace CityGame.Freight.EditorTools
             Loose();
             OldOrders();
             Storage();
+            OldStorage();
             Fetching();
             BetterGoods();
             Refusing();
@@ -115,7 +116,7 @@ namespace CityGame.Freight.EditorTools
                 int turn = 0;
                 bool room = f != null && ShopFloor.Start(ShopFloor.Of(c.premises.building), c.fittings, FittingKind.Crate, out x0, out z0, out turn);
                 string place = room ? all.Place(who, f.id, x0, z0, turn) : "no room";
-                Check(f != null && f.placed, "a storage crate for " + c.name + ": " + place);
+                Check(f != null && f.placed, "a rack for " + c.name + ": " + place);
             }
             t.rig.desk = null;
             Hook(t);
@@ -139,7 +140,7 @@ namespace CityGame.Freight.EditorTools
         private static void Stock(Town t, Company c, string item, int number)
         {
             LifeChange change = new LifeChange();
-            Check(new PremisesStore(t.rig.life.Companies, c).Put(change, item, number, 0), "the test puts " + number + " x " + item + " in the storage of " + c.name);
+            Check(new PremisesStore(t.rig.life.Companies, c).Put(change, item, number, 0), "the test puts " + number + " x " + item + " in " + c.name);
             t.rig.life.Store(change);
         }
 
@@ -151,9 +152,13 @@ namespace CityGame.Freight.EditorTools
             int n = 0;
             foreach (Company c in t.rig.life.Companies.All)
             {
-                n += t.rig.life.Companies.InCrates(c, item);
-                n += c.boxes[0].TryGetValue(item, out Pile a) ? a.amount : 0;
-                n += c.boxes[1].TryGetValue(item, out Pile b) ? b.amount : 0;
+                foreach (Fitting f in c.fittings)
+                {
+                    foreach (StockPlace s in f.places)
+                    {
+                        n += s != null && s.item == item ? s.amount : 0;
+                    }
+                }
             }
             foreach (Crate c in t.Freight.Crates)
             {
@@ -249,7 +254,7 @@ namespace CityGame.Freight.EditorTools
             t.Freight.PickUp(t.P(Ann), c.id);
             Stand(t, Ann, t.mill);
             t.Freight.Empty(t.P(Ann), Store(t, t.mill));
-            Check(t.Freight.Find(c.id) == null && t.rig.life.Companies.InCrates(t.mill, Flour) == 90 && !t.P(Ann).crate, "back in the storage, and the crate is gone");
+            Check(c.place == CratePlace.Ground && c.inside != 0 && t.rig.life.Companies.InCrates(t.mill, Flour) == 90 && !t.P(Ann).crate, "back in the mill, where it is used again");
             t.Freight.Pack(t.P(Ann), Store(t, t.mill), Flour, 40);
             t.Freight.OpenUp(t.P(Ann));
             int left = t.Freight.CarriedBy(1) != null ? t.Freight.CarriedBy(1).amount : 0;

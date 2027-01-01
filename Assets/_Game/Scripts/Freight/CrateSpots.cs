@@ -1,5 +1,7 @@
 using System.Collections.Generic;
+using CityGame.Companies;
 using CityGame.Farms;
+using CityGame.Housing;
 using CityGame.Vehicles;
 using CityGame.World.Interiors;
 using CityGame.World.Island;
@@ -17,8 +19,12 @@ namespace CityGame.Freight
         public readonly int field;
         public readonly string name;
 
-        public CrateDoor(IslandBuilding building, string name, int side = 0)
+        /// <summary>The number of the home or of the room of a company behind it, 0 for a building without one.</summary>
+        public readonly int number;
+
+        public CrateDoor(IslandBuilding building, string name, int side = 0, int number = 0)
         {
+            this.number = number;
             this.building = building;
             this.name = name;
             this.side = side;
@@ -28,6 +34,7 @@ namespace CityGame.Freight
         public CrateDoor(int field)
         {
             building = null;
+            number = 0;
             side = 0;
             this.field = field;
             name = PolderPlan.Name(field);
@@ -141,6 +148,68 @@ namespace CityGame.Freight
             return Pile(door, 0);
         }
 
+        /// <summary>The part of a room from the back wall where crates are put away by themselves.</summary>
+        private const float BackPart = 0.55f;
+
+        /// <summary>
+        /// A free place in the room of a company, in piles from the back wall: clear of the door, of fittings and where people stand to use them, and of
+        /// furniture. False when there is none, or when this is no room of a company.
+        /// </summary>
+        public static bool Inside(in CrateDoor door, IReadOnlyList<Fitting> fittings, IReadOnlyList<HomePiece> pieces, List<Crate> crates, float tall, out Vector3 spot)
+        {
+            spot = Vector3.zero;
+            IslandBuilding b = door.building;
+            if (b == null || !HomeBook.IsWork(door.number))
+            {
+                return false;
+            }
+            Rect room = ShopFloor.Room(b);
+            for (float z = room.yMin + Deep * 0.5f; z < room.yMin + room.height * BackPart; z += Deep)
+            {
+                for (float x = room.xMin + Along * 0.5f; x < room.xMax - Along * 0.5f; x += Along)
+                {
+                    if (!FreeFloor(b, fittings, pieces, x, z))
+                    {
+                        continue;
+                    }
+                    Vector3 at = b.World(new Vector3(x, 0f, z));
+                    float top = TopAt(crates, at.x, at.z, at.y);
+                    if (top + tall <= Highest)
+                    {
+                        spot = at + Vector3.up * top;
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        private static bool FreeFloor(IslandBuilding b, IReadOnlyList<Fitting> fittings, IReadOnlyList<HomePiece> pieces, float x, float z)
+        {
+            const float before = 0.9f;
+            Rect foot = new Rect(x - Along * 0.5f, z - Deep * 0.5f, Along, Deep);
+            if (z > -2.2f && Mathf.Abs(x - b.door) < 1.6f)
+            {
+                return false;
+            }
+            for (int i = 0; i < fittings.Count; i++)
+            {
+                Fitting f = fittings[i];
+                if (!f.placed || !ShopFloor.Stands(f.kind))
+                {
+                    continue;
+                }
+                Rect r = ShopFloor.Foot(f.kind, f.x, f.z, f.turn);
+                Vector3 front = Quaternion.Euler(0f, f.turn, 0f) * Vector3.forward * before;
+                r = Rect.MinMaxRect(r.xMin + Mathf.Min(0f, front.x), r.yMin + Mathf.Min(0f, front.z), r.xMax + Mathf.Max(0f, front.x), r.yMax + Mathf.Max(0f, front.z));
+                if (r.Overlaps(foot))
+                {
+                    return false;
+                }
+            }
+            return HomeFloor.WhyNoFitting(pieces, FittingKind.Crate, x, z, 0) == null;
+        }
+
         /// <summary>The height of the floor at a place: on a server without that part of the map, the height that was given.</summary>
         public static float Ground(Vector3 at)
         {
@@ -154,7 +223,7 @@ namespace CityGame.Freight
             HomeSpot spot = HomeBook.Of(number);
             if (spot != null)
             {
-                return new CrateDoor(spot.building, spot.address, spot.side);
+                return new CrateDoor(spot.building, spot.address, spot.side, number);
             }
             IslandBuilding block = IslandData.Current.Find("flats");
             return new CrateDoor(block, HomeBook.Address(number));

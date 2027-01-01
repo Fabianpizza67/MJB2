@@ -83,7 +83,7 @@ namespace CityGame.Companies
             {
                 case FittingKind.Shelf: return "Shelf";
                 case FittingKind.Register: return "Cash register";
-                case FittingKind.Crate: return "Storage crate";
+                case FittingKind.Crate: return "Storage rack";
                 case FittingKind.Worktop: return "Worktop";
                 case FittingKind.Oven: return "Oven";
                 case FittingKind.Stove: return "Stove";

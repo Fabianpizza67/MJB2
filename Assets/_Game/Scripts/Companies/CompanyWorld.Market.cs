@@ -51,19 +51,30 @@ namespace CityGame.Companies
                     starting.Delete(LifeTables.MarketStalls, i);
                 }
             }
+            life.AddMenu("stall", AtStall, StallPage, StallAct);
+            StoreFinders.Add(StallNear);
+        }
+
+        private bool cleared;
+
+        /// <summary>Once after a start: goods of a stall that is not there any more go to the door of the company.</summary>
+        private void LostStalls(LifeChange change)
+        {
+            if (cleared)
+            {
+                return;
+            }
+            cleared = true;
             foreach (Company c in companies.Values)
             {
                 for (int i = c.fittings.Count - 1; i >= 0; i--)
                 {
-                    // Goods of a stall that is not there any more.
                     if (c.fittings[i].kind == FittingKind.Stall && StallOf(c.fittings[i]) == null)
                     {
-                        ClearTable(starting, c, c.fittings[i]);
+                        ClearTable(change, c, c.fittings[i]);
                     }
                 }
             }
-            life.AddMenu("stall", AtStall, StallPage, StallAct);
-            StoreFinders.Add(StallNear);
         }
 
         private static void WriteStall(LifeChange change, MarketStall s)
@@ -242,7 +253,7 @@ namespace CityGame.Companies
                     continue;
                 }
                 EndStall(s, "Lost " + MarketPlan.NameOf(i) + ": the rent was not paid");
-                life.TellOwner(c.owner, c.name + " lost its stall on the market: the rent of " + Money.Format(Market.rent_per_day_cents) + " was not there. The goods are in the storage at the town hall.");
+                life.TellOwner(c.owner, c.name + " lost its stall on the market: the rent of " + Money.Format(Market.rent_per_day_cents) + " was not there. The goods stand in crates at the front door.");
             }
         }
 
@@ -254,10 +265,10 @@ namespace CityGame.Companies
             }
             bool goods = !s.table.Empty;
             EndStall(s, "Gave " + MarketPlan.NameOf(s.index) + " back");
-            return "The stall is free again." + (goods ? " What lay on it is in the storage at the town hall." : string.Empty);
+            return "The stall is free again." + (goods ? " What lay on it stands in crates at the front door." : string.Empty);
         }
 
-        /// <summary>The stall is free again. What lies on it goes to the storage at the town hall, in the same stored change.</summary>
+        /// <summary>The stall is free again. What lies on it goes in crates to the front door of the company, in the same stored change.</summary>
         private void EndStall(MarketStall s, string why)
         {
             Company c = s.company;
@@ -274,7 +285,7 @@ namespace CityGame.Companies
             LifeWorld.Log("Company " + c.id + ": " + why + ".");
         }
 
-        private static void ClearTable(LifeChange change, Company c, Fitting table)
+        private void ClearTable(LifeChange change, Company c, Fitting table)
         {
             for (int p = 0; p < table.places.Length; p++)
             {
@@ -285,7 +296,7 @@ namespace CityGame.Companies
                 }
                 if (s.amount > 0)
                 {
-                    ToStorage(change, c, s.item, s.amount, s.mark);
+                    life.Freight.Deliver(change, life.Freight.DoorOf(c), c.id, 0, s.item, s.amount, s.mark, true);
                 }
                 table.places[p] = null;
                 WritePlace(change, table, p);
@@ -339,6 +350,7 @@ namespace CityGame.Companies
             public Company Company => stall.company;
             public string Name => "the stall of " + stall.company.name;
             public Vector3 Place => MarketPlan.At(stall.index);
+            public CityGame.Freight.CrateDoor Door => default;
             public bool Main => false;
 
             public List<KeyValuePair<string, int>> Goods

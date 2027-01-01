@@ -54,7 +54,7 @@ namespace CityGame.Farms.EditorTools
             farms.Feed(ann, meadow);
             rig.now = rig.now.AddHours(8d);
             rig.Pass(6f);
-            int eggs = meadow.Stored;
+            int eggs = farms.Stored(meadow);
             all.CloseDown(c, "test");
             int lots = 0;
             foreach (AuctionLot l in all.Lots)
@@ -70,7 +70,6 @@ namespace CityGame.Farms.EditorTools
         private static void MoreCows()
         {
             LifeRig rig = Open(out _, out Company c, out FarmWorld farms, "2000");
-            CompanyWorld all = rig.life.Companies;
             LifePlayer ann = rig.life.Player(Ann);
             FarmField f = farms.Field(0);
             farms.Rent(ann, c, 0);
@@ -83,17 +82,6 @@ namespace CityGame.Farms.EditorTools
             }
             double left = (f.fed.Value - rig.now).TotalHours;
             Check(f.animals == 4 && System.Math.Abs(left - feed / 4d) < 0.01d, "feed for one cow lasts a quarter as long for four: " + left + " of " + feed + " hours");
-
-            // Town workers do not feed animals whose milk has no place.
-            rig.life.Companies.Hour = () => 12f;
-            rig.Pass(2f);
-            all.HireWorkers(ann, c, true);
-            rig.now = rig.now.AddHours(left + 1d);
-            rig.life.config.farm.store_most = 1;
-            rig.Pass(1f);
-            long before = CompanyWorld.Funds(c);
-            all.WorkerStep(600f);
-            Check(CompanyWorld.Funds(c) == before && c.workers.why.Contains("full"), "with a full gate they buy no feed: " + c.workers.why);
         }
     }
 }

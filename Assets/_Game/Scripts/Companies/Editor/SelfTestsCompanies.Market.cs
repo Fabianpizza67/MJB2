@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using CityGame.Economy;
+using CityGame.Freight.EditorTools;
 using CityGame.Life;
 using CityGame.Life.EditorTools;
 using CityGame.Rides;
@@ -58,11 +59,7 @@ namespace CityGame.Companies.EditorTools
                     n += s != null && s.item == item ? s.amount : 0;
                 }
             }
-            for (int box = 0; box < c.boxes.Length; box++)
-            {
-                n += c.boxes[box].TryGetValue(item, out Pile pile) ? pile.amount : 0;
-            }
-            return n;
+            return n + LooseCrates.Of(rig, c, item);
         }
 
         private static void RentingStalls()
@@ -116,7 +113,7 @@ namespace CityGame.Companies.EditorTools
             string put = rig.Choose(Ann, "place:" + table + ".0", "From your pockets");
             StockPlace apples = stall.table.places[0];
             Check(apples != null && apples.amount == 30 && apples.price == 41 && rig.Count(Ann, "apple") == 5, "thirty of one thing on a place, a little under the supermarket: " + put);
-            Check(!rig.Read(Ann, "place:" + table + ".1").Contains("storage crates") && rig.Choose(Ann, "place:" + table + ".0", "Put here").Contains("full"), "not more, and nothing from the crates in the building");
+            Check(!rig.Read(Ann, "place:" + table + ".1").Contains("From the crates") && rig.Choose(Ann, "place:" + table + ".0", "Put here").Contains("full"), "not more, and nothing from the crates in the building");
             rig.Choose(Ann, "place:" + table + ".0", "Set this price", "0.40");
             Check(apples.price == 40 && all.LookOf(2).prices[0] == 40 && all.LookOf(2).amounts[0] == 30 && all.LookOf(2).items[0] == Items.Find("apple").index + 1, "the price is on the card");
             Check(rig.Read(Bob, "shelf:" + table).Contains("Only for people who work here") && rig.Choose(Bob, "place:" + table + ".0", "Take 1").Contains("Only for people"), "a customer cannot fill it or take things back");
@@ -270,7 +267,7 @@ namespace CityGame.Companies.EditorTools
             next = new LifeRig(null, new StoreReplay(rig).data).Join(Ann);
             next.life.Tick(1f);
             Company same = next.life.Companies.Find(c.id);
-            Check(next.life.Companies.Stall(2) == null && !same.Has(FittingKind.Stall, false) && same.boxes[0]["apple"].amount == 30 && same.boxes[0]["pear"].amount == 12, "goods of a stall that is gone wait at the town hall");
+            Check(next.life.Companies.Stall(2) == null && !same.Has(FittingKind.Stall, false) && LooseCrates.Of(next, same, "apple") == 30 && LooseCrates.Of(next, same, "pear") == 12, "goods of a stall that is gone stand at the door");
 
             // No money for the rent: the stall is lost, the goods are not, and nothing is owed.
             rig = AtTheStall(out wallet, out c, out stall);
@@ -278,7 +275,7 @@ namespace CityGame.Companies.EditorTools
             Lay(rig, stall, 0, "apple", 30);
             all.TakeOut(rig.life.Player(Ann), c, wallet.GetBank(c.Account) - 2100);
             Midnight(rig);
-            Check(all.Stall(2) == null && wallet.GetBank(c.Account) == 100 && c.boxes[0]["apple"].amount == 30 && c.premises != null && c.premises.unpaidDays == 0, "without rent the stall is free again: " + wallet.GetBank(c.Account));
+            Check(all.Stall(2) == null && wallet.GetBank(c.Account) == 100 && LooseCrates.Of(rig, c, "apple") == 30 && c.premises != null && c.premises.unpaidDays == 0, "without rent the stall is free again: " + wallet.GetBank(c.Account));
             Check(rig.told.Exists(t => t.Contains("lost its stall")), "and Ann hears it");
             LifeDatabase.Same("a stall that is lost", rig);
 
@@ -298,7 +295,7 @@ namespace CityGame.Companies.EditorTools
             Check(list.Split('\n').Length == MarketPlan.Count && list.Contains("3\tAnns Winkel") && list.Contains("sells: Ann"), "admins see all stalls: " + list.Replace("\n", " | "));
             Check(rig.life.Admin("Tester", "freestall", new List<string> { "1" }).Contains("Use:") && rig.life.Admin("Tester", "freestall", new List<string> { "x" }).Contains("Use:"), "a free one cannot be taken back");
             rig.life.Admin("Tester", "freestall", new List<string> { "3" });
-            Check(all.Stall(2) == null && c.boxes[0]["apple"].amount == 30, "a rented one can");
+            Check(all.Stall(2) == null && LooseCrates.Of(rig, c, "apple") == 30, "a rented one can");
             rig.Choose(Ann, Stall3, "Rent it for");
             Lay(rig, all.Stall(2), 0, "pear", 5);
             rig.life.Admin("Tester", "deletecompany", new List<string> { c.id.ToString() });
@@ -309,10 +306,6 @@ namespace CityGame.Companies.EditorTools
         private static string GiveUpAndStop(this CompanyWorld all, LifeRig rig, Company c)
         {
             all.EndRent(rig.life.Player(Ann), c);
-            foreach (string item in new List<string>(c.boxes[0].Keys))
-            {
-                c.boxes[0].Remove(item);
-            }
             return all.Stop(rig.life.Player(Ann), c);
         }
 

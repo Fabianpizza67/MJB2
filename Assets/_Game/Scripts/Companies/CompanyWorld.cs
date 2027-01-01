@@ -18,6 +18,8 @@ namespace CityGame.Companies
         private const int BooksShown = 60;
 
         private readonly LifeWorld life;
+
+        internal LifeWorld Life => life;
         private readonly Dictionary<long, Company> companies = new Dictionary<long, Company>();
         private readonly Dictionary<int, Company> byBuilding = new Dictionary<int, Company>();
         private readonly Dictionary<string, CompanyDay> days = new Dictionary<string, CompanyDay>();
@@ -389,12 +391,12 @@ namespace CityGame.Companies
         /// <summary>Once a second, after the jobs were paid.</summary>
         public void Second()
         {
+            LostStalls(starting);
             if (!starting.Empty)
             {
                 life.Store(starting);
                 starting = new LifeChange();
             }
-            GiveStorage();
             KnowOwn();
             string today = Today;
             if (today != settledDay)

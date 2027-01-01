@@ -17,7 +17,7 @@ namespace CityGame.Freight
             life.AddMenu("freight", null, (p, a) => HomePage(p), (p, a, act, t) => HomeAct(p, act));
             life.AddMenu("pack", null, (p, a) => PackPage(p), (p, a, act, t) => PackAct(p, act, t));
             life.AddMenu("cargo", null, (p, a) => CargoPage(p), (p, a, act, t) => act.StartsWith("take ", StringComparison.Ordinal) ? Unload(p, Number(act, 5)) : Go("freight"));
-            life.AddMenu("crate", null, CratePage, (p, a, act, t) => act == "pick" ? PickFrom(p, Number(a, 0)) : Go(string.Empty));
+            life.AddMenu("crate", null, CratePage, (p, a, act, t) => act == "pick" ? PickFrom(p, Number(a, 0)) : act == "bin" ? Bin(p, Number(a, 0)) : act == "one" || act == "all" ? Grab(p, Number(a, 0), act == "one" ? 1 : int.MaxValue) : Go(string.Empty));
         }
 
         /// <summary>With the crate in the arms the page has nothing more to say, and while it is open G would not put the crate down.</summary>
@@ -86,7 +86,7 @@ namespace CityGame.Freight
                 }
                 if (store != null)
                 {
-                    page.Button((store.Main ? "Empty it into the storage of " : "Put what is in it on ") + store.Name, "empty");
+                    page.Button((store.Main ? "Give it to " : "Put what is in it on ") + store.Name, "empty");
                 }
                 page.Button("Put it down", "down");
                 if (life.Housing.CanUnpack(player) == null)
@@ -115,7 +115,7 @@ namespace CityGame.Freight
                 }
                 if (store != null)
                 {
-                    page.Button((store.Main ? "Pack a crate from the storage of " : "Pack a crate from ") + store.Name, "pack");
+                    page.Button("Pack a crate from the goods of " + store.Name, "pack");
                 }
             }
             page.Button("Deliveries", "deliveries");
@@ -165,9 +165,9 @@ namespace CityGame.Freight
             MenuPage page = new MenuPage { title = "Pack a crate" };
             if (store == null)
             {
-                return page.Line("There is no storage near you.").Button("Back", "back");
+                return page.Line("There are no goods of a company near you.").Button("Back", "back");
             }
-            page.text = "From " + (store.Main ? "the storage of " : string.Empty) + store.Name + ". A full crate holds " + Rules.crate_items + ", or one box of furniture.";
+            page.text = "From the crates of " + store.Name + ". A full crate holds " + Rules.crate_items + ", or one box of furniture.";
             OrderRows(page, player, store);
             if (store.Company.May(player.owner, Handles))
             {
@@ -205,7 +205,7 @@ namespace CityGame.Freight
             }
         }
 
-        /// <summary>The same choices on the page of a field or of a storage crate, for somebody who presses E there instead of at the marker.</summary>
+        /// <summary>The same choices on the page of a field or of a rack, for somebody who presses E there instead of at the marker.</summary>
         public void StoreRows(MenuPage page, LifePlayer player, Company c)
         {
             IGoodsStore store = StoreFor(player);
@@ -216,7 +216,7 @@ namespace CityGame.Freight
             Crate mine = CarriedBy(player.owner);
             if (mine != null)
             {
-                page.Item("Put your crate in here: " + ItemService.Amount(mine.item, mine.amount), "freight empty", Items.Find(mine.item));
+                page.Item("Put your crate down here: " + ItemService.Amount(mine.item, mine.amount), "freight empty", Items.Find(mine.item));
                 return;
             }
             int before = page.rows.Count;
@@ -259,7 +259,20 @@ namespace CityGame.Freight
             }
             CrateClaim claim = ClaimOf(player, c);
             page.text = What(c) + " of " + Whose(c) + "." + (claim == CrateClaim.Theft ? " Taking it is theft." : claim == CrateClaim.Free ? " It stood here so long that anybody may have it." : claim == CrateClaim.Own ? string.Empty : " " + WhyNotTake(player, c));
-            return (claim == CrateClaim.Wait || claim == CrateClaim.Closed ? page : page.Item("Pick it up", "pick", Items.Find(c.item))).Button("Leave it", "leave");
+            if (claim != CrateClaim.Wait && claim != CrateClaim.Closed)
+            {
+                page.Item("Pick it up", "pick", Items.Find(c.item));
+            }
+            if (claim == CrateClaim.Own && MayGrab(player, c) && !Items.Find(c.item).big)
+            {
+                page.Button("Take 1 in your pockets", "one");
+                page.Button("Take as many as fit in your pockets", "all");
+            }
+            if (c.item == Items.Spoiled && claim == CrateClaim.Own && MayGrab(player, c))
+            {
+                page.Button("Throw it away", "bin");
+            }
+            return page.Button("Leave it", "leave");
         }
 
         private MenuPage CargoPage(LifePlayer player)

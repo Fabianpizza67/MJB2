@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using CityGame.Life;
 using CityGame.World.Interiors;
 
@@ -46,6 +47,12 @@ namespace CityGame.Housing
                 raid.loot += (raid.loot.Length > 0 ? ", " : string.Empty) + "a crate with " + what;
                 LifeWorld.Log("Burglary: account " + player.owner + " took a crate with " + what + " from home " + number + ".");
             }
+        }
+
+        /// <summary>The furniture in a home or in the room of a company, null when there is none.</summary>
+        internal IReadOnlyList<HomePiece> PiecesAt(int number)
+        {
+            return number != 0 ? Room(number)?.pieces : null;
         }
 
         /// <summary>A packed piece belongs to somebody else from now on.</summary>

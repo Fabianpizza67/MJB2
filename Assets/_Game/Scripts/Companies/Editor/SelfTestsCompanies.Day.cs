@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using CityGame.Economy;
+using CityGame.Freight.EditorTools;
 using CityGame.Life;
 using CityGame.Life.EditorTools;
 using CityGame.World.Interiors;
@@ -95,13 +96,13 @@ namespace CityGame.Companies.EditorTools
             all.PutIn(rig.life.Player(Ann), c, 2500);
             Check(c.premises.unpaidDays == 1 && wallet.GetBank(c.Account) == 500, "money pays whole days");
             Midnight(rig, 3);
-            Check(c.premises == null && all.At(Shop) == null && c.boxes[0]["milk"] == 5 && c.fittings.Count == 3 && !c.fittings[0].placed, "days without the server count, and at three the building is free again");
+            Check(c.premises == null && all.At(Shop) == null && LooseCrates.Of(rig, c, "milk") == 5 && c.fittings.Count == 2 && !c.fittings[0].placed, "days without the server count, and at three the building is free again");
+            CityGame.Freight.Crate milk = LooseCrates.Standing(rig, c)[0];
+            rig.places[Ann] = rig.places[Bob] = milk.at;
+            Check(LooseCrates.Standing(rig, c).Count == 1 && (milk.at - rig.life.Freight.DoorOf(1L).Place).magnitude < 12f, "its goods stand in a crate at the front door of the owner");
+            Check(rig.life.Freight.Grab(rig.life.Player(Bob), milk.id, 99).Contains("not yours") && rig.life.Freight.Grab(rig.life.Player(Ann), milk.id, 99).Contains("pockets") && rig.Count(Ann, "milk") == 5 && LooseCrates.Of(rig, c) == 0, "only she takes them out, once");
             rig.desk = DeskKind.CompanyDesk;
-            Check(rig.Read(Bob, "cobox").Contains("nothing here"), "the box is only for the owner");
-            long before = wallet.GetBank(Wallets.PlayerAccount(Ann));
-            rig.Choose(Ann, "cobox", "take out");
-            Check(rig.Count(Ann, "milk") == 5 && before - wallet.GetBank(Wallets.PlayerAccount(Ann)) == 2500 && c.boxes[0].Count == 0 && !c.boxPaid, "for the fee the goods come back, once");
-            Check(all.Rent(rig.life.Player(Ann), c, Shop) == null && c.fittings.Count == 3 && c.fittings[0].placed && c.fittings[2].placed, "renting again uses the same shelf, register and storage crate");
+            Check(all.Rent(rig.life.Player(Ann), c, Shop) == null && c.fittings.Count == 2 && c.fittings[0].placed && c.fittings[1].placed, "renting again uses the same shelf and register");
             LifeRig next = new LifeRig(null, new StoreReplay(rig).data);
             next.life.Companies.Hour = () => 12f;
             next.now = rig.now.AddDays(2);
@@ -176,10 +177,14 @@ namespace CityGame.Companies.EditorTools
                     LifePlayer owner = rig.life.Player(owners[i]);
                     Company c = shops[i];
                     string item = goods[luck.Next(goods.Length)];
-                    long left = Count(c.boxes[1]);
+                    int left = LooseCrates.Of(rig, c);
                     all.BuyCrate(owner, c, item, false);
-                    bought += (int)(Count(c.boxes[1]) - left);
-                    all.EmptyBox(owner, c, 1, false);
+                    bought += LooseCrates.Of(rig, c) - left;
+                    foreach (CityGame.Freight.Crate box in LooseCrates.Standing(rig, c))
+                    {
+                        rig.places[owners[i]] = box.at;
+                        rig.life.Freight.Grab(owner, box.id, 999);
+                    }
                     Enter(rig, c, FittingKind.Shelf, owners[i]);
                     for (int g = 0; g < goods.Length; g++)
                     {
@@ -251,7 +256,7 @@ namespace CityGame.Companies.EditorTools
             long there = 0;
             foreach (Company c in shops)
             {
-                there += Count(c.boxes[1]);
+                there += LooseCrates.Of(rig, c);
                 foreach (StockPlace s in Of(c, FittingKind.Shelf).places)
                 {
                     there += s != null ? s.amount : 0;
@@ -281,7 +286,7 @@ namespace CityGame.Companies.EditorTools
                 {
                     again += s != null ? s.amount : 0;
                 }
-                again += Count(c.boxes[1]);
+                again += LooseCrates.Of(next, c);
             }
             foreach (long owner in new long[] { 1, 2, 3 })
             {
@@ -292,16 +297,6 @@ namespace CityGame.Companies.EditorTools
             }
             Check(again == there, "and a restart changes nothing");
             LifeDatabase.Same("a whole day of a company", rig);
-        }
-
-        private static long Count(Dictionary<string, Pile> box)
-        {
-            long n = 0;
-            foreach (int amount in box.Values)
-            {
-                n += amount;
-            }
-            return n;
         }
 
         /// <summary>The number of things in a line of the books, like "1 milk, 2 x apple to a customer".</summary>

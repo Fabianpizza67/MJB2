@@ -68,20 +68,16 @@ namespace CityGame.Farms
             return true;
         }
 
-        /// <summary>The field goes back to the town. The harvest at the gate goes to the storage in the town hall.</summary>
+        /// <summary>The field goes back to the town. The crates at the gate go to where the company gets its things from now on.</summary>
         public void GiveUp(FarmField f, string why)
         {
             Company c = CompanyOf(f);
             LifeChange change = new LifeChange();
-            foreach (KeyValuePair<string, FarmPile> pile in new List<KeyValuePair<string, FarmPile>>(f.store))
-            {
-                int amount = pile.Value.amount;
-                if (TakeAway(change, f, pile.Key, amount, out int mark) && c != null)
-                {
-                    CompanyWorld.ToStorage(change, c, pile.Key, amount, mark);
-                }
-            }
             f.company = 0;
+            if (c != null)
+            {
+                life.Freight.LeaveField(change, c, f.index);
+            }
             f.unpaid = 0;
             Clean(f);
             if (c != null)
@@ -124,7 +120,7 @@ namespace CityGame.Farms
                 return "First pay the rent that is still open: put " + Money.Format((long)Rules.rent_per_day_cents * f.unpaid) + " in the account of " + c.name + ".";
             }
             GiveUp(f, "Gave " + PolderPlan.Name(f.index) + " back");
-            return "The field belongs to the town again. What lay at the gate is in the storage at the town hall.";
+            return "The field belongs to the town again. What lay at the gate stands in crates at the door of " + life.Freight.DoorOf(c).name + ".";
         }
 
         /// <summary>A company closes or stops: all its fields go back, and the harvest at the gates is with its other goods before those are auctioned.</summary>
@@ -167,7 +163,7 @@ namespace CityGame.Farms
                 if (f.unpaid >= Rules.rent_unpaid_days)
                 {
                     GiveUp(f, "Lost: " + f.unpaid + " days of rent were not paid");
-                    life.TellOwner(c.owner, c.name + " lost " + PolderPlan.Name(i) + ": the rent was not paid. The harvest is in the storage at the town hall.");
+                    life.TellOwner(c.owner, c.name + " lost " + PolderPlan.Name(i) + ": the rent was not paid. The harvest stands in crates at the door of " + life.Freight.DoorOf(c).name + ".");
                 }
                 else if (f.unpaid > 0)
                 {

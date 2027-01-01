@@ -51,7 +51,7 @@ namespace CityGame.Companies
             return kind == FittingKind.Showroom ? IsPiece(item) : kind == FittingKind.ClothesRack || ShopFloor.IsMannequin(kind) ? def?.clothes != null : Stores(kind) || def == null || !def.big && def.clothes == null;
         }
 
-        /// <summary>How many of something fit on one place of a storage crate.</summary>
+        /// <summary>How many of something fit on one place of a rack.</summary>
         private int CrateMost(string item)
         {
             return Items.Find(item)?.big != true ? Rules.crate_place_amount : IsPiece(item) ? Furnish.crate_pieces : Furnish.crate_material;
@@ -105,7 +105,7 @@ namespace CityGame.Companies
 
         private MenuPage BenchPage(LifePlayer player, Company c, MenuPage page)
         {
-            page.text = "In the storage: " + ItemService.Amount(FurnitureBook.Wood, InCrates(c, FurnitureBook.Wood)) + " and " + ItemService.Amount(FurnitureBook.Metal, InCrates(c, FurnitureBook.Metal))
+            page.text = "In the crates: " + ItemService.Amount(FurnitureBook.Wood, InCrates(c, FurnitureBook.Wood)) + " and " + ItemService.Amount(FurnitureBook.Metal, InCrates(c, FurnitureBook.Metal))
                 + ". The harbour sells both by the crate.";
             return life.Housing.GroupRows(player, page, FurnitureBook.Made, d =>
             {
@@ -124,7 +124,7 @@ namespace CityGame.Companies
             });
         }
 
-        /// <summary>The last step: the wood and metal go, and the box comes in the storage.</summary>
+        /// <summary>The last step: the wood and metal go, and the box comes with the crates.</summary>
         private string FinishPiece(LifePlayer player, CookJob job, int points, string how)
         {
             Company c = job.company;
@@ -132,10 +132,6 @@ namespace CityGame.Companies
             float skill = (job.points + points) / (float)r.steps.Length;
             int star = skill >= Furnish.star3_points - 0.001f ? 3 : skill >= Furnish.star2_points - 0.001f ? 2 : 1;
             string item = Items.WithStars(r.id, star).id;
-            if (CrateRoom(c, item) < 1)
-            {
-                return "There is no room for it in the storage crates. Make room, then do this step again.";
-            }
             LifeChange change = new LifeChange();
             for (int i = 0; i < r.needs.Length; i++)
             {
@@ -146,7 +142,7 @@ namespace CityGame.Companies
             life.Items.Done(player.owner, change);
             Floored(c);
             life.Act(player);
-            return how + "Ready: " + FurnitureBook.NameOf(item).ToLowerInvariant() + ". The box is in the storage crates." + (AskedFor(c, r.id) > 0 ? " Somebody ordered one: see the orders in the showroom." : string.Empty);
+            return how + "Ready: " + FurnitureBook.NameOf(item).ToLowerInvariant() + ". The box stands with the crates." + (AskedFor(c, r.id) > 0 ? " Somebody ordered one: see the orders in the showroom." : string.Empty);
         }
 
         // ---------------------------------------------------------------- town people

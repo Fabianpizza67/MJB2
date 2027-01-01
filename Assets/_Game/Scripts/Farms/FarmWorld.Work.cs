@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using CityGame.Companies;
+using CityGame.Freight;
 using CityGame.Economy;
 using CityGame.Life;
 using CityGame.Vehicles;
@@ -98,7 +99,7 @@ namespace CityGame.Farms
                     }
                     break;
                 case FarmTool.Harvest:
-                    if (crop != null && f.ripe.HasValue && f.cells[cell] == CellState.Sown && RoomIn(f) >= crop.yield)
+                    if (crop != null && f.ripe.HasValue && f.cells[cell] == CellState.Sown)
                     {
                         HarvestOne(f, crop, cell, StarsOf(f, crop), change);
                         done = "harvested";
@@ -121,7 +122,7 @@ namespace CityGame.Farms
             f.seeds--;
         }
 
-        /// <summary>One square goes to the gate. After the last one the field is free for something else. The caller has checked that it fits.</summary>
+        /// <summary>One square goes to the gate. After the last one the field is free for something else.</summary>
         private void HarvestOne(FarmField f, CropEntry crop, int cell, int stars, LifeChange change)
         {
             PutAway(change, f, Items.WithStars(crop.item, stars), crop.yield);
@@ -285,10 +286,6 @@ namespace CityGame.Farms
             ItemDef def = Items.WithStars(crop.item, StarsOf(f, crop));
             Pack pack = life.Items.PackOf(player.owner);
             int inPockets = Math.Min(crop.yield, pack.Room(def));
-            if (crop.yield - inPockets > RoomIn(f))
-            {
-                return "Your pockets and the gate are full.";
-            }
             if (inPockets > 0)
             {
                 pack.Put(def, inPockets, change);
@@ -305,14 +302,15 @@ namespace CityGame.Farms
         {
             Company c = CompanyOf(f);
             ItemDef def = Items.Find(item);
-            if (c == null || def == null || !c.May(player.owner, Rights.Farm | Rights.Restock) || !f.store.TryGetValue(item, out FarmPile pile))
+            if (c == null || def == null || !c.May(player.owner, Rights.Farm | Rights.Restock) )
             {
                 return "There is nothing to take.";
             }
-            int part = Math.Min(pile.amount, life.Items.PackOf(player.owner).Room(def));
+            int there = life.Freight.AtHand(f.company, GateOf(f), item);
+            int part = Math.Min(there, life.Items.PackOf(player.owner).Room(def));
             if (part <= 0)
             {
-                return "Your pockets are full.";
+                return there == 0 ? "There is nothing to take." : "Your pockets are full.";
             }
             LifeChange change = new LifeChange();
             TakeAway(change, f, item, part, out int mark);
@@ -368,34 +366,30 @@ namespace CityGame.Farms
             public Company Company => farm.CompanyOf(field);
             public string Name => PolderPlan.Name(field.index);
             public Vector3 Place => PolderPlan.Sign(field.index);
+            public CrateDoor Door => GateOf(field);
             public bool Main => true;
 
             public List<KeyValuePair<string, int>> Goods
             {
                 get
                 {
-                    List<KeyValuePair<string, int>> list = new List<KeyValuePair<string, int>>();
-                    foreach (KeyValuePair<string, FarmPile> pair in field.store)
-                    {
-                        list.Add(new KeyValuePair<string, int>(pair.Key, pair.Value.amount));
-                    }
-                    return list;
+                    return new List<KeyValuePair<string, int>>(farm.AtGate(field));
                 }
             }
 
             public int Room(string item)
             {
-                return farm.RoomIn(field);
+                return int.MaxValue;
             }
 
             public bool Take(LifeChange change, string item, int amount, out int mark)
             {
-                return TakeAway(change, field, item, amount, out mark);
+                return farm.TakeAway(change, field, item, amount, out mark);
             }
 
             public bool Put(LifeChange change, string item, int amount, int mark)
             {
-                if (amount <= 0 || amount > farm.RoomIn(field) || Items.Find(item) == null)
+                if (amount <= 0 || Items.Find(item) == null)
                 {
                     return false;
                 }

@@ -89,7 +89,7 @@ namespace CityGame.Kitchen.EditorTools
             GuestOrder last = all.GuestComes(c, tables[1]);
             At(rig, c, FittingKind.Register, "guest " + last.id);
             all.GiveUp(c, "test");
-            Check(all.Guests.Count == 0 && tables[1].guest == 0 && all.PlateOf(Ann) == null && c.boxes[0]["tomato_soup"].amount == 2, "without a building nobody sits there any more, and the soup is kept");
+            Check(all.Guests.Count == 0 && tables[1].guest == 0 && all.PlateOf(Ann) == null && CityGame.Freight.EditorTools.LooseCrates.Of(rig, c, "tomato_soup") == 2, "without a building nobody sits there any more, and the soup is kept");
         }
 
         private static void SeenWorkers()

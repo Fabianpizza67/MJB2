@@ -193,9 +193,9 @@ namespace CityGame.Companies
             }
             string name = s.company.name;
             EndStall(s, "The town took " + MarketPlan.NameOf(s.index) + " back");
-            life.TellOwner(s.company.owner, "The town took the stall of " + name + " on the market back. What lay on it is in the storage at the town hall.");
+            life.TellOwner(s.company.owner, "The town took the stall of " + name + " on the market back. What lay on it stands in crates at the front door.");
             life.LogAdmin(by, "freestall " + number + " (" + name + ")");
-            return "Stall " + number + " of " + name + " is free. Its goods are in the storage at the town hall.";
+            return "Stall " + number + " of " + name + " is free. Its goods stand in crates at the front door of the company.";
         }
     }
 }

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using CityGame.Companies;
+using CityGame.Companies.EditorTools;
 using CityGame.Economy;
 using CityGame.Life;
 using CityGame.Life.EditorTools;
@@ -164,26 +165,95 @@ namespace CityGame.Freight.EditorTools
             LifeDatabase.Same("freight, old orders", t.rig);
         }
 
-        /// <summary>A building always has storage, also one that was rented before that.</summary>
+        /// <summary>A building needs no furniture for its goods: they stand in crates, in neat piles in the back, and outside when the room is full.</summary>
         private static void Storage()
         {
             Town t = Make();
-            string no = t.rig.life.Companies.Found(t.P(Ann), "Winkel Noord", out Company shop);
+            CompanyWorld all = t.rig.life.Companies;
+            string no = all.Found(t.P(Ann), "Winkel Noord", out Company shop);
             t.rig.life.Admin("Tester", "givecompany", new List<string> { shop.id.ToString(), "500" });
             int building = -1;
             for (int i = 0; i < ShopFloor.Rentable.Count && building < 0; i++)
             {
-                building = t.rig.life.Companies.At(ShopFloor.Rentable[i]) == null ? ShopFloor.Rentable[i] : -1;
+                building = all.At(ShopFloor.Rentable[i]) == null ? ShopFloor.Rentable[i] : -1;
             }
-            no = no ?? t.rig.life.Companies.Rent(t.P(Ann), shop, building);
-            Fitting crate = shop.fittings.Find(x => x.kind == FittingKind.Crate);
-            Check(no == null && crate != null && crate.placed && Store(t, shop).Room(Flour) >= 200, "a new building comes with storage: " + no);
-            Stand(t, Ann, shop);
-            Check(t.rig.life.Companies.PickUp(t.P(Ann), shop, crate).Contains("keeps one") && crate.placed, "and keeps it");
-            LifeDatabase.Same("freight, storage", t.rig);
-            shop.fittings.Remove(crate);
-            t.rig.Pass(3f);
-            Check(shop.Has(FittingKind.Crate, true) && Store(t, shop).Room(Flour) >= 200, "a building from before that gets it at the next start");
+            no = no ?? all.Rent(t.P(Ann), shop, building);
+            Check(no == null && !shop.Has(FittingKind.Crate, false), "a new building has no storage of its own: " + no);
+            Stock(t, shop, Flour, 50);
+            Stock(t, shop, Flour, 20);
+            List<Crate> two = LooseCrates.Standing(t.rig, shop);
+            Check(two.Count == 2 && all.InCrates(shop, Flour) == 70 && two.TrueForAll(c => c.inside == World.Interiors.HomeBook.Work + building), "goods that are put away stand in crates inside, and a crate is filled up first");
+            Stock(t, shop, "apple", 40 * 300);
+            List<Crate> many = LooseCrates.Standing(t.rig, shop);
+            int inside = many.FindAll(c => !c.Outside).Count;
+            Check(many.Count == 302 && inside > 3 && inside < 302 && all.InCrates(shop, "apple") == 12000, "three hundred crates: " + inside + " stand inside, and the rest outside the door; all of it can be used");
+            int wrong = 0;
+            World.Island.IslandBuilding b = ShopFloor.Of(building);
+            foreach (Crate c in many)
+            {
+                Vector3 p = b.Local(c.at);
+                foreach (Fitting f in shop.fittings)
+                {
+                    Rect foot = ShopFloor.Foot(f.kind, f.x, f.z, f.turn);
+                    wrong += c.inside != 0 && p.x + 0.3f > foot.xMin && p.x - 0.3f < foot.xMax && p.z + 0.3f > foot.yMin && p.z - 0.3f < foot.yMax ? 1 : 0;
+                }
+                foreach (Crate o in many)
+                {
+                    wrong += o.id < c.id && Mathf.Abs(o.at.x - c.at.x) < 0.5f && Mathf.Abs(o.at.z - c.at.z) < 0.5f && Mathf.Abs(o.at.y - c.at.y) < CrateSpots.Tall - 0.02f ? 1 : 0;
+                }
+            }
+            Check(wrong == 0, "no crate stands in another one or in the furniture: " + wrong);
+            LifeDatabase.Same("freight, crates of a shop", t.rig);
+
+            // The building is given up: everything goes to the door of the owner, once.
+            CrateDoor door = t.Freight.DoorOf(1L);
+            all.GiveUp(shop, "test");
+            many = LooseCrates.Standing(t.rig, shop);
+            Check(many.Count == 302 && LooseCrates.Of(t.rig, shop) == 12070 && many.TrueForAll(c => c.Outside && (c.at - door.Place).magnitude < 45f), "after that it all stands at the door of Ann");
+            Check(many.TrueForAll(c => !c.since.HasValue), "and waits for her");
+            t.rig.Pass(6f);
+            Check(LooseCrates.Standing(t.rig, shop).TrueForAll(c => c.since.HasValue), "she is in the city, so the clock runs");
+            t.rig.life.Companies.Stop(t.P(Ann), shop);
+            Check(all.Find(shop.id) == null && LooseCrates.OfPerson(t.rig, 1) == 12070, "a company that stops leaves its crates to its owner");
+            LifeDatabase.Same("freight, crates that move out", t.rig);
+        }
+
+        /// <summary>What older versions kept in storage becomes crates at the first start, once.</summary>
+        private static void OldStorage()
+        {
+            Town t = Make();
+            LifeChange old = new LifeChange();
+            old.Write(LifeTables.Boxes, t.mill.id, 0, "apple", 95, Marks.Fresh(Items.Find("apple"), t.rig.now));
+            old.Write(LifeTables.Boxes, t.mill.id, 1, "wood", 7, 0);
+            Fitting rack = t.bakery.fittings.Find(f => f.kind == FittingKind.Crate);
+            Fitting shelf = t.bakery.fittings[0];
+            old.Write(LifeTables.Stock, rack.id, 0, Flour, 60, 0L, 0);
+            old.Write(LifeTables.Stock, rack.id, 3, Flour, 5, 0L, 0);
+            old.Write(LifeTables.Stock, shelf.id, 0, "soda", 9, 100L, 0);
+            old.Write(LifeTables.FarmFields, 2, t.vans.id, "2026-12-22", 0, "", 0, new string('0', 50), 0f, 0f, 0f, t.rig.now, null, 0, null, 0f);
+            old.Write(LifeTables.FarmStore, 2, "wheat", 130, Marks.Fresh(Items.Find("wheat"), t.rig.now));
+            old.Delete(LifeTables.TownRules, FreightWorld.OnceName);
+            t.rig.life.Store(old);
+            long money = Cents(t);
+            LifeRig next = new LifeRig(null, new StoreReplay(t.rig).data);
+            next.now = t.rig.now;
+            next.Pass(1f);
+            CompanyWorld all = next.life.Companies;
+            Company mill = all.Find(t.mill.id), bakery = all.Find(t.bakery.id), vans = all.Find(t.vans.id);
+            Check(LooseCrates.Of(next, mill, "apple") == 95 && LooseCrates.Of(next, mill, "wood") == 7 && LooseCrates.Of(next, bakery) == 65 && LooseCrates.Of(next, vans, "wheat") == 130, "everything is there as crates, as many as it was");
+            Check(all.InCrates(bakery, Flour) == 65 && bakery.FittingOf(shelf.id).places[0].amount == 9 && bakery.FittingOf(rack.id).places[0] == null, "what lay on a shelf still lies there, and the kitchen can use the flour outside its door");
+            Check(next.life.Farms.Stored(next.life.Farms.Field(2)) == 130 && LooseCrates.Standing(next, mill).TrueForAll(c => !c.since.HasValue), "wheat stands at its field, and all of it waits for its owner");
+            StoreReplay stored = new StoreReplay(t.rig, next);
+            Check(new List<LifeRow>(stored.Rows(LifeTables.Boxes)).Count == 0 && new List<LifeRow>(stored.Rows(LifeTables.FarmStore)).Count == 0, "the old places are empty");
+            LifeRig again = new LifeRig(null, stored.data);
+            again.now = t.rig.now;
+            again.Pass(1f);
+            int n = 0;
+            foreach (Company c in again.life.Companies.All)
+            {
+                n += LooseCrates.Of(again, c);
+            }
+            Check(n == 95 + 7 + 65 + 130 && Cents(t) == money, "a second start changes nothing: " + n);
         }
 
         /// <summary>A farm harvests with stars: that is good enough for an order of the plain thing, never the other way round, and the least good goes first.</summary>

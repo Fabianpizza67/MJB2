@@ -131,6 +131,7 @@ namespace CityGame.Freight
 
         public void Second()
         {
+            OnceSecond();
             Repair();
             CarrySecond();
             GuideSecond();

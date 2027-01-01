@@ -64,7 +64,6 @@ namespace CityGame.Companies
                 page.Button("Stop " + c.name + " for good", "stop " + c.id, true);
             }
             page.Button("Free buildings to rent", "premises");
-            page.Button("Storage of shops that were given up", "box");
             page.Button("Auction of closed companies", "auction");
             if (Rules.most_per_player == 0 || mine.Count < Rules.most_per_player)
             {
@@ -256,9 +255,9 @@ namespace CityGame.Companies
             {
                 return "End the rent of " + ShopFloor.Address(c.premises.building) + " first.";
             }
-            if (c.boxes[0].Count + c.boxes[1].Count + c.orders.Count > 0 || HasLots(c))
+            if (c.orders.Count > 0 || HasLots(c))
             {
-                return HasLots(c) ? "Its goods are still at the auction." : "There are still goods in the storage, at the harbour or on their way.";
+                return HasLots(c) ? "Its goods are still at the auction." : "There are still goods on their way.";
             }
             if (VehiclesOf(c).Count > 0)
             {
@@ -366,13 +365,7 @@ namespace CityGame.Companies
             {
                 change.Delete(LifeTables.CompanyKeys, c.id, holder);
             }
-            for (int box = 0; box < c.boxes.Length; box++)
-            {
-                foreach (string item in c.boxes[box].Keys)
-                {
-                    change.Delete(LifeTables.Boxes, c.id, box, item);
-                }
-            }
+            life.Freight.ToPerson(change, c.id, c.owner);
             change.Delete(LifeTables.Workers, c.id);
             change.Delete(LifeTables.Companies, c.id);
             life.Store(change);

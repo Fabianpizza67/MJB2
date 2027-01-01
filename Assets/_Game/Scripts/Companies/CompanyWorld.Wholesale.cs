@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 using CityGame.Economy;
+using CityGame.Freight;
 using CityGame.Life;
 using CityGame.World.Interiors;
+using UnityEngine;
 
 namespace CityGame.Companies
 {
@@ -45,9 +47,9 @@ namespace CityGame.Companies
             }
             bool bring = parts.Length > 1;
             page.title = "Wholesale for " + c.name;
-            page.text = "In the account: " + Money.Format(Funds(c)) + ". " + (bring ? "Brought to the storage crates of your shop for " + Rules.delivery_percent.ToString("0.#") + "% more, in about "
-                + Math.Max(1, (int)Math.Round(Rules.delivery_minutes)) + " minutes." : "You take the goods along yourself.");
-            page.Button(bring ? "Change to: take it along" : "Change to: bring it to the shop (+" + Rules.delivery_percent.ToString("0.#") + "%)", "how");
+            page.text = "In the account: " + Money.Format(Funds(c)) + ". " + (bring ? "Brought in crates to the door of " + life.Freight.DoorOf(c).name + " for " + Rules.delivery_percent.ToString("0.#") + "% more, in about "
+                + Math.Max(1, (int)Math.Round(Rules.delivery_minutes)) + " minutes." : "The crates stand outside this office: take them along yourself.");
+            page.Button(bring ? "Change to: take it along" : "Change to: bring it to the door (+" + Rules.delivery_percent.ToString("0.#") + "%)", "how");
             if (c.Can(Ability.Dresses))
             {
                 page.Button("Clothes: choose the kind and the colour", "clothes");
@@ -62,18 +64,6 @@ namespace CityGame.Companies
                 if (def.clothes == null && !IsPiece(def.id) && WhyNotImport(c, def) == null)
                 {
                     page.Item(CrateSize(def) + " x " + def.name + "   " + Money.Format(CrateCost(def, bring)) + "   (" + CratesLeft(c, def.id) + " crates left today)", "buy " + def.id, def);
-                }
-            }
-            if (c.boxes[1].Count > 0)
-            {
-                page.Line("Ready for you: " + BoxText(c, 1));
-                page.Button("Take what fits in your pockets", "take");
-                foreach (KeyValuePair<string, Pile> pair in c.boxes[1])
-                {
-                    if (Items.Find(pair.Key).big)
-                    {
-                        page.Item("Take a crate of " + Items.Find(pair.Key).name.ToLowerInvariant() + " (" + pair.Value.amount + " here)", "crate " + pair.Key, Items.Find(pair.Key));
-                    }
                 }
             }
             for (int i = 0; i < c.orders.Count; i++)
@@ -134,7 +124,7 @@ namespace CityGame.Companies
             {
                 return null;
             }
-            return act == "take" ? EmptyBox(player, c, 1, false) : act.StartsWith("crate ", StringComparison.Ordinal) ? life.Freight.PackBox(player, c, act.Substring(6)) : act.StartsWith("buy ", StringComparison.Ordinal) ? BuyCrate(player, c, act.Substring(4), bring) : null;
+            return act.StartsWith("buy ", StringComparison.Ordinal) ? BuyCrate(player, c, act.Substring(4), bring) : null;
         }
 
         public string BuyCrate(LifePlayer player, Company c, string item, bool bring)
@@ -153,10 +143,6 @@ namespace CityGame.Companies
             {
                 return c.closed ? ClosedText(c) : "The town froze this company.";
             }
-            if (bring && (c.premises == null || !c.Has(FittingKind.Crate, true)))
-            {
-                return "To have it brought, rent a building first: it comes with storage.";
-            }
             if (CratesLeft(c, item) <= 0)
             {
                 return "That was all for " + c.name + " today. Tomorrow there is more.";
@@ -165,7 +151,7 @@ namespace CityGame.Companies
             return item != def.id ? "That is not sold here." : PayCrate(player, c, item, CrateCost(def, bring), bring, "Wholesale: " + def.name.ToLowerInvariant(), out _);
         }
 
-        /// <summary>A crate that may be bought: the account of the company pays, and it comes, or waits at the harbour.</summary>
+        /// <summary>A crate that may be bought: the account of the company pays, and it comes to the door, or stands outside the harbour office.</summary>
         private string PayCrate(LifePlayer player, Company c, string item, long cents, bool bring, string reason, out bool paid)
         {
             paid = false;
@@ -193,7 +179,7 @@ namespace CityGame.Companies
             }
             else
             {
-                AddToBox(change, c, 1, item, number, Marks.Fresh(def, life.Now()));
+                life.Freight.Deliver(change, FreightWorld.HarbourDoor, c.id, 0, item, number, Marks.Fresh(def, life.Now()));
             }
             Book(change, c, "wholesale", -cents, 0, player.owner, ItemService.Amount(item, number) + (bring ? ", brought" : string.Empty));
             CompanyDay day = DayOf(c.id, today);
@@ -201,12 +187,12 @@ namespace CityGame.Companies
             WriteDay(change, day);
             life.Store(change);
             Refresh(c);
-            return bring ? "Ordered. It comes to your shop in about " + Math.Max(1, (int)Math.Round(Rules.delivery_minutes)) + " minutes." : def.big ? "It is ready. Take it along in a crate." : "Your crate is ready. Take what fits in your pockets; the rest waits here.";
+            return bring ? "Ordered. It comes to the door of " + life.Freight.DoorOf(c).name + " in about " + Math.Max(1, (int)Math.Round(Rules.delivery_minutes)) + " minutes." : "It is ready: " + CratesOf(item, number) + " outside the front door of this office.";
         }
 
         private readonly List<CompanyOrder> arrived = new List<CompanyOrder>();
 
-        /// <summary>Deliveries that are due: in the crates of the shop, and what does not fit waits at the harbour.</summary>
+        /// <summary>Deliveries that are due: in crates outside the front door.</summary>
         private void OrdersSecond()
         {
             TakenSecond();
@@ -235,19 +221,20 @@ namespace CityGame.Companies
         {
             LifeChange change = new LifeChange();
             int fresh = Marks.Fresh(Items.Find(order.item), life.Now());
-            int fits = c.premises != null ? Math.Min(order.amount, CrateRoom(c, order.item)) : 0;
-            if (fits > 0)
-            {
-                PutInCrates(change, c, order.item, fits, fresh);
-            }
-            AddToBox(change, c, 1, order.item, order.amount - fits, fresh);
+            CrateDoor door = life.Freight.DoorOf(c);
+            life.Freight.Deliver(change, door, c.id, 0, order.item, order.amount, fresh, true);
             c.orders.Remove(order);
             change.Delete(LifeTables.Orders, order.id);
             life.Store(change);
             Floored(c);
             Refresh(c);
-            life.TellOwner(c.owner, "Delivery for " + c.name + ": " + ItemService.Amount(order.item, order.amount)
-                + (fits == order.amount ? " in the storage crates." : ". " + (order.amount - fits) + " did not fit and wait at the wholesale desk."));
+            life.TellOwner(c.owner, "Delivery for " + c.name + ": " + ItemService.Amount(order.item, order.amount) + ", outside the door of " + door.name + ".");
+        }
+
+        private string CratesOf(string item, int number)
+        {
+            int n = Mathf.CeilToInt(number / (float)Math.Max(1, life.Freight.CrateMost(item)));
+            return n + (n == 1 ? " crate" : " crates");
         }
     }
 }

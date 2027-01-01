@@ -246,7 +246,7 @@ namespace CityGame.Companies
 
         public int Spoiled(Company c)
         {
-            int n = 0;
+            int n = InLoose(c, Items.Spoiled);
             for (int i = 0; i < c.fittings.Count; i++)
             {
                 for (int p = 0; (c.fittings[i].placed || c.fittings[i].kind == FittingKind.Stall) && p < c.fittings[i].places.Length; p++)

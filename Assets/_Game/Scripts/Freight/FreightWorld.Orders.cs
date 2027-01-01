@@ -436,7 +436,7 @@ namespace CityGame.Freight
             }
         }
 
-        /// <summary>The courier of the town brings it, whatever is there: what does not fit waits at the wholesale desk.</summary>
+        /// <summary>The courier of the town brings it to the front door.</summary>
         private void Arrive(FreightOrder f)
         {
             Company buyer = Companies.Find(f.buyer);
@@ -444,23 +444,12 @@ namespace CityGame.Freight
             LifeChange change = new LifeChange();
             if (buyer != null && pieces > 0)
             {
-                int left = pieces;
-                List<IGoodsStore> to = Stores(buyer);
-                for (int i = 0; i < to.Count && left > 0; i++)
-                {
-                    int part = Math.Min(left, to[i].Room(f.item));
-                    left -= part > 0 && to[i].Put(change, f.item, part, f.mark) ? part : 0;
-                }
-                CompanyWorld.AddToBox(change, buyer, 1, f.item, left, f.mark);
+                Deliver(change, DoorOf(buyer), buyer.id, 0, f.item, pieces, f.mark, true);
                 f.arrived += pieces;
                 Write(change, f);
                 life.Store(change);
-                for (int i = 0; i < to.Count; i++)
-                {
-                    to[i].Changed();
-                }
             }
-            Close(f, "delivered by the courier");
+            Close(f, "delivered by the courier, outside the door");
         }
     }
 }

@@ -278,7 +278,7 @@ namespace CityGame.Freight
         {
             return new FreightStep
             {
-                text = what + " Put it in the storage at the marker.", place = SpotOf(home), prompt = "E: Put the crate in the storage of " + home.Company.name, act = StepAct.Empty, store = home
+                text = what + " Put it down at the marker.", place = SpotOf(home), prompt = "E: Put the crate down for " + home.Company.name, act = StepAct.Empty, store = home
             };
         }
 
@@ -349,7 +349,7 @@ namespace CityGame.Freight
             return new FreightStep { text = text, place = c.at, prompt = "E: Pick up the crate with " + ItemService.Amount(c.item, c.amount), act = StepAct.PickUp, crate = c.id };
         }
 
-        /// <summary>Own crates that were fetched and still have to go into the storage.</summary>
+        /// <summary>Own crates that were fetched and still have to go to the building.</summary>
         private FreightStep? HomeStep(LifePlayer player, Vector3 here)
         {
             Company goal = null;
