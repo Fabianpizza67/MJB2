@@ -1,9 +1,10 @@
-- Clothes are things now: hats, glasses, tops, jackets, trousers, skirts, shoes, jewellery and bags in many colours. You keep what you wear now
-- Change clothes and save outfits at your closet at home, or in a fitting room. A mirror shows how you look
-- Clothes wear out while you play, and in the end they fall apart. Dear ones last longer
-- New company: a clothing shop, with clothes from the harbour, racks, mannequins and a fitting room. New clothes are only sold in shops of players
-- New company: a grocery shop, with special ingredients that the supermarket does not have
-- Both can have a cashier, hired workers or a self-checkout
-- Six new dishes, and fresh ingredients from farms make better food at home
-- Food in the supermarket of the town costs three times as much. The food bank stays free
-- New pages in the Help app about clothes and both shops
+- Put your own pictures in the game: upload one from your computer, and hang it up as a poster, in a frame or on a rug
+- Something wrong with a picture? Report it, and it is hidden until an admin has looked
+- New clothes designer: paint on the clothes or on the flat pattern, and use your own pictures as stickers. Shoes too
+- Clothing shops make and sell designs, and can sell others the right to use them. No shop? Order one piece at a clothing shop
+- 175 new pieces of furniture, for homes, shops, offices, clubs and gardens
+- A big furniture store at Loodskade 1 has everything, but is expensive. Furniture companies can import cheaper. Big things are at the harbour too
+- Hang things on walls and ceilings, put small things on tables and shelves, and choose colours and materials. Also in your company's building
+- Lie in beds, and switch lamps and televisions on and off
+- Hang up a camera and watch it live on your television. A red light shows that it is on
+- New pages in the Help app about all of this
