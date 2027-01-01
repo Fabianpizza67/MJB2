@@ -29,8 +29,6 @@ namespace CityGame.Life
         public int rent_per_day_cents = 2000;
         public int rent_unpaid_days = 3;
 
-        /// <summary>For emptying the box at the town hall with what was left in a shop.</summary>
-        public int storage_fee_cents = 2500;
 
         public int shelf_cents = 4000;
         public int register_cents = 6000;
@@ -117,7 +115,6 @@ namespace CityGame.Life
             tax_percent = Mathf.Clamp(tax_percent, 0f, MostTax);
             rent_per_day_cents = Mathf.Clamp(rent_per_day_cents, 0, 10000000);
             rent_unpaid_days = Mathf.Clamp(rent_unpaid_days, 1, 60);
-            storage_fee_cents = Mathf.Clamp(storage_fee_cents, 0, 1000000);
             shelf_cents = Mathf.Clamp(shelf_cents, 0, 1000000);
             register_cents = Mathf.Clamp(register_cents, 0, 1000000);
             crate_cents = Mathf.Clamp(crate_cents, 0, 1000000);

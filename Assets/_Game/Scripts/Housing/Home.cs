@@ -114,7 +114,6 @@ namespace CityGame.Housing
         public int score;
         public DateTime? starterUntil;
         public bool paused;
-        public bool storeOwed;
 
         /// <summary>Day and cents, at most the last eight days.</summary>
         public readonly SortedDictionary<string, long> income = new SortedDictionary<string, long>(StringComparer.Ordinal);
@@ -122,15 +121,18 @@ namespace CityGame.Housing
 
     public enum PieceState
     {
-        /// <summary>In its box, not put down yet.</summary>
+        /// <summary>Not put down. Only the box in a starter apartment is like that now; before real crates it was furniture that was still packed.</summary>
         Boxed = 0,
         Placed = 1,
 
         /// <summary>A delivery that is on its way.</summary>
-        Coming = 2
+        Coming = 2,
+
+        /// <summary>Packed in a crate that has its number.</summary>
+        Crated = 3
     }
 
-    /// <summary>One piece of furniture with what is in it. In a home, or in the storage of the town (number 0).</summary>
+    /// <summary>One piece of furniture with what is in it. In a home, or packed in a crate (number 0).</summary>
     public sealed class HomePiece
     {
         public long id;

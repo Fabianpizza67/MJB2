@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using CityGame.Companies;
+using CityGame.Freight;
 using CityGame.Life;
 using CityGame.World.Interiors;
 
@@ -7,7 +8,7 @@ namespace CityGame.Housing
 {
     /// <summary>
     /// Furniture in the rooms of companies. Every kind of company works the same: who may run it decorates the building that it rents. A piece stays of the
-    /// player who brought it, and goes to the storage of the town when that player does not run the company any more, or the company leaves the building.
+    /// player who brought it, and goes to their own front door when that player does not run the company any more, or the company leaves the building.
     /// </summary>
     public sealed partial class HousingWorld
     {
@@ -57,7 +58,7 @@ namespace CityGame.Housing
             return list;
         }
 
-        /// <summary>Every few seconds, and when a company leaves a building: furniture of people who do not run the company goes to their storage.</summary>
+        /// <summary>Every few seconds, and when a company leaves a building: furniture of people who do not run the company goes to their own door.</summary>
         internal void WorkSecond()
         {
             foreach (HomePiece p in pieces.Values)
@@ -73,8 +74,8 @@ namespace CityGame.Housing
                 for (int i = 0; i < strays.Count; i++)
                 {
                     int number = strays[i].number;
-                    ToStorage(strays[i], change);
-                    life.TellOwner(strays[i].owner, "Your furniture from " + HomeBook.Address(number) + " is in the storage of the town now. The Homes app brings it back.");
+                    Out(strays[i], change);
+                    life.TellOwner(strays[i].owner, "Your furniture from " + HomeBook.Address(number) + " stands " + Outside(strays[i].owner) + " now.");
                 }
                 strays.Clear();
                 life.Store(change);
@@ -102,7 +103,7 @@ namespace CityGame.Housing
             return sum;
         }
 
-        /// <summary>A shelf or table of the shop was moved or taken away: small things that stood on it go in their box.</summary>
+        /// <summary>A shelf or table of the shop was moved or taken away: small things that stood on it go in a crate, in the same building when there is room.</summary>
         internal void FittingsMoved(int building)
         {
             int number = HomeBook.Work + building;
@@ -112,20 +113,20 @@ namespace CityGame.Housing
             }
             Home w = WorkAt(number);
             LifeChange change = null;
-            for (int i = 0; i < w.pieces.Count; i++)
+            for (int i = w.pieces.Count - 1; i >= 0; i--)
             {
                 HomePiece p = w.pieces[i];
                 if (p.state == PieceState.Placed && p.y > 0.005f && Furniture.FurnitureBook.Of(p.item).Small && HomeFloor.WhyNot(w.Spot, w.pieces, Furniture.FurnitureBook.Of(p.item), p.x, p.y, p.z, p.turn, p.id) != null)
                 {
-                    p.state = PieceState.Boxed;
-                    p.tune = 0;
-                    Write(change = change ?? new LifeChange(), p);
+                    change = change ?? new LifeChange();
+                    long piece = Pack(p, change);
+                    life.Freight.SetAside(change, CrateSpots.Of(number), w.company.fittings, p.owner, p.item, piece);
                 }
             }
             if (change != null)
             {
                 life.Store(change);
-                PiecesChanged?.Invoke(number);
+                TellRooms();
             }
         }
 

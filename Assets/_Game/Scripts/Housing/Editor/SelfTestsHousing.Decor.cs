@@ -114,8 +114,17 @@ namespace CityGame.Housing.EditorTools
             GoIn(r, Ann, home);
             r.rig.places[Ann] = HousingWorld.PlaceOf(table);
             r.rig.Choose(Ann, "own:" + table.id, "Pack it");
-            Check(table.state == PieceState.Boxed && vase.state == PieceState.Boxed && lamp.state == PieceState.Boxed && clock.state == PieceState.Placed, "packing the table packs what is on it");
-            Check(r.World.Place(Ann, vase.id, vase.x, vase.y, vase.z, 0) != null, "and then there is nothing to stand on");
+            Check(table.state == PieceState.Placed && h.pieces.Contains(vase) && r.rig.life.Freight.CarriedBy(1) == null, "a table with things on it is not packed");
+            foreach (HomePiece small in new[] { vase, lamp })
+            {
+                string item = small.item;
+                r.rig.Choose(Ann, "own:" + small.id, "Pack it");
+                Check(r.rig.life.Freight.CarriedBy(1)?.item == item && !h.pieces.Contains(small), "first what stands on it: " + item);
+                r.rig.life.Freight.PutDown(r.rig.life.Player(Ann));
+            }
+            r.rig.Choose(Ann, "own:" + table.id, "Pack it");
+            Check(r.rig.life.Freight.CarriedBy(1)?.item == table.item && h.pieces.Contains(clock) && !h.pieces.Contains(table), "then the table");
+            r.rig.life.Freight.PutDown(r.rig.life.Player(Ann));
             Check(r.World.MayDecorate(Ann, home) && !r.World.MayDecorate(Bob, home), "only who lives there gets the key to change things");
         }
 
@@ -156,7 +165,7 @@ namespace CityGame.Housing.EditorTools
             string list = r.rig.Read(Bob, "furniturestore");
             Check(list.Contains("Bathtub") && !list.Contains("Jukebox") && list.Contains("Other furniture"), "things are found by room");
             long bob = r.Bank(Bob);
-            string answer = r.rig.Choose(Bob, "furniturestore:f_toilet", "Take the box along");
+            string answer = r.rig.Choose(Bob, "furniturestore:f_toilet", "Take the crate along");
             Check(r.Bank(Bob) == bob - 12400 && life.Freight.CarriedBy(2)?.item == "f_toilet", "Bob buys a toilet: " + answer);
             Check(!ShopFloor.CanRent(CityGame.World.Island.CityPlaces.NumberOf(CityGame.World.Island.CityPlaces.Named(CityGame.World.Island.CityPlaces.FurnitureStore))), "nobody rents the store");
         }

@@ -4,6 +4,7 @@ using CityGame.Characters;
 using CityGame.Companies.EditorTools;
 using CityGame.Core.EditorTools;
 using CityGame.Economy;
+using CityGame.Freight;
 using CityGame.Furniture;
 using CityGame.Homes;
 using CityGame.Life;
@@ -242,7 +243,11 @@ namespace CityGame.Housing.EditorTools
             Check(r.World.Look(flat).let != null, "after one day unpaid she still lives there");
             NextDay(r);
             Check(r.World.Look(flat).let == null && !Key(r, Ann, flat), "after two days she is out");
-            Check(closet.number == HousingWorld.Storage && closet.things[0].amount == 5 && r.World.StoredBy(1).Count == 1, "her closet with the apples waits in the storage");
+            Crate crate = Only(r, 1, "f_wardrobe");
+            Check(closet.number == HousingWorld.Packed && closet.things[0].amount == 5 && crate != null && crate.piece == closet.id && crate.Outside && !crate.since.HasValue, "her closet with the apples stands in a crate outside");
+            r.rig.places[Ann] = crate.at;
+            r.rig.places[Bob] = crate.at;
+            Check(r.rig.Choose(Ann, "crate:" + crate.id, "Take out: 5").StartsWith("You took") && r.rig.Count(Ann, "apple") == 5 && !closet.HasThings && r.rig.life.Freight.Find(crate.id) == crate, "she can take the apples out of it where it stands");
             Check(r.World.PersonOf(1).score < rules.score_start, "the score went down");
             Check(r.Bank(Ann) > 0, "what is left of the deposit is hers: " + r.Bank(Ann));
             Check(r.homes.OfOwner(1) != null, "she still has, or got back, a starter apartment");
@@ -301,15 +306,21 @@ namespace CityGame.Housing.EditorTools
             NextDay(r);
             Check(r.World.Look(flat).owner == 1, "one day late is not lost");
             NextDay(r);
-            Check(r.World.Look(flat).owner == 0 && bed.number == HousingWorld.Storage && r.World.LimitOf(1) < rules.loan_base_cents, "two days late: the town has the flat, she has the bed");
+            Check(r.World.Look(flat).owner == 0 && Only(r, 1, "f_bed") != null && r.World.Piece(bed.id) == null && r.World.LimitOf(1) < rules.loan_base_cents, "two days late: the town has the flat, she has the bed");
             Check(!Key(r, Ann, flat) && r.World.Offered(flat, true) > 0, "it is offered again");
             r.wallet.TryTransfer(WalletAccounts.External, MoneyKind.Bank, WalletAccounts.ForAccount(1), MoneyKind.Bank, 50000, "luck");
             int other = First(HomeType.Row);
             Check(Take(r, Ann, other, "Rent this home") == null, "she rents another home");
-            long before = r.Bank(Ann);
-            Check(r.rig.Choose(Ann, "homes", "Bring them to").StartsWith("The storage brought", StringComparison.Ordinal) && r.Bank(Ann) == before - rules.storage_fee_cents && bed.number == other,
-                "and has her bed brought for a small fee");
-            Check(r.rig.Choose(Ann, "homes", "Bring them to").StartsWith("no row", StringComparison.Ordinal), "only once");
+            Crate crate = Only(r, 1, "f_bed");
+            Check(r.rig.Read(Ann, "homes").Contains("Crates of yours outside: 1"), "her phone says where her bed is");
+            r.rig.places[Ann] = crate.at;
+            Check(r.rig.Choose(Ann, "crate:" + crate.id, "Pick it up").Length > 0 && r.rig.life.Freight.CarriedBy(1) == crate, "she carries it off, for nothing");
+            GoIn(r, Ann, other);
+            Home home = r.World.Look(other);
+            HomeFloor.Find(home.Spot, home.pieces, FurnitureBook.Of("f_bed"), 0, out float x, out float z);
+            string no = r.World.Place(Ann, -crate.id, x, z, 0);
+            Check(no == null && home.pieces.Count == 1 && home.pieces[0].item == "f_bed" && home.pieces[0].owner == 1 && r.rig.life.Freight.CarriedBy(1) == null && r.rig.life.Freight.CountOf(1) == 0, "and puts it in the new home: " + no);
+            Check(r.World.Place(Ann, -crate.id, x, z, 0) != null && home.pieces.Count == 1, "only once");
         }
 
         // ---------------------------------------------------------------- between players
@@ -410,8 +421,29 @@ namespace CityGame.Housing.EditorTools
             Check(r.rig.Read(Cor, "piece:" + closet.id).StartsWith("(closed)", StringComparison.Ordinal), "and Cor is not even there");
             r.rig.Choose(Ann, "homemine:" + flat, "Send Bob");
             Check(!r.World.Look(flat).mates.Contains(2) && !Key(r, Bob, flat) && closet.only == 0 && !closet.HasThings, "Ann sends him away");
-            List<HomePiece> stored = r.World.StoredBy(2);
-            Check(stored.Count == 1 && stored[0].item == FurnitureBook.MovingBox && stored[0].things[0].amount == 3, "his apples wait in a box in the storage");
+            Crate box = Only(r, 2, FurnitureBook.MovingBox);
+            Check(box != null && box.Outside && r.World.Piece(box.piece).things[0].amount == 3, "his apples wait in a moving box outside");
+            r.rig.places[Bob] = box.at;
+            r.rig.places[Cor] = box.at;
+            Check(!r.rig.Read(Cor, "crate:" + box.id).Contains("Take out"), "nobody else can look in it");
+            r.rig.Choose(Bob, "crate:" + box.id, "Pick it up");
+            Check(r.rig.Choose(Bob, "freight", "Take out: 3").StartsWith("You took") && r.rig.Count(Bob, "apple") == 3 && r.rig.life.Freight.CarriedBy(2) == null && r.World.Piece(box.piece) == null, "he takes them out, and the empty box is gone");
+        }
+
+        /// <summary>The one crate of a person with this in it. Null when there are none or more.</summary>
+        private static Crate Only(Rig r, long owner, string item)
+        {
+            Crate one = null;
+            int n = 0;
+            foreach (Crate c in r.rig.life.Freight.Crates)
+            {
+                if (FreightWorld.OwnerOf(c) == owner && c.item == item)
+                {
+                    one = c;
+                    n++;
+                }
+            }
+            return n == 1 ? one : null;
         }
 
         private static void Starter()
@@ -421,19 +453,19 @@ namespace CityGame.Housing.EditorTools
             HousingRules rules = r.rig.life.config.housing;
             LifeChange change = new LifeChange();
             HomePiece box = r.World.StarterBox(1);
-            Check(box != null && box.number == r.homes.OfOwner(1).number && r.World.StarterBox(1) == box, "a storage box in the starter apartment");
+            Check(box != null && box.number == r.homes.OfOwner(1).number && r.World.StarterBox(1) == box, "a box for things in the starter apartment");
             box.things[0] = new Companies.StockPlace { item = "water", amount = 2 };
             Take(r, Ann, flat, "Rent this home");
             r.rig.Pass(10f);
             Check(r.homes.OfOwner(1) != null, "it is still hers");
             r.rig.now = r.rig.now.AddHours(rules.starter_hours + 0.1);
             r.rig.Pass(6f);
-            Check(r.homes.OfOwner(1) == null && box.number == HousingWorld.Storage && box.things[0].amount == 2, "after a day it is taken back, and the water is in the storage");
+            Check(r.homes.OfOwner(1) == null && box.number == HousingWorld.Packed && box.things[0].amount == 2 && Only(r, 1, FurnitureBook.MovingBox).Outside, "after a day it is taken back, and the water stands at her new door");
             Check(r.homes.Ensure(1, "Ann") == null, "the next login gives no new one");
             Check(r.homes.HomeOf(1) == flat, "she wakes up in the new home");
             r.rig.Choose(Ann, "homemine:" + flat, "Stop renting");
             Check(r.homes.OfOwner(1) != null, "without a home she gets a starter apartment again");
-            Check(r.rig.Choose(Ann, "homes", "Bring what is in the boxes").StartsWith("Your things", StringComparison.Ordinal) && r.World.StarterBox(1).things[0].amount == 2 && r.World.StoredBy(1).Count == 0, "and her water back");
+            Check(r.World.StarterBox(1) != box && !r.World.StarterBox(1).HasThings && r.World.Piece(box.id).things[0].amount == 2, "with an empty box: her water still stands outside");
         }
 
         private static void Viewings()

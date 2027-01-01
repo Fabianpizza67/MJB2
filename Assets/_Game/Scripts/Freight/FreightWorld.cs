@@ -113,6 +113,10 @@ namespace CityGame.Freight
         {
             Untrack(c);
             crates.Remove(c.id);
+            if (c.piece > 0)
+            {
+                life.Housing.Lost(c.piece, change);
+            }
             change.Delete(FreightTables.Crates, c.id);
             CrateChanged?.Invoke(c.id, null);
         }

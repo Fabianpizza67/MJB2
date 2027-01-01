@@ -9,12 +9,14 @@ using CityGame.World.Interiors;
 namespace CityGame.Housing
 {
     /// <summary>
-    /// Furniture and moving boxes. A piece is always at exactly one place: in a home, or in the storage of the town (number 0). What is in it goes with
-    /// it. Nothing here makes a second one: a piece only changes its number, and it is written in the same change as the reason for it.
+    /// Furniture and moving boxes. A piece is always at exactly one place: in a home, or packed in a crate (number 0) that has its number. What is in it goes
+    /// with it. Nothing here makes a second one: a piece only changes its number, and it is written in the same change as the reason for it. Something without
+    /// a colour, a picture or things in it needs no piece while it is packed: then the crate alone says what it is.
     /// </summary>
     public sealed partial class HousingWorld
     {
-        public const int Storage = 0;
+        /// <summary>The number of a piece that is packed in a crate.</summary>
+        public const int Packed = 0;
         private readonly Dictionary<long, HomePiece> pieces = new Dictionary<long, HomePiece>();
         private long nextPiece = 1;
 
@@ -74,20 +76,6 @@ namespace CityGame.Housing
             return pieces.TryGetValue(id, out HomePiece p) ? p : null;
         }
 
-        /// <summary>Everything somebody has in the storage of the town.</summary>
-        public List<HomePiece> StoredBy(long account)
-        {
-            List<HomePiece> list = new List<HomePiece>();
-            foreach (HomePiece p in pieces.Values)
-            {
-                if (p.number == Storage && p.owner == account)
-                {
-                    list.Add(p);
-                }
-            }
-            return list;
-        }
-
         private HomePiece NewPiece(long owner, int number, string item, LifeChange change)
         {
             HomePiece p = new HomePiece { id = nextPiece++, number = number, owner = owner, item = item, things = new StockPlace[FurnitureBook.Of(item).SlotsFor(FurnitureBook.StarOf(item))] };
@@ -109,54 +97,96 @@ namespace CityGame.Housing
             return p;
         }
 
-        // ---------------------------------------------------------------- the storage of the town
+        // ---------------------------------------------------------------- into a crate
 
-        /// <summary>A piece leaves its home for the storage. What somebody else keeps in it goes in a box of their own.</summary>
-        private void ToStorage(HomePiece p, LifeChange change)
+        /// <summary>Nothing about it is worth remembering: a new one is the same.</summary>
+        private static bool Plain(HomePiece p)
         {
-            if (p.only != 0 && p.only != p.owner)
-            {
-                BoxUp(p, change);
-            }
+            return !p.HasThings && p.colour == 0 && p.cloth == 0 && p.picture == 0;
+        }
+
+        /// <summary>A piece leaves its place. Gives the number for the crate that it goes in now: 0 when the crate needs to know nothing but what it is.</summary>
+        private long Pack(HomePiece p, LifeChange change)
+        {
             Unlink(p, change);
             if (p.number >= HomeBook.First)
             {
-                // What stands on it stays behind in its boxes, unless it goes too.
-                TakeOff(p, change);
                 HomeAt(p.number).pieces.Remove(p);
                 pendingPieces.Add(p.number);
             }
-            p.number = Storage;
-            p.state = PieceState.Boxed;
+            p.number = Packed;
+            p.state = PieceState.Crated;
             p.due = null;
             p.only = 0;
+            p.tune = 0;
+            p.on = true;
+            p.x = p.y = p.z = 0f;
+            p.turn = 0;
+            if (Plain(p))
+            {
+                Remove(p, change);
+                return 0;
+            }
             Write(change, p);
-            AskFee(p.owner, change);
+            return p.id;
         }
 
-        private void AskFee(long account, LifeChange change)
+        /// <summary>
+        /// A piece goes in a crate at the front door of its owner. What somebody else keeps in it goes in a crate of their own. An empty moving box is gone.
+        /// </summary>
+        /// <param name="left">The home that its owner is leaving, 0 for none.</param>
+        private void Out(HomePiece p, LifeChange change, int left = 0)
         {
-            HomePerson person = PersonOf(account);
-            if (!person.storeOwed)
+            if (p.only != 0 && p.only != p.owner)
             {
-                person.storeOwed = true;
-                Write(change, person);
+                BoxUp(p, change, left);
+            }
+            bool gone = p.item == FurnitureBook.MovingBox && !p.HasThings;
+            long piece = Pack(p, change);
+            if (!gone)
+            {
+                life.Freight.Deliver(change, life.Freight.DoorAfter(p.owner, left), 0, p.owner, p.item, 1, 0, true, piece);
             }
         }
 
-        /// <summary>The things of a private closet go in a box in the storage; the closet itself stays.</summary>
-        private void BoxUp(HomePiece p, LifeChange change)
+        /// <summary>The things of a private closet go in moving boxes at the door of whose they are; the closet itself stays.</summary>
+        private void BoxUp(HomePiece p, LifeChange change, int left)
         {
             long whose = p.only;
             p.only = 0;
             Write(change, p);
-            if (!p.HasThings)
+            while (p.HasThings)
             {
-                return;
+                HomePiece box = NewPiece(whose, Packed, FurnitureBook.MovingBox, change);
+                box.state = PieceState.Crated;
+                Write(change, box);
+                MoveThings(p, box, change);
+                life.Freight.Deliver(change, life.Freight.DoorAfter(whose, left), 0, whose, box.item, 1, 0, true, box.id);
             }
-            HomePiece box = NewPiece(whose, Storage, FurnitureBook.MovingBox, change);
-            MoveThings(p, box, change);
-            AskFee(whose, change);
+        }
+
+        /// <summary>"outside the front door of Marktstraat 1": where the things of somebody are who leaves a home.</summary>
+        private string Outside(long account, int left = 0)
+        {
+            return "in crates outside " + life.Freight.DoorAfter(account, left).name;
+        }
+
+        /// <summary>
+        /// Once, at the first start of the version with real crates: everything in the storage of the town, and what was still in its box in a home, goes in
+        /// crates at the front door of its owner. How many pieces that were.
+        /// </summary>
+        internal int EmptyOldStorage(LifeChange change)
+        {
+            int n = 0;
+            foreach (HomePiece p in new List<HomePiece>(pieces.Values))
+            {
+                if (p.number == Packed && p.state != PieceState.Crated || p.number >= HomeBook.First && p.state == PieceState.Boxed)
+                {
+                    n++;
+                    Out(p, change);
+                }
+            }
+            return n;
         }
 
         /// <summary>As much as fits. True when nothing is left behind.</summary>
@@ -183,70 +213,6 @@ namespace CityGame.Housing
                 WriteThing(change, from, i);
             }
             return true;
-        }
-
-        /// <summary>The storage brings things to a home, as many as fit there. Without a home of their own somebody gets the loose things in the starter apartment.</summary>
-        private string Fetch(LifePlayer player, int number)
-        {
-            List<HomePiece> stored = StoredBy(player.owner);
-            Home h = Room(number);
-            HomePiece starter = h == null ? StarterBox(player.owner) : null;
-            if (stored.Count == 0 || h != null && !h.Lives(player.owner) || h == null && starter == null)
-            {
-                return "There is nothing to bring.";
-            }
-            int room = h != null ? MostPieces(h) - h.pieces.Count : 0;
-            if (h != null && room <= 0)
-            {
-                return "There is no room for more furniture here.";
-            }
-            if (h == null && !stored.Exists(p => p.HasThings))
-            {
-                return "Furniture does not fit in a starter apartment. It waits here until you have another home.";
-            }
-            LifeChange change = new LifeChange();
-            HomePerson person = PersonOf(player.owner);
-            if (person.storeOwed)
-            {
-                string no = life.Companies.PlayerPays(player, Rules.storage_fee_cents, player.payCash, WalletAccounts.Government, "Storage of the town", change, out _);
-                if (no != null)
-                {
-                    return no;
-                }
-                life.Companies.BookTown(change, "storage", Rules.storage_fee_cents, 0, "Storage");
-                person.storeOwed = false;
-                Write(change, person);
-            }
-            bool all = true;
-            for (int i = 0; i < stored.Count; i++)
-            {
-                HomePiece p = stored[i];
-                if (h == null)
-                {
-                    all &= MoveThings(p, starter, change);
-                    if (p.item == FurnitureBook.MovingBox && !p.HasThings)
-                    {
-                        Remove(p, change);
-                    }
-                }
-                else if (i < room)
-                {
-                    p.number = number;
-                    p.state = PieceState.Boxed;
-                    h.pieces.Add(p);
-                    Write(change, p);
-                }
-                else
-                {
-                    all = false;
-                }
-            }
-            life.Store(change);
-            if (h != null)
-            {
-                PiecesChanged?.Invoke(number);
-            }
-            return (h != null ? "The storage brought your things to " + h.Address + "." : "Your things are in the box in your apartment.") + (all ? string.Empty : " Not all of it fits. The rest waits here.");
         }
 
         private void Remove(HomePiece p, LifeChange change)
@@ -298,22 +264,16 @@ namespace CityGame.Housing
             return box;
         }
 
-        /// <summary>True when there was something in the box.</summary>
-        private bool StarterToStorage(HomePerson person, int number, LifeChange change)
+        /// <summary>The apartment goes back: what is in its box goes to the front door of the new home. True when there was something in it.</summary>
+        private bool EmptyStarter(HomePerson person, LifeChange change)
         {
             foreach (HomePiece p in new List<HomePiece>(pieces.Values))
             {
                 if (p.owner == person.account && HomeBook.IsStarter(p.number))
                 {
-                    if (!p.HasThings)
-                    {
-                        Remove(p, change);
-                        return false;
-                    }
-                    p.number = Storage;
-                    Write(change, p);
-                    person.storeOwed = true;
-                    return true;
+                    bool had = p.HasThings;
+                    Out(p, change);
+                    return had;
                 }
             }
             return false;

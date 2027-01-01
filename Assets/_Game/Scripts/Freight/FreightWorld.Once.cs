@@ -27,7 +27,7 @@ namespace CityGame.Freight
                 return;
             }
             int before = crates.Count;
-            int goods = Companies.EmptyOldStorage(change) + life.Farms.EmptyOldStorage(change);
+            int goods = Companies.EmptyOldStorage(change) + life.Farms.EmptyOldStorage(change) + life.Housing.EmptyOldStorage(change);
             life.Store(change);
             LifeWorld.Log("Storage became crates: " + goods + " things in " + (crates.Count - before) + " new crates at the front doors.");
         }

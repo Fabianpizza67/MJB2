@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using CityGame.Companies;
 using CityGame.Companies.EditorTools;
+using CityGame.Freight;
 using CityGame.Furniture;
 using CityGame.Life;
 using CityGame.Life.EditorTools;
@@ -116,7 +117,8 @@ namespace CityGame.Housing.EditorTools
                     no = (new Vector2(a, e) - from).magnitude > 2f ? all.Place(Ann, shelf.id, a, e, 0) : no;
                 }
             }
-            Check(no == null && vase.state == PieceState.Boxed, "the shelf moves, and the vase goes in its box: " + no);
+            Crate aside = Only(r, 1, "f_vase");
+            Check(no == null && !room.pieces.Contains(vase) && aside != null && aside.inside == number, "the shelf moves, and the vase goes in a crate in the same room: " + no);
 
             r.rig.places[Ann] = HousingWorld.PlaceOf(sofa);
             Check(r.rig.Read(Ann, "co:" + c.id).Contains("Decorate") && r.rig.Read(Ann, "furnish:" + number).Contains("Sofa"), "the Company app leads to it");
@@ -131,18 +133,18 @@ namespace CityGame.Housing.EditorTools
             Check(chair.number == number && r.World.MayDecorate(Bob, number), "staff with that right decorate too");
             c.staff.Clear();
             r.World.WorkSecond();
-            Check(chair.number == HousingWorld.Storage && chair.owner == 2 && sofa.number == number, "who leaves gets the own things back in the storage");
+            Check(!room.pieces.Contains(chair) && Only(r, 2, "f_chair").Outside && sofa.number == number, "who leaves gets the own things back in a crate at the own door");
 
             StoreReplay replay = new StoreReplay(r.rig);
             Rig back = Make(0, replay.data, r);
             HomePiece same = back.World.Piece(sofa.id);
             Check(same.number == number && same.state == PieceState.Placed && back.World.HomeAt(number).pieces.Count == room.pieces.Count, "after a restart everything stands where it was");
 
-            long worth = r.World.StoredBy(1).Count;
+            int worth = r.rig.life.Freight.CountOf(1);
             int pieces = room.pieces.Count;
             r.rig.places[Ann] = HousingWorld.PlaceOf(sofa);
             all.EndRent(r.rig.life.Player(Ann), c);
-            Check(c.premises == null && room.pieces.Count == 0 && r.World.StoredBy(1).Count == worth + pieces && sofa.state == PieceState.Boxed, "the company leaves the building: all " + pieces + " pieces are in the storage");
+            Check(c.premises == null && room.pieces.Count == 0 && r.rig.life.Freight.CountOf(1) == worth + pieces && Only(r, 1, "f_sofa").Outside, "the company leaves the building: all " + pieces + " pieces are in crates at her door");
             RentedRooms.Set(b, false);
         }
     }

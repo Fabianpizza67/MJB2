@@ -13,11 +13,11 @@ namespace CityGame.Housing
         public const string Help =
               "  homes [name]                         homes that are owned or rented, of everybody or of one player\n"
             + "  homeinfo <number>                    everything about one home\n"
-            + "  homemoney <name>                     score, loans, debts and what is in the storage\n"
+            + "  homemoney <name>                     score, loans, debts and crates\n"
             + "  pausecosts <name>                    stops the rent and loans of a player until resumecosts\n"
             + "  resumecosts <name>                   rent and loans go on from today; the days in between are free\n"
             + "  setscore <name> <300-850>            the credit score\n"
-            + "  takehome <number>                    ends the rent, or gives an owned home back to the town; things go to the storage\n";
+            + "  takehome <number>                    ends the rent, or gives an owned home back to the town; things go outside in crates\n";
 
         public static readonly string[] Commands = { "homes", "homeinfo", "homemoney", "pausecosts", "resumecosts", "setscore", "takehome" };
 
@@ -111,7 +111,7 @@ namespace CityGame.Housing
             List<string> rows = new List<string>
             {
                 who.username + ": score " + p.score + ", earned " + Money.Format(IncomeOf(who.id)) + " a day, can borrow " + Money.Format(LimitOf(who.id)) + (p.paused ? ", rent and loans PAUSED" : string.Empty),
-                "Owes now: " + Money.Format(DebtOf(who.id)) + ". In the storage: " + StoredBy(who.id).Count + " piece(s)."
+                "Owes now: " + Money.Format(DebtOf(who.id)) + ". Crates: " + life.Freight.CountOf(who.id) + "."
             };
             foreach (HomeLoan l in loans.Values)
             {
@@ -181,7 +181,7 @@ namespace CityGame.Housing
             {
                 string tenant = Username(h.let.tenant);
                 EndLet(h, "The town ended the rent of " + h.Address + ".", new LifeChange());
-                return tenant + " does not rent " + h.Address + " any more. The things are in the storage.";
+                return tenant + " does not rent " + h.Address + " any more. The things stand in crates outside.";
             }
             string owner = Username(h.owner);
             ToTown(h, new LifeChange(), "The town took " + h.Address + " back.");

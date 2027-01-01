@@ -51,9 +51,9 @@ namespace CityGame.Freight
         }
 
         /// <summary>A box for a player, as part of a change with the reason for it. The caller asked <see cref="WhyNoBox"/> first.</summary>
-        internal void GiveBox(LifePlayer player, string item, int amount, int mark, LifeChange change, long piece = 0)
+        internal void GiveBox(LifePlayer player, string item, int amount, int mark, LifeChange change, long piece = 0, long owner = 0)
         {
-            Carried(player, item, amount, mark, 0, -player.owner, change, piece);
+            Carried(player, item, amount, mark, 0, -(owner != 0 ? owner : player.owner), change, piece);
         }
 
         private void Carried(LifePlayer player, string item, int amount, int mark, long company, long freight, LifeChange change, long piece = 0)
@@ -74,5 +74,49 @@ namespace CityGame.Freight
             Show(player);
         }
 
+        /// <summary>A crate with nothing in it is gone, wherever it is.</summary>
+        internal void Empty(LifeChange change, Crate c)
+        {
+            LifePlayer holder = c.place == CratePlace.Carried ? life.Player(life.ClientOf(c.holder)) : null;
+            Vector3? from = c.place == CratePlace.Ground ? c.at : (Vector3?)null;
+            Remove(change, c);
+            if (from.HasValue)
+            {
+                Settle(change, c, from.Value);
+            }
+            if (holder != null)
+            {
+                Show(holder);
+            }
+        }
+
+        /// <summary>All crates of a person: in the arms, in vehicles and on the ground.</summary>
+        public int CountOf(long person)
+        {
+            int n = 0;
+            foreach (Crate c in crates.Values)
+            {
+                n += OwnerOf(c) == person ? 1 : 0;
+            }
+            return n;
+        }
+
+        /// <summary>Where the crates of a person stand, for the phone. Null when there are none outside.</summary>
+        public string WhereText(long person)
+        {
+            CrateDoor door = DoorOf(person);
+            int close = 0;
+            int far = 0;
+            foreach (Crate c in crates.Values)
+            {
+                if (OwnerOf(c) == person && c.Outside)
+                {
+                    bool here = (c.at - door.Place).sqrMagnitude < 40f * 40f;
+                    close += here ? 1 : 0;
+                    far += here ? 0 : 1;
+                }
+            }
+            return close + far == 0 ? null : "Crates of yours outside: " + (close > 0 ? close + " at " + door.name : string.Empty) + (close > 0 && far > 0 ? ", " : string.Empty) + (far > 0 ? far + " somewhere else" : string.Empty) + ".";
+        }
     }
 }

@@ -124,8 +124,9 @@ namespace CityGame.Housing.EditorTools
             string packs = r.rig.Choose(Ann, "own:" + sofa.id, "Pack it");
             Check(sits == null && packs == "Somebody sits on it.", "nobody packs a sofa with somebody on it: " + sits + " / " + packs);
             SeatService.Free(Bob);
-            Check(r.rig.Choose(Ann, "own:" + sofa.id, "Pack it").StartsWith("It is in its box") && sofa.state == PieceState.Boxed && HomePieces.Of(h.pieces).ids.Length == 1, "and now it is packed");
+            Check(r.rig.Choose(Ann, "own:" + sofa.id, "Pack it").StartsWith("You carry it") && r.rig.life.Freight.CarriedBy(1).item == "f_sofa" && HomePieces.Of(h.pieces).ids.Length == 1, "and now it is packed");
             HomeSeats.Clear();
+            r.rig.life.Freight.PutDown(r.rig.life.Player(Ann));
 
             HomePiece music = PutDown(r, Ann, flat, "f_player");
             r.rig.places[Bob] = r.rig.places[Ann];

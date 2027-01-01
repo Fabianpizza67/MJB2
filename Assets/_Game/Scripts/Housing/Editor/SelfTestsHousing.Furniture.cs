@@ -30,6 +30,7 @@ namespace CityGame.Housing.EditorTools
             DecoratedShop();
             TownBuysFurniture();
             RestartWithBoxes();
+            OldStorage();
         }
 
         /// <summary>Ann has a furniture company with a workbench, a crate and one place in the showroom; Bob rents a row house.</summary>
@@ -181,21 +182,26 @@ namespace CityGame.Housing.EditorTools
             Check(show.places[0].reserved == 0 && life.Companies.BasketOf(Bob) == null, "furniture does not go in a basket");
             long bob = r.Bank(Bob);
             long firm = r.wallet.GetBank(c.Account);
-            answer = r.rig.Choose(Bob, key, "Take the box along");
+            answer = r.rig.Choose(Bob, key, "Take the crate along");
             Crate box = life.Freight.CarriedBy(2);
             long tax = CompanyRules.Part(2000, life.TownRules.Number(TownRuleBook.SalesTax));
             Check(box != null && FreightWorld.OwnerOf(box) == 2 && r.Bank(Bob) == bob - 2000 && r.wallet.GetBank(c.Account) == firm + 2000 - tax - Money.CardFee(2000) && show.places[0].amount == 2,
                 "Bob buys one: the money, the tax and the box are right: " + answer);
-            answer = r.rig.Choose(Bob, key, "Take the box along");
+            answer = r.rig.Choose(Bob, key, "Take the crate along");
             Check(r.Bank(Bob) == bob - 2000 && show.places[0].amount == 2, "with full hands nothing is sold: " + answer);
             Check(life.Companies.BuyShown(life.Player(Bob), c, show, home, 100) != null && r.Bank(Bob) == bob - 2000, "an old price is refused");
 
             GoIn(r, Bob, home);
-            answer = r.rig.Choose(Bob, "furnish:" + home, "Unpack the");
+            HomePiece shown = null;
+            r.World.PlacingWanted += (who, p) => shown = p;
+            answer = r.rig.Choose(Bob, "furnish:" + home, "Put down the");
             Home h = r.World.Look(home);
-            Check(h.pieces.Count == 1 && h.pieces[0].item == "f_chair.2" && h.pieces[0].state == PieceState.Boxed && CratesNow(r) == 0, "at home the box becomes a chair, once: " + answer);
-            r.World.Unpack(life.Player(Bob));
-            Check(h.pieces.Count == 1, "unpacking twice gives nothing");
+            Check(shown != null && shown.id == -box.id && h.pieces.Count == 0 && life.Freight.CarriedBy(2) == box, "the screen shows the chair, and the box is still in the arms: " + answer);
+            HomeFloor.Find(h.Spot, h.pieces, FurnitureBook.Of("f_chair"), 0, out float x, out float z);
+            Check(r.World.Place(Cor, -box.id, x, z, 0) != null && r.World.Place(Bob, -box.id, 900f, z, 0) != null && CratesNow(r) == 1, "not by somebody else, not outside");
+            Check(r.World.Place(Bob, -box.id, x, z, 0) == null && h.pieces.Count == 1 && h.pieces[0].item == "f_chair.2" && h.pieces[0].state == PieceState.Placed && CratesNow(r) == 0, "at home the box becomes a chair, once");
+            r.World.Place(Bob, -box.id, x, z, 0);
+            Check(h.pieces.Count == 1, "placing twice gives nothing");
 
             InHall(r, Bob, c, FittingKind.Showroom);
             bob = r.Bank(Bob);
@@ -203,14 +209,18 @@ namespace CityGame.Housing.EditorTools
             Check(r.Bank(Bob) == bob - 2000 - life.config.furniture.delivery_cents && h.pieces.Count == 2 && h.pieces[1].state == PieceState.Coming, "a delivery is paid and on its way: " + answer);
             r.rig.now = r.rig.now.AddMinutes(life.config.furniture.delivery_minutes + 1f);
             r.rig.Pass(6f);
-            Check(h.pieces[1].state == PieceState.Boxed && h.pieces[1].due == null, "and arrives");
-
+            Crate came = Only(r, 2, "f_chair.2");
+            Check(h.pieces.Count == 1 && came != null && came.Outside && (came.at - CrateSpots.Of(home).Place).magnitude < 12f, "and arrives in a crate outside the front door");
             while (h.pieces.Count < life.config.housing.row_house.most_pieces)
             {
-                r.World.TestPiece(2, home, "f_stool", null, life);
+                r.World.TestPiece(2, home, "f_stool", null, life).state = PieceState.Placed;
             }
-            bob = r.Bank(Bob);
-            Check(life.Companies.BuyShown(life.Player(Bob), c, show, home, 2000) != null && r.Bank(Bob) == bob && show.places[0].amount == 1, "nothing is brought to a full home");
+            r.rig.places[Bob] = came.at;
+            life.Freight.PickUp(life.Player(Bob), came.id);
+            GoIn(r, Bob, home);
+            Check(r.World.Place(Bob, -came.id, x, z, 0).Contains("no room") && life.Freight.CarriedBy(2) == came, "nothing more is put down in a full home");
+            life.Freight.PutDown(life.Player(Bob));
+            InHall(r, Bob, c, FittingKind.Showroom);
             Check(life.Companies.BuyShown(life.Player(Cor), c, show, home, 2000) != null, "or to the home of somebody else");
             c.premises.open = false;
             Check(life.Companies.BuyShown(life.Player(Bob), c, show, 0, 2000) != null && life.Freight.CarriedBy(2) == null, "a closed shop sells nothing");
@@ -305,7 +315,12 @@ namespace CityGame.Housing.EditorTools
             r.rig.Give(Bob, "apple", 3);
             r.rig.Choose(Bob, "piece:" + full.id, "Put in 3");
             r.rig.Choose(Bob, "own:" + full.id, "Pack it");
-            Check(r.rig.Choose(Bob, "own:" + full.id, "Pick up the box").StartsWith("no row", StringComparison.Ordinal) && h.pieces.Count == 1, "a box with things in it stays");
+            Crate heavy = life.Freight.CarriedBy(2);
+            Check(heavy != null && heavy.piece == full.id && full.HasThings && h.pieces.Count == 0, "a dresser goes along with what is in it");
+            HomeFloor.Find(h.Spot, h.pieces, FurnitureBook.Of("f_dresser"), 0, out float x, out float z);
+            GoIn(r, Bob, home);
+            answer = r.World.Place(Bob, -heavy.id, x, z, 0);
+            Check(answer == null && h.pieces.Count == 1 && h.pieces[0] == full && full.things[0].amount == 3 && life.Freight.Find(heavy.id) == null, "and it is the same one when it stands again: " + answer);
         }
 
         private static void HarbourRange()
@@ -315,10 +330,10 @@ namespace CityGame.Housing.EditorTools
             r.rig.desk = DeskKind.Wholesale;
             long price = r.World.HarbourPrice(FurnitureBook.Of("f_stool"));
             Check(price == 2400 && r.World.HarbourPrice(FurnitureBook.Of("f_sofa")) == 0, "the harbour sells plain things, dearer than they are worth: " + price);
-            string answer = r.rig.Choose(Bob, "harbourhome:f_stool", "Take the box along");
+            string answer = r.rig.Choose(Bob, "harbourhome:f_stool", "Take the crate along");
             Check(r.Bank(Bob) == 100000 - price && life.Freight.CarriedBy(2)?.item == "f_stool", "for everybody: " + answer);
             life.Freight.PutDown(life.Player(Bob));
-            r.rig.Choose(Bob, "harbourhome:f_sofa", "Take the box along");
+            r.rig.Choose(Bob, "harbourhome:f_sofa", "Take the crate along");
             Check(r.Bank(Bob) == 100000 - price && life.Freight.CarriedBy(2) == null, "but no sofas");
             r.rig.desk = null;
             Check(r.rig.Read(Bob, "harbourhome").StartsWith("(closed)", StringComparison.Ordinal), "only at the harbour");
@@ -370,9 +385,9 @@ namespace CityGame.Housing.EditorTools
             InHall(r, Bob, c, FittingKind.Showroom);
             InHall(r, Cor, c, FittingKind.Showroom);
             string key = KeyOf(c, FittingKind.Showroom);
-            r.rig.Choose(Bob, key, "Take the box along");
+            r.rig.Choose(Bob, key, "Take the crate along");
             r.rig.Choose(Bob, key, "Have it brought");
-            r.rig.Choose(Cor, key, "Take the box along");
+            r.rig.Choose(Cor, key, "Take the crate along");
             life.Freight.PutDown(life.Player(Cor));
             r.rig.Choose(Cor, key, "Fetch it here");
             Check(life.Companies.OrdersOf(3).Count == 1, "Cor ordered a lamp");
@@ -392,7 +407,7 @@ namespace CityGame.Housing.EditorTools
             Check(back.rig.life.Companies.OrdersOf(3).Count == 1, "and the order still waits");
             back.rig.now = back.rig.now.AddMinutes(30);
             back.rig.Pass(6f);
-            Check(h.pieces[0].state == PieceState.Boxed, "the delivery comes after the restart");
+            Check(h.pieces.Count == 0 && CratesNow(back) == 3, "the delivery comes after the restart");
         }
     }
 }

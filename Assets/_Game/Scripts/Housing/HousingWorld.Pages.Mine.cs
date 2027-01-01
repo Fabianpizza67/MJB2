@@ -58,11 +58,11 @@ namespace CityGame.Housing
             }
             if (h.mates.Contains(player.owner))
             {
-                page.Button("Move out. What is yours goes to the storage", "leave", true);
+                page.Button("Move out. What is yours goes outside, in crates", "leave", true);
             }
             if (h.let != null && head)
             {
-                page.Button("Stop renting. Your furniture goes to the storage", "stoprent", true);
+                page.Button("Stop renting. Your furniture goes outside, in crates", "stoprent", true);
             }
             if (h.owner == player.owner)
             {
@@ -137,7 +137,7 @@ namespace CityGame.Housing
             MenuPage page = new MenuPage { title = "Offer " + h.Address, input = "Amount in euros" };
             page.text = "The town asks " + Money.Format(TypeOf(h).price_cents) + " for such a home, or " + Money.Format(TypeOf(h).rent_cents) + " rent a day. When you sell, "
                 + Rules.sale_fee_percent.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + "% of the price goes to the town. Everybody signs a contract."
-                + (h.let == null ? " Your furniture goes to the storage when it is sold or rented." : string.Empty);
+                + (h.let == null ? " Your furniture goes outside in crates when it is sold or rented." : string.Empty);
             page.Button(h.saleCents > 0 ? "For sale for " + Money.Format(h.saleCents) + ": change the price" : "Offer it for sale for this price", "typedsale");
             if (h.saleCents > 0)
             {

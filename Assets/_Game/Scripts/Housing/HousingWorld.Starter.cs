@@ -27,7 +27,7 @@ namespace CityGame.Housing
             {
                 p.starterUntil = life.Now().AddHours(Rules.starter_hours);
                 Write(change, p);
-                Say(change, account, 0, "starter", 0, "You have a new home. The town takes your starter apartment back in " + Hours(Rules.starter_hours) + "; what is in it goes to the storage.");
+                Say(change, account, 0, "starter", 0, "You have a new home. The town takes your starter apartment back in " + Hours(Rules.starter_hours) + "; what is in it comes to your door in a crate.");
             }
             else if (!elsewhere && p.starterUntil != null)
             {
@@ -60,8 +60,8 @@ namespace CityGame.Housing
                 SavedApartment starter = LivesElsewhere(p.account) ? locks?.OfOwner(p.account) : null;
                 if (starter != null)
                 {
-                    bool had = StarterToStorage(p, starter.number, change);
-                    Say(change, p.account, 0, "starter", 0, "The town took your starter apartment back." + (had ? " What was in it is in the storage of the town." : string.Empty));
+                    bool had = EmptyStarter(p, change);
+                    Say(change, p.account, 0, "starter", 0, "The town took your starter apartment back." + (had ? " What was in it is " + Outside(p.account) + "." : string.Empty));
                 }
                 Write(change, p);
                 life.Store(change);

@@ -101,22 +101,10 @@ namespace CityGame.Housing
                 page.Button("Furniture that you ordered", "go myfurniture");
             }
             page.Button("Loans and your score (" + person.score + ")", "go homebank");
-            List<HomePiece> stored = StoredBy(player.owner);
-            if (stored.Count > 0)
+            string crates = life.Freight.WhereText(player.owner);
+            if (crates != null)
             {
-                string fee = person.storeOwed ? ", " + Money.Format(Rules.storage_fee_cents) : string.Empty;
-                page.Line(stored.Count + " of your things wait in the storage of the town.");
-                for (int i = 0; i < mine.Count; i++)
-                {
-                    if (mine[i].Lives(player.owner))
-                    {
-                        page.Button("Bring them to " + mine[i].Address + fee, "fetch " + mine[i].number);
-                    }
-                }
-                if (mine.Count == 0 && stored.Exists(p => p.HasThings))
-                {
-                    page.Button("Bring what is in the boxes to your apartment" + fee, "fetch 0");
-                }
+                page.Line(crates);
             }
             if (notes.TryGetValue(player.owner, out List<Note> list))
             {
@@ -147,8 +135,7 @@ namespace CityGame.Housing
                 Request r = viewers.Find(v => v.account == n && Look(v.number) is Home home && Hosts(home).Contains(player.owner));
                 return r != null ? Admit(player, Look(r.number), n) : "They are not waiting any more.";
             }
-            n = NumberAfter(act, "fetch");
-            return n >= 0 ? Fetch(player, (int)n) : Go(act);
+            return Go(act);
         }
 
         // ---------------------------------------------------------------- finding a home

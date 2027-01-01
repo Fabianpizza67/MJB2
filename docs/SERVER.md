@@ -416,7 +416,7 @@ Rent and wages are paid at midnight Dutch time, also for the days a server was o
 |---|---|---|
 | `founding_cents`, `most_per_player` | 5000, 0 | price and number of companies of one player; 0 = as many as they like |
 | `tax_percent` | 5 | sales tax in every sale; it goes to the account of the town. `salestax` and F10 "Town rules" change it for good |
-| `rent_per_day_cents`, `rent_unpaid_days`, `storage_fee_cents` | 2000, 3, 2500 | rent, days until a shop is closed, price of getting the goods back |
+| `rent_per_day_cents`, `rent_unpaid_days` | 2000, 3 | rent, days until a shop is closed; the goods then stand in crates at the door of the owner |
 | `shelf_cents`, `register_cents`, `crate_cents`, `sign_cents`, `key_copy_cents` | 4000, 6000, 2500, 3000, 1000 | prices at the locksmith and hardware shop |
 | `shelf_place_amount`, `crate_place_amount`, `max_price_cents` | 40, 100, 100000 | things in one place, highest price |
 | `wholesale_percent` | 50 | part of the supermarket price |
@@ -535,7 +535,7 @@ The same is in F10 (tab "Homes") and, for looking, pausing and going on, under "
 | `sale_fee_percent`, `buy_back_percent` | 5, 70 | for the town at a sale between players; what the town pays for a home |
 | `most_owned`, `most_rented_out`, `most_mates`, `most_price_percent` | 4, 3, 3, 1000 | limits per player and per home; the highest price in percent of what the town asks |
 | `notice_days`, `viewing_minutes`, `visit_after_minutes`, `visit_minutes` | 3, 5, 60, 30 | ending a rent, viewings and visits of the landlord |
-| `starter_hours`, `storage_fee_cents` | 24, 1500 | when the starter apartment goes back; getting things out of the storage |
+| `starter_hours` | 24 | when the starter apartment goes back |
 | `loan_down_percent`, `loan_interest_percent`, `loan_days`, `loan_base_cents`, `loan_income_days` | 10, 5, 180, 150000, 60 | home loans |
 | `score_start`, `score_day`, `score_late`, `score_seized` | 600, 2, 25, 120 | the credit score |
 | `unpaid_days` | 2 | a home is lost at the midnight after this many unpaid days |
@@ -546,7 +546,7 @@ The same is in F10 (tab "Homes") and, for looking, pausing and going on, under "
 ### Furniture companies
 
 Numbers in the block `furniture`: `workbench_cents` (18000), `showroom_cents` (8000), the seconds of a step (`saw`, `weld` and `assemble_seconds`), `star2_points` and `star3_points` (2 and 2.7, the average of the steps, 3 is perfect), `showroom_amount` (3 on one place),
-`material_items` (20 pieces of wood or metal in one crate), `most_orders_company` and `most_orders_customer` (20, 5), `order_hours` (72, then the money goes back), `pickup_hours` (168, then it goes to the storage), `most_boxes` (12 boxes of one person outside),
+`material_items` (20 pieces of wood or metal in one crate), `most_orders_company` and `most_orders_customer` (20, 5), `order_hours` (72, then the money goes back), `pickup_hours` (168, then it is brought to the front door of the customer),
 `harbour_percent` (160), `delivery_cents` (1500) and `delivery_minutes` (10). What wood and metal cost is in the block `goods`. The designs are in `Resources/Furniture/Designs.json` and belong to the game.
 
 ### Police of the town: how long a chase lasts
@@ -592,6 +592,10 @@ Numbers are in the block `tv` of `life.config.json` (an older file without it us
 - **Connection.** A busy show with four people, a car and somebody who talks costs 7 KB a second for each viewer, so 73 KB a second for ten. An approved video is sent once to everybody near a television that plays it: 400 KB a second for one player, 2000 KB a second for all together (16 Mbit). Lower `video_all_kb_per_second` when the upload of the VM is small.
 - **Backups.** The nightly backup also has `recordings`: one copy of each, not seven. A recording that is deleted in the game goes from there after 7 days. Web videos are not in it, because a rejected one has to be gone at once; after losing the disk an admin fetches them again. `restore-backup.sh` puts recordings back that are missing. The VM has this script since build 33; the one before is `/var/backups/cityserver/cityserver-backup.before-build33`.
 - **Terms.** The rules text says that broadcasts and recordings include voices (`GameVersion.Rules` 2), so everybody has to accept it once more at the next login.
+
+### Going back to before build 34
+
+Restore the database backup from before the update, with the old program. At its first start build 34 turns everything that is in storage into crates (see "Storage became crates" in the log), and an older program does not know where those are: it would show the goods of companies, farms and homes as gone.
 
 ### Going back to before build 33
 

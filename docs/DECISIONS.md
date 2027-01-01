@@ -4240,3 +4240,13 @@ Real crates, deliveries at the door, build mode. Made while unattended.
 - **Closing, losing the building or a market stall**: the goods go to the front door of the owner, without the old fee of 25 euro. A company that goes bankrupt sells its crates in the auction. A company that stops leaves its crates to the owner.
 - **Goods for your pockets**: the page of your own crate has "take 1" and "as many as fit". Spoiled food has "throw it away".
 - **The change from before** happens once, at the first start, in one stored change, with a mark in `town_rules` (`storage_is_crates`). Stored goods of companies, of racks and of farm gates become crates. Nothing is thrown away, and a second start does nothing.
+
+### Part 2 - Deliveries and storage: homes
+- **Furniture in a crate** is one crate for one piece. Packing a piece puts it in your arms at once. It keeps its colours, picture and what is in it. A camera forgets its televisions when it is packed.
+- **Home deliveries** still take their minutes, and then stand in a crate outside the front door of that home.
+- **The storage of the town is gone, and so is its fee** (15 euro). Who moves out, loses a home or is no longer a housemate finds everything in crates: at the front door of the home where they live now, else outside the home that they left.
+- **A crate with a closet or a moving box in it** can be opened by its owner: take things out without putting it down in a home first. An empty moving box disappears.
+- **A table with things on it is not packed**: take those away first. Moving the table still takes them along. When a shelf of a shop goes, what stood on it goes in a crate in the same room.
+- **Placing from a crate**: nothing changes until the place is chosen and the server agrees, so cancelling leaves the crate in your arms.
+- **Closets, fridges and the box in the starter apartment keep their storage**, as asked.
+- **The change from before**, in the same single step as the company goods: everything in the storage of the town and everything still in its box in a home becomes crates at the front door. Deliveries on their way just arrive.

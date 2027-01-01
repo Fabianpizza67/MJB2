@@ -46,27 +46,18 @@ namespace CityGame.Housing
             MenuPage page = new MenuPage { title = "Furniture at " + h.Address };
             int most = MostPieces(h);
             bool work = HomeBook.IsWork(h.number);
-            page.text = h.pieces.Count + " of at most " + most + " pieces. Furniture is sold by furniture companies, in the Meubelhal and at the harbour." + (work ? " What you bring stays yours." : string.Empty);
-            int stored = work ? StoredBy(player.owner).Count : 0;
-            if (stored > 0)
-            {
-                page.Button("Bring your " + stored + " things from the storage of the town here" + (PersonOf(player.owner).storeOwed ? ", " + Economy.Money.Format(Rules.storage_fee_cents) : string.Empty), "fetch");
-            }
+            page.text = PlacedIn(h) + " of at most " + most + " pieces. Furniture is sold by furniture companies, in the Meubelhal and at the harbour." + (work ? " What you bring stays yours." : string.Empty);
             if (CanUnpack(player) == null)
             {
-                page.Button("Unpack the " + FurnitureBook.NameOf(life.Freight.CarriedBy(player.owner).item).ToLowerInvariant() + " that you carry", "unpack");
+                page.Button("Put down the " + FurnitureBook.NameOf(life.Freight.CarriedBy(player.owner).item).ToLowerInvariant() + " that you carry", "unpack");
             }
-            for (int pass = 0; pass < 2; pass++)
+            for (int i = 0; i < h.pieces.Count; i++)
             {
-                for (int i = 0; i < h.pieces.Count; i++)
+                HomePiece p = h.pieces[i];
+                if (p.state == PieceState.Placed)
                 {
-                    HomePiece p = h.pieces[i];
-                    if (p.state == PieceState.Placed != (pass == 1) || p.state == PieceState.Coming)
-                    {
-                        continue;
-                    }
                     string name = FurnitureBook.NameOf(p.item) + (p.owner != player.owner ? ", of " + life.NameOf(p.owner) : string.Empty);
-                    page.Item((pass == 0 ? "Put down: " : "Move or pack: ") + name + (pass == 1 ? " (" + WhereIn(h, p) + ")" : string.Empty), "go own:" + p.id, Items.Find(p.item));
+                    page.Item("Move or pack: " + name + " (" + WhereIn(h, p) + ")", "go own:" + p.id, Items.Find(p.item));
                 }
             }
             foreach (HomePiece p in h.pieces)
@@ -87,7 +78,7 @@ namespace CityGame.Housing
 
         private string FurnishAct(LifePlayer player, Home h, string act)
         {
-            return act == "unpack" ? Unpack(player) : act == "fetch" && HomeBook.IsWork(h.number) ? Fetch(player, h.number) : Go(act);
+            return act == "unpack" ? Unpack(player) : Go(act);
         }
 
         // ---------------------------------------------------------------- one piece: "own:<id>"
@@ -104,7 +95,7 @@ namespace CityGame.Housing
             page.Button(p.state == PieceState.Placed ? "Put it somewhere else" : "Put it down", "place");
             if (p.state == PieceState.Placed)
             {
-                page.Button("Pack it in its box", "pack");
+                page.Button("Pack it in a crate and pick that up", "pack");
                 CameraRows(p, d, page);
                 PaintRows(p, d, page);
                 if (ShowsPicture(p))
@@ -112,7 +103,7 @@ namespace CityGame.Housing
                     page.Button(p.picture == 0 ? "Put one of your pictures on it" : "Another picture on it", "go piecepicture:" + p.id);
                 }
             }
-            BoxRows(player, p, page);
+            BoxRows(p, page);
             return page.Button("Back", "go furnish:" + p.number);
         }
 
@@ -125,39 +116,28 @@ namespace CityGame.Housing
                     PlacingWanted?.Invoke(player.client, p);
                     return WhereText(FurnitureBook.Of(p.item));
                 case "pack": return PackIn(player, p);
-                default: return BoxAct(player, p, act) ?? Go(act);
+                case "throw": return Throw(player, p);
+                default: return Go(act);
             }
         }
 
+        /// <summary>A piece goes in a crate, in the arms of who packs it. It keeps its colours and what is in it.</summary>
         private string PackIn(LifePlayer player, HomePiece p)
         {
-            string no = MayMove(player, p) ?? (p.state != PieceState.Placed ? "It is packed already." : HomeSeats.InUse(p) ? "Somebody sits on it." : p.only != 0 && p.only != player.owner ? "This is the private closet of " + life.NameOf(p.only) + "." : null);
+            string no = MayMove(player, p) ?? (p.state != PieceState.Placed ? "It is packed already." : HomeSeats.InUse(p) ? "Somebody sits on it." : p.only != 0 && p.only != player.owner ? "This is the private closet of " + life.NameOf(p.only) + "."
+                : OnTopOf(p).Count > 0 ? "Take away what stands on it first." : life.Freight.WhyNoBox(player));
             if (no != null)
             {
                 return no;
             }
+            int number = p.number;
+            bool things = p.HasThings;
             LifeChange change = new LifeChange();
-            int more = TakeOff(p, change);
-            p.state = PieceState.Boxed;
-            p.tune = 0;
-            Write(change, p);
+            life.Freight.GiveBox(player, p.item, 1, 0, change, Pack(p, change), p.owner);
             life.Store(change);
-            PiecesChanged?.Invoke(p.number);
-            life.GoTo("furnish:" + p.number);
-            return "It is in its box" + (p.HasThings ? ", with everything that was in it." : ".") + (more > 0 ? " What stood on it is in its own boxes." : string.Empty);
-        }
-
-        /// <summary>What stands on a piece goes in its boxes. How many that were.</summary>
-        private int TakeOff(HomePiece host, LifeChange change)
-        {
-            List<HomePiece> on = OnTopOf(host);
-            for (int i = 0; i < on.Count; i++)
-            {
-                on[i].state = PieceState.Boxed;
-                on[i].tune = 0;
-                Write(change, on[i]);
-            }
-            return on.Count;
+            TellRooms();
+            life.GoTo(string.Empty);
+            return "You carry it in a crate now" + (things ? ", with everything that was in it." : ".");
         }
 
         private List<HomePiece> OnTopOf(HomePiece host)
@@ -182,7 +162,10 @@ namespace CityGame.Housing
             return Place(client, id, x, 0f, z, turn);
         }
 
-        /// <summary>A player says where a piece goes. Everything is checked again. What stands on it goes along. Null when it was done.</summary>
+        /// <summary>
+        /// A player says where a piece goes, or what is in the crate that they carry: then the number is that of the crate, below zero. Everything is checked
+        /// again. What stands on it goes along. Null when it was done.
+        /// </summary>
         public string Place(ulong client, long id, float x, float y, float z, int turn)
         {
             LifePlayer player = life.Player(client);
@@ -190,6 +173,10 @@ namespace CityGame.Housing
             if (player == null)
             {
                 return null;
+            }
+            if (id < 0)
+            {
+                return PlaceCrate(player, -id, x, y, z, turn);
             }
             string no = MayMove(player, p);
             if (no != null)

@@ -317,7 +317,7 @@ namespace CityGame.Companies
             return "Sent. " + Money.Format(o.price) + " came in.";
         }
 
-        /// <summary>Orders that took too long go back; finished ones that nobody fetched, or of a company without a showroom, go to the storage of the town.</summary>
+        /// <summary>Orders that took too long go back; finished ones that nobody fetched, or of a company without a showroom, go in a crate to the front door of the customer.</summary>
         private void FurnitureSecond()
         {
             furnitureIn -= 1f;
@@ -345,9 +345,10 @@ namespace CityGame.Companies
                 }
                 LifeChange change = new LifeChange();
                 Drop(change, o);
-                life.Housing.KeepFor(o.customer, o.item, change);
+                CityGame.Freight.CrateDoor door = life.Freight.DoorOf(o.customer);
+                life.Freight.Deliver(change, door, 0, o.customer, o.item, 1, 0, true);
                 life.Store(change);
-                life.TellOwner(o.customer, "Your " + FurnitureBook.NameOf(o.item).ToLowerInvariant() + " waits in the storage of the town now.");
+                life.TellOwner(o.customer, "Your " + FurnitureBook.NameOf(o.item).ToLowerInvariant() + " stands in a crate outside " + door.name + " now.");
             }
         }
     }

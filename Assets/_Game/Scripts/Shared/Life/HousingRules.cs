@@ -81,7 +81,6 @@ namespace CityGame.Life
 
         /// <summary>Of what a seized or returned home is worth, this part goes to the loan and the rest back to who had it.</summary>
         [Rule(0d, 90d, "Homes: percent of the worth that the town gives for a home that comes back")] public float buy_back_percent = 70f;
-        public int storage_fee_cents = 1500;
 
         public int paint_cents = 4000;
         public int paper_cents = 6000;
@@ -150,7 +149,6 @@ namespace CityGame.Life
             score_seized = Mathf.Clamp(score_seized, 0, 550);
             unpaid_days = Mathf.Clamp(unpaid_days, 1, 60);
             buy_back_percent = Mathf.Clamp(buy_back_percent, 0f, 90f);
-            storage_fee_cents = Mathf.Clamp(storage_fee_cents, 0, 10000000);
             paint_cents = Mathf.Clamp(paint_cents, 0, 10000000);
             paper_cents = Mathf.Clamp(paper_cents, 0, 10000000);
             floor_cents = Mathf.Clamp(floor_cents, 0, 10000000);

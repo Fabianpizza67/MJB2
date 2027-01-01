@@ -38,7 +38,7 @@ namespace CityGame.Housing
 
         private string WhyNoCamera(Home h, HomePiece p, FurnitureDesign d)
         {
-            return d.kind == "camera" && p.state != PieceState.Placed && PlacedOf(h, "camera").Count >= Trade.most_cameras ? "At most " + Trade.most_cameras + " cameras can hang here." : null;
+            return d.kind == "camera" && p?.state != PieceState.Placed && PlacedOf(h, "camera").Count >= Trade.most_cameras ? "At most " + Trade.most_cameras + " cameras can hang here." : null;
         }
 
         private static void CameraRows(HomePiece p, FurnitureDesign d, MenuPage page)

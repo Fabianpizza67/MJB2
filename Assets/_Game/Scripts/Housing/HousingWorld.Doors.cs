@@ -299,7 +299,7 @@ namespace CityGame.Housing
             return null;
         }
 
-        /// <summary>A roommate goes, by choice or because the head of the home says so. What is theirs goes to the storage.</summary>
+        /// <summary>A roommate goes, by choice or because the head of the home says so. What is theirs goes in crates to their door.</summary>
         private string MoveOut(Home h, long account, string why)
         {
             if (!h.mates.Remove(account))
@@ -313,13 +313,14 @@ namespace CityGame.Housing
                 HomePiece p = h.pieces[i];
                 if (p.owner == account)
                 {
-                    ToStorage(p, change);
+                    Out(p, change, h.number);
                 }
                 else if (p.only == account)
                 {
-                    BoxUp(p, change);
+                    BoxUp(p, change, h.number);
                 }
             }
+            life.Freight.HomeLeft(change, h.number, account);
             CheckStarter(account, change);
             Say(change, account, h.number, "mate", 0, why);
             life.Store(change);

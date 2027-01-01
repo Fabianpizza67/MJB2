@@ -15,8 +15,8 @@ namespace CityGame.Life
         private void HelpClothesShop(MenuPage page)
         {
             ClothesRules clothes = config.clothes;
-            page.Line("1. Start a company of the kind \"Clothing shop\" at the town hall and rent a building. The first clothes rack, the register and a storage crate come with it.");
-            page.Line("2. Buy clothes at the wholesale desk in the harbour office: choose the kind and the colour. A crate has " + clothes.crate_pieces + " of the same, for about " + Whole(clothes.import_percent)
+            page.Line("1. Start a company of the kind \"Clothing shop\" at the town hall and rent a building. The first clothes rack and the register come with it.");
+            page.Line("2. Buy clothes at the wholesale desk in the harbour office: choose the kind and the colour. It comes in crates outside your front door. One has " + clothes.crate_pieces + " of the same, for about " + Whole(clothes.import_percent)
                 + "% of what town people pay. Only clothing shops can buy them.");
             page.Line("3. Press {Player/Interact} at the rack to hang them up, and set a price for each colour, or for all colours of a kind at once.");
             page.Line("4. The locksmith sells more: a rack (" + Euro(clothes.rack_cents) + "), a mannequin (" + Euro(clothes.mannequin_cents) + "), a fitting room (" + Euro(clothes.fitting_room_cents)
@@ -28,11 +28,11 @@ namespace CityGame.Life
 
         private void HelpGrocery(MenuPage page)
         {
-            page.Line("1. Start a company of the kind \"Grocery shop\" at the town hall and rent a building. The first shelf, the register and a storage crate come with it.");
+            page.Line("1. Start a company of the kind \"Grocery shop\" at the town hall and rent a building. The first shelf and the register come with it.");
             page.Line("2. Buy goods by the crate at the wholesale desk in the harbour office. Only grocery shops get the special things: rice, pasta, olive oil, spices, chocolate, vanilla, saffron, truffles and snacks. "
                 + "Restaurants need them for their best dishes, so offer them to other companies too.");
             page.Line("3. Order fresh fruit, vegetables, eggs and milk from farms of players in the Freight app. Things with 2 or 3 stars make better dishes, and people pay more for them.");
-            page.Line("4. Press {Player/Interact} at a shelf to fill it from the storage crates or your pockets, and set the price. It is on the tag at once.");
+            page.Line("4. Press {Player/Interact} at a shelf to fill it from the crates in or outside the building, or from your pockets, and set the price. It is on the tag at once.");
             page.Line("5. The supermarket of the town asks " + Whole(config.shops.supermarket_food_percent) + "% of the normal price for food. You can easily be cheaper. Town people never pay more than the normal price.");
             CounterRows(page);
             page.Line("Fresh food goes off. A fridge from the locksmith keeps it good " + config.goods.fridge_factor.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + " times longer.");
@@ -43,7 +43,7 @@ namespace CityGame.Life
         {
             page.Line("Customers can only pay when somebody is at the counter: you, a player who is at work there, or town workers. Or buy a self-checkout: scanning takes "
                 + config.company.scan_seconds.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + " seconds for each thing, and it only takes bank cards.");
-            page.Line("Going away? Hire town workers in the Company app. They fill the empty places from the storage crates and help customers. You only pay for the time they work. Fewer customers come while nobody of the company is online.");
+            page.Line("Going away? Hire town workers in the Company app. They fill the empty places from the crates in or outside the building and help customers. You only pay for the time they work. Fewer customers come while nobody of the company is online.");
         }
     }
 }

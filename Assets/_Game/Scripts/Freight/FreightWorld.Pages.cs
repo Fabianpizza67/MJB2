@@ -17,7 +17,7 @@ namespace CityGame.Freight
             life.AddMenu("freight", null, (p, a) => HomePage(p), (p, a, act, t) => HomeAct(p, act));
             life.AddMenu("pack", null, (p, a) => PackPage(p), (p, a, act, t) => PackAct(p, act, t));
             life.AddMenu("cargo", null, (p, a) => CargoPage(p), (p, a, act, t) => act.StartsWith("take ", StringComparison.Ordinal) ? Unload(p, Number(act, 5)) : Go("freight"));
-            life.AddMenu("crate", null, CratePage, (p, a, act, t) => act == "pick" ? PickFrom(p, Number(a, 0)) : act == "bin" ? Bin(p, Number(a, 0)) : act == "one" || act == "all" ? Grab(p, Number(a, 0), act == "one" ? 1 : int.MaxValue) : Go(string.Empty));
+            life.AddMenu("crate", null, CratePage, (p, a, act, t) => act == "pick" ? PickFrom(p, Number(a, 0)) : act.StartsWith("thing ", StringComparison.Ordinal) ? FromCrate(p, Find(Number(a, 0)), act) : act == "bin" ? Bin(p, Number(a, 0)) : act == "one" || act == "all" ? Grab(p, Number(a, 0), act == "one" ? 1 : int.MaxValue) : Go(string.Empty));
         }
 
         /// <summary>With the crate in the arms the page has nothing more to say, and while it is open G would not put the crate down.</summary>
@@ -26,6 +26,14 @@ namespace CityGame.Freight
             string answer = PickUp(player, id);
             Crate c = Find(id);
             return c != null && c.place == CratePlace.Carried && c.holder == player.owner ? Said(answer) : answer;
+        }
+
+        /// <summary>Something out of a closet or a moving box that is packed: in the own arms, or an own crate that stands close by.</summary>
+        private string FromCrate(LifePlayer player, Crate c, string act)
+        {
+            Vector3? here = life.Where(player.client);
+            bool mine = c != null && here.HasValue && (c.place == CratePlace.Carried ? c.holder == player.owner : c.place == CratePlace.Ground && ClaimOf(player, c) == CrateClaim.Own && (here.Value - c.at).sqrMagnitude < ItemService.DropReach * ItemService.DropReach);
+            return mine ? life.Blocked(player.client) ?? life.Housing.TakeCrated(player, c, act) : "It is not here.";
         }
 
         private string Said(string answer)
@@ -91,8 +99,9 @@ namespace CityGame.Freight
                 page.Button("Put it down", "down");
                 if (life.Housing.CanUnpack(player) == null)
                 {
-                    page.Button("Unpack it here", "unpack");
+                    page.Button("Unpack it and choose a place", "unpack");
                 }
+                life.Housing.CratedRows(page, mine.piece);
                 if (!Items.Find(mine.item).big)
                 {
                     page.Button("Break it open and fill your pockets", "open", true);
@@ -154,6 +163,7 @@ namespace CityGame.Freight
                 case "deliveries": return Go(act);
                 default:
                     return act.StartsWith("pick ", StringComparison.Ordinal) ? PickUp(player, Number(act, 5))
+                        : act.StartsWith("thing ", StringComparison.Ordinal) ? FromCrate(player, CarriedBy(player.owner), act)
                         : act.StartsWith("trade ", StringComparison.Ordinal) ? Go("cotrade:" + act.Substring(6))
                         : act.StartsWith("buy ", StringComparison.Ordinal) ? Go("cobuy:" + act.Substring(4)) : null;
             }
@@ -267,6 +277,10 @@ namespace CityGame.Freight
             {
                 page.Button("Take 1 in your pockets", "one");
                 page.Button("Take as many as fit in your pockets", "all");
+            }
+            if (claim == CrateClaim.Own)
+            {
+                life.Housing.CratedRows(page, c.piece);
             }
             if (c.item == Items.Spoiled && claim == CrateClaim.Own && MayGrab(player, c))
             {

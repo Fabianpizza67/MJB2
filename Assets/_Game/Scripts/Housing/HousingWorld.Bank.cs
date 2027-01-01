@@ -63,7 +63,7 @@ namespace CityGame.Housing
                 if (l.late >= Rules.unpaid_days)
                 {
                     Score(p, -Rules.score_seized, change);
-                    EndLet(h, "You lost " + h.Address + ": the rent was not paid for " + l.late + " days. What stood in it is in the storage of the town.", change);
+                    EndLet(h, "You lost " + h.Address + ": the rent was not paid for " + l.late + " days. What stood in it is " + Outside(l.tenant, h.number) + ".", change);
                     return;
                 }
                 l.owed += l.rent * days - MatesPay(h, days, change);
@@ -330,7 +330,7 @@ namespace CityGame.Housing
             h.agent = 0;
             h.since = life.Now();
             Write(change, h);
-            Say(change, owner, h.number, "lost", worth, why + " You got " + Money.Format(worth) + "." + (h.let == null ? " What stood in it is in the storage of the town." : string.Empty));
+            Say(change, owner, h.number, "lost", worth, why + " You got " + Money.Format(worth) + "." + (h.let == null ? " What stood in it is " + Outside(owner, h.number) + "." : string.Empty));
             CheckStarter(owner, change);
             life.Store(change);
             if (h.let == null)

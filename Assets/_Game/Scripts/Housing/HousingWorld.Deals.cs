@@ -185,7 +185,7 @@ namespace CityGame.Housing
                     + "\n3. " + (d.paintOk ? "The tenant may paint, put up wallpaper and change the floors." : "The tenant may not paint, put up wallpaper or change the floors without asking the landlord.")
                     + "\n4. " + (d.access == LandlordAccess.Never ? "The landlord has no key and does not come in." : d.access == LandlordAccess.Always ? "The landlord has no key, but may come in at any time."
                         : "The landlord has no key. The landlord may come in for a visit that is announced " + Minutes(Rules.visit_after_minutes) + " before.")
-                    + "\n5. After " + Rules.unpaid_days + " days without paying, the tenant loses the home. What stands in it goes to the storage of the town."
+                    + "\n5. After " + Rules.unpaid_days + " days without paying, the tenant loses the home. What stands in it goes outside the front door, in crates."
                     + "\n6. The tenant can leave on any day. " + (d.owner == 0 ? "The town does not end this agreement." : "The landlord can end this agreement with " + Rules.notice_days + " days of notice.")
                     + "\n\nThe town does what is written here as soon as everybody signed.";
             }
@@ -320,13 +320,14 @@ namespace CityGame.Housing
             return null;
         }
 
-        /// <summary>Everything that stands in a home goes to the storage of its owners, and the roommates go. For a home that gets other people.</summary>
+        /// <summary>Everything that stands in a home goes in crates to the front door of its owners, and the roommates go. For a home that gets other people.</summary>
         private void Clear(Home h, LifeChange change)
         {
             for (int i = h.pieces.Count - 1; i >= 0; i--)
             {
-                ToStorage(h.pieces[i], change);
+                Out(h.pieces[i], change, h.number);
             }
+            life.Freight.HomeLeft(change, h.number);
             for (int i = 0; i < h.mates.Count; i++)
             {
                 change.Delete(HousingTables.Mates, h.number, h.mates[i]);
@@ -382,7 +383,7 @@ namespace CityGame.Housing
             left.Clear();
             for (int i = 0; i < gone.Count; i++)
             {
-                life.TellOwner(gone[i], "You do not live at " + h.Address + " any more. What was yours is in the storage of the town.");
+                life.TellOwner(gone[i], "You do not live at " + h.Address + " any more. What was yours stands " + Outside(gone[i], h.number) + ".");
                 BackToStarter(gone[i]);
             }
         }

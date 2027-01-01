@@ -7,13 +7,13 @@ namespace CityGame.Housing
     /// <summary>What crates need to know about homes: whose door it is, who may take something there, and the pieces of furniture that are packed in them.</summary>
     public sealed partial class HousingWorld
     {
-        /// <summary>The home whose front door somebody uses: their own or rented one first, then one that they share, then their starter apartment. 0 for none.</summary>
-        public int DoorNumberOf(long account)
+        /// <summary>The home whose front door somebody uses: their own or rented one first, then one that they share, then their starter apartment. 0 for none. Without the one that they are leaving.</summary>
+        public int DoorNumberOf(long account, int except = 0)
         {
             int best = 0;
             foreach (Home h in homes.Values)
             {
-                if (h.Lives(account) && (best == 0 || h.Head == account))
+                if (h.number != except && h.Lives(account) && (best == 0 || h.Head == account))
                 {
                     best = h.number;
                     if (h.Head == account)

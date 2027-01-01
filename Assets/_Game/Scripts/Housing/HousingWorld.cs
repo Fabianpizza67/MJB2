@@ -62,7 +62,7 @@ namespace CityGame.Housing
             }
             foreach (LifeRow r in data.Rows(HousingTables.People))
             {
-                persons[r.Long(0)] = new HomePerson { account = r.Long(0), score = r.Int(1), starterUntil = r.Time(2), paused = r.Bool(3), storeOwed = r.Bool(4) };
+                persons[r.Long(0)] = new HomePerson { account = r.Long(0), score = r.Int(1), starterUntil = r.Time(2), paused = r.Bool(3) };
             }
             foreach (LifeRow r in data.Rows(HousingTables.Income))
             {
@@ -293,7 +293,7 @@ namespace CityGame.Housing
 
         private static void Write(LifeChange change, HomePerson p)
         {
-            change.Write(HousingTables.People, p.account, p.score, p.starterUntil, p.paused, p.storeOwed);
+            change.Write(HousingTables.People, p.account, p.score, p.starterUntil, p.paused, false);
         }
 
         /// <summary>Everybody who has something to do with a home sees it anew, and so does the street.</summary>

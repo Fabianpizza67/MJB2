@@ -27,7 +27,7 @@ namespace CityGame.Housing
                 return p.owner == player.owner && life.CanReach(player.client, DeskKind.FlatInside) && IsInside(player, p.number);
             }
             Vector3? at = life.Where(player.client);
-            return at.HasValue && p.number != Storage && p.state == PieceState.Placed && IsInside(player, p.number) && Flat(at.Value - PlaceOf(p)) < PieceMetres * PieceMetres;
+            return at.HasValue && p.number != Packed && p.state == PieceState.Placed && IsInside(player, p.number) && Flat(at.Value - PlaceOf(p)) < PieceMetres * PieceMetres;
         }
 
         private static float Flat(Vector3 way)

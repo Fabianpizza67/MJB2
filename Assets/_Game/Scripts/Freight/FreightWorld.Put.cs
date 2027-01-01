@@ -155,8 +155,46 @@ namespace CityGame.Freight
         /// <summary>The front door of a person: of their home, else of the block with their starter apartment, else of the town hall.</summary>
         public CrateDoor DoorOf(long person)
         {
-            int number = life.Housing.DoorNumberOf(person);
+            return DoorAfter(person, 0);
+        }
+
+        /// <summary>The same for somebody who leaves a home: without another one their things stand outside the home that they leave.</summary>
+        internal CrateDoor DoorAfter(long person, int left)
+        {
+            int number = life.Housing.DoorNumberOf(person, left);
+            number = number != 0 ? number : left;
             return number != 0 ? CrateSpots.Of(number) : CrateSpots.OfKind("hall", "the town hall");
+        }
+
+        /// <summary>People leave a home: crates that stand in it go outside, each to the door of whose it is. For everybody, or for one of them.</summary>
+        internal void HomeLeft(LifeChange change, int number, long person = 0)
+        {
+            CrateDoor door = CrateSpots.Of(number);
+            List<Crate> inside = new List<Crate>(Near(door.Place, 60f));
+            for (int i = 0; i < inside.Count; i++)
+            {
+                Crate c = inside[i];
+                long owner = OwnerOf(c);
+                if (c.inside == number && (person == 0 || owner == person))
+                {
+                    Company company = owner == 0 ? Companies.Find(c.company) : null;
+                    ToDoor(change, c, owner != 0 ? DoorAfter(owner, number) : company != null ? DoorOf(company) : door, true);
+                }
+            }
+        }
+
+        /// <summary>Something that lost its place in the room of a company: a crate in the same room when there is a free place, else outside the door.</summary>
+        internal void SetAside(LifeChange change, in CrateDoor door, IReadOnlyList<Fitting> fittings, long owner, string item, long piece)
+        {
+            if (!CrateSpots.Inside(door, fittings, life.Housing.PiecesAt(door.number), Near(door.Place, 60f), IsFlat(item) ? CrateSpots.FlatTall : CrateSpots.Tall, out Vector3 spot))
+            {
+                Deliver(change, door, 0, owner, item, 1, 0, true, piece);
+                return;
+            }
+            Crate c = Make(change, item, 1, 0, 0, -owner, CratePlace.Ground, 0, spot, door.Yaw);
+            c.piece = piece;
+            Write(change, c);
+            CrateChanged?.Invoke(c.id, c);
         }
 
         /// <summary>Where a company gets its goods: its building, else its first field, else the front door of its owner.</summary>
