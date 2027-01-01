@@ -10,7 +10,7 @@ namespace CityGame.Net
         public const int Protocol = 35;
 
         /// <summary>Raise this by one for every update that is published (see docs/UPDATES.md). Game and server may have different ones.</summary>
-        public const int PublishedBuild = 32;
+        public const int PublishedBuild = 33;
 
 #if CITY_UPDATE_TEST
         /// <summary>A client that says it is older than everything, for trying out the update.</summary>

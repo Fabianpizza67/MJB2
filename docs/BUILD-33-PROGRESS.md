@@ -11,5 +11,3 @@ Television of players. Protocol 35, migration 047. Nothing is published or deplo
 Not done on purpose: publishing, deploying, the build number and release notes. Those belong to publishing
 
 Where things are: rules and tables `Shared/Life/TvRules.cs`; server `Tv/TvWorld.*.cs`; the picture `Tv/Scene/`; web videos `Tv/Videos/` (link, fetching, what is in the file), `Tv/TvWorld.Videos.cs`, `Tv/Scene/TvCopies.cs`, `TvFilm.cs`; the sign `Tv/UI/`; network `Life/LifeNet.Tv.cs`, `LifeNet.Videos.cs`; tests `Tv/Editor/` and `Housing/Editor/SelfTestsHousing.Cameras.cs`.
-
-**Not on GitHub yet.** The secret check stopped the commit of part 3, because a self-test had a made-up link with a name and a word before the address, which looks like a login. It is no real one. That line is different now, but the check also looks at the older commit, so this commit and the ones after it stay on this computer until the owner decides: join the two commits into one, or allow that one line.

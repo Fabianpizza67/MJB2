@@ -279,3 +279,14 @@ Release v32 and the server are live since 1 January 2027. Pictures of players, a
 - The warehouse Loods G (Loodskade 1) became the furniture store. Nobody rented it when build 32 went live.
 - Reported pictures wait in the F10 panel and in the admin app. The app needs version 1.3 for that; 1.2 keeps working, without the pictures.
 - Going back: see "Going back to before build 32" in [SERVER.md](SERVER.md).
+
+## Build 33 (protocol 35)
+
+Television of players: channels, live shows, recordings and web videos that an admin approves. There are new messages, so everybody needs the new client **and** the server has to be new: publish the clients first and deploy the server straight after.
+
+- One migration, by itself at the start of the server: `047_update_33.sql` adds five tables and one column with a fixed value to `home_pieces`. No money and no furniture changes. **Make a backup first**, like always.
+- `life.config.json` needs no change: a file without the block `tv` uses the numbers of the game. All of them are in the example file.
+- New on the disk of the server: `/var/lib/cityserver/media`, at most about 4 GB, and a copy of the recordings beside the backups. `update-server.sh` also installs the new backup script, when `backup.sh` is beside it.
+- Everybody is asked once to accept the rules again: there is a line about voices in it.
+- Web videos and reports about television wait in the F10 panel and in the admin app. The app needs version 1.4 for that; 1.3 keeps working, without television.
+- Going back: see "Going back to before build 33" in [SERVER.md](SERVER.md).
