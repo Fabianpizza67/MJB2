@@ -13,7 +13,7 @@ namespace CityGame.Player
     /// Yaw is applied to the camera immediately so looking never waits for the server;
     /// the server receives the yaw with the movement commands and rotates the body for everyone else.
     /// </summary>
-    public class PlayerView : NetworkBehaviour
+    public partial class PlayerView : NetworkBehaviour
     {
         [SerializeField] private InputActionAsset controls;
         [SerializeField] private PlayerController controller;
@@ -291,7 +291,10 @@ namespace CityGame.Player
             bool lies = Life.PlayerLife.Local != null && Life.PlayerLife.Local.Status.Stance == Characters.Animation.Stance.Down;
             lying = Mathf.MoveTowards(lying, lies ? 1f : 0f, Time.deltaTime * 2.2f);
             Vector3 eyes = lying > 0f ? Vector3.Lerp(eyePosition, new Vector3(0f, 0.34f, -0.35f), Mathf.SmoothStep(0f, 1f, lying)) : eyePosition;
-            Show(transform.TransformPoint(eyes) + controller.Glide, Quaternion.Euler(pitch, yaw, lying * 11f), walkingFov);
+            Vector3 at = transform.TransformPoint(eyes) + controller.Glide;
+            Quaternion way = Quaternion.Euler(pitch, yaw, lying * 11f);
+            FromFurniture(ref at, ref way);
+            Show(at, way, walkingFov);
         }
 
         /// <summary>0 on the feet, 1 flat on the ground.</summary>

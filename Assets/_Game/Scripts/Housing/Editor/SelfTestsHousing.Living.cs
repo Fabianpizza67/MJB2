@@ -18,6 +18,7 @@ namespace CityGame.Housing.EditorTools
             Decorating();
             Painting();
             Cameras();
+            Windows();
             Lying();
             Storing();
             Cooking();

@@ -4149,3 +4149,10 @@ The work was done in a private clone of the public files, so the user's open pro
 - **You see yourself** on a television, although your own body is never drawn for you otherwise.
 - **Visitors can switch a television on and off, but not a camera**, and only who lives or works there chooses what is shown.
 - **A camera that is packed** comes back on the same televisions when it hangs in that home again. When it leaves, it is forgotten.
+
+### The finish - Found with a real server and real clients
+- **Nothing hangs in front of a window or half in a doorway**, apart from curtains and blinds. Flat things on a wall count as in the way too, so two posters cannot hang on one place.
+- **On furniture your eyes go to the seat.** Before, you lay in bed while you still looked from beside it. On the benches outside nothing changed: you look from above your feet there.
+- **E works what you look at from a sofa** (the television, a lamp) and does not stand up as well. Looking at nothing, or walking, stands up.
+- **Repaired**: what was painted in the clothes designer was sometimes not shown until the next change, because asking whether the cloth was empty took the change away from the window.
+- **PublishedBuild stays 31** and the release notes are still those of build 31, because nothing of build 32 is published.

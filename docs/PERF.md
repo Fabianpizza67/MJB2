@@ -516,3 +516,22 @@ Build 30 and build 31 with the frame rate test, one after the other on the same 
 With the normal number of people both builds do 495 to 635 on average there, and 970 to 1230 with the RTX 4070. The differences go both ways and are not bigger than between two runs of the same build: the new clothes cost nothing that can be measured. A dressed person is still one mesh and one draw call.
 
 **Not measured:** a real i3 laptop, a MacBook Air M3, Medium, High and Ultra, and a clothing shop full of racks (about 13,800 corners with three full racks).
+
+## A full home on Low (build 32, 1 January 2027)
+
+One villa with 61 pieces of furniture (among them a disco ball, lamps, and a giant television that shows a camera), with a real server and one client. 1280 x 720 in a window, no frame limit, 6 seconds per view. The
+graphics are the ones **built into the processor** of this PC (Ryzen 7 7700X, AMD Radeon with 2 units). 74 to 84 people and about 20 cars were around outside.
+
+| Low, built-in graphics | Middle | 99% under | Draw calls | Triangles |
+|---|---|---|---|---|
+| Full, to the television with the camera | 3.8 ms | 6.2 ms | 172 | 165k |
+| Full, same view, television off | 4.4 ms | 5.7 ms | 133 | 85k |
+| Full, over the sofa | 3.3 ms | 5.9 ms | 141 | 117k |
+| Full, along the kitchen | 3.8 ms | 5.2 ms | 96 | 48k |
+| Full, bedroom | 4.5 ms | 6.1 ms | 206 | 185k |
+| Empty home, same four directions | 2.6 to 5.4 ms | 4.2 to 6.5 ms | 119 to 195 | 68k to 163k |
+
+45 frames per second is 22 ms. Full and empty differ less than two views of the same home do; the spots were not exactly the same, because furniture stood in the way. The camera draws 5 pictures a second on Low. A view of the television off is not cheaper
+than with it on, so what it costs is below what this can measure; one picture of a camera was measured apart at about 0.45 ms.
+
+**Not measured:** a real i3 laptop, a MacBook Air M3, Medium and Ultra, and many players in one full home.

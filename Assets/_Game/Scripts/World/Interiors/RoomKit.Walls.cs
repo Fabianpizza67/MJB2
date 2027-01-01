@@ -216,6 +216,7 @@ namespace CityGame.World.Interiors
             }
             Begin(x, y, z, alongZ ? inward > 0f ? 90f : 270f : inward > 0f ? 0f : 180f);
             float w = width * 0.5f;
+            mesh.WindowAt(new Vector3(-w, 0f, 0f), new Vector3(w, height, 0.2f));
             mesh.Kind = SurfaceKind.InsideWindow;
             mesh.Open = true;
             mesh.Box(new Vector3(-w, 0f, 0f), new Vector3(w, height, 0.03f), new Color32(255, 255, 255, 0), false, Faces.Back | Faces.Left | Faces.Right | Faces.Top | Faces.Bottom);

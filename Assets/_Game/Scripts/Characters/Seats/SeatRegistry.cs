@@ -12,6 +12,9 @@ namespace CityGame.Characters.Seats
 
         /// <summary>A bed: somebody lies there with the feet to <see cref="yaw"/>.</summary>
         public bool lies;
+
+        /// <summary>Furniture: the own eyes go to the seat too. On a bench outside they stay above the feet.</summary>
+        public bool indoors;
     }
 
     /// <summary>

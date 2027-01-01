@@ -24,6 +24,11 @@ namespace CityGame.Housing.Scene
         private bool shownMine;
         private bool shownUp;
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        /// <summary>For the test client.</summary>
+        internal long Id => id;
+#endif
+
         public override string Prompt
         {
             get
@@ -49,6 +54,9 @@ namespace CityGame.Housing.Scene
 
         /// <summary>It can be switched by this player: a camera only by who lives or works there.</summary>
         private bool Turns => design.Switches && (design.kind != "camera" || HomeScene.IsMine(number));
+
+        /// <summary>Somebody sits or lies on it.</summary>
+        public bool IsSeat => seats > 0;
 
         private static bool Placing => HomePlacing.Active || Companies.UI.ShopPlacing.Active;
 

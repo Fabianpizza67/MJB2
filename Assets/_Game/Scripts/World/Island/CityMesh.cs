@@ -96,6 +96,9 @@ namespace CityGame.World.Island
         public readonly List<SolidBox> solids = new List<SolidBox>();
         public readonly List<SignText> texts = new List<SignText>();
 
+        /// <summary>The windows of rooms, where nothing may hang in front.</summary>
+        public readonly List<SolidBox> roomWindows = new List<SolidBox>();
+
         /// <summary>Places of lamps that throw real light when the player is near.</summary>
         public readonly List<Vector3> lamps = new List<Vector3>();
 
@@ -146,6 +149,11 @@ namespace CityGame.World.Island
         private Vector3 Turn(Vector3 p)
         {
             return new Vector3(p.x * cos + p.z * sin, p.y, -p.x * sin + p.z * cos);
+        }
+
+        public void WindowAt(Vector3 min, Vector3 max)
+        {
+            roomWindows.Add(new SolidBox { centre = World((min + max) * 0.5f), size = max - min, yaw = yaw });
         }
 
         public void Solid(Vector3 min, Vector3 max)

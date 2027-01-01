@@ -145,12 +145,22 @@ namespace CityGame.Characters
                     // Walking stands up; the server sees the same input and frees the seat by itself.
                     standingUp = true;
                 }
-                else if (interactAction.WasPressedThisFrame() && Cursor.lockState == CursorLockMode.Locked)
+                else if (interactAction.WasPressedThisFrame() && Cursor.lockState == CursorLockMode.Locked && !UsesFromSeat)
                 {
                     RequestStand();
                 }
             }
         }
+
+        /// <summary>The own player on furniture, or false. Where the eyes are then is up to the view.</summary>
+        public bool OnFurniture(out SeatInfo info)
+        {
+            info = default;
+            return IsSeated && SeatRegistry.TryGet(seat.Value, out info) && info.indoors;
+        }
+
+        /// <summary>From a sofa the key works the television or lamp that is looked at, and does not stand up as well.</summary>
+        private bool UsesFromSeat => OnFurniture(out _) && PlayerInteractor.Local != null && PlayerInteractor.Local.Target is Housing.Scene.HomePieceUse piece && !piece.IsSeat;
 
         // ---------------------------------------------------------------- own player: requests
 

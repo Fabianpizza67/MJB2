@@ -108,7 +108,7 @@ namespace CityGame.Housing
                     break;
                 }
             }
-            return new SeatInfo { position = spot.building.World(place), yaw = spot.building.yaw + turn, standSpot = spot.building.World(stand), lies = d.Lies };
+            return new SeatInfo { position = spot.building.World(place), yaw = spot.building.yaw + turn, standSpot = spot.building.World(stand), lies = d.Lies, indoors = true };
         }
 
         /// <summary>Server: somebody sits on this piece.</summary>

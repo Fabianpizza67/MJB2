@@ -152,7 +152,7 @@ namespace CityGame.Player
         {
             Interactable aimed = Aimed();
             Assisted = false;
-            if (aimed != null || controller.OnDeck != null)
+            if (aimed != null || controller.OnDeck != null || Characters.PlayerPose.Local != null && Characters.PlayerPose.Local.OnFurniture(out _))
             {
                 assist = null;
                 assistAt = 0f;

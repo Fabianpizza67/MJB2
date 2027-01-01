@@ -83,7 +83,7 @@ namespace CityGame.Network
                     yield return RigWatch(Number(words, 1));
                     break;
                 default:
-                    Say("unknown step " + words[0]);
+                    yield return MakingStep(words);
                     break;
             }
         }

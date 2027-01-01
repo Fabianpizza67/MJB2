@@ -102,6 +102,24 @@ namespace CityGame.Pictures.UI
             }
         }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        /// <summary>For the test client: this folder and this file instead of what somebody clicks.</summary>
+        internal static string TestChoose(string folder, string file)
+        {
+            instance.places.Clear();
+            instance.Place("Test", folder);
+            instance.Look(folder);
+            instance.Choose(System.IO.Path.Combine(folder, file));
+            return instance.files.Count + " pictures, " + (instance.shown != null ? instance.shown.width + " x " + instance.shown.height : "nothing") + " '" + instance.problem + "'";
+        }
+
+        internal static string TestSend()
+        {
+            instance.Send();
+            return instance.problem;
+        }
+#endif
+
         private void Place(string name, string path)
         {
             if (!string.IsNullOrEmpty(path) && Directory.Exists(path) && !places.Exists(p => p.Value == path))

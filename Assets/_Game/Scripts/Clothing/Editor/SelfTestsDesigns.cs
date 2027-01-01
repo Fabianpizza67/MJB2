@@ -61,6 +61,10 @@ namespace CityGame.Clothing.EditorTools
             c.Dab(new Vector2(180f, 250f), 0.03f, Red, 1f, 0f, false);
             c.EndStroke();
             Check(At(c, 180, 250).r == 220 && At(c, 180, 250).a == 255 && At(c, 180, 400).a == 0 && !c.Empty, "a dab is there, and only there");
+            c.Fill(0, Red);
+            c.Cloth();
+            Check(!c.Empty && c.Compose().width > 0, "asking whether it is empty leaves the change for the window to show");
+            c.Undo();
             int border = Mathf.CeilToInt(c.Charts[0].to * ClothCanvas.Width);
             c.Remember(true);
             c.Dab(new Vector2(border - 4f, 250f), 0.05f, Red, 1f, 0f, false);

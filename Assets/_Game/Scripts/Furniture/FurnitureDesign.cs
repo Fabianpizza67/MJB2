@@ -82,6 +82,9 @@ namespace CityGame.Furniture
         /// <summary>It can be on or off, or open or shut.</summary>
         public bool Switches => kind == "lamp" || kind == "fire" || kind == "switch" || kind == "open" || kind == "screen" || kind == "camera";
 
+        /// <summary>Curtains and blinds: these hang in front of a window.</summary>
+        public bool Covers => OnWall && kind == "open";
+
         /// <summary>People lie in it instead of sitting on it.</summary>
         public bool Lies => kind == "bed";
 

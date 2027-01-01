@@ -23,6 +23,7 @@ namespace CityGame.Housing
         private const float FrontDoorDeep = 1.2f;
         private const float DoorDeep = 0.45f;
         private const float Person = 0.32f;
+        private const float LeastDeep = 0.04f;
 
         /// <summary>People walk under what hangs higher than this.</summary>
         private const float OverHead = 1.95f;
@@ -36,6 +37,8 @@ namespace CityGame.Housing
 
             /// <summary>Only the doors themselves, for what hangs on a wall.</summary>
             public readonly List<FloorBox> openings = new List<FloorBox>();
+            public readonly List<FloorBox> windows = new List<FloorBox>();
+            public readonly List<Vector2> windowHeights = new List<Vector2>();
             public readonly List<Vector3> lamps = new List<Vector3>();
         }
 
@@ -70,6 +73,13 @@ namespace CityGame.Housing
                     shell.boxes.Add(new FloorBox(at.x, at.z, s.size.x, s.size.z, s.yaw - b.yaw));
                     shell.heights.Add(new Vector2(low, high));
                 }
+            }
+            for (int i = 0; i < mesh.roomWindows.Count; i++)
+            {
+                SolidBox s = mesh.roomWindows[i];
+                Vector3 at = b.Local(s.centre);
+                shell.windows.Add(new FloorBox(at.x, at.z, s.size.x, s.size.z, s.yaw - b.yaw));
+                shell.windowHeights.Add(new Vector2(at.y - s.size.y * 0.5f, at.y + s.size.y * 0.5f));
             }
             for (int i = 0; i < mesh.lamps.Count; i++)
             {
@@ -134,6 +144,12 @@ namespace CityGame.Housing
             return new FloorBox(x, z, d.FootWide, d.FootDeep, turn);
         }
 
+        /// <summary>The same for what is in the way of what. A poster is thinner than what counts as touching, so on a wall everything takes a few centimetres.</summary>
+        private static FloorBox Around(FurnitureDesign d, float x, float z, int turn)
+        {
+            return new FloorBox(x, z, d.FootWide, d.OnWall ? Mathf.Max(d.FootDeep, LeastDeep) : d.FootDeep, turn);
+        }
+
         private static FloorBox Foot(HomePiece p, FurnitureDesign d)
         {
             return Foot(d, p.x, p.z, p.turn);
@@ -184,12 +200,20 @@ namespace CityGame.Housing
                 own = others[i].id == self && others[i].state == PieceState.Placed ? others[i] : own;
             }
             bool carried = d.OnWall || d.OnCeiling || y < 0.005f;
+            FloorBox around = Around(d, x, z, turn);
             List<FloorBox> doors = d.OnWall ? shell.openings : shell.doors;
             for (int i = 0; !d.Flat && y < 2.1f && i < doors.Count; i++)
             {
-                if (foot.Cuts(doors[i]))
+                if (around.Cuts(doors[i]))
                 {
                     return "Keep the doors free.";
+                }
+            }
+            for (int i = 0; d.OnWall && !d.Covers && i < shell.windows.Count; i++)
+            {
+                if (shell.windowHeights[i].x < high - 0.02f && shell.windowHeights[i].y > y + 0.02f && around.Cuts(shell.windows[i]))
+                {
+                    return "It would hang in front of the window.";
                 }
             }
             for (int i = 0; i < shell.boxes.Count; i++)
@@ -218,7 +242,7 @@ namespace CityGame.Housing
                     carried = true;
                     continue;
                 }
-                if (d.Flat == od.Flat && o.y < high - 0.01f && o.y + od.height > y + 0.01f && foot.Cuts(Foot(o, od)))
+                if (d.Flat == od.Flat && o.y < high - 0.01f && o.y + od.height > y + 0.01f && around.Cuts(Around(od, o.x, o.z, o.turn)))
                 {
                     return d.Flat ? "There is a rug already." : "Something else is in the way.";
                 }
@@ -232,15 +256,18 @@ namespace CityGame.Housing
             return tall.y > 0.3f && tall.y < 1.4f;
         }
 
-        /// <summary>There is a wall behind the whole width of it.</summary>
+        /// <summary>There is a wall behind all of it.</summary>
         private static bool Held(HomeSpot spot, Shell shell, FurnitureDesign d, float x, float y, float z, int turn)
         {
             float a = turn * Mathf.Deg2Rad;
             Vector2 ahead = new Vector2(Mathf.Sin(a), Mathf.Cos(a));
             Vector2 across = new Vector2(ahead.y, -ahead.x);
-            float middle = y + d.height * 0.5f;
-            for (int s = -1; s <= 1; s++)
+            // At the sides and in the middle, low and high: not half in front of a doorway.
+            float edge = Mathf.Min(0.04f, d.height * 0.5f);
+            for (int n = 0; n < 9; n++)
             {
+                int s = n % 3 - 1;
+                float middle = Mathf.Lerp(y + edge, y + d.height - edge, n / 3 * 0.5f);
                 Vector2 p = new Vector2(x, z) - ahead * (d.depth * 0.5f + 0.03f) + across * s * Mathf.Max(0f, d.width * 0.5f - 0.04f);
                 bool wall = p.x < spot.inside.min.x || p.x > spot.inside.max.x || p.y < spot.inside.min.z || p.y > spot.inside.max.z;
                 for (int i = 0; !wall && i < shell.boxes.Count; i++)
