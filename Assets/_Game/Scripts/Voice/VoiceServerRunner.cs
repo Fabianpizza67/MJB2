@@ -152,6 +152,11 @@ namespace CityGame.Voice
                 service.Ended(talker);
             }
             int n = service.Router.Route(talker, up.flags, up.length, Time.unscaledTime, targets);
+            if ((up.flags & VoiceUp.NearFlag) != 0 && up.length > 0 && !talker.serverMuted && CityGame.Life.LifeWorld.Exists)
+            {
+                // A microphone of a television show hears only who speaks out loud, and only after they have had the sign.
+                CityGame.Life.LifeWorld.Current.Tv.Hear(sender, talker.accountId, up.sequence, payload, up.length);
+            }
             if (n > 0)
             {
                 service.Heard(talker, (up.flags & VoiceUp.NearFlag) == 0, Time.unscaledTime);

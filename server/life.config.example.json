@@ -88,6 +88,14 @@
             {
                 "item": "gloves",
                 "cents": 900
+            },
+            {
+                "item": "video_camera",
+                "cents": 24900
+            },
+            {
+                "item": "microphone",
+                "cents": 6900
             }
         ],
         "max_per_purchase": 10,
@@ -2723,5 +2731,34 @@
         "wrong_reports": 3,
         "wrong_report_days": 30.0,
         "report_ban_days": 7.0
+    },
+    "tv": {
+        "channels_per_player": 3,
+        "channels_total": 200,
+        "shows_at_once": 6,
+        "show_minutes": 180.0,
+        "steps_per_second": 10,
+        "most_people": 24,
+        "most_vehicles": 8,
+        "film_metres": 35.0,
+        "camera_mic_metres": 5.0,
+        "hand_mic_metres": 2.0,
+        "stand_mic_metres": 4.0,
+        "sign_metres": 10.0,
+        "recordings_per_player": 10,
+        "recording_minutes": 30.0,
+        "recording_mb": 12,
+        "recordings_mb_per_player": 60,
+        "recordings_total_mb": 2000,
+        "videos_per_player": 5,
+        "videos_waiting": 2,
+        "video_mb": 60,
+        "video_minutes": 15.0,
+        "video_seconds_to_fetch": 180,
+        "videos_total_mb": 2000,
+        "video_kb_per_second": 400,
+        "video_all_kb_per_second": 2000,
+        "least_free_disk_mb": 3000,
+        "reports_per_day": 10
     }
 }

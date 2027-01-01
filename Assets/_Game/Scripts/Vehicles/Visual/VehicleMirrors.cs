@@ -153,7 +153,7 @@ namespace CityGame.Vehicles
             mirrorCamera.farClipPlane = full ? 160f : 90f;
             mirrorCamera.aspect = side == 0 ? Aspect : TallAspect;
             // Leave out UI, labels and the small detail layers (9 Detail, 10 Labels, 11 DetailSmall).
-            mirrorCamera.cullingMask = ~((1 << 5) | (1 << 9) | (1 << 10) | (1 << 11));
+            mirrorCamera.cullingMask = ~((1 << 5) | (1 << 9) | (1 << 10) | (1 << 11) | CityGame.Characters.CharacterStudio.LayerMask);
             mirrorCamera.allowHDR = false;
             mirrorCamera.allowMSAA = false;
             mirrorCamera.useOcclusionCulling = false;

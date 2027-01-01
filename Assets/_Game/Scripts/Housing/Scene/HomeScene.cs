@@ -156,6 +156,62 @@ namespace CityGame.Housing.Scene
             return null;
         }
 
+        private static int lights = -1;
+
+        /// <summary>A show began or stopped somewhere: rooms where a red light goes on or off are drawn again.</summary>
+        private static void CheckLights()
+        {
+            if (lights == Tv.TvLights.Version)
+            {
+                return;
+            }
+            lights = Tv.TvLights.Version;
+            foreach (Floor f in Floors.Values)
+            {
+                int before = Lit(f.pieces);
+                HousingWorld.MarkLive(f.pieces);
+                f.changed |= Lit(f.pieces) != before;
+            }
+        }
+
+        private static int Lit(List<HomePiece> pieces)
+        {
+            int sum = 0;
+            for (int i = 0; i < pieces.Count; i++)
+            {
+                sum = sum * 3 + (pieces[i].live ? 1 : 0);
+            }
+            return sum;
+        }
+
+        /// <summary>The televisions near a place that are on and show the channel of a player, the nearest first.</summary>
+        public static void Screens(Vector3 near, float metres, int most, List<HomePiece> into)
+        {
+            into.Clear();
+            foreach (Floor f in Floors.Values)
+            {
+                for (int i = 0; f.room != null && i < f.pieces.Count; i++)
+                {
+                    HomePiece p = f.pieces[i];
+                    float away = p.channel != 0 && p.on ? (HousingWorld.PlaceOf(p) - near).sqrMagnitude : float.MaxValue;
+                    if (away > metres * metres)
+                    {
+                        continue;
+                    }
+                    int at = into.Count;
+                    while (at > 0 && (HousingWorld.PlaceOf(into[at - 1]) - near).sqrMagnitude > away)
+                    {
+                        at--;
+                    }
+                    into.Insert(at, p);
+                    if (into.Count > most)
+                    {
+                        into.RemoveAt(most);
+                    }
+                }
+            }
+        }
+
         /// <summary>How many triangles the furniture that is shown now has, for measuring.</summary>
         public static int Triangles
         {
@@ -186,6 +242,7 @@ namespace CityGame.Housing.Scene
             if (!HeadlessMode.Active)
             {
                 HomePieceUse.Listen();
+                CheckLights();
             }
             foreach (Floor f in Floors.Values)
             {

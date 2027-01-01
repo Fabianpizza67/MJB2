@@ -40,6 +40,7 @@ namespace CityGame.Network.Server
             + CityGame.Drugs.DrugWorld.Help
             + CityGame.Crime.CrimeWorld.Help
             + CityGame.Pictures.PictureWorld.Help
+            + CityGame.Tv.TvWorld.Help
             + CityGame.Companies.CompanyWorld.Help
             + CityGame.Papers.PaperWorld.Help
             + CityGame.Housing.HousingWorld.Help

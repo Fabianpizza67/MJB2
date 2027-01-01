@@ -35,6 +35,7 @@ namespace CityGame.Life
                 {
                     gameObject.AddComponent<UI.LifeControls>();
                     gameObject.AddComponent<UI.LifeHud>();
+                    gameObject.AddComponent<Tv.UI.TvSignHud>();
                     gameObject.AddComponent<Medical.UI.Senses>();
                     gameObject.AddComponent<Medical.UI.DownScreen>();
                 }

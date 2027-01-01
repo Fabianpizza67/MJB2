@@ -48,11 +48,12 @@ namespace CityGame.Life
             new PriceEntry { item = "cheese", cents = 240 }, new PriceEntry { item = "water", cents = 65 }, new PriceEntry { item = "soda", cents = 110 },
             new PriceEntry { item = "milk", cents = 125 }, new PriceEntry { item = "backpack", cents = 1500 },
             new PriceEntry { item = "hammer", cents = 1200 }, new PriceEntry { item = "crowbar", cents = 1900 }, new PriceEntry { item = "bat", cents = 2200 },
-            new PriceEntry { item = "rope", cents = 600 }, new PriceEntry { item = "gloves", cents = 900 }
+            new PriceEntry { item = "rope", cents = 600 }, new PriceEntry { item = "gloves", cents = 900 },
+            new PriceEntry { item = "video_camera", cents = 24900 }, new PriceEntry { item = "microphone", cents = 6900 }
         };
 
         /// <summary>What a list in a file from before build 28 misses. Take one off the shelf with a price of 0.</summary>
-        public static readonly string[] NewTools = { "hammer", "crowbar", "bat", "rope", "gloves" };
+        public static readonly string[] NewTools = { "hammer", "crowbar", "bat", "rope", "gloves", "video_camera", "microphone" };
 
         public int max_per_purchase = 10;
 
@@ -209,6 +210,7 @@ namespace CityGame.Life
         public DockRules docks = new DockRules();
         public ClothesRules clothes = new ClothesRules();
         public PictureRules pictures = new PictureRules();
+        public TvRules tv = new TvRules();
 
         public static LifeConfig Parse(string json)
         {
@@ -308,6 +310,7 @@ namespace CityGame.Life
             docks.Limit();
             clothes.Limit();
             pictures.Limit();
+            tv.Limit();
             AddNewGoods();
             AddNewOffences();
             for (int i = 0; law.offences != null && i < law.offences.Length; i++)

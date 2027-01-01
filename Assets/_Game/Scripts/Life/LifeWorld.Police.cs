@@ -64,6 +64,12 @@ namespace CityGame.Life
                     player.gearReadyAt = Clock() + 2d;
                     answer = Medical.UseHeld(player, held);
                     break;
+                case CityGame.Tv.TvWorld.CameraItem:
+                    answer = Tv.UseCamera(player);
+                    break;
+                case CityGame.Tv.TvWorld.MicItem:
+                    answer = Tv.UseMic(player);
+                    break;
                 case CityGame.Drugs.DrugBook.Tent:
                 case CityGame.Drugs.DrugBook.Table:
                     player.gearReadyAt = Clock() + 1d;

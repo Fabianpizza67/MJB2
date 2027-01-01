@@ -15,7 +15,7 @@ namespace CityGame.Furniture
 
         /// <summary>
         /// "seat", "table", "bed", "closet", "fridge", "safe", "lamp", "music", "decor", "rug", "picture" for something that shows a picture of a player, "screen",
-        /// "camera", "fire", "switch" for what can be on or off, "open" for what can be open or shut, or "box" for a moving box.
+        /// "camera", "mic", "fire", "switch" for what can be on or off, "open" for what can be open or shut, or "box" for a moving box.
         /// </summary>
         public string kind;
         public string icon = "furniture";
@@ -80,7 +80,7 @@ namespace CityGame.Furniture
         public bool Flat => mount == "rug";
 
         /// <summary>It can be on or off, or open or shut.</summary>
-        public bool Switches => kind == "lamp" || kind == "fire" || kind == "switch" || kind == "open" || kind == "screen" || kind == "camera";
+        public bool Switches => kind == "lamp" || kind == "fire" || kind == "switch" || kind == "open" || kind == "screen" || kind == "camera" || kind == "mic";
 
         /// <summary>Curtains and blinds: these hang in front of a window.</summary>
         public bool Covers => OnWall && kind == "open";

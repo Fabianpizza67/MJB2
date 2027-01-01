@@ -157,6 +157,9 @@ namespace CityGame.Housing
         /// <summary>For a screen: the piece whose picture it shows, 0 for none.</summary>
         public long link;
 
+        /// <summary>For a screen: the channel of a player that it shows, 0 for none.</summary>
+        public long channel;
+
         /// <summary>Switched on, or open.</summary>
         public bool on = true;
 

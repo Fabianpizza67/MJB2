@@ -37,6 +37,7 @@ namespace CityGame.Life
             BeginHomes();
             BeginCrime();
             BeginPictures();
+            BeginTv();
         }
 
         partial void EndParts()
@@ -54,6 +55,7 @@ namespace CityGame.Life
             EndDrugs();
             EndCrime();
             EndPictures();
+            EndTv();
             toldCustomers.Clear();
         }
 
@@ -62,6 +64,7 @@ namespace CityGame.Life
             // A tractor crosses a square in less than a second.
             life.Farms.Step(Time.deltaTime);
             life.Crime.Step();
+            life.Tv.Step();
             TickPictures();
         }
 
@@ -75,6 +78,7 @@ namespace CityGame.Life
             TickHomes();
             TickDrugs();
             TickCrime();
+            TickTv();
             byte now = 0;
             for (int i = 0; i < life.Players.Count; i++)
             {
@@ -129,6 +133,7 @@ namespace CityGame.Life
                 Races.RaceScene.Show((byte)(raceLights.Value >> 8), (byte)raceLights.Value, boardText);
             }
             CityGame.Pictures.PictureClient.Tick();
+            CityGame.Tv.Scene.TvClient.Tick();
             Companies.Scene.ShopScene.Tick();
             Housing.Scene.HomeScene.Tick();
             Companies.Scene.ShopVisitors.Tick();

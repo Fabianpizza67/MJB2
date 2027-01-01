@@ -12,6 +12,7 @@
     "money_log_days": 90,
     "admin_log_days": 365,
     "backup_dir": "/var/backups/cityserver",
+    "media_dir": "",
     "log_dir": "ServerLogs",
     "min_handling_level": 1,
     "vehicle_warning_count": 150,

@@ -4165,3 +4165,26 @@ The work was done in a private clone of the public files, so the user's open pro
 - **The Repository check still fails on test data only**: made up addresses (10.0.x.x and 1.2.3.4), a key that the test makes itself and the code that reads a key file. Compared with the real addresses: none is the same.
 - **Admin app 1.3** (versionCode 4) shows reported pictures. It is signed with the same key, so it goes over the old one. The one before is `Builds\Admin\CityAdmin-1.2-kept.apk`.
 - Nothing was posted on Discord, because no webhook is set; the text is in `Builds\discord-message.txt`.
+
+## Build 33
+
+Television of players: channels, live shows, recordings and web videos. Made while unattended.
+
+### Part 1 - Channels and live shows
+- **No video is ever sent.** A show is a stream of movements, actions and voices, 10 times a second, and every television builds the picture itself. One person in the picture is about 18 bytes a step, so a show with two people and a voice is about 5 KB a second for one viewer. The same stream is used for recordings.
+- **A television always shows its own copy** of a room, with stand-in people, also when the viewer is in that room. They are on a layer that no other camera draws. Outside the real scenery is used, and the place that is filmed is loaded for it (at most 2 such places at a time).
+- **What is not shown**: loose things on the ground, boats and buses as vehicles of their own, steering wheels of cars of the town, and special sitting poses. A replay has the time of day of now.
+- **Channels are free**, 3 for one player. A show lasts at most 3 hours, 6 shows at a time on the server (`tv` in life.config.json).
+- **Home cameras**: only the one who owns the camera and lives there can put it on air, and only by choosing it in a show. In a building of a company: who runs the company. Somebody who lives with you cannot use your camera.
+- **The video camera is a thing in the hand** (electronics shelf of the supermarket). It films what its holder looks at. Somebody who stands beside you can be asked to film for you. It hears people within 5 metres, a microphone in the hand within 2, one on a stand within 4. Cameras on a wall have no sound.
+- **A microphone on a stand only listens for its owner's shows.** Otherwise a stranger could switch on a microphone in your home.
+- **A show stops by itself** when its maker is away for a minute, or when there has been no camera for 20 seconds.
+- **Only who is near a television gets anything**, and movements only when it is in view: 3 seconds after looking away they stop, the voices go on. The server checks that the television is there, is on, and is near.
+- **Limits on screens** are the ones of Build 32 for cameras: on Low one moving picture, 192 wide, 6 times a second. A channel with nothing on costs nothing.
+
+### Part 2 - Recordings
+- **A file for each recording** on the server, in `media_dir` (empty: the folder `media` in the home of the server), not in the database. 40 seconds with two people and a voice are 110 KB, mostly the voice.
+- **Limits**: 10 recordings for one player, 30 minutes and 12 MB each, 60 MB for one player, 2000 MB for everybody, and nothing is recorded when the disk has less than 3000 MB free.
+- **A recording can be made without broadcasting.** The sign then says RECORDING.
+- **When the channel is thrown away** the recordings stay with the player.
+- **Numbers are never used twice**, also when the database is an older copy than the files. Files that nothing belongs to are kept 14 days and then deleted.

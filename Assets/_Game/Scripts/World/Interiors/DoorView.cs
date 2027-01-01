@@ -68,6 +68,25 @@ namespace CityGame.World.Interiors
             return view;
         }
 
+        /// <summary>Only the leaves as they are now, for a television: nothing to bump into or to open.</summary>
+        public static GameObject Copy(Transform parent, DoorSpec door)
+        {
+            GameObject go = new GameObject("Door");
+            go.transform.SetParent(parent, false);
+            go.transform.SetPositionAndRotation(door.World, Quaternion.Euler(0f, door.Yaw, 0f));
+            int leaves = door.twoLeaves ? 2 : 1;
+            float turned = CityDoors.IsOpen(door) ? OpenAngle : 0f;
+            for (int i = 0; i < leaves; i++)
+            {
+                float side = i == 0 ? -1f : 1f;
+                GameObject leaf = IslandWorld.MeshObject(go.transform, LeafName, LeafMesh(door, door.width / leaves - 0.02f, side), IslandWorld.Material, false);
+                float slid = door.kind == DoorKind.Lift ? turned / OpenAngle * (door.width * 0.5f - 0.03f) : 0f;
+                leaf.transform.localPosition = new Vector3(side * (door.width * 0.5f - 0.01f + slid), 0.02f, 0f);
+                leaf.transform.localRotation = door.kind == DoorKind.Lift ? Quaternion.identity : Quaternion.Euler(0f, i == 0 ? turned : -turned, 0f);
+            }
+            return go;
+        }
+
         private void OnDestroy()
         {
             All.Remove(this);

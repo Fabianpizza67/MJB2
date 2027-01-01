@@ -6,7 +6,9 @@ using CityGame.Housing;
 using CityGame.Housing.Scene;
 using CityGame.Core;
 using CityGame.Housing.UI;
+using CityGame.Life;
 using CityGame.Pictures;
+using CityGame.Tv.Scene;
 using CityGame.Pictures.Scene;
 using CityGame.Pictures.UI;
 using CityGame.Characters;
@@ -22,7 +24,7 @@ namespace CityGame.Network
     /// <summary>
     /// Steps of the test client for pictures, clothes and furniture: upload folder file (the picture window, with that file), design item [picture] (opens the designer and draws),
     /// finish (sends the design), usepiece number id (as the use key), facepiece number id (looks at it), key name (presses a key of the keyboard), feeds seconds (how often cameras are drawn for televisions),
-    /// level name (graphics). No spaces in names.
+    /// level name (graphics), holditem id (in the hand), tv seconds (what televisions get). No spaces in names.
     /// </summary>
     public partial class AutoClient
     {
@@ -105,6 +107,30 @@ namespace CityGame.Network
                     yield return new WaitForSecondsRealtime(3f);
                     Say("level " + QualityTier.Current);
                     break;
+                case "holditem":
+                {
+                    int slot = -1;
+                    for (int i = 0; i < LifeClient.Size; i++)
+                    {
+                        slot = LifeClient.ItemAt(i)?.id == words[1] ? i : slot;
+                    }
+                    LifeNet.Instance.Ask(LifeAsk.Hold, slot);
+                    yield return new WaitForSecondsRealtime(1f);
+                    Say("holditem " + words[1] + ": place " + slot);
+                    break;
+                }
+                case "tv":
+                {
+                    // tv seconds: what televisions of players get and draw in that time.
+                    int drawn = CameraFeeds.Drawn;
+                    long bytes = LifeNet.TvCame;
+                    int voices = TvVoices.Came;
+                    float wait = Mathf.Max(0.1f, Number(words, 1));
+                    yield return new WaitForSecondsRealtime(wait);
+                    Say("tv: " + TvClient.ScreenCount + " channels, " + ((LifeNet.TvCame - bytes) / wait / 1024f).ToString("F2") + " KB/s, " + ((CameraFeeds.Drawn - drawn) / wait).ToString("F1") + " pictures a second, "
+                        + (TvVoices.Came - voices) + " voice parts, sign " + TvClient.Sign + " '" + TvClient.SignChannel + "'");
+                    break;
+                }
                 default:
                     Say("unknown step " + words[0]);
                     break;

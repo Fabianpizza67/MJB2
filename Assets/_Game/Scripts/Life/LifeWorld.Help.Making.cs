@@ -25,9 +25,24 @@ namespace CityGame.Life
             page.Line("Posters, frames, canvases and two rugs show one of your own pictures. Hang one up, use it, and choose the picture.");
             page.Line("Do you run a company? Decorate its building in the same way: unpack furniture there, or Company app, Decorate. At most " + r.business_pieces + " pieces, in every kind of company. They stay yours, and go to your storage when you leave.");
             page.Line("Everybody who is there can use lamps, curtains, fires and televisions with {Player/Interact}. In a bed you lie down.");
-            page.Line("A camera can show what it sees on a television in the same home or building: {Placing/Change} at the television, \"What it shows\". Its red light shines while a television shows it. No sound, and nothing is recorded. At most "
+            page.Line("A camera can show what it sees on a television in the same home or building: {Placing/Change} at the television, \"What it shows\". Its red light shines while a television shows it. It has no sound and only people in there can watch, until you put it on your own TV channel. At most "
                 + r.most_cameras + " cameras in one home or building.");
             page.Line("A furniture company makes pieces at the workbench, or has finished ones brought by the harbour for " + Whole(r.company_import_percent) + "% of what town people pay. The Meubelhal asks " + Whole(r.store_percent) + "%.");
+        }
+
+        private void HelpTv(MenuPage page)
+        {
+            TvRules r = config.tv;
+            page.Line("In the TV app on your phone you make your own channels, at most " + r.channels_per_player + ". It is free. Choose one of your pictures as the logo.");
+            page.Line("Watching: at a television at home press {Placing/Change}, \"What it shows\". There are the channel of the town, all channels of players, and the cameras of that home.");
+            page.Line("You need a camera. A video camera in your hand films what you look at, anywhere; the electronics shelf of a supermarket sells them. Cameras that hang in your own home, or in a building that your company rents, can be used from everywhere.");
+            page.Line("TV app, your channel, Make a show: choose a camera and go live. You can switch between cameras, and put a title and a line of text on the screen. With the video camera in your hand {Player/Interact} opens the same page.");
+            page.Line("Sound: a video camera hears people within " + Whole(r.camera_mic_metres) + " metres. Cameras that hang on a wall have no sound of their own: use a microphone in the hand, or one on a stand. You can switch all microphones of a show off.");
+            page.Line("Somebody beside you can film for you: choose \"Let them film for you\", and switch to their camera when you like.");
+            page.Line("Is a camera or microphone near you on air or recording? Then there is always a red sign at the top of your screen, and it says if your voice is heard. Nobody hears you on television without that sign. Walk away if you do not want it.");
+            page.Line("Nobody sees the cameras in your home but you, until you put one on air yourself.");
+            page.Line("Recording: a show can be kept and played again on your channel, once or again and again. At most " + r.recordings_per_player + " recordings of " + r.recording_minutes + " minutes.");
+            page.Line("Do you see something that does not belong here? Report the channel or the recording in the TV app, or at the television. An admin can stop a channel at once.");
         }
 
         private void HelpDesigns(MenuPage page)

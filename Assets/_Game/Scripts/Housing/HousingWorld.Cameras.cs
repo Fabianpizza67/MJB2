@@ -6,8 +6,8 @@ namespace CityGame.Housing
 {
     /// <summary>
     /// Cameras and what televisions show: "tv:12" is the page of a television, "cam:12" that of a camera. A television has the number of the camera that it
-    /// shows in <see cref="HomePiece.link"/>, and both have to be in the same home or building. Nothing of the picture passes the server: every computer
-    /// draws it itself, and nothing is kept.
+    /// shows in <see cref="HomePiece.link"/>, and both have to be in the same home or building, or the channel of a player in <see cref="HomePiece.channel"/>
+    /// (see TvWorld). Nothing of the picture of a linked camera passes the server: every computer draws it itself, and nothing is kept.
     /// </summary>
     public sealed partial class HousingWorld
     {
@@ -59,8 +59,8 @@ namespace CityGame.Housing
             Home h = HomeAt(p.number);
             List<HomePiece> cameras = PlacedOf(h, "camera");
             int now = cameras.FindIndex(c => c.id == p.link);
-            MenuPage page = new MenuPage { title = FurnitureBook.NameOf(p.item), text = "It shows: " + (now >= 0 ? CameraName(h, cameras, now) : "the channel of the town") + "." + (p.on ? string.Empty : " It is switched off now.") };
-            if (now >= 0)
+            MenuPage page = new MenuPage { title = FurnitureBook.NameOf(p.item), text = "It shows: " + (life.Tv.Find(p.channel) != null ? life.Tv.Find(p.channel).name + " (" + life.Tv.NowOn(life.Tv.Find(p.channel)) + ")" : now >= 0 ? CameraName(h, cameras, now) : "the channel of the town") + "." + (p.on ? string.Empty : " It is switched off now.") };
+            if (now >= 0 || p.channel != 0)
             {
                 page.Button("The channel of the town", "show 0");
             }
@@ -75,11 +75,17 @@ namespace CityGame.Housing
             {
                 page.Line("Hang up a camera here, and the television can show what it sees. Cameras are sold where furniture is sold.");
             }
+            life.Tv.ScreenRows(page, p.channel);
             return page.Button("Back", "go own:" + p.id);
         }
 
         private string ScreenAct(LifePlayer player, string arg, string act, string typed)
         {
+            long channel = NumberAfter(act, "channel");
+            if (channel > 0)
+            {
+                return Tune(PieceIn(player, arg), channel);
+            }
             long camera = NumberAfter(act, "show");
             return camera < 0 ? Go(act) : Link(PieceIn(player, arg), camera);
         }
@@ -91,7 +97,7 @@ namespace CityGame.Housing
             List<HomePiece> screens = PlacedOf(h, "screen");
             MenuPage page = new MenuPage
             {
-                title = FurnitureBook.NameOf(p.item), text = (p.on ? "It is on." : "It is switched off.") + " Its red light shines while a television shows it. Only pictures, no sound, and nothing is recorded."
+                title = FurnitureBook.NameOf(p.item), text = (p.on ? "It is on." : "It is switched off.") + " Its red light shines while a television shows it or while it is on air. A camera has no sound. On a television here nothing is recorded; only its owner can put it on air, in the TV app."
             };
             for (int i = 0; i < screens.Count; i++)
             {
@@ -126,6 +132,7 @@ namespace CityGame.Housing
                 return "That is not possible.";
             }
             screen.link = camera;
+            screen.channel = 0;
             LifeChange change = new LifeChange();
             Write(change, screen);
             life.Store(change);
@@ -133,10 +140,81 @@ namespace CityGame.Housing
             return camera == 0 ? "It shows the channel of the town." : screen.on ? null : "Switch the television on to see it.";
         }
 
+        /// <summary>A television shows the channel of a player from now on.</summary>
+        private string Tune(HomePiece screen, long channel)
+        {
+            if (FurnitureBook.Of(screen.item).kind != "screen" || screen.state != PieceState.Placed || life.Tv.Find(channel) == null)
+            {
+                return "That is not possible.";
+            }
+            screen.link = 0;
+            screen.channel = channel;
+            LifeChange change = new LifeChange();
+            Write(change, screen);
+            life.Store(change);
+            PiecesChanged?.Invoke(screen.number);
+            return screen.on ? null : "Switch the television on to see it.";
+        }
+
+        /// <summary>A channel is gone: televisions that showed it have the channel of the town again.</summary>
+        internal void ForgetChannel(long channel)
+        {
+            LifeChange change = new LifeChange();
+            List<int> rooms = new List<int>();
+            foreach (HomePiece p in pieces.Values)
+            {
+                if (p.channel == channel)
+                {
+                    p.channel = 0;
+                    Write(change, p);
+                    if (p.number >= World.Interiors.HomeBook.First && !rooms.Contains(p.number))
+                    {
+                        rooms.Add(p.number);
+                    }
+                }
+            }
+            life.Store(change);
+            for (int i = 0; i < rooms.Count; i++)
+            {
+                PiecesChanged?.Invoke(rooms[i]);
+            }
+        }
+
+        /// <summary>
+        /// May this person put a camera or microphone that is put down on air? At home only who owns the piece and lives there; in the building of a company
+        /// everybody who runs it.
+        /// </summary>
+        internal bool MayBroadcast(long account, HomePiece p)
+        {
+            Home h = World.Interiors.HomeBook.Of(p.number) != null ? Room(p.number) : null;
+            return h != null && h.Lives(account) && (p.owner == account || World.Interiors.HomeBook.IsWork(p.number));
+        }
+
+        /// <summary>The cameras that somebody may put on air, room after room.</summary>
+        internal List<HomePiece> CamerasFor(long account)
+        {
+            List<HomePiece> list = new List<HomePiece>();
+            foreach (Home h in RoomsOf(account))
+            {
+                list.AddRange(PlacedOf(h, "camera").FindAll(p => MayBroadcast(account, p)));
+            }
+            return list;
+        }
+
+        /// <summary>"Camera 2 (front left), Tulpenstraat 12".</summary>
+        internal string CameraText(HomePiece p)
+        {
+            Home h = HomeAt(p.number);
+            List<HomePiece> cameras = PlacedOf(h, "camera");
+            int i = cameras.IndexOf(p);
+            return (i < 0 ? "Camera" : CameraName(h, cameras, i)) + ", " + World.Interiors.HomeBook.Address(p.number);
+        }
+
         /// <summary>A television or a camera leaves the room: what was linked forgets it.</summary>
         private void Unlink(HomePiece p, LifeChange change)
         {
             p.link = 0;
+            p.channel = 0;
             if (p.number < World.Interiors.HomeBook.First || FurnitureBook.Of(p.item).kind != "camera")
             {
                 return;
@@ -151,13 +229,15 @@ namespace CityGame.Housing
             }
         }
 
-        /// <summary>Which cameras somebody can be watching now: on, and shown by a television that is on. Done on every computer from what it knows.</summary>
+        /// <summary>
+        /// Which cameras and microphones have their red light on: shown by a television here that is on, or on air. Done on every computer from what it knows.
+        /// </summary>
         public static void MarkLive(List<HomePiece> pieces)
         {
             for (int i = 0; i < pieces.Count; i++)
             {
                 HomePiece c = pieces[i];
-                c.live = false;
+                c.live = Tv.TvLights.Has(c.id) || c.item.StartsWith("f_on_air") && Tv.TvLights.OnAirIn(c.number);
                 for (int s = 0; c.on && !c.live && s < pieces.Count; s++)
                 {
                     c.live = pieces[s].link == c.id && pieces[s].on && FurnitureBook.Of(c.item).kind == "camera";

@@ -9,6 +9,9 @@ namespace CityGame.Housing
     /// <summary>What stands in a home, as it goes to the players nearby. What is in closets is not in it: only that there is a closet.</summary>
     public struct HomePieces : INetworkSerializable
     {
+        /// <summary>In a link: the number of a television channel and not of a camera.</summary>
+        public const long ChannelBit = 1L << 48;
+
         public long[] ids;
 
         /// <summary>The place in FurnitureBook times four plus the stars.</summary>
@@ -26,7 +29,7 @@ namespace CityGame.Housing
         /// <summary>The colour (bits 0 to 6), the material (bits 7 to 11) and whether it is on (bit 15).</summary>
         public ushort[] looks;
 
-        /// <summary>The pieces that have a picture or show another piece: which one in the list, and the number. A number below 0 is a link.</summary>
+        /// <summary>The pieces that have a picture or show another piece: which one in the list, and the number. A number below 0 is a link, or a channel.</summary>
         public short[] extraOf;
         public long[] extras;
 
@@ -101,6 +104,11 @@ namespace CityGame.Housing
                     extraOf.Add((short)i);
                     extras.Add(-p.link);
                 }
+                if (p.channel > 0)
+                {
+                    extraOf.Add((short)i);
+                    extras.Add(-(p.channel | ChannelBit));
+                }
                 for (int t = 0; d.kind == "table" && t < p.things.Length; t++)
                 {
                     things.Add((short)(p.things[t] != null ? Items.Find(p.things[t].item).index + 1 : 0));
@@ -150,6 +158,10 @@ namespace CityGame.Housing
                 if (p != null && extras[i] > 0)
                 {
                     p.picture = extras[i];
+                }
+                else if (p != null && (-extras[i] & ChannelBit) != 0)
+                {
+                    p.channel = -extras[i] & ~ChannelBit;
                 }
                 else if (p != null)
                 {

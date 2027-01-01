@@ -33,6 +33,7 @@ namespace CityGame.Life
             new HelpPage { id = "pictures", title = "Your own pictures", fill = (life, page) => life.HelpPictures(page) },
             new HelpPage { id = "designs", title = "Designing clothes", fill = (life, page) => life.HelpDesigns(page) },
             new HelpPage { id = "furniture", title = "Furniture: buying and putting it down", fill = (life, page) => life.HelpFurniture(page) },
+            new HelpPage { id = "tv", title = "Television: your own channel", fill = (life, page) => life.HelpTv(page) },
             new HelpPage { id = "health", title = "Health and the hospital", fill = (life, page) => life.HelpHealth(page) },
             new HelpPage { id = "cars", title = "Cars and licences", fill = (life, page) => life.HelpCars(page) },
             new HelpPage { id = "fuel", title = "Fuel, repairs and towing", fill = (life, page) => life.HelpFuel(page) },

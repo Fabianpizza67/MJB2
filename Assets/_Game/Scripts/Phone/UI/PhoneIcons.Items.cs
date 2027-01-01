@@ -204,6 +204,25 @@ namespace CityGame.Phones.UI
                     CutLine(31, 18, 35, 12, 1.4f);
                     CutLine(35, 12, 44, 16, 1.4f);
                     break;
+                case "videocamera":
+                    Box(8, 18, 42, 44, 5);
+                    Triangle(40, 31, 57, 20, 57, 42);
+                    Box(14, 46, 34, 50, 2);
+                    Cut(18, 37, 3);
+                    break;
+                case "microphone":
+                    Disc(40, 42, 12);
+                    Line(34, 36, 14, 14, 9);
+                    CutLine(29, 41, 41, 29, 2f);
+                    break;
+                case "tv":
+                    Box(7, 16, 57, 50, 5);
+                    CutBox(12, 21, 52, 45);
+                    Triangle(26, 25, 26, 41, 40, 33);
+                    Line(32, 50, 22, 59, 2.4f);
+                    Line(32, 50, 42, 59, 2.4f);
+                    Box(20, 10, 44, 13, 1);
+                    break;
                 case "picture":
                     Box(7, 10, 57, 54, 3);
                     CutBox(12, 15, 52, 49);

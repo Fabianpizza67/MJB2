@@ -114,8 +114,8 @@ namespace CityGame.Network.Server.EditorTools
             using (WriteQueue queue = new WriteQueue(new MySqlStore(config, ServerHost.MigrationsFolder)))
             {
                 LifeChange change = new LifeChange();
-                change.Write(HousingTables.Pieces, 101L, 100, 1L, "f_camera", 1.0, 1.0, 45, 2, 0L, null, 2.25, 0x123456, 0, 0L, 0L, false);
-                change.Write(HousingTables.Pieces, 102L, 100, 1L, "f_tv", 1.0, 2.0, 0, 2, 0L, null, 1.5, 0, 3, 900L, 101L, true);
+                change.Write(HousingTables.Pieces, 101L, 100, 1L, "f_camera", 1.0, 1.0, 45, 2, 0L, null, 2.25, 0x123456, 0, 0L, 0L, false, 0L);
+                change.Write(HousingTables.Pieces, 102L, 100, 1L, "f_tv", 1.0, 2.0, 0, 2, 0L, null, 1.5, 0, 3, 900L, 101L, true, 0L);
                 change.Write(PictureTables.Pictures, 900L, 1L, 0, "Zeilboot é", 256, 128, bytes.Length, new string('a', 64), 0, at, 0L, null);
                 change.Write(PictureTables.Reporters, 2L, "2027-01-01", 3, 1, at, null);
                 change.Write(DesignTables.Designs, 900L, 1L, "wear_hoodie", "Boot", 5000L, 2, false, at);

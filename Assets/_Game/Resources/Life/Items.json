@@ -99,6 +99,8 @@
     { "id": "chocolate_cake", "name": "Chocolate cake", "icon": "pie", "colour": "#6A3D28", "stack": 5, "use": "eat", "hunger": 36, "thirst": 0, "keeps": 96, "stars": true },
     { "id": "vanilla_custard", "name": "Vanilla custard", "icon": "cup", "colour": "#EFD98A", "stack": 3, "use": "eat", "hunger": 28, "thirst": 12, "keeps": 48, "stars": true },
     { "id": "saffron_rice", "name": "Saffron rice", "icon": "box", "colour": "#E7A92C", "stack": 3, "use": "eat", "hunger": 55, "thirst": 0, "keeps": 24, "stars": true },
-    { "id": "truffle_fries", "name": "Truffle fries", "icon": "box", "colour": "#B58B45", "stack": 3, "use": "eat", "hunger": 48, "thirst": 0, "keeps": 8, "stars": true }
+    { "id": "truffle_fries", "name": "Truffle fries", "icon": "box", "colour": "#B58B45", "stack": 3, "use": "eat", "hunger": 48, "thirst": 0, "keeps": 8, "stars": true },
+    { "id": "video_camera", "name": "Video camera", "icon": "videocamera", "colour": "#3A3E46", "stack": 1, "use": "hold", "hunger": 0, "thirst": 0 },
+    { "id": "microphone", "name": "Microphone", "icon": "microphone", "colour": "#2E3138", "stack": 1, "use": "hold", "hunger": 0, "thirst": 0 }
   ]
 }

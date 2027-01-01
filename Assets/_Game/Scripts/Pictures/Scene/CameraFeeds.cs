@@ -46,6 +46,10 @@ namespace CityGame.Pictures.Scene
             public RenderTexture picture;
             public bool drawn;
             public float away;
+
+            /// <summary>The channel of a player instead of a camera, or 0.</summary>
+            public long channel;
+            public bool seen;
         }
 
         private static readonly List<Feed> Feeds = new List<Feed>();
@@ -98,7 +102,7 @@ namespace CityGame.Pictures.Scene
                 {
                     source = Resources.Load<Material>("World/Picture");
                 }
-                f = new Feed { camera = camera, material = new Material(source) { name = "Camera " + camera, hideFlags = HideFlags.DontSave, mainTexture = Nothing() } };
+                f = new Feed { camera = camera, channel = (camera & HomePieces.ChannelBit) != 0 ? camera & ~HomePieces.ChannelBit : 0, material = new Material(source) { name = "Camera " + camera, hideFlags = HideFlags.DontSave, mainTexture = Nothing() } };
                 Feeds.Add(f);
             }
             f.users++;
@@ -138,6 +142,19 @@ namespace CityGame.Pictures.Scene
             }
         }
 
+        /// <summary>A television with this channel can be seen from here, and is one of the nearest that are drawn.</summary>
+        public static bool Sees(long channel)
+        {
+            for (int i = 0; i < Feeds.Count; i++)
+            {
+                if (Feeds[i].channel == channel)
+                {
+                    return Feeds[i].seen;
+                }
+            }
+            return false;
+        }
+
         // ---------------------------------------------------------------- every frame
 
         private void LateUpdate()
@@ -159,8 +176,9 @@ namespace CityGame.Pictures.Scene
             }
             nextPicture = Time.unscaledTime + 1f / limits.rate;
             Feed f = Now[++turn % Now.Count];
-            HomePiece p = HomeScene.CameraOf(f.camera, out HomeSpot spot);
-            if (p == null || !p.live)
+            HomeSpot spot = null;
+            HomePiece p = f.channel != 0 ? null : HomeScene.CameraOf(f.camera, out spot);
+            if (f.channel == 0 && (p == null || !p.live))
             {
                 return;
             }
@@ -169,6 +187,14 @@ namespace CityGame.Pictures.Scene
                 Free(f.picture);
                 f.picture = Picture(limits.wide, 0);
                 f.drawn = false;
+            }
+            if (f.channel != 0)
+            {
+                Tv.Scene.TvScreen screen = Tv.Scene.TvClient.Of(f.channel);
+                f.drawn = screen != null && screen.Shoot(this, f.picture);
+                Texture shown = f.drawn ? f.picture : screen?.Still;
+                f.material.mainTexture = shown != null ? shown : Nothing();
+                return;
             }
             CharacterModel own = PlayerCharacter.Local != null ? PlayerCharacter.Local.Model : null;
             bool hidden = own != null && own.IsShadowsOnly;
@@ -202,6 +228,12 @@ namespace CityGame.Pictures.Scene
             for (int i = 0; i < Feeds.Count; i++)
             {
                 Feed f = Feeds[i];
+                f.seen = false;
+                if (f.channel != 0)
+                {
+                    LookAt(f, from, limits);
+                    continue;
+                }
                 HomePiece p = HomeScene.CameraOf(f.camera, out _);
                 bool live = p != null && p.live;
                 if (!live && f.drawn)
@@ -214,16 +246,42 @@ namespace CityGame.Pictures.Scene
                 {
                     continue;
                 }
-                int at = Now.Count;
-                while (at > 0 && Now[at - 1].away > f.away)
-                {
-                    at--;
-                }
-                Now.Insert(at, f);
-                if (Now.Count > limits.cameras)
-                {
-                    Now.RemoveAt(Now.Count - 1);
-                }
+                Add(f, limits);
+            }
+        }
+
+        private static void Add(Feed f, Limits limits)
+        {
+            int at = Now.Count;
+            while (at > 0 && Now[at - 1].away > f.away)
+            {
+                at--;
+            }
+            Now.Insert(at, f);
+            f.seen = true;
+            if (Now.Count > limits.cameras)
+            {
+                Now[Now.Count - 1].seen = false;
+                Now.RemoveAt(Now.Count - 1);
+            }
+        }
+
+        /// <summary>A television with a channel: its card costs nothing, a show counts as a camera.</summary>
+        private static void LookAt(Feed f, Vector3 from, Limits limits)
+        {
+            Tv.Scene.TvScreen screen = Tv.Scene.TvClient.Of(f.channel);
+            f.away = Nearest(f, from);
+            bool moves = screen != null && screen.Moves;
+            if (!moves)
+            {
+                f.seen = f.away < float.MaxValue;
+                f.drawn = false;
+                Texture still = screen?.Still;
+                f.material.mainTexture = still != null ? still : Nothing();
+            }
+            else if (f.away < float.MaxValue)
+            {
+                Add(f, limits);
             }
         }
 
@@ -294,6 +352,18 @@ namespace CityGame.Pictures.Scene
         /// <summary>Draws what a camera sees now in a picture.</summary>
         internal void Shoot(HomePiece p, HomeSpot spot, RenderTexture into)
         {
+            EyeOf(p, spot, out Vector3 at, out Quaternion way, out float angle);
+            Draw(at, way, angle, FarPlane, World, into);
+        }
+
+        /// <summary>For a show of a channel: from a room only what was built for television, from the street the world with the stand-ins in it.</summary>
+        internal void Draw(Vector3 at, Quaternion way, float angle, float far, bool inside, RenderTexture into)
+        {
+            Draw(at, way, angle, far, inside ? CharacterStudio.LayerMask : World | CharacterStudio.LayerMask, into);
+        }
+
+        private void Draw(Vector3 at, Quaternion way, float angle, float far, int layers, RenderTexture into)
+        {
             if (eye == null)
             {
                 MakeEye();
@@ -303,9 +373,10 @@ namespace CityGame.Pictures.Scene
                 Free(work);
                 work = Picture(into.width, 16);
             }
-            EyeOf(p, spot, out Vector3 at, out Quaternion way, out float angle);
             eye.transform.SetPositionAndRotation(at, way);
             eye.fieldOfView = angle;
+            eye.farClipPlane = far;
+            eye.cullingMask = layers;
             // First in a picture of its own: a camera can look at the television that shows it.
             request = request ?? new RenderPipeline.StandardRequest();
             request.destination = work;
@@ -317,6 +388,9 @@ namespace CityGame.Pictures.Scene
             Drawn++;
         }
 
+        /// <summary>No windows of the game, names above people, trees and small things: as the mirrors of a car.</summary>
+        private const int World = ~(1 << 5 | 1 << CityLayers.Props | 1 << CityLayers.Detail | 1 << CityLayers.Labels | 1 << CityLayers.DetailSmall | CharacterStudio.LayerMask);
+
         private void MakeEye()
         {
             GameObject go = new GameObject("CameraEye");
@@ -326,8 +400,6 @@ namespace CityGame.Pictures.Scene
             eye.nearClipPlane = 0.04f;
             eye.farClipPlane = FarPlane;
             eye.aspect = (float)Shape.x / Shape.y;
-            // No windows of the game, names above people, trees and small things: as the mirrors of a car.
-            eye.cullingMask = ~(1 << 5 | 1 << CityLayers.Props | 1 << CityLayers.Detail | 1 << CityLayers.Labels | 1 << CityLayers.DetailSmall | CharacterStudio.LayerMask);
             eye.allowHDR = false;
             eye.allowMSAA = false;
             eye.useOcclusionCulling = false;

@@ -1,8 +1,11 @@
 #if UNITY_EDITOR || UNITY_SERVER || CITY_SERVER
+using System;
+using System.IO;
 using CityGame.Life;
 using CityGame.Net;
 using CityGame.Server;
 using CityGame.Town;
+using CityGame.Tv;
 
 namespace CityGame.Network.Server
 {
@@ -20,8 +23,28 @@ namespace CityGame.Network.Server
             LifeWorld life = LifeWorld.Begin(new LifeSaver(queue), data, rules);
             life.OpenWallet = (account, cash, bank) => wallet.Load(account, cash, bank);
             life.Pictures.Vault = new PictureSaver(queue, store, BaseFolder);
+            OpenMedia(life);
             RestoreTown(life, town);
             ServerLog.Info("Daily life: " + life.Summary());
+        }
+
+        /// <summary>A file of a recording or video that the database does not know is thrown away after this many days: an older backup of the database may be back.</summary>
+        private const double OrphanDays = 14d;
+
+        /// <summary>Recordings and web videos are files, not rows: the database stays small. Without the folder everything else works.</summary>
+        private void OpenMedia(LifeWorld life)
+        {
+            string home = Path.DirectorySeparatorChar == '/' ? Environment.GetEnvironmentVariable("HOME") : null;
+            string folder = !string.IsNullOrWhiteSpace(config.media_dir) ? FullPath(config.media_dir) : Path.Combine(string.IsNullOrEmpty(home) ? BaseFolder : home, "media");
+            try
+            {
+                PictureSaver disk = new PictureSaver(queue, store, folder);
+                life.Tv.UseMedia(new TvMedia(folder) { Free = disk.FreeMb }, OrphanDays);
+            }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException || e is ArgumentException || e is NotSupportedException)
+            {
+                ServerLog.Warning("Television: the folder for recordings cannot be used (" + e.GetType().Name + "). Nothing is recorded.");
+            }
         }
 
         /// <summary>What admins changed for the people and traffic of the computer comes from the database, over the numbers of life.config.json.</summary>

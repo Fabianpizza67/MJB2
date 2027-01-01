@@ -13,6 +13,9 @@ namespace CityGame.Life
         /// <summary>Somebody reported a picture: an admin has to look.</summary>
         internal static event System.Action PictureReported;
 
+        /// <summary>Somebody reported something on television, or sent a web video in: an admin has to look. With what it is.</summary>
+        internal static event System.Action<string> TvNeedsAdmin;
+
         /// <summary>The numbers that the town can change, like the sales tax.</summary>
         public TownRuleBook TownRules { get; private set; }
 
@@ -79,6 +82,9 @@ namespace CityGame.Life
         /// <summary>Clothes that players drew, and who may use them.</summary>
         public CityGame.Clothing.DesignWorld Designs { get; private set; }
 
+        /// <summary>Television channels of players, their shows, recordings and videos.</summary>
+        public CityGame.Tv.TvWorld Tv { get; private set; }
+
         private ServicePrices services;
 
         partial void LoadParts(LifeData data)
@@ -111,6 +117,8 @@ namespace CityGame.Life
             Papers = new CityGame.Papers.PaperWorld(this, data);
             Farms = new CityGame.Farms.FarmWorld(this, data);
             Housing = new CityGame.Housing.HousingWorld(this, data);
+            Tv = new CityGame.Tv.TvWorld(this, data);
+            Tv.AdminNeeded += what => TvNeedsAdmin?.Invoke(what);
             Cars = new CarWorld(this, data);
             LoadFreight(data);
             Boot = new BootWorld(this, data);
@@ -147,6 +155,7 @@ namespace CityGame.Life
 
         partial void OnLeave(LifePlayer player)
         {
+            Tv.Leave(player);
             Clothing.Leave(player);
             Crime.Leave(player);
             Medical.Leave(player);
@@ -195,6 +204,7 @@ namespace CityGame.Life
             Medical.Second();
             Crime.Second();
             Clothing.Second();
+            Tv.Second();
             Town.RidesSecond();
         }
 
@@ -229,7 +239,7 @@ namespace CityGame.Life
 
         partial void MoreAdmin(string by, string name, List<string> args, ref string answer)
         {
-            answer = JobAdmin(by, name, args) ?? Police.Admin(by, name, args) ?? LawAdmin(by, name, args) ?? Companies.Admin(by, name, args) ?? Papers.Admin(by, name, args) ?? Housing.Admin(by, name, args) ?? Farms.Admin(by, name, args) ?? Freight.Admin(by, name, args) ?? Haul.Admin(by, name, args) ?? Cars.Admin(by, name, args) ?? Boats.Admin(by, name, args) ?? Bikes.Admin(by, name, args) ?? Transit.Admin(by, name, args) ?? Races.Admin(by, name, args) ?? Town.Admin(by, name, args) ?? Medical.Admin(by, name, args) ?? Drugs.Admin(by, name, args) ?? Crime.Admin(by, name, args) ?? Pictures.Admin(by, name, args);
+            answer = JobAdmin(by, name, args) ?? Police.Admin(by, name, args) ?? LawAdmin(by, name, args) ?? Companies.Admin(by, name, args) ?? Papers.Admin(by, name, args) ?? Housing.Admin(by, name, args) ?? Farms.Admin(by, name, args) ?? Freight.Admin(by, name, args) ?? Haul.Admin(by, name, args) ?? Cars.Admin(by, name, args) ?? Boats.Admin(by, name, args) ?? Bikes.Admin(by, name, args) ?? Transit.Admin(by, name, args) ?? Races.Admin(by, name, args) ?? Town.Admin(by, name, args) ?? Medical.Admin(by, name, args) ?? Drugs.Admin(by, name, args) ?? Crime.Admin(by, name, args) ?? Pictures.Admin(by, name, args) ?? Tv.Admin(by, name, args);
         }
 
         /// <summary>Off a boat, a bike or a bus, whatever it does now: before somebody is put elsewhere.</summary>

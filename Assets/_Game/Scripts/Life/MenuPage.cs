@@ -40,6 +40,9 @@ namespace CityGame.Life
         /// <summary>A line to type in, with this name. Its button is a row with an act that starts with "typed".</summary>
         public string input = string.Empty;
 
+        /// <summary>The most letters that can be typed there.</summary>
+        public int inputMost = 60;
+
         /// <summary>Nothing more to choose: the window closes by itself.</summary>
         public bool close;
 

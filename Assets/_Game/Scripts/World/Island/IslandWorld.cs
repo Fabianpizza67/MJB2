@@ -219,7 +219,7 @@ namespace CityGame.World.Island
             {
                 Slot s = slots[i];
                 float d = s.cell.Distance(eye);
-                s.wanted = d < LoadDistance + (s.state == State.Gone ? 0f : Slack);
+                s.wanted = d < LoadDistance + (s.state == State.Gone ? 0f : Slack) || FarViews.Beyond(s.cell) < (s.state == State.Gone ? 0f : Slack);
                 if (!s.wanted && s.state != State.Gone && s.state != State.Working)
                 {
                     Unload(s);
@@ -232,7 +232,7 @@ namespace CityGame.World.Island
                 float near = float.MaxValue;
                 for (int i = 0; i < slots.Count; i++)
                 {
-                    float d = slots[i].cell.Distance(eye);
+                    float d = Mathf.Min(slots[i].cell.Distance(eye), LoadDistance * 0.5f + FarViews.Beyond(slots[i].cell));
                     if (slots[i].wanted && slots[i].state == State.Gone && d < near)
                     {
                         near = d;
@@ -257,7 +257,7 @@ namespace CityGame.World.Island
                 }
                 bool shown = oldCity[i].activeSelf;
                 float far = LoadDistance + (shown ? Slack : 0f);
-                bool show = oldBounds[i].SqrDistance(eye) < far * far;
+                bool show = oldBounds[i].SqrDistance(eye) < far * far || FarViews.Beyond(oldBounds[i]) < (shown ? Slack : 0f);
                 if (show != shown)
                 {
                     oldCity[i].SetActive(show);

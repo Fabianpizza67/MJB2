@@ -52,8 +52,8 @@ namespace CityGame.Housing.Scene
             }
         }
 
-        /// <summary>It can be switched by this player: a camera only by who lives or works there.</summary>
-        private bool Turns => design.Switches && (design.kind != "camera" || HomeScene.IsMine(number));
+        /// <summary>It can be switched by this player: a camera or microphone only by who lives or works there.</summary>
+        private bool Turns => design.Switches && (design.kind != "camera" && design.kind != "mic" || HomeScene.IsMine(number));
 
         /// <summary>Somebody sits or lies on it.</summary>
         public bool IsSeat => seats > 0;

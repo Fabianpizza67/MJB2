@@ -45,6 +45,9 @@ namespace CityGame.Server
         /// <summary>Folder of the rolling server log, relative to the executable unless absolute.</summary>
         public string log_dir = "ServerLogs";
 
+        /// <summary>Folder for the recordings of television channels and the web videos that the admin approved. Empty: the folder media in the home folder of the service, or beside the server.</summary>
+        public string media_dir = "";
+
         /// <summary>Lowest car handling level anyone may drive with (1 arcade .. 5 realistic). Players may always choose higher.</summary>
         public int min_handling_level = 1;
 

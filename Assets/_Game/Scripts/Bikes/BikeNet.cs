@@ -24,6 +24,9 @@ namespace CityGame.Bikes
         private static readonly Collider[] Hits = new Collider[8];
         private static AudioClip bell;
 
+        /// <summary>Every bike in the world that this computer knows.</summary>
+        public static readonly System.Collections.Generic.List<BikeNet> All = new System.Collections.Generic.List<BikeNet>();
+
         private readonly NetworkVariable<byte> model = new NetworkVariable<byte>();
         private readonly NetworkVariable<byte> paint = new NetworkVariable<byte>();
         private readonly NetworkVariable<int> frame = new NetworkVariable<int>();
@@ -47,6 +50,7 @@ namespace CityGame.Bikes
         public BikeSpec Kind => BikeSpec.All[Mathf.Min(model.Value, BikeSpec.All.Length - 1)];
         public override RideSpec Spec => Aboard > 1 ? Kind.WithFriend : Kind.ride;
         public bool Rental => frame.Value < 0;
+        public int Paint => paint.Value;
         public bool Locked => locked.Value;
         public bool Lights => lights.Value;
         public int Frame => frame.Value;
@@ -79,6 +83,7 @@ namespace CityGame.Bikes
                 locked.Value = entry.locked;
             }
             base.OnNetworkSpawn();
+            All.Add(this);
             if (HeadlessMode.Active)
             {
                 return;
@@ -98,6 +103,7 @@ namespace CityGame.Bikes
         public override void OnNetworkDespawn()
         {
             lights.OnValueChanged -= OnLights;
+            All.Remove(this);
             base.OnNetworkDespawn();
         }
 

@@ -58,6 +58,9 @@ namespace CityGame.Life
         private const float CheckSeconds = 0.25f;
         private const int LongestText = 120;
 
+        /// <summary>What somebody types can be the link of a video.</summary>
+        private const int LongestTyped = 600;
+
         /// <summary>Characters of one page as it is sent, and the rows that always stay.</summary>
         private const int LongestPage = 28000;
         private const int ShortestList = 12;
@@ -116,6 +119,7 @@ namespace CityGame.Life
                 Scene.DroppedItems.Clear();
                 CityGame.Crime.Scene.BrokenScene.Clear();
                 CityGame.Pictures.PictureClient.Clear();
+                CityGame.Tv.Scene.TvClient.Clear();
                 ForgetShops();
             }
         }
@@ -403,7 +407,7 @@ namespace CityGame.Life
             {
                 return;
             }
-            if (key == null || act == null || typed == null || key.Length > LongestText || act.Length > LongestText || typed.Length > LongestText)
+            if (key == null || act == null || typed == null || key.Length > LongestText || act.Length > LongestText || typed.Length > LongestTyped)
             {
                 RpcGuard.Invalid(sender, "daily life page");
                 return;

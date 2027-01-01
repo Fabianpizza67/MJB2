@@ -206,6 +206,31 @@ namespace CityGame.UI
                 {
                     new[] { "Set this number", "?townrule {0} {1}" }, new[] { "Back to the config file", "?townrule {0} file" }, new[] { "All numbers", "townrules pictures_" }
                 }
+            },
+            new LifeTab
+            {
+                list = "channels", first = 60f, fields = new[] { "Channel number or player", "Days", string.Empty },
+                buttons = new[]
+                {
+                    new[] { "STOP this channel now", "cutchannel {0}" }, new[] { "Let it go on", "openchannel {0}" }, new[] { "Throw it away", "?deletechannel {0}" },
+                    new[] { "Channels of this player", "channels {0}" }, new[] { "No broadcasting (player, days, 0 ends it)", "?tvban {0} {1}" }, new[] { "All channels", "channels" }
+                }
+            },
+            new LifeTab
+            {
+                list = "recordings", first = 60f, fields = new[] { "Recording number or player", string.Empty, string.Empty },
+                buttons = new[]
+                {
+                    new[] { "Delete this recording", "?deleterecording {0}" }, new[] { "Recordings of this player", "recordings {0}" }, new[] { "All recordings", "recordings" }
+                }
+            },
+            new LifeTab
+            {
+                list = "tvreports", first = 60f, fields = new[] { "Report number", string.Empty, string.Empty },
+                buttons = new[]
+                {
+                    new[] { "Done with this report", "closetvreport {0}" }, new[] { "All reports", "tvreports" }, new[] { "Channels", "channels" }
+                }
             }
         };
 

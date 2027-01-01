@@ -49,6 +49,20 @@ namespace CityGame.Furniture
                         Cone(s, 0f, i == 0 ? 0.25f : i == 1 ? 0.57f : 0.85f, z - 0.01f, i == 2 ? 0.055f : 0.12f);
                     }
                     return true;
+                case "f_mic_stand":
+                    s.Round(0f, 0f, 0f, 0.17f, 0.16f, 0.025f, s.main, 18, false);
+                    s.Bar(new Vector3(0f, 0.02f, 0f), new Vector3(0f, h - 0.12f, 0f), 0.012f, s.metal);
+                    s.Bar(new Vector3(0f, h - 0.13f, 0f), new Vector3(0f, h - 0.05f, 0.07f), 0.016f, s.main);
+                    s.Ball(0f, h - 0.035f, 0.085f, 0.034f, new Look(132, 136, 142, RoomSkin.Metal), 12);
+                    if (s.p != null && s.p.live)
+                    {
+                        s.Glow(-0.014f, 0.014f, h - 0.16f, h - 0.132f, 0.013f, 0.026f, new Look(255, 40, 30));
+                    }
+                    return true;
+                case "f_on_air":
+                    s.Soft(-w, w, 0f, h, -z, z - 0.01f, 0.01f, s.main);
+                    OnAir(s, z);
+                    return true;
                 case "f_jukebox": Jukebox(s); return true;
                 case "f_arcade": Arcade(s); return true;
             }
@@ -76,6 +90,12 @@ namespace CityGame.Furniture
             {
                 s.Box(-a, a, y0, y1, front, front + 0.001f, new Look(14, 16, 20), Faces.Back);
                 s.k.Picture(-s.p.link, -a, a, y0, y1, front + 0.0025f, 1f);
+                return;
+            }
+            if (s.p != null && s.p.channel > 0)
+            {
+                s.Box(-a, a, y0, y1, front, front + 0.001f, new Look(14, 16, 20), Faces.Back);
+                s.k.Picture(-(s.p.channel | CityGame.Housing.HomePieces.ChannelBit), -a, a, y0, y1, front + 0.0025f, 1f);
                 return;
             }
             // The channel of the town: hills, a windmill and the line with the news.
@@ -112,6 +132,50 @@ namespace CityGame.Furniture
             if (s.p != null && s.p.live)
             {
                 s.Glow(x + r + 0.004f, x + r + 0.016f, y + r * 0.3f, y + r * 0.3f + 0.012f, at - 0.004f, at + 0.008f, new Look(255, 40, 30));
+            }
+        }
+
+        private static readonly string[] OnAirLetters = { "755557", "577755", "000000", "757555", "722227", "757655" };
+
+        /// <summary>The words ON AIR in small blocks: red and bright during a show in this room, dark when there is none.</summary>
+        private static void OnAir(PieceBrush s, float z)
+        {
+            bool lit = s.p != null && s.p.live;
+            float a = s.w - 0.025f;
+            if (lit)
+            {
+                s.Glow(-a, a, 0.025f, s.h - 0.025f, z - 0.01f, z - 0.006f, new Look(206, 26, 22));
+            }
+            else
+            {
+                s.Box(-a, a, 0.025f, s.h - 0.025f, z - 0.01f, z - 0.006f, new Look(64, 22, 22, RoomSkin.Metal), Faces.Back);
+            }
+            float dot = Mathf.Min((a * 2f - 0.04f) / 21f, (s.h - 0.08f) / 6f);
+            float x = -dot * 10.5f;
+            for (int l = 0; l < OnAirLetters.Length; l++)
+            {
+                for (int row = 0; row < 6; row++)
+                {
+                    int bits = OnAirLetters[l][row] - '0';
+                    for (int c = 0; c < 3; c++)
+                    {
+                        if ((bits & 4 >> c) == 0)
+                        {
+                            continue;
+                        }
+                        float x0 = x + c * dot;
+                        float y0 = s.h * 0.5f + (2 - row) * dot;
+                        if (lit)
+                        {
+                            s.Glow(x0, x0 + dot * 0.94f, y0, y0 + dot * 0.94f, z - 0.006f, z - 0.003f, new Look(255, 246, 236));
+                        }
+                        else
+                        {
+                            s.Box(x0, x0 + dot * 0.94f, y0, y0 + dot * 0.94f, z - 0.006f, z - 0.003f, new Look(128, 92, 90, RoomSkin.Metal), Faces.Back);
+                        }
+                    }
+                }
+                x += dot * (l == 2 ? 2f : 4f);
             }
         }
 

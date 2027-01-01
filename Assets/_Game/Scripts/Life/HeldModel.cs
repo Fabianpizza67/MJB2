@@ -189,8 +189,26 @@ namespace CityGame.Life
             sound.PlayOneShot(clip, volume);
         }
 
+        private MeshRenderer redLight;
+
+        /// <summary>A camera or microphone that is on air has its red light on, for everybody who sees it.</summary>
+        private void TickRedLight()
+        {
+            bool on = hand != null && hand.enabled && (item == Tv.TvWorld.CameraItem || item == Tv.TvWorld.MicItem) && Tv.TvLights.Holds(owner.OwnerClientId);
+            if (on && redLight == null)
+            {
+                redLight = Tv.Scene.TvRedLight.On(hand.transform);
+            }
+            if (redLight != null && redLight.enabled != on)
+            {
+                redLight.enabled = on;
+                redLight.transform.localPosition = Tv.Scene.TvRedLight.PlaceOn(item);
+            }
+        }
+
         public void Tick()
         {
+            TickRedLight();
             TickBlow();
             if (kick <= 0f || hand == null || !owner.IsOwner)
             {
@@ -373,6 +391,21 @@ namespace CityGame.Life
                     kit.Box(new Vector3(-0.045f, 0f, 0f), new Vector3(0.07f, 0.07f, 0.012f), c);
                     kit.Box(new Vector3(0.045f, 0f, 0f), new Vector3(0.07f, 0.07f, 0.012f), c);
                     kit.Box(Vector3.zero, new Vector3(0.03f, 0.012f, 0.014f), dark);
+                    break;
+                case "videocamera":
+                    // On the hand: the body, the lens with its hood, the handle on top and the small screen at the side.
+                    kit.Box(new Vector3(0f, 0.06f, 0.02f), new Vector3(0.085f, 0.1f, 0.21f), c);
+                    kit.Tapered(new Vector3(0f, 0.065f, 0.12f), Vector2.one * 0.034f, new Vector3(0f, 0.065f, 0.2f), Vector2.one * 0.042f, dark);
+                    kit.Box(new Vector3(0f, 0.065f, 0.201f), new Vector3(0.05f, 0.05f, 0.004f), new Color32(70, 96, 140, 255));
+                    kit.Box(new Vector3(0f, 0.15f, 0.02f), new Vector3(0.022f, 0.016f, 0.15f), dark);
+                    kit.Box(new Vector3(0f, 0.13f, 0.085f), new Vector3(0.02f, 0.045f, 0.016f), dark);
+                    kit.Box(new Vector3(0f, 0.13f, -0.045f), new Vector3(0.02f, 0.045f, 0.016f), dark);
+                    kit.Box(new Vector3(-0.07f, 0.07f, -0.02f), new Vector3(0.006f, 0.06f, 0.09f), dark);
+                    kit.Box(new Vector3(-0.066f, 0.07f, -0.02f), new Vector3(0.002f, 0.05f, 0.08f), new Color32(120, 160, 190, 255));
+                    break;
+                case "microphone":
+                    kit.Tapered(new Vector3(0f, 0f, -0.07f), Vector2.one * 0.012f, new Vector3(0f, 0f, 0.1f), Vector2.one * 0.018f, c);
+                    kit.Ball(new Vector3(0f, 0f, 0.125f), Vector3.one * 0.032f, 12, 8, light);
                     break;
                 default:
                     kit.Box(Vector3.zero, new Vector3(0.13f, 0.07f, 0.1f), c);

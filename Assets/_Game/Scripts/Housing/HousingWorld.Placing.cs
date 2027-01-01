@@ -303,7 +303,7 @@ namespace CityGame.Housing
             {
                 return null;
             }
-            string no = life.Blocked(client) ?? (Near(player, p) ? d.kind == "camera" && !HomeAt(p.number).Lives(player.owner) ? "That is not your camera." : null : "Stand next to it first.");
+            string no = life.Blocked(client) ?? (Near(player, p) ? (d.kind == "camera" || d.kind == "mic") && !HomeAt(p.number).Lives(player.owner) ? "That is not yours to switch." : null : "Stand next to it first.");
             if (no != null)
             {
                 return no;

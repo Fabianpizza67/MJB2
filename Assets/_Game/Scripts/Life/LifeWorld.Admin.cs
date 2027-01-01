@@ -43,7 +43,8 @@ namespace CityGame.Life
                 || Array.IndexOf(CityGame.Medical.MedicalWorld.Commands, name) >= 0
                 || Array.IndexOf(CityGame.Drugs.DrugWorld.Commands, name) >= 0
                 || Array.IndexOf(CityGame.Crime.CrimeWorld.Commands, name) >= 0
-                || Array.IndexOf(CityGame.Pictures.PictureWorld.Commands, name) >= 0;
+                || Array.IndexOf(CityGame.Pictures.PictureWorld.Commands, name) >= 0
+                || Array.IndexOf(CityGame.Tv.TvWorld.Commands, name) >= 0;
         }
 
         public string Admin(string by, string name, List<string> args)

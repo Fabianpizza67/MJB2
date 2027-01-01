@@ -184,7 +184,7 @@ namespace CityGame.Life
         public static readonly LifeTable People = new LifeTable("home_people", 1, false, 0, "account_id", "score", "starter_until", "paused", "store_owed");
         public static readonly LifeTable Income = new LifeTable("home_income", 2, false, 0, "account_id", "day", "cents");
         public static readonly LifeTable Pieces = new LifeTable("home_pieces", 1, false, 0,
-            "id", "number", "owner_id", "item", "x", "z", "turn", "state", "private_id", "due_at", "y", "colour", "cloth", "picture_id", "link_id", "is_on");
+            "id", "number", "owner_id", "item", "x", "z", "turn", "state", "private_id", "due_at", "y", "colour", "cloth", "picture_id", "link_id", "is_on", "channel_id");
         public static readonly LifeTable Things = new LifeTable("home_things", 2, false, 0, "piece_id", "place", "item", "amount", "mark");
         public static readonly LifeTable Deals = new LifeTable("home_deals", 1, false, 0,
             "contract_id", "kind", "number", "asker_id", "owner_id", "price_cents", "loan_cents", "paint_ok", "access");

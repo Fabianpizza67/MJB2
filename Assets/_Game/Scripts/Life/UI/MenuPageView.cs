@@ -123,7 +123,7 @@ namespace CityGame.Life.UI
             }
             if (page.input.Length > 0)
             {
-                typed = ui.Field(field, new Rect(Pad, y, width, 40f), typed, 60, page.input);
+                typed = ui.Field(field, new Rect(Pad, y, width, 40f), typed, Mathf.Max(1, page.inputMost), page.input);
                 y += 50f;
             }
             int chosen = -1;
