@@ -26,6 +26,7 @@ namespace CityGame.Housing
                 case "lamp": return on ? "It gives light." : "It is off.";
                 case "fire": return on ? "The fire burns." : "There is no fire in it.";
                 case "open": return on ? "It is open." : "It is shut.";
+                case "camera": return on ? "It is on. Its red light shines while a television shows it." : "It is off.";
                 default: return on ? "It is on." : "It is off.";
             }
         }

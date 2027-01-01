@@ -55,11 +55,15 @@ namespace CityGame.Life
         /// <summary>The most pieces of furniture in the building of a company, besides its fittings.</summary>
         public int business_pieces = 60;
 
+        /// <summary>The most cameras in one home or building.</summary>
+        public int most_cameras = 4;
+
         public void Limit()
         {
             paint_cents = Mathf.Clamp(paint_cents, 0, 10000000);
             material_cents = Mathf.Clamp(material_cents, 0, 10000000);
             business_pieces = Mathf.Clamp(business_pieces, 1, 120);
+            most_cameras = Mathf.Clamp(most_cameras, 0, 20);
             workbench_cents = Mathf.Clamp(workbench_cents, 0, 10000000);
             showroom_cents = Mathf.Clamp(showroom_cents, 0, 10000000);
             saw_seconds = Mathf.Clamp(saw_seconds, 1f, 60f);

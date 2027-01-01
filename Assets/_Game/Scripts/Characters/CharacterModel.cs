@@ -171,6 +171,8 @@ namespace CityGame.Characters
             }
         }
 
+        public bool IsShadowsOnly => body.shadowCastingMode == ShadowCastingMode.ShadowsOnly;
+
         public void SetShadowsOnly(bool shadowsOnly)
         {
             body.shadowCastingMode = shadowsOnly ? ShadowCastingMode.ShadowsOnly : ShadowCastingMode.On;

@@ -38,6 +38,7 @@ namespace CityGame.Furniture
                     s.Round(0f, h - 0.04f, 0f, 0.1f, 0.1f, 0.04f, s.main, 18, false);
                     s.Round(0f, 0.045f, 0f, 0.065f, 0.088f, h - 0.085f, new Look(40, 44, 50, RoomSkin.Metal), 16, false);
                     s.Round(0f, 0f, 0f, 0.02f, 0.065f, 0.045f, new Look(40, 44, 50, RoomSkin.Metal), 16, false);
+                    s.Ball(0f, 0.008f, 0f, 0.022f, new Look(40, 44, 50, RoomSkin.Metal), 10);
                     Lens(s, 0f, 0.05f, 0.068f, 0.022f);
                     return true;
                 case "f_speaker":

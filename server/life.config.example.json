@@ -1526,7 +1526,8 @@
         "delivery_minutes": 10.0,
         "paint_cents": 1500,
         "material_cents": 4000,
-        "business_pieces": 60
+        "business_pieces": 60,
+        "most_cameras": 4
     },
     "market": {
         "rent_per_day_cents": 400,

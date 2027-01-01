@@ -20,6 +20,7 @@ namespace CityGame.Housing
         {
             life.AddMenu("furnish", MayFurnish, (p, a) => FurnishPage(p, Room(NumberIn(a))), (p, a, act, t) => FurnishAct(p, Room(NumberIn(a)), act));
             AddPaintMenu();
+            AddCameraMenus();
             AddKitchenMenus();
             AddBreakMenu();
             AddBoxMenus();
@@ -104,6 +105,7 @@ namespace CityGame.Housing
             if (p.state == PieceState.Placed)
             {
                 page.Button("Pack it in its box", "pack");
+                CameraRows(p, d, page);
                 PaintRows(p, d, page);
                 if (ShowsPicture(p))
                 {
@@ -196,7 +198,7 @@ namespace CityGame.Housing
             }
             Home h = HomeAt(p.number);
             FurnitureDesign d = FurnitureBook.Of(p.item);
-            no = HomeSeats.InUse(p) ? "Somebody sits on it." : HomeFloor.WhyNot(h.Spot, h.pieces, d, x, y, z, turn, p.id) ?? SomebodyAt(h, d, x, y, z, turn);
+            no = HomeSeats.InUse(p) ? "Somebody sits on it." : WhyNoCamera(h, p, d) ?? HomeFloor.WhyNot(h.Spot, h.pieces, d, x, y, z, turn, p.id) ?? SomebodyAt(h, d, x, y, z, turn);
             if (no != null)
             {
                 return no;
@@ -301,7 +303,7 @@ namespace CityGame.Housing
             {
                 return null;
             }
-            string no = life.Blocked(client) ?? (Near(player, p) ? null : "Stand next to it first.");
+            string no = life.Blocked(client) ?? (Near(player, p) ? d.kind == "camera" && !HomeAt(p.number).Lives(player.owner) ? "That is not your camera." : null : "Stand next to it first.");
             if (no != null)
             {
                 return no;

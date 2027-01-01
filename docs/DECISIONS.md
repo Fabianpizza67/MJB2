@@ -4138,3 +4138,14 @@ The work was done in a private clone of the public files, so the user's open pro
   somebody's furniture, and a new owner starts with an empty room.
 - **Fittings and furniture keep out of each other's way**, both ways. Small things can stand on a shelf or table of the shop; when that is moved they go in their box.
 - **Town customers still walk in a straight line** to the shelf and the register, also through furniture, as they already did through fittings. Leave a path free if you want it to look good.
+
+### Part 5 - Cameras on televisions
+- **A camera and its televisions are in the same home or building.** The game only has the rooms near you in memory, so a camera at home cannot be watched from your shop. That would need the server to send pictures, which is too heavy.
+- **Nothing of the picture goes over the line.** The server only knows which television shows which camera. Every computer draws the picture itself, from what it already knows of that room. Nothing is recorded and there is no sound.
+- **The red light is honest**: it shines whenever a television that is on shows that camera, whether somebody looks or not. Everybody sees it.
+- **Limits that depend on the graphics level** are in `CameraFeeds.LimitsOf`, like those of the car mirrors: Low 1 camera at the same time, 5 pictures a second, 192 x 108; Medium 2, 12, 256 x 144; High 3, 24, 384 x 216; Ultra 4, 40, 512 x 288. They
+  are in the game and not in the config of the server, because they are about the computer of the player. The server limits cameras per home or building (`furniture.most_cameras`, 4).
+- **Only when somebody can see it**: the television is within 14 metres, in the picture, seen from the front and not behind a wall. Of more cameras the nearest ones are drawn; the others stand still. At most one picture in a frame.
+- **You see yourself** on a television, although your own body is never drawn for you otherwise.
+- **Visitors can switch a television on and off, but not a camera**, and only who lives or works there chooses what is shown.
+- **A camera that is packed** comes back on the same televisions when it hangs in that home again. When it leaves, it is forgotten.

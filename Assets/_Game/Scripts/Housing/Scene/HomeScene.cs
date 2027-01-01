@@ -87,6 +87,7 @@ namespace CityGame.Housing.Scene
                 }
                 Floors.Add(number, f = new Floor { spot = spot });
             }
+            HousingWorld.MarkLive(pieces);
             bool moved = !SamePlaces(f.pieces, pieces);
             f.moved |= moved;
             f.changed = true;
@@ -134,6 +135,24 @@ namespace CityGame.Housing.Scene
                     }
                 }
             }
+            return null;
+        }
+
+        /// <summary>A camera that hangs in a room that is there now, or null.</summary>
+        public static HomePiece CameraOf(long id, out HomeSpot spot)
+        {
+            foreach (Floor f in Floors.Values)
+            {
+                for (int i = 0; f.room != null && i < f.pieces.Count; i++)
+                {
+                    if (f.pieces[i].id == id)
+                    {
+                        spot = f.spot;
+                        return f.pieces[i];
+                    }
+                }
+            }
+            spot = null;
             return null;
         }
 

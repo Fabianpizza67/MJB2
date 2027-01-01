@@ -118,6 +118,7 @@ namespace CityGame.Housing
             {
                 BoxUp(p, change);
             }
+            Unlink(p, change);
             if (p.number >= HomeBook.First)
             {
                 // What stands on it stays behind in its boxes, unless it goes too.
@@ -257,6 +258,7 @@ namespace CityGame.Housing
                     change.Delete(HousingTables.Things, p.id, i);
                 }
             }
+            Unlink(p, change);
             pieces.Remove(p.id);
             if (p.number >= HomeBook.First)
             {

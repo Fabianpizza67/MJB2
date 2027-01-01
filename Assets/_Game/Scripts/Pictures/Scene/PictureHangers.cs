@@ -6,7 +6,7 @@ using UnityEngine.Rendering;
 namespace CityGame.Pictures.Scene
 {
     /// <summary>
-    /// Shows the pictures of one room. Every picture is one small mesh with the material of that picture, which <see cref="PictureClient"/> keeps as long as it hangs somewhere.
+    /// Shows the pictures of one room, and the televisions that show a camera (a number below 0). Every picture is one small mesh with the material of that picture, which <see cref="PictureClient"/> keeps as long as it hangs somewhere.
     /// </summary>
     public sealed class PictureHangers : MonoBehaviour
     {
@@ -41,7 +41,7 @@ namespace CityGame.Pictures.Scene
             PictureHangers all = null;
             for (int i = 0; i < places.Count; i++)
             {
-                if (places[i].picture <= 0)
+                if (places[i].picture == 0)
                 {
                     continue;
                 }
@@ -75,7 +75,7 @@ namespace CityGame.Pictures.Scene
                 GameObject go = new GameObject("Picture " + h.picture);
                 go.transform.SetParent(transform, false);
                 h.renderer = go.AddComponent<MeshRenderer>();
-                h.renderer.sharedMaterial = PictureClient.Hold(h.picture);
+                h.renderer.sharedMaterial = h.picture < 0 ? CameraFeeds.Hold(-h.picture, h.places) : PictureClient.Hold(h.picture);
                 h.renderer.shadowCastingMode = ShadowCastingMode.Off;
                 h.renderer.receiveShadows = false;
                 h.renderer.lightProbeUsage = LightProbeUsage.Off;
@@ -101,8 +101,8 @@ namespace CityGame.Pictures.Scene
         /// <summary>The middle of the picture, as much as fits in the frame without stretching it.</summary>
         private static void Fit(Hanger h)
         {
-            Texture2D picture = PictureClient.Loaded(h.picture);
-            Vector2Int size = picture != null ? new Vector2Int(picture.width, picture.height) : Vector2Int.one;
+            Texture2D picture = h.picture < 0 ? null : PictureClient.Loaded(h.picture);
+            Vector2Int size = h.picture < 0 ? CameraFeeds.Shape : picture != null ? new Vector2Int(picture.width, picture.height) : Vector2Int.one;
             if (h.size == size)
             {
                 return;
@@ -114,7 +114,7 @@ namespace CityGame.Pictures.Scene
             {
                 PicturePlace p = h.places[i];
                 float frame = p.wide / Mathf.Max(0.01f, p.high);
-                float own = picture != null ? (float)size.x / size.y : frame;
+                float own = picture != null || h.picture < 0 ? (float)size.x / size.y : frame;
                 float u = own > frame ? 0.5f * (1f - frame / own) : 0f;
                 float v = own < frame ? 0.5f * (1f - own / frame) : 0f;
                 int at = i * 4;
@@ -147,7 +147,14 @@ namespace CityGame.Pictures.Scene
             PictureClient.Came -= OnCame;
             for (int i = 0; i < hangers.Count; i++)
             {
-                PictureClient.Release(hangers[i].picture);
+                if (hangers[i].picture < 0)
+                {
+                    CameraFeeds.Release(-hangers[i].picture, hangers[i].places);
+                }
+                else
+                {
+                    PictureClient.Release(hangers[i].picture);
+                }
                 Destroy(hangers[i].mesh);
             }
         }

@@ -47,13 +47,16 @@ namespace CityGame.Housing.Scene
             }
         }
 
+        /// <summary>It can be switched by this player: a camera only by who lives or works there.</summary>
+        private bool Turns => design.Switches && (design.kind != "camera" || HomeScene.IsMine(number));
+
         private static bool Placing => HomePlacing.Active || Companies.UI.ShopPlacing.Active;
 
         private bool Opens => design.Stores || design.kind == "music" || design.kind == "picture";
 
         private string Text()
         {
-            string use = seats > 0 ? shownUp ? design.Lies ? "Get up" : "Stand up" : design.Lies ? "Lie down" : "Sit down" : design.Switches ? "E: " + PieceTalk.Verb(design, shownOn) + " (" + design.name.ToLowerInvariant() + ")"
+            string use = seats > 0 ? shownUp ? design.Lies ? "Get up" : "Stand up" : design.Lies ? "Lie down" : "Sit down" : Turns ? "E: " + PieceTalk.Verb(design, shownOn) + " (" + design.name.ToLowerInvariant() + ")"
                 : Opens ? "E: " + design.name : string.Empty;
             string own = shownMine && !shownUp ? InputLabels.Key("Placing/Change") + ": change the " + design.name.ToLowerInvariant() : string.Empty;
             return use.Length > 0 && own.Length > 0 ? use + "   " + own : use + own;
@@ -94,7 +97,7 @@ namespace CityGame.Housing.Scene
             }
             if (seats == 0)
             {
-                if (design.Switches)
+                if (Turns)
                 {
                     LifeNet.Instance?.Ask(LifeAsk.SwitchPiece, id);
                 }
