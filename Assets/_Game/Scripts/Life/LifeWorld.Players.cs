@@ -62,6 +62,8 @@ namespace CityGame.Life
         public float forgotten;
         public int buyCount = 1;
         public bool payCash;
+        /// <summary>The kind of furniture chosen last at a desk, or -1.</summary>
+        public int furnitureGroup = -1;
 
         /// <summary>The hospital bed this player lies in, or -1.</summary>
         public int bed = -1;

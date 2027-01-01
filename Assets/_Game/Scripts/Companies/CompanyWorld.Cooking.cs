@@ -150,6 +150,10 @@ namespace CityGame.Companies
         private string StationAct(LifePlayer player, string arg, string act, string typed)
         {
             Read(arg, out Company c, out Fitting f, out _);
+            if (Housing.HousingWorld.PickGroup(player, act))
+            {
+                return null;
+            }
             string[] parts = act.Split(' ');
             switch (parts[0])
             {

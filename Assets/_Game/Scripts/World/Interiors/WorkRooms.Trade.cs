@@ -29,7 +29,7 @@ namespace CityGame.World.Interiors
             new ShownCar { building = CityPlaces.Garage, model = "orvik_e", at = new Vector3(6.4f, 0.12f, -9.5f), yaw = 0f, paint = 0 }
         };
 
-        /// <summary>True when this is one of the three and it was built.</summary>
+        /// <summary>True when this is one of them and it was built.</summary>
         private static bool Trade(RoomKit k, IslandBuilding b, List<DeskSpec> desks, float half, float back, float top)
         {
             switch (b.name)
@@ -37,6 +37,7 @@ namespace CityGame.World.Interiors
                 case CityPlaces.Dealer: Showroom(k, b, desks, half, back, top); return true;
                 case CityPlaces.Garage: GarageHall(k, b, desks, half, back, top); return true;
                 case CityPlaces.DrivingSchool: School(k, b, desks, half, back, top); return true;
+                case CityPlaces.FurnitureStore: FurnitureHall(k, b, desks, half, back, top); return true;
                 default: return false;
             }
         }

@@ -33,7 +33,7 @@ namespace CityGame.Life
         /// <summary>A shelf, crate or register on the floor of the own shop: a = its number, b = steps along the front, c = steps inwards times 4 plus the quarter turns.</summary>
         PlaceFitting = 12,
 
-        /// <summary>A piece of furniture, its place in steps, and its turn.</summary>
+        /// <summary>A piece of furniture, and its place and turn as HomeFloor.Pack makes them.</summary>
         PlacePiece = 13,
 
         /// <summary>The back of a vehicle, a = its network number: loads the crate in the arms, or takes one out.</summary>
@@ -43,7 +43,10 @@ namespace CityGame.Life
         Crate = 15,
 
         /// <summary>On the ground: straight to the hospital. In a hospital bed: get up.</summary>
-        GiveUp = 16
+        GiveUp = 16,
+
+        /// <summary>A piece of furniture: on or off, open or shut.</summary>
+        SwitchPiece = 17
     }
 
     /// <summary>
@@ -382,7 +385,10 @@ namespace CityGame.Life
                 case LifeAsk.Arrived: return life.Arrived(sender);
                 case LifeAsk.GiveUp: return life.Medical.GiveUp(sender);
                 case LifeAsk.PlaceFitting: return life.Companies.Place(sender, a, b * Companies.ShopFloor.Grid, (c >> 2) * Companies.ShopFloor.Grid, (c & 3) * 90);
-                case LifeAsk.PlacePiece: return life.Housing.Place(sender, a, b * Housing.HomeFloor.Step, (c >> 5) * Housing.HomeFloor.Step, (c & 31) * Housing.HomeFloor.TurnStep);
+                case LifeAsk.PlacePiece:
+                    Housing.HomeFloor.Unpack(b, c, out float px, out float py, out float pz, out int turned);
+                    return life.Housing.Place(sender, a, px, py, pz, turned);
+                case LifeAsk.SwitchPiece: return life.Housing.Switch(sender, a);
                 default:
                     RpcGuard.Invalid(sender, "daily life request");
                     return null;

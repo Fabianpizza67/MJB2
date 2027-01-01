@@ -17,7 +17,7 @@ namespace CityGame.Housing
         public static Vector3 PlaceOf(HomePiece p)
         {
             HomeSpot spot = HomeBook.Of(p.number);
-            return spot != null ? spot.building.World(new Vector3(p.x, 0.05f, p.z)) : Vector3.zero;
+            return spot != null ? spot.building.World(new Vector3(p.x, p.y + 0.05f, p.z)) : Vector3.zero;
         }
 
         private bool Near(LifePlayer player, HomePiece p)
@@ -170,6 +170,10 @@ namespace CityGame.Housing
             if (act.StartsWith("go ", StringComparison.Ordinal))
             {
                 return Go(act);
+            }
+            if (act == "switch")
+            {
+                return Switch(player.client, p.id);
             }
             if (NumberAfter(act, "tune") >= 0)
             {

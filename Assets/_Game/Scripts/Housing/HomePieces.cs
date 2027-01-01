@@ -33,6 +33,25 @@ namespace CityGame.Housing
         /// <summary>What lies on the tables, one place after the other: the item plus one.</summary>
         public short[] things;
 
+        /// <summary>The player who gets this can move it.</summary>
+        public bool mine;
+
+        /// <summary>The colour, the material and the switch in one number.</summary>
+        public static ushort LookOf(HomePiece p)
+        {
+            return (ushort)(p.colour & 127 | (p.cloth & 31) << 7 | (p.on ? 1 << 15 : 0));
+        }
+
+        /// <summary>A piece out of what is sent of it. Null when this computer does not know it.</summary>
+        public static HomePiece One(long id, int number, int kind, int look)
+        {
+            int index = kind >> 2;
+            return index >= FurnitureBook.All.Length ? null : new HomePiece
+            {
+                id = id, number = number, item = Items.WithStars(FurnitureBook.All[index].id, kind & 3).id, state = PieceState.Placed, colour = look & 127, cloth = look >> 7 & 31, on = look >> 15 != 0
+            };
+        }
+
         public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
         {
             serializer.SerializeValue(ref ids);
@@ -46,6 +65,7 @@ namespace CityGame.Housing
             serializer.SerializeValue(ref extraOf);
             serializer.SerializeValue(ref extras);
             serializer.SerializeValue(ref things);
+            serializer.SerializeValue(ref mine);
         }
 
         public static HomePieces Of(List<HomePiece> all)
@@ -67,10 +87,10 @@ namespace CityGame.Housing
                 view.kinds[i] = (ushort)(d.index << 2 | FurnitureBook.StarOf(p.item));
                 view.x[i] = HomeFloor.Steps(p.x);
                 view.z[i] = HomeFloor.Steps(p.z);
-                view.y[i] = (short)UnityEngine.Mathf.RoundToInt(p.y * 100f);
+                view.y[i] = HomeFloor.Steps(p.y);
                 view.turns[i] = (byte)(p.turn / HomeFloor.TurnStep);
                 view.tunes[i] = (byte)p.tune;
-                view.looks[i] = (ushort)(p.colour & 127 | (p.cloth & 31) << 7 | (p.on ? 1 << 15 : 0));
+                view.looks[i] = LookOf(p);
                 if (p.picture > 0)
                 {
                     extraOf.Add((short)i);
@@ -100,18 +120,18 @@ namespace CityGame.Housing
             int at = 0;
             for (int i = 0; i < ids.Length; i++)
             {
-                int index = kinds[i] >> 2;
-                if (index >= FurnitureBook.All.Length)
+                HomePiece p = One(ids[i], number, kinds[i], looks[i]);
+                if (p == null)
                 {
                     continue;
                 }
-                FurnitureDesign d = FurnitureBook.All[index];
+                FurnitureDesign d = FurnitureBook.All[kinds[i] >> 2];
                 int star = kinds[i] & 3;
-                HomePiece p = new HomePiece
-                {
-                    id = ids[i], number = number, item = Items.WithStars(d.id, star).id, x = x[i] * HomeFloor.Step, z = z[i] * HomeFloor.Step, y = y[i] * 0.01f, turn = turns[i] * HomeFloor.TurnStep,
-                    tune = tunes[i], state = PieceState.Placed, colour = looks[i] & 127, cloth = looks[i] >> 7 & 31, on = looks[i] >> 15 != 0
-                };
+                p.x = x[i] * HomeFloor.Step;
+                p.z = z[i] * HomeFloor.Step;
+                p.y = y[i] * HomeFloor.Step;
+                p.turn = turns[i] * HomeFloor.TurnStep;
+                p.tune = tunes[i];
                 if (d.kind == "table")
                 {
                     p.things = new StockPlace[d.SlotsFor(star)];

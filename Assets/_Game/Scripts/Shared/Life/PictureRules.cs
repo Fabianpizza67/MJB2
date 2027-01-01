@@ -10,7 +10,7 @@ namespace CityGame.Life
         [Rule(0d, 200d, "Pictures: how many one player may add in an hour")] public int uploads_per_hour = 15;
 
         /// <summary>The longest side in dots. Larger pictures are made smaller on the computer of the player.</summary>
-        [Rule(64d, 1024d, "Pictures: the longest side, in dots")] public int most_side = 512;
+        public int most_side = 512;
 
         /// <summary>A file that is sent may not be larger than this.</summary>
         [Rule(100d, 8000d, "Pictures: the largest file that a player may send, in KB")] public int most_upload_kb = 3000;

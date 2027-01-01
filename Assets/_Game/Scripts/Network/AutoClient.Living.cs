@@ -40,7 +40,8 @@ namespace CityGame.Network
                     yield return Free();
                     lifeAnswer = null;
                     int before = Standing(spot.number);
-                    LifeNet.Instance.Ask(LifeAsk.PlacePiece, piece, HomeFloor.Steps(x), HomeFloor.Steps(z) * 32 + turn / HomeFloor.TurnStep);
+                    HomeFloor.Pack(x, 0f, z, turn, out int packedB, out int packedC);
+                    LifeNet.Instance.Ask(LifeAsk.PlacePiece, piece, packedB, packedC);
                     yield return WaitFor(() => lifeAnswer != null);
                     yield return new WaitForSecondsRealtime(1f);
                     Say("putpiece " + design.name + (room ? string.Empty : " (no room)") + ": " + (string.IsNullOrEmpty(lifeAnswer) ? "ok" : lifeAnswer) + ", " + before + " to " + Standing(spot.number) + " pieces");

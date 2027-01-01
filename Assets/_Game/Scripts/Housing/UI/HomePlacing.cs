@@ -14,29 +14,36 @@ using UnityEngine.InputSystem;
 namespace CityGame.Housing.UI
 {
     /// <summary>
-    /// Putting furniture down: a see-through outline follows the aim, green where it may stand and red where not. Snapping can be switched off for small
-    /// steps and turns. The server checks it again.
+    /// Putting furniture down: the piece itself follows the aim, with a green outline where it may stand, hang or lie and a red one where not. Snapping can be
+    /// switched off for steps of a centimetre and small turns. The server checks it again.
     /// </summary>
     public sealed class HomePlacing : MonoBehaviour, IVisualOnly, IHudSource
     {
-        private const float Farthest = 5f;
+        private const float HoldDelay = 0.35f;
+        private const float HoldStep = 0.05f;
         private static readonly List<HomePiece> Nothing = new List<HomePiece>();
 
         private static HomePlacing instance;
         private static bool snap = true;
 
         private InputAction rotate;
+        private InputAction wheel;
         private InputAction cancel;
         private InputAction snapping;
         private InputAction confirm;
         private HomeSpot spot;
         private FurnitureDesign design;
-        private long piece;
+        private HomePiece piece;
         private int turn;
+        private float turnAgain;
+        private GameObject shape;
+        private Vector3 shownAt;
+        private int shownTurn;
         private GameObject good;
         private GameObject bad;
         private string text;
         private string shownNo = "?";
+        private string why;
         private bool shownSnap;
         private int startedFrame;
 
@@ -47,14 +54,14 @@ namespace CityGame.Housing.UI
         internal static bool Now(out HomeSpot home, out long id, out FurnitureDesign what)
         {
             home = Active ? instance.spot : null;
-            id = Active ? instance.piece : 0;
+            id = Active ? instance.piece.id : 0;
             what = Active ? instance.design : null;
             return home != null;
         }
 
-        public static void Begin(int number, long piece, int design, int turn)
+        public static void Begin(HomePiece piece)
         {
-            if (HomeBook.Of(number) == null || design < 0 || design >= FurnitureBook.All.Length)
+            if (HomeBook.Of(piece.number) == null)
             {
                 return;
             }
@@ -65,12 +72,13 @@ namespace CityGame.Housing.UI
                 instance = go.AddComponent<HomePlacing>();
                 InputActionAsset controls = VehicleControlsWindow.Controls;
                 instance.rotate = Find(controls, "Placing/Rotate");
+                instance.wheel = Find(controls, "Placing/Turn");
                 instance.cancel = Find(controls, "Placing/Cancel");
                 instance.snapping = Find(controls, "Placing/Snap");
                 instance.confirm = Find(controls, "Player/Interact");
                 HudSources.Register(instance);
             }
-            instance.Set(number, piece, FurnitureBook.All[design], turn);
+            instance.Set(piece);
         }
 
         private static InputAction Find(InputActionAsset asset, string name)
@@ -80,17 +88,29 @@ namespace CityGame.Housing.UI
             return action;
         }
 
-        private void Set(int number, long id, FurnitureDesign what, int turned)
+        private void Set(HomePiece what)
         {
             End();
-            spot = HomeBook.Of(number);
-            piece = id;
-            design = what;
-            turn = turned;
+            spot = HomeBook.Of(what.number);
+            piece = what;
+            design = FurnitureBook.Of(what.item);
+            turn = what.turn;
+            shape = Shape();
             startedFrame = Time.frameCount;
             shownNo = "?";
             good = Ghost(new Color32(80, 200, 110, 0));
             bad = Ghost(new Color32(214, 74, 62, 0));
+        }
+
+        /// <summary>The piece as it will look.</summary>
+        private GameObject Shape()
+        {
+            CityMesh m = new CityMesh { Cut = 100f, EdgeCut = 0f };
+            RoomKit k = new RoomKit(m, new IslandBuilding { kind = "ghost" }, 0.8f);
+            FurnitureLooks.Draw(k, design, FurnitureBook.StarOf(piece.item), piece);
+            GameObject go = IslandWorld.MeshObject(transform, "Shape", m.ToMesh("Shape"), IslandWorld.Material, false);
+            go.SetActive(false);
+            return go;
         }
 
         /// <summary>The outline of the piece, with a bar at the side that will be the front.</summary>
@@ -100,7 +120,7 @@ namespace CityGame.Housing.UI
             float l = design.depth * 0.5f;
             float h = design.height;
             CityMesh m = new CityMesh { Kind = SurfaceKind.Lit };
-            const float t = 0.018f;
+            float t = Mathf.Min(0.012f, Mathf.Min(w, h) * 0.12f);
             for (int sx = -1; sx <= 1; sx += 2)
             {
                 for (int sz = -1; sz <= 1; sz += 2)
@@ -111,8 +131,11 @@ namespace CityGame.Housing.UI
                 m.Box(new Vector3(-w, h - 2f * t, sx * l - t), new Vector3(w, h, sx * l + t), colour);
                 m.Box(new Vector3(sx * w - t, h - 2f * t, -l), new Vector3(sx * w + t, h, l), colour);
             }
-            m.Box(new Vector3(-w, 0.005f, -l), new Vector3(w, 0.012f, l), colour);
-            m.Box(new Vector3(-0.1f, 0.02f, l), new Vector3(0.1f, 0.05f, l + 0.22f), colour);
+            if (!design.OnWall && !design.OnCeiling)
+            {
+                float bar = Mathf.Min(0.1f, w * 0.4f);
+                m.Box(new Vector3(-bar, 0.005f, l), new Vector3(bar, 0.02f, l + bar * 2f), colour);
+            }
             GameObject go = IslandWorld.MeshObject(transform, "Ghost", m.ToMesh("Ghost"), IslandWorld.Material, false);
             go.SetActive(false);
             return go;
@@ -125,9 +148,11 @@ namespace CityGame.Housing.UI
             {
                 IslandWorld.Free(good);
                 IslandWorld.Free(bad);
+                IslandWorld.Free(shape);
             }
             good = null;
             bad = null;
+            shape = null;
         }
 
         private void Update()
@@ -151,32 +176,61 @@ namespace CityGame.Housing.UI
             {
                 snap = !snap;
             }
-            int step = snap ? HomeFloor.SnapTurn : HomeFloor.TurnStep;
-            if (rotate.WasPressedThisFrame())
-            {
-                turn = (turn / step + 1) * step % 360;
-            }
+            Turn();
             IslandBuilding b = spot.building;
             Vector3 from = b.Local(eye.transform.position);
             Vector3 along = b.Local(eye.transform.position + eye.transform.forward) - from;
-            float reach = along.y < -0.05f ? Mathf.Min(Farthest, -from.y / along.y) : Farthest;
-            float x = HomeFloor.Round(from.x + along.x * reach, snap);
-            float z = HomeFloor.Round(from.z + along.z * reach, snap);
-            string no = HomeFloor.WhyNot(spot, HomeScene.PiecesOf(spot.number) ?? Nothing, design, x, z, turn, piece);
+            IReadOnlyList<HomePiece> others = HomeScene.PiecesOf(spot.number) ?? Nothing;
+            Vector3 at = HomeFloor.Aim(spot, others, design, from, along, snap, piece.id, ref turn);
+            if (at != shownAt || turn != shownTurn || shownNo == "?" || Time.frameCount % 15 == 0)
+            {
+                shownAt = at;
+                shownTurn = turn;
+                why = HomeFloor.WhyNot(spot, others, design, at.x, at.y, at.z, turn, piece.id);
+            }
+            string no = why;
             if (no != shownNo || snap != shownSnap)
             {
                 shownNo = no;
                 shownSnap = snap;
-                text = "Place: " + design.name.ToLowerInvariant() + "\n" + InputLabels.Key("Player/Interact") + ": put it down   " + InputLabels.Key("Placing/Rotate") + ": turn   "
-                    + InputLabels.Key("Placing/Snap") + ": snapping is " + (snap ? "on" : "off") + "   " + InputLabels.Key("Placing/Cancel") + ": stop" + (no != null ? "\n" + no : string.Empty);
+                text = "Place: " + design.name.ToLowerInvariant() + "\n" + InputLabels.Key("Player/Interact") + ": put it down   " + (design.OnWall ? string.Empty : InputLabels.Key("Placing/Rotate") + " or the mouse wheel: turn   ")
+                    + InputLabels.Key("Placing/Snap") + (snap ? ": place it freely" : ": place it in line") + "   " + InputLabels.Key("Placing/Cancel") + ": stop" + (no != null ? "\n" + no : string.Empty);
             }
             good.SetActive(no == null);
             bad.SetActive(no != null);
-            (no == null ? good : bad).transform.SetPositionAndRotation(b.World(new Vector3(x, 0f, z)), Quaternion.Euler(0f, b.yaw + turn, 0f));
+            shape.SetActive(true);
+            Vector3 place = b.World(at);
+            Quaternion facing = Quaternion.Euler(0f, b.yaw + turn, 0f);
+            shape.transform.SetPositionAndRotation(place, facing);
+            (no == null ? good : bad).transform.SetPositionAndRotation(place, facing);
             if (no == null && Time.frameCount > startedFrame + 1 && confirm.WasPressedThisFrame() && !LifeClient.Waiting)
             {
-                LifeNet.Instance?.Ask(LifeAsk.PlacePiece, piece, HomeFloor.Steps(x), HomeFloor.Steps(z) * 32 + turn / HomeFloor.TurnStep);
+                HomeFloor.Pack(at.x, at.y, at.z, turn, out int packed, out int rest);
+                LifeNet.Instance?.Ask(LifeAsk.PlacePiece, piece.id, packed, rest);
                 End();
+            }
+        }
+
+        /// <summary>One press is one step; holding it turns on. The wheel turns both ways.</summary>
+        private void Turn()
+        {
+            int step = snap ? HomeFloor.SnapTurn : HomeFloor.TurnStep;
+            if (rotate.WasPressedThisFrame())
+            {
+                turn = (turn / step + 1) * step % 360;
+                turnAgain = Time.unscaledTime + HoldDelay;
+            }
+            else if (!snap && rotate.IsPressed() && Time.unscaledTime >= turnAgain)
+            {
+                turn = (turn + step) % 360;
+                turnAgain = Time.unscaledTime + HoldStep;
+            }
+            float rolled = wheel.ReadValue<float>();
+            if (rolled != 0f && wheel.WasPerformedThisFrame())
+            {
+                int way = rolled > 0f ? 1 : -1;
+                int from = Mathf.RoundToInt(turn / (float)step);
+                turn = ((from + way) * step % 360 + 360) % 360;
             }
         }
 

@@ -38,6 +38,13 @@ namespace CityGame.Life
 
         /// <summary>The plain range of the harbour costs this much, in percent of what the same thing is worth in the town.</summary>
         [Rule(100d, 1000d, "Furniture: what the harbour asks, in percent of the worth")] public float harbour_percent = 160f;
+
+        /// <summary>The furniture store of the town sells everything, but is dear.</summary>
+        [Rule(100d, 1000d, "Furniture: what the store of the town asks, in percent of the worth")] public float store_percent = 200f;
+
+        /// <summary>What a furniture company pays at the harbour for finished pieces, and how many come in one order.</summary>
+        [Rule(10d, 100d, "Furniture: what companies pay at the harbour, in percent of the worth")] public float company_import_percent = 72f;
+        public int import_pieces = 2;
         public int delivery_cents = 1500;
         public float delivery_minutes = 10f;
 
@@ -61,6 +68,9 @@ namespace CityGame.Life
             most_boxes = Mathf.Clamp(most_boxes, 1, 200);
             // Never cheaper than what town people pay: nobody can live from carrying boxes from the harbour to a showroom.
             harbour_percent = Mathf.Clamp(harbour_percent, 110f, 1000f);
+            store_percent = Mathf.Clamp(store_percent, 110f, 1000f);
+            company_import_percent = Mathf.Clamp(company_import_percent, 10f, 100f);
+            import_pieces = Mathf.Clamp(import_pieces, 1, 50);
             delivery_cents = Mathf.Clamp(delivery_cents, 0, 10000000);
             delivery_minutes = Mathf.Clamp(delivery_minutes, 0.1f, 1440f);
         }

@@ -4109,3 +4109,19 @@ The work was done in a private clone of the public files, so the user's open pro
 - **The same cloth cannot be sent again by somebody else.** Like with pictures, a changed dot gets past that; then the designer can report it.
 - **A design with pieces can only be hidden from the list, never thrown away**, otherwise clothes of other people would lose their picture.
 - **Reporting** is in the menu about a person (what they wear) and at racks and mannequins. A reported design is hidden on everybody at once, and no pieces can be made.
+
+### Part 3 - Furniture
+- **175 new designs instead of 150**, all drawn by code from the same few building blocks, in `Resources/Furniture/More.json`. All furniture of one home is still one mesh. Most pieces have fewer than 700 triangles.
+- **Five ways to go somewhere** (field `mount`): on the floor, on a wall, under the ceiling, small (on a table, shelf, worktop or the floor), and as a rug. The same sums run on the server and on every client, like before.
+- **Places are in centimetres and turns in 5 degrees** now (they were 5 centimetres and 15 degrees). In line is still the normal way: 25 centimetres and 45 degrees. Furniture that stood somewhere stays exactly there.
+- **What stands on something goes along** when that is moved, and into its own box when it is packed.
+- **Key C changes the piece you look at** (move, pack). E already sits down, opens and switches. Only people who live there see it.
+- **Everybody who is in a home can switch things on and off**, like the music. It is stored.
+- **In a bed you lie down** now, in a bath too. Before this, people sat on the edge.
+- **The furniture store of the town is the Meubelhal**, Loodskade 1, by the harbour. It was the empty warehouse Loods G. A company that rents that building on the live server has to leave it at the first start: its goods go to the storage at the town
+  hall, its fittings are kept, and the owner gets a message. This is the only thing in this build that takes something away from a player. Look who rents it before the deploy.
+- **Prices**, in percent of what town people pay at most (config `furniture`, also in the F10 panel): making it yourself about 45, import by a furniture company 72, harbour for everybody 160 (plain and big things), Meubelhal 200 (everything).
+  So a furniture shop can sell to players for less than both and still earn well.
+- **Only furniture companies import**, two of the same at a time and with the daily limit of the wholesale desk. The harbour never buys furniture back, so nobody earns by carrying it around.
+- **Lists are by room** (living room, bedroom, ...) at every desk, because 190 rows in one list cannot be used. A desk remembers the last choice.
+- **A mirror does not reflect.** Real reflections draw the room twice, which is too much for the weak laptop.

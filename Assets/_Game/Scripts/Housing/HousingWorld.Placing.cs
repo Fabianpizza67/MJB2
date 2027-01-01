@@ -31,6 +31,14 @@ namespace CityGame.Housing
             return h == null || !h.Lives(player.owner) ? "You do not live there." : !IsInside(player, h.number) ? "Go inside first." : life.Blocked(player.client);
         }
 
+        /// <summary>This player can move the furniture of that home.</summary>
+        public bool MayDecorate(ulong client, int number)
+        {
+            LifePlayer player = life.Player(client);
+            Home h = player != null ? Look(number) : null;
+            return h != null && h.Lives(player.owner);
+        }
+
         private MenuPage FurnishPage(LifePlayer player, Home h)
         {
             MenuPage page = new MenuPage { title = "Furniture at " + h.Address };
@@ -101,7 +109,7 @@ namespace CityGame.Housing
                 case "place":
                     life.GoTo(string.Empty);
                     PlacingWanted?.Invoke(player.client, p);
-                    return "Choose a place on the floor.";
+                    return WhereText(FurnitureBook.Of(p.item));
                 case "pack": return PackIn(player, p);
                 default: return BoxAct(player, p, act) ?? Go(act);
             }
@@ -115,17 +123,53 @@ namespace CityGame.Housing
                 return no;
             }
             LifeChange change = new LifeChange();
+            int more = TakeOff(p, change);
             p.state = PieceState.Boxed;
             p.tune = 0;
             Write(change, p);
             life.Store(change);
             PiecesChanged?.Invoke(p.number);
             life.GoTo("furnish:" + p.number);
-            return "It is in its box" + (p.HasThings ? ", with everything that was in it." : ".");
+            return "It is in its box" + (p.HasThings ? ", with everything that was in it." : ".") + (more > 0 ? " What stood on it is in its own boxes." : string.Empty);
         }
 
-        /// <summary>A player says where a piece goes. Everything is checked again. Null when it was done.</summary>
+        /// <summary>What stands on a piece goes in its boxes. How many that were.</summary>
+        private int TakeOff(HomePiece host, LifeChange change)
+        {
+            List<HomePiece> on = OnTopOf(host);
+            for (int i = 0; i < on.Count; i++)
+            {
+                on[i].state = PieceState.Boxed;
+                on[i].tune = 0;
+                Write(change, on[i]);
+            }
+            return on.Count;
+        }
+
+        private List<HomePiece> OnTopOf(HomePiece host)
+        {
+            List<HomePiece> list = new List<HomePiece>();
+            if (host.state == PieceState.Placed && host.number >= HomeBook.First && HomeFloor.LevelsOf(FurnitureBook.Of(host.item)) > 0)
+            {
+                foreach (HomePiece o in HomeAt(host.number).pieces)
+                {
+                    if (o != host && HomeFloor.StandsOn(o, host))
+                    {
+                        list.Add(o);
+                    }
+                }
+            }
+            return list;
+        }
+
+        /// <summary>For something on the floor.</summary>
         public string Place(ulong client, long id, float x, float z, int turn)
+        {
+            return Place(client, id, x, 0f, z, turn);
+        }
+
+        /// <summary>A player says where a piece goes. Everything is checked again. What stands on it goes along. Null when it was done.</summary>
+        public string Place(ulong client, long id, float x, float y, float z, int turn)
         {
             LifePlayer player = life.Player(client);
             HomePiece p = Piece(id);
@@ -140,13 +184,26 @@ namespace CityGame.Housing
             }
             Home h = HomeAt(p.number);
             FurnitureDesign d = FurnitureBook.Of(p.item);
-            no = HomeSeats.InUse(p) ? "Somebody sits on it." : HomeFloor.WhyNot(h.Spot, h.pieces, d, x, z, turn, p.id) ?? SomebodyAt(h, d, x, z, turn);
+            no = HomeSeats.InUse(p) ? "Somebody sits on it." : HomeFloor.WhyNot(h.Spot, h.pieces, d, x, y, z, turn, p.id) ?? SomebodyAt(h, d, x, y, z, turn);
             if (no != null)
             {
                 return no;
             }
             LifeChange change = new LifeChange();
+            List<HomePiece> on = OnTopOf(p);
+            FloorBox before = HomeFloor.Foot(d, p.x, p.z, p.turn);
+            FloorBox after = HomeFloor.Foot(d, x, z, turn);
+            for (int i = 0; i < on.Count; i++)
+            {
+                Vector2 at = after.From(before.To(new Vector2(on[i].x, on[i].z)));
+                on[i].x = HomeFloor.Steps(at.x) * HomeFloor.Step;
+                on[i].z = HomeFloor.Steps(at.y) * HomeFloor.Step;
+                on[i].y += y - p.y;
+                on[i].turn = (on[i].turn + turn - p.turn + 360) % 360;
+                Write(change, on[i]);
+            }
             p.x = x;
+            p.y = y;
             p.z = z;
             p.turn = turn;
             p.state = PieceState.Placed;
@@ -157,8 +214,12 @@ namespace CityGame.Housing
         }
 
         /// <summary>Nobody gets a closet on top of them.</summary>
-        private string SomebodyAt(Home h, FurnitureDesign d, float x, float z, int turn)
+        private string SomebodyAt(Home h, FurnitureDesign d, float x, float y, float z, int turn)
         {
+            if (d.Flat || d.Small || y > 1.5f || d.OnWall && d.depth < 0.2f)
+            {
+                return null;
+            }
             FloorBox foot = HomeFloor.Foot(d, x, z, turn);
             for (int i = 0; i < life.Players.Count; i++)
             {
@@ -200,11 +261,45 @@ namespace CityGame.Housing
                     page.Button("Stop the music", "tune 0");
                 }
             }
+            else if (d.Switches)
+            {
+                page.text = PieceTalk.State(d, p.on);
+                page.Button(PieceTalk.Verb(d, p.on), "switch");
+            }
             else
             {
-                page.text = d.kind == "lamp" ? "It gives a warm light in the room." : "It looks nice here.";
+                page.text = "It looks nice here.";
             }
             return OwnRow(player, p, page);
+        }
+
+        /// <summary>What a player reads before they point at a place.</summary>
+        private static string WhereText(FurnitureDesign d)
+        {
+            return d.OnWall ? "Point at a place on a wall." : d.OnCeiling ? "Point at the ceiling." : d.Small ? "Choose a place on a table, a shelf or the floor." : "Choose a place on the floor.";
+        }
+
+        /// <summary>A lamp on or off, curtains open or shut. Everybody who is there can do that.</summary>
+        public string Switch(ulong client, long id)
+        {
+            LifePlayer player = life.Player(client);
+            HomePiece p = Piece(id);
+            FurnitureDesign d = FurnitureBook.Of(p?.item);
+            if (player == null || d == null || !d.Switches || p.state != PieceState.Placed)
+            {
+                return null;
+            }
+            string no = life.Blocked(client) ?? (Near(player, p) ? null : "Stand next to it first.");
+            if (no != null)
+            {
+                return no;
+            }
+            p.on = !p.on;
+            LifeChange change = new LifeChange();
+            Write(change, p);
+            life.Store(change);
+            PiecesChanged?.Invoke(p.number);
+            return null;
         }
 
         private MenuPage OwnRow(LifePlayer player, HomePiece p, MenuPage page)

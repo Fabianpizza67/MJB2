@@ -108,13 +108,17 @@ namespace CityGame.Companies
             foreach (LifeRow r in data.Rows(LifeTables.Premises))
             {
                 Company c = Find(r.Long(1));
-                if (c != null && ShopFloor.Of(r.Int(0)) != null)
+                if (c != null && ShopFloor.CanRent(r.Int(0)))
                 {
                     c.premises = new Premises
                     {
                         building = r.Int(0), since = r.Time(2) ?? DateTime.UtcNow, rentDay = r.Text(3), unpaidDays = r.Int(4), open = r.Bool(5), from = r.Int(6), until = r.Int(7)
                     };
                     byBuilding[r.Int(0)] = c;
+                }
+                else if (c != null)
+                {
+                    taken.Add((c, r.Int(0)));
                 }
             }
             LoadGoods(data);

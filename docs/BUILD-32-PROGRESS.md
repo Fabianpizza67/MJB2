@@ -5,8 +5,9 @@ Choices are in [DECISIONS.md](DECISIONS.md) under "Build 32". Nothing of it is p
 
 - [x] 1 Player pictures (protocol 34 and migration 046 began here; later parts add to the same migration)
 - [x] 2 Clothing editor, selling designs (the window itself was not seen in a running game yet: look at it in the finish)
-- [ ] 3 Furniture: 150 new pieces, the furniture store of the town, big things at the harbour
-- [ ] 4 Decorating: walls, ceilings, on tables, colours, posters and rugs, also in businesses
+- [x] 3 Furniture: 175 new pieces, the furniture store of the town, big things at the harbour, imports for furniture companies. Placing on walls, ceilings, tables and shelves
+      was done here already, because otherwise half of the new things could not be used
+- [ ] 4 Decorating: colours and materials, posters and rugs, also in businesses
 - [ ] 5 Cameras on TVs
 - [ ] Finish: protocol, migration 046 on a scratch database, Help pages, client and Linux server compile, frame rate of a full room
 

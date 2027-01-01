@@ -16,6 +16,7 @@ namespace CityGame.Housing
         private void AddBoxMenus()
         {
             life.AddMenu("harbourhome", AtHarbour, HarbourPage, HarbourAct);
+            life.AddMenu("furniturestore", AtStore, StorePage, StoreAct);
         }
 
         // ---------------------------------------------------------------- into a home
@@ -48,7 +49,7 @@ namespace CityGame.Housing
             life.Store(change);
             life.GoTo(string.Empty);
             PlacingWanted?.Invoke(player.client, p);
-            return "Choose a place on the floor.";
+            return WhereText(FurnitureBook.Of(p.item));
         }
 
         /// <summary>Why no furniture can go to this home for somebody, or null.</summary>
@@ -154,31 +155,15 @@ namespace CityGame.Housing
 
         private MenuPage HarbourPage(LifePlayer player, string arg)
         {
-            FurnitureDesign d = arg.Length > 0 ? FurnitureBook.Of(arg) : null;
-            MenuPage page = new MenuPage { title = "Furniture of the harbour" };
-            if (HarbourPrice(d) == 0)
-            {
-                page.text = "Plain and dear, but always there. Furniture companies make nicer things for less.";
-                foreach (FurnitureDesign o in FurnitureBook.All)
-                {
-                    if (HarbourPrice(o) > 0)
-                    {
-                        page.Item(o.name + "   " + Money.Format(HarbourPrice(o)), "see " + o.id, Items.Find(o.id));
-                    }
-                }
-                return page.Button("Back", "go wholesale");
-            }
-            page.title = d.name;
-            page.text = Money.Format(HarbourPrice(d)) + ". " + About(d, 1);
-            BuyRows(player, page, "buy", HarbourPrice(d), true);
-            return page.Button("Back", "go harbourhome");
+            return SalePage(player, arg, HarbourPrice, "Furniture of the harbour", "Plain and big things, dear but always there. Furniture companies make nicer things for less.", "harbourhome", "wholesale");
         }
 
         /// <summary>What a piece is good for.</summary>
         internal static string About(FurnitureDesign d, int star)
         {
             return UnityEngine.Mathf.RoundToInt(d.width * 100f) + " by " + UnityEngine.Mathf.RoundToInt(d.depth * 100f) + " centimetres" + (d.SlotsFor(star) > 0 ? ", " + d.SlotsFor(star) + " places for things" : string.Empty)
-                + (d.seats > 0 ? ", " + d.seats + (d.seats == 1 ? " seat" : " seats") : string.Empty) + ".";
+                + (d.seats > 0 ? ", " + d.seats + (d.Lies ? d.seats == 1 ? " person can lie in it" : " people can lie in it" : d.seats == 1 ? " seat" : " seats") : string.Empty)
+                + (d.OnWall ? ", hangs on a wall" : d.OnCeiling ? ", hangs from the ceiling" : d.Small ? ", stands on a table or shelf" : string.Empty) + ".";
         }
 
         /// <summary>The ways to get furniture: along in the arms, or brought to one of your homes. The price goes along with the choice.</summary>
@@ -198,44 +183,7 @@ namespace CityGame.Housing
 
         private string HarbourAct(LifePlayer player, string arg, string act, string typed)
         {
-            if (act.StartsWith("see ", StringComparison.Ordinal))
-            {
-                life.GoTo("harbourhome:" + act.Substring(4));
-                return null;
-            }
-            if (act == "with")
-            {
-                player.payCash = !player.payCash;
-                return null;
-            }
-            string[] parts = act.Split(' ');
-            FurnitureDesign d = FurnitureBook.Of(arg);
-            if (parts.Length != 3 || parts[0] != "buy" || !int.TryParse(parts[1], out int home) || !long.TryParse(parts[2], out long seen))
-            {
-                return Go(act);
-            }
-            long price = HarbourPrice(d);
-            string no = price == 0 || d.id != arg ? "That is not sold here." : seen != price ? "The price has changed. Have another look." : home == 0 ? life.Freight.WhyNoBox(player) : WhyNotBring(player.owner, home);
-            if (no != null)
-            {
-                return no;
-            }
-            LifeChange change = new LifeChange();
-            no = life.Companies.PlayerPays(player, price + (home != 0 ? Trade.delivery_cents : 0), player.payCash, WalletAccounts.External, "Harbour: " + d.name.ToLowerInvariant(), change, out _);
-            if (no != null)
-            {
-                return no;
-            }
-            if (home == 0)
-            {
-                life.Freight.GiveBox(player, d.id, 1, 0, change);
-            }
-            else
-            {
-                Bring(player.owner, home, d.id, change);
-            }
-            life.Store(change);
-            return home == 0 ? "You carry the box. Take it to your car or home." : BroughtText(home);
+            return SaleAct(player, arg, act, HarbourPrice, "harbourhome", "Harbour: ");
         }
 
         internal string BroughtText(int home)

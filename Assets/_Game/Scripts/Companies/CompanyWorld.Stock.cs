@@ -253,7 +253,7 @@ namespace CityGame.Companies
             }
             if (f.kind == FittingKind.Showroom)
             {
-                return ModelRows(page).Button("Back", "back");
+                return ModelRows(player, page).Button("Back", "back");
             }
             if (page.rows.Count == 0)
             {
@@ -274,6 +274,10 @@ namespace CityGame.Companies
         {
             Read(arg, out Company c, out Fitting f, out string more);
             int place = int.Parse(more);
+            if (Housing.HousingWorld.PickGroup(player, act))
+            {
+                return null;
+            }
             if (act == "back")
             {
                 life.GoTo("shelf:" + c.id + "." + f.id);

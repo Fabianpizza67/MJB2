@@ -49,7 +49,37 @@ namespace CityGame.World.Interiors
             Tag(k, s.Free > 0 ? "Take it home today" : "To order", new Vector3(0.815f, 0.55f, 1.048f), new Vector2(0.48f, 0.045f), SignTexts.Ink(TagInk));
             // The piece stands on the platform; whoever called this ends that last step.
             k.End();
+            float up = 0f;
+            float ahead = 0f;
             k.Begin(f.x, Platform, f.z, f.turn);
+            if (d.Small)
+            {
+                up = 0.8f;
+                k.Box(-0.45f, 0.45f, 0f, up, -0.35f, 0.35f, new Look(238, 234, 224), false, Faces.Bottom);
+            }
+            else if (d.OnWall)
+            {
+                // A piece of wall to hang it on.
+                float half = Mathf.Min(1.08f, d.width * 0.5f + 0.12f);
+                up = Mathf.Max(0.05f, Mathf.Min(1.5f - d.height * 0.5f, 2.3f - d.height));
+                ahead = d.depth * 0.5f - 0.5f;
+                k.Box(-half, half, 0f, Mathf.Max(2.2f, up + d.height + 0.08f), -0.56f, -0.5f, new Look(228, 224, 214), false, Faces.Bottom);
+            }
+            else if (d.OnCeiling)
+            {
+                up = 2.3f - d.height;
+                k.Post(new Vector3(-0.95f, 0f, -0.9f), 0.03f, 2.34f, RoomKit.Steel);
+                k.Box(-0.98f, 0.05f, 2.3f, 2.34f, -0.93f, -0.87f, RoomKit.Steel);
+                k.Box(-0.03f, 0.03f, 2.3f, 2.34f, -0.9f, 0.1f, RoomKit.Steel);
+            }
+            k.End();
+            k.Begin(f.x, Platform + up, f.z, f.turn);
+            if (ahead != 0f)
+            {
+                k.End();
+                Vector3 way = Quaternion.Euler(0f, f.turn, 0f) * Vector3.forward * ahead;
+                k.Begin(f.x + way.x, Platform + up, f.z + way.z, f.turn);
+            }
             FurnitureLooks.Draw(k, d, FurnitureBook.StarOf(s.item), null);
         }
     }

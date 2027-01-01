@@ -52,7 +52,10 @@ namespace CityGame.World.Interiors
         HospitalBed = 28,
 
         /// <summary>The buttons in a lift of the hospital.</summary>
-        Lift = 29
+        Lift = 29,
+
+        /// <summary>The counter of the furniture store.</summary>
+        FurnitureStore = 30
     }
 
     public struct DeskSpec

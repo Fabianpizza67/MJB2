@@ -231,6 +231,30 @@ namespace CityGame.Companies.EditorTools
             Company again = next.life.Companies.Find(a.id);
             Check(again.premises != null && again.premises.building == Shop && again.premises.from == 20 && again.keys.Count == 2 && again.fittings.Count == 3 && again.fittings[0].placed
                 && Mathf.Approximately(again.fittings[1].x, a.fittings[1].x), "all of it is there after a restart");
+            LeftBuilding(rig, next, again);
+        }
+
+        /// <summary>The town needs a building that a company rented in an older version: goods and fittings are kept, and the owner hears it.</summary>
+        private static void LeftBuilding(LifeRig first, LifeRig rig, Company c)
+        {
+            int store = World.Island.CityPlaces.NumberOf(World.Island.CityPlaces.Named(World.Island.CityPlaces.FurnitureStore));
+            Fitting shelf = c.fittings[0];
+            LifeChange change = new LifeChange();
+            change.Delete(LifeTables.Premises, c.premises.building);
+            change.Write(LifeTables.Premises, store, c.id, rig.now, "2026-12-30", 0, true, 20, 4);
+            change.Write(LifeTables.Stock, shelf.id, 0, "apple", 7, 50L, 0);
+            rig.life.Store(change);
+            LifeRig next = new LifeRig(null, new StoreReplay(first, rig).data);
+            Company after = next.life.Companies.Find(c.id);
+            next.Pass(6f);
+            Check(after.premises == null && after.fittings.Count == c.fittings.Count && !after.fittings[0].placed && after.fittings[0].places[0] == null && after.boxes[0].TryGetValue("apple", out Pile pile) && pile.amount == 7,
+                "who rented the building of the new store keeps the goods and the fittings");
+            bool gone = true;
+            foreach (LifeRow r in new StoreReplay(first, rig, next).Rows(LifeTables.Premises))
+            {
+                gone &= r.Long(1) != c.id;
+            }
+            Check(gone, "and it happens only once");
         }
 
         private static void Hardware()

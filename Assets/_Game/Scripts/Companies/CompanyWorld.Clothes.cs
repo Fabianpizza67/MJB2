@@ -57,6 +57,10 @@ namespace CityGame.Companies
             {
                 return c.Can(Ability.Dresses) ? null : "The harbour only sells clothes to clothing shops.";
             }
+            if (IsPiece(def.id))
+            {
+                return c.Can(Ability.Builds) ? null : "The harbour only brings finished furniture to furniture companies.";
+            }
             GoodsEntry goods = life.config.goods.Of(def.id);
             return goods != null && goods.grocer && !c.Can(Ability.Grocer) ? "The harbour only sells that to grocery shops. Order it from one." : null;
         }

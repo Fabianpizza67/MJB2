@@ -15,6 +15,8 @@ namespace CityGame.Housing.EditorTools
             FloorSums();
             EveryHomeFits();
             Placing();
+            Decorating();
+            Lying();
             Storing();
             Cooking();
             Burgling();

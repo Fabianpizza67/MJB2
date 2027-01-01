@@ -33,6 +33,7 @@ namespace CityGame.Homes.UI
                     case DeskKind.Archive: return "E: Archive (contracts)";
                     case DeskKind.Wholesale: return "E: Wholesale desk";
                     case DeskKind.CarDealer: return "E: Car dealer";
+                    case DeskKind.FurnitureStore: return "E: Furniture store";
                     case DeskKind.Garage: return "E: Garage";
                     case DeskKind.DrivingSchool: return "E: Driving school";
                     case DeskKind.FlatInside: return Desk.flat == HomeClient.OwnFlat ? "E: Your storage box. You wake up in this bed when you were away for a while" : null;
@@ -68,6 +69,7 @@ namespace CityGame.Homes.UI
                 case DeskKind.Archive: return "archive";
                 case DeskKind.Wholesale: return "wholesale";
                 case DeskKind.CarDealer: return "dealer";
+                case DeskKind.FurnitureStore: return "furniturestore";
                 case DeskKind.Garage: return "garage";
                 case DeskKind.DrivingSchool: return "school";
                 case DeskKind.HospitalDesk: return "hospital";

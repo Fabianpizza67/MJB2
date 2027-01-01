@@ -23,6 +23,8 @@ namespace CityGame.Housing.EditorTools
             Ordering();
             Moving();
             HarbourRange();
+            StoreOfTheTown();
+            ImportedPieces();
             TownBuysFurniture();
             RestartWithBoxes();
         }
@@ -81,6 +83,8 @@ namespace CityGame.Housing.EditorTools
         {
             InHall(r, Ann, c, FittingKind.Workbench);
             string key = KeyOf(c, FittingKind.Workbench);
+            r.rig.Choose(Ann, key, "Other furniture");
+            r.rig.Choose(Ann, key, FurnitureBook.GroupNames[Array.IndexOf(FurnitureBook.Groups, FurnitureBook.Of(design).group)] + " (");
             string answer = r.rig.Choose(Ann, key, FurnitureBook.Of(design).name);
             FurnitureRules rules = r.rig.life.config.furniture;
             foreach (string step in FurnitureBook.Of(design).steps)
@@ -216,6 +220,7 @@ namespace CityGame.Housing.EditorTools
             long Waits() => r.wallet.GetBank(WalletAccounts.ForShop("escrow"));
             InHall(r, Ann, c, FittingKind.Showroom);
             Fitting show = PartOf(c, FittingKind.Showroom);
+            r.rig.Choose(Ann, "place:" + c.id + "." + show.id + ".0", "Living room");
             string answer = r.rig.Choose(Ann, "place:" + c.id + "." + show.id + ".0", "Only a model: Armchair");
             long price = show.places[0] != null ? show.places[0].price : 0;
             Check(price > 0 && show.places[0].amount == 0, "a model without stock: " + answer);

@@ -12,12 +12,13 @@ namespace CityGame.Companies
         private void AddWholesaleMenus()
         {
             life.AddMenu("import", (p, a) => life.CanReach(p.client, DeskKind.Wholesale) ? life.Blocked(p.client) : "Walk up to the wholesale desk first.", ImportPage, ImportAct);
+            life.AddMenu("importpieces", (p, a) => life.CanReach(p.client, DeskKind.Wholesale) ? life.Blocked(p.client) : "Walk up to the wholesale desk first.", PieceImportPage, PieceImportAct);
             life.AddMenu("wholesale", (p, a) => life.CanReach(p.client, DeskKind.Wholesale) ? life.Blocked(p.client) : "Walk up to the wholesale desk first.", WholesalePage, WholesaleAct);
         }
 
         private int CrateSize(ItemDef def)
         {
-            return def.clothes != null ? Fashion.crate_pieces : def.stack == 1 ? 1 : def.crate > 0 ? def.crate : Rules.wholesale_crate_items;
+            return def.clothes != null ? Fashion.crate_pieces : IsPiece(def.id) ? Furnish.import_pieces : def.stack == 1 ? 1 : def.crate > 0 ? def.crate : Rules.wholesale_crate_items;
         }
 
         private int CratesLeft(Company c, string item)
@@ -51,10 +52,14 @@ namespace CityGame.Companies
             {
                 page.Button("Clothes: choose the kind and the colour", "clothes");
             }
+            if (c.Can(Ability.Builds))
+            {
+                page.Button("Finished furniture, " + Furnish.import_pieces + " of the same at a time", "pieces");
+            }
             for (int i = 0; i < Items.All.Length; i++)
             {
                 ItemDef def = Items.All[i];
-                if (def.clothes == null && WhyNotImport(c, def) == null)
+                if (def.clothes == null && !IsPiece(def.id) && WhyNotImport(c, def) == null)
                 {
                     page.Item(CrateSize(def) + " x " + def.name + "   " + Money.Format(CrateCost(def, bring)) + "   (" + CratesLeft(c, def.id) + " crates left today)", "buy " + def.id, def);
                 }
@@ -118,6 +123,11 @@ namespace CityGame.Companies
             if (act == "clothes" && c.Can(Ability.Dresses))
             {
                 life.GoTo("import:" + c.id + (bring ? ".b" : ".a"));
+                return null;
+            }
+            if (act == "pieces" && c.Can(Ability.Builds))
+            {
+                life.GoTo("importpieces:" + c.id + (bring ? ".b" : ".a"));
                 return null;
             }
             if (!c.May(player.owner, Rights.Order))
@@ -199,6 +209,7 @@ namespace CityGame.Companies
         /// <summary>Deliveries that are due: in the crates of the shop, and what does not fit waits at the harbour.</summary>
         private void OrdersSecond()
         {
+            TakenSecond();
             foreach (Company c in companies.Values)
             {
                 if (c.orders.Count == 0)

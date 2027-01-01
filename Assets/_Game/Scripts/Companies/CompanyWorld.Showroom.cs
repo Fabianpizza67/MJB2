@@ -132,17 +132,10 @@ namespace CityGame.Companies
         // ---------------------------------------------------------------- for the people who work there
 
         /// <summary>Designs to put on an empty place without having one: customers can order it.</summary>
-        private static MenuPage ModelRows(MenuPage page)
+        private MenuPage ModelRows(LifePlayer player, MenuPage page)
         {
             page.text += " Fill it from the storage, or show a model that people can order.";
-            foreach (FurnitureDesign d in FurnitureBook.All)
-            {
-                if (FurnitureBook.Made(d))
-                {
-                    page.Item("Only a model: " + d.name, "model " + d.id, Items.Find(d.id));
-                }
-            }
-            return page;
+            return life.Housing.GroupRows(player, page, FurnitureBook.Made, d => page.Item("Only a model: " + d.name, "model " + d.id, Items.Find(d.id)));
         }
 
         private string ShowModel(Company c, Fitting f, int place, string item)

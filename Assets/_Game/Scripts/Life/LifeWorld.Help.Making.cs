@@ -13,6 +13,19 @@ namespace CityGame.Life
             page.Line("If you throw a picture away, it also goes from everything that it is on.");
         }
 
+        private void HelpFurniture(MenuPage page)
+        {
+            FurnitureRules r = config.furniture;
+            page.Line("Everything there is: in the Meubelhal, Loodskade 1, by the harbour. It is dear. Furniture shops of players are cheaper. Plain and big things are also at the wholesale desk in the harbour office.");
+            page.Line("You carry a box home yourself and unpack it, or have it brought for " + Economy.Money.Format(r.delivery_cents) + ". What is in a box stands in the Homes app under your home.");
+            page.Line("Putting it down: you see the real piece where you point, green when it can go there. {Placing/Rotate} or the mouse wheel turns it, {Player/Interact} puts it down, {Placing/Cancel} stops. {Placing/Snap} changes between "
+                + "in line and free, for steps of a centimetre and small turns.");
+            page.Line("Paintings, mirrors and shelves go on a wall, hanging lamps under the ceiling, small things on tables, shelves and worktops. A rug lies under everything. Move a table, and what stands on it goes along.");
+            page.Line("Look at something at home and press {Placing/Change} to move it, pack it or change it.");
+            page.Line("Everybody who is there can use lamps, curtains, fires and televisions with {Player/Interact}. In a bed you lie down.");
+            page.Line("A furniture company makes pieces at the workbench, or has finished ones brought by the harbour for " + Whole(r.company_import_percent) + "% of what town people pay. The Meubelhal asks " + Whole(r.store_percent) + "%.");
+        }
+
         private void HelpDesigns(MenuPage page)
         {
             ClothesRules r = config.clothes;

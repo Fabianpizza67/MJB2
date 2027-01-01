@@ -221,6 +221,7 @@ namespace CityGame.Characters
             inputs.seated = false;
             inputs.carried = false;
             IPlayerMount mount = controller != null ? controller.Mount : null;
+            bool lying = false;
             bool bunk = mount is Vehicles.VehicleSeatMount place && place.Resting;
             if (bunk || mount is Medical.BedMount || mount is Life.EscortMount lies && lies.Lies || mount is Life.RideMount rides && rides.Lies)
             {
@@ -277,6 +278,12 @@ namespace CityGame.Characters
                 inputs.fit = null;
                 inputs.seatPosition = info.position;
                 inputs.seatYaw = info.yaw;
+                lying = info.lies;
+                if (lying)
+                {
+                    inputs.lookYaw = info.yaw;
+                    inputs.lookPitch = 0f;
+                }
             }
             byte packed = emote.Value;
             bool walking = IsOwner && inputs.velocity.sqrMagnitude > 0.25f;
@@ -293,7 +300,7 @@ namespace CityGame.Characters
             {
                 inputs.stance = Stance.Climb;
             }
-            if (bunk)
+            if (bunk || lying)
             {
                 inputs.stance = Stance.Bed;
             }

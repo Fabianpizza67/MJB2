@@ -9,6 +9,9 @@ namespace CityGame.Characters.Seats
         public Vector3 position;
         public float yaw;
         public Vector3 standSpot;
+
+        /// <summary>A bed: somebody lies there with the feet to <see cref="yaw"/>.</summary>
+        public bool lies;
     }
 
     /// <summary>

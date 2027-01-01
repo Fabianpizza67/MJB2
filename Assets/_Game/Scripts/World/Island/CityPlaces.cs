@@ -14,11 +14,14 @@ namespace CityGame.World.Island
         public const string Garage = "Garage";
         public const string DrivingSchool = "Rijschool";
 
+        /// <summary>The furniture store of the town, by the harbour.</summary>
+        public const string FurnitureStore = "Meubelhal";
+
         private static Dictionary<IslandBuilding, int> numbers;
 
         public static bool Taken(IslandBuilding b)
         {
-            return b.name == PortStore || b.name == Dealer || b.name == Garage || b.name == DrivingSchool;
+            return b.name == PortStore || b.name == Dealer || b.name == Garage || b.name == DrivingSchool || b.name == FurnitureStore;
         }
 
         public static IslandBuilding Named(string name)

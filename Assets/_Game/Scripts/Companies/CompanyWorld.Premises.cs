@@ -343,6 +343,20 @@ namespace CityGame.Companies
             EmptyBaskets(b => b.company == c && b.stall == null, "This shop is closed now.");
             int building = c.premises.building;
             LifeChange change = new LifeChange();
+            Leave(change, c, building);
+            byBuilding.Remove(building);
+            c.premises = null;
+            Book(change, c, "left", 0, 0, 0, why);
+            life.Store(change);
+            Fronted(building);
+            FloorChanged?.Invoke(building);
+            Refresh(c);
+            LifeWorld.Log("Company " + c.id + ": " + why + ".");
+        }
+
+        /// <summary>All goods to the storage of the town, the fittings packed, and the keys and the contract gone.</summary>
+        private void Leave(LifeChange change, Company c, int building)
+        {
             for (int i = 0; i < c.fittings.Count; i++)
             {
                 Fitting f = c.fittings[i];
@@ -370,14 +384,32 @@ namespace CityGame.Companies
             }
             c.keys.Clear();
             change.Delete(LifeTables.Premises, building);
-            byBuilding.Remove(building);
-            c.premises = null;
-            Book(change, c, "left", 0, 0, 0, why);
-            life.Store(change);
-            Fronted(building);
-            FloorChanged?.Invoke(building);
-            Refresh(c);
-            LifeWorld.Log("Company " + c.id + ": " + why + ".");
+        }
+
+        /// <summary>Buildings that were rented in an older version of the game and that the town uses itself now.</summary>
+        private readonly List<(Company company, int building)> taken = new List<(Company company, int building)>();
+
+        /// <summary>Once after the start: who rented such a building gets everything back.</summary>
+        private void TakenSecond()
+        {
+            for (int i = 0; i < taken.Count; i++)
+            {
+                Company c = taken[i].company;
+                LifeChange change = new LifeChange();
+                if (c.premises == null)
+                {
+                    Leave(change, c, taken[i].building);
+                    Book(change, c, "left", 0, 0, 0, "The town needed the building itself");
+                    life.TellOwner(c.owner, c.name + " had to leave its building: the town uses it now. Your goods are in the storage at the town hall and your fittings are kept. You can rent another building there.");
+                }
+                else
+                {
+                    change.Delete(LifeTables.Premises, taken[i].building);
+                }
+                life.Store(change);
+                Refresh(c);
+            }
+            taken.Clear();
         }
 
         public string EndRent(LifePlayer player, Company c)

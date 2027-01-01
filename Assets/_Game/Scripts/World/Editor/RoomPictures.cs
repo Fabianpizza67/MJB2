@@ -71,6 +71,10 @@ namespace CityGame.World.EditorTools
             new Shot("market", "market", 0, 0, new Vector3(3.2f, 2.2f, -0.9f), 205f, 10f),
             new Shot("marketback", "market", 0, 0, new Vector3(10.6f, 1.8f, -12.6f), 250f, 5f),
             new Shot("warehouse", "warehouse", 0, 0, new Vector3(-4f, 2.2f, -1.0f), 165f, 6f),
+            new Shot("store", "Meubelhal", 0, 0, new Vector3(0.4f, 1.9f, -0.8f), 150f, 8f),
+            new Shot("store2", "Meubelhal", 0, 0, new Vector3(-0.4f, 1.9f, -0.8f), 210f, 8f),
+            new Shot("store3", "Meubelhal", 0, 0, new Vector3(-1.4f, 1.9f, -11.0f), 300f, 8f),
+            new Shot("store4", "Meubelhal", 0, 0, new Vector3(1.4f, 1.9f, -6.0f), 130f, 8f),
             new Shot("barn", "barn", 0, 0, new Vector3(0.3f, 1.9f, -0.9f), 175f, 6f),
             new Shot("post", "post", 0, 0, new Vector3(3f, 1.8f, -0.9f), 205f, 7f),
             new Shot("foodbank", "foodbank", 0, 0, new Vector3(3f, 1.8f, -0.9f), 215f, 7f),
@@ -139,12 +143,12 @@ namespace CityGame.World.EditorTools
             string only = asked >= 0 && asked + 1 < args.Length ? args[asked + 1] : string.Empty;
             for (int i = 0; i < Shots.Length; i++)
             {
-                if (Shots[i].name.StartsWith(only, System.StringComparison.Ordinal))
+                if (only != "furnished" && Shots[i].name.StartsWith(only, System.StringComparison.Ordinal))
                 {
                     One(Shots[i], camera, target, picture, folder, sizes);
                 }
             }
-            if (only.Length == 0)
+            if (only.Length == 0 || only == "furnished")
             {
                 Furnished(camera, target, picture, folder, sizes);
             }
@@ -152,7 +156,7 @@ namespace CityGame.World.EditorTools
             Debug.Log("[Rooms] Pictures are in " + folder);
         }
 
-        /// <summary>Every design in a row house that somebody rents, twice: plain, and with three stars. Also what a full detached house costs to draw.</summary>
+        /// <summary>A detached house as full as it may be, twice: plain, and with three stars. Also what that costs to draw.</summary>
         private static void Furnished(Camera camera, RenderTexture target, Texture2D picture, string folder, List<string> sizes)
         {
             HomeSpot villa = null;
@@ -163,26 +167,9 @@ namespace CityGame.World.EditorTools
             HomeLooks.Set(villa.number, new HomeLook(true, 0, 0, 0));
             InteriorPart part = new List<InteriorPart>(InteriorPlans.Parts).Find(p => p.building == villa.building);
             CityMesh bare = InteriorPlans.Build(part, new List<DeskSpec>(), false);
-            FurnitureDesign[] designs = FurnitureBook.All;
             for (int star = 1; star <= 3; star += 2)
             {
-                List<HomePiece> pieces = new List<HomePiece>();
-                for (int round = 0; round < 4; round++)
-                {
-                    for (int i = 0; i < designs.Length - 1 && pieces.Count < 60; i++)
-                    {
-                        if (HomeFloor.Find(villa, pieces, designs[i], 0, out float x, out float z))
-                        {
-                            HomePiece piece = new HomePiece { id = pieces.Count + 1, item = CityGame.Life.Items.WithStars(designs[i].id, star).id, x = x, z = z, state = PieceState.Placed, tune = 1 };
-                            piece.things = new CityGame.Companies.StockPlace[designs[i].SlotsFor(star)];
-                            for (int t = 0; t < piece.things.Length; t++)
-                            {
-                                piece.things[t] = new CityGame.Companies.StockPlace { item = t % 2 == 0 ? "water" : "apple_pie", amount = 2 };
-                            }
-                            pieces.Add(piece);
-                        }
-                    }
-                }
+                List<HomePiece> pieces = CityGame.Housing.EditorTools.HomeFill.Full(villa, 60, star);
                 System.Diagnostics.Stopwatch watch = System.Diagnostics.Stopwatch.StartNew();
                 CityMesh mesh = new CityMesh();
                 FurnitureLooks.Home(mesh, pieces.ToArray(), villa.building, new List<Vector3>(HomeFloor.LampsOf(villa)).ToArray());
@@ -218,7 +205,7 @@ namespace CityGame.World.EditorTools
             for (int i = 0; i < InteriorPlans.Parts.Count; i++)
             {
                 InteriorPart part = InteriorPlans.Parts[i];
-                if (part.building.kind != shot.kind || part.number != shot.part || seen++ != shot.which)
+                if (part.building.kind != shot.kind && part.building.name != shot.kind || part.number != shot.part || seen++ != shot.which)
                 {
                     continue;
                 }

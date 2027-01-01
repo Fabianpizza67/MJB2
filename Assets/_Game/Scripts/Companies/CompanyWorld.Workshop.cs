@@ -22,7 +22,7 @@ namespace CityGame.Companies
 
         private static readonly Dictionary<string, GoodsEntry> Worth = new Dictionary<string, GoodsEntry>(StringComparer.Ordinal);
 
-        /// <summary>Every design is worth what is written with it. Town people buy it; the harbour does not bring it to companies.</summary>
+        /// <summary>Every design is worth what is written with it. Town people buy it; the harbour brings it to furniture companies.</summary>
         private static GoodsEntry FurnitureGoods(string plain)
         {
             FurnitureDesign d = FurnitureBook.Of(plain);
@@ -107,13 +107,9 @@ namespace CityGame.Companies
         {
             page.text = "In the storage: " + ItemService.Amount(FurnitureBook.Wood, InCrates(c, FurnitureBook.Wood)) + " and " + ItemService.Amount(FurnitureBook.Metal, InCrates(c, FurnitureBook.Metal))
                 + ". The harbour sells both by the crate.";
-            foreach (FurnitureDesign d in FurnitureBook.All)
+            return life.Housing.GroupRows(player, page, FurnitureBook.Made, d =>
             {
                 Recipe plan = PlanOf(d.id);
-                if (plan == null)
-                {
-                    continue;
-                }
                 int asked = AskedFor(c, d.id);
                 string text = d.name + (asked > 0 ? " (" + asked + " ordered)" : string.Empty) + ": ";
                 string missing = Missing(player, c, plan);
@@ -125,8 +121,7 @@ namespace CityGame.Companies
                 {
                     page.Line(text + "you still need " + missing);
                 }
-            }
-            return page;
+            });
         }
 
         /// <summary>The last step: the wood and metal go, and the box comes in the storage.</summary>

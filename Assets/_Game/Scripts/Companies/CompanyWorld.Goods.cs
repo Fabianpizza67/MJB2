@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using CityGame.Economy;
+using CityGame.Furniture;
 using CityGame.Characters;
 using CityGame.Life;
 using UnityEngine;
@@ -49,6 +50,11 @@ namespace CityGame.Companies
             if (def.clothes != null)
             {
                 return Math.Max(1, CompanyRules.Part(Fashion.Of(def.clothes).cents, DesignItem.Of(item) == 0 ? Fashion.import_percent : Fashion.design_cost_percent));
+            }
+            FurnitureDesign piece = FurnitureBook.Of(item);
+            if (piece != null)
+            {
+                return FurnitureBook.Made(piece) ? Math.Max(1, CompanyRules.Part(life.config.goods.ValueOf(piece.id), Furnish.company_import_percent)) : 0;
             }
             GoodsEntry goods = life.config.goods.Of(item);
             if (goods != null && goods.import_percent > 0f)

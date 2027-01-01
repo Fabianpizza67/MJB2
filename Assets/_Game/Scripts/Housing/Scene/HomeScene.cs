@@ -25,6 +25,7 @@ namespace CityGame.Housing.Scene
             public PictureHangers pictures;
             public Task<CityMesh> work;
             public bool moved;
+            public bool mine;
             public bool changed;
             public int triangles;
         }
@@ -74,7 +75,7 @@ namespace CityGame.Housing.Scene
         }
 
         /// <summary>The furniture of a home as it is now.</summary>
-        public static void Set(int number, List<HomePiece> pieces)
+        public static void Set(int number, List<HomePiece> pieces, bool mine)
         {
             if (!Floors.TryGetValue(number, out Floor f))
             {
@@ -89,6 +90,7 @@ namespace CityGame.Housing.Scene
             f.moved |= moved;
             f.changed = true;
             f.pieces = pieces;
+            f.mine = mine;
             f.room = Rooms.TryGetValue(number, out Transform room) ? room : null;
             if (moved)
             {
@@ -101,7 +103,7 @@ namespace CityGame.Housing.Scene
             bool same = a.Count == b.Count;
             for (int i = 0; same && i < a.Count; i++)
             {
-                same = a[i].id == b[i].id && a[i].x == b[i].x && a[i].z == b[i].z && a[i].turn == b[i].turn;
+                same = a[i].id == b[i].id && a[i].x == b[i].x && a[i].y == b[i].y && a[i].z == b[i].z && a[i].turn == b[i].turn;
             }
             return same;
         }
@@ -110,6 +112,28 @@ namespace CityGame.Housing.Scene
         public static IReadOnlyList<HomePiece> PiecesOf(int number)
         {
             return Floors.TryGetValue(number, out Floor f) ? f.pieces : null;
+        }
+
+        /// <summary>This player can move the furniture there.</summary>
+        public static bool IsMine(int number)
+        {
+            return Floors.TryGetValue(number, out Floor f) && f.mine;
+        }
+
+        /// <summary>A piece as it is now, or null.</summary>
+        public static HomePiece Find(int number, long id)
+        {
+            if (Floors.TryGetValue(number, out Floor f))
+            {
+                for (int i = 0; i < f.pieces.Count; i++)
+                {
+                    if (f.pieces[i].id == id)
+                    {
+                        return f.pieces[i];
+                    }
+                }
+            }
+            return null;
         }
 
         /// <summary>How many triangles the furniture that is shown now has, for measuring.</summary>
@@ -139,6 +163,10 @@ namespace CityGame.Housing.Scene
         /// <summary>Every frame: makes what changed, one home at a time.</summary>
         public static void Tick()
         {
+            if (!HeadlessMode.Active)
+            {
+                HomePieceUse.Listen();
+            }
             foreach (Floor f in Floors.Values)
             {
                 if (f.room == null)
@@ -243,8 +271,21 @@ namespace CityGame.Housing.Scene
                 FurnitureDesign d = FurnitureBook.Of(p.item);
                 GameObject go = new GameObject(d.id);
                 go.transform.SetParent(root.transform, false);
-                go.transform.SetPositionAndRotation(b.World(new Vector3(p.x, d.height * 0.5f, p.z)), Quaternion.Euler(0f, b.yaw + p.turn, 0f));
-                go.AddComponent<BoxCollider>().size = new Vector3(d.width, d.height, d.depth);
+                go.transform.SetPositionAndRotation(b.World(new Vector3(p.x, p.y + d.height * 0.5f, p.z)), Quaternion.Euler(0f, b.yaw + p.turn, 0f));
+                if (d.levels.Length > 1)
+                {
+                    // Open shelves: a board for each, so that what stands between them can be used.
+                    for (int l = 0; l < d.levels.Length; l++)
+                    {
+                        BoxCollider board = go.AddComponent<BoxCollider>();
+                        board.size = new Vector3(d.width, 0.05f, d.depth);
+                        board.center = new Vector3(0f, d.levels[l] - 0.03f - d.height * 0.5f, 0f);
+                    }
+                }
+                else
+                {
+                    go.AddComponent<BoxCollider>().size = new Vector3(d.FootWide, d.height, d.FootDeep);
+                }
                 if (!HeadlessMode.Active)
                 {
                     go.AddComponent<HomePieceUse>().Set(p, d);
@@ -268,9 +309,11 @@ namespace CityGame.Housing.Scene
                 }
                 for (int i = 0; i < f.pieces.Count; i++)
                 {
-                    if (FurnitureBook.Of(f.pieces[i].item).kind == "lamp")
+                    HomePiece p = f.pieces[i];
+                    FurnitureDesign d = FurnitureBook.Of(p.item);
+                    if (d.light > 0f && p.on)
                     {
-                        into.Add(f.spot.building.World(new Vector3(f.pieces[i].x, 1.55f, f.pieces[i].z)));
+                        into.Add(f.spot.building.World(new Vector3(p.x, p.y + d.lightY, p.z)));
                     }
                 }
                 return;

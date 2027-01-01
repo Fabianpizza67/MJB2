@@ -43,7 +43,8 @@ namespace CityGame.Life.Scene
             At(HospitalPlaces.Kind, string.Empty, -4.4f, -4.9f, 300f, 0, 1), At(HospitalPlaces.Kind, string.Empty, 3.8f, -6.9f, 180f, CharacterMeshBuilder.Doctor, 2),
             At(HospitalPlaces.Kind, string.Empty, 9.2f, -4.6f, 250f, CharacterMeshBuilder.Doctor, 2), At(HospitalPlaces.Kind, string.Empty, -9.0f, -16.2f, 20f, 0, 2),
             At(CityPlaces.Dealer, string.Empty, -0.6f, -18.4f, 0f, 0), At(CityPlaces.Garage, string.Empty, -0.4f, -18.7f, 0f, CharacterMeshBuilder.Port),
-            At(CityPlaces.Garage, string.Empty, -3.9f, -7.4f, 250f, CharacterMeshBuilder.Port), At(CityPlaces.DrivingSchool, string.Empty, -5.4f, -7.0f, 0f, 0)
+            At(CityPlaces.Garage, string.Empty, -3.9f, -7.4f, 250f, CharacterMeshBuilder.Port), At(CityPlaces.DrivingSchool, string.Empty, -5.4f, -7.0f, 0f, 0),
+            At(CityPlaces.FurnitureStore, string.Empty, 0.5f, -12.7f, 0f, 0)
         };
 
         private sealed class Crew

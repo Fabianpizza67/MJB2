@@ -120,6 +120,8 @@ namespace CityGame.Housing
             }
             if (p.number >= HomeBook.First)
             {
+                // What stands on it stays behind in its boxes, unless it goes too.
+                TakeOff(p, change);
                 HomeAt(p.number).pieces.Remove(p);
                 pendingPieces.Add(p.number);
             }

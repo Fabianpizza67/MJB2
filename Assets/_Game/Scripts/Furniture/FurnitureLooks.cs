@@ -7,7 +7,7 @@ using UnityEngine;
 namespace CityGame.Furniture
 {
     /// <summary>How the designs look: drawn with the same parts as the furniture of the town. Better made is darker wood with brass. Any thread.</summary>
-    public static class FurnitureLooks
+    public static partial class FurnitureLooks
     {
         public static readonly Look Carton = new Look(184, 142, 92);
 
@@ -24,32 +24,46 @@ namespace CityGame.Furniture
             }
             for (int i = 0; i < pieces.Length; i++)
             {
-                if (FurnitureBook.Of(pieces[i].item).kind == "lamp")
+                FurnitureDesign d = FurnitureBook.Of(pieces[i].item);
+                if (d.light > 0f && pieces[i].on)
                 {
-                    k.LightFrom(new Vector3(pieces[i].x, 1.5f, pieces[i].z), 0.5f, false);
+                    k.LightFrom(new Vector3(pieces[i].x, pieces[i].y + d.lightY, pieces[i].z), d.light, false);
                 }
             }
             for (int i = 0; i < pieces.Length; i++)
             {
                 HomePiece p = pieces[i];
-                k.Begin(p.x, 0f, p.z, p.turn);
+                k.Begin(p.x, p.y, p.z, p.turn);
                 Draw(k, FurnitureBook.Of(p.item), FurnitureBook.StarOf(p.item), p);
                 k.End();
             }
         }
 
-        private static Look Colour(FurnitureDesign d, RoomSkin skin)
+        private static bool More(PieceBrush s)
         {
-            Color32 c = ColorUtility.TryParseHtmlString(d.colour, out Color parsed) ? (Color32)parsed : new Color32(150, 120, 90, 255);
-            return new Look(c.r, c.g, c.b, skin);
+            switch (s.d.group)
+            {
+                case "living": return Living(s) || Walls(s);
+                case "bedroom": return Bedroom(s);
+                case "kitchen": return Kitchen(s);
+                case "bathroom": return Bathroom(s) || Living(s);
+                case "office": return Office(s);
+                case "garden": return Garden(s);
+                case "light": return Lights(s);
+                case "plants": return Plants(s);
+                case "wall": return Walls(s);
+                case "small": return SmallThings(s);
+                case "tech": return Tech(s);
+                default: return Club(s);
+            }
         }
 
         /// <summary>One piece around the middle of its floor, looking to +z. <paramref name="p"/> can be null for one in a showroom.</summary>
         public static void Draw(RoomKit k, FurnitureDesign d, int star, HomePiece p)
         {
             float back = -d.depth * 0.5f;
-            Look own = Colour(d, RoomSkin.None);
-            Look wood = Colour(d, RoomSkin.WoodGrain).Shade(star == 3 ? 0.72f : star == 2 ? 0.88f : 1.06f);
+            Look own = PaintOf(d, p, RoomSkin.None);
+            Look wood = PaintOf(d, p, RoomSkin.WoodGrain).Shade(star == 3 ? 0.72f : star == 2 ? 0.88f : 1.06f);
             Look pillow = star == 3 ? new Look(206, 170, 96) : star == 2 ? new Look(212, 196, 164) : own.Shade(1.2f);
             switch (d.id)
             {
@@ -107,7 +121,10 @@ namespace CityGame.Furniture
                     Easel(k, d, wood, p);
                     break;
                 default:
-                    k.Carton(0f, 0f, 0f, d.width, d.height, d.depth);
+                    if (!More(new PieceBrush(k, d, star, p, PaintOf(d, p, SkinOf(d)).Shade(d.skin == nameof(RoomSkin.WoodGrain) ? star == 3 ? 0.74f : star == 2 ? 0.88f : 1f : 1f))))
+                    {
+                        k.Carton(0f, 0f, 0f, d.width, d.height, d.depth);
+                    }
                     break;
             }
         }

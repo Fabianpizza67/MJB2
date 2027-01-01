@@ -158,6 +158,8 @@ namespace CityGame.Housing
 
         /// <summary>What a music player plays, 0 is nothing. Not stored: after a restart it is quiet.</summary>
         public int tune;
+        /// <summary>For a camera: a screen shows what it sees now, so its red light is on. Not stored.</summary>
+        public bool live;
         public Companies.StockPlace[] things = new Companies.StockPlace[0];
 
         public bool HasThings => Array.Exists(things, t => t != null);

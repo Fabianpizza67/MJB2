@@ -32,6 +32,7 @@ namespace CityGame.Life
             new HelpPage { id = "clothes", title = "Clothes", fill = (life, page) => life.HelpClothes(page) },
             new HelpPage { id = "pictures", title = "Your own pictures", fill = (life, page) => life.HelpPictures(page) },
             new HelpPage { id = "designs", title = "Designing clothes", fill = (life, page) => life.HelpDesigns(page) },
+            new HelpPage { id = "furniture", title = "Furniture: buying and putting it down", fill = (life, page) => life.HelpFurniture(page) },
             new HelpPage { id = "health", title = "Health and the hospital", fill = (life, page) => life.HelpHealth(page) },
             new HelpPage { id = "cars", title = "Cars and licences", fill = (life, page) => life.HelpCars(page) },
             new HelpPage { id = "fuel", title = "Fuel, repairs and towing", fill = (life, page) => life.HelpFuel(page) },
@@ -53,7 +54,7 @@ namespace CityGame.Life
         private static readonly string[] MenuKeys =
         {
             "Phone", "Phone/OpenPhone", "Mouse for the phone", "Phone/UseMouse", "Menu and settings", "System/ReleaseCursor", "Connection", "System/ToggleStatus",
-            "Frames per second", "System/ToggleFps", "Placing: turn", "Placing/Rotate", "Placing: stop", "Placing/Cancel", "Placing: free or in line", "Placing/Snap"
+            "Frames per second", "System/ToggleFps", "Placing: turn", "Placing/Rotate", "Placing: turn both ways", "Placing/Turn", "Placing: stop", "Placing/Cancel", "Placing: free or in line", "Placing/Snap", "Furniture: change the piece you look at", "Placing/Change"
         };
 
         /// <summary>The keys of a vehicle that are not in the list for the dashboard.</summary>
