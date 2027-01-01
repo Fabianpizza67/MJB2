@@ -118,6 +118,7 @@ namespace CityGame.Life
             new OffenceEntry { id = NoTruckLicence, name = "Driving a truck without a truck licence", cents = 15000 },
             new OffenceEntry { id = NoFreightPapers, name = "A load without papers", cents = 7500 },
             new OffenceEntry { id = "cargo_theft", name = "Stealing a load", cents = 20000, serious = true },
+            new OffenceEntry { id = "crate_theft", name = "Stealing a crate", cents = 12500, serious = true },
             new OffenceEntry { id = "murder", name = "Killing somebody", cents = 35000, serious = true },
             new OffenceEntry { id = "bank_robbery", name = "Robbing the bank", cents = 35000, serious = true },
             new OffenceEntry { id = "captive", name = "Holding somebody captive", cents = 25000, serious = true },

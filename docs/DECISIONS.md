@@ -4250,3 +4250,9 @@ Real crates, deliveries at the door, build mode. Made while unattended.
 - **Placing from a crate**: nothing changes until the place is chosen and the server agrees, so cancelling leaves the crate in your arms.
 - **Closets, fridges and the box in the starter apartment keep their storage**, as asked.
 - **The change from before**, in the same single step as the company goods: everything in the storage of the town and everything still in its box in a home becomes crates at the front door. Deliveries on their way just arrive.
+
+### Part 3 - Who may take a crate, and selling crates
+- **One hour for the owner** (and household, staff), then until three days it is theft, then free. Crates in a home or a shop can only be taken by who broke in, as before. Helping somebody who stands next to you is no theft.
+- **Taking a crate is now a crime that the city reacts to** ("Stealing a crate", fine 125 euro, in the file of the thief). It was written down before, but people on the street and the police did not know that kind. Now somebody who sees it calls the police, and cameras and fingerprints work as with other thefts.
+- **The crate buyer** sits at the wholesale desk in the harbour office: nearly everything by the crate, for 45% of what it is worth, and never more than 90% of what it costs by the crate there. For everybody, at most 500 euro a day for each person, so nobody lives from it. Also for a whole hand truck at once. Settings `buyer_percent` and `buyer_day_cents` in the block `freight`.
+- **Selling a stolen crate is theft again**, pays in stolen cash, and the owner hears that it was sold. Goods of a company bring money for the company. Goods of an order cannot be sold by the driver.

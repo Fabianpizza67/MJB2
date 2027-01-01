@@ -36,6 +36,7 @@ namespace CityGame.Freight.EditorTools
             OldOrders();
             Storage();
             OldStorage();
+            Buyer();
             Fetching();
             BetterGoods();
             Refusing();

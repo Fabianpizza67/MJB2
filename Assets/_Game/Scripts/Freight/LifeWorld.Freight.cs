@@ -13,7 +13,7 @@ namespace CityGame.Life
             Freight = new CityGame.Freight.FreightWorld(this, data);
         }
 
-        /// <summary>Somebody carries off goods of somebody else: the police reads it like every other crime.</summary>
+        /// <summary>Somebody carries off goods of somebody else: people who see it call the police, like with every other theft.</summary>
         internal void CrateStolen(LifePlayer player, long owner, string detail)
         {
             WriteCrime("crate_theft", Where(player.client), player.owner, owner, detail);

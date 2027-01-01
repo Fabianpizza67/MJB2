@@ -300,6 +300,12 @@
                 "serious": true
             },
             {
+                "id": "crate_theft",
+                "name": "Stealing a crate",
+                "cents": 12500,
+                "serious": true
+            },
+            {
                 "id": "murder",
                 "name": "Killing somebody",
                 "cents": 35000,
@@ -1427,6 +1433,7 @@
         "hand_truck_cents": 4500,
         "pallet_cart_cents": 14000,
         "buyer_percent": 45.0,
+        "buyer_day_cents": 50000,
         "break_damage": 14.0,
         "break_percent": 35.0,
         "most_offers": 30,

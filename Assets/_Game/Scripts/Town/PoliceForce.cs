@@ -29,6 +29,7 @@ namespace CityGame.Town
                 case "vandalism":
                 case "dirty_money":
                 case "bike_theft":
+                case "crate_theft":
                 case "drug_dealing":
                 case "pickpocket":
                 case "pickpocketing":

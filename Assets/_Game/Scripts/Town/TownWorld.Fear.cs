@@ -30,6 +30,7 @@ namespace CityGame.Town
                 case "car_alarm": notice = 0.9f; return 38f;
                 case "bike_theft": notice = 0.5f; return 12f;
                 case "burglary": notice = 0.4f; return 14f;
+                case "crate_theft": notice = 0.4f; return 12f;
                 case "pickpocket": notice = 0.35f; return 9f;
                 default: return 0f;
             }
@@ -46,7 +47,7 @@ namespace CityGame.Town
                 return;
             }
             TownIncident incident = new TownIncident { kind = kind, at = at, time = Clock(), actor = actor, client = player != null ? player.client : ulong.MaxValue };
-            bool calm = kind == "pickpocket" || kind == "bike_theft" || kind == "car_alarm";
+            bool calm = kind == "pickpocket" || kind == "bike_theft" || kind == "crate_theft" || kind == "car_alarm";
             for (int i = 0; i < agents.Count; i++)
             {
                 TownAgent a = agents[i];
@@ -262,7 +263,7 @@ namespace CityGame.Town
             life.Crime?.Witnessed(incident.kind, incident.at, incident.client);
             string what = incident.kind == "murder" ? "somebody who was killed" : incident.kind == "bank_robbery" ? "the bank being robbed" : incident.kind == "hijacking" ? "a driver who was forced out" : incident.kind == "captive" ? "somebody being tied up"
                 : incident.kind == "vandalism" ? "somebody who breaks things" : incident.kind == "burglary" ? "a burglar" : incident.kind == "shots" ? "shots" : incident.kind == "robbery" ? "a robbery" : incident.kind == "assault" ? "somebody being attacked" : incident.kind == "hit_person" ? "somebody hit by a car"
-                : incident.kind == "car_theft" ? "a car being broken open" : incident.kind == "car_alarm" ? "a car alarm" : incident.kind == "bike_theft" ? "a bike being stolen" : incident.kind == "weapon" ? "somebody with a gun" : incident.kind == "drug_dealing" ? "somebody who sells drugs" : "a pickpocket";
+                : incident.kind == "car_theft" ? "a car being broken open" : incident.kind == "car_alarm" ? "a car alarm" : incident.kind == "bike_theft" ? "a bike being stolen" : incident.kind == "crate_theft" ? "somebody who carries off a crate" : incident.kind == "weapon" ? "somebody with a gun" : incident.kind == "drug_dealing" ? "somebody who sells drugs" : "a pickpocket";
             life.TownRadio("Somebody called about " + what + ", " + LifeWorld.PlaceName(incident.at) + Describe(incident.client) + ".");
             CallPolice(incident);
         }

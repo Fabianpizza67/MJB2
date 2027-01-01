@@ -94,6 +94,7 @@ namespace CityGame.Freight
             AddOrderMenus();
             AddRideMenus();
             AddHarbourMenus();
+            AddBuyerMenu();
         }
 
         private void Write(LifeChange change, Crate c)

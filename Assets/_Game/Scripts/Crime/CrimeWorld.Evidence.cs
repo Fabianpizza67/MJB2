@@ -70,6 +70,7 @@ namespace CityGame.Crime
                 case "hijacking":
                 case "car_theft":
                 case "cargo_theft":
+                case "crate_theft":
                 case "vandalism": return true;
                 default: return false;
             }

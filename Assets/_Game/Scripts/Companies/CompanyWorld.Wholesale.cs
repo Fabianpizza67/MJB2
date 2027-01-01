@@ -37,13 +37,14 @@ namespace CityGame.Companies
             if (c == null || !c.May(player.owner, Rights.Order))
             {
                 page.text = "Goods by the crate are only for companies. Plain furniture is for everybody.";
-                page.Button("Sell a crate to the harbour", "export");
+                page.Button("Sell crates, whatever is in them", "go cratebuyer");
+                page.Button("Sell goods of a company to the harbour", "export");
                 page.Button("Furniture for your home", "go harbourhome");
                 foreach (Company mine in With(player.owner, Rights.Order))
                 {
                     page.Button("Order for " + mine.name, "for " + mine.id);
                 }
-                return page.rows.Count > 2 ? page : page.Line("You do not order for a company. You can start one at the town hall.");
+                return page.rows.Count > 3 ? page : page.Line("You do not order for a company. You can start one at the town hall.");
             }
             bool bring = parts.Length > 1;
             page.title = "Wholesale for " + c.name;

@@ -4,7 +4,7 @@ Real crates, deliveries at the door, build mode. Protocol 36 and migration 048 (
 
 - [x] Part 1: crates without an end, piles, hand truck and pallet cart, 48 in the truck
 - [x] Part 2: deliveries and storage as crates outside the front door. Companies, harbour, farms: `FreightWorld.Stock.cs`. Homes: `HousingWorld.Pieces.cs` (into a crate), `HousingWorld.Boxes.cs` (out of one). The one-time change: `FreightWorld.Once.cs`
-- [ ] Part 3: selling crates (the clock and theft are there already, `Freight/FreightWorld.Owners.cs`)
+- [x] Part 3: who may take a crate (`FreightWorld.Owners.cs`), the crate buyer (`FreightWorld.Buyer.cs`), the offence `crate_theft`
 - [ ] Part 4: furniture store loads into the vehicle
 - [ ] Part 5: build mode
 - [ ] Help, speed on Low with many crates, protocol 36, migration on a scratch database, client and Linux server

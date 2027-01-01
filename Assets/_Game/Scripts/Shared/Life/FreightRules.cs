@@ -31,6 +31,9 @@ namespace CityGame.Life
         /// <summary>The crate buyer pays this much of what the goods are worth.</summary>
         [Rule(1d, 95d, "Crates: what the crate buyer pays, in percent of the worth")] public float buyer_percent = 45f;
 
+        /// <summary>And no more than this in one day for the crates of one person.</summary>
+        [Rule(0d, 100000000d, "Crates: cents that the crate buyer pays one person in a day")] public int buyer_day_cents = 50000;
+
         /// <summary>Points of damage (all parts of a vehicle together) in one hit from which crates can break, and the chance for each crate.</summary>
         public float break_damage = 14f;
         public float break_percent = 35f;
@@ -75,6 +78,7 @@ namespace CityGame.Life
             hand_truck_cents = Mathf.Clamp(hand_truck_cents, 0, 10000000);
             pallet_cart_cents = Mathf.Clamp(pallet_cart_cents, 0, 10000000);
             buyer_percent = Mathf.Clamp(buyer_percent, 1f, 95f);
+            buyer_day_cents = Mathf.Clamp(buyer_day_cents, 0, 100000000);
             unknown_worth_cents = Mathf.Clamp(unknown_worth_cents, 0, 1000000);
             break_damage = Mathf.Clamp(break_damage, 1f, 600f);
             break_percent = Mathf.Clamp(break_percent, 0f, 100f);
