@@ -272,10 +272,10 @@ Release v31 and the server are live since 31 December 2026. Clothes as things th
 
 ## Build 32 (protocol 34)
 
-Pictures of players, a clothes designer, 175 new pieces of furniture with a furniture store in the town, better decorating and cameras on televisions. There are new messages and new furniture, so everybody needs the new client **and** the server has to be new: publish the clients first and deploy the server straight after.
+Release v32 and the server are live since 1 January 2027. Pictures of players, a clothes designer, 175 new pieces of furniture with a furniture store in the town, better decorating and cameras on televisions. There are new messages and new furniture, so everybody needs the new client **and** the server has to be new: publish the clients first and deploy the server straight after.
 
 - One migration, by itself at the start of the server: `046_update_32.sql` adds five tables and six columns with a fixed value to `home_pieces`. No money and no furniture changes. **Make a backup first**, like always.
 - `life.config.json` needs no change: a file without the new numbers uses those of the game. All of them are in the example file.
-- The warehouse Loods G (Loodskade 1) became the furniture store. A company that rents it has to leave it at the first start; see "Part 3" of build 32 in [DECISIONS.md](DECISIONS.md). Tell that player before.
+- The warehouse Loods G (Loodskade 1) became the furniture store. Nobody rented it when build 32 went live.
 - Reported pictures wait in the F10 panel and in the admin app. The app needs version 1.3 for that; 1.2 keeps working, without the pictures.
 - Going back: see "Going back to before build 32" in [SERVER.md](SERVER.md).

@@ -4155,4 +4155,13 @@ The work was done in a private clone of the public files, so the user's open pro
 - **On furniture your eyes go to the seat.** Before, you lay in bed while you still looked from beside it. On the benches outside nothing changed: you look from above your feet there.
 - **E works what you look at from a sofa** (the television, a lamp) and does not stand up as well. Looking at nothing, or walking, stands up.
 - **Repaired**: what was painted in the clothes designer was sometimes not shown until the next change, because asking whether the cloth was empty took the change away from the window.
-- **PublishedBuild stays 31** and the release notes are still those of build 31, because nothing of build 32 is published.
+
+### Build 32 published and deployed
+
+- Release v32 and the server (protocol 34, migration 046) are live since 1 January 2027, clients first, the server right after the public `latest.json` and all three archives were checked. Nobody was online; the server was away for about 8 seconds.
+- **Nobody rented Loods G**, so no company had to leave.
+- On a copy of the live database, and then live, all money together was the same to the cent and 149 of 154 tables were identical row by row, the furniture too. The other five are the save times and heights of the cars (less than 0.01 mm), the time of day, the console log, the list of migrations and the marker of the last write.
+- **Pictures have no folder**: they are in the table `picture_data`, so the copy of the database every night has them. Tried with a dump of two pictures that was put back: the same bytes.
+- **The Repository check still fails on test data only**: made up addresses (10.0.x.x and 1.2.3.4), a key that the test makes itself and the code that reads a key file. Compared with the real addresses: none is the same.
+- **Admin app 1.3** (versionCode 4) shows reported pictures. It is signed with the same key, so it goes over the old one. The one before is `Builds\Admin\CityAdmin-1.2-kept.apk`.
+- Nothing was posted on Discord, because no webhook is set; the text is in `Builds\discord-message.txt`.

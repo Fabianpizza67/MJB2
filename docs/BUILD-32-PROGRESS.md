@@ -1,7 +1,7 @@
 # Build 32: how far it is
 
 For whoever goes on with it. The request: player pictures (1), a clothing editor (2), about 150 new pieces of furniture (3), better decorating (4), cameras on TVs (5), then the finish.
-Choices are in [DECISIONS.md](DECISIONS.md) under "Build 32". Nothing of it is published or deployed.
+Choices are in [DECISIONS.md](DECISIONS.md) under "Build 32". Live since 1 January 2027; migration 046 never changes any more.
 
 - [x] 1 Player pictures (protocol 34 and migration 046 began here; later parts add to the same migration)
 - [x] 2 Clothing editor, selling designs (seen in a running game in the finish)
@@ -9,7 +9,9 @@ Choices are in [DECISIONS.md](DECISIONS.md) under "Build 32". Nothing of it is p
       was done here already, because otherwise half of the new things could not be used
 - [x] 4 Decorating: colours and materials, posters and rugs, also in every building that a company rents (`HousingWorld.Work.cs`, `HousingWorld.Paint.cs`, rooms have numbers from 10000)
 - [x] 5 Cameras on TVs (`HousingWorld.Cameras.cs`, `Pictures/Scene/CameraFeeds.cs`)
-- [x] Finish: protocol 34, migration 046 on a scratch MariaDB, Help pages, client and Linux server compile, frame rate of a full room (PERF.md). Left for a release: release notes, PublishedBuild, backup, publish and deploy
+- [x] Finish: protocol 34, migration 046 on a scratch MariaDB, Help pages, client and Linux server compile, frame rate of a full room (PERF.md).
+- [x] Published and deployed on 1 January 2027 ([UPDATES.md](UPDATES.md), "Build 32")
+- [ ] Playing it by hand
 
 ## The plan
 
