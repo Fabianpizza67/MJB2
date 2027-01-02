@@ -1,6 +1,6 @@
 # Build 34: where it stands
 
-Real crates, deliveries at the door, build mode. Protocol 36 and migration 048 (not live: never publish or deploy it without being asked).
+Real crates, deliveries at the door, build mode. Protocol 36 and migration 048 (live since 2 January 2027; migration 048 never changes any more).
 
 - [x] Part 1: crates without an end, piles, hand truck and pallet cart, 48 in the truck
 - [x] Part 2: deliveries and storage as crates outside the front door. Companies, harbour, farms: `FreightWorld.Stock.cs`. Homes: `HousingWorld.Pieces.cs` (into a crate), `HousingWorld.Boxes.cs` (out of one). The one-time change: `FreightWorld.Once.cs`
@@ -20,5 +20,5 @@ Where things are: rules `Shared/Life/FreightRules.cs`; server `Freight/FreightWo
 - [x] Storage change tried on a copy of the live database: money the same to the cent, 44 pieces of furniture, 20 shop fittings and 96 stored goods the same for each owner, 14 things became 14 crates that a player can pick up at the right door, nothing twice at the second start. Also with 620 things in every old storage
 - [x] Build 33 server on the changed copy, way back in [SERVER.md](SERVER.md)
 - [x] Windows client reaches the login screen, calls of the admin app
-- [ ] Release v34 public
-- [ ] Server deployed and checked
+- [x] Release v34 public
+- [x] Server deployed and checked: money, furniture, shelves and goods the same for each owner, 14 new crates
