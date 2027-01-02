@@ -293,16 +293,16 @@ Release v33 and the server are live since 1 January 2027. Television of players:
 
 ## Build 34 (protocol 36)
 
-Release v34 and the server are live since 2 January 2027. Real crates without an end to them, deliveries outside the front door, a clock and theft for crates on the street, a crate buyer, loading your vehicle at the furniture store, and build mode. There are new messages, so everybody needs the new client **and** the server has to be new: publish the clients first and deploy the server straight after.
+Release v34 and the server were live on 2 January 2027, until build 35 the same day. Real crates without an end to them, deliveries outside the front door, a clock and theft for crates on the street, a crate buyer, loading your vehicle at the furniture store, and build mode. There are new messages, so everybody needs the new client **and** the server has to be new: publish the clients first and deploy the server straight after.
 
 - One migration, by itself at the start of the server: `048_update_34.sql` adds two columns with a fixed value to `crates`.
 - **The first start changes data, once**: everything in storage (companies, racks, farm gates, packed furniture, shop things that stand nowhere) becomes crates at the door of its owner. The log says "Storage became crates" with the numbers: 14 things in 14 crates on the live server. No money changed.
 - **Make a backup first.** Going back is only possible with that backup: see "Going back to before build 34" in [SERVER.md](SERVER.md).
 - `life.config.json` needs no change: a file without the new numbers in the block `freight` uses those of the game.
 
-## Build 35 (protocol 37), not published yet
+## Build 35 (protocol 37)
 
-Driving: engines with their own torque, a clutch, tyres that spin, lock and slide, a wet road that matters, ABS and traction control per car, tyres that wear, and keyboard and controller at the same time. There are new messages and the calculation of a car is different, so everybody needs the new client **and** the server has to be new: publish the clients first and deploy the server straight after.
+Release v35 and the server are live since 2 January 2027. Driving: engines with their own torque, a clutch, tyres that spin, lock and slide, a wet road that matters, ABS and traction control per car, tyres that wear, and keyboard and controller at the same time. There are new messages and the calculation of a car is different, so everybody needs the new client **and** the server has to be new: publish the clients first and deploy the server straight after.
 
 - One migration, by itself at the start of the server: `049_update_35.sql` adds two columns with a fixed value to `vehicles`. Every car starts with new tyres. No money and nothing else changes.
 - `vehicles.config.json` needs no change: a file with an older version uses the new numbers of the game for everything about engines, tyres and aids. To change them, take the new fields from `vehicles.config.example.json` and set `"version": 11`. Prices and wear of tyres are in the block `tyres`.
