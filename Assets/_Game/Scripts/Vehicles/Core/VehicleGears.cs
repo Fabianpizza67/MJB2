@@ -42,8 +42,7 @@ namespace CityGame.Vehicles
     {
         Fine = 0,
         TooFast = 1,
-        NeedsClutch = 2,
-        TooManyRevs = 3
+        NeedsClutch = 2
     }
 
     /// <summary>The rules of the gear lever, without a car around them. Client and server use exactly these.</summary>
@@ -53,9 +52,11 @@ namespace CityGame.Vehicles
         public const float SlowKmh = 5f;
         /// <summary>How far the clutch must be pressed to move the lever.</summary>
         public const float ClutchDown = 0.5f;
-        private const float MostRevs = 1.06f;
 
-        /// <summary>Does what the driver asks, or says why not. Gear -1 is reverse, 0 none.</summary>
+        /// <summary>
+        /// Does what the driver asks, or says why not. Gear -1 is reverse, 0 none. By hand every forward gear goes in at every speed: one that is
+        /// far too low makes the wheels turn the engine faster than it can by itself, and that holds the car back (VehicleSimulator.Clutch.cs).
+        /// </summary>
         public static GearAnswer Apply(ref VehicleState s, VehicleTuning t, GearShift shift, GearMode mode, float clutch, float kmh)
         {
             bool byHand = mode != GearMode.Automatic && t.gears > 1;
@@ -105,10 +106,6 @@ namespace CityGame.Vehicles
             if (mode == GearMode.Manual && clutch < ClutchDown)
             {
                 return GearAnswer.NeedsClutch;
-            }
-            if (gear > 0 && t.Rpm(kmh / 3.6f, gear) > t.redlineRpm * MostRevs)
-            {
-                return GearAnswer.TooManyRevs;
             }
             s.selector = gear < 0 ? GearSelector.Reverse : GearSelector.Drive;
             s.gear = (sbyte)gear;
@@ -169,7 +166,6 @@ namespace CityGame.Vehicles
             {
                 case GearAnswer.TooFast: return "Slow down first to change direction or park.";
                 case GearAnswer.NeedsClutch: return "Press the clutch to shift.";
-                case GearAnswer.TooManyRevs: return "Too fast for that gear.";
                 default: return null;
             }
         }

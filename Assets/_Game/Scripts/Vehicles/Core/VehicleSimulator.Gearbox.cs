@@ -83,6 +83,8 @@ namespace CityGame.Vehicles
             clutchGrip = !connected ? 0f : ownClutch ? Grip(c.Clutch) : 1f;
             clutchForce = 0f;
             clutchClosed = false;
+            overRevs = false;
+            dragged = false;
             enginePull = 0f;
             EngineSpeed(ref s, vz, throttle, running, connected, dt);
             if (s.stalled)
@@ -91,6 +93,10 @@ namespace CityGame.Vehicles
                 enginePull = 0f;
             }
             EngineLoad = running ? Mathf.Clamp01(throttle * (connected ? Mathf.Lerp(0.25f, 1f, clutchGrip) : 0.25f)) : 0f;
+            if (running && s.rpm > t.redlineRpm * OverRevs)
+            {
+                EngineLoad = Mathf.Max(EngineLoad, OverRevLoad);
+            }
         }
 
         /// <summary>The automatic: the harder the throttle is pressed, the longer it stays in a gear and the sooner it takes a lower one.</summary>
@@ -142,14 +148,18 @@ namespace CityGame.Vehicles
             float free = t.idleRpm + throttle * (t.redlineRpm - t.idleRpm);
             if (!connected || ownClutch && clutchGrip <= 0f)
             {
-                s.rpm = Mathf.MoveTowards(s.rpm, free, t.redlineRpm * (free > s.rpm ? RevUp : RevDown) * dt);
+                s.rpm = Mathf.MoveTowards(s.rpm, free, t.redlineRpm * (free > s.rpm ? RevUp : RevDown * Mathf.Max(1f, 4f * s.rpm / t.redlineRpm - 3f)) * dt);
                 return;
             }
             float ratio = gearRatio;
             float wheels = (reverse ? -turning : turning) / t.wheelRadius * ratio * RpmPerRadian;
-            if (ownClutch)
+            // The speed of the road counts, not of the wheels: those may be skidding just because of this.
+            float road = s.byHand && (reverse ? -vz : vz) > 0f ? t.Rpm(vz, s.gear) / t.redlineRpm - OverRevs : 0f;
+            overRevs = road > 0f;
+            dragged = overRevs && !ownClutch;
+            if (ownClutch || dragged)
             {
-                Clutch(ref s, wheels, ratio, throttle, dt);
+                Clutch(ref s, wheels, ratio, throttle, dragged ? OwnClutchFirm : Mathf.Lerp(ClutchHolds, ClutchGrabs, road / GrabsFully) * clutchGrip * clutchGrip, dt);
                 enginePull = clutchForce;
                 return;
             }
@@ -206,7 +216,7 @@ namespace CityGame.Vehicles
         private float EngineBrake(in VehicleState s, float throttle, float speed)
         {
             VehicleTuning t = Tuning;
-            if (ownClutch)
+            if (ownClutch || dragged)
             {
                 // The clutch has worked it out: a low gear at speed holds hard, and can even lock the driven wheels for a moment.
                 return Mathf.Max(0f, -enginePull);

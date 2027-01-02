@@ -154,7 +154,8 @@ namespace CityGame.Vehicles.EditorTools
             Shift(sim, ref s, GearShift.Up, mode);
             Drive(sim, ref s, 4f, 1f, 0f, mode);
             Check(s.gear == 2 && s.ForwardSpeed * 3.6f > first + 10f, "sequential: second goes on");
-            Check(Shift(sim, ref s, GearShift.Down, mode) == GearAnswer.TooManyRevs && s.gear == 2, "sequential: a gear that would over-rev is refused");
+            VehicleState down = s;
+            Check(Shift(sim, ref down, GearShift.Down, mode) == GearAnswer.Fine && down.gear == 1, "sequential: a gear that is too low for the speed goes in");
             Shift(sim, ref s, GearShift.Gear1 + 4, mode);
             VehicleState high = VehicleState.InDrive(Vector3.zero, 0f, new Vector2(0f, 12f));
             Shift(sim, ref high, GearShift.Gear1 + 6, mode);

@@ -308,3 +308,7 @@ Release v35 and the server are live since 2 January 2027. Driving: engines with 
 - `vehicles.config.json` needs no change: a file with an older version uses the new numbers of the game for everything about engines, tyres and aids. To change them, take the new fields from `vehicles.config.example.json` and set `"version": 11`. Prices and wear of tyres are in the block `tyres`.
 - Worth telling players: in full manual a high gear now stalls, worn tyres are replaced at a garage, on a controller RB only hits on foot, LB blocks and LT locks the car next to you.
 - The measured numbers are in [DRIVING.md](DRIVING.md). Going back: see "Going back to before build 35" in [SERVER.md](SERVER.md).
+
+## After build 35 (protocol 38, not published yet)
+
+Shifting down by hand always goes in, also when the car is too fast for that gear. No migration, no new messages and no change in the config files. Client and server calculate a car differently than in build 35, so both have to be new: publish the clients first and deploy the server straight after. `PublishedBuild` is still 35 and goes up when this is published.

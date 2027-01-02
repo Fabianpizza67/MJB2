@@ -117,7 +117,8 @@ namespace CityGame.Vehicles.EditorTools
                     }
                     if (gear == 2)
                     {
-                        Check(dropped == Stalled && slow > 0f && stamped > 0f, where + ": without throttle it stalls, with throttle and care it goes (" + Say(slow) + " km/h)");
+                        // A tractor is so slow in second that its idling engine just gets it going.
+                        Check((dropped == Stalled || model.kind == "tractor") && slow > 0f && stamped > 0f, where + ": without throttle it stalls, with throttle and care it goes (" + Say(slow) + " km/h)");
                     }
                     if (gear == 3)
                     {

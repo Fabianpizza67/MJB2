@@ -7,13 +7,56 @@ using UnityEngine;
 namespace CityGame.Network
 {
     /// <summary>
-    /// Steps of the test client for gears and rollovers: gear P|R|N|D (moves the own lever), gearwatch seconds (writes down the letters this
+    /// Steps of the test client for gears and rollovers: gear P|R|N|D (moves the own lever), downshift S|M release steer (by hand from the speed it
+    /// has to a gear that is two too low, with the clutch let up in so many seconds, and how well the server agrees), gearwatch seconds (writes down the letters this
     /// client sees on the nearest car, each with its speed), untiloff and untilon seconds (until the nearest car is off or on its wheels for
     /// this client and lies still; with the word broken also until this client sees the broken engine), pushcar seconds (holds the interact key on it until it stands again).
     /// </summary>
     public partial class AutoClient
     {
         private const float GearRange = 40f;
+
+        private static IEnumerator Downshift(GearMode mode, float release, float steer)
+        {
+            VehicleNet car = VehicleNet.LocalVehicle;
+            if (car == null || car.Predictor == null)
+            {
+                Say("downshift: drives nothing");
+                yield break;
+            }
+            VehicleTuning t = VehicleConfigStore.Tuning(car.ModelIndex, 5);
+            float from = car.Shown.speed;
+            int gear = 1;
+            while (gear < t.gears && t.Rpm(Mathf.Max(0f, from), gear) > t.redlineRpm)
+            {
+                gear++;
+            }
+            gear = Mathf.Max(1, gear - 2);
+            VehicleNet.TestThrottle = 0f;
+            VehicleNet.TestBrake = 0f;
+            VehicleNet.TestSteer = steer;
+            VehicleNet.TestMode = mode;
+            VehicleNet.TestClutch = mode == GearMode.Manual ? 1f : 0f;
+            yield return new WaitForSecondsRealtime(0.1f);
+            VehicleNet.TestShift = (GearShift)((int)GearShift.Gear1 + gear - 1);
+            yield return new WaitForSecondsRealtime(0.1f);
+            int before = car.Predictor.Corrections;
+            int shownBefore = VehicleNet.ShownCorrections;
+            float most = 0f;
+            float began = Time.unscaledTime;
+            int low = car.Predictor.Current.gear;
+            while (car != null && Time.unscaledTime - began < release + 2.5f)
+            {
+                VehicleNet.TestClutch = mode == GearMode.Manual ? Mathf.Clamp01(1f - (Time.unscaledTime - began) / Mathf.Max(0.02f, release)) : 0f;
+                most = Mathf.Max(most, car.Predictor.Current.rpm / t.redlineRpm);
+                yield return null;
+            }
+            Say("downshift " + mode + " to " + gear + " at " + (from * 3.6f).ToString("F0") + " kmh: gear " + low + ", revs " + most.ToString("F2") + " redlines, then " + (car.Shown.speed * 3.6f).ToString("F0")
+                + " kmh, corrections " + (car.Predictor.Corrections - before) + ", seen " + (VehicleNet.ShownCorrections - shownBefore) + ", largest so far " + Millimetres(car.Predictor.LargestCorrection) + " mm");
+            VehicleNet.TestMode = GearMode.Automatic;
+            VehicleNet.TestClutch = 0f;
+            VehicleNet.TestShift = GearShift.Drive;
+        }
 
         private static IEnumerator RolloverStep(string[] words)
         {
@@ -27,6 +70,9 @@ namespace CityGame.Network
                     Say("gear " + words[1] + " shows " + (VehicleNet.LocalVehicle != null ? VehicleNet.LocalVehicle.Shown.GearLetter.ToString() : "nothing"));
                     break;
                 }
+                case "downshift":
+                    yield return Downshift(words[1] == "M" ? GearMode.Manual : GearMode.Sequential, Number(words, 2), words.Length > 3 ? Number(words, 3) : 0f);
+                    break;
                 case "gearwatch":
                 {
                     float until = Time.unscaledTime + Number(words, 1);

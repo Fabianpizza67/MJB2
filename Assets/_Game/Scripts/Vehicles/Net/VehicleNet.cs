@@ -373,7 +373,7 @@ namespace CityGame.Vehicles
         {
             VehicleState s = authority.State;
             Quaternion rotation = s.Rotation;
-            VehicleSnapshot snapshot = VehicleSnapshot.From(s, authority.Last, simulator.TyreSlip, simulator.EngineLoad, simulator.Scraping);
+            VehicleSnapshot snapshot = VehicleSnapshot.From(s, authority.Last, simulator.TyreSlip, simulator.EngineLoad, simulator.Scraping, simulator.MostHeardRpm);
             transform.SetPositionAndRotation(s.position, rotation);
             if (hostPlayback != null && Driver != VehicleSeats.Empty && Driver != NetworkManager.LocalClientId
                 && hostPlayback.Read(Time.unscaledTimeAsDouble, Time.unscaledDeltaTime, out VehicleSnapshot shown))

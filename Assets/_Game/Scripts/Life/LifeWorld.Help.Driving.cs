@@ -14,6 +14,8 @@ namespace CityGame.Life
             page.Line("Pull away in first. In second it works with care: more gas, and let the clutch up slowly. In third it is hard, and in the highest gears the engine always dies.");
             page.Line("An engine is strongest at a certain speed. Diesels (vans and trucks) pull low down, a sports engine wants to turn fast, and an electric car pulls at once.");
             page.Line("Does the car shake and hardly go faster? Then the gear is too high for your speed. Shift down. This can happen in every gear, also in sixth.");
+            page.Line("Shifting by hand, a low gear goes in at every speed. Too low, and the engine screams at its limit and holds the car back hard. It does not break and costs nothing.");
+            page.Line("Let the clutch up quickly then and the driven wheels can lock and slide, above all in a bend, on a wet road and in a car without ABS or traction control. Let it up slowly and it is much softer.");
             page.Line("Reverse: stand still first, then {all:Vehicle/GearReverse}. With a gear stick, push it in reverse with the clutch down.");
             page.Line("Engine dead? Clutch down or the lever in neutral, and start it with {all:Vehicle/EngineStart}.");
         }

@@ -115,7 +115,8 @@ namespace CityGame.Vehicles
 
             // The brakes follow the load, with a little more on the front: without ABS the front locks first and the car stays straight.
             AidsOf(c, out bool hasAbs, out bool hasTraction);
-            bool abs = hasAbs && s.lockSeconds >= t.lockSeconds;
+            // Both also keep the engine from dragging the wheels into a skid after shifting down; they do not wait for a brake pedal then.
+            bool abs = brake < PedalReleased ? hasAbs || hasTraction : hasAbs && s.lockSeconds >= t.lockSeconds;
             float brakeTotal = brake * t.brakeDecel * t.mass * (1f + down / weight) * StampedPedal;
             float frontShare = Mathf.Min(0.95f, limFront / (limFront + limRear) * (hasAbs ? 1f : FrontBrakeBias));
             float engineBrake = EngineBrake(s, throttle, speedAbs);
@@ -145,8 +146,12 @@ namespace CityGame.Vehicles
                 TyreSlip = Mathf.Max(TyreSlip, Mathf.Clamp01(Mathf.Max(front.slip, rear.slip) - 1f));
             }
             // A wet or loose road rubs off less than dry asphalt.
-            WearFront += front.slid * Mathf.Min(1f, muFront / t.grip) * dt;
-            WearRear += rear.slid * Mathf.Min(1f, muRear / t.grip) * dt;
+            if (!overRevs || brake >= PedalReleased || c.Handbrake)
+            {
+                // A skid from shifting down too far costs nothing: no damage, and no tyres either.
+                WearFront += front.slid * Mathf.Min(1f, muFront / t.grip) * dt;
+                WearRear += rear.slid * Mathf.Min(1f, muRear / t.grip) * dt;
+            }
 
             fLong = front.forceAlong * cosD - front.forceAcross * sinD + rear.forceAlong;
             fLat = front.forceAlong * sinD + front.forceAcross * cosD + rear.forceAcross;
@@ -155,7 +160,7 @@ namespace CityGame.Vehicles
             torque = t.a * (front.forceAlong * sinD + front.forceAcross * cosD) - t.b * rear.forceAcross;
 
             EnergyUsed += Mathf.Max(0f, drive * (vz + DrivenSpin(s))) * dt;
-            EnergyRecovered += (Mathf.Min(brakeTotal, limFront + limRear) * 0.35f + engineBrake) * speedAbs * dt;
+            EnergyRecovered += (Mathf.Min(brakeTotal, limFront + limRear) * 0.35f + (overRevs ? 0f : engineBrake)) * speedAbs * dt;
             if (Detailed)
             {
                 AxleUse[0] = front.Use;

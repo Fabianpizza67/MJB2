@@ -113,7 +113,8 @@ namespace CityGame.Vehicles
         /// <summary>P, R, N, D, or the gear's number when the driver shifts by hand.</summary>
         public char GearLetter => Parked ? 'P' : GearRules.Letter(gear < 0 ? GearSelector.Reverse : gear == 0 ? GearSelector.Neutral : GearSelector.Drive, gear, (flags & ByHandFlag) != 0);
 
-        public static VehicleSnapshot From(in VehicleState s, in VehicleCommand last, float slip, float load, bool scraping = false)
+        /// <param name="mostRpm">The highest engine speed that is heard (<see cref="VehicleSimulator.MostHeardRpm"/>).</param>
+        public static VehicleSnapshot From(in VehicleState s, in VehicleCommand last, float slip, float load, bool scraping = false, float mostRpm = float.MaxValue)
         {
             byte flags = 0;
             if (last.Brake > 0.05f)
@@ -150,7 +151,7 @@ namespace CityGame.Vehicles
             }
             return new VehicleSnapshot
             {
-                position = s.position, yaw = s.yaw, pitch = s.pitch, roll = s.roll, speed = s.ForwardSpeed, steer = s.steer, rpm = s.rpm,
+                position = s.position, yaw = s.yaw, pitch = s.pitch, roll = s.roll, speed = s.ForwardSpeed, steer = s.steer, rpm = Mathf.Min(s.rpm, mostRpm),
                 gear = s.gear, flags = flags, slip = slip, load = load, trailerYaw = s.trailerYaw
             };
         }

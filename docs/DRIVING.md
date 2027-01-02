@@ -1,4 +1,4 @@
-# Driving: the measured numbers (build 35)
+# Driving: the measured numbers (build 35, and shifting down after it)
 
 Every table comes out of the test group `Realism` (and `Buses` for the bus), from the same calculation as the game, with pretended drivers. Run that group again after changing `vehicles.config.json` or `Vehicles/Core`, and put the new tables here. Level 3 is Balanced, level 5 Realistic.
 
@@ -9,24 +9,24 @@ Full manual, level 3. What the car does four seconds after the clutch is up: its
 | Vehicle | Gear | Dropped, no gas | Quick, half | Careful, half | Quick, full | Slow, full | Very slow, full | Assisted, full |
 |---|---|---|---|---|---|---|---|---|
 | Lindro Uno | 1 | stalls | 23.2 | 33.2 | 51.3 | 51.4 | 51.4 | 49.9 |
-| Lindro Uno | 2 | stalls | stalls | stalls | 33.5 | 63.3 | 68.8 | 19.1 |
+| Lindro Uno | 2 | stalls | stalls | stalls | 33.5 | 63.2 | 68.8 | 19.1 |
 | Lindro Uno | 3 | stalls | stalls | stalls | stalls | stalls | 27.7 | 3.2 |
 | Lindro Uno | 4 | stalls | stalls | stalls | stalls | stalls | stalls | 1.1 |
 | Lindro Uno | 5 | stalls | stalls | stalls | stalls | stalls | stalls | 0.4 |
 | Lindro Familia | 1 | stalls | 28.6 | 39.2 | 55.5 | 55.6 | 55.6 | 54.4 |
-| Lindro Familia | 2 | stalls | stalls | 20.8 | 46.5 | 70.6 | 71.4 | 33.0 |
-| Lindro Familia | 3 | stalls | stalls | stalls | stalls | 35.8 | 75.2 | 5.7 |
+| Lindro Familia | 2 | stalls | stalls | 20.7 | 46.5 | 70.6 | 71.4 | 33.0 |
+| Lindro Familia | 3 | stalls | stalls | stalls | stalls | 35.7 | 75.1 | 5.7 |
 | Lindro Familia | 4 | stalls | stalls | stalls | stalls | stalls | stalls | 2.0 |
 | Lindro Familia | 5 | stalls | stalls | stalls | stalls | stalls | stalls | 0.8 |
 | Lindro Familia | 6 | stalls | stalls | stalls | stalls | stalls | stalls | 0.4 |
-| Lindro Sedan | 1 | stalls | 27.7 | 38.9 | 61.1 | 61.6 | 61.6 | 57.3 |
-| Lindro Sedan | 2 | stalls | stalls | 20.1 | 44.5 | 76.1 | 79.0 | 30.6 |
-| Lindro Sedan | 3 | stalls | stalls | stalls | stalls | 32.1 | 73.4 | 5.6 |
+| Lindro Sedan | 1 | stalls | 27.7 | 38.5 | 61.1 | 61.6 | 61.6 | 57.3 |
+| Lindro Sedan | 2 | stalls | stalls | 20.1 | 44.4 | 76.1 | 79.0 | 30.6 |
+| Lindro Sedan | 3 | stalls | stalls | stalls | stalls | 32.1 | 73.2 | 5.6 |
 | Lindro Sedan | 4 | stalls | stalls | stalls | stalls | stalls | stalls | 2.1 |
 | Lindro Sedan | 5 | stalls | stalls | stalls | stalls | stalls | stalls | 0.9 |
 | Lindro Sedan | 6 | stalls | stalls | stalls | stalls | stalls | stalls | 0.4 |
 | Astrel Terra | 1 | stalls | 46.5 | 56.9 | 58.6 | 58.6 | 58.6 | 59.2 |
-| Astrel Terra | 2 | stalls | 33.9 | 44.1 | 71.3 | 71.4 | 71.4 | 68.2 |
+| Astrel Terra | 2 | stalls | 33.9 | 43.9 | 71.3 | 71.4 | 71.4 | 68.2 |
 | Astrel Terra | 3 | stalls | stalls | stalls | 60.1 | 86.7 | 86.8 | 31.1 |
 | Astrel Terra | 4 | stalls | stalls | stalls | stalls | 48.9 | 99.2 | 6.2 |
 | Astrel Terra | 5 | stalls | stalls | stalls | stalls | stalls | stalls | 2.7 |
@@ -35,30 +35,30 @@ Full manual, level 3. What the car does four seconds after the clutch is up: its
 | Astrel Terra | 8 | stalls | stalls | stalls | stalls | stalls | stalls | 0.3 |
 | Astrel Fulmine | 1 | stalls | 70.0 | 70.0 | 70.7 | 70.7 | 70.7 | 71.3 |
 | Astrel Fulmine | 2 | stalls | 68.2 | 87.0 | 88.0 | 88.0 | 88.0 | 88.8 |
-| Astrel Fulmine | 3 | stalls | stalls | 68.4 | 108.6 | 109.5 | 109.6 | 97.7 |
+| Astrel Fulmine | 3 | stalls | stalls | 67.8 | 108.5 | 109.5 | 109.6 | 97.7 |
 | Astrel Fulmine | 4 | stalls | stalls | stalls | stalls | 136.0 | 136.3 | 20.3 |
 | Astrel Fulmine | 5 | stalls | stalls | stalls | stalls | stalls | 103.7 | 3.8 |
 | Astrel Fulmine | 6 | stalls | stalls | stalls | stalls | stalls | stalls | 1.7 |
 | Astrel Fulmine | 7 | stalls | stalls | stalls | stalls | stalls | stalls | 0.8 |
 | Police car | 1 | stalls | 64.4 | 64.6 | 65.3 | 65.3 | 65.3 | 65.9 |
 | Police car | 2 | stalls | 56.7 | 73.2 | 79.5 | 79.5 | 79.5 | 80.1 |
-| Police car | 3 | stalls | stalls | 51.8 | 95.9 | 96.7 | 96.7 | 73.0 |
-| Police car | 4 | stalls | stalls | stalls | stalls | 115.6 | 117.6 | 12.8 |
+| Police car | 3 | stalls | stalls | 51.6 | 95.9 | 96.7 | 96.7 | 73.0 |
+| Police car | 4 | stalls | stalls | stalls | stalls | 115.5 | 117.6 | 12.8 |
 | Police car | 5 | stalls | stalls | stalls | stalls | stalls | stalls | 4.4 |
 | Police car | 6 | stalls | stalls | stalls | stalls | stalls | stalls | 2.1 |
 | Police car | 7 | stalls | stalls | stalls | stalls | stalls | stalls | 1.1 |
 | Police car | 8 | stalls | stalls | stalls | stalls | stalls | stalls | 0.5 |
 | Corvane Halden | 1 | stalls | 51.2 | 59.2 | 60.0 | 60.0 | 60.0 | 60.6 |
-| Corvane Halden | 2 | stalls | 39.3 | 50.9 | 73.1 | 73.1 | 73.1 | 72.4 |
+| Corvane Halden | 2 | stalls | 39.3 | 50.5 | 73.1 | 73.1 | 73.1 | 72.4 |
 | Corvane Halden | 3 | stalls | stalls | stalls | 69.7 | 88.9 | 88.9 | 38.5 |
 | Corvane Halden | 4 | stalls | stalls | stalls | stalls | 60.2 | 106.8 | 7.1 |
 | Corvane Halden | 5 | stalls | stalls | stalls | stalls | stalls | stalls | 3.0 |
 | Corvane Halden | 6 | stalls | stalls | stalls | stalls | stalls | stalls | 1.5 |
 | Corvane Halden | 7 | stalls | stalls | stalls | stalls | stalls | stalls | 0.7 |
 | Corvane Halden | 8 | stalls | stalls | stalls | stalls | stalls | stalls | 0.4 |
-| Akkra Veld 40 | 1 | 2.9 | 6.5 | 6.4 | 9.8 | 9.9 | 9.8 | 10.2 |
-| Akkra Veld 40 | 2 | stalls | 8.4 | 8.6 | 13.4 | 13.4 | 13.4 | 13.6 |
-| Akkra Veld 40 | 3 | stalls | 17.7 | 17.7 | 17.3 | 17.3 | 17.9 | 18.1 |
+| Akkra Veld 40 | 1 | 2.9 | 10.0 | 10.0 | 10.1 | 10.1 | 10.1 | 10.2 |
+| Akkra Veld 40 | 2 | 3.9 | 13.3 | 13.3 | 13.4 | 13.4 | 13.4 | 13.6 |
+| Akkra Veld 40 | 3 | stalls | 17.7 | 17.7 | 17.9 | 17.9 | 17.9 | 18.1 |
 | Akkra Veld 40 | 4 | stalls | stalls | stalls | stalls | 23.8 | 23.8 | 4.8 |
 | Akkra Veld 40 | 5 | stalls | stalls | stalls | stalls | stalls | stalls | 1.4 |
 | Akkra Veld 40 | 6 | stalls | stalls | stalls | stalls | stalls | stalls | 0.6 |
@@ -68,7 +68,7 @@ Full manual, level 3. What the car does four seconds after the clutch is up: its
 | Lindro Vrachter | 4 | stalls | stalls | stalls | stalls | stalls | stalls | 1.9 |
 | Lindro Vrachter | 5 | stalls | stalls | stalls | stalls | stalls | stalls | 0.7 |
 | Lindro Vrachter | 6 | stalls | stalls | stalls | stalls | stalls | stalls | 0.3 |
-| Astrel Kolos | 1 | stalls | 21.1 | 21.1 | 19.2 | 19.2 | 19.4 | 21.6 |
+| Astrel Kolos | 1 | stalls | 21.1 | 21.1 | 21.4 | 21.4 | 21.4 | 21.6 |
 | Astrel Kolos | 2 | stalls | 25.9 | 25.9 | 26.2 | 26.2 | 26.2 | 26.4 |
 | Astrel Kolos | 3 | stalls | stalls | 30.8 | 32.2 | 32.2 | 32.2 | 32.3 |
 | Astrel Kolos | 4 | stalls | stalls | stalls | stalls | 39.4 | 39.4 | 7.3 |
@@ -76,13 +76,13 @@ Full manual, level 3. What the car does four seconds after the clutch is up: its
 | Astrel Kolos | 6 | stalls | stalls | stalls | stalls | stalls | stalls | 1.4 |
 | Astrel Kolos | 7 | stalls | stalls | stalls | stalls | stalls | stalls | 0.7 |
 | Astrel Kolos | 8 | stalls | stalls | stalls | stalls | stalls | stalls | 0.4 |
-| Ambulance | 1 | stalls | 36.7 | 40.7 | 41.4 | 41.4 | 41.4 | 41.7 |
-| Ambulance | 2 | stalls | stalls | 34.7 | 53.7 | 55.0 | 55.0 | 41.1 |
+| Ambulance | 1 | stalls | 36.6 | 40.7 | 41.4 | 41.4 | 41.4 | 41.7 |
+| Ambulance | 2 | stalls | stalls | 34.6 | 53.7 | 55.0 | 55.0 | 41.1 |
 | Ambulance | 3 | stalls | stalls | stalls | stalls | stalls | 72.8 | 6.2 |
 | Ambulance | 4 | stalls | stalls | stalls | stalls | stalls | stalls | 2.0 |
 | Ambulance | 5 | stalls | stalls | stalls | stalls | stalls | stalls | 0.7 |
 | Ambulance | 6 | stalls | stalls | stalls | stalls | stalls | stalls | 0.3 |
-| Astrel Titan | 1 | 4.5 | 18.2 | 18.2 | 18.0 | 18.0 | 17.8 | 18.6 |
+| Astrel Titan | 1 | 4.5 | 18.2 | 18.2 | 18.4 | 18.4 | 18.4 | 18.6 |
 | Astrel Titan | 2 | stalls | 23.8 | 23.8 | 24.1 | 24.1 | 24.1 | 24.3 |
 | Astrel Titan | 3 | stalls | stalls | stalls | 31.5 | 31.5 | 31.5 | 31.6 |
 | Astrel Titan | 4 | stalls | stalls | stalls | stalls | stalls | 41.1 | 4.1 |
@@ -91,6 +91,22 @@ Full manual, level 3. What the car does four seconds after the clutch is up: its
 | Astrel Titan | 7 | stalls | stalls | stalls | stalls | stalls | stalls | 0.3 |
 
 Electric cars have one gear and are not in this table. First always works, second needs gas and a slow clutch, third is hard, and the highest gears of every vehicle stall.
+
+## Shifting down too fast
+
+Full manual and paddles, level 5, dry, no throttle and no brake: to second gear at one and a half times the speed that gear can do (group `Downshift`). The hardest braking in g / the engine speed in times its limit / km/h after 3 seconds. Quick is the clutch up in 0.1 second, slow in 2 seconds.
+
+| Vehicle | At | Quick clutch | Slow clutch | Paddles or keys |
+|---|---|---|---|---|
+| Lindro Uno | 103 km/h | 0.72 / 1.38 / 80 | 0.61 / 1.28 / 82 | 0.39 / 1.36 / 80 |
+| Lindro Sedan | 118 km/h | 0.78 / 1.38 / 92 | 0.75 / 1.27 / 93 | 0.47 / 1.34 / 91 |
+| Astrel Fulmine | 131 km/h | 0.87 / 1.25 / 68 | 0.83 / 1.09 / 79 | 0.91 / 1.18 / 80 |
+| Police car | 118 km/h | 1.27 / 1.26 / 72 | 1.10 / 1.11 / 74 | 0.98 / 1.19 / 74 |
+| Lindro Vrachter | 70 km/h | 0.63 / 1.32 / 45 | 0.66 / 1.15 / 46 | 0.51 / 1.24 / 43 |
+| Astrel Kolos | 39 km/h | 0.32 / 1.25 / 14 | 0.31 / 1.04 / 18 | 0.33 / 1.15 / 16 |
+| Astrel Titan | 36 km/h | 0.30 / 1.24 / 8 | 0.29 / 1.02 / 14 | 0.31 / 1.14 / 13 |
+
+With a slow clutch the car loses less than 60 % of the speed in the first 0.6 second that it loses with a quick one. The Uno is the only car here without ABS and traction control: its front wheels lock for a moment.
 
 ## Metres to a stop
 

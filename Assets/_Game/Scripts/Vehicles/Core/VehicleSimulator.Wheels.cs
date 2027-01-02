@@ -69,7 +69,7 @@ namespace CityGame.Vehicles
             float unit = speed * t.peakLong;
             float sideSlip = Mathf.Abs(Mathf.Atan2(w.across, speed)) / w.peak;
             float way = w.along >= 0f ? 1f : -1f;
-            float mass = t.wheelMass + (ownClutch && !clutchClosed ? 0f : driven * GearedMass());
+            float mass = t.wheelMass + ((ownClutch || dragged) && !clutchClosed ? 0f : driven * GearedMass());
             float turning = w.along + spin;
             float brakeWay = turning > 0.001f ? 1f : turning < -0.001f ? -1f : way;
             float brake = w.brake + w.handbrake;
