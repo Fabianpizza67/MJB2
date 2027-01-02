@@ -596,9 +596,24 @@ Numbers are in the block `tv` of `life.config.json` (an older file without it us
 
 ### Going back to before build 35
 
-Build 35 (protocol 37) is not live yet. Migration 049 only adds two columns with a fixed value to `vehicles` (`tyre_front` and `tyre_rear`, 100 = new). Nothing has to be run first: stop the new server normally, put the old one back and start it. The old server does not know the columns and leaves them alone, so worn tyres are worn again when build 35 comes back. Tried on a made-up database with the storage of the older migrations, not on a copy of the live one.
+Only the old program has to go back, **not the database**. Migration 049 only adds two columns with a fixed value to `vehicles` (`tyre_front` and `tyre_rear`, 100 = new). Build 34 does not know them and leaves them alone. Nothing that happened in the game is lost, and tyres are as worn as they were when build 35 comes back.
 
-`vehicles.config.json` needs no change, neither forward nor back: the new server uses its own numbers for what is missing in an older file and does not write in it. A file that was already changed to `"version": 11` must go back to the copy from before, because older servers do not know that version. Players need build 34 again, because of the protocol.
+Tried on a copy of the live database on 2 January 2027: build 34 starts on the changed database, all 28 vehicles, the furniture, the crates and the money are the same, a new account can be made, a car that is added gets new tyres, the admin app works, and after going to build 35 again a worn car was still just as worn.
+
+The steps, on the VM:
+
+1. Stop the server, so everything is saved: `sudo systemctl stop cityserver`
+2. Make a backup of how it is now: `sudo cityserver-backup`
+3. Put build 35 aside: `sudo mv /opt/cityserver/game /opt/cityserver.kept-build35-stopped`
+4. Put build 34 back, as a copy: `sudo cp -a /opt/cityserver.previous /opt/cityserver/game`. Check it: `sudo ls /opt/cityserver/game/migrations | tail -1` says `048_update_34.sql`.
+5. Only when `vehicles.config.json` was changed to `"version": 11` in the meantime: nothing extra to do, the copy of step 4 has its own older file. Do not copy the newer file over it, because older servers do not know that version.
+6. Start it: `sudo systemctl start cityserver`
+7. Look: `sudo journalctl -u cityserver -n 30 -o cat` says "Protocol 36" and "Ready".
+8. Players need build 34 again: delete release v35 (see [UPDATES.md](UPDATES.md), "Something is wrong with an update"). Who already has build 35 needs the archive from `Builds\Build-34-kept`. Publishing a repaired build 36 is easier for players.
+
+Only when the database itself is broken: put the backup from just before the update back, `sudo bash restore-backup.sh predeploy-build35-<date>-<time>.sql.gz` (take the newest), after step 5 and instead of step 6. Everything that happened in the game after it is lost, also money. That was tried on a copy too, with build 34.
+
+`vehicles.config.json` needs no change, neither forward nor back: build 35 uses its own numbers for what is missing in an older file and does not write in it. With the file of the live server every car drives exactly like in the tests.
 
 ### Going back to before build 34
 

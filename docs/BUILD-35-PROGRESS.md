@@ -22,9 +22,9 @@ Nobody has tried it by hand yet: how it feels, a real steering wheel with pedals
 ## Publishing and deploying (started 2 January 2027)
 
 - [x] Build number 35 and release notes
-- [ ] Release clients and server built from the committed files
-- [ ] Migration 049 tried on a copy of the live database: money, vehicles, furniture, crates, tyres, second start
-- [ ] Build 34 server on the changed copy, way back in [SERVER.md](SERVER.md)
-- [ ] Windows client reaches the login screen, calls of the admin app
+- [x] Release clients and server built from the committed files
+- [x] Migration 049 tried on a copy of the live database: money the same to the cent, 28 vehicles all with 100% tyres, 44 pieces of furniture and 17 crates the same, nothing changed by the second start
+- [x] Build 34 server on the changed copy, way back in [SERVER.md](SERVER.md)
+- [x] Windows client reaches the login screen, calls of the admin app
 - [ ] Release v35 public
 - [ ] Server deployed and checked
