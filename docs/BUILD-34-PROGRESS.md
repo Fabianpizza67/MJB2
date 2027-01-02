@@ -16,9 +16,9 @@ Where things are: rules `Shared/Life/FreightRules.cs`; server `Freight/FreightWo
 ## Publishing and deploying (started 2 January 2027)
 
 - [x] Build number 34 and release notes
-- [ ] Release clients and server built from the committed files
-- [ ] Storage change tried on a copy of the live database: money, furniture, stored items, reachable crates, second start
-- [ ] Build 33 server on the changed copy, way back in [SERVER.md](SERVER.md)
-- [ ] Windows client reaches the login screen, calls of the admin app
+- [x] Release clients and server built from the committed files
+- [x] Storage change tried on a copy of the live database: money the same to the cent, 44 pieces of furniture, 20 shop fittings and 96 stored goods the same for each owner, 14 things became 14 crates that a player can pick up at the right door, nothing twice at the second start. Also with 620 things in every old storage
+- [x] Build 33 server on the changed copy, way back in [SERVER.md](SERVER.md)
+- [x] Windows client reaches the login screen, calls of the admin app
 - [ ] Release v34 public
 - [ ] Server deployed and checked

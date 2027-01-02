@@ -595,7 +595,21 @@ Numbers are in the block `tv` of `life.config.json` (an older file without it us
 
 ### Going back to before build 34
 
-Restore the database backup from before the update, with the old program. At its first start build 34 turns everything that is in storage into crates (see "Storage became crates" in the log), and an older program does not know where those are: it would show the goods of companies, farms and homes as gone.
+Going back needs the old program **and** the database backup from just before the update. At its first start build 34 turned everything in storage into crates (see "Storage became crates" in the log).
+
+The server of build 33 does start on the changed database, and changes nothing in it (tried on a copy of the live database on 2 January 2027). But it does not know furniture and shop shelves in crates, so players would miss those things. Use it that way only for a few minutes in an emergency.
+
+Everything that happened in the game after the backup is lost, also money. So decide quickly, and look first if a repaired build 35 is not better. The steps, on the VM:
+
+1. Stop the server: `sudo systemctl stop cityserver`
+2. Put build 34 aside: `sudo mv /opt/cityserver/game /opt/cityserver.kept-build34-stopped`
+3. Put build 33 back, as a copy: `sudo cp -a /opt/cityserver.previous /opt/cityserver/game`. Check it: `sudo ls /opt/cityserver/game/migrations | tail -1` says `047_update_33.sql`.
+4. Find the backup: `sudo ls -l /var/backups/cityserver | grep predeploy-build34` and take the **newest** one. It is never cleaned up. The newest `city-` file from before the update is the same.
+5. Put it back: `sudo bash restore-backup.sh predeploy-build34-<date>-<time>.sql.gz` (the script is in the folder `server` of the project; copy it to the VM first when it is not there). Type `YES`. It makes a backup of how it is now, puts the old one back and starts the server.
+6. Look: `sudo journalctl -u cityserver -n 30 -o cat` says "Protocol 35" and "Ready".
+7. Players need build 33 again: delete release v34 (see [UPDATES.md](UPDATES.md), "Something is wrong with an update"). Who already has build 34 needs the archive from `Builds\Build-33-kept`.
+
+Tried on a copy: the backup in an empty database with the server of build 33 gives the same money, furniture, shelves and goods as before.
 
 ### Going back to before build 33
 
