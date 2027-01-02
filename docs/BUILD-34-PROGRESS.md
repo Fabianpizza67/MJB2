@@ -8,6 +8,7 @@ Real crates, deliveries at the door, build mode. Protocol 36 and migration 048 (
 - [x] Part 4: the furniture store loads into the vehicle outside (`FreightWorld.Loading.cs`, `HousingWorld.Store.cs`)
 - [x] Part 5: build mode. Client `Housing/UI/BuildMode*.cs` (tools, preview) and `BuildBar.cs` (toolbar); snapping `Housing/HomeFloor.Fit.cs`; server `HousingWorld.Build.cs` (who builds, undo, packing, colours), `CompanyWorld.Placing.cs` and `FittingItem.cs` (shop things in crates); tests `SelfTestsHousing.Build.cs`
 - [x] Help pages, speed on Low with 400 crates ([PERF.md](PERF.md)), protocol 36, migration 048 with the change of storage on a scratch database (`SelfTestsMigration048.cs`)
-- [ ] The last check: client and Linux server compile, the hand-test list
+- [x] The Windows client and the Linux server compile. Tried in a real client with a real server: building at home and in a shop, with a controller too, copying colours, a mannequin, a cart, the crate buyer with stolen crates, loading a truck at the furniture store, a delivery at the front door
+- [ ] Nobody has tried: a Mac, an i3 laptop, two people who build in one room, witnesses and police after a crate theft, hired workers and farms with real crates in the game, the change of storage on a copy of the live database
 
 Where things are: rules `Shared/Life/FreightRules.cs`; server `Freight/FreightWorld.*.cs` (`Book` = which crates are where, `Put` = putting down and delivering, `Owners` = who may take one), places `Freight/CrateSpots.cs`; picture `Freight/Scene/`; network `Life/LifeNet.Freight.cs`; the carts `Life/HeldModel.Cart.cs`; tests `Freight/Editor/SelfTestsFreight.Crates.cs`.

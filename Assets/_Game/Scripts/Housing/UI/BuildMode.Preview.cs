@@ -61,6 +61,7 @@ namespace CityGame.Housing.UI
         private string why;
         private float checkAgain;
         private GameObject shape;
+        private readonly ShopMannequins body = new ShopMannequins();
         private GameObject good;
         private GameObject bad;
         private int startedFrame;
@@ -142,6 +143,7 @@ namespace CityGame.Housing.UI
         {
             if (shape != null)
             {
+                body.Clear();
                 IslandWorld.Free(shape);
                 IslandWorld.Free(good);
                 IslandWorld.Free(bad);
@@ -420,6 +422,11 @@ namespace CityGame.Housing.UI
                 }
             }
             GameObject go = m.Empty ? new GameObject("Shape") : IslandWorld.MeshObject(transform, "Shape", m.ToMesh("Shape"), IslandWorld.Material, false);
+            if (shownFitting && ShopFloor.IsMannequin(kind))
+            {
+                // With the clothes that it wears, when it is moved.
+                body.Preview(go.transform, new Fitting { kind = kind, placed = true, places = FittingOf(spot.number - HomeBook.Work, shownId)?.places ?? new StockPlace[ShopFloor.PlacesOf(kind)] });
+            }
             go.SetActive(false);
             return go;
         }

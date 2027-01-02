@@ -87,10 +87,23 @@ namespace CityGame.Companies.Scene
             }
         }
 
+        /// <summary>The body of one that is not in a shop yet: it stands on its foot in the space of the parent.</summary>
+        public void Preview(Transform parent, Fitting f)
+        {
+            Show(parent, new IslandBuilding(), new List<Fitting> { f });
+            for (int i = 0; i < dolls.Count; i++)
+            {
+                dolls[i].go.transform.localPosition = new Vector3(0f, WorkRooms.MannequinFoot, 0f);
+                dolls[i].go.transform.localRotation = Quaternion.identity;
+            }
+        }
+
         private static void Free(Doll d)
         {
             if (d.go != null)
             {
+                // The mesh is shared with others, so nobody who clears away the room may find it here.
+                d.go.GetComponent<MeshFilter>().sharedMesh = null;
                 CharacterMeshCache.Release(d.looks, d.step);
                 if (Application.isPlaying)
                 {
