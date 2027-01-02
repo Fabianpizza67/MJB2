@@ -12,3 +12,13 @@ Real crates, deliveries at the door, build mode. Protocol 36 and migration 048 (
 - [ ] Nobody has tried: a Mac, an i3 laptop, two people who build in one room, witnesses and police after a crate theft, hired workers and farms with real crates in the game, the change of storage on a copy of the live database
 
 Where things are: rules `Shared/Life/FreightRules.cs`; server `Freight/FreightWorld.*.cs` (`Book` = which crates are where, `Put` = putting down and delivering, `Owners` = who may take one), places `Freight/CrateSpots.cs`; picture `Freight/Scene/`; network `Life/LifeNet.Freight.cs`; the carts `Life/HeldModel.Cart.cs`; tests `Freight/Editor/SelfTestsFreight.Crates.cs`.
+
+## Publishing and deploying (started 2 January 2027)
+
+- [x] Build number 34 and release notes
+- [ ] Release clients and server built from the committed files
+- [ ] Storage change tried on a copy of the live database: money, furniture, stored items, reachable crates, second start
+- [ ] Build 33 server on the changed copy, way back in [SERVER.md](SERVER.md)
+- [ ] Windows client reaches the login screen, calls of the admin app
+- [ ] Release v34 public
+- [ ] Server deployed and checked

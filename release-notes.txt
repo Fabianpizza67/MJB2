@@ -1,10 +1,9 @@
-- Make your own TV channels, with a name and a logo. Anybody can watch them on any television
-- Go live with the cameras in your home or company, or with the new video camera in your hand
-- Switch between cameras, put titles and text on the screen, and let a friend film for you
-- Microphones for in your hand and on a stand
-- Record a show and play it again on your channel, once or again and again
-- Send in a link to a video file. An admin looks at it first, and then you can play it on your channel
-- A red ON AIR sign shows when a camera or microphone near you is on, and if your voice is heard
-- Something wrong on television? Report it
-- The rules have a new line about voices on television, so the game asks you to accept them again
-- New page about television in the Help app
+- Crates are real now and there is no limit. Carry them, stack them, load them in any van or truck, and put them down anywhere
+- New: a hand truck for 4 crates and a pallet cart for 10. The locksmith in Lindenkade sells them. The box truck takes 48
+- Everything you order arrives as crates outside your front door, at home and at your company
+- What you had in storage is now in crates outside your door. Nothing is lost
+- A crate outside is only yours for the first hour that you are in the city. After that taking it is theft, and after 3 days it is for everybody. So bring it inside
+- Sell crates you do not need at the harbour office
+- New build mode: press B in your own home or company. Place, move, pack and paint furniture and shop shelves, copy colours, and undo
+- The furniture store can load what you buy straight into your vehicle outside
+- New Help pages about crates and about building
