@@ -4338,3 +4338,9 @@ Driving realism, decided while unattended (2 January 2027).
 - **Pressing the right stick only opens the phone. LB blocks.** With the phone in the hand LB gives the phone the controls, and then it does not block.
 - Somebody who had changed one of these buttons keeps the change.
 - The check for double keys knows the pairs that can never act together (a passenger and a driver, the phone in the hand or not). Each of those has a test with a pretended controller (group `Together`).
+
+### Help and checks
+
+- **Four new Help pages**: gears and the clutch; grip, sliding, ABS and traction control; tyres; and keyboard, controller and wheel. They name the keys a player has set, and the numbers of this server. The phone's own keys showed a dash in Help because they belonged to no device group; that is repaired, and they can now be changed per device on the controls page.
+- **Protocol 37**: a command of a driver carries whether the aids are off, the state of a car carries the speed of its wheels, and its status the tyres. An older client would also calculate another car than the server.
+- **The measured tables** are in `docs/DRIVING.md`. The numbers of build 34 for top speed and acceleration are kept in the test, so a later change that makes a car much slower or faster is noticed.
