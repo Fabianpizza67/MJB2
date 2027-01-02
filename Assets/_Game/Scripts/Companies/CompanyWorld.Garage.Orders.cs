@@ -126,6 +126,21 @@ namespace CityGame.Companies
             {
                 page.Line("Nothing is broken.");
             }
+            if (!ModelOf(car).IsTrailer)
+            {
+                page.Line("Tyres: " + VehicleService.TyresText(car.saved) + ".");
+            }
+            List<VehicleService.Broken> worn = new List<VehicleService.Broken>();
+            VehicleService.WornOf(car, worn);
+            for (int i = 0; i < worn.Count; i++)
+            {
+                if (!IsOrdered(car.saved.id, worn[i].kind))
+                {
+                    long price = JobPrice(c, car, worn[i].kind, 0);
+                    n++;
+                    page.Button("Fit " + worn[i].name + "   " + Money.Format(price + callOut), "do " + worn[i].kind + " 0 " + (price + callOut));
+                }
+            }
             if (callOut > 0 && n > 0)
             {
                 page.Line("The first job costs " + Money.Format(callOut) + " more: the call-out.");
@@ -185,7 +200,7 @@ namespace CityGame.Companies
 
         private static bool IsJobKind(string kind)
         {
-            return kind == PaintJob || kind == VehicleService.GlassRepair || PartOf(kind) >= 0 || kind.Length == 2 && (kind[0] == 'h' || kind[0] == 'p') && char.IsDigit(kind[1]);
+            return kind == PaintJob || kind == VehicleService.GlassRepair || PartOf(kind) >= 0 || kind.Length == 2 && (kind[0] == 'h' || kind[0] == 'p') && char.IsDigit(kind[1]) || VehicleService.IsTyres(kind);
         }
 
         /// <summary>Everything together is one payment and one stored change. The money waits apart until each job is done.</summary>

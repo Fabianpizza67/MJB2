@@ -36,6 +36,7 @@ namespace CityGame.Vehicles.EditorTools
             Speeds();
             Catching();
             Aids();
+            TyreWear();
             Connection();
         }
 

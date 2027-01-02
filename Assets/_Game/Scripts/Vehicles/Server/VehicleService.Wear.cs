@@ -82,7 +82,7 @@ namespace CityGame.Vehicles
                 Mathf.Min(parts[VehicleParts.WheelRearLeft], parts[VehicleParts.WheelRearRight]));
             // On a rim it still rolls, but not fast.
             float top = worstWheel == 0 ? FlatTyreSpeed : 0.5f + 0.5f * worstWheel / 100f;
-            VehicleCondition condition = new VehicleCondition { power = hasEnergy ? enginePower : 0f, pull = Mathf.Clamp(pull, -1f, 1f), topSpeed = top };
+            VehicleCondition condition = new VehicleCondition { power = hasEnergy ? enginePower : 0f, pull = Mathf.Clamp(pull, -1f, 1f), topSpeed = top, wornFront = 1f - v.tyreFront * 0.01f, wornRear = 1f - v.tyreRear * 0.01f };
             float fuel = model.UsesFuel && model.fuel_litres > 0f ? v.fuel / model.fuel_litres : 0f;
             float charge = model.UsesBattery && model.battery_kwh > 0f ? v.charge / model.battery_kwh : 0f;
             VehicleStatus status = VehicleStatus.Make(condition, fuel, charge, level, parts);

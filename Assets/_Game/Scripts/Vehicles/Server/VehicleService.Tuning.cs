@@ -178,6 +178,14 @@ namespace CityGame.Vehicles
                     parts[i] = 100;
                 }
             }
+            else if (kind == FrontTyres)
+            {
+                entry.saved.tyreFront = TyreRules.New;
+            }
+            else if (kind == RearTyres)
+            {
+                entry.saved.tyreRear = TyreRules.New;
+            }
             else if (kind.Length > 1 && int.TryParse(kind.Substring(1), out int number))
             {
                 if (kind[0] == 'p' && number < VehicleLooseParts.Count)
@@ -199,6 +207,7 @@ namespace CityGame.Vehicles
         {
             entry.saved.damage = VehicleParts.Full();
             entry.saved.engineBroken = false;
+            NewTyres(entry);
             SetMissing(entry, 0);
             AfterRepair(entry);
             Save(entry);
@@ -233,8 +242,10 @@ namespace CityGame.Vehicles
                 case "p5":
                 case "p9": return new Vector3(x, 0f, 0.3f);
                 case "p7": return new Vector3(x, 0f, -0.8f);
+                case FrontTyres:
                 case "h5": return new Vector3(-x, 0f, axle);
                 case "h6": return new Vector3(x, 0f, axle);
+                case RearTyres:
                 case "h7": return new Vector3(-x, 0f, -axle);
                 case "h8": return new Vector3(x, 0f, -axle);
                 default: return new Vector3(-x, 0f, 0f);

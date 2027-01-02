@@ -53,6 +53,7 @@ namespace CityGame.Vehicles
             key = key * 31 + (car.IsLocalDriver ? 1 : 0);
             key = key * 31 + Behind(car);
             key = key * 31 + Aids(car);
+            key = key * 31 + (status.TyresWorn ? status.TyresLeft + 1 : 0);
             if (key == lastKey || Time.unscaledTime - lastBuilt < RebuildInterval && text != null)
             {
                 return;
@@ -143,6 +144,10 @@ namespace CityGame.Vehicles
                 {
                     builder.Append(" (engine dead: use a repair kit, ").Append(InputLabels.Key("Vehicle/RepairKit")).Append(')');
                 }
+            }
+            if (status.TyresWorn)
+            {
+                builder.Append("\nTyres worn: ").Append(status.wornFront >= status.wornRear ? "front " : "rear ").Append(status.TyresLeft).Append(" % left, ask a garage");
             }
             if (status.power == 0 && (model.UsesFuel && status.fuel == 0 && (!model.UsesBattery || status.charge == 0)
                 || !model.UsesFuel && status.charge == 0))

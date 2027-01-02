@@ -33,6 +33,8 @@ namespace CityGame.Vehicles
         private float frameEnergy;
         private float frameRecovered;
         private float frameDistance;
+        private float frameSlidFront;
+        private float frameSlidRear;
 
         // Driver's computer.
         private readonly uint[] sentUpTo = new uint[RepeatedMessages + 1];
@@ -406,7 +408,10 @@ namespace CityGame.Vehicles
             {
                 VehicleService.Current.ServerFrame(this, frameImpact, frameImpactLocal, frameImpactOther, frameEnergy, frameRecovered, frameDistance,
                     Time.unscaledDeltaTime);
+                VehicleService.Current.WearTyres(this, frameDistance, frameSlidFront, frameSlidRear);
             }
+            frameSlidFront = 0f;
+            frameSlidRear = 0f;
             frameImpact = 0f;
             frameImpactOther = 0;
             frameEnergy = 0f;
@@ -429,6 +434,8 @@ namespace CityGame.Vehicles
             }
             frameEnergy += sim.EnergyUsed;
             frameRecovered += sim.EnergyRecovered;
+            frameSlidFront += sim.WearFront;
+            frameSlidRear += sim.WearRear;
             frameDistance += new Vector2(moved.x, moved.z).magnitude;
             if (sim.PedestrianCount > 0 && VehicleService.Exists)
             {

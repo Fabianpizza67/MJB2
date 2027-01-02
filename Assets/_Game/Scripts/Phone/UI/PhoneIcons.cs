@@ -277,6 +277,14 @@ namespace CityGame.Phones.UI
                     Line(55, 18, 59, 32, 2.5f);
                     Line(59, 32, 55, 46, 2.5f);
                     break;
+                case "tyre":
+                    // A tyre from the front with its grooves, and a mark.
+                    Box(12, 8, 34, 56, 7);
+                    CutLine(19, 12, 19, 52, 2);
+                    CutLine(27, 12, 27, 52, 2);
+                    Line(48, 30, 48, 52, 3.5f);
+                    Disc(48, 16, 4);
+                    break;
                 case "traction":
                     // A car from behind with the marks it leaves when it slides.
                     Box(18, 34, 46, 44, 3);

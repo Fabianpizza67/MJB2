@@ -25,6 +25,7 @@ namespace CityGame.Vehicles.Screens
         private readonly NumberText forward = new NumberText("Forward  ", " cm");
         private readonly NumberText up = new NumberText("Height  ", " cm");
         private readonly NumberText boot = new NumberText("", " litres");
+        private readonly NumberText tyres = new NumberText("", " % left");
         private View view;
         private float scroll;
 
@@ -87,7 +88,7 @@ namespace CityGame.Vehicles.Screens
                 case View.Seat: return 3;
                 case View.Windows: return WindowNames.Length;
                 case View.Keys: return CarKeyList.Count + 1;
-                default: return 13;
+                default: return 14;
             }
         }
 
@@ -138,6 +139,7 @@ namespace CityGame.Vehicles.Screens
             {
                 ListRow(ui, Line(row++, width), "Driving aids", car.Model.abs && car.Model.traction_control ? "ABS, traction control" : car.Model.abs ? "ABS" : "None");
             }
+            ListRow(ui, Line(row++, width), car.Status.TyresWorn ? "Tyres: a garage fits new ones" : "Tyres", tyres.Of(car.Status.TyresLeft));
             CabinLevel level = car.InteriorLevel;
             ListRow(ui, Line(row++, width), "Tracker", level == CabinLevel.Cheap ? "None" : "Working");
             ListRow(ui, Line(row++, width), "Boot", boot.Of(VehicleBoot.Litres(car.Model)));

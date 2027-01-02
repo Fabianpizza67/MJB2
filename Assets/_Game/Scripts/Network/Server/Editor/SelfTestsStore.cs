@@ -67,6 +67,7 @@ namespace CityGame.Network.Server.EditorTools
             SelfTestsMigration046.Run(config);
             SelfTestsMigration047.Run(config);
             SelfTestsMigration048.Run(config);
+            SelfTestsMigration049.Run(config);
             Debug.Log("Server self-tests: storage and account checks ran with -nodb and on a real MariaDB.");
         }
 

@@ -18,7 +18,7 @@ namespace CityGame.Companies
         public long car;
         public long customer;
 
-        /// <summary>A broken thing as the car service names it ("h5", "glass", "p3"), "t0" to "t6" for a part of the tuning, or "paint".</summary>
+        /// <summary>A broken thing as the car service names it ("h5", "glass", "p3"), "w0" and "w1" for new tyres, "t0" to "t6" for a part of the tuning, or "paint".</summary>
         public string kind;
 
         /// <summary>The step of the tuning, or the number of the colour.</summary>
@@ -186,6 +186,7 @@ namespace CityGame.Companies
         private VehicleService.Broken? BrokenThing(VehicleEntry car, string kind)
         {
             VehicleService.BrokenOf(car, broken);
+            VehicleService.WornOf(car, broken);
             for (int i = 0; i < broken.Count; i++)
             {
                 if (broken[i].kind == kind)
@@ -232,7 +233,7 @@ namespace CityGame.Companies
         {
             if (IsRepair(kind))
             {
-                return BrokenThing(car, kind).HasValue ? null : "That is whole.";
+                return BrokenThing(car, kind).HasValue ? null : VehicleService.IsTyres(kind) ? "Those tyres are still good." : "That is whole.";
             }
             VehicleModelConfig model = ModelOf(car);
             if (car.saved.ownerAccountId != player.owner)
@@ -262,6 +263,10 @@ namespace CityGame.Companies
             {
                 return value == 0 ? "Take off: " + CarTuningRules.PartNames[part].ToLowerInvariant() : "Fit: " + CarTuningRules.NameOf((TuningPart)part, value).ToLowerInvariant();
             }
+            if (VehicleService.IsTyres(kind))
+            {
+                return kind == VehicleService.FrontTyres ? "Fit: new front tyres" : "Fit: new rear tyres";
+            }
             VehicleService.Broken? b = BrokenThing(car, kind);
             return "Repair: " + (b.HasValue ? b.Value.name : "something that is whole now");
         }
@@ -284,6 +289,11 @@ namespace CityGame.Companies
                     missing += 100 - car.saved.damage[i];
                 }
                 return Mathf.CeilToInt(missing / 100f);
+            }
+            if (VehicleService.IsTyres(kind))
+            {
+                item = "tyre";
+                return 2;
             }
             int number = int.Parse(kind.Substring(1));
             if (kind[0] == 'p')

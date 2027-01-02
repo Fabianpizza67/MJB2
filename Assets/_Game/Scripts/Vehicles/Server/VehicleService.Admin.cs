@@ -21,6 +21,7 @@ namespace CityGame.Vehicles
             + "  detachpart <plate> <part>            take a part off (front_bumper, hood, door_front_left, mirror_right ...)\n"
             + "  restoreparts <plate>                 put all missing parts back, free (damage stays)\n"
             + "  refuel <plate>                       fill the tank and the battery, free\n"
+            + "  settyres <plate> <0-100>             what is left of the tyres in percent (100 = new)\n"
             + "  listcars [owner]                     cars with plate, model, owner and place\n"
             + "  setplate <plate> <new plate>         change a number plate (XX-999-X)\n"
             + "  teleportcar <plate> <here|player|x,y,z>  move a car (riders get out first)\n"
@@ -29,7 +30,7 @@ namespace CityGame.Vehicles
             + "  tunecar <plate> <part> <step>        spoiler, splitter, skirts, engine, exhaust, windows, interior (or: standard), free\n"
             + "  reloadconfig                         read vehicles.config.json and player.config.json again";
 
-        private static readonly string[] Commands = { "spawncar", "removecar", "repaircar", "detachpart", "restoreparts", "refuel", "listcars", "setplate", "teleportcar", "lockcar", "setinterior", "tunecar", "reloadconfig" };
+        private static readonly string[] Commands = { "spawncar", "removecar", "repaircar", "detachpart", "restoreparts", "refuel", "settyres", "listcars", "setplate", "teleportcar", "lockcar", "setinterior", "tunecar", "reloadconfig" };
 
         public static bool IsAdminCommand(string name)
         {
@@ -119,11 +120,14 @@ namespace CityGame.Vehicles
                     }
                     entry.saved.damage = VehicleParts.Full();
                     entry.saved.engineBroken = false;
+                    NewTyres(entry);
                     SetMissing(entry, 0);
                     AfterRepair(entry);
                     Save(entry);
                     changed = true;
                     return "Repaired " + entry.saved.plate + ".";
+                case "settyres":
+                    return FindArg(args, 2, "settyres <plate> <percent>", out entry, out string tyreProblem) ? AdminTyres(entry, args[1], out changed) : tyreProblem;
                 case "detachpart":
                     return FindArg(args, 2, "detachpart <plate> <part>", out entry, out string detachProblem) ? AdminDetach(entry, args[1], out changed) : detachProblem;
                 case "restoreparts":
@@ -323,6 +327,7 @@ namespace CityGame.Vehicles
                     .Append(',').Append(p.z.ToString("0", CultureInfo.InvariantCulture))
                     .Append(e.saved.locked ? "  locked" : string.Empty)
                     .Append("  damage ").Append(VehicleParts.Missing(e.saved.damage)).Append(e.saved.engineBroken ? "  engine broken" : string.Empty)
+                    .Append("  tyres ").Append(Mathf.CeilToInt(e.saved.tyreFront)).Append('/').Append(Mathf.CeilToInt(e.saved.tyreRear))
                     .Append(e.net != null && e.net.IsSpawned && e.net.Authority.State.tumbling ? "  rolled over" : string.Empty);
                 if (e.net != null && e.net.Seats.Count > 0)
                 {

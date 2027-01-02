@@ -4317,3 +4317,13 @@ Driving realism, decided while unattended (2 January 2027).
 - **Levels 1 to 3 give every car both**, because those levels are for people who do not want to think about it. From level 4 a car has what it came with.
 - **Only the supercar has a switch** (key `;`, and "Car" on its screen). On a controller and a wheel the action is there without a button, so everybody can choose one. Whoever gets in finds them on. The server only listens to the switch in a car that has it.
 - **Lamps**: two small ones in the instruments, blinking while an aid works and steadily on while they are off; the same in the line of text at the edge. Only the driver sees them: they come from the driver's own calculation and cost no network.
+
+### Tyre wear
+
+- **Per axle, in percent**: front and rear apart, 100 is new. Four separate tyres would mean four lines at every garage for hardly any difference in driving. Trailers and the bus have no wear: nobody buys tyres for them.
+- **Rates** (`tyres` in `vehicles.config.json`): a set lasts `life_km` 700 of quiet driving, and every 100 metres of sliding takes `slide_percent_per_100_m` 1.5. Measured at level 5: 10 km of town driving costs 1.4 %, a full stop from 80 with locked wheels 0.27 % (with ABS almost nothing), a handbrake turn from 60 about 0.4 %. Sliding on a wet road rubs off less.
+- **Grip**: a half worn set hardly differs, the last part goes fast. Bald tyres keep 80 % of the grip on a dry road and 55 % on a wet one. Those are the limits `worn_grip_dry` and `worn_grip_wet`.
+- **The warning** comes once per axle when it drops below `warn_below` 30 %: a message to the driver, and from then on a lamp in the instruments and a line at the edge. The car page on the screen always shows what is left.
+- **New tyres are a job of their own at the garage**, for the front and the rear apart, from below 90 %. "Repair everything" does not include them: a repair must not suddenly cost hundreds of euros more. Both the garage of the town and garages of players do it; a mechanic there uses two tyres from the storage. A full set costs €280 (cheap), €420 (mid), €760 (top and police), €1900 (super), €480 (van), €1600 (truck), or `tyres_cents` of a model. Garages add their own work and percentage, as with every job.
+- **An admin repair gives new tyres too**, and `settyres <plate> <0-100>` sets them, to test. A used car from the dealer comes with used tyres, as worn as the rest of it.
+- **Only the server counts wear**, from its own calculation of the car. It is stored with the car (`tyre_front`, `tyre_rear`, migration 049), and new tyres are stored in one change with what was paid. Every car that is there already starts with new ones.

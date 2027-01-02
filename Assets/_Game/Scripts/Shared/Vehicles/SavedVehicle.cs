@@ -41,6 +41,9 @@ namespace CityGame.Vehicles
         public bool engineBroken;
         /// <summary>The handbrake is set: it stays set when the driver gets out, and after a restart.</summary>
         public bool handbrake;
+        /// <summary>What is left of the tyres in percent, 100 = new.</summary>
+        public float tyreFront = 100f;
+        public float tyreRear = 100f;
         public DateTime createdAt = DateTime.UtcNow;
 
         public SavedVehicle Copy()

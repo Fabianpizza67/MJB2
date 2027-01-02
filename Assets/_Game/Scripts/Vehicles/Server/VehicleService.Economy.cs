@@ -286,6 +286,8 @@ namespace CityGame.Vehicles
             {
                 entry.saved.damage[i] = (byte)Mathf.Clamp(health, 1, 100);
             }
+            entry.saved.tyreFront = Mathf.Clamp(health, 1, 100);
+            entry.saved.tyreRear = entry.saved.tyreFront;
             AfterRepair(entry);
             Save(entry);
         }

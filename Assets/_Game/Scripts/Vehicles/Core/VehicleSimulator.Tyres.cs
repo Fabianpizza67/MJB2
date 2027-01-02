@@ -144,8 +144,9 @@ namespace CityGame.Vehicles
             {
                 TyreSlip = Mathf.Max(TyreSlip, Mathf.Clamp01(Mathf.Max(front.slip, rear.slip) - 1f));
             }
-            WearFront += front.slid * dt;
-            WearRear += rear.slid * dt;
+            // A wet or loose road rubs off less than dry asphalt.
+            WearFront += front.slid * Mathf.Min(1f, muFront / t.grip) * dt;
+            WearRear += rear.slid * Mathf.Min(1f, muRear / t.grip) * dt;
 
             fLong = front.forceAlong * cosD - front.forceAcross * sinD + rear.forceAlong;
             fLat = front.forceAlong * sinD + front.forceAcross * cosD + rear.forceAcross;

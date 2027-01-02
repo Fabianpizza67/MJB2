@@ -20,6 +20,7 @@ namespace CityGame.Companies.EditorTools
             GarageTuning();
             GarageMoneyBack();
             GarageOfTheTown();
+            GarageTyres();
             Towing();
             TuningFines();
             Bar();
@@ -229,6 +230,49 @@ namespace CityGame.Companies.EditorTools
             Check(rig.Read(Cor, key).Contains("only helps when nobody else does") && all.OrderJob(rig.life.Player(Cor), null, car, "h3", 0, one + callOut).Contains(c.name), "with a mechanic at work the town does nothing");
             rig.life.TownRules.Set("Tester", CompanyWorld.TownGarageRule, "1");
             Check(all.TownGarageWorks && all.OrderJob(rig.life.Player(Cor), null, car, "h3", 0, one + callOut).StartsWith("Paid"), "unless the council decides otherwise");
+        }
+
+        /// <summary>New tyres for money: at a garage of a player, where a mechanic uses two from the storage, and at the garage of the town.</summary>
+        private static void GarageTyres()
+        {
+            LifeRig rig = OpenGarage(out TestWalletService wallet, out Company c, out VehicleEntry car);
+            CompanyWorld all = rig.life.Companies;
+            string cor = Wallets.PlayerAccount(Cor);
+            rig.life.BeginDuty(rig.life.Player(Bob), c.Duty, 0);
+            string key = "carjobs:" + c.id + "." + car.saved.id;
+            Check(rig.Read(Cor, key).Contains("front 100 % (good)") && all.OrderJob(rig.life.Player(Cor), c, car, "w0", 0, 1).Contains("still good"), "new tyres are shown and not sold again");
+            car.saved.tyreFront = 80f;
+            car.saved.tyreRear = 20f;
+            string page = rig.Read(Cor, key);
+            Check(page.Contains("Nothing is broken") && page.Contains("rear 20 % (worn)") && page.Contains("Fit new front tyres") && page.Contains("Fit new rear tyres"), "worn tyres are a choice and no damage: " + page.Replace("\n", " / "));
+            long rear = all.JobPrice(c, car, "w1", 0);
+            long sum = MoneyOfAll(wallet, c);
+            long bank = wallet.GetBank(cor);
+            rig.Choose(Cor, key, "Fit new rear tyres");
+            Check(rear > 1000 && wallet.GetBank(cor) == bank - rear && all.MoneyInJobs() == rear && car.saved.tyreRear == 20f, "paid " + rear + ", and the money waits for the mechanic");
+            Check(!rig.Read(Cor, key).Contains("Fit new rear tyres"), "nobody pays twice for the same pair");
+            LifeDatabase.Same("garage tyres", rig);
+            string work = "carwork:" + c.id + "." + car.saved.id;
+            StandBy(rig, Bob, car, "w1");
+            Check(rig.Choose(Bob, work, "Fit: new rear tyres").Contains("tyre"), "without tyres in the storage nothing happens");
+            Parts(c, rig, "tyre", 3);
+            rig.Choose(Bob, work, "Fit: new rear tyres");
+            string good = Press(rig, Bob, work, true);
+            Check(good.Contains("Done") && car.saved.tyreRear == 100f && car.saved.tyreFront == 80f && all.InCrates(c, "tyre") == 1 && all.MoneyInJobs() == 0 && MoneyOfAll(wallet, c) == sum, "the mechanic used two tyres, and no cent appeared or went: " + good);
+
+            LifeRig next = OpenGarage(out TestWalletService purse, out _, out VehicleEntry old);
+            IslandBuilding b = CityPlaces.Named(CityPlaces.Garage);
+            Vector3 front = b.World(new Vector3(b.door, 0f, 6f));
+            old.saved.x = front.x;
+            old.saved.y = front.y;
+            old.saved.z = front.z;
+            old.saved.tyreFront = 3f;
+            next.desk = DeskKind.Garage;
+            bank = purse.GetBank(cor);
+            long price = next.life.Companies.JobPrice(null, old, "w0", 0) + next.life.config.cars.garage_callout_cents;
+            next.Choose(Cor, "carjobs:0." + old.saved.id, "Fit new front tyres");
+            next.Pass(50f);
+            Check(old.saved.tyreFront == 100f && purse.GetBank(cor) == bank - price && price > rear, "the garage of the town does it too, dearer: " + price);
         }
 
         private static void Towing()
