@@ -267,6 +267,27 @@ namespace CityGame.Phones.UI
                     Box(36, 26, 42, 44, 3);
                     Box(29, 26, 38, 32, 1);
                     break;
+                case "abs":
+                    // A wheel between its two brake shoes, with a mark in the middle.
+                    Ring(32, 32, 17, 4);
+                    Line(32, 30, 32, 40, 2.5f);
+                    Disc(32, 23, 3);
+                    Line(9, 18, 5, 32, 2.5f);
+                    Line(5, 32, 9, 46, 2.5f);
+                    Line(55, 18, 59, 32, 2.5f);
+                    Line(59, 32, 55, 46, 2.5f);
+                    break;
+                case "traction":
+                    // A car from behind with the marks it leaves when it slides.
+                    Box(18, 34, 46, 44, 3);
+                    Box(23, 42, 41, 54, 3);
+                    Box(19, 28, 25, 36, 1);
+                    Box(39, 28, 45, 36, 1);
+                    Line(16, 24, 24, 17, 2.5f);
+                    Line(24, 17, 16, 9, 2.5f);
+                    Line(40, 24, 48, 17, 2.5f);
+                    Line(48, 17, 40, 9, 2.5f);
+                    break;
                 case "belt":
                     Disc(32, 50, 7);
                     Box(19, 10, 45, 40, 8);

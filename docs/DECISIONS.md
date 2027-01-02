@@ -4310,3 +4310,10 @@ Driving realism, decided while unattended (2 January 2027).
 - **The bus** shares its grip between braking and the bend too, brakes longer in the wet, pulls less at speed and runs wide when it is asked too much. It cannot slide sideways: people walk around in it.
 - Protocol 37: two numbers more in the state of a car for its driver, and one more possibility in the command (driving aids off).
 - `vehicles.config.json` is version 11. An older file is brought up to date in memory at the start, as always: the handling levels are replaced (they belong to the calculation), prices and everything else stay. Both copies of the defaults in the repository had drifted apart in one number (crates in the kolos: 48 is right); they are equal again.
+
+### ABS and traction control
+
+- **Who has them**: the small old car (Zeppa Uno), the tractor and the forklift have nothing. The van and the box truck have ABS only. The semi and every other car have both. In `vehicles.config.json` these are `abs`, `traction_control` and `aids_switch` of a model.
+- **Levels 1 to 3 give every car both**, because those levels are for people who do not want to think about it. From level 4 a car has what it came with.
+- **Only the supercar has a switch** (key `;`, and "Car" on its screen). On a controller and a wheel the action is there without a button, so everybody can choose one. Whoever gets in finds them on. The server only listens to the switch in a car that has it.
+- **Lamps**: two small ones in the instruments, blinking while an aid works and steadily on while they are off; the same in the line of text at the edge. Only the driver sees them: they come from the driver's own calculation and cost no network.

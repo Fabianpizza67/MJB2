@@ -14,6 +14,7 @@ namespace CityGame.Vehicles.Screens
         public const float Width = 320f;
         public const float Height = 140f;
         private const float Sweep = 125f;
+        private const float AidsBlink = 6f;
 
         private static Color Back => CarScreenPrefs.Warm ? new Color(0.09f, 0.065f, 0.05f) : new Color(0.04f, 0.05f, 0.065f);
         private static Color Face => CarScreenPrefs.Warm ? new Color(0.17f, 0.13f, 0.1f) : new Color(0.09f, 0.1f, 0.12f);
@@ -54,6 +55,7 @@ namespace CityGame.Vehicles.Screens
             }
             CarWarning on = CarWarnings.Of(car.Cabin, status, car.MissingParts, car.ShownLamps, car.Locked, model.UsesFuel, model.UsesBattery, 0,
                 VehicleLamps.BlinkOn(car.NetworkManager.ServerTime.Time));
+            on |= CarWarnings.Aids(car.AbsWorks, car.TractionWorks, car.AidsOff, Time.unscaledTime * AidsBlink % 1f < 0.6f);
             if (model.OpenSeat)
             {
                 on &= ~CarWarning.Seatbelt;

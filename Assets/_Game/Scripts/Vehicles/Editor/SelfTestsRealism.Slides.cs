@@ -155,6 +155,12 @@ namespace CityGame.Vehicles.EditorTools
                 float locked = Brakes(id, false, out bool worked);
                 Check(worked == model.abs && (model.abs ? locked < 0.2f : locked > 0.5f), id + (model.abs ? " has ABS: it works and the wheels keep turning" : " has no ABS: the wheels lock") + " at level 5 (" + F(locked) + " s locked)");
             }
+            VehicleCommand sent = new VehicleCommand(1, Dt, 1f, 0f, 0f, true, true, GearShift.None, GearMode.Manual, 0.5f, true);
+            Check(sent.IsValid && sent.AidsOff && sent.Mode == GearMode.Manual && sent.Handbrake && sent.Direct && !new VehicleCommand(1, Dt, 1f, 0f, 0f, true, true, GearShift.None, GearMode.Manual, 0.5f).AidsOff,
+                "the command of a driver says whether the aids are off, next to everything else");
+            Check(Screens.CarWarnings.Aids(true, false, false, true) == Screens.CarWarning.Abs && Screens.CarWarnings.Aids(false, true, false, true) == Screens.CarWarning.Traction
+                && Screens.CarWarnings.Aids(true, true, false, false) == Screens.CarWarning.None && Screens.CarWarnings.Aids(false, false, true, false) == (Screens.CarWarning.Abs | Screens.CarWarning.Traction),
+                "the lamps of the aids blink while they work and stay on while they are off");
             Check(Brakes("velcore_fulmine", true, out bool off) > 0.5f && !off, "supercar: with the aids off the brakes lock the wheels");
         }
 

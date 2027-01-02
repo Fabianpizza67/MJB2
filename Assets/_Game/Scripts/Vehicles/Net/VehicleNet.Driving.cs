@@ -120,6 +120,7 @@ namespace CityGame.Vehicles
             {
                 // The handbrake is a switch: the driver finds it as the last driver left it.
                 handbrakeOn = cabin.Value.Handbrake;
+                aidsOff = false;
             }
             EnableActions(IsLocalDriver);
             RememberAutoLights();
@@ -207,6 +208,7 @@ namespace CityGame.Vehicles
             DrivingInput input = ReadDriving();
             ReadGears(ref input);
             AssistDriver(ref input);
+            AskAids(ref input);
             simulator.Detailed = VehicleTelemetryView.Visible || VehicleWheelInput.Instance.Device != null;
             ReadLampInput();
             if (IsServer)
@@ -218,6 +220,7 @@ namespace CityGame.Vehicles
                     authority.RunOwn(input.ToCommand(0, Mathf.Min(left, VehicleCommand.MaxSeconds), once));
                     once = GearShift.None;
                 }
+                ShowAids();
                 ShowOnServer();
                 ExplainGears(input);
                 return;
@@ -244,6 +247,7 @@ namespace CityGame.Vehicles
             simulator.Condition = condition;
 #endif
             predictor.Advance(Time.deltaTime, input);
+            ShowAids();
             glide *= Mathf.Exp(-Time.unscaledDeltaTime / GlideSeconds);
             VehicleState s = predictor.Current;
             Shown = VehicleSnapshot.From(s, predictor.LastCommand, simulator.TyreSlip, simulator.EngineLoad, simulator.Scraping);

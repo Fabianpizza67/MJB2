@@ -87,7 +87,7 @@ namespace CityGame.Vehicles.Screens
                 case View.Seat: return 3;
                 case View.Windows: return WindowNames.Length;
                 case View.Keys: return CarKeyList.Count + 1;
-                default: return 12;
+                default: return 13;
             }
         }
 
@@ -126,6 +126,17 @@ namespace CityGame.Vehicles.Screens
                 {
                     car.RequestCabin(CabinAction.Find);
                 }
+            }
+            if (car.Model.aids_switch && car.IsLocalDriver)
+            {
+                if (ui.Toggle(Line(row++, width), "ABS and traction control", !car.AidsOff))
+                {
+                    car.SwitchAids();
+                }
+            }
+            else
+            {
+                ListRow(ui, Line(row++, width), "Driving aids", car.Model.abs && car.Model.traction_control ? "ABS, traction control" : car.Model.abs ? "ABS" : "None");
             }
             CabinLevel level = car.InteriorLevel;
             ListRow(ui, Line(row++, width), "Tracker", level == CabinLevel.Cheap ? "None" : "Working");

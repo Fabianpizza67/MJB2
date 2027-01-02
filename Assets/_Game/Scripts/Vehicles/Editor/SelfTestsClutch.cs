@@ -58,6 +58,7 @@ namespace CityGame.Vehicles.EditorTools
 
         private static VehicleSimulator Sim(string model, float rise = 0f, string trailer = null, float tonnes = 0f)
         {
+            config = config ?? VehicleConfigStore.Current;
             int index = config.ModelIndex(model);
             VehicleSimulator sim = new VehicleSimulator(VehicleConfigStore.Tuning(index, 3), new Hill { rise = rise });
             if (trailer != null)

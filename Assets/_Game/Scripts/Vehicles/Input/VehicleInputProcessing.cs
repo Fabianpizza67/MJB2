@@ -37,10 +37,12 @@ namespace CityGame.Vehicles
         public GearMode mode;
         /// <summary>0 released .. 1 pressed.</summary>
         public float clutch;
+        /// <summary>ABS and traction control switched off (only in a car with that switch).</summary>
+        public bool aidsOff;
 
         public VehicleCommand ToCommand(uint sequence, float seconds, GearShift once)
         {
-            return new VehicleCommand(sequence, seconds, throttle, brake, steer, handbrake, direct, once, mode, clutch);
+            return new VehicleCommand(sequence, seconds, throttle, brake, steer, handbrake, direct, once, mode, clutch, aidsOff);
         }
     }
 

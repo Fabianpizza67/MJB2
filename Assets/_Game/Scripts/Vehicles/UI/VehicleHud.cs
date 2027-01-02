@@ -52,6 +52,7 @@ namespace CityGame.Vehicles
             key = key * 31 + status.level;
             key = key * 31 + (car.IsLocalDriver ? 1 : 0);
             key = key * 31 + Behind(car);
+            key = key * 31 + Aids(car);
             if (key == lastKey || Time.unscaledTime - lastBuilt < RebuildInterval && text != null)
             {
                 return;
@@ -59,6 +60,12 @@ namespace CityGame.Vehicles
             lastKey = key;
             lastBuilt = Time.unscaledTime;
             Build(car, readout, kmh, gear, status, worst, worstHealth);
+        }
+
+        /// <summary>1 = ABS works, 2 = traction control works, 4 = both are switched off.</summary>
+        private static int Aids(VehicleNet car)
+        {
+            return car.AidsOff ? 4 : (car.AbsWorks ? 1 : 0) + (car.TractionWorks ? 2 : 0);
         }
 
         /// <summary>What to tell about a trailer: 0 nothing, 1 one stands ready behind, 2 one is coupled; with the tonnes on it and how far it is folded.</summary>
@@ -143,6 +150,11 @@ namespace CityGame.Vehicles
                 builder.Append("\nOut of energy: push it to a pump or charger");
             }
             Trailer(car);
+            int aids = Aids(car);
+            if (aids != 0)
+            {
+                builder.Append(aids == 4 ? "\nABS and traction control off" : aids == 3 ? "\nABS  Traction control" : aids == 1 ? "\nABS" : "\nTraction control");
+            }
             int lamps = car.EffectiveLamps;
             if (lamps != 0 || car.Locked)
             {

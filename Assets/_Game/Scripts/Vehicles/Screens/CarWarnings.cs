@@ -23,7 +23,10 @@ namespace CityGame.Vehicles.Screens
         /// <summary>No lamp of its own: the engine lamp turns red.</summary>
         EngineBroken = 2048,
         /// <summary>The parking brake lamp (red, like the brake warning on a real dashboard).</summary>
-        Handbrake = 4096
+        Handbrake = 4096,
+        /// <summary>The driving aids work (blinking), or are switched off (always on).</summary>
+        Abs = 8192,
+        Traction = 16384
     }
 
     /// <summary>Which warning lights are on, the same in every tier, and how they are drawn.</summary>
@@ -31,16 +34,16 @@ namespace CityGame.Vehicles.Screens
     {
         public const int LowPercent = 12;
         public const int DamagePercent = 60;
-        private const int Lamps = 12;
+        private const int Lamps = 14;
         /// <summary>The bit that has no lamp of its own (<see cref="CarWarning.EngineBroken"/>): lamp numbers after it are one bit higher.</summary>
         private const int SkippedBit = 11;
 
-        private static readonly string[] Icons = { "left", "fuel", "damage", "belt", "lamp", "lamp", "hazard", "engine", "cruise", "lock", "right", "parking" };
+        private static readonly string[] Icons = { "left", "fuel", "damage", "belt", "lamp", "lamp", "hazard", "engine", "cruise", "lock", "right", "parking", "abs", "traction" };
         private static readonly Color Green = new Color(0.25f, 0.9f, 0.4f);
         private static readonly Color Amber = new Color(1f, 0.65f, 0.15f);
         private static readonly Color Red = new Color(1f, 0.25f, 0.2f);
         private static readonly Color Blue = new Color(0.35f, 0.6f, 1f);
-        private static readonly Color[] Colours = { Green, Amber, Amber, Red, Green, Blue, Red, Amber, Green, Red, Green, Red };
+        private static readonly Color[] Colours = { Green, Amber, Amber, Red, Green, Blue, Red, Amber, Green, Red, Green, Red, Amber, Amber };
         private static readonly Color Dark = new Color(1f, 1f, 1f, 0.07f);
 
         /// <summary>The lights that should be on. Blinking ones are left out here: <paramref name="blink"/> says whether they are in their lit half.</summary>
@@ -103,6 +106,12 @@ namespace CityGame.Vehicles.Screens
                 on |= CarWarning.Handbrake;
             }
             return on;
+        }
+
+        /// <summary>The lamps of the driving aids: blinking while they work, steadily on while they are switched off.</summary>
+        public static CarWarning Aids(bool abs, bool traction, bool off, bool blink)
+        {
+            return off ? CarWarning.Abs | CarWarning.Traction : blink ? (abs ? CarWarning.Abs : CarWarning.None) | (traction ? CarWarning.Traction : CarWarning.None) : CarWarning.None;
         }
 
         /// <summary>The whole row; lights that are off stay faintly visible, like behind dark glass.</summary>

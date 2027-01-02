@@ -1768,6 +1768,15 @@
                     "initialStateCheck": false
                 },
                 {
+                    "name": "Aids",
+                    "type": "Button",
+                    "id": "af3b8a11-073f-40e2-bc78-90ba73da11a6",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
                     "name": "Window",
                     "type": "Button",
                     "id": "0ea81280-8562-4edc-b5cf-056661381796",
@@ -2638,6 +2647,39 @@
                     "processors": "",
                     "groups": "Wheel",
                     "action": "Coupling",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "987a3d77-4ea6-40ef-9547-a212d21ed08a",
+                    "path": "<Keyboard>/semicolon",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "Aids",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "9523ff51-5816-43e9-bdf4-6aa2e08dba58",
+                    "path": "",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "Aids",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "a7b6fabb-3ce0-4641-9104-8c67604d1955",
+                    "path": "",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Wheel",
+                    "action": "Aids",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
