@@ -43,6 +43,20 @@ namespace CityGame.Housing
             return false;
         }
 
+        /// <summary>A crate in the way of something between two heights.</summary>
+        internal static bool InCrate(HomeSpot spot, FloorBox foot, float y, float high)
+        {
+            for (int i = 0; spot != null && spot.crates != null && i < spot.crates.Count; i++)
+            {
+                StandingCrate c = spot.crates[i];
+                if (c.low < high - 0.01f && c.high > y + 0.011f && foot.Cuts(c.box))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
         /// <summary>Why a fitting of a shop cannot stand there because of the furniture, or null. Small things are not in the way: they go in their box.</summary>
         public static string WhyNoFitting(IReadOnlyList<HomePiece> pieces, FittingKind kind, float x, float z, int turn)
         {

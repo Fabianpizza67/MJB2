@@ -110,7 +110,7 @@ namespace CityGame.Freight.EditorTools
             t.rig.desk = DeskKind.KeyCounter;
             foreach ((ulong who, Company c) in new[] { (Ann, t.mill), (Ann, t.mill), (Bob, t.bakery), (Bob, t.bakery), (Cor, t.vans) })
             {
-                all.BuyFitting(t.P(who), c, FittingKind.Crate);
+                all.TestBuy(t.P(who), c, FittingKind.Crate);
                 Fitting f = c.fittings.FindLast(x => x.kind == FittingKind.Crate);
                 t.rig.places[who] = ShopFloor.World(ShopFloor.Of(c.premises.building), c.fittings[0], 1.2f);
                 float x0 = 0f, z0 = 0f;

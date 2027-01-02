@@ -1,7 +1,6 @@
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
 using System.Collections;
 using CityGame.Companies;
-using CityGame.Companies.UI;
 using CityGame.Furniture;
 using CityGame.Housing;
 using CityGame.Housing.Scene;
@@ -27,8 +26,8 @@ namespace CityGame.Network
             {
                 case "putpiece":
                 {
-                    yield return WaitFor(() => HomePlacing.Active);
-                    if (!HomePlacing.Now(out HomeSpot spot, out long piece, out FurnitureDesign design))
+                    yield return WaitFor(() => BuildMode.Placing(out _, out _, out FurnitureDesign d, out _) && d != null);
+                    if (!BuildMode.Placing(out HomeSpot spot, out long piece, out FurnitureDesign design, out _) || design == null)
                     {
                         Say("putpiece: nothing is being placed");
                         break;
@@ -49,12 +48,13 @@ namespace CityGame.Network
                 }
                 case "putfitting":
                 {
-                    yield return WaitFor(() => ShopPlacing.Active);
-                    if (!ShopPlacing.Now(out IslandBuilding hall, out long fitting, out FittingKind kind))
+                    yield return WaitFor(() => BuildMode.Placing(out _, out _, out FurnitureDesign d, out _) && d == null);
+                    if (!BuildMode.Placing(out HomeSpot shop, out long fitting, out FurnitureDesign none, out FittingKind kind) || none != null)
                     {
                         Say("putfitting: nothing is being placed");
                         break;
                     }
+                    IslandBuilding hall = shop.building;
                     // Tries places until the server says yes: it is the one that knows what stands where.
                     Rect floor = ShopFloor.Room(hall);
                     string answer = "no place";
@@ -64,11 +64,41 @@ namespace CityGame.Network
                         lifeAnswer = null;
                         float x = floor.xMin + 1.3f + i % 4 * (floor.width - 2.6f) / 3f;
                         float z = floor.yMin + 1.3f + i / 4 * (floor.height - 2.6f) / 5f;
-                        LifeNet.Instance.Ask(LifeAsk.PlaceFitting, fitting, FloorView.Steps(x), FloorView.Steps(z) * 4);
+                        HomeFloor.Pack(x, 0f, z, 0, out int packedX, out int packedZ);
+                        LifeNet.Instance.Ask(LifeAsk.PlaceFitting, fitting, packedX, packedZ);
                         yield return WaitFor(() => lifeAnswer != null);
                         answer = lifeAnswer;
                     }
                     Say("putfitting " + kind + ": " + (string.IsNullOrEmpty(answer) ? "ok" : answer));
+                    break;
+                }
+                case "build":
+                    // build 1 starts, build 0 stops, build says how it is.
+                    if (words.Length > 1)
+                    {
+                        yield return Free();
+                        LifeNet.Instance.Ask(LifeAsk.Build, (long)Number(words, 1));
+                        yield return new WaitForSecondsRealtime(0.8f);
+                    }
+                    Say("build " + BuildMode.TestState());
+                    break;
+                case "aim":
+                {
+                    // aim x y z looks at a place in the space of the building around; aim alone says where the player stands in it.
+                    Player.PlayerView view = NetworkManager.Singleton.LocalClient.PlayerObject.GetComponent<Player.PlayerView>();
+                    IslandBuilding around = HomeBook.Of(HomeBook.PlaceAt(view.transform.position))?.building;
+                    if (around != null && words.Length > 3)
+                    {
+                        view.TestLookAt(around.World(new Vector3(Number(words, 1), Number(words, 2), Number(words, 3))));
+                        yield return new WaitForSecondsRealtime(0.3f);
+                    }
+                    Say("aim: " + (around != null ? around.Local(view.transform.position).ToString("F2") : "outside") + ", " + BuildMode.TestState());
+                    break;
+                }
+                case "arrival":
+                {
+                    HomeBook.ArrivalSpot((int)Number(words, 1), out Vector3 into, out _);
+                    Say("arrival " + into.x.ToString("F2") + " " + into.z.ToString("F2"));
                     break;
                 }
                 case "pieces":

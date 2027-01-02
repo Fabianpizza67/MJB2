@@ -28,6 +28,9 @@ namespace CityGame.Companies.Scene
             public bool moved;
             public bool changed;
             public float drawnAt = -1f;
+
+            /// <summary>The fitting that the own player is moving: not drawn at the old place.</summary>
+            public long lifted;
         }
 
         private static readonly Dictionary<int, Floor> Floors = new Dictionary<int, Floor>();
@@ -95,6 +98,22 @@ namespace CityGame.Companies.Scene
             {
                 ShopPeople.Show(building, before, fittings, workers);
             }
+        }
+
+        /// <summary>A fitting is moved by the own player now (0: none).</summary>
+        public static void Lift(int building, long id)
+        {
+            if (Floors.TryGetValue(building, out Floor f) && f.lifted != id)
+            {
+                f.lifted = id;
+                f.changed = true;
+                f.drawnAt = -1f;
+            }
+        }
+
+        public static bool Drawn(int building)
+        {
+            return !Floors.TryGetValue(building, out Floor f) || !f.changed && !f.moved;
         }
 
         private static bool SamePlaces(List<Fitting> a, List<Fitting> b)
@@ -170,9 +189,10 @@ namespace CityGame.Companies.Scene
             }
             f.drawnAt = Time.unscaledTime;
             DropSeen(f);
-            (f.mannequins = f.mannequins ?? new ShopMannequins()).Show(f.room, b, f.fittings);
+            List<Fitting> shown = f.lifted != 0 ? f.fittings.FindAll(t => t.id != f.lifted) : f.fittings;
+            (f.mannequins = f.mannequins ?? new ShopMannequins()).Show(f.room, b, shown);
             CityMesh mesh = new CityMesh();
-            WorkRooms.Fittings(mesh, b, f.fittings);
+            WorkRooms.Fittings(mesh, b, shown);
             if (mesh.Empty)
             {
                 return;
@@ -241,7 +261,11 @@ namespace CityGame.Companies.Scene
         }
 
         /// <summary>The same key puts something down now.</summary>
-        private static bool Placing => UI.ShopPlacing.Active || CityGame.Housing.UI.HomePlacing.Active;
+        private static bool Placing => CityGame.Housing.UI.BuildMode.Active;
+
+        /// <summary>Its number, for build mode.</summary>
+        public long Id { get; private set; }
+
 
         private void ReadTable(IReadOnlyList<Fitting> now)
         {
@@ -263,6 +287,7 @@ namespace CityGame.Companies.Scene
         public void Set(long company, int number, Fitting f)
         {
             building = number;
+            Id = f.id;
             register = f.kind == FittingKind.Register || f.kind == FittingKind.SelfCheckout;
             table = f.kind == FittingKind.Table ? f.id : 0;
             string page = f.kind == FittingKind.Register ? "till:" : f.kind == FittingKind.Table ? "table:" : f.kind == FittingKind.SelfCheckout ? "scan:" : f.kind == FittingKind.FittingRoom ? "fitroom:" : f.places.Length > 0 ? "shelf:" : "station:";

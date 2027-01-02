@@ -3,7 +3,7 @@ using UnityEngine;
 namespace CityGame.Housing
 {
     /// <summary>A rectangle on the floor that can be turned, in the space of a building.</summary>
-    public struct FloorBox
+    public partial struct FloorBox
     {
         public Vector2 at;
         public Vector2 half;

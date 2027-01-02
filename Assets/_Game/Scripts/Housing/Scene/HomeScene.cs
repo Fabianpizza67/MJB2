@@ -28,6 +28,9 @@ namespace CityGame.Housing.Scene
             public bool mine;
             public bool changed;
             public int triangles;
+
+            /// <summary>The piece that the own player is moving, and what stands on it: not drawn at the old place.</summary>
+            public long lifted;
         }
 
         private static readonly Dictionary<int, Floor> Floors = new Dictionary<int, Floor>();
@@ -98,6 +101,22 @@ namespace CityGame.Housing.Scene
             {
                 HomeSeats.Set(number, pieces);
             }
+        }
+
+        /// <summary>A piece is moved by the own player now (0: none). It is drawn by build mode until it stands again.</summary>
+        public static void Lift(int number, long id)
+        {
+            if (Floors.TryGetValue(number, out Floor f) && f.lifted != id)
+            {
+                f.lifted = id;
+                f.changed = true;
+            }
+        }
+
+        /// <summary>The picture of the room is up to date.</summary>
+        public static bool Drawn(int number)
+        {
+            return !Floors.TryGetValue(number, out Floor f) || !f.changed && !f.moved && f.work == null;
         }
 
         private static bool SamePlaces(List<HomePiece> a, List<HomePiece> b)
@@ -281,7 +300,8 @@ namespace CityGame.Housing.Scene
                 return;
             }
             f.changed = false;
-            HomePiece[] pieces = f.pieces.ToArray();
+            HomePiece own = f.lifted != 0 ? f.pieces.Find(p => p.id == f.lifted) : null;
+            HomePiece[] pieces = own == null ? f.pieces.ToArray() : f.pieces.FindAll(p => p != own && !HomeFloor.StandsOn(p, own)).ToArray();
             IslandBuilding b = f.spot.building;
             Vector3[] lamps = new List<Vector3>(HomeFloor.LampsOf(f.spot)).ToArray();
             f.work = Task.Run(() =>

@@ -23,8 +23,8 @@ namespace CityGame.Vehicles
             public readonly List<KeyRow> rows = new List<KeyRow>();
         }
 
-        private static readonly string[] MapNames = { "Vehicle", "Player", "Phone", "System", "Character" };
-        private static readonly string[] SectionNames = { "Car", "On foot", "Phone", "Menus", "Character creator" };
+        private static readonly string[] MapNames = { "Vehicle", "Player", "Placing", "Phone", "System", "Character" };
+        private static readonly string[] SectionNames = { "Car", "On foot", "Building", "Phone", "Menus", "Character creator" };
         private const float LabelWidth = 215f;
         private const float CellWidth = 200f;
 

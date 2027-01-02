@@ -104,7 +104,7 @@ namespace CityGame.Phones.UI
                 SetOpen(false);
                 return;
             }
-            if (!TypesWith(openAction) && openAction.WasPressedThisFrame())
+            if (!TypesWith(openAction) && !CityGame.Housing.UI.BuildMode.Active && openAction.WasPressedThisFrame())
             {
                 if (IsOpen)
                 {

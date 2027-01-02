@@ -82,7 +82,7 @@ namespace CityGame.Kitchen.EditorTools
             no = no ?? all.Rent(ann, c, Shop);
             foreach (FittingKind kind in kinds)
             {
-                all.BuyFitting(ann, c, kind);
+                all.TestBuy(ann, c, kind);
                 Fitting f = c.fittings.FindLast(o => o.kind == kind);
                 float x = 0f;
                 float z = -4f;

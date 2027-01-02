@@ -26,7 +26,7 @@ namespace CityGame.Housing.EditorTools
             Check(sofa.colour == 19 && r.Bank(Ann) == had - 1500, "a sofa gets another colour for a small price: " + answer);
             r.rig.Choose(Ann, "paint:" + sofa.id + ".m", "Leather");
             Check(sofa.cloth == 5 && r.Bank(Ann) == had - 5500, "and another material");
-            string own = r.rig.Read(Ann, "own:" + sofa.id);
+            string own = r.rig.Read(Ann, "look:" + sofa.id);
             Check(own.Contains("Colour: dark green") && own.Contains("Material: leather"), "the page says how it is now");
             HomePiece seen = HomePieces.Of(r.World.HomeAt(home).pieces).Pieces(home).Find(p => p.id == sofa.id);
             Check(seen.colour == 19 && seen.cloth == 5, "others see it");
@@ -121,7 +121,7 @@ namespace CityGame.Housing.EditorTools
             Check(no == null && !room.pieces.Contains(vase) && aside != null && aside.inside == number, "the shelf moves, and the vase goes in a crate in the same room: " + no);
 
             r.rig.places[Ann] = HousingWorld.PlaceOf(sofa);
-            Check(r.rig.Read(Ann, "co:" + c.id).Contains("Decorate") && r.rig.Read(Ann, "furnish:" + number).Contains("Sofa"), "the Company app leads to it");
+            Check(r.rig.Read(Ann, "co:" + c.id).Contains("Decorate") && r.rig.Read(Ann, "furnish:" + number).Contains("of at most " + r.rig.life.config.furniture.business_pieces), "the Company app leads to it");
             Check(r.World.WhyNotBring(1, number) == null && r.World.WhyNotBring(2, number) != null, "furniture can be brought to the company");
             r.rig.desk = DeskKind.FurnitureStore;
             Check(r.rig.Read(Ann, "furniturestore:f_lamp").Contains(c.name), "also from the store");

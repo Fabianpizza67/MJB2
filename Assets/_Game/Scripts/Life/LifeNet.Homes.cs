@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using CityGame.Companies;
 using CityGame.Furniture;
 using CityGame.Homes;
 using CityGame.Housing;
@@ -29,7 +30,8 @@ namespace CityGame.Life
             life.Housing.HomeChanged += OnHome;
             life.Housing.PiecesChanged += OnPieces;
             life.Housing.DoorOpened += OnDoor;
-            life.Housing.PlacingWanted += OnPiecePlacing;
+            life.Housing.BuildChanged += OnBuild;
+            life.Housing.HeldChanged += OnBuildHeld;
             foreach (Home h in life.Housing.All)
             {
                 if (h.Spot != null && h.pieces.Count > 0)
@@ -53,7 +55,8 @@ namespace CityGame.Life
             life.Housing.HomeChanged -= OnHome;
             life.Housing.PiecesChanged -= OnPieces;
             life.Housing.DoorOpened -= OnDoor;
-            life.Housing.PlacingWanted -= OnPiecePlacing;
+            life.Housing.BuildChanged -= OnBuild;
+            life.Housing.HeldChanged -= OnBuildHeld;
             pieceVersions.Clear();
             changedPieces.Clear();
             toldPieces.Clear();
@@ -87,9 +90,14 @@ namespace CityGame.Life
             changedPieces.Add(number);
         }
 
-        private void OnPiecePlacing(ulong client, HomePiece p)
+        private void OnBuild(ulong client, int number)
         {
-            HomePlacingRpc(p.number, p.id, (ushort)(FurnitureBook.Of(p.item).index << 2 | FurnitureBook.StarOf(p.item)), (short)p.turn, HomePieces.LookOf(p), p.picture, RpcTarget.Single(client, RpcTargetUse.Temp));
+            BuildRpc(number, RpcTarget.Single(client, RpcTargetUse.Temp));
+        }
+
+        private void OnBuildHeld(ulong client, HomePiece p, long fitting, FittingKind kind)
+        {
+            BuildHeldRpc(p?.id ?? fitting, p != null, p != null ? (ushort)(FurnitureBook.Of(p.item).index << 2 | FurnitureBook.StarOf(p.item)) : (ushort)kind, p != null ? HomePieces.LookOf(p) : (ushort)0, p?.picture ?? 0, RpcTarget.Single(client, RpcTargetUse.Temp));
         }
 
         /// <summary>The boxes on the server itself, and one home for every player who is near and has not seen it as it is now.</summary>
@@ -189,15 +197,26 @@ namespace CityGame.Life
         }
 
         [Rpc(SendTo.SpecifiedInParams)]
-        private void HomePlacingRpc(int number, long piece, ushort kind, short turn, ushort look, long picture, RpcParams rpcParams)
+        private void BuildRpc(int number, RpcParams rpcParams)
         {
-            HomePiece p = HomePieces.One(piece, number, kind, look);
+            BuildMode.Set(number);
+        }
+
+        /// <summary>What is in the crate in the arms: a piece of furniture, a fitting of a shop (then <paramref name="kind"/> is its FittingKind), or nothing (0).</summary>
+        [Rpc(SendTo.SpecifiedInParams)]
+        private void BuildHeldRpc(long crate, bool piece, ushort kind, ushort look, long picture, RpcParams rpcParams)
+        {
+            if (crate == 0)
+            {
+                BuildMode.Hold(null, 0, default);
+                return;
+            }
+            HomePiece p = piece ? HomePieces.One(crate, 0, kind, look) : null;
             if (p != null)
             {
-                p.turn = turn;
                 p.picture = picture;
-                HomePlacing.Begin(p);
             }
+            BuildMode.Hold(p, crate, piece ? default : (FittingKind)kind);
         }
     }
 }

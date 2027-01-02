@@ -12,6 +12,7 @@ namespace CityGame.Housing
         private void AddPaintMenu()
         {
             life.AddMenu("paint", (p, a) => WhyNoPaint(p, a, out _, out _), PaintPiecePage, PaintPieceAct);
+            life.AddMenu("look", (p, a) => MayMove(p, PieceIn(p, a)), (p, a) => LookPage(p, PieceIn(p, a)), (p, a, act, t) => Go(act));
         }
 
         private string WhyNoPaint(LifePlayer player, string arg, out HomePiece p, out bool material)
@@ -70,7 +71,23 @@ namespace CityGame.Housing
                 }
                 page.rows.Add(row);
             }
-            return page.Button("Back", "go own:" + p.id);
+            return page.Button("Back", "go look:" + p.id);
+        }
+
+        /// <summary>Everything that changes how a piece looks, for build mode.</summary>
+        private MenuPage LookPage(LifePlayer player, HomePiece p)
+        {
+            MenuPage page = new MenuPage { title = FurnitureBook.NameOf(p.item), text = "How should it look?" };
+            PaintRows(p, FurnitureBook.Of(p.item), page);
+            if (ShowsPicture(p))
+            {
+                page.Button(p.picture == 0 ? "Put one of your pictures on it" : "Another picture on it", "go piecepicture:" + p.id);
+            }
+            if (page.rows.Count == 0)
+            {
+                page.text = "This one only comes as it is.";
+            }
+            return page;
         }
 
         private string PaintPieceAct(LifePlayer player, string arg, string act, string typed)
@@ -91,24 +108,11 @@ namespace CityGame.Housing
             {
                 return no;
             }
-            LifeChange change = new LifeChange();
-            long cents = to == 0 ? 0 : material ? Trade.material_cents : Trade.paint_cents;
-            no = cents > 0 ? life.Companies.PlayerPays(player, cents, player.payCash, WalletAccounts.External, (material ? "New material for a " : "Paint for a ") + FurnitureBook.NameOf(p.item).ToLowerInvariant(), change, out _) : null;
+            no = Paint(player, p, material ? p.colour : (int)to, material ? (int)to : p.cloth, true);
             if (no != null)
             {
                 return no;
             }
-            if (material)
-            {
-                p.cloth = (int)to;
-            }
-            else
-            {
-                p.colour = (int)to;
-            }
-            Write(change, p);
-            life.Store(change);
-            PiecesChanged?.Invoke(p.number);
             return "It is " + PaintName(list, (int)to) + " now.";
         }
     }

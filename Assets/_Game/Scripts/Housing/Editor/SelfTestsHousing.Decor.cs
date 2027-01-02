@@ -113,16 +113,16 @@ namespace CityGame.Housing.EditorTools
 
             GoIn(r, Ann, home);
             r.rig.places[Ann] = HousingWorld.PlaceOf(table);
-            r.rig.Choose(Ann, "own:" + table.id, "Pack it");
+            r.World.PackIn(Ann, table.id);
             Check(table.state == PieceState.Placed && h.pieces.Contains(vase) && r.rig.life.Freight.CarriedBy(1) == null, "a table with things on it is not packed");
             foreach (HomePiece small in new[] { vase, lamp })
             {
                 string item = small.item;
-                r.rig.Choose(Ann, "own:" + small.id, "Pack it");
+                r.World.PackIn(Ann, small.id);
                 Check(r.rig.life.Freight.CarriedBy(1)?.item == item && !h.pieces.Contains(small), "first what stands on it: " + item);
                 r.rig.life.Freight.PutDown(r.rig.life.Player(Ann));
             }
-            r.rig.Choose(Ann, "own:" + table.id, "Pack it");
+            r.World.PackIn(Ann, table.id);
             Check(r.rig.life.Freight.CarriedBy(1)?.item == table.item && h.pieces.Contains(clock) && !h.pieces.Contains(table), "then the table");
             r.rig.life.Freight.PutDown(r.rig.life.Player(Ann));
             Check(r.World.MayDecorate(Ann, home) && !r.World.MayDecorate(Bob, home), "only who lives there gets the key to change things");

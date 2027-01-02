@@ -13,17 +13,42 @@ namespace CityGame.Life
             page.Line("If you throw a picture away, it also goes from everything that it is on.");
         }
 
+        private void HelpCrates(MenuPage page)
+        {
+            FreightRules r = config.freight;
+            page.Line("Everything that is delivered stands in crates outside your front door, or outside the door of your company. Goods from a farm stand at the gate of the field.");
+            page.Line("Look at a crate and press {Player/Interact} to take it in your arms, and {Player/DropItem} to put it down, anywhere. Crates go on top of each other, three high. There is no end to how many you can have.");
+            page.Line("A hand truck moves 4 crates at once and a pallet cart 10. The locksmith in Lindenkade sells them. Take one in your hand and pick up, load and put down as always. Vehicles take crates too: the box truck 48.");
+            page.Line("Shops, kitchens, workbenches and town workers use what stands in crates inside the building or outside its front door. You do not have to put it anywhere.");
+            page.Line("Outside, for " + Whole(r.owner_hours) + " hour(s) only you can take your crate, or who lives or works with you. The clock starts when one of you is in the city. After that others can take it, but that is theft: people who see it call the police. After "
+                + Whole(r.free_hours / 24f) + " days it is for everybody. So bring it inside.");
+            page.Line("Selling: the crate buyer in the harbour office gives " + Whole(r.buyer_percent) + "% of what it is worth, at most " + Euro(r.buyer_day_cents) + " a day for a person.");
+            page.Line("Furniture in a crate keeps its colours and what is in it. Put it down with {Placing/Build} at home.");
+        }
+
+        private void HelpBuild(MenuPage page)
+        {
+            FurnitureRules r = config.furniture;
+            page.Line("Press {all:Placing/Build} in your own home, or in a building of your company. At the bottom of the screen you see the tools. Anywhere else that key throws what you hold.");
+            page.Line("Furniture and shop things come in crates. Take the crate in your arms and go inside: you see the real piece where you look. A green outline means it fits. Is it red, then the bar says why not.");
+            page.Line("Tool 1 places and moves, tool 2 puts something back in a crate, tool 3 gives it another colour (" + Economy.Money.Format(r.paint_cents) + ") or material (" + Economy.Money.Format(r.material_cents)
+                + "), tool 4 copies the looks of one piece to another one for the same price.");
+            page.Line("With snap on, things go neatly against walls and against each other, with their edges in one line. With snap off you place to the centimetre and turn in small steps.");
+            page.Line("After you move something with the arrow keys it stays there while you look around a little. Look further away and it follows you again.");
+            page.Line("Undo takes back your last steps, one by one, until you stop building. What you packed can only go back while that crate is in your arms.");
+            page.Line("While you build you cannot use closets, kitchens, lamps or chairs. Going out of the door stops it.");
+            KeyRows(page, BuildKeys);
+        }
+
         private void HelpFurniture(MenuPage page)
         {
             FurnitureRules r = config.furniture;
             page.Line("Everything there is: in the Meubelhal, Loodskade 1, by the harbour. It is dear. Furniture shops of players are cheaper. Plain and big things are also at the wholesale desk in the harbour office.");
-            page.Line("You carry a box home yourself and unpack it, or have it brought for " + Economy.Money.Format(r.delivery_cents) + ". What is in a box stands in the Homes app under your home.");
-            page.Line("Putting it down: you see the real piece where you point, green when it can go there. {Placing/Rotate} or the mouse wheel turns it, {Player/Interact} puts it down, {Placing/Cancel} stops. {Placing/Snap} changes between "
-                + "in line and free, for steps of a centimetre and small turns.");
+            page.Line("You carry a crate home yourself, or have it brought for " + Economy.Money.Format(r.delivery_cents) + ": then it stands outside your front door. In the Meubelhal you can also switch on \"Load what I buy into my vehicle outside\", when yours is parked there with room in it.");
+            page.Line("Putting it down, moving it, packing it and painting it: take the crate inside and press {Placing/Build}. See \"Keys: building at home and in your company\".");
             page.Line("Paintings, mirrors and shelves go on a wall, hanging lamps under the ceiling, small things on tables, shelves and worktops. A rug lies under everything. Move a table, and what stands on it goes along.");
-            page.Line("Look at something at home and press {Placing/Change} to move it, pack it, or give it another colour (" + Economy.Money.Format(r.paint_cents) + ") or material (" + Economy.Money.Format(r.material_cents) + ").");
             page.Line("Posters, frames, canvases and two rugs show one of your own pictures. Hang one up, use it, and choose the picture.");
-            page.Line("Do you run a company? Decorate its building in the same way: unpack furniture there, or Company app, Decorate. At most " + r.business_pieces + " pieces, in every kind of company. They stay yours, and go to your storage when you leave.");
+            page.Line("Do you run a company? Decorate its building in the same way, also with its shelves, racks and mannequins. At most " + r.business_pieces + " pieces of furniture, in every kind of company. They stay yours. When the company leaves the building, they stand in crates outside its door.");
             page.Line("Everybody who is there can use lamps, curtains, fires and televisions with {Player/Interact}. In a bed you lie down.");
             page.Line("A camera can show what it sees on a television in the same home or building: {Placing/Change} at the television, \"What it shows\". Its red light shines while a television shows it. It has no sound and only people in there can watch, until you put it on your own TV channel. At most "
                 + r.most_cameras + " cameras in one home or building.");

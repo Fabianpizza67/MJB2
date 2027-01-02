@@ -550,3 +550,13 @@ One window of 1280x720 on Low, on the built-in graphics of the PC where the game
 So on Low television costs less than can be measured here. One moving picture runs at a time, 192 wide and 5 times a second; a video is decoded by the system. **Not measured: a 10th generation i3 and a MacBook Air.** This PC is much faster.
 
 What the server sends, worked out with the real streams: a show with four people who walk, a car and one voice without a pause is 7.3 KB a second for one viewer and 73.1 KB a second for ten. In the game with two people it was 4.9 KB a second. Eleven windows of the game had one show on at the same time. Nothing is sent when nobody is near a television with that channel.
+
+## Many crates in a street on Low (build 34, 2 January 2027)
+
+One window of 1280x720 on Low, on the built-in graphics of the PC where the game is made (AMD Radeon in a Ryzen 7 7700X), with the town around it: 76 people, 20 cars and 6 bikes.
+
+| View | Middle frame | 95% under | 99% under | Longest | Draw calls | Triangles |
+|---|---|---|---|---|---|---|
+| 400 crates in piles of three in front of the player | 2.57 ms | 4.05 ms | 4.94 ms | 5.8 ms | 208 | 214k |
+
+45 frames per second is 22 ms. All crates in a square of 16 metres are one shape, far ones are plain boxes, only the 24 closest can be pointed at, and a client hears only of crates within about 150 metres. **Not measured: a 10th generation i3 laptop and a MacBook Air M3.** The processor of this PC is much faster.

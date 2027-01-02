@@ -135,7 +135,7 @@ namespace CityGame.Companies.EditorTools
             List<Fitting> one = new List<Fitting> { new Fitting { id = 1, kind = FittingKind.Shelf, placed = true, x = 0f, z = -5f } };
             Check(ShopFloor.WhyNot(shop, one, FittingKind.Shelf, 0f, -5f, 90, 0) != null && ShopFloor.WhyNot(shop, one, FittingKind.Shelf, 0f, -5.5f, 0, 0) == null, "two things cannot stand in each other, but back to back is fine");
             Check(ShopFloor.WhyNot(shop, one, FittingKind.Shelf, 30f, -5f, 0, 0) != null && ShopFloor.WhyNot(shop, one, FittingKind.Crate, shop.door, -1f, 0, 0) != null
-                && ShopFloor.WhyNot(shop, one, FittingKind.Crate, 1.1f, -3f, 0, 0) != null && ShopFloor.WhyNot(shop, one, FittingKind.Crate, float.NaN, -3f, 0, 0) != null, "not outside, in the doorway or off the grid");
+                && ShopFloor.WhyNot(shop, one, FittingKind.Crate, 1.1f, -3f, 0, 0) == null && ShopFloor.WhyNot(shop, one, FittingKind.Crate, float.NaN, -3f, 0, 0) != null, "not outside, in the doorway or nowhere");
         }
 
         private static void Founding()
@@ -248,7 +248,7 @@ namespace CityGame.Companies.EditorTools
             LifeRig next = new LifeRig(null, new StoreReplay(first, rig).data);
             Company after = next.life.Companies.Find(c.id);
             next.Pass(6f);
-            Check(after.premises == null && after.fittings.Count == c.fittings.Count && !after.fittings[0].placed && after.fittings[0].places[0] == null && LooseCrates.Of(next, after, "apple") == 7,
+            Check(after.premises == null && after.fittings.Count == 0 && LooseCrates.Of(next, after, FittingItem.Of(FittingKind.Shelf)) == 1 && LooseCrates.Of(next, after, FittingItem.Of(FittingKind.Register)) == 1 && LooseCrates.Of(next, after, "apple") == 7,
                 "who rented the building of the new store keeps the goods and the fittings");
             bool gone = true;
             foreach (LifeRow r in new StoreReplay(first, rig, next).Rows(LifeTables.Premises))
@@ -265,7 +265,7 @@ namespace CityGame.Companies.EditorTools
             string ann = Wallets.PlayerAccount(Ann);
             long before = wallet.GetBank(ann);
             Check(all.BuyFitting(rig.life.Player(Bob), c, FittingKind.Shelf).Contains("may not") && c.fittings.Count == 2, "somebody else cannot buy for the company");
-            all.BuyFitting(rig.life.Player(Ann), c, FittingKind.Crate);
+            all.TestBuy(rig.life.Player(Ann), c, FittingKind.Crate);
             Check(wallet.GetBank(ann) == before - 2500 && c.fittings.Count == 3 && !c.fittings[2].placed, "the owner pays when the account is empty");
             all.PutIn(rig.life.Player(Ann), c, 20000);
             all.BuyFitting(rig.life.Player(Ann), c, FittingKind.Sign);
@@ -278,12 +278,12 @@ namespace CityGame.Companies.EditorTools
             float x = 0f;
             float z = -6f;
             Check(ShopFloor.Find(b, c.fittings, FittingKind.Crate, ref x, ref z, 0), "there is room for a crate");
-            Check(all.Place(Bob, crate.id, x, z, 0) != null && all.Place(Ann, crate.id, x, z, 45) != null && all.Place(Ann, crate.id, 40f, z, 0) != null && !crate.placed, "not by others, not crooked, not outside");
+            Check(all.Place(Bob, crate.id, x, z, 0) != null && all.Place(Ann, crate.id, x, z, 47) != null && all.Place(Ann, crate.id, 40f, z, 0) != null && !crate.placed, "not by others, not half a step turned, not outside");
             string no = all.Place(Ann, crate.id, x, z, 0);
             Check(no == null && crate.placed, "the crate stands: " + no);
             rig.Give(Ann, "apple", 10);
             all.PutGoods(rig.life.Player(Ann), c, crate, 0, "apple", 10);
-            Check(all.PickUp(rig.life.Player(Ann), c, crate).Contains("Empty") && crate.placed, "a full crate is not picked up");
+            Check(all.PickUp(Ann, crate.id).Contains("Empty") && crate.placed, "a full crate is not picked up");
             Check(all.Place(Ann, crate.id, x, z + 0.25f, 0) == null && crate.places[0].amount == 10, "but it can be moved with what is in it");
             rig.places[Ann] = b.World(new Vector3(x, 0f, z + 1f));
             Check(all.Place(Ann, crate.id, x, z + 1f, 0) == "Somebody is standing there.", "never on top of a person");

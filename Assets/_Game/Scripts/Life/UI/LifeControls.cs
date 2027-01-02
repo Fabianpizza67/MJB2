@@ -63,6 +63,7 @@ namespace CityGame.Life.UI
             LifeWindow.Ensure();
             Papers.UI.PaperWindow.Ensure();
             Scene.TaskMarker.Ensure();
+            Housing.UI.BuildMode.Ensure();
         }
 
         private static InputAction Find(InputActionAsset asset, string name)
@@ -75,7 +76,7 @@ namespace CityGame.Life.UI
         private void Update()
         {
             LifeNet net = LifeNet.Instance;
-            if (net == null || PlayerHealth.LocalCollapsed || UiFocus.IsOpen || PhoneFocus.Active || Companies.UI.ShopPlacing.Active || !OnFoot)
+            if (net == null || PlayerHealth.LocalCollapsed || UiFocus.IsOpen || PhoneFocus.Active || Housing.UI.BuildMode.Active || !OnFoot)
             {
                 useStarted = -1f;
                 LetGo(net);
@@ -207,7 +208,7 @@ namespace CityGame.Life.UI
                 net.Fight(FightAsk.Punch);
                 return true;
             }
-            if (held != null && throws.WasPressedThisFrame())
+            if (held != null && throws.WasPressedThisFrame() && !Housing.UI.BuildMode.Asked)
             {
                 useStarted = -1f;
                 net.Fight(FightAsk.Throw);

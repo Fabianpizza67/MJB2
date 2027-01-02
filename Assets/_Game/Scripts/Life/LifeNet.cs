@@ -30,10 +30,10 @@ namespace CityGame.Life
         /// <summary>The ferry ride of a new player is over.</summary>
         Arrived = 11,
 
-        /// <summary>A shelf, crate or register on the floor of the own shop: a = its number, b = steps along the front, c = steps inwards times 4 plus the quarter turns.</summary>
+        /// <summary>A shelf, rack or register on the floor of the own shop: a = its number (below zero: of the crate in the arms), and its place and turn as HomeFloor.Pack makes them.</summary>
         PlaceFitting = 12,
 
-        /// <summary>A piece of furniture, and its place and turn as HomeFloor.Pack makes them.</summary>
+        /// <summary>A piece of furniture (below zero: the crate in the arms), and its place and turn as HomeFloor.Pack makes them.</summary>
         PlacePiece = 13,
 
         /// <summary>The back of a vehicle, a = its network number: loads the crate in the arms, or takes one out.</summary>
@@ -49,7 +49,19 @@ namespace CityGame.Life
         SwitchPiece = 17,
 
         /// <summary>Puts down the crate in the arms, or all crates of the cart.</summary>
-        CratesDown = 18
+        CratesDown = 18,
+
+        /// <summary>Starts (a = 1) or stops (0) build mode in the home or shop where the player is.</summary>
+        Build = 19,
+
+        /// <summary>Build mode: a piece (a = its number) or a fitting (b = 1) back into a crate.</summary>
+        PackPiece = 20,
+
+        /// <summary>Build mode: takes the last step back.</summary>
+        Undo = 21,
+
+        /// <summary>Build mode: the piece a gets the colour and the material of the piece b.</summary>
+        PaintLike = 22
     }
 
     /// <summary>
@@ -392,7 +404,16 @@ namespace CityGame.Life
                 case LifeAsk.CratesDown: return life.Freight.PutDown(life.Player(sender));
                 case LifeAsk.Arrived: return life.Arrived(sender);
                 case LifeAsk.GiveUp: return life.Medical.GiveUp(sender);
-                case LifeAsk.PlaceFitting: return life.Companies.Place(sender, a, b * Companies.ShopFloor.Grid, (c >> 2) * Companies.ShopFloor.Grid, (c & 3) * 90);
+                case LifeAsk.PlaceFitting:
+                    Housing.HomeFloor.Unpack(b, c, out float fx, out _, out float fz, out int faced);
+                    return life.Companies.Place(sender, a, fx, fz, faced);
+                case LifeAsk.Build:
+                    string shut = life.Housing.Build(sender, a != 0);
+                    // The same key throws what is in the hand: when there is nothing to build here it does that.
+                    return shut != null && b != 0 && life.Held(life.Player(sender)) != null ? life.Crime.Throw(sender) : shut;
+                case LifeAsk.PackPiece: return b != 0 ? life.Companies.PickUp(sender, a) : life.Housing.PackIn(sender, a);
+                case LifeAsk.Undo: return life.Housing.Undo(sender);
+                case LifeAsk.PaintLike: return life.Housing.PaintLike(sender, b, a);
                 case LifeAsk.PlacePiece:
                     Housing.HomeFloor.Unpack(b, c, out float px, out float py, out float pz, out int turned);
                     return life.Housing.Place(sender, a, px, py, pz, turned);

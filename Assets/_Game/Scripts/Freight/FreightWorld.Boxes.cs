@@ -30,7 +30,7 @@ namespace CityGame.Freight
         public int CrateMost(string item)
         {
             ItemDef def = Items.Find(item);
-            return def == null || !def.big ? Rules.crate_items : IsFurniture(item) ? 1 : life.config.furniture.material_items;
+            return def == null || !def.big ? Rules.crate_items : IsFurniture(item) || FittingItem.Is(item) ? 1 : life.config.furniture.material_items;
         }
 
         /// <summary>The person whose box it is, 0 for the goods of a company.</summary>

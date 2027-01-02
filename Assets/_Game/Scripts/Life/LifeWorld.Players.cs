@@ -71,6 +71,9 @@ namespace CityGame.Life
         /// <summary>The furniture store puts what this person buys straight into their vehicle outside.</summary>
         public bool loadBought;
 
+        /// <summary>The home or the room of a company that they are changing in build mode, 0 when they are not.</summary>
+        public int building;
+
         /// <summary>The hospital bed this player lies in, or -1.</summary>
         public int bed = -1;
 

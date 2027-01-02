@@ -68,7 +68,7 @@ namespace CityGame.Characters.UI
             if (!open)
             {
                 // Another menu owns the mouse: no emotes from there.
-                if (emoteAction.WasPressedThisFrame() && !UiFocus.IsOpen && Cursor.lockState == CursorLockMode.Locked)
+                if (emoteAction.WasPressedThisFrame() && !UiFocus.IsOpen && !Housing.UI.BuildMode.Active && Cursor.lockState == CursorLockMode.Locked)
                 {
                     Open();
                 }

@@ -19,6 +19,7 @@ namespace CityGame.Housing.EditorTools
             Painting();
             Cameras();
             Windows();
+            Building();
             Lying();
             Storing();
             Cooking();
@@ -37,7 +38,9 @@ namespace CityGame.Housing.EditorTools
             HomePiece p = r.World.TestPiece(r.rig.owners[who], number, item, null, r.rig.life);
             Home h = r.World.HomeAt(number);
             GoIn(r, who, number);
+            h.Spot.crates = r.rig.life.Freight.StandingIn(h.Spot);
             bool found = HomeFloor.Find(h.Spot, h.pieces, FurnitureBook.Of(item), 0, out float x, out float z);
+            h.Spot.crates = null;
             string no = r.World.Place(who, p.id, x, z, 0);
             Check(found && no == null && p.state == PieceState.Placed, item + " is put down in " + number + (no != null ? ": " + no : string.Empty));
             r.rig.places[who] = HousingWorld.PlaceOf(p) + Vector3.right * 0.5f;
@@ -121,10 +124,10 @@ namespace CityGame.Housing.EditorTools
             Check(SeatRegistry.TryGet(HomeSeats.Number(sofa.id, 1), out SeatInfo seat) && (seat.position - HousingWorld.PlaceOf(sofa)).magnitude < 1f && HomeBook.At(seat.standSpot) == flat, "two people can sit on a sofa");
             SeatRegistry.TryGet(HomeSeats.Number(sofa.id, 0), out seat);
             string sits = SeatService.TrySit(Bob, HomeSeats.Number(sofa.id, 0), seat.standSpot);
-            string packs = r.rig.Choose(Ann, "own:" + sofa.id, "Pack it");
+            string packs = r.World.PackIn(Ann, sofa.id);
             Check(sits == null && packs == "Somebody sits on it.", "nobody packs a sofa with somebody on it: " + sits + " / " + packs);
             SeatService.Free(Bob);
-            Check(r.rig.Choose(Ann, "own:" + sofa.id, "Pack it").StartsWith("You carry it") && r.rig.life.Freight.CarriedBy(1).item == "f_sofa" && HomePieces.Of(h.pieces).ids.Length == 1, "and now it is packed");
+            Check(r.World.PackIn(Ann, sofa.id) == null && r.rig.life.Freight.CarriedBy(1).item == "f_sofa" && HomePieces.Of(h.pieces).ids.Length == 1, "and now it is packed");
             HomeSeats.Clear();
             r.rig.life.Freight.PutDown(r.rig.life.Player(Ann));
 

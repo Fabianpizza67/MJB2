@@ -247,6 +247,10 @@ namespace CityGame.Housing
                     return d.Flat ? "There is a rug already." : "Something else is in the way.";
                 }
             }
+            if (!d.Flat && InCrate(spot, around, y, high))
+            {
+                return "A crate is in the way.";
+            }
             return carried ? null : "It needs something to stand on.";
         }
 

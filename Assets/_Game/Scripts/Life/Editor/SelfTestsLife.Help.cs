@@ -21,7 +21,7 @@ namespace CityGame.Life.EditorTools
             rig.Join(Ann, Bob, Cor);
             string home = rig.Read(Ann, "welcome");
             Check(home.Contains("How it works") && home.Contains("Food and water"), "the first page has the other pages");
-            string[] pages = { "foot", "drive", "menus", "work", "company", "clothesshop", "grocery", "farm", "freight", "food", "clothes", "health", "cars", "fuel", "police" };
+            string[] pages = { "foot", "drive", "menus", "build", "work", "company", "clothesshop", "grocery", "farm", "freight", "crates", "food", "clothes", "health", "cars", "fuel", "police" };
             string all = string.Empty;
             foreach (string id in pages)
             {

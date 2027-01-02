@@ -35,7 +35,7 @@ namespace CityGame.Companies.EditorTools
             Enter(rig, c, FittingKind.Register, Ann, Bob, Cor);
             foreach (FittingKind k in more)
             {
-                string answer = all.BuyFitting(rig.life.Player(Ann), c, k);
+                string answer = all.TestBuy(rig.life.Player(Ann), c, k);
                 Fitting f = c.fittings[c.fittings.Count - 1];
                 float x = 0f, z = -4f;
                 if (!f.placed && ShopFloor.Find(ShopFloor.Of(Shop), c.fittings, k, ref x, ref z, 0))

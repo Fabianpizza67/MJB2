@@ -56,23 +56,29 @@ namespace CityGame.World.Interiors
                 {
                     continue;
                 }
-                k.Begin(f.x, 0f, f.z, f.turn);
-                switch (f.kind)
-                {
-                    case FittingKind.Shelf: Shelf(k, f); break;
-                    case FittingKind.Register: Till(k); break;
-                    case FittingKind.Crate: Crates(k, f); break;
-                    case FittingKind.Workbench: Workbench(k); break;
-                    case FittingKind.Showroom: Showroom(k, f); break;
-                    default:
-                        if (!ClothesFitting(k, f))
-                        {
-                            KitchenFitting(k, f);
-                        }
-                        break;
-                }
-                k.End();
+                Fitting(k, f);
             }
+        }
+
+        /// <summary>One fitting at its place.</summary>
+        public static void Fitting(RoomKit k, Fitting f)
+        {
+            k.Begin(f.x, 0f, f.z, f.turn);
+            switch (f.kind)
+            {
+                case FittingKind.Shelf: Shelf(k, f); break;
+                case FittingKind.Register: Till(k); break;
+                case FittingKind.Crate: Crates(k, f); break;
+                case FittingKind.Workbench: Workbench(k); break;
+                case FittingKind.Showroom: Showroom(k, f); break;
+                default:
+                    if (!ClothesFitting(k, f))
+                    {
+                        KitchenFitting(k, f);
+                    }
+                    break;
+            }
+            k.End();
         }
 
         /// <summary>How high small things can stand on it, 0 for a fitting that is no place for those.</summary>

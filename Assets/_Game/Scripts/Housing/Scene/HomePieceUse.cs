@@ -24,10 +24,8 @@ namespace CityGame.Housing.Scene
         private bool shownMine;
         private bool shownUp;
 
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-        /// <summary>For the test client.</summary>
-        internal long Id => id;
-#endif
+        /// <summary>Its number, for build mode and the test client.</summary>
+        public long Id => id;
 
         public override string Prompt
         {
@@ -58,7 +56,10 @@ namespace CityGame.Housing.Scene
         /// <summary>Somebody sits or lies on it.</summary>
         public bool IsSeat => seats > 0;
 
-        private static bool Placing => HomePlacing.Active || Companies.UI.ShopPlacing.Active;
+        private static bool Placing => BuildMode.Active;
+
+        /// <summary>There is something to choose besides using it: the channel, the picture. An empty moving box can be thrown away.</summary>
+        private bool Sets => design.kind == "screen" || design.kind == "camera" || design.kind == "picture" || design.id == FurnitureBook.MovingBox;
 
         private bool Opens => design.Stores || design.kind == "music" || design.kind == "picture";
 
@@ -66,7 +67,7 @@ namespace CityGame.Housing.Scene
         {
             string use = seats > 0 ? shownUp ? design.Lies ? "Get up" : "Stand up" : design.Lies ? "Lie down" : "Sit down" : Turns ? "E: " + PieceTalk.Verb(design, shownOn) + " (" + design.name.ToLowerInvariant() + ")"
                 : Opens ? "E: " + design.name : string.Empty;
-            string own = shownMine && !shownUp ? InputLabels.Key("Placing/Change") + ": change the " + design.name.ToLowerInvariant() : string.Empty;
+            string own = shownMine && !shownUp && Sets ? InputLabels.Key("Placing/Change") + ": settings of the " + design.name.ToLowerInvariant() : string.Empty;
             return use.Length > 0 && own.Length > 0 ? use + "   " + own : use + own;
         }
 
@@ -91,7 +92,7 @@ namespace CityGame.Housing.Scene
                 change?.Enable();
                 return;
             }
-            if (change.WasPressedThisFrame() && !Placing && PlayerInteractor.Local != null && PlayerInteractor.Local.Target is HomePieceUse aimed && HomeScene.IsMine(aimed.number))
+            if (change.WasPressedThisFrame() && !Placing && PlayerInteractor.Local != null && PlayerInteractor.Local.Target is HomePieceUse aimed && HomeScene.IsMine(aimed.number) && aimed.Sets)
             {
                 LifeNet.Instance?.OpenPage("own:" + aimed.id);
             }
@@ -109,9 +110,9 @@ namespace CityGame.Housing.Scene
                 {
                     LifeNet.Instance?.Ask(LifeAsk.SwitchPiece, id);
                 }
-                else if (Opens || HomeScene.IsMine(number))
+                else if (Opens)
                 {
-                    LifeNet.Instance?.OpenPage((Opens ? "piece:" : "own:") + id);
+                    LifeNet.Instance?.OpenPage("piece:" + id);
                 }
                 return;
             }

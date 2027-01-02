@@ -141,7 +141,7 @@ namespace CityGame.Homes
                 keysAction = VehicleControlsWindow.Controls?.FindAction("Player/HomeKeys", true);
                 keysAction?.Enable();
             }
-            if (keysAction == null || !keysAction.WasPressedThisFrame() || Core.UiFocus.IsOpen || Core.PhoneFocus.Active || VehicleNet.LocalVehicle != null
+            if (keysAction == null || !keysAction.WasPressedThisFrame() || Core.UiFocus.IsOpen || Core.PhoneFocus.Active || Housing.UI.BuildMode.Active || VehicleNet.LocalVehicle != null
                 || Health.PlayerHealth.LocalCollapsed)
             {
                 return;

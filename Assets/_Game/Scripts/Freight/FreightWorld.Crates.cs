@@ -25,6 +25,7 @@ namespace CityGame.Freight
             }
             life.ShowStatus(player);
             life.Notify(player.owner, LifeView.Task);
+            life.Housing.ShowHeld(player);
         }
 
         /// <summary>How many crates this moves at once, 0 when it is no hand truck or pallet cart.</summary>

@@ -21,13 +21,15 @@ namespace CityGame.Life
         {
             new HelpPage { id = "foot", title = "Keys: on foot", fill = (life, page) => KeyRows(page, FootKeys) },
             new HelpPage { id = "drive", title = "Keys: cars, bikes and boats", fill = (life, page) => DriveKeys(page) },
-            new HelpPage { id = "menus", title = "Keys: phone, menus and placing", fill = (life, page) => KeyRows(page, MenuKeys) },
+            new HelpPage { id = "menus", title = "Keys: phone and menus", fill = (life, page) => KeyRows(page, MenuKeys) },
+            new HelpPage { id = "build", title = "Keys: building at home and in your company", fill = (life, page) => life.HelpBuild(page) },
             new HelpPage { id = "work", title = "Earning money: jobs", fill = (life, page) => life.HelpWork(page) },
             new HelpPage { id = "company", title = "Earning money: your own company", fill = (life, page) => life.HelpCompany(page) },
             new HelpPage { id = "clothesshop", title = "Earning money: a clothing shop", fill = (life, page) => life.HelpClothesShop(page) },
             new HelpPage { id = "grocery", title = "Earning money: a grocery shop", fill = (life, page) => life.HelpGrocery(page) },
             new HelpPage { id = "farm", title = "Earning money: farming", fill = (life, page) => life.HelpFarm(page) },
             new HelpPage { id = "freight", title = "Earning money: freight and rides", fill = (life, page) => life.HelpFreight(page) },
+            new HelpPage { id = "crates", title = "Crates and deliveries", fill = (life, page) => life.HelpCrates(page) },
             new HelpPage { id = "food", title = "Food and water", fill = (life, page) => life.HelpFood(page) },
             new HelpPage { id = "clothes", title = "Clothes", fill = (life, page) => life.HelpClothes(page) },
             new HelpPage { id = "pictures", title = "Your own pictures", fill = (life, page) => life.HelpPictures(page) },
@@ -55,7 +57,14 @@ namespace CityGame.Life
         private static readonly string[] MenuKeys =
         {
             "Phone", "Phone/OpenPhone", "Mouse for the phone", "Phone/UseMouse", "Menu and settings", "System/ReleaseCursor", "Connection", "System/ToggleStatus",
-            "Frames per second", "System/ToggleFps", "Placing: turn", "Placing/Rotate", "Placing: turn both ways", "Placing/Turn", "Placing: stop", "Placing/Cancel", "Placing: free or in line", "Placing/Snap", "Furniture: change the piece you look at", "Placing/Change"
+            "Frames per second", "System/ToggleFps", "Settings of the television, camera or picture you look at", "Placing/Change"
+        };
+
+        private static readonly string[] BuildKeys =
+        {
+            "Start or stop building", "Placing/Build", "Place, move, or use the tool", "Player/Interact", "Next tool", "Placing/NextTool", "Turn", "Placing/Rotate", "Turn both ways", "Placing/Turn",
+            "One centimetre left", "Placing/NudgeLeft", "One centimetre right", "Placing/NudgeRight", "One centimetre away, or up on a wall", "Placing/NudgeAhead", "One centimetre back, or down on a wall", "Placing/NudgeBack",
+            "Snap on or off", "Placing/Snap", "Undo", "Placing/Undo", "Leave it where it was", "Placing/Cancel"
         };
 
         /// <summary>The keys of a vehicle that are not in the list for the dashboard.</summary>

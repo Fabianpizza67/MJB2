@@ -180,7 +180,7 @@ namespace CityGame.Companies.EditorTools
             c.type = CompanyTypes.Find(CompanyTypes.Bakery);
             LifeChange kind = new LifeChange();
             all.PutIn(rig.life.Player(Ann), c, 100000);
-            all.BuyFitting(rig.life.Player(Ann), c, FittingKind.Crate);
+            all.TestBuy(rig.life.Player(Ann), c, FittingKind.Crate);
             Fitting crate = Of(c, FittingKind.Crate);
             float x = 0f, z = 0f;
             ShopFloor.Find(ShopFloor.Of(Shop), c.fittings, FittingKind.Crate, ref x, ref z, 0);

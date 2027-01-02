@@ -207,14 +207,15 @@ namespace CityGame.Freight.EditorTools
 
             // The building is given up: everything goes to the door of the owner, once.
             CrateDoor door = t.Freight.DoorOf(1L);
+            int things = shop.fittings.FindAll(f => f.kind != FittingKind.Sign).Count;
             all.GiveUp(shop, "test");
             many = LooseCrates.Standing(t.rig, shop);
-            Check(many.Count == 302 && LooseCrates.Of(t.rig, shop) == 12070 && many.TrueForAll(c => c.Outside && (c.at - door.Place).magnitude < 45f), "after that it all stands at the door of Ann");
+            Check(many.Count == 302 + things && things >= 2 && LooseCrates.Of(t.rig, shop) == 12070 + things && many.TrueForAll(c => c.Outside && (c.at - door.Place).magnitude < 45f), "after that it all stands at the door of Ann: " + many.Count + ", " + things + " fittings, " + LooseCrates.Of(t.rig, shop));
             Check(many.TrueForAll(c => !c.since.HasValue), "and waits for her");
             t.rig.Pass(6f);
             Check(LooseCrates.Standing(t.rig, shop).TrueForAll(c => c.since.HasValue), "she is in the city, so the clock runs");
             t.rig.life.Companies.Stop(t.P(Ann), shop);
-            Check(all.Find(shop.id) == null && LooseCrates.OfPerson(t.rig, 1) == 12070, "a company that stops leaves its crates to its owner");
+            Check(all.Find(shop.id) == null && LooseCrates.OfPerson(t.rig, 1) == 12070 + things, "a company that stops leaves its crates to its owner");
             LifeDatabase.Same("freight, crates that move out", t.rig);
         }
 
@@ -232,6 +233,8 @@ namespace CityGame.Freight.EditorTools
             old.Write(LifeTables.Stock, shelf.id, 0, "soda", 9, 100L, 0);
             old.Write(LifeTables.FarmFields, 2, t.vans.id, "2026-12-22", 0, "", 0, new string('0', 50), 0f, 0f, 0f, t.rig.now, null, 0, null, 0f);
             old.Write(LifeTables.FarmStore, 2, "wheat", 130, Marks.Fresh(Items.Find("wheat"), t.rig.now));
+            old.Write(LifeTables.Fittings, 90001, t.mill.id, (int)FittingKind.Shelf, 0f, 0f, 0, false);
+            old.Write(LifeTables.Fittings, 90002, t.mill.id, (int)FittingKind.Shelf, 0f, 0f, 0, false);
             old.Delete(LifeTables.TownRules, FreightWorld.OnceName);
             t.rig.life.Store(old);
             long money = Cents(t);
@@ -241,6 +244,7 @@ namespace CityGame.Freight.EditorTools
             CompanyWorld all = next.life.Companies;
             Company mill = all.Find(t.mill.id), bakery = all.Find(t.bakery.id), vans = all.Find(t.vans.id);
             Check(LooseCrates.Of(next, mill, "apple") == 95 && LooseCrates.Of(next, mill, "wood") == 7 && LooseCrates.Of(next, bakery) == 65 && LooseCrates.Of(next, vans, "wheat") == 130, "everything is there as crates, as many as it was");
+            Check(LooseCrates.Of(next, mill, FittingItem.Of(FittingKind.Shelf)) == 2 && mill.fittings.TrueForAll(f => f.placed) && mill.fittings.Count == t.mill.fittings.Count, "shelves that stood nowhere are in crates, and the others still stand");
             Check(all.InCrates(bakery, Flour) == 65 && bakery.FittingOf(shelf.id).places[0].amount == 9 && bakery.FittingOf(rack.id).places[0] == null, "what lay on a shelf still lies there, and the kitchen can use the flour outside its door");
             Check(next.life.Farms.Stored(next.life.Farms.Field(2)) == 130 && LooseCrates.Standing(next, mill).TrueForAll(c => !c.since.HasValue), "wheat stands at its field, and all of it waits for its owner");
             StoreReplay stored = new StoreReplay(t.rig, next);
@@ -253,7 +257,7 @@ namespace CityGame.Freight.EditorTools
             {
                 n += LooseCrates.Of(again, c);
             }
-            Check(n == 95 + 7 + 65 + 130 && Cents(t) == money, "a second start changes nothing: " + n);
+            Check(n == 95 + 7 + 65 + 130 + 2 && Cents(t) == money, "a second start changes nothing: " + n);
         }
 
         /// <summary>A farm harvests with stars: that is good enough for an order of the plain thing, never the other way round, and the least good goes first.</summary>

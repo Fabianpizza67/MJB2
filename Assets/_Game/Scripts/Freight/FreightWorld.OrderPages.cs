@@ -195,7 +195,7 @@ namespace CityGame.Freight
             }
             if (Receives(buyer) && room < amount)
             {
-                page.text += "\nYour storage has room for " + room + ". What does not fit waits for you at the harbour.";
+                page.text += "\nThere is room for " + room + " with you. What does not fit waits for you at the harbour.";
             }
             page.input = "Number, like 120";
             page.Button("Change the number to what I typed", "typed amount");

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using CityGame.Companies;
 using CityGame.Economy;
 using CityGame.Freight;
 using CityGame.Furniture;
@@ -54,28 +55,8 @@ namespace CityGame.Housing
         /// <summary>Why somebody cannot unpack what they carry where they are, or null.</summary>
         public string CanUnpack(LifePlayer player)
         {
-            return Carried(player, out _, out _);
-        }
-
-        /// <summary>Their screen shows where what they carry would stand. Nothing changes until they choose a place.</summary>
-        public string Unpack(LifePlayer player)
-        {
-            string no = Carried(player, out Crate c, out Home h);
-            if (no != null)
-            {
-                return no;
-            }
-            HomePiece was = Piece(c.piece);
-            HomePiece shown = new HomePiece { id = -c.id, number = h.number, owner = player.owner, item = c.item };
-            if (was != null)
-            {
-                shown.colour = was.colour;
-                shown.cloth = was.cloth;
-                shown.picture = was.picture;
-            }
-            life.GoTo(string.Empty);
-            PlacingWanted?.Invoke(player.client, shown);
-            return WhereText(FurnitureBook.Of(c.item));
+            string no = Carried(player, out Crate c, out _);
+            return no == null || !FittingItem.Is(c?.item) ? no : player.building == 0 ? life.Companies.WhyNoShop(player, c) : no;
         }
 
         /// <summary>The crate in somebody's arms becomes a piece that stands in the home, in one stored change. Null when it was done.</summary>
@@ -92,7 +73,7 @@ namespace CityGame.Housing
             }
             FurnitureDesign d = FurnitureBook.Of(c.item);
             HomePiece p = Piece(c.piece);
-            no = WhyNoCamera(h, p, d) ?? HomeFloor.WhyNot(h.Spot, h.pieces, d, x, y, z, turn, 0) ?? SomebodyAt(h, d, x, y, z, turn);
+            no = WhyNoCamera(h, p, d) ?? WhyNotThere(h, d, x, y, z, turn, 0);
             if (no != null)
             {
                 return no;
@@ -116,6 +97,8 @@ namespace CityGame.Housing
             p.state = PieceState.Placed;
             Write(change, p);
             c.piece = 0;
+            lastPlaced = p.id;
+            Did(player, new BuildStep { kind = BuildKind.Placed, id = p.id, crate = c.id });
             life.Freight.UseUp(player, c, change);
             life.Store(change);
             PiecesChanged?.Invoke(h.number);
@@ -244,7 +227,7 @@ namespace CityGame.Housing
             Remove(p, change);
             life.Store(change);
             PiecesChanged?.Invoke(number);
-            life.GoTo("furnish:" + number);
+            life.GoTo(string.Empty);
             return "It is gone.";
         }
 

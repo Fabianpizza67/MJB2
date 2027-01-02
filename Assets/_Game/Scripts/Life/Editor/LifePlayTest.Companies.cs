@@ -1,7 +1,6 @@
 using System.Threading.Tasks;
 using CityGame.Companies;
 using CityGame.Companies.Scene;
-using CityGame.Companies.UI;
 using CityGame.Economy;
 using CityGame.Life.UI;
 using CityGame.World.Interiors;
@@ -33,8 +32,8 @@ namespace CityGame.Life.EditorTools
             Check(all.PutIn(Mine, c, 100000).Contains("account"), "company: money in its account");
             Check(all.Rent(Mine, c, TestShop) == null, "company: a shop is rented");
             Check(ShopFronts.All.ContainsKey(TestShop) && RentedRooms.Has(ShopFloor.Of(TestShop)), "company: everybody knows it is rented");
-            all.BuyFitting(Mine, c, FittingKind.Crate);
-            all.BuyFitting(Mine, c, FittingKind.Shelf);
+            all.TestBuy(Mine, c, FittingKind.Crate);
+            all.TestBuy(Mine, c, FittingKind.Shelf);
             all.BuyFitting(Mine, c, FittingKind.Sign);
             IslandBuilding b = ShopFloor.Of(TestShop);
             await GoTo(b.World(new Vector3(b.door, 0f, 7f)) + Vector3.up * 0.1f, b.yaw + 180f);
@@ -62,23 +61,27 @@ namespace CityGame.Life.EditorTools
             await Picture("company-shelf-window");
             LifeWindow.Close();
 
-            // Placement mode, with the server's own answer.
+            // Build mode, with the server's own answer.
             await Open("fit:" + c.id);
             await Picture("company-fit");
             Fitting crate = c.fittings.Find(f => f.kind == FittingKind.Crate);
             await Until(() => !LifeClient.Waiting, "no request under way");
-            LifeNet.Instance.Choose(false, LifeWindow.Page, "place " + crate.id, string.Empty);
-            await Until(() => ShopPlacing.Active, "placement mode");
             LifeWindow.Close();
+            LifeNet.Instance.Ask(LifeAsk.Build, 1);
+            await Until(() => Housing.UI.BuildMode.Active, "build mode");
             await Frames(20);
             await Picture("company-placing");
             float x = 0f;
             float z = -5f;
             Check(ShopFloor.Find(b, c.fittings, FittingKind.Crate, ref x, ref z, 90), "company: room for a crate");
             await Until(() => !LifeClient.Waiting, "no request under way");
-            LifeNet.Instance.Ask(LifeAsk.PlaceFitting, crate.id, FloorView.Steps(x), FloorView.Steps(z) * 4 + 1);
+            Housing.HomeFloor.Pack(x, 0f, z, 90, out int packed, out int rest);
+            LifeNet.Instance.Ask(LifeAsk.PlaceFitting, crate.id, packed, rest);
             await Until(() => crate.placed || LifeClient.Waiting == false, "an answer about the crate");
             Check(crate.placed && crate.turn == 90 && Mathf.Approximately(crate.x, x) && Mathf.Approximately(crate.z, z), "company: the crate stands where it was put");
+            await Until(() => !LifeClient.Waiting, "no request under way");
+            LifeNet.Instance.Ask(LifeAsk.Build, 0);
+            await Until(() => !Housing.UI.BuildMode.Active, "build mode ends");
 
             // Customers.
             all.Hour = () => 12f;

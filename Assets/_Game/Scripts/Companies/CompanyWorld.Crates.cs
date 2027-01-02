@@ -161,6 +161,7 @@ namespace CityGame.Companies
                         WritePlace(change, f, p);
                     }
                 }
+                n += CrateFittings(change, c, door);
                 if (n > had)
                 {
                     life.TellOwner(c.owner, "What " + c.name + " had in storage stands in crates outside now: at " + door.name + ". From now on everything is delivered like that, and your people take it from there.");

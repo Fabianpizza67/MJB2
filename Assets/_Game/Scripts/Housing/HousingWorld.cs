@@ -369,6 +369,7 @@ namespace CityGame.Housing
             }
             VisitsSecond();
             BurglarySecond();
+            BuildSecond();
             if (++slow >= 5)
             {
                 slow = 0;

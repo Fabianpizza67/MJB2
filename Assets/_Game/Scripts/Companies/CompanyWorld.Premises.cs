@@ -191,14 +191,17 @@ namespace CityGame.Companies
         private void StartKit(Company c, FittingKind kind, LifeChange change)
         {
             Fitting f = c.fittings.Find(o => o.kind == kind);
-            if (f == null)
+            bool has = f == null && life.Freight.HasOne(c, FittingItem.Of(kind));
+            if (f == null && !has)
             {
                 f = new Fitting { id = nextFitting++, kind = kind, places = new StockPlace[ShopFloor.PlacesOf(kind)] };
                 c.fittings.Add(f);
             }
-            IslandBuilding b = ShopFloor.Of(c.premises.building);
-            f.placed = ShopFloor.Start(b, c.fittings, kind, out f.x, out f.z, out f.turn);
-            WriteFitting(change, c, f);
+            if (!has)
+            {
+                f.placed = ShopFloor.Start(ShopFloor.Of(c.premises.building), c.fittings, kind, out f.x, out f.z, out f.turn);
+                WriteFitting(change, c, f);
+            }
             Fitting sign = c.fittings.Find(o => o.kind == FittingKind.Sign);
             if (sign != null && !sign.placed)
             {
@@ -298,7 +301,7 @@ namespace CityGame.Companies
             WriteDay(change, day);
         }
 
-        /// <summary>The owner ends the rent, or lost the building: goods go in crates to the door of the owner or a field, fittings are kept for a next building.</summary>
+        /// <summary>The owner ends the rent, or lost the building: goods go in crates to the door of the owner or a field, fittings too.</summary>
         public void GiveUp(Company c, string why)
         {
             EndVisits(v => v.company == c && v.stall == null);
@@ -343,6 +346,7 @@ namespace CityGame.Companies
                 f.placed = false;
                 WriteFitting(change, c, f);
             }
+            CrateFittings(change, c, to);
             life.Freight.MoveOut(change, c, building);
             foreach (long holder in c.keys.Keys)
             {
@@ -366,7 +370,7 @@ namespace CityGame.Companies
                 {
                     Leave(change, c, taken[i].building);
                     Book(change, c, "left", 0, 0, 0, "The town needed the building itself");
-                    life.TellOwner(c.owner, c.name + " had to leave its building: the town uses it now. Your goods stand in crates at the door of " + life.Freight.DoorOf(c).name + " and your fittings are kept. You can rent another building there.");
+                    life.TellOwner(c.owner, c.name + " had to leave its building: the town uses it now. Your goods and your fittings stand in crates at the door of " + life.Freight.DoorOf(c).name + ". You can rent another building there.");
                 }
                 else
                 {

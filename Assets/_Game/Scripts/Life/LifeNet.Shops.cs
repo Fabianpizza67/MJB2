@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using CityGame.Companies;
 using CityGame.Companies.Scene;
-using CityGame.Companies.UI;
 using CityGame.Core;
 using CityGame.Network;
 using CityGame.Player;
@@ -51,7 +50,6 @@ namespace CityGame.Life
             w.FloorChanged += OnFloor;
             w.VisitChanged += OnVisit;
             w.GuestMoved += OnGuest;
-            w.PlacingWanted += OnPlacing;
             CityDoorsNet.ShopLocks = new ShopLocks { companies = w };
             foreach (Company c in w.All)
             {
@@ -69,7 +67,6 @@ namespace CityGame.Life
             w.FloorChanged -= OnFloor;
             w.VisitChanged -= OnVisit;
             w.GuestMoved -= OnGuest;
-            w.PlacingWanted -= OnPlacing;
             CityDoorsNet.ShopLocks = null;
             toldOpen.Clear();
             versions.Clear();
@@ -143,11 +140,6 @@ namespace CityGame.Life
         {
             versions[building] = (versions.TryGetValue(building, out int v) ? v : 0) + 1;
             changedFloors.Add(building);
-        }
-
-        private void OnPlacing(ulong client, Company c, Fitting f)
-        {
-            PlacingRpc((short)c.premises.building, f.id, (byte)f.kind, (short)f.turn, RpcTarget.Single(client, RpcTargetUse.Temp));
         }
 
         private void OnVisit(ShopVisit visit, bool comes)
@@ -342,12 +334,6 @@ namespace CityGame.Life
             {
                 ShopVisitors.TurnAround(id);
             }
-        }
-
-        [Rpc(SendTo.SpecifiedInParams)]
-        private void PlacingRpc(short building, long fitting, byte kind, short turn, RpcParams rpcParams)
-        {
-            ShopPlacing.Begin(building, fitting, (FittingKind)kind, turn);
         }
     }
 }

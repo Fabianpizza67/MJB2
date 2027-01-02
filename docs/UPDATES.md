@@ -290,3 +290,12 @@ Release v33 and the server are live since 1 January 2027. Television of players:
 - Everybody is asked once to accept the rules again: there is a line about voices in it.
 - Web videos and reports about television wait in the F10 panel and in the admin app. The app needs version 1.4 for that; 1.3 keeps working, without television.
 - Going back: see "Going back to before build 33" in [SERVER.md](SERVER.md).
+
+## Build 34 (protocol 36), not published yet
+
+Real crates without an end to them, deliveries outside the front door, a clock and theft for crates on the street, a crate buyer, loading your vehicle at the furniture store, and build mode. There are new messages, so everybody needs the new client **and** the server has to be new: publish the clients first and deploy the server straight after.
+
+- One migration, by itself at the start of the server: `048_update_34.sql` adds two columns with a fixed value to `crates`.
+- **The first start changes data, once**: everything in storage (companies, racks, farm gates, packed furniture, shop things that stand nowhere) becomes crates at the door of its owner. The log says "Storage became crates" with the numbers. No money changes.
+- **Make a backup first.** Going back is only possible with that backup: see "Going back to before build 34" in [SERVER.md](SERVER.md).
+- `life.config.json` needs no change: a file without the new numbers in the block `freight` uses those of the game.

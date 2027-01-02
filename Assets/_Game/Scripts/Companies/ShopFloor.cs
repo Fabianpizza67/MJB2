@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using CityGame.Housing;
 using CityGame.World.Interiors;
 using CityGame.World.Island;
 using UnityEngine;
@@ -12,6 +13,7 @@ namespace CityGame.Companies
     /// </summary>
     public static class ShopFloor
     {
+        /// <summary>The steps in which a free place is looked for. People place things by the centimetre.</summary>
         public const float Grid = 0.25f;
         public const float Reach = 3f;
         public const int ShelfPlaces = 8;
@@ -162,50 +164,55 @@ namespace CityGame.Companies
             return Mathf.Clamp(Mathf.FloorToInt(Area(b) / 5f), 4, 48);
         }
 
-        public static Rect Foot(FittingKind kind, float x, float z, int turn)
+        /// <summary>The place that it takes on the floor.</summary>
+        public static FloorBox Box(FittingKind kind, float x, float z, int turn)
         {
             Vector2 s = Size(kind);
-            if (turn % 180 != 0)
-            {
-                s = new Vector2(s.y, s.x);
-            }
-            return new Rect(x - s.x * 0.5f, z - s.y * 0.5f, s.x, s.y);
+            return new FloorBox(x, z, s.x, s.y, turn);
+        }
+
+        /// <summary>The same as a rectangle along the walls, a little more when it stands at an angle.</summary>
+        public static Rect Foot(FittingKind kind, float x, float z, int turn)
+        {
+            FloorBox box = Box(kind, x, z, turn);
+            return new Rect(x - box.ReachX, z - box.ReachZ, box.ReachX * 2f, box.ReachZ * 2f);
+        }
+
+        /// <summary>The floor as the walls leave it free, from the ground to the ceiling.</summary>
+        public static Bounds Inside(IslandBuilding b)
+        {
+            Rect room = Room(b);
+            Bounds inside = new Bounds();
+            inside.SetMinMax(new Vector3(room.xMin, 0f, room.yMin), new Vector3(room.xMax, TownBuilder.RoomHeight(b), room.yMax));
+            return inside;
         }
 
         /// <summary>Null when a fitting may stand there, else why not. The one with the number <paramref name="self"/> is left out.</summary>
         public static string WhyNot(IslandBuilding b, IReadOnlyList<Fitting> others, FittingKind kind, float x, float z, int turn, long self)
         {
-            if (float.IsNaN(x) || float.IsNaN(z) || turn < 0 || turn >= 360 || turn % 90 != 0 || Mathf.Abs(x - Snap(x)) > 0.001f || Mathf.Abs(z - Snap(z)) > 0.001f)
+            if (float.IsNaN(x) || float.IsNaN(z) || !(Mathf.Abs(x) < 100f) || !(Mathf.Abs(z) < 100f) || turn < 0 || turn >= 360 || turn % HomeFloor.TurnStep != 0)
             {
                 return "That is not a place on the floor.";
             }
-            Rect foot = Foot(kind, x, z, turn);
-            Rect room = Room(b);
-            if (foot.xMin < room.xMin - 0.001f || foot.xMax > room.xMax + 0.001f || foot.yMin < room.yMin - 0.001f || foot.yMax > room.yMax + 0.001f)
+            FloorBox foot = Box(kind, x, z, turn);
+            if (!foot.Within(Inside(b)))
             {
                 return "It must stand inside the building.";
             }
             float open = DoorPlan.EntranceWidth(b) * 0.5f + 0.2f;
-            Rect door = Rect.MinMaxRect(b.door - open, -DoorDeep, b.door + open, 0f);
-            if (Cuts(foot, door))
+            if (foot.Cuts(new FloorBox(b.door, -DoorDeep * 0.5f, open * 2f, DoorDeep, 0f)))
             {
                 return "Keep the door free.";
             }
             for (int i = 0; i < others.Count; i++)
             {
                 Fitting o = others[i];
-                if (o.placed && o.id != self && o.kind != FittingKind.Sign && Cuts(foot, Foot(o.kind, o.x, o.z, o.turn)))
+                if (o.placed && o.id != self && Stands(o.kind) && foot.Cuts(Box(o.kind, o.x, o.z, o.turn)))
                 {
                     return "Something else is in the way.";
                 }
             }
             return null;
-        }
-
-        private static bool Cuts(Rect a, Rect b)
-        {
-            const float e = 0.01f;
-            return a.xMin < b.xMax - e && a.xMax > b.xMin + e && a.yMin < b.yMax - e && a.yMax > b.yMin + e;
         }
 
         public static float Snap(float v)

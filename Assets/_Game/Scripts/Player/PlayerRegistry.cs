@@ -11,6 +11,9 @@ namespace CityGame.Player
         /// <summary>Every player object known here, by connection (for looking at who stands where).</summary>
         public static IReadOnlyDictionary<ulong, NetworkObject> All => Players;
 
+        /// <summary>The same, to go through every frame without making garbage.</summary>
+        public static Dictionary<ulong, NetworkObject> Everybody => Players;
+
         public static void Add(ulong clientId, NetworkObject player)
         {
             Players[clientId] = player;

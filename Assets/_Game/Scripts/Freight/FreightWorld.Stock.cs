@@ -203,11 +203,12 @@ namespace CityGame.Freight
         }
 
         /// <summary>The company is gone for good: what it still had belongs to this person now.</summary>
-        internal void ToPerson(LifeChange change, long company, long person)
+        /// <param name="fittings">Only its shelves, registers and the like: those are worth nothing at the auction.</param>
+        internal void ToPerson(LifeChange change, long company, long person, bool fittings = false)
         {
             foreach (Crate c in AllOf(company))
             {
-                if (c.freight == 0)
+                if (c.freight == 0 && (!fittings || CityGame.Companies.FittingItem.Is(c.item)))
                 {
                     c.company = 0;
                     c.freight = -person;

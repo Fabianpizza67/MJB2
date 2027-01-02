@@ -105,6 +105,15 @@ namespace CityGame.Life
             ShowDish(served);
         }
 
+        /// <summary>The own crate out of sight while build mode shows what is in it.</summary>
+        public void HideLoad(bool hide)
+        {
+            if (load != null)
+            {
+                load.forceRenderingOff = hide;
+            }
+        }
+
         /// <summary>A pallet truck with a pallet on it, on the ground in front of whoever pushes it.</summary>
         private void ShowPallet(bool on)
         {

@@ -41,8 +41,27 @@ namespace CityGame.Housing
             Vector2 eye = new Vector2(from.x, from.z);
             Vector2 way = new Vector2(along.x, along.z);
             Bounds room = spot.inside;
+            float best = Mathf.Min(WallAhead(spot, from, along, out Vector2 side), 30f);
+            Vector2 across = new Vector2(side.y, -side.x);
+            Vector2 hit = eye + way * best;
+            float shift = Vector2.Dot(hit, across);
+            hit += across * (Round(shift, snap) - shift);
+            Vector2 middle = hit + side * d.depth * 0.5f;
+            float low = from.y + along.y * best - d.height * 0.5f;
+            low = snap ? Mathf.Round(low * 10f) * 0.1f : low;
+            low = Mathf.Clamp(low, 0f, Mathf.Max(0f, room.max.y - d.height));
+            turn = (Mathf.RoundToInt(Mathf.Atan2(side.x, side.y) * Mathf.Rad2Deg / TurnStep) * TurnStep + 360) % 360;
+            return new Vector3(Steps(middle.x) * Step, Steps(low) * Step, Steps(middle.y) * Step);
+        }
+
+        /// <summary>How far away the nearest wall in sight is, and the way it looks. Very far when somebody looks straight down.</summary>
+        private static float WallAhead(HomeSpot spot, Vector3 from, Vector3 along, out Vector2 side)
+        {
+            Vector2 eye = new Vector2(from.x, from.z);
+            Vector2 way = new Vector2(along.x, along.z);
+            Bounds room = spot.inside;
             float best = float.MaxValue;
-            Vector2 side = Vector2.up;
+            side = Vector2.up;
             // The walls around the home, from the inside.
             if (Mathf.Abs(way.x) > 0.001f)
             {
@@ -72,17 +91,7 @@ namespace CityGame.Housing
                     }
                 }
             }
-            best = Mathf.Min(best, 30f);
-            Vector2 across = new Vector2(side.y, -side.x);
-            Vector2 hit = eye + way * best;
-            float shift = Vector2.Dot(hit, across);
-            hit += across * (Round(shift, snap) - shift);
-            Vector2 middle = hit + side * d.depth * 0.5f;
-            float low = from.y + along.y * best - d.height * 0.5f;
-            low = snap ? Mathf.Round(low * 10f) * 0.1f : low;
-            low = Mathf.Clamp(low, 0f, Mathf.Max(0f, room.max.y - d.height));
-            turn = (Mathf.RoundToInt(Mathf.Atan2(side.x, side.y) * Mathf.Rad2Deg / TurnStep) * TurnStep + 360) % 360;
-            return new Vector3(Steps(middle.x) * Step, Steps(low) * Step, Steps(middle.y) * Step);
+            return best;
         }
 
         /// <summary>The nearest top or shelf on the line of sight.</summary>

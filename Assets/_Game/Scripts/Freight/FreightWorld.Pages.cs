@@ -157,7 +157,9 @@ namespace CityGame.Freight
                 case "empty": return Empty(player, StoreFor(player));
                 case "down": return PutDown(player);
                 case "open": return OpenUp(player);
-                case "unpack": return life.Housing.Unpack(player);
+                case "unpack":
+                    life.GoTo(string.Empty);
+                    return life.Housing.Build(player.client, true);
                 case "cargo":
                 case "pack":
                 case "deliveries": return Go(act);

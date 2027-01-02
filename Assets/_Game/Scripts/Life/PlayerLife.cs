@@ -121,6 +121,12 @@ namespace CityGame.Life
             Ride();
         }
 
+        /// <summary>The crate in the own arms out of sight: build mode shows what is in it.</summary>
+        public void HideLoad(bool hide)
+        {
+            held?.HideLoad(hide);
+        }
+
         /// <summary>Into a hospital bed and out of it, on every computer.</summary>
         private void Bed()
         {

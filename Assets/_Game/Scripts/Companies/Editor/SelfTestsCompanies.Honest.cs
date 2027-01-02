@@ -92,6 +92,7 @@ namespace CityGame.Companies.EditorTools
             // What a closed company has is for the people that it owes.
             all.CloseDown(c, "test");
             Check(LooseCrates.Of(rig, c) == 0 && all.Lots.Count == 1 && all.Lots[0].amount == 5 && ann != null, "the crates of a closed company go to the auction at once");
+            Check(LooseCrates.OfPerson(rig, 1, FittingItem.Of(FittingKind.Shelf)) == 1 && LooseCrates.OfPerson(rig, 1, FittingItem.Of(FittingKind.Register)) == 1, "its shelf and register go to the owner");
         }
 
         private static void WhoMayWhat()

@@ -46,7 +46,7 @@ namespace CityGame.Housing.EditorTools
             Check(c.Has(FittingKind.Showroom, true) && c.Has(FittingKind.Register, true) && !c.Has(FittingKind.Shelf, false), "a furniture company starts with a showroom place and a register: " + no);
             foreach (FittingKind kind in new[] { FittingKind.Workbench, FittingKind.Crate })
             {
-                no = all.BuyFitting(ann, c, kind);
+                no = all.TestBuy(ann, c, kind);
                 Fitting f = c.fittings.FindLast(o => o.kind == kind);
                 float x = 0f;
                 float z = -5f;
@@ -193,8 +193,8 @@ namespace CityGame.Housing.EditorTools
 
             GoIn(r, Bob, home);
             HomePiece shown = null;
-            r.World.PlacingWanted += (who, p) => shown = p;
-            answer = r.rig.Choose(Bob, "furnish:" + home, "Put down the");
+            r.World.HeldChanged += (who, p, crate, kind) => shown = p;
+            answer = r.World.Build(Bob, true);
             Home h = r.World.Look(home);
             Check(shown != null && shown.id == -box.id && h.pieces.Count == 0 && life.Freight.CarriedBy(2) == box, "the screen shows the chair, and the box is still in the arms: " + answer);
             HomeFloor.Find(h.Spot, h.pieces, FurnitureBook.Of("f_chair"), 0, out float x, out float z);
@@ -202,6 +202,7 @@ namespace CityGame.Housing.EditorTools
             Check(r.World.Place(Bob, -box.id, x, z, 0) == null && h.pieces.Count == 1 && h.pieces[0].item == "f_chair.2" && h.pieces[0].state == PieceState.Placed && CratesNow(r) == 0, "at home the box becomes a chair, once");
             r.World.Place(Bob, -box.id, x, z, 0);
             Check(h.pieces.Count == 1, "placing twice gives nothing");
+            r.World.Build(Bob, false);
 
             InHall(r, Bob, c, FittingKind.Showroom);
             bob = r.Bank(Bob);
@@ -290,9 +291,7 @@ namespace CityGame.Housing.EditorTools
             Take(r, Bob, home, "Rent this home");
             Home h = r.World.Look(home);
             HomePiece p = PutDown(r, Bob, home, "f_dresser");
-            Check(!r.rig.Read(Bob, "own:" + p.id).Contains("take it along"), "a closet that stands is packed first");
-            r.rig.Choose(Bob, "own:" + p.id, "Pack it");
-            string answer = r.rig.Choose(Bob, "own:" + p.id, "Pick up the box");
+            string answer = r.World.PackIn(Bob, p.id);
             Crate box = life.Freight.CarriedBy(2);
             Check(h.pieces.Count == 0 && box != null && box.item == "f_dresser", "furniture goes along in its box: " + answer);
             r.rig.places[Bob] = new Vector3(2000f, 0f, 2000f);
@@ -309,12 +308,12 @@ namespace CityGame.Housing.EditorTools
             life.Freight.PutDown(life.Player(Cor));
             r.rig.now = r.rig.now.AddHours(life.config.freight.free_hours + 1f);
             r.rig.Pass(7f);
-            Check(CratesNow(r) == 1 && life.Freight.IsFree(box), "what is left on the street stays there, for everybody");
+            Check(life.Freight.Find(box.id) == box && box.item == "f_dresser" && life.Freight.IsFree(box), "what is left on the street stays there, for everybody");
 
             HomePiece full = PutDown(r, Bob, home, "f_dresser");
             r.rig.Give(Bob, "apple", 3);
             r.rig.Choose(Bob, "piece:" + full.id, "Put in 3");
-            r.rig.Choose(Bob, "own:" + full.id, "Pack it");
+            r.World.PackIn(Bob, full.id);
             Crate heavy = life.Freight.CarriedBy(2);
             Check(heavy != null && heavy.piece == full.id && full.HasThings && h.pieces.Count == 0, "a dresser goes along with what is in it");
             HomeFloor.Find(h.Spot, h.pieces, FurnitureBook.Of("f_dresser"), 0, out float x, out float z);

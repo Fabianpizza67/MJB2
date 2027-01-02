@@ -70,7 +70,7 @@ namespace CityGame.World.EditorTools
             string[] goods = { "apple", "milk", "sandwich", "cheese", "bread_roll", "water" };
             for (int i = 0; i < 3; i++)
             {
-                all.BuyFitting(me, c, FittingKind.Shelf);
+                all.TestBuy(me, c, FittingKind.Shelf);
             }
             foreach (Fitting f in c.fittings)
             {

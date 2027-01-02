@@ -73,7 +73,7 @@ namespace CityGame.Characters
             {
                 return;
             }
-            string refusal = ServerSit(seatId);
+            string refusal = CityGame.Life.LifeWorld.Current.Player(sender)?.building > 0 ? CityGame.Life.LifeWorld.InBuildMode : ServerSit(seatId);
             if (refusal != null)
             {
                 PlayerMessages.Send(OwnerClientId, refusal);

@@ -54,7 +54,7 @@ namespace CityGame.Life.EditorTools
             await GoTo(b.World(new Vector3(b.door, 0f, -1.4f)) + Vector3.up * 0.1f, b.yaw + 180f);
             foreach (FittingKind kind in new[] { FittingKind.Worktop, FittingKind.Oven, FittingKind.Stove, FittingKind.Fridge, FittingKind.Table, FittingKind.Table })
             {
-                all.BuyFitting(Mine, c, kind);
+                all.TestBuy(Mine, c, kind);
                 Fitting f = c.fittings.FindLast(o => o.kind == kind);
                 float x = kind == FittingKind.Table ? -1f : 2.5f;
                 float z = kind == FittingKind.Table ? -4f : -9f;
@@ -189,7 +189,7 @@ namespace CityGame.Life.EditorTools
             DayNightCycle.Instance.ServerSetHours(12f);
             IslandBuilding b = ShopFloor.Of(TestShop);
             await GoTo(b.World(new Vector3(b.door, 0f, -1.4f)) + Vector3.up * 0.1f, b.yaw + 180f);
-            all.BuyFitting(Mine, c, FittingKind.Crate);
+            all.TestBuy(Mine, c, FittingKind.Crate);
             Fitting crate = c.fittings.Find(f => f.kind == FittingKind.Crate);
             float x = 0f;
             float z = -4f;

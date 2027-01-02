@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using CityGame.Characters;
+using CityGame.Housing;
 using CityGame.Life;
 using Unity.Netcode;
 
@@ -12,7 +13,7 @@ namespace CityGame.Companies
         public long[] ids;
         public byte[] kinds;
 
-        /// <summary>In steps of the floor grid.</summary>
+        /// <summary>In centimetres, and the turn in steps of HomeFloor.TurnStep.</summary>
         public short[] x;
         public short[] z;
         public byte[] turns;
@@ -70,9 +71,9 @@ namespace CityGame.Companies
                 Fitting f = placed[i];
                 view.ids[i] = f.id;
                 view.kinds[i] = (byte)f.kind;
-                view.x[i] = Steps(f.x);
-                view.z[i] = Steps(f.z);
-                view.turns[i] = (byte)(f.turn / 90);
+                view.x[i] = HomeFloor.Steps(f.x);
+                view.z[i] = HomeFloor.Steps(f.z);
+                view.turns[i] = (byte)(f.turn / HomeFloor.TurnStep);
                 if (f.kind == FittingKind.Table)
                 {
                     ItemDef dish = Items.Find(f.dish);
@@ -98,11 +99,6 @@ namespace CityGame.Companies
             return view;
         }
 
-        public static short Steps(float metres)
-        {
-            return (short)System.Math.Round(metres / ShopFloor.Grid);
-        }
-
         /// <summary>The same fittings again, on the computer of a player.</summary>
         public List<Fitting> Fittings()
         {
@@ -113,7 +109,7 @@ namespace CityGame.Companies
             {
                 Fitting f = new Fitting
                 {
-                    id = ids[i], kind = (FittingKind)kinds[i], x = x[i] * ShopFloor.Grid, z = z[i] * ShopFloor.Grid, turn = turns[i] * 90, placed = true
+                    id = ids[i], kind = (FittingKind)kinds[i], x = x[i] * HomeFloor.Step, z = z[i] * HomeFloor.Step, turn = turns[i] * HomeFloor.TurnStep, placed = true
                 };
                 if (f.kind == FittingKind.Table)
                 {

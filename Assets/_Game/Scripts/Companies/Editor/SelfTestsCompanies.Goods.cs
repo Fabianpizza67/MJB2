@@ -51,7 +51,7 @@ namespace CityGame.Companies.EditorTools
             Check(bob.MarkAt(slot) == joined, "a customer gets it as old as it is");
 
             // Storage crate and back to the shelf.
-            all.BuyFitting(rig.life.Player(Ann), c, FittingKind.Crate);
+            all.TestBuy(rig.life.Player(Ann), c, FittingKind.Crate);
             Fitting crate = Of(c, FittingKind.Crate);
             crate.placed = true;
             LifeChange change = new LifeChange();

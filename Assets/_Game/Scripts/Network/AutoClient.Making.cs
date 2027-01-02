@@ -18,6 +18,7 @@ using CityGame.World.Interiors;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 
 namespace CityGame.Network
 {
@@ -80,7 +81,22 @@ namespace CityGame.Network
                 {
                     InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
                     yield return PressEnter((Key)System.Enum.Parse(typeof(Key), words[1]));
-                    Say("key " + words[1] + ": placing " + HomePlacing.Active + ", '" + GameMessages.Last + "'");
+                    Say("key " + words[1] + ": build " + BuildMode.TestState() + ", '" + GameMessages.Last + "'");
+                    break;
+                }
+                case "pad":
+                {
+                    // pad buttonEast presses a button of a controller.
+                    InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+                    Gamepad pad = InputSystem.AddDevice<Gamepad>();
+                    yield return null;
+                    InputSystem.QueueStateEvent(pad, new GamepadState((GamepadButton)System.Enum.Parse(typeof(GamepadButton), words[1])));
+                    yield return null;
+                    yield return null;
+                    InputSystem.QueueStateEvent(pad, new GamepadState());
+                    yield return new WaitForSecondsRealtime(0.8f);
+                    InputSystem.RemoveDevice(pad);
+                    Say("pad " + words[1] + ": build " + BuildMode.TestState() + ", '" + GameMessages.Last + "'");
                     break;
                 }
                 case "facepiece":

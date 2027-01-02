@@ -96,13 +96,13 @@ namespace CityGame.Companies.EditorTools
             all.PutIn(rig.life.Player(Ann), c, 2500);
             Check(c.premises.unpaidDays == 1 && wallet.GetBank(c.Account) == 500, "money pays whole days");
             Midnight(rig, 3);
-            Check(c.premises == null && all.At(Shop) == null && LooseCrates.Of(rig, c, "milk") == 5 && c.fittings.Count == 2 && !c.fittings[0].placed, "days without the server count, and at three the building is free again");
-            CityGame.Freight.Crate milk = LooseCrates.Standing(rig, c)[0];
+            Check(c.premises == null && all.At(Shop) == null && LooseCrates.Of(rig, c, "milk") == 5 && c.fittings.Count == 0 && LooseCrates.Of(rig, c, FittingItem.Of(FittingKind.Shelf)) == 1 && LooseCrates.Of(rig, c, FittingItem.Of(FittingKind.Register)) == 1, "days without the server count, and at three the building is free again");
+            CityGame.Freight.Crate milk = LooseCrates.Standing(rig, c).Find(x => x.item == "milk");
             rig.places[Ann] = rig.places[Bob] = milk.at;
-            Check(LooseCrates.Standing(rig, c).Count == 1 && (milk.at - rig.life.Freight.DoorOf(1L).Place).magnitude < 12f, "its goods stand in a crate at the front door of the owner");
-            Check(rig.life.Freight.Grab(rig.life.Player(Bob), milk.id, 99).Contains("not yours") && rig.life.Freight.Grab(rig.life.Player(Ann), milk.id, 99).Contains("pockets") && rig.Count(Ann, "milk") == 5 && LooseCrates.Of(rig, c) == 0, "only she takes them out, once");
+            Check(LooseCrates.Standing(rig, c).Count == 3 && (milk.at - rig.life.Freight.DoorOf(1L).Place).magnitude < 12f, "its goods stand in a crate at the front door of the owner");
+            Check(rig.life.Freight.Grab(rig.life.Player(Bob), milk.id, 99).Contains("not yours") && rig.life.Freight.Grab(rig.life.Player(Ann), milk.id, 99).Contains("pockets") && rig.Count(Ann, "milk") == 5 && LooseCrates.Of(rig, c, "milk") == 0, "only she takes them out, once");
             rig.desk = DeskKind.CompanyDesk;
-            Check(all.Rent(rig.life.Player(Ann), c, Shop) == null && c.fittings.Count == 2 && c.fittings[0].placed && c.fittings[1].placed, "renting again uses the same shelf and register");
+            Check(all.Rent(rig.life.Player(Ann), c, Shop) == null && c.fittings.Count == 0 && LooseCrates.Of(rig, c) == 2, "renting again gives no second shelf and register: they are in the crates");
             LifeRig next = new LifeRig(null, new StoreReplay(rig).data);
             next.life.Companies.Hour = () => 12f;
             next.now = rig.now.AddDays(2);

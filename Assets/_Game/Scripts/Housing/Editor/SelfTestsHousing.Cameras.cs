@@ -138,7 +138,7 @@ namespace CityGame.Housing.EditorTools
             HomeFill.Find(h.Spot, h.pieces, FurnitureBook.Of("f_camera"), out Vector3 at, out int turn);
             answer = r.World.Place(Ann, many.id, at.x, at.y, at.z, turn);
             Check(answer != null && answer.StartsWith("At most 4 cameras", System.StringComparison.Ordinal), "a limit on cameras in one home: " + answer);
-            r.rig.Choose(Ann, "own:" + camera.id, "Pack it");
+            r.World.PackIn(Ann, camera.id);
             Check(r.World.Piece(camera.id) == null && screen.link == 0, "a camera that leaves the home is forgotten: " + screen.link);
 
             CameraFeeds.Limits low = CameraFeeds.LimitsOf(GraphicsPreset.Low);

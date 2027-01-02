@@ -4261,3 +4261,25 @@ Real crates, deliveries at the door, build mode. Made while unattended.
 - A switch in the menu of the furniture store: **"Load what I buy into my vehicle outside"**. With it on, the page says which vehicle and how full it is, and buying has an extra choice "straight into ...". The other ways to buy stay.
 - **Which vehicle**: the closest one that you have a key of (your own, or of your company), that stands still within 45 metres of the door and has room. It may be locked: you have the key.
 - No extra price. Without a vehicle or without room nothing is sold that way. Only in this store, not at the harbour or in shops of players.
+
+### Part 5 - Build mode
+- **B starts and stops it**, in your own home and in the building of a company that you run. B also throws what is in your hand: everywhere else it still does that. On a controller it is the button for going back (also the one for throwing).
+- **The phone pages for moving, packing and painting are gone.** The pages in the Homes and Company app only say how much stands there and which key to press. The key C still opens the settings of a television, a camera, a picture or a moving box.
+- **Four tools on a bar at the bottom**: place and move, back in a crate, colours, copy colours. The same keys as the pockets (1 to 4), or one key for the next tool. Undo, snap and stop are on the same bar. The bar shows the buttons of a controller when somebody uses one.
+- **Holding a crate with furniture or a shop thing shows the real piece** where you look, without choosing anything. The crate in your arms is out of sight meanwhile.
+- **Snapping is one calculation for furniture and shop things**: a wall close by turns the back to it, sides go exactly against walls and other things, edges come in one line. It never goes through a wall. Nothing is moved further than half its own size and half a metre from where you look.
+- **A new piece keeps its front to you** until you turn it by hand or it meets a wall.
+- **Precise**: the arrow keys move one centimetre (also up and down on a wall) and then it stays there until you look clearly elsewhere. R turns an eighth, with snap off 5 degrees; the mouse wheel 15 or 5 degrees. Shop things now also stand to the centimetre and in any turn of 5 degrees (it was a grid of 25 centimetres and quarter turns).
+- **The preview says the same as the server**, also about people who stand there and crates that are in the way. The server checks everything again.
+- **Small things** stand on tables, shelves and worktops and not over the edge.
+- **Undo** goes 40 steps back, until you stop building. It follows the same rules as doing it. Packing can be undone while that crate is in your arms. Undoing a colour gives the old colour, not the money.
+- **Copying colours** costs the same as choosing them, and nothing when it looks like that already.
+- **While you build, nothing there can be used**: closets, kitchens, tills, lamps, chairs and beds. Doors open. Other people in the room can use everything.
+- **Going out, being caught or losing the home ends it**, within a second.
+- **Shelves, registers, racks, tables and mannequins of shops are crates now.** Buying one puts a crate outside the door. Picking one up puts it in your arms; it has to be empty. What lay "picked up" in a company becomes crates at the door, in the same single step as the other storage. The limit of 60 is gone; what can stand in one building is as it was.
+- **The sign still hangs at once**, and the market stall is as it was.
+- **Leaving a building** puts its fittings in crates at the door of the owner. Renting again gives no second free set when those crates are still there. A bankrupt company does not sell them in the auction, because they are worth nothing there: they go to the owner. The crate buyer pays nothing for them, so the free first set cannot be turned into money.
+
+### Finish
+- **Protocol 36, migration 048.** The published number stays 33: that changes when this is published.
+- **The change of storage into crates was tried on a scratch database** with something in every old storage. It is an automatic test now (group Store).

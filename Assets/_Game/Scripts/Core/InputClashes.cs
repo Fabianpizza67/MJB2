@@ -9,11 +9,13 @@ namespace CityGame.Core
     /// </summary>
     public static class InputClashes
     {
-        public static readonly string[] Contexts = { "On foot", "In a car", "Phone", "Character creator" };
+        public static readonly string[] Contexts = { "On foot", "In a car", "Phone", "Character creator", "Build mode" };
 
         private static readonly string[] WalkingCarActions = { "Lock", "RepairKit", "WheelDebug", "Telemetry", "CopyWheelReport" };
         private static readonly string[] SeatedPlayerActions = { "Look", "EnterExit", "PushToTalk", "PlayerMenu", "VoiceDiagnostics", "Radio" };
         private static readonly string[] PhoneInHand = { "OpenPhone", "UseMouse" };
+        private static readonly string[] PlacingOnFoot = { "Build", "Change" };
+        private static readonly string[] PlayerWhoBuilds = { "Move", "Look", "Jump", "Sprint", "Interact", "DropItem", "Pocket1", "Pocket2", "Pocket3", "Pocket4" };
 
         /// <summary>Whether an action listens in a context.</summary>
         public static bool Listens(InputAction action, int context)
@@ -26,9 +28,10 @@ namespace CityGame.Core
             }
             switch (context)
             {
-                case 0: return map == "Player" || map == "Vehicle" && Has(WalkingCarActions, name) || map == "Phone" && Has(PhoneInHand, name);
+                case 0: return map == "Player" || map == "Vehicle" && Has(WalkingCarActions, name) || map == "Phone" && Has(PhoneInHand, name) || map == "Placing" && Has(PlacingOnFoot, name);
                 case 1: return map == "Vehicle" || map == "Player" && Has(SeatedPlayerActions, name) || map == "Phone" && Has(PhoneInHand, name);
                 case 2: return map == "Phone";
+                case 4: return map == "Placing" && name != "Change" || map == "Player" && Has(PlayerWhoBuilds, name);
                 default: return map == "Character";
             }
         }
@@ -78,6 +81,12 @@ namespace CityGame.Core
             // While driving these two controller buttons shift; the passenger and somebody on foot lock with the one, and with the phone out
             // the other is for the phone.
             if (Pair(a, b, "Lock", "ShiftUp") || Pair(a, b, "UseMouse", "ShiftDown"))
+            {
+                return true;
+            }
+            // In a home or business of your own the key starts build mode, anywhere else it throws. On a controller one button goes back, and out when there
+            // is nothing to go back from; and moving a thing a little goes before putting the crate down.
+            if (Pair(a, b, "Build", "Throw") || Pair(a, b, "Build", "Cancel") || Pair(a, b, "NudgeBack", "DropItem"))
             {
                 return true;
             }

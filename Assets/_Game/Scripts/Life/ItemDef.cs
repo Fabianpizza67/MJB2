@@ -131,6 +131,7 @@ namespace CityGame.Life
             int more = made.Count;
             AddFurniture(made, designs, FurnitureBook.Early, designs.Length);
             AddStars(made, more);
+            CityGame.Companies.FittingItem.AddTo(made);
             all = made.ToArray();
             byId = new Dictionary<string, ItemDef>(StringComparer.Ordinal);
             for (int i = 0; i < all.Length; i++)

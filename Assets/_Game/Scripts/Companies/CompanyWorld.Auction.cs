@@ -149,6 +149,7 @@ namespace CityGame.Companies
         {
             LifeChange change = new LifeChange();
             SortedDictionary<string, Pile> piles = new SortedDictionary<string, Pile>(StringComparer.Ordinal);
+            life.Freight.ToPerson(change, c.id, c.owner, true);
             List<CityGame.Freight.Crate> crates = life.Freight.Collected(change, c.id);
             for (int i = 0; i < crates.Count; i++)
             {

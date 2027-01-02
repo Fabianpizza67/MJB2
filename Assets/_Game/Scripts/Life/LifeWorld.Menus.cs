@@ -54,7 +54,7 @@ namespace CityGame.Life
                 no = "Not now.";
                 return null;
             }
-            no = menu.check?.Invoke(player, rest);
+            no = WhyBuilding(player, kind) ?? menu.check?.Invoke(player, rest);
             if (no != null)
             {
                 return null;
@@ -64,6 +64,14 @@ namespace CityGame.Life
             page.serial = ++player.pageSerial;
             player.page = key;
             return page;
+        }
+
+        public const string InBuildMode = "Leave build mode first: press {Placing/Build}.";
+
+        /// <summary>Closets, kitchens and shelves stay shut for who is moving them around.</summary>
+        private static string WhyBuilding(LifePlayer player, string menu)
+        {
+            return player.building != 0 && CityGame.Housing.HousingWorld.IsUse(menu) ? InBuildMode : null;
         }
 
         /// <summary>Somebody chose something on the page they saw last. Null with a reason when nothing is to be shown any more.</summary>
@@ -78,7 +86,7 @@ namespace CityGame.Life
             }
             string kind = KindOf(key, out string rest);
             Menu menu = menus[kind];
-            answer = menu.check?.Invoke(player, rest);
+            answer = WhyBuilding(player, kind) ?? menu.check?.Invoke(player, rest);
             if (answer != null)
             {
                 return null;

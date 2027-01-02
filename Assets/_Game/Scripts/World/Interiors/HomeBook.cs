@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using CityGame.Companies;
+using CityGame.Housing;
 using CityGame.World.Island;
 using UnityEngine;
 
@@ -39,6 +40,17 @@ namespace CityGame.World.Interiors
 
         /// <summary>For the room of a company: the shelves, registers and ovens that stand in it, which furniture has to leave free.</summary>
         public IReadOnlyList<Fitting> fittings;
+
+        /// <summary>The crates that stand in it, only while somebody looks for a place for something. Null otherwise.</summary>
+        public List<StandingCrate> crates;
+    }
+
+    /// <summary>A crate on the floor of a room, in the space of the building.</summary>
+    public struct StandingCrate
+    {
+        public FloorBox box;
+        public float low;
+        public float high;
     }
 
     /// <summary>

@@ -47,7 +47,7 @@ namespace CityGame.Life.UI
             float height = Screen.height / scale;
             DrawNeed(new Rect(18f, height - 42f, 28f, 28f), "food", LifeClient.Needs.hunger);
             DrawNeed(new Rect(54f, height - 42f, 28f, 28f), "drop", LifeClient.Needs.thirst);
-            if (!UiFocus.IsOpen && controls != null && controls.OnFoot)
+            if (!UiFocus.IsOpen && controls != null && controls.OnFoot && !Housing.UI.BuildMode.Active)
             {
                 DrawPockets(width, height);
             }

@@ -11,12 +11,7 @@ namespace CityGame.Companies
     /// <summary>Buying shelves, registers, crates and a sign at the locksmith, putting them in the shop, and copies of the shop key.</summary>
     public sealed partial class CompanyWorld
     {
-        /// <summary>The most fittings a company can own, also the ones that are not placed.</summary>
-        private const int MostFittings = 60;
         private const int MostKeys = 12;
-
-        /// <summary>Somebody wants to put a fitting somewhere: their screen shows where it would stand.</summary>
-        public event Action<ulong, Company, Fitting> PlacingWanted;
 
         private void AddFittingMenus()
         {
@@ -67,7 +62,7 @@ namespace CityGame.Companies
                 }
                 return page;
             }
-            page.text = "For " + c.name + ". Paid from its account (" + Money.Format(Funds(c)) + "), or by you when that has too little. Delivered to the shop at once: put it in its place there.";
+            page.text = "For " + c.name + ". Paid from its account (" + Money.Format(Funds(c)) + "), or by you when that has too little. It is delivered in a crate outside the shop: pick it up, go inside and press {Placing/Build}.";
             if (c.May(player.owner, Rights.Manage))
             {
                 for (FittingKind kind = FittingKind.Shelf; kind <= ShopFloor.Last; kind++)
@@ -170,9 +165,9 @@ namespace CityGame.Companies
             {
                 return "You may not buy things for " + c.name + ".";
             }
-            if (c.fittings.Count >= MostFittings || kind == FittingKind.Sign && c.Has(kind, false))
+            if (kind == FittingKind.Sign && c.Has(kind, false))
             {
-                return kind == FittingKind.Sign ? "You already have a sign." : "You have enough of these.";
+                return "You already have a sign.";
             }
             LifeChange change = new LifeChange();
             string what = "Hardware: " + ShopFloor.NameOf(kind).ToLowerInvariant();
@@ -183,16 +178,25 @@ namespace CityGame.Companies
             {
                 return no;
             }
-            Fitting f = new Fitting { id = nextFitting++, kind = kind, places = new StockPlace[ShopFloor.PlacesOf(kind)], placed = kind == FittingKind.Sign && c.premises != null };
-            c.fittings.Add(f);
-            WriteFitting(change, c, f);
+            CityGame.Freight.CrateDoor door = life.Freight.DoorOf(c);
+            Fitting f = null;
+            if (FittingItem.Of(kind) == null)
+            {
+                f = new Fitting { id = nextFitting++, kind = kind, places = new StockPlace[ShopFloor.PlacesOf(kind)], placed = c.premises != null };
+                c.fittings.Add(f);
+                WriteFitting(change, c, f);
+            }
+            else
+            {
+                life.Freight.Deliver(change, door, c.id, 0, FittingItem.Of(kind), 1, 0, true);
+            }
             Book(change, c, "fitting", company ? -PriceOf(kind) : 0, 0, player.owner, ShopFloor.NameOf(kind) + (company ? string.Empty : ", paid by " + life.NameOf(player.owner)));
             life.Store(change);
-            if (f.placed)
+            if (f != null && f.placed)
             {
                 Fronted(c.premises.building);
             }
-            return kind == FittingKind.Sign ? "The sign hangs above your shop." : "Bought. In the shop, use the register or the Company app to put it in its place.";
+            return f != null ? "The sign hangs above your shop." : "Bought. It stands in a crate outside " + door.name + ".";
         }
 
         private string CopyKey(LifePlayer player, Company c)
@@ -267,141 +271,35 @@ namespace CityGame.Companies
             return !InShop(player.client, c) ? "Do this inside the shop." : life.Blocked(player.client);
         }
 
+        /// <summary>How many things stand in the shop. Moving them is done in build mode, in the shop itself.</summary>
         private MenuPage FitPage(LifePlayer player, string arg)
         {
             Company c = FromArg(arg);
-            int placed = 0;
             MenuPage page = new MenuPage { title = "Fittings of " + c.name };
+            SortedDictionary<string, int> kinds = new SortedDictionary<string, int>(StringComparer.Ordinal);
+            int placed = 0;
             for (int i = 0; i < c.fittings.Count; i++)
             {
-                Fitting f = c.fittings[i];
-                if (!ShopFloor.Stands(f.kind))
+                if (c.fittings[i].placed && ShopFloor.Stands(c.fittings[i].kind))
                 {
-                    continue;
-                }
-                placed += f.placed ? 1 : 0;
-                page.Button((f.placed ? "Move: " : "Put down: ") + ShopFloor.NameOf(f.kind).ToLowerInvariant() + (f.placed ? " (" + Where(ShopFloor.Of(c.premises.building), f) + ")" : string.Empty), "place " + f.id);
-                if (f.placed)
-                {
-                    page.Button("Pick up the same one", "up " + f.id);
+                    placed++;
+                    string name = ShopFloor.NameOf(c.fittings[i].kind);
+                    kinds.TryGetValue(name, out int n);
+                    kinds[name] = n + 1;
                 }
             }
-            page.text = placed + " of at most " + ShopFloor.Most(ShopFloor.Of(c.premises.building)) + " stand in the shop. More are sold at the locksmith in Lindenkade.";
-            return page;
-        }
-
-        private static string Where(IslandBuilding b, Fitting f)
-        {
-            Rect room = ShopFloor.Room(b);
-            return (f.z > room.center.y ? "front" : "back") + (f.x < b.door ? " left" : " right");
+            page.text = placed + " of at most " + ShopFloor.Most(ShopFloor.Of(c.premises.building)) + " stand in the shop. More are sold at the locksmith in Lindenkade, in crates.\nTo place, move or pack something: press {Placing/Build} in the shop.";
+            foreach (KeyValuePair<string, int> pair in kinds)
+            {
+                page.Line(pair.Value + " x " + pair.Key.ToLowerInvariant());
+            }
+            return page.Button("Back", "go co:" + c.id);
         }
 
         private string FitAct(LifePlayer player, string arg, string act, string typed)
         {
-            Company c = FromArg(arg);
-            Fitting f = Chosen(c, act, "place ") ?? Chosen(c, act, "up ");
-            if (f == null || !ShopFloor.Stands(f.kind))
-            {
-                return null;
-            }
-            if (act.StartsWith("up ", StringComparison.Ordinal))
-            {
-                return PickUp(player, c, f);
-            }
-            life.GoTo(string.Empty);
-            PlacingWanted?.Invoke(player.client, c, f);
-            return "Choose a place on the floor.";
-        }
-
-        private static Fitting Chosen(Company c, string act, string verb)
-        {
-            return act.StartsWith(verb, StringComparison.Ordinal) && IdOf(act.Substring(verb.Length), out long id) ? c.FittingOf(id) : null;
-        }
-
-        /// <summary>Puts a fitting somewhere, or moves one with all that is on it. Null when it was done.</summary>
-        public string Place(ulong client, long fitting, float x, float z, int turn)
-        {
-            LifePlayer player = life.Player(client);
-            Company c = null;
-            Fitting f = null;
-            foreach (Company o in companies.Values)
-            {
-                f = o.FittingOf(fitting);
-                if (f != null)
-                {
-                    c = o;
-                    break;
-                }
-            }
-            if (player == null || f == null || c.premises == null || !ShopFloor.Stands(f.kind))
-            {
-                return "That is not possible here.";
-            }
-            string no = MayFit(player, c.id.ToString());
-            IslandBuilding b = ShopFloor.Of(c.premises.building);
-            no = no ?? ShopFloor.WhyNot(b, c.fittings, f.kind, x, z, turn, f.id) ?? life.Housing.WhyNoFitting(c.premises.building, f.kind, x, z, turn);
-            if (no != null)
-            {
-                return no;
-            }
-            int placed = 0;
-            for (int i = 0; i < c.fittings.Count; i++)
-            {
-                placed += c.fittings[i].placed && c.fittings[i].kind != FittingKind.Sign ? 1 : 0;
-            }
-            if (!f.placed && placed >= ShopFloor.Most(b))
-            {
-                return "The shop is full: it has room for " + ShopFloor.Most(b) + " fittings.";
-            }
-            Rect foot = ShopFloor.Foot(f.kind, x, z, turn);
-            for (int i = 0; i < life.Players.Count; i++)
-            {
-                Vector3? at = life.Where(life.Players[i].client);
-                Vector3 p = at.HasValue ? b.Local(at.Value) : Vector3.one * 1000f;
-                if (p.x > foot.xMin - 0.3f && p.x < foot.xMax + 0.3f && p.z > foot.yMin - 0.3f && p.z < foot.yMax + 0.3f && Mathf.Abs(p.y) < 1.5f)
-                {
-                    return "Somebody is standing there.";
-                }
-            }
-            f.x = x;
-            f.z = z;
-            f.turn = turn;
-            f.placed = true;
-            LifeChange change = new LifeChange();
-            WriteFitting(change, c, f);
-            life.Store(change);
-            Floored(c);
-            Fronted(c.premises.building);
-            life.Housing.FittingsMoved(c.premises.building);
+            life.GoTo(act.StartsWith("go ", StringComparison.Ordinal) ? act.Substring(3) : string.Empty);
             return null;
-        }
-
-        public string PickUp(LifePlayer player, Company c, Fitting f)
-        {
-            if (!f.placed)
-            {
-                return "That one is not in the shop.";
-            }
-            if (!f.Empty)
-            {
-                return "Empty it first.";
-            }
-            EndVisits(v => v.company == c && v.stall == null);
-            f.placed = false;
-            LifeChange change = new LifeChange();
-            for (int i = 0; i < f.places.Length; i++)
-            {
-                if (f.places[i] != null)
-                {
-                    f.places[i] = null;
-                    WritePlace(change, f, i);
-                }
-            }
-            WriteFitting(change, c, f);
-            life.Store(change);
-            Floored(c);
-            Fronted(c.premises.building);
-            return ShopFloor.NameOf(f.kind) + " picked up. It waits here until you put it down again.";
         }
     }
 }

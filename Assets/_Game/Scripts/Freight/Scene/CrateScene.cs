@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using CityGame.Characters;
 using CityGame.Characters.Body;
 using CityGame.Life;
+using CityGame.World.Interiors;
 using UnityEngine;
 using UnityEngine.Rendering;
 using GraphicsSettings = CityGame.Settings.GraphicsSettings;
@@ -73,6 +74,19 @@ namespace CityGame.Freight.Scene
             }
             t.dirty = true;
             runner.reach = 0f;
+        }
+
+        /// <summary>The crates that stand in a room, in the space of its building.</summary>
+        public static void Inside(HomeSpot spot, List<StandingCrate> into)
+        {
+            into.Clear();
+            foreach (Spot s in Shown.Values)
+            {
+                if ((s.at - spot.building.Origin).sqrMagnitude < 3600f && HomeBook.Inside(spot, s.at + Vector3.up * 0.1f))
+                {
+                    into.Add(FreightWorld.Standing(spot, s.at, s.yaw, s.flat));
+                }
+            }
         }
 
         public static void Remove(long id)

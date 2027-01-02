@@ -161,7 +161,7 @@ namespace CityGame.Housing
             {
                 page.Button("Change your clothes", "go clothes:" + (HomeBook.IsStarter(p.number) ? "box" : p.id.ToString()));
             }
-            return OwnRow(player, p, page);
+            return page;
         }
 
         private string ThingsAct(LifePlayer player, string arg, string act)
