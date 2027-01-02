@@ -21,6 +21,7 @@ namespace CityGame.Life
         {
             new HelpPage { id = "foot", title = "Keys: on foot", fill = (life, page) => KeyRows(page, FootKeys) },
             new HelpPage { id = "drive", title = "Keys: cars, bikes and boats", fill = (life, page) => DriveKeys(page) },
+            new HelpPage { id = "devices", title = "Keyboard, controller and steering wheel", fill = (life, page) => HelpDevices(page) },
             new HelpPage { id = "menus", title = "Keys: phone and menus", fill = (life, page) => KeyRows(page, MenuKeys) },
             new HelpPage { id = "build", title = "Keys: building at home and in your company", fill = (life, page) => life.HelpBuild(page) },
             new HelpPage { id = "work", title = "Earning money: jobs", fill = (life, page) => life.HelpWork(page) },
@@ -38,6 +39,9 @@ namespace CityGame.Life
             new HelpPage { id = "tv", title = "Television: your own channel", fill = (life, page) => life.HelpTv(page) },
             new HelpPage { id = "health", title = "Health and the hospital", fill = (life, page) => life.HelpHealth(page) },
             new HelpPage { id = "cars", title = "Cars and licences", fill = (life, page) => life.HelpCars(page) },
+            new HelpPage { id = "gears", title = "Driving: gears and the clutch", fill = (life, page) => life.HelpGears(page) },
+            new HelpPage { id = "grip", title = "Driving: grip, sliding, ABS and traction control", fill = (life, page) => life.HelpGrip(page) },
+            new HelpPage { id = "tyres", title = "Driving: tyres", fill = (life, page) => life.HelpTyres(page) },
             new HelpPage { id = "fuel", title = "Fuel, repairs and towing", fill = (life, page) => life.HelpFuel(page) },
             new HelpPage { id = "police", title = "Police, crime and fines", fill = (life, page) => life.HelpPolice(page) }
         };
@@ -49,7 +53,7 @@ namespace CityGame.Life
             "Get in or out of a vehicle", "Player/EnterExit", "Pockets and backpack", "Player/Inventory", "Take or put away pocket 1", "Player/Pocket1", "Pocket 2", "Player/Pocket2",
             "Pocket 3", "Player/Pocket3", "Pocket 4", "Player/Pocket4", "Pocket 5", "Player/Pocket5", "Pocket 6", "Player/Pocket6", "Next thing in the hand", "Player/NextItem",
             "Give what you hold, or show your ID card", "Player/ShowItem", "Put down what you hold", "Player/DropItem", "Menu for the person or car in front of you", "Player/PersonMenu",
-            "Your keys, or the lock and bell of a door", "Player/HomeKeys", "Gestures", "Player/Emote", "Hands up", "Player/HandsUp", "Hit", "Player/Punch", "Block", "Player/Block",
+            "Your keys, or the lock and bell of a door (a controller also locks the car next to you)", "Player/HomeKeys", "Gestures", "Player/Emote", "Hands up", "Player/HandsUp", "Hit", "Player/Punch", "Block", "Player/Block",
             "Throw what you hold", "Player/Throw", "Reload", "Player/Reload", "Talk (push to talk)", "Player/PushToTalk", "Police radio (officers at work)", "Player/Radio",
             "Mute, block or report a player", "Player/PlayerMenu", "Check your microphone", "Player/VoiceDiagnostics"
         };

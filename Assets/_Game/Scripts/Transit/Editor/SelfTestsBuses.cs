@@ -51,6 +51,7 @@ namespace CityGame.Transit.EditorTools
 
         public static void Run()
         {
+            Brakes();
             Timetable();
             Pilot();
             InTheWay();
@@ -60,6 +61,51 @@ namespace CityGame.Transit.EditorTools
             Sounds();
             Trips();
             City();
+        }
+
+        /// <summary>A flat road that can be wet.</summary>
+        private sealed class WetRoad : IRideWorld
+        {
+            public float Wet { get; set; }
+
+            public bool Ground(Vector3 from, float length, out float height)
+            {
+                height = 0f;
+                return from.y >= 0f && from.y <= length;
+            }
+
+            public bool Free(in RideState at, RideSpec spec)
+            {
+                return true;
+            }
+        }
+
+        /// <summary>A player at the wheel: metres to a stop from full speed, and the circle it makes, dry and wet.</summary>
+        private static void Brakes()
+        {
+            float[] stops = new float[2];
+            float[] turned = new float[2];
+            for (int wet = 0; wet < 2; wet++)
+            {
+                WetRoad road = new WetRoad { Wet = wet };
+                RideState s = new RideState { speed = BusBody.Spec.topSpeed };
+                for (int i = 0; i < 600 && s.speed > 0f; i++)
+                {
+                    RideMotion.Move(ref s, BusBody.Spec, new RideCommand { brake = true }, road);
+                }
+                stops[wet] = s.z;
+                s = new RideState { speed = BusBody.Spec.topSpeed };
+                float before = 0f;
+                for (int i = 0; i < 60; i++)
+                {
+                    RideMotion.Move(ref s, BusBody.Spec, new RideCommand { turn = 1f, brake = i >= 30 }, road);
+                    turned[wet] += Mathf.Abs(Mathf.DeltaAngle(before, s.yaw));
+                    before = s.yaw;
+                }
+            }
+            Debug.Log("REALISM bus: " + stops[0].ToString("0.0") + " m from 55 km/h on a dry road, " + stops[1].ToString("0.0") + " m on a wet one; turned " + turned[0].ToString("0") + " and " + turned[1].ToString("0") + " degrees");
+            Check(stops[0] > 15f && stops[0] < 30f && stops[1] > stops[0] * 1.3f && stops[1] < stops[0] * 1.7f, "the bus needs more metres on a wet road (" + stops[0].ToString("0.0") + " and " + stops[1].ToString("0.0") + ")");
+            Check(turned[1] < turned[0], "and braking in a bend it turns less when it is wet (" + turned[0].ToString("0") + " and " + turned[1].ToString("0") + " degrees)");
         }
 
         private static void Timetable()

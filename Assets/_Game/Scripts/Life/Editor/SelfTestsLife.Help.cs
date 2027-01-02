@@ -21,7 +21,7 @@ namespace CityGame.Life.EditorTools
             rig.Join(Ann, Bob, Cor);
             string home = rig.Read(Ann, "welcome");
             Check(home.Contains("How it works") && home.Contains("Food and water"), "the first page has the other pages");
-            string[] pages = { "foot", "drive", "menus", "build", "work", "company", "clothesshop", "grocery", "farm", "freight", "crates", "food", "clothes", "health", "cars", "fuel", "police" };
+            string[] pages = { "foot", "drive", "menus", "build", "work", "company", "clothesshop", "grocery", "farm", "freight", "crates", "food", "clothes", "health", "cars", "gears", "grip", "tyres", "devices", "fuel", "police" };
             string all = string.Empty;
             foreach (string id in pages)
             {
@@ -47,11 +47,14 @@ namespace CityGame.Life.EditorTools
             InputLabels.Use(mine);
             string filled = InputLabels.Fill(all);
             Check(!filled.Contains("{") && !filled.Contains("}"), "every name of a key on the pages exists");
+            Check(InputLabels.Fill("{all:Phone/OpenPhone}").Contains("controller") && InputLabels.Fill("{pad:Player/Punch}").Length > 1 && InputLabels.Fill("{pad:Player/Block}") != InputLabels.Fill("{pad:Phone/OpenPhone}"), "the phone and the controller buttons are on the pages by name: " + InputLabels.Fill("{all:Phone/OpenPhone}"));
             mine.FindAction("Player/PersonMenu").ApplyBindingOverride(0, "<Keyboard>/m");
             InputLabels.Changed();
             Check(InputLabels.Fill("press {Player/PersonMenu} now") == "press M now" && InputLabels.Fill("a {b} c {") == "a {b} c {", "the key that the player chose is in the text, and other brackets stay");
             InputLabels.Use(controls);
             UnityEngine.Object.DestroyImmediate(mine);
+            string tyres = rig.Read(Ann, "help:tyres");
+            Check(tyres.Contains("700 km") && tyres.Contains("30%") && tyres.Contains("280"), "also those of the tyres: " + tyres.Replace("\n", " / "));
             rig.life.config.shops.food_bank_meals_per_day = 7;
             Check(rig.Read(Ann, "help:food").Contains("7 free meals"), "the numbers are those of this server");
             rig.desk = World.Interiors.DeskKind.HarbourDesk;

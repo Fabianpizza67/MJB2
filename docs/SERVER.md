@@ -196,7 +196,8 @@ Car console commands (also in the game under F10, "Run car command"; every chang
 |---|---|
 | `spawncar <model> [paint 0-15] [owner name or -] [here or player name or x,y,z]` | a new car (4 m in front of a player, or at a point) |
 | `removecar <plate>` | removes a car and its key (anyone inside is taken out first) |
-| `repaircar <plate>` / `refuel <plate>` | repairs everything, also missing parts and a broken engine / fills the tank and battery |
+| `settyres <plate> <0-100>` | what is left of the tyres, in percent (100 = new) |
+| `repaircar <plate>` / `refuel <plate>` | repairs everything, also missing parts, worn tyres and a broken engine / fills the tank and battery |
 | `detachpart <plate> <part>` | takes a part off: `front_bumper`, `rear_bumper`, `hood`, `boot`, `door_front_left`, `door_front_right`, `door_rear_left`, `door_rear_right`, `mirror_left`, `mirror_right` |
 | `restoreparts <plate>` | puts all missing parts back; the damage stays |
 | `listcars [owner name]` | plate, model, owner, place, fuel and condition |
@@ -592,6 +593,12 @@ Numbers are in the block `tv` of `life.config.json` (an older file without it us
 - **Connection.** A busy show with four people, a car and somebody who talks costs 7 KB a second for each viewer, so 73 KB a second for ten. An approved video is sent once to everybody near a television that plays it: 400 KB a second for one player, 2000 KB a second for all together (16 Mbit). Lower `video_all_kb_per_second` when the upload of the VM is small.
 - **Backups.** The nightly backup also has `recordings`: one copy of each, not seven. A recording that is deleted in the game goes from there after 7 days. Web videos are not in it, because a rejected one has to be gone at once; after losing the disk an admin fetches them again. `restore-backup.sh` puts recordings back that are missing. The VM has this script since build 33; the one before is `/var/backups/cityserver/cityserver-backup.before-build33`.
 - **Terms.** The rules text says that broadcasts and recordings include voices (`GameVersion.Rules` 2), so everybody has to accept it once more at the next login.
+
+### Going back to before build 35
+
+Build 35 (protocol 37) is not live yet. Migration 049 only adds two columns with a fixed value to `vehicles` (`tyre_front` and `tyre_rear`, 100 = new). Nothing has to be run first: stop the new server normally, put the old one back and start it. The old server does not know the columns and leaves them alone, so worn tyres are worn again when build 35 comes back. Tried on a made-up database with the storage of the older migrations, not on a copy of the live one.
+
+`vehicles.config.json` needs no change, neither forward nor back: the new server uses its own numbers for what is missing in an older file and does not write in it. A file that was already changed to `"version": 11` must go back to the copy from before, because older servers do not know that version. Players need build 34 again, because of the protocol.
 
 ### Going back to before build 34
 

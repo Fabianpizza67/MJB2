@@ -51,7 +51,7 @@ namespace CityGame.Core
 
         /// <summary>
         /// Puts the player's own keys in a text: {Player/Interact} becomes the key, {all:Player/Interact} also the buttons of a controller and a steering
-        /// wheel when they have one for it.
+        /// wheel when they have one for it, {pad:Player/Interact} only the button of the controller.
         /// </summary>
         public static string Fill(string text)
         {
@@ -65,8 +65,9 @@ namespace CityGame.Core
                 }
                 string name = text.Substring(open + 1, end - open - 1);
                 bool all = name.StartsWith("all:", System.StringComparison.Ordinal);
-                name = all ? name.Substring(4) : name;
-                string keys = name.IndexOf('/') > 0 && name.IndexOf(' ') < 0 ? all ? All(name) : Key(name) : null;
+                bool pad = name.StartsWith("pad:", System.StringComparison.Ordinal);
+                name = all || pad ? name.Substring(4) : name;
+                string keys = name.IndexOf('/') > 0 && name.IndexOf(' ') < 0 ? all ? All(name) : pad ? Of(name, "Gamepad") : Key(name) : null;
                 if (keys != null)
                 {
                     text = text.Substring(0, open) + keys + text.Substring(end + 1);

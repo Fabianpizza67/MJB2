@@ -4306,14 +4306,14 @@ Driving realism, decided while unattended (2 January 2027).
 - **The weight per model** decides between running wide and stepping out: front-wheel drive has 58 % on the front, rear-wheel drive 51 %, the supercar 45 %. What a truck carries presses on its driven wheels.
 - **Level 1 to 3** always keep something for the corner while wheels spin or lock, so they stay forgiving. Level 4 keeps a little, level 5 nothing.
 - **Level 5 brakes longer than before**: about 34 metres from 100 km/h instead of 29, and 39 for a small car without ABS. 29 metres was better than most real cars.
-- **Keys and controller get some help at level 5 too** (steering into a slide, and a bit of calm). With keys one steers all or nothing, and without that help nobody could catch a slide; a steering wheel gets none of it.
+- **Keys and controller get some help at level 5 too** (steering into a slide, and a bit of calm). With keys one steers all or nothing, and without that help nobody could catch a slide; a steering wheel gets none of it. A key held into a slide steers about as far as the car will be sideways a moment later: first it steered further, and a light car (`orvik_e`) then swung from side to side without end. The rule looks at the back of the car and not at its nose, which in a slow bend always points a little inward.
 - **The bus** shares its grip between braking and the bend too, brakes longer in the wet, pulls less at speed and runs wide when it is asked too much. It cannot slide sideways: people walk around in it.
 - Protocol 37: two numbers more in the state of a car for its driver, and one more possibility in the command (driving aids off).
 - `vehicles.config.json` is version 11. An older file is brought up to date in memory at the start, as always: the handling levels are replaced (they belong to the calculation), prices and everything else stay. Both copies of the defaults in the repository had drifted apart in one number (crates in the kolos: 48 is right); they are equal again.
 
 ### ABS and traction control
 
-- **Who has them**: the small old car (Zeppa Uno), the tractor and the forklift have nothing. The van and the box truck have ABS only. The semi and every other car have both. In `vehicles.config.json` these are `abs`, `traction_control` and `aids_switch` of a model.
+- **Who has them**: the small old car (`zeppa_uno`), the tractor and the forklift have nothing. The van and the box truck have ABS only. The semi and every other car have both. In `vehicles.config.json` these are `abs`, `traction_control` and `aids_switch` of a model.
 - **Levels 1 to 3 give every car both**, because those levels are for people who do not want to think about it. From level 4 a car has what it came with.
 - **Only the supercar has a switch** (key `;`, and "Car" on its screen). On a controller and a wheel the action is there without a button, so everybody can choose one. Whoever gets in finds them on. The server only listens to the switch in a car that has it.
 - **Lamps**: two small ones in the instruments, blinking while an aid works and steadily on while they are off; the same in the line of text at the edge. Only the driver sees them: they come from the driver's own calculation and cost no network.

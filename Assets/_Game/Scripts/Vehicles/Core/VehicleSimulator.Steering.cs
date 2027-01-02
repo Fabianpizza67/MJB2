@@ -16,6 +16,10 @@ namespace CityGame.Vehicles
         private const float KeysCatch = 0.6f;
         /// <summary>The least stability help keys and sticks get: they steer all or nothing, which swings a sliding car from side to side.</summary>
         private const float KeysCalm = 0.25f;
+        /// <summary>Steering into a slide with a key: seconds it looks ahead, how far beyond the slide it steers, and the least it steers (radians).</summary>
+        private const float KeysAhead = 0.2f;
+        private const float KeysOver = 0.7f;
+        private const float KeysLeast = 2f * Mathf.Deg2Rad;
 
         /// <summary>
         /// A steering wheel moves the front wheels one to one. Keys and sticks have no angle of their own: a full press steers to about the
@@ -39,10 +43,16 @@ namespace CityGame.Vehicles
             float speed = Mathf.Max(Mathf.Abs(vz), 1f);
             float load = 1f + t.downforceK * speed * speed / (t.mass * VehicleTuning.Gravity);
             float angle = t.wheelbase * muFront * load * VehicleTuning.Gravity / (speed * speed) + t.limitSlip + t.steerMargin;
+            // How far the back is out. Not the nose: in a slow bend that always points a little inward, and that is no slide.
+            float back = Mathf.Atan2(vx - t.b * s.yawRate, speed);
             if (c.Steer * slide > 0f)
             {
-                // Steering into the slide: as far as the car is sideways is allowed on top.
-                angle += Mathf.Abs(slide);
+                // Steering into the slide: as far as the car is sideways on top. But a key has no halfway: with the back out, held to the end, it
+                // would still steer while the car already comes round, and throw it to the other side. So then it is about as far as the car will
+                // be sideways in a moment.
+                float soon = Mathf.Max(0f, Mathf.Sign(slide) * (slide - s.yawRate * KeysAhead));
+                float sliding = c.Steer * back > 0f ? Mathf.Clamp01(Mathf.Abs(back) / SlideStart - 1f) : 0f;
+                angle = Mathf.Lerp(angle + Mathf.Abs(slide), Mathf.Min(angle + Mathf.Abs(slide), soon * KeysOver + KeysLeast), sliding);
             }
             float limit = Mathf.Min(1f, angle / t.maxSteer);
             float target = Mathf.Clamp(c.Steer * limit + help + pull, -1f, 1f);

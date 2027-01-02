@@ -16,7 +16,8 @@ namespace CityGame.Vehicles.EditorTools
 
         private static float Slide(in VehicleState s)
         {
-            return s.velocity.sqrMagnitude < 4f ? 0f : Mathf.DeltaAngle(s.yaw, Mathf.Atan2(s.velocity.x, s.velocity.y) * Mathf.Rad2Deg);
+            // In a tight circle at 12 km/h the nose points inward too, and that is steering and no slide.
+            return s.velocity.sqrMagnitude < 12.5f ? 0f : Mathf.DeltaAngle(s.yaw, Mathf.Atan2(s.velocity.x, s.velocity.y) * Mathf.Rad2Deg);
         }
 
         /// <summary>
@@ -105,9 +106,8 @@ namespace CityGame.Vehicles.EditorTools
                         {
                             float slide = Catch(model.id, level, wet, trick, out float seconds);
                             table.Append("   ").Append(F(slide)).Append(" / ").Append(F(seconds));
-                            // A tractor is high and short: with its handbrake it turns around at level 5, and that is fine.
                             bool may = slide < (trick == Trick.Handbrake ? 90f : level == 5 ? 30f : 20f);
-                            Check(may && (seconds >= 0f || model.kind == "tractor" || trick != Trick.Handbrake),
+                            Check(may && seconds >= 0f,
                                 model.id + " level " + level + (wet > 0f ? " wet" : " dry") + " " + trick + ": slides " + F(slide) + " deg and is caught with keys in " + F(seconds) + " s");
                         }
                     }
