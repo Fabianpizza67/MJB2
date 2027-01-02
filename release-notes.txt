@@ -1,9 +1,9 @@
-- Crates are real now and there is no limit. Carry them, stack them, load them in any van or truck, and put them down anywhere
-- New: a hand truck for 4 crates and a pallet cart for 10. The locksmith in Lindenkade sells them. The box truck takes 48
-- Everything you order arrives as crates outside your front door, at home and at your company
-- What you had in storage is now in crates outside your door. Nothing is lost
-- A crate outside is only yours for the first hour that you are in the city. After that taking it is theft, and after 3 days it is for everybody. So bring it inside
-- Sell crates you do not need at the harbour office
-- New build mode: press B in your own home or company. Place, move, pack and paint furniture and shop shelves, copy colours, and undo
-- The furniture store can load what you buy straight into your vehicle outside
-- New Help pages about crates and about building
+- Cars drive more like real cars. Every engine has its own pulling power, and the clutch matters when you shift by hand
+- Too high a gear at low speed makes the car shake and struggle, and pulling away in a high gear stalls it
+- Tyres have limited grip for braking, accelerating and steering together. Rain and worn tyres give less
+- You can slide, spin the wheels and lock them, and catch a slide, also with the keyboard. The lower driving levels stay forgiving
+- ABS and traction control, with a small lamp when they help. Not every car has them. The supercar can switch them off
+- Tyres wear slowly. The car shows how good they are and warns you in time. Garages fit new ones. All your vehicles start with new tyres
+- Keyboard and controller work at the same time, also for analog keyboards
+- New controller buttons on foot: RB punches, LB blocks, LT locks the car next to you, and pressing the right stick opens the phone
+- New Help pages about gears, grip, tyres and controls

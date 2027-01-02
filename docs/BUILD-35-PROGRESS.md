@@ -18,3 +18,13 @@ Checked on 2 January 2027:
 - The normal Windows client and the Linux server build. A test client drove on a real server (both on Windows) at level 5 with 150 ms there and back and 2 of 100 messages lost: a sedan, the supercar and the box truck. One correction per run, of 18 to 25 cm. Tyres were stored with the car and the money stayed the same.
 
 Nobody has tried it by hand yet: how it feels, a real steering wheel with pedals and a shifter, a real controller, and an analog keyboard.
+
+## Publishing and deploying (started 2 January 2027)
+
+- [x] Build number 35 and release notes
+- [ ] Release clients and server built from the committed files
+- [ ] Migration 049 tried on a copy of the live database: money, vehicles, furniture, crates, tyres, second start
+- [ ] Build 34 server on the changed copy, way back in [SERVER.md](SERVER.md)
+- [ ] Windows client reaches the login screen, calls of the admin app
+- [ ] Release v35 public
+- [ ] Server deployed and checked
