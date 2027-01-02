@@ -12,6 +12,8 @@ namespace CityGame.Vehicles
     public sealed class VehicleLocalControls : MonoBehaviour
     {
         private const float LockRange = 25f;
+        /// <summary>The keys button of a controller locks a car this near, in metres from the camera to its middle.</summary>
+        private const float KeysRange = 7f;
         private const float SeatSpeed = 0.08f;
         private const float StaySeconds = 0.4f;
 
@@ -33,6 +35,7 @@ namespace CityGame.Vehicles
         private InputAction lockAction;
         private InputAction repairKitAction;
         private InputAction shiftUp;
+        private InputAction punch;
         private InputAction windowAction;
         private InputAction hazardsAction;
         private InputAction accessoryAction;
@@ -77,6 +80,7 @@ namespace CityGame.Vehicles
             enterExit = Enabled(controls, "Player/EnterExit");
             lockAction = Enabled(controls, "Vehicle/Lock");
             shiftUp = controls.FindAction("Vehicle/ShiftUp", true);
+            punch = controls.FindAction("Player/Punch", true);
             repairKitAction = Enabled(controls, "Vehicle/RepairKit");
             windowAction = Enabled(controls, "Vehicle/Window");
             hazardsAction = Enabled(controls, "Vehicle/Hazards");
@@ -136,10 +140,9 @@ namespace CityGame.Vehicles
                 // Next to (or in) a car: the server finds the car and checks that you have a kit.
                 VehicleWorldNet.Instance?.RequestGarage(2);
             }
-            bool shifts = car != null && car.IsLocalDriver && shiftUp.WasPressedThisFrame() && shiftUp.activeControl == lockAction.activeControl;
-            if (lockAction.WasPressedThisFrame() && !shifts && Rides.RideNet.Local == null && Bikes.BikeInteractable.Aimed == null)
+            if (Locks(lockAction, car == null ? punch : car.IsLocalDriver ? shiftUp : null) && Rides.RideNet.Local == null && Bikes.BikeInteractable.Aimed == null)
             {
-                VehicleNet target = car != null ? car : Nearest();
+                VehicleNet target = car != null ? car : Nearest(LockRange);
                 if (target != null)
                 {
                     target.RequestToggleLock();
@@ -149,6 +152,27 @@ namespace CityGame.Vehicles
             {
                 InCar(car);
             }
+        }
+
+        /// <summary>
+        /// The lock was asked for. One button of a controller is the lock for a passenger, shifts for the driver and hits on foot:
+        /// <paramref name="first"/> is what goes before the lock now.
+        /// </summary>
+        public static bool Locks(InputAction lockAction, InputAction first)
+        {
+            return lockAction.WasPressedThisFrame() && !(first != null && first.WasPressedThisFrame() && first.activeControl == lockAction.activeControl);
+        }
+
+        /// <summary>On foot, the keys button of a controller: locks or unlocks the car next to you. False when there is none.</summary>
+        public static bool LockBeside()
+        {
+            VehicleNet car = Rides.RideNet.Local == null && Bikes.BikeInteractable.Aimed == null ? Nearest(KeysRange) : null;
+            if (car == null)
+            {
+                return false;
+            }
+            car.RequestToggleLock();
+            return true;
         }
 
         private void InCar(VehicleNet car)
@@ -211,7 +235,7 @@ namespace CityGame.Vehicles
             }
         }
 
-        private static VehicleNet Nearest()
+        private static VehicleNet Nearest(float range)
         {
             Camera cam = Camera.main;
             if (cam == null)
@@ -220,7 +244,7 @@ namespace CityGame.Vehicles
             }
             Vector3 from = cam.transform.position;
             VehicleNet best = null;
-            float bestDistance = LockRange * LockRange;
+            float bestDistance = range * range;
             for (int i = 0; i < VehicleNet.All.Count; i++)
             {
                 float d = (VehicleNet.All[i].transform.position - from).sqrMagnitude;

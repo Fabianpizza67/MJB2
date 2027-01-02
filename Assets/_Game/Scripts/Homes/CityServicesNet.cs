@@ -133,7 +133,7 @@ namespace CityGame.Homes
             StateRpc(homes.HomeOf(owner), homes.KeysOf(owner), RpcTarget.Single(clientId, RpcTargetUse.Temp));
         }
 
-        /// <summary>The keys button: at an apartment door it shows the lock and the bell, anywhere else the keys you carry.</summary>
+        /// <summary>The keys button: at an apartment door it shows the lock and the bell, anywhere else the keys you carry. On a controller it also locks the car next to you.</summary>
         private void UseKeysButton()
         {
             if (keysAction == null)
@@ -148,6 +148,10 @@ namespace CityGame.Homes
             }
             DoorLeaf aimed = PlayerInteractor.Local != null ? PlayerInteractor.Local.Target as DoorLeaf : null;
             int flat = aimed != null ? aimed.View.Door.flat : 0;
+            if (flat == 0 && keysAction.activeControl != null && keysAction.activeControl.device is UnityEngine.InputSystem.Gamepad && VehicleLocalControls.LockBeside())
+            {
+                return;
+            }
             UI.CityWindow.Open(flat != 0 ? UI.CityPage.FlatDoor : UI.CityPage.Keys, flat);
         }
 

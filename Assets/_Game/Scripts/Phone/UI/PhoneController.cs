@@ -148,7 +148,11 @@ namespace CityGame.Phones.UI
             {
                 byController = window.Ui.UsesController;
             }
-            UpdateController();
+            // Who drives with a controller (or an analog keyboard that acts as one) and uses the phone with the mouse keeps steering: the stick is for the car.
+            if (byController || Vehicles.VehicleNet.LocalVehicle == null || !Vehicles.VehicleNet.LocalVehicle.IsLocalDriver)
+            {
+                UpdateController();
+            }
             if (escapeAction.WasPressedThisFrame())
             {
                 if (window.Ui.Typing)

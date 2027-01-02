@@ -78,9 +78,9 @@ namespace CityGame.Core
         /// <summary>F10 is one button on purpose: for an admin it opens the admin panel, for everybody else the settings.</summary>
         private static bool Allowed(InputAction a, InputAction b)
         {
-            // While driving these two controller buttons shift; the passenger and somebody on foot lock with the one, and with the phone out
-            // the other is for the phone.
-            if (Pair(a, b, "Lock", "ShiftUp") || Pair(a, b, "UseMouse", "ShiftDown"))
+            // One controller button shifts up for the driver, locks for a passenger and hits on foot (there the keys button locks). Another shifts
+            // down for the driver and blocks on foot, and with the phone out it is for the phone.
+            if (Pair(a, b, "Lock", "ShiftUp") || Pair(a, b, "Lock", "Punch") || Pair(a, b, "UseMouse", "ShiftDown") || Pair(a, b, "UseMouse", "Block"))
             {
                 return true;
             }

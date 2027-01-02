@@ -53,6 +53,10 @@ namespace CityGame.Vehicles
                 }
                 InputLabels.Changed();
             }
+            if (VehicleClientSettings.ControllerOnlyDrives)
+            {
+                ControllerScope.Apply(controls, true);
+            }
         }
 
         public static void Open()

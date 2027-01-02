@@ -190,7 +190,10 @@ namespace CityGame.Life.UI
                 LetGo(net);
                 return false;
             }
-            if (block.IsPressed() != blocks)
+            // With the phone out this button of a controller goes to the phone.
+            bool phone = Phones.UI.PhoneController.Local != null && Phones.UI.PhoneController.Local.IsOpen;
+            bool wants = block.IsPressed() && !(phone && block.activeControl != null && block.activeControl.device is Gamepad);
+            if (wants != blocks)
             {
                 blocks = !blocks;
                 net.Fight(FightAsk.Block, blocks);

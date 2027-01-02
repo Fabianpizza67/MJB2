@@ -78,22 +78,11 @@ namespace CityGame.Vehicles
             LastWheel = default;
         }
 
-        /// <summary>The value of an action, or 0 when it comes from a device that does not count while a wheel is in use.</summary>
+        /// <summary>A pedal or the steering from controller and keys together, without the devices that do not count while a wheel is in use.</summary>
         public static float Read(InputAction action, out bool isKey)
         {
-            isKey = false;
-            InputControl control = action.activeControl;
-            if (control == null)
-            {
-                return 0f;
-            }
-            isKey = control.device is Keyboard;
-            if (!isKey && VehicleWheelInput.Instance.Device != null
-                && (control.device == VehicleWheelInput.Instance.Device || VehicleClientSettings.WheelIgnoresControllers))
-            {
-                return 0f;
-            }
-            return action.ReadValue<float>();
+            InputDevice wheel = VehicleWheelInput.Instance.Device;
+            return AxisReader.Read(action, wheel, wheel != null && VehicleClientSettings.WheelIgnoresControllers, out isKey);
         }
 
         /// <summary>Merges the keyboard or controller values with the wheel. The stronger pedal wins; steering keys beat the wheel.</summary>

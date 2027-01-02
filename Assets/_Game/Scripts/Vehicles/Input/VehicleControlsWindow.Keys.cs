@@ -88,6 +88,11 @@ namespace CityGame.Vehicles
             {
                 BuildSections();
             }
+            bool drives = VehicleClientSettings.ControllerOnlyDrives;
+            if (GUILayout.Toggle(drives, " The controller only drives, and does nothing on foot (for an analog keyboard that acts as a controller)") != drives)
+            {
+                VehicleClientSettings.ControllerOnlyDrives = !drives;
+            }
             shownSection = GUILayout.Toolbar(shownSection, SectionNames, UiTheme.Choice);
             GUILayout.Space(4f);
             if (rebinding != null)

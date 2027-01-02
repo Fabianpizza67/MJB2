@@ -1022,7 +1022,7 @@
                 {
                     "name": "",
                     "id": "f3af55c8-c1e5-425f-8949-17c02248f988",
-                    "path": "<Gamepad>/rightStickPress",
+                    "path": "<Gamepad>/leftShoulder",
                     "interactions": "",
                     "processors": "",
                     "groups": "Gamepad",

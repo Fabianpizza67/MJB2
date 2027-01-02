@@ -25,6 +25,7 @@ namespace CityGame.Vehicles
         private const string KeyMirrors = "vehicles.mirrors";
         private const string KeySteer = "vehicles.steerSensitivity";
         private const string KeyShake = "vehicles.reduceShake";
+        private const string KeyOnlyDrives = "vehicles.padOnlyDrives";
         private const string KeyOnlyWheel = "vehicles.wheelIgnoresPads";
 
         private const string KeyParts = "vehicles.looseParts";
@@ -123,6 +124,18 @@ namespace CityGame.Vehicles
             set
             {
                 PlayerPrefs.SetInt(KeyOnlyWheel, value ? 1 : 0);
+                Changed?.Invoke();
+            }
+        }
+
+        /// <summary>Controllers only work in a car and not on foot: for an analog keyboard that acts as a controller.</summary>
+        public static bool ControllerOnlyDrives
+        {
+            get => PlayerPrefs.GetInt(KeyOnlyDrives, 0) == 1;
+            set
+            {
+                PlayerPrefs.SetInt(KeyOnlyDrives, value ? 1 : 0);
+                ControllerScope.Apply(VehicleControlsWindow.Controls, value);
                 Changed?.Invoke();
             }
         }
