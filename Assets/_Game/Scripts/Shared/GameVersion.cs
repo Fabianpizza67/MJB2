@@ -7,7 +7,7 @@ namespace CityGame.Net
         /// Raise this whenever old clients can no longer play on a new server (changed messages, prefabs, scene).
         /// The server refuses any other number with "Update the game".
         /// </summary>
-        public const int Protocol = 36;
+        public const int Protocol = 37;
 
         /// <summary>Raise this by one for every update that is published (see docs/UPDATES.md). Game and server may have different ones.</summary>
         public const int PublishedBuild = 34;

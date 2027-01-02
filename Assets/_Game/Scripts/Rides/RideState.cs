@@ -99,6 +99,12 @@ namespace CityGame.Rides
         /// <summary>The sharpest turn at speed, in m/s2 to the side.</summary>
         public float sideGrip;
 
+        /// <summary>What the tyres hold in every direction together, in m/s2 on a dry road. 0: it never slides (a bike).</summary>
+        public float tyres;
+
+        /// <summary>The engine gives all of <see cref="acceleration"/> up to this speed, and less above it. 0: always.</summary>
+        public float pullsTo;
+
         /// <summary>Degrees per second it can be turned by hand while (almost) standing still.</summary>
         public float footTurn;
 

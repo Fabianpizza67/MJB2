@@ -14,6 +14,7 @@ namespace CityGame.Vehicles
         /// <summary>Times the motor loop's own speed per metre per second.</summary>
         private const float TurnsPerSpeed = 1f / 32f;
         private const int SimpleStep = 2;
+        private const float ThumpsPerSecond = 9f;
 
         private float runs;
         private float runsFrom;
@@ -98,6 +99,12 @@ namespace CityGame.Vehicles
             }
             sound *= voice.loud * ExhaustLoudness * CarSoundRules.EngineVolume(load, part) * CarSoundRules.Limiter(shown.rpm, model.redline_rpm, shown.load, Time.time) * muffleFade;
             Overrun(shown, part, sound);
+            float shake = car.Struggle;
+            if (shake > 0f)
+            {
+                // Pulled far below its speed: it thumps instead of humming.
+                sound *= 1f + shake * 0.55f * Mathf.Sin(Time.time * ThumpsPerSecond * 2f * Mathf.PI);
+            }
 
             int lower = CarSoundRules.Band(voice, revs, out float toNext);
             bool lowerIsEven = (lower & 1) == 0;

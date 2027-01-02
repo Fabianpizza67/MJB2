@@ -12,7 +12,7 @@ namespace CityGame.Transit
 
         public static readonly RideSpec Spec = new RideSpec
         {
-            topSpeed = 15.3f, reverseSpeed = 2.5f, acceleration = 1.7f, braking = 3.4f, roll = 0.7f, hills = 3f, front = 2.6f, rear = -2f, maxSteer = 42f, steerSpeed = 55f, sideGrip = 2.6f,
+            topSpeed = 15.3f, reverseSpeed = 2.5f, acceleration = 2f, pullsTo = 6f, tyres = 5.4f, braking = 3.4f, roll = 0.7f, hills = 3f, front = 2.6f, rear = -2f, maxSteer = 42f, steerSpeed = 55f, sideGrip = 3.2f,
             width = 2.4f, height = 2.9f, back = -4.4f, nose = 4.6f, stepUp = 0.3f, clearance = 0.62f, stepDown = 0.45f
         };
 

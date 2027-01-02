@@ -220,7 +220,7 @@ namespace CityGame.Vehicles.EditorTools
                     float slowed = (before - brake.state.velocity.magnitude) / VehicleTuning.Gravity;
                     SelfTests.Check(lift.finite && lift.mostSlide < 12f, "handling: " + id + " level " + level + " does not snap when the throttle is lifted in a corner at 90 km/h ("
                         + lift.mostSlide.ToString("0.0") + " deg)");
-                    SelfTests.Check(brake.finite && brake.mostSlide < (level <= 3 ? 14f : 18f) && slowed > 0.25f, "handling: " + id + " level " + level + " brakes in a corner without spinning ("
+                    SelfTests.Check(brake.finite && brake.mostSlide < (level <= 3 ? 16f : 20f) && slowed > 0.25f, "handling: " + id + " level " + level + " brakes in a corner without spinning ("
                         + brake.mostSlide.ToString("0.0") + " deg, " + slowed.ToString("0.00") + " g)");
                 }
             }

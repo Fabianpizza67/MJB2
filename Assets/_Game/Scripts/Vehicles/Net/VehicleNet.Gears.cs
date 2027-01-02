@@ -18,6 +18,10 @@ namespace CityGame.Vehicles
         private string gearMessage;
         private float gearMessageUntil;
         private bool stalledShown;
+        private float struggling;
+        private float struggledFor;
+        private float shakePhase;
+        private int shakeFrame;
 
         /// <summary>A line for the driver about the gears, or null ("The car is in P. Select D ...").</summary>
         public string GearMessage => Time.unscaledTime < gearMessageUntil ? gearMessage : null;
@@ -29,6 +33,9 @@ namespace CityGame.Vehicles
 
         /// <summary>The engine died with the clutch (known to the driver and the server; others see the engine go off).</summary>
         public bool EngineStalled => Stalled;
+
+        /// <summary>0..1: the engine turns too slowly for what is asked of it in this gear, so the car shakes. On every computer.</summary>
+        public float Struggle => struggling;
 
         private bool Stalled => authority != null ? authority.State.stalled : predictor != null && predictor.Current.stalled;
 
@@ -90,6 +97,12 @@ namespace CityGame.Vehicles
                 pressedInVain = 0f;
                 Say(GearRules.Explain(stickWaits) ?? GearHint(Shown.Parked ? "The car is in P. " : "The car is in N. "));
             }
+            struggledFor = struggling > 0.5f && Shown.gear > 1 ? struggledFor + Time.deltaTime : 0f;
+            if (struggledFor > TooHighAfter)
+            {
+                struggledFor = 0f;
+                Say("This gear is too high for this speed: shift down.");
+            }
             bool stalled = Stalled;
             if (stalled && !stalledShown)
             {
@@ -103,6 +116,38 @@ namespace CityGame.Vehicles
         {
             return before + "Select D (" + InputLabels.Key("Vehicle/GearDrive") + ") to drive, R (" + InputLabels.Key("Vehicle/GearReverse") + ") to reverse.";
         }
+
+        /// <summary>
+        /// The turn of the body with the shaking of an engine that is pulled far below its speed by too high a gear. Only the picture (and the
+        /// people in it) shakes: how much weaker the engine is then, is in the simulation.
+        /// </summary>
+        private Quaternion Shaken(Quaternion rotation)
+        {
+            if (shakeFrame != Time.frameCount)
+            {
+                shakeFrame = Time.frameCount;
+                VehicleTuning t = simulator.Tuning;
+                bool gear = Shown.gear != 0 && (Shown.flags & VehicleSnapshot.ByHandFlag) != 0 && EngineOn && !Stalled;
+                // In a high gear the wheels tell it: a clutch that works by itself lets the engine turn faster than they do.
+                float rpm = Shown.gear > HighGear ? Mathf.Min(Shown.rpm, t.Rpm(Mathf.Max(0f, Shown.speed), Shown.gear)) : Shown.rpm;
+                float wanted = gear ? VehicleSimulator.Struggles(t, rpm) * Mathf.Clamp01((Shown.load - 0.2f) * 2f) : 0f;
+                struggling = Mathf.MoveTowards(struggling, wanted, Time.deltaTime * ShakeBuilds);
+                shakePhase = Mathf.Repeat(shakePhase + Time.deltaTime * (t.engine == TorqueKind.Diesel ? ShakesDiesel : Shakes) * 2f * Mathf.PI, 20f * Mathf.PI);
+            }
+            if (struggling < 0.02f)
+            {
+                return rotation;
+            }
+            return rotation * Quaternion.Euler(Mathf.Sin(shakePhase) * ShakePitch * struggling, 0f, Mathf.Sin(shakePhase * 0.7f) * ShakeRoll * struggling);
+        }
+
+        private const int HighGear = 2;
+        private const float Shakes = 9f;
+        private const float ShakesDiesel = 6.5f;
+        private const float ShakePitch = 0.4f;
+        private const float ShakeRoll = 0.3f;
+        private const float ShakeBuilds = 5f;
+        private const float TooHighAfter = 0.8f;
 
         private void Say(string text)
         {

@@ -11,6 +11,8 @@ namespace CityGame.Vehicles
         public const float Gravity = 9.81f;
         public const float ReverseTopSpeed = 30f / 3.6f;
         public const float Clearance = 0.2f;
+        private const float WheelShare = 0.02f;
+        private const float LoadLoss = 0.1f;
 
         public int modelIndex;
         public int level;
@@ -27,6 +29,14 @@ namespace CityGame.Vehicles
         public float width;
         public float height;
         public float power;
+        /// <summary>The best torque of the engine, newton metre, how it gives it, and how heavy it is to spin up (kg m²).</summary>
+        public float torque;
+        public TorqueKind engine;
+        public float engineInertia;
+        /// <summary>The wheels of one axle, as a weight at the tread (kg).</summary>
+        public float wheelMass;
+        /// <summary>The most any engine pulls at this level, as a share of the weight on the wheels.</summary>
+        public float mostPull;
         public float topSpeed;
         /// <summary>Full braking on a dry road, m/s², and that as a share of what the tyres give sideways.</summary>
         public float brakeDecel;
@@ -43,6 +53,10 @@ namespace CityGame.Vehicles
         /// <summary>Slip angles of the best grip, radians.</summary>
         public float peakFront;
         public float peakRear;
+        /// <summary>Slip along the wheel of the best grip, as a share of the speed.</summary>
+        public float peakLong;
+        /// <summary>Side grip that is always left while the wheels spin or lock, as a share.</summary>
+        public float leastSide;
         public float slideGrip;
         /// <summary>Grip of each axle compared with the car's own; together they are 1.</summary>
         public float frontBalance;
@@ -58,6 +72,11 @@ namespace CityGame.Vehicles
         public float wetSensitivity;
         public bool abs;
         public bool tractionControl;
+        /// <summary>The driver may switch the two off.</summary>
+        public bool aidsSwitch;
+        /// <summary>Grip of worn out tyres on a dry and on a wet road.</summary>
+        public float wornDry;
+        public float wornWet;
         public float handbrakeGrip;
         public float steerMargin;
         public float steerRate;
@@ -100,8 +119,7 @@ namespace CityGame.Vehicles
             t.level = Mathf.Clamp(level, VehicleConfig.MinLevel, VehicleConfig.MaxLevel);
             t.mass = mass;
             t.wheelbase = m.wheelbase;
-            // A little more weight on the front, like most cars.
-            t.a = m.wheelbase * 0.47f;
+            t.a = m.wheelbase * (1f - m.FrontWeight);
             t.b = m.wheelbase - t.a;
             if (m.IsTrailer)
             {
@@ -141,17 +159,27 @@ namespace CityGame.Vehicles
             t.peakFront = h.front_slip * Mathf.Deg2Rad;
             t.peakRear = h.rear_slip * Mathf.Deg2Rad;
             t.slideGrip = h.slide_grip;
-            t.frontBalance = 1f / Mathf.Sqrt(h.rear_grip);
-            t.rearBalance = Mathf.Sqrt(h.rear_grip);
+            // The axle that carries more gets a little less grip for every kilogram: a heavy nose runs wide, a heavy tail steps out.
+            float heavy = Mathf.Pow(m.FrontWeight / (1f - m.FrontWeight), LoadLoss * 0.5f);
+            float between = Mathf.Max(1f, h.rear_grip * heavy * heavy);
+            t.frontBalance = 1f / Mathf.Sqrt(between);
+            t.rearBalance = Mathf.Sqrt(between);
             // Near its top the grip curve is 1 - 1.5 (1 - slip)²: that gives the rear's slip while the front is at the top.
-            t.limitSlip = t.peakFront - t.peakRear * (1f - Mathf.Sqrt(Mathf.Max(0f, 1f - 1f / h.rear_grip) / 1.5f));
+            t.limitSlip = t.peakFront - t.peakRear * (1f - Mathf.Sqrt(Mathf.Max(0f, 1f - 1f / between) / 1.5f));
             t.understeer = (t.peakFront / t.frontBalance - t.peakRear / t.rearBalance) / (VehicleSimulator.CurveStart * Gravity);
             t.downforceK = 0.5f * 1.2f * down;
             t.weightTransfer = h.weight_transfer;
             t.assist = h.stability_assist;
             t.wetSensitivity = h.wet_sensitivity;
-            t.abs = h.abs;
-            t.tractionControl = h.traction_control;
+            // An easy level gives every car the aids; from level 4 a car has what it came with.
+            t.abs = h.abs || m.abs;
+            t.tractionControl = h.traction_control || m.traction_control;
+            t.aidsSwitch = m.aids_switch;
+            t.peakLong = h.long_slip;
+            t.leastSide = h.side_left;
+            t.mostPull = h.most_pull;
+            t.wornDry = config.tyres.worn_grip_dry;
+            t.wornWet = config.tyres.worn_grip_wet;
             t.handbrakeGrip = h.handbrake_rear_grip;
             t.steerMargin = h.steer_margin * t.peakFront;
             t.steerAssist = h.steer_assist;
@@ -164,6 +192,10 @@ namespace CityGame.Vehicles
             t.gears = m.gears;
             t.idleRpm = t.electric ? 0f : m.idle_rpm;
             t.redlineRpm = m.redline_rpm;
+            t.engine = m.Engine;
+            t.torque = EngineCurve.Best(t.engine, t.power, t.redlineRpm);
+            t.engineInertia = t.torque / (VehicleSimulator.RevUp * t.redlineRpm * (2f * Mathf.PI / 60f));
+            t.wheelMass = mass * WheelShare;
             t.shiftTime = Mathf.Lerp(0.12f, 0.3f, (t.level - 1) / 4f);
             t.ratios = new float[t.gears + 1];
             for (int g = 1; g <= t.gears; g++)
@@ -213,6 +245,13 @@ namespace CityGame.Vehicles
             float dry = surfaceDry[surface];
             float wetLoss = (dry - surfaceWet[surface]) * Mathf.Clamp01(wetness) * wetSensitivity;
             return Mathf.Max(0.05f, dry - wetLoss);
+        }
+
+        /// <summary>What worn tyres keep of their grip: hardly less until they are half gone, then quickly worse, above all on a wet road.</summary>
+        public float TyreGrip(float worn, float wetness)
+        {
+            float gone = Mathf.Clamp01(worn);
+            return 1f - (1f - Mathf.Lerp(wornDry, wornWet, wetness)) * gone * gone;
         }
 
         /// <summary>Engine speed for a road speed in a gear.</summary>

@@ -4283,3 +4283,30 @@ Real crates, deliveries at the door, build mode. Made while unattended.
 ### Finish
 - **Protocol 36, migration 048.** The published number stays 33: that changes when this is published.
 - **The change of storage into crates was tried on a scratch database** with something in every old storage. It is an automatic test now (group Store).
+
+## Build 35
+
+Driving realism, decided while unattended (2 January 2027).
+
+### Gears, clutch and engine
+
+- **One calculation for all levels.** The five handling levels keep their own numbers (grip, help, how much a slide forgives) but run through the same engine, clutch and tyres. So what somebody learns at level 2 still holds at level 5.
+- **Three kinds of engine**: petrol, sport (weak low down, strong high up; the supercar) and diesel (vans, trucks, tractors). Each has a torque curve over its speed. The power in `vehicles.config.json` still is the power a car reaches at its best, so top speeds and times to 100 km/h stay close to what they were. An electric motor keeps its constant power.
+- **Why one could pull away in 7th:** the car gave its full power at any engine speed in any gear. Now the force is torque times the gear, and while the wheels turn slower than an idling engine a higher gear drags much harder on it. First is easy, second needs care, third needs full throttle and a slow foot (in the heaviest cars and trucks a bit less), fourth only works with the strongest engines, and every sixth, seventh, eighth and every highest gear always stalls.
+- **The clutch** either slips (it passes what the pedal lets it) or is closed (engine and wheels turn as one). Letting it up without throttle still creeps off in first, as before. With the clutch on a key the pedal comes up a little slower while it bites (1.7 seconds instead of 1.3), because the new engines are weaker near idle.
+- **The lowest gear of the tractor does not stall** when the clutch is dropped. It is slower than walking, real ones do the same.
+- **Assisted shifting** (paddles, no clutch) never stalls. In too high a gear the car only crawls, and a line says to shift down.
+- **Struggling**: below about twice the idle speed (diesels 1.7 times) an engine loses up to 65 % of what it has, the body shakes and the sound thumps, for everybody near the car. Shaking is only a picture; it follows from the engine speed that is sent anyway, so it costs no network.
+- **Automatics** got the oil clutch of a real one (twice the torque from a standstill) and shift later the harder one presses.
+- Cars that the computer drives follow their own simple motion and are not touched by this.
+
+### Grip
+
+- **Every axle has a wheel speed of its own.** Wheels can spin and lock, and a tyre has one amount of grip for pulling, braking and steering together.
+- **The weight per model** decides between running wide and stepping out: front-wheel drive has 58 % on the front, rear-wheel drive 51 %, the supercar 45 %. What a truck carries presses on its driven wheels.
+- **Level 1 to 3** always keep something for the corner while wheels spin or lock, so they stay forgiving. Level 4 keeps a little, level 5 nothing.
+- **Level 5 brakes longer than before**: about 34 metres from 100 km/h instead of 29, and 39 for a small car without ABS. 29 metres was better than most real cars.
+- **Keys and controller get some help at level 5 too** (steering into a slide, and a bit of calm). With keys one steers all or nothing, and without that help nobody could catch a slide; a steering wheel gets none of it.
+- **The bus** shares its grip between braking and the bend too, brakes longer in the wet, pulls less at speed and runs wide when it is asked too much. It cannot slide sideways: people walk around in it.
+- Protocol 37: two numbers more in the state of a car for its driver, and one more possibility in the command (driving aids off).
+- `vehicles.config.json` is version 11. An older file is brought up to date in memory at the start, as always: the handling levels are replaced (they belong to the calculation), prices and everything else stay. Both copies of the defaults in the repository had drifted apart in one number (crates in the kolos: 48 is right); they are equal again.

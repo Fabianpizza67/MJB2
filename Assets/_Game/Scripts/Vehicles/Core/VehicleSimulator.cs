@@ -3,11 +3,11 @@ using UnityEngine;
 namespace CityGame.Vehicles
 {
     /// <summary>
-    /// Own raycast car: four ground probes, a two-axle tyre model with load transfer, friction circle, ABS and traction control
-    /// per handling level, a simple automatic gearbox, drag and rolling resistance. The horizontal motion is a rigid body
+    /// Own raycast car: four ground probes, a two-axle tyre model with load transfer, wheels that can spin and lock, ABS and traction
+    /// control, an engine with a real torque curve, drag and rolling resistance. The horizontal motion is a rigid body
     /// integrated in small fixed steps; height, pitch and roll follow the ground through springs, which keeps it stable at
     /// any frame rate and speed (no WheelCollider, no PhysX joints). The client (prediction) and the server run this same
-    /// code with the same numbers. Tyres are in VehicleSimulator.Tyres.cs, steering and stability help in VehicleSimulator.Steering.cs,
+    /// code with the same numbers. Tyres are in VehicleSimulator.Tyres.cs, the speed of the wheels in VehicleSimulator.Wheels.cs, steering and stability help in VehicleSimulator.Steering.cs,
     /// engine and gears in VehicleSimulator.Gearbox.cs, tipping over in VehicleSimulator.Rollover.cs.
     /// </summary>
     public sealed partial class VehicleSimulator
@@ -26,6 +26,7 @@ namespace CityGame.Vehicles
         private const float StepSoftness = 45f;
         private const float MaxSpeed = 120f;
         private const int MaxContacts = 8;
+        private const float WheelsCalm = 6f;
 
         private readonly IVehicleWorld world;
         private readonly VehicleContact[] contacts = new VehicleContact[MaxContacts];
@@ -90,6 +91,10 @@ namespace CityGame.Vehicles
             TyreSlip = 0f;
             EnergyUsed = 0f;
             EnergyRecovered = 0f;
+            WearFront = 0f;
+            WearRear = 0f;
+            AbsActive = false;
+            TractionActive = false;
             VehicleState state = start;
             Shift(ref state, command);
             float left = command.Seconds;
@@ -112,6 +117,8 @@ namespace CityGame.Vehicles
                     state.verticalVelocity = 0f;
                     state.pitchRate = 0f;
                     state.rollRate = 0f;
+                    state.spinFront = 0f;
+                    state.spinRear = 0f;
                     if (!state.IsFinite())
                     {
                         state = new VehicleState(start.IsFinite() ? start.position : Vector3.zero, start.IsFinite() ? start.yaw : 0f);
@@ -170,7 +177,9 @@ namespace CityGame.Vehicles
             {
                 s.accelForward = Mathf.Lerp(s.accelForward, 0f, Mathf.Min(1f, dt * 4f));
                 s.accelSide = Mathf.Lerp(s.accelSide, 0f, Mathf.Min(1f, dt * 4f));
-                // Only air drag in the air.
+                // Only air drag in the air, and nothing holds the wheels.
+                s.spinFront = Mathf.MoveTowards(s.spinFront, 0f, WheelsCalm * dt);
+                s.spinRear = Mathf.MoveTowards(s.spinRear, 0f, WheelsCalm * dt);
                 float speed = s.velocity.magnitude;
                 if (speed > 0.01f)
                 {
@@ -192,7 +201,7 @@ namespace CityGame.Vehicles
             s.yawRate += torque / t.inertia * dt;
             if (grounded)
             {
-                Stabilise(ref s, fwd, right, dt);
+                Stabilise(ref s, c.Direct, fwd, right, dt);
                 HoldStill(ref s, c, throttle, brake, groundNormal);
             }
             LimitSpeed(ref s, fwd);

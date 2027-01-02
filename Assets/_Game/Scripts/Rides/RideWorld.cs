@@ -13,6 +13,8 @@ namespace CityGame.Rides
         /// <summary>Also people on foot stop it (a bus).</summary>
         public bool peopleStop;
 
+        public float Wet => VehicleWeather.Wetness;
+
         public RideWorld(Collider own)
         {
             this.own = own;

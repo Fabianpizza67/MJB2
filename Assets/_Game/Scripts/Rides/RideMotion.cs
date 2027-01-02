@@ -10,6 +10,9 @@ namespace CityGame.Rides
 
         /// <summary>Nothing solid is where the body would be. Lower than <see cref="RideSpec.stepUp"/> does not count.</summary>
         bool Free(in RideState at, RideSpec spec);
+
+        /// <summary>0..1: how wet the road is.</summary>
+        float Wet { get; }
     }
 
     /// <summary>
@@ -24,6 +27,9 @@ namespace CityGame.Rides
         private const float RiseSpeed = 6f;
         private const float FallSpeed = 9f;
         private const float PitchSpeed = 150f;
+        /// <summary>What a wet road takes of the grip, and the share (squared) that is always left for the bend.</summary>
+        private const float WetLoss = 0.32f;
+        private const float LeastSide = 0.12f;
 
         /// <summary>Out of something solid one may always creep, at this speed.</summary>
         private const float FreeCreep = 1.3f;
@@ -31,11 +37,13 @@ namespace CityGame.Rides
         public static void Move(ref RideState s, RideSpec k, RideCommand c, IRideWorld world)
         {
             const float dt = Step;
-            Speed(ref s, k, c, dt);
+            float before = s.speed;
+            Speed(ref s, k, c, dt, world.Wet);
             float reach = Mathf.Min(k.maxSteer, Mathf.Atan(k.sideGrip * (k.front - k.rear) / Mathf.Max(1f, s.speed * s.speed)) * Mathf.Rad2Deg);
             float sway = k.wobble > 0f ? Mathf.Sin((s.x + s.z) * 1.7f) * k.wobble * Mathf.Clamp01(Mathf.Abs(s.speed) * 0.5f) : 0f;
             s.steer = Mathf.MoveTowards(s.steer, c.turn * reach + sway, k.steerSpeed * dt);
             float turning = s.speed / (k.front - k.rear) * Mathf.Tan(s.steer * Mathf.Deg2Rad) * Mathf.Rad2Deg;
+            turning = Held(turning, s.speed, (s.speed - before) / dt, k, world.Wet);
             if (k.footTurn > 0f && Mathf.Abs(s.speed) < 1.5f)
             {
                 turning += c.turn * k.footTurn * (1f - Mathf.Abs(s.speed) / 1.5f) * (s.speed < -0.05f ? -1f : 1f);
@@ -75,22 +83,43 @@ namespace CityGame.Rides
             Settle(ref s, k, world, dt);
         }
 
-        private static void Speed(ref RideState s, RideSpec k, RideCommand c, float dt)
+        private static float Grip(RideSpec k, float wet)
         {
+            return k.tyres * (1f - WetLoss * wet);
+        }
+
+        /// <summary>Degrees per second the tyres can hold: what braking or pulling away takes is not there for the bend, and then it runs wide.</summary>
+        private static float Held(float turning, float speed, float along, RideSpec k, float wet)
+        {
+            if (k.tyres <= 0f || Mathf.Abs(speed) < 1f)
+            {
+                return turning;
+            }
+            float grip = Grip(k, wet);
+            float side = Mathf.Sqrt(Mathf.Max(grip * grip * LeastSide, grip * grip - along * along));
+            float most = side / Mathf.Abs(speed) * Mathf.Rad2Deg;
+            return Mathf.Clamp(turning, -most, most);
+        }
+
+        private static void Speed(ref RideState s, RideSpec k, RideCommand c, float dt, float wet)
+        {
+            float braking = k.tyres > 0f ? Mathf.Min(k.braking, Grip(k, wet) * 0.9f) : k.braking;
+            float hard = k.tyres > 0f ? Grip(k, wet) * 0.95f : k.braking * 1.25f;
+            float weak = k.pullsTo > 0f ? Mathf.Min(1f, k.pullsTo / Mathf.Max(0.1f, Mathf.Abs(s.speed))) : 1f;
             bool forward = c.push > 0f;
             if (c.brake)
             {
-                s.speed = Mathf.MoveTowards(s.speed, 0f, k.braking * 1.25f * dt);
+                s.speed = Mathf.MoveTowards(s.speed, 0f, hard * dt);
             }
             else if (c.push != 0f && (Mathf.Abs(s.speed) < Still || s.speed > 0f == forward))
             {
                 float top = (forward ? k.topSpeed : k.reverseSpeed) * Mathf.Lerp(0.35f, 1f, Mathf.Abs(c.push));
                 float part = Mathf.Clamp01(Mathf.Abs(s.speed) / top);
-                s.speed += c.push * k.acceleration * (1f - part * part) * dt;
+                s.speed += c.push * k.acceleration * weak * (1f - part * part) * dt;
             }
             else
             {
-                s.speed = Mathf.MoveTowards(s.speed, 0f, (c.push != 0f ? k.braking * Mathf.Abs(c.push) : k.roll) * dt);
+                s.speed = Mathf.MoveTowards(s.speed, 0f, (c.push != 0f ? braking * Mathf.Abs(c.push) : k.roll) * dt);
             }
             if (Mathf.Abs(s.speed) > 0.3f)
             {

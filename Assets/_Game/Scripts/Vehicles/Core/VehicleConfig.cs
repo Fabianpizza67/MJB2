@@ -85,6 +85,25 @@ namespace CityGame.Vehicles
         public int boot_litres = 300;
         public int price_cents = 0;
 
+        /// <summary>ABS and traction control of the car itself, and a switch for the driver to turn them off. An old or simple car may have none.</summary>
+        public bool abs;
+        public bool traction_control;
+        public bool aids_switch;
+
+        /// <summary>"petrol", "sport" or "diesel". Left out: what fits the kind of vehicle.</summary>
+        public string engine = string.Empty;
+
+        /// <summary>The share of the weight on the front wheels. 0: what fits the drive.</summary>
+        public float front_weight;
+
+        /// <summary>Four new tyres, in cents. 0: what fits the class.</summary>
+        public int tyres_cents;
+
+        public TorqueKind Engine => Energy == EnergyKind.Electric ? TorqueKind.Electric
+            : EngineCurve.Parse(engine, Tier == VehicleTier.Super ? TorqueKind.Sport : IsWork ? TorqueKind.Diesel : TorqueKind.Petrol);
+
+        public float FrontWeight => front_weight > 0f ? front_weight : IsTrailer ? 0.53f : Tier == VehicleTier.Super ? 0.45f : Drive == DriveKind.Front ? 0.58f : Drive == DriveKind.Rear ? 0.51f : 0.53f;
+
         public bool IsWork => !string.IsNullOrEmpty(kind);
 
         /// <summary>The ambulance of the hospital: a van with a siren and room for somebody who lies down, and never for sale.</summary>
@@ -216,11 +235,18 @@ namespace CityGame.Vehicles
         public float tip_margin = 1.7f;
         /// <summary>A hit that throws an ordinary car sideways at this speed turns it over.</summary>
         public float flip_side_kmh = 40f;
+        /// <summary>Slip along the wheel at which it grips best, as a share of the speed.</summary>
+        public float long_slip = 0.1f;
+        /// <summary>Side grip that is always left while the wheels spin or lock, as a fraction. 0 is real.</summary>
+        public float side_left = 0.5f;
+        /// <summary>The most any engine pulls, as a share of the car's weight: half throttle then asks half of it. High: as strong as it is.</summary>
+        public float most_pull = 1.15f;
         public float weight_transfer = 0.4f;
         /// <summary>0..1: pulls the car back toward the path the wheels point at (stability control).</summary>
         public float stability_assist = 0.8f;
         /// <summary>How much of the surface's wet grip loss is felt (0 = none, 1 = all).</summary>
         public float wet_sensitivity = 0.4f;
+        /// <summary>True: every car has it at this level. False: only the cars that came with it.</summary>
         public bool abs = true;
         public bool traction_control = true;
         /// <summary>Rear side grip while the handbrake is pulled, as a fraction.</summary>
@@ -247,8 +273,9 @@ namespace CityGame.Vehicles
         /// <summary>2 brought the tyre curve, the steering help and the downforce; 3 the brands, the screens and the loose
         /// parts; 4 the seatbelt; 5 the brakes, the gears, tipping over and the gentler damage; 6 the size of the boot and catalogue prices;
         /// 7 repairs at half the price and bumps that do nothing; 8 more downforce for cars with a spoiler;
-        /// 9 tuning, and a spoiler that can be felt from about 100 km/h; 10 trucks that pull trailers, and what a vehicle may carry.</summary>
-        public const int CurrentVersion = 10;
+        /// 9 tuning, and a spoiler that can be felt from about 100 km/h; 10 trucks that pull trailers, and what a vehicle may carry;
+        /// 11 engines with a torque curve, ABS and traction control per car, and tyres that wear.</summary>
+        public const int CurrentVersion = 11;
 
         public int version = 1;
         public VehicleEconomyConfig economy = new VehicleEconomyConfig();
@@ -257,6 +284,7 @@ namespace CityGame.Vehicles
         public LoosePartsConfig loose_parts = new LoosePartsConfig();
         public CabinConfig cabin = new CabinConfig();
         public TuningConfig tuning = new TuningConfig();
+        public TyreConfig tyres = new TyreConfig();
         public VehicleBrandConfig[] brands = new VehicleBrandConfig[0];
         public HandlingLevelConfig[] handling_levels = new HandlingLevelConfig[0];
         public SurfaceConfig[] surfaces = new SurfaceConfig[0];
@@ -318,6 +346,9 @@ namespace CityGame.Vehicles
                 h.tip_margin = Mathf.Clamp(h.tip_margin, 1.05f, 5f);
                 h.flip_side_kmh = Mathf.Clamp(h.flip_side_kmh, 10f, 200f);
                 h.lock_grip = Mathf.Clamp(h.lock_grip, 0.4f, 1f);
+                h.long_slip = Mathf.Clamp(h.long_slip, 0.04f, 0.3f);
+                h.side_left = Mathf.Clamp(h.side_left, 0f, 1f);
+                h.most_pull = Mathf.Clamp(h.most_pull, 0.5f, 10f);
                 h.weight_transfer = Mathf.Clamp(h.weight_transfer, 0f, 1.5f);
                 h.stability_assist = Mathf.Clamp01(h.stability_assist);
                 h.wet_sensitivity = Mathf.Clamp(h.wet_sensitivity, 0f, 1.5f);
@@ -353,6 +384,8 @@ namespace CityGame.Vehicles
             }
             tuning = tuning ?? new TuningConfig();
             tuning.Limit();
+            tyres = tyres ?? new TyreConfig();
+            tyres.Limit();
             economy.fuel_cents_per_litre = Mathf.Clamp(economy.fuel_cents_per_litre, 0, 100000);
             economy.charge_cents_per_kwh = Mathf.Clamp(economy.charge_cents_per_kwh, 0, 100000);
             economy.repair_cents_per_point = Mathf.Clamp(economy.repair_cents_per_point, 0, 100000);
@@ -412,6 +445,9 @@ namespace CityGame.Vehicles
             m.seats = Mathf.Clamp(m.seats, 1, VehicleSeats.Max);
             m.boot_litres = Mathf.Clamp(m.boot_litres, 0, 5000);
             m.price_cents = Mathf.Max(0, m.price_cents);
+            m.tyres_cents = Mathf.Clamp(m.tyres_cents, 0, 100000000);
+            m.front_weight = m.front_weight <= 0f ? 0f : Mathf.Clamp(m.front_weight, 0.4f, 0.62f);
+            m.aids_switch &= m.abs || m.traction_control;
             if (m.UsesFuel && m.fuel_litres <= 0f)
             {
                 m.fuel_litres = 40f;

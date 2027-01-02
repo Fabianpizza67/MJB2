@@ -124,7 +124,8 @@ namespace CityGame.Vehicles.EditorTools
                     Outcome slow = DriveOff(sim, gear, Slow, 0f);
                     Check(!slow.stalled && slow.kmh > idles * 0.8f && slow.kmh < idles * 1.2f, where + ": slowly, no throttle: creeps off at idle speed (" + Say(slow) + ", idle is " + idles.ToString("0.0") + ")");
                     Outcome fast = DriveOff(sim, gear, Dropped, 0f);
-                    Check(fast.stalled, where + ": dropped without throttle stalls (" + Say(fast) + ")");
+                    // The lowest gear of a tractor walks slower than a person: nothing stops its engine there.
+                    Check(fast.stalled || idles < 3.5f, where + ": dropped without throttle stalls (" + Say(fast) + ")");
                     Outcome key = DriveOff(sim, gear, -2f, 0f);
                     Check(!key.stalled && key.kmh > idles * 0.8f, where + ": with the key, no throttle (" + Say(key) + ")");
                     Outcome helped = DriveOff(sim, gear, 0.7f, 0.25f);
@@ -139,6 +140,7 @@ namespace CityGame.Vehicles.EditorTools
         {
             VehicleSimulator sim = Sim("lindro_sedan");
             VehicleState s = VehicleState.InDrive(Vector3.zero, 0f, new Vector2(0f, 1.8f));
+            s.rpm = sim.Tuning.idleRpm;
             for (float t = 0f; t < 4f; t += Dt)
             {
                 s = sim.Step(s, new VehicleCommand(0, Dt, 0f, 0f, 0f, false, false, GearShift.None, GearMode.Manual, 0f));

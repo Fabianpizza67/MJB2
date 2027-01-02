@@ -15,7 +15,7 @@ namespace CityGame.Vehicles
         private const float ClutchKeyDown = 9f;
         /// <summary>A key lets the clutch up like a foot would: quickly to where it bites and slowly through there, or the engine would always die.</summary>
         private const float ClutchKeyUp = 4f;
-        private const float ClutchKeyBite = 0.55f;
+        private const float ClutchKeyBite = 0.42f;
         private const float BitesFrom = 0.85f;
         private const float BitesTo = 0.15f;
 

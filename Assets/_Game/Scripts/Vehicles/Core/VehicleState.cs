@@ -45,6 +45,9 @@ namespace CityGame.Vehicles
         public bool tumbling;
         /// <summary>Being pushed back onto its wheels.</summary>
         public bool righting;
+        /// <summary>How much faster the wheels of an axle turn than the road goes by (m/s): positive spins, negative is braked or locked.</summary>
+        public float spinFront;
+        public float spinRear;
         /// <summary>Heading in degrees of the trailer behind it; the same as <see cref="yaw"/> without one.</summary>
         public float trailerYaw;
 
@@ -87,7 +90,8 @@ namespace CityGame.Vehicles
         {
             return Finite(position.x) && Finite(position.y) && Finite(position.z) && Finite(yaw) && Finite(velocity.x) && Finite(velocity.y)
                 && Finite(yawRate) && Finite(verticalVelocity) && Finite(pitch) && Finite(roll) && Finite(pitchRate) && Finite(rollRate)
-                && Finite(rpm) && Finite(steer) && Finite(accelForward) && Finite(accelSide) && Finite(sway) && Finite(swayRate) && Finite(trailerYaw);
+                && Finite(rpm) && Finite(steer) && Finite(accelForward) && Finite(accelSide) && Finite(sway) && Finite(swayRate) && Finite(trailerYaw)
+                && Finite(spinFront) && Finite(spinRear);
         }
 
         private static bool Finite(float value)
@@ -125,10 +129,12 @@ namespace CityGame.Vehicles
             serializer.SerializeValue(ref sway);
             serializer.SerializeValue(ref swayRate);
             serializer.SerializeValue(ref trailerYaw);
+            serializer.SerializeValue(ref spinFront);
+            serializer.SerializeValue(ref spinRear);
         }
 
         /// <summary>Bytes of <see cref="Serialize"/>.</summary>
-        public const int WireSize = 12 + 4 + 8 + 4 * 7 + 4 + 1 + 4 + 4 + 4 + 1 + 4 + 1 + 8 + 4;
+        public const int WireSize = 12 + 4 + 8 + 4 * 7 + 4 + 1 + 4 + 4 + 4 + 1 + 4 + 1 + 8 + 4 + 8;
     }
 
     /// <summary>
@@ -145,7 +151,8 @@ namespace CityGame.Vehicles
         private const byte HandbrakeFlag = 1;
         private const byte DirectFlag = 2;
         private const int ModeShift = 2;
-        private const byte HighestFlags = 3 | (int)GearMode.Manual << ModeShift;
+        private const int ModeMask = 3;
+        private const byte AidsOffFlag = 16;
         private const float SteerScale = 32767f;
 
         public uint sequence;
@@ -158,14 +165,14 @@ namespace CityGame.Vehicles
         private byte shift;
 
         public VehicleCommand(uint sequence, float seconds, float throttle, float brake, float steer, bool handbrake, bool direct = false,
-            GearShift shift = GearShift.None, GearMode mode = GearMode.Automatic, float clutch = 0f)
+            GearShift shift = GearShift.None, GearMode mode = GearMode.Automatic, float clutch = 0f, bool aidsOff = false)
         {
             this.sequence = sequence;
             time = (ushort)Mathf.Clamp(Mathf.RoundToInt(seconds * TimeScale), 1, MaxTime);
             this.throttle = (byte)Mathf.RoundToInt(Mathf.Clamp01(throttle) * 255f);
             this.brake = (byte)Mathf.RoundToInt(Mathf.Clamp01(brake) * 255f);
             this.steer = (short)Mathf.RoundToInt(Mathf.Clamp(steer, -1f, 1f) * SteerScale);
-            flags = (byte)((handbrake ? HandbrakeFlag : 0) | (direct ? DirectFlag : 0) | (int)mode << ModeShift);
+            flags = (byte)((handbrake ? HandbrakeFlag : 0) | (direct ? DirectFlag : 0) | (int)mode << ModeShift | (aidsOff ? AidsOffFlag : 0));
             this.clutch = (byte)Mathf.RoundToInt(Mathf.Clamp01(clutch) * 255f);
             this.shift = (byte)shift;
         }
@@ -180,14 +187,16 @@ namespace CityGame.Vehicles
         public bool Direct => (flags & DirectFlag) != 0;
 
         /// <summary>How the driver shifts.</summary>
-        public GearMode Mode => (GearMode)(flags >> ModeShift);
+        public GearMode Mode => (GearMode)(flags >> ModeShift & ModeMask);
+        /// <summary>The driver switched ABS and traction control off. Only cars that have that switch listen to it.</summary>
+        public bool AidsOff => (flags & AidsOffFlag) != 0;
         /// <summary>0 released .. 1 pressed.</summary>
         public float Clutch => clutch / 255f;
         /// <summary>What to do with the lever, once, at the start of this command.</summary>
         public GearShift Shift => (GearShift)shift;
 
         /// <summary>False for values the real game never sends.</summary>
-        public bool IsValid => time >= 1 && time <= MaxTime && flags <= HighestFlags && shift <= (byte)GearShift.Gear9;
+        public bool IsValid => time >= 1 && time <= MaxTime && flags < AidsOffFlag * 2 && Mode <= GearMode.Manual && shift <= (byte)GearShift.Gear9;
 
         public void Serialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
         {
@@ -213,6 +222,9 @@ namespace CityGame.Vehicles
         public float pull;
         /// <summary>0..1 multiplier on the top speed from wheel damage.</summary>
         public float topSpeed;
+        /// <summary>How worn the tyres are, 0 = new, 1 = worn out.</summary>
+        public float wornFront;
+        public float wornRear;
 
         public static VehicleCondition Healthy => new VehicleCondition { power = 1f, pull = 0f, topSpeed = 1f };
     }

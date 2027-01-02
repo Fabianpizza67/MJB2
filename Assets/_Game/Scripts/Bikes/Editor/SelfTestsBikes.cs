@@ -319,6 +319,7 @@ namespace CityGame.Bikes.EditorTools
         private sealed class Flat : IRideWorld
         {
             public float wall = float.MaxValue;
+            public float Wet => 0f;
 
             public bool Ground(Vector3 from, float length, out float height)
             {

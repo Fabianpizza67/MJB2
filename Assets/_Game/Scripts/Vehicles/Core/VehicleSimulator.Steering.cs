@@ -12,6 +12,10 @@ namespace CityGame.Vehicles
         private const float CalmSpeed = 60f;
         private const float SlideStart = 3f * Mathf.Deg2Rad;
         private const float SlideSpeed = 6f;
+        /// <summary>The least help keys and sticks get with steering into a slide, also at the highest level.</summary>
+        private const float KeysCatch = 0.6f;
+        /// <summary>The least stability help keys and sticks get: they steer all or nothing, which swings a sliding car from side to side.</summary>
+        private const float KeysCalm = 0.25f;
 
         /// <summary>
         /// A steering wheel moves the front wheels one to one. Keys and sticks have no angle of their own: a full press steers to about the
@@ -23,7 +27,9 @@ namespace CityGame.Vehicles
             VehicleTuning t = Tuning;
             float slide = vz > 1f ? Mathf.Atan2(vx, vz) : 0f;
             float beyond = Mathf.Max(0f, Mathf.Abs(slide) - SlideStart);
-            float help = Mathf.Sign(slide) * beyond * t.steerAssist * Mathf.Clamp01(vz / SlideSpeed - 1f) / t.maxSteer;
+            // Keys and sticks cannot feel a slide in their hands: they always get some of it.
+            float assist = c.Direct ? t.steerAssist : Mathf.Max(t.steerAssist, KeysCatch);
+            float help = Mathf.Sign(slide) * beyond * assist * Mathf.Clamp01(vz / SlideSpeed - 1f) / t.maxSteer;
             float pull = Condition.pull * 0.08f;
             if (c.Direct)
             {
@@ -48,7 +54,7 @@ namespace CityGame.Vehicles
         /// At walking pace the car simply goes where the wheels point (parking never slides). The stability help of the lower levels
         /// pulls the turning rate toward what the tyres give at this speed and steering angle, and a sliding car back in line.
         /// </summary>
-        private void Stabilise(ref VehicleState s, Vector2 fwd, Vector2 right, float dt)
+        private void Stabilise(ref VehicleState s, bool direct, Vector2 fwd, Vector2 right, float dt)
         {
             VehicleTuning t = Tuning;
             float speed = s.velocity.magnitude;
@@ -62,17 +68,18 @@ namespace CityGame.Vehicles
                 s.velocity -= right * (vx * (1f - Mathf.Exp(-dt * 10f * k)));
             }
 
-            if (t.assist <= 0f || speed <= 1f || vz <= 0f)
+            float assist = direct ? t.assist : Mathf.Max(t.assist, KeysCalm);
+            if (assist <= 0f || speed <= 1f || vz <= 0f)
             {
                 return;
             }
             float most = Mathf.Min(muFront, muRear) * (VehicleTuning.Gravity + t.downforceK * speed * speed / t.mass);
             float wanted = Mathf.Clamp(vz * tan / (t.wheelbase + t.understeer * VehicleTuning.Gravity / most * vz * vz), -most / speed, most / speed);
-            s.yawRate = Mathf.Lerp(s.yawRate, wanted, Mathf.Min(1f, t.assist * dt * 3f));
+            s.yawRate = Mathf.Lerp(s.yawRate, wanted, Mathf.Min(1f, assist * dt * 3f));
 
             float slide = Mathf.Atan2(Vector2.Dot(s.velocity, right), vz);
             float beyond = Mathf.Max(0f, Mathf.Abs(slide) - t.peakRear);
-            float turn = -Mathf.Sign(slide) * beyond * Mathf.Min(1f, t.assist * dt * 2.5f);
+            float turn = -Mathf.Sign(slide) * beyond * Mathf.Min(1f, assist * dt * 2.5f);
             float cos = Mathf.Cos(turn);
             float sin = Mathf.Sin(turn);
             s.velocity = new Vector2(s.velocity.x * cos + s.velocity.y * sin, -s.velocity.x * sin + s.velocity.y * cos);
@@ -90,6 +97,8 @@ namespace CityGame.Vehicles
             {
                 s.velocity = Vector2.zero;
                 s.yawRate = 0f;
+                s.spinFront = 0f;
+                s.spinRear = 0f;
             }
         }
 

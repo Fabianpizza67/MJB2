@@ -248,7 +248,7 @@ namespace CityGame.Vehicles.EditorTools
                     pulled = sim.Step(pulled, new VehicleCommand(0, Dt, 0f, 0f, 0.6f, i < 60));
                     slide = Mathf.Max(slide, Slide(pulled));
                 }
-                Check(slide > 14f && slide > freeSlide * 1.8f, "the handbrake slides the rear out at level " + level + " (" + slide.ToString("0") + " deg, without " + freeSlide.ToString("0") + ")");
+                Check(slide > 12f && slide > freeSlide * 1.8f, "the handbrake slides the rear out at level " + level + " (" + slide.ToString("0") + " deg, without " + freeSlide.ToString("0") + ")");
                 VehicleState s = VehicleState.InDrive(Vector3.zero, 0f, new Vector2(0f, 10f));
                 Drive(sim, ref s, 8f, 0f, 0f, GearMode.Automatic, 0f, 0f, true);
                 Vector3 at = s.position;

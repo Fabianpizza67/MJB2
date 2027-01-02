@@ -235,9 +235,13 @@ namespace CityGame.Vehicles
                 input.brake = 1f;
             }
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-            simulator.Condition = TestPowerCheat != 1f
-                ? new VehicleCondition { power = ConditionNow.power * TestPowerCheat, pull = status.Value.Condition.pull, topSpeed = 2f }
-                : ConditionNow;
+            VehicleCondition condition = ConditionNow;
+            if (TestPowerCheat != 1f)
+            {
+                condition.power *= TestPowerCheat;
+                condition.topSpeed = 2f;
+            }
+            simulator.Condition = condition;
 #endif
             predictor.Advance(Time.deltaTime, input);
             glide *= Mathf.Exp(-Time.unscaledDeltaTime / GlideSeconds);

@@ -33,9 +33,6 @@ namespace CityGame.Vehicles
         public Vector2 TrailerImpactLocal { get; private set; }
         public ulong TrailerImpactOther { get; private set; }
 
-        /// <summary>The driving wheels: what they wanted to pull but could not without the weight on the plate.</summary>
-        private float missedPull;
-
         private void ForgetTrailer()
         {
             TrailerImpact = 0f;
@@ -56,7 +53,6 @@ namespace CityGame.Vehicles
             float cos = Mathf.Cos(Mathf.DeltaAngle(s.yaw, s.trailerYaw) * Mathf.Deg2Rad);
             float moving = r.trailerMass * cos * cos;
             mass += moving;
-            force += missedPull;
             float speed = Mathf.Abs(vz);
             float way = vz >= 0f ? 1f : -1f;
             float braked = r.trailerEmpty + (r.trailerMass - r.trailerEmpty) * BrakeCarries;
@@ -65,19 +61,6 @@ namespace CityGame.Vehicles
             float roll = 0.012f * VehicleTuning.Gravity * r.trailerMass;
             force -= way * Mathf.Min(stop, moving * speed / dt) + roll * Mathf.Clamp(vz, -1f, 1f) + TrailerDrag * vz * speed;
             return force / mass;
-        }
-
-        /// <summary>The weight on the plate gives the driven wheels more to hold on to.</summary>
-        private void PlateGrip(float wanted, float got)
-        {
-            VehicleRig r = Rig;
-            missedPull = 0f;
-            if (!r.coupled && r.load <= 0f || Mathf.Abs(wanted) <= Mathf.Abs(got) || wanted == 0f)
-            {
-                return;
-            }
-            float more = muRear * VehicleTuning.Gravity * (r.OnPin + r.load * 0.6f);
-            missedPull = Mathf.Sign(wanted) * Mathf.Min(Mathf.Abs(wanted) - Mathf.Abs(got), more);
         }
 
         /// <summary>How much sooner it tips with this load.</summary>

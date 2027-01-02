@@ -33,6 +33,10 @@ namespace CityGame.Vehicles
             {
                 UpgradeLoads(defaults);
             }
+            if (version < 11)
+            {
+                UpgradeTyres(defaults);
+            }
             version = Mathf.Max(version, CurrentVersion);
             added = AddMissingModels(defaults);
             return old || added.Length > 0;
@@ -82,6 +86,31 @@ namespace CityGame.Vehicles
                 {
                     models[i].load_kg = defaults.models[index].load_kg;
                 }
+            }
+        }
+
+        /// <summary>
+        /// Version 11: engines with a torque curve, wheels that spin and lock, driving aids per car and tyres that wear. The handling levels
+        /// belong to that calculation, so they come new as a whole; prices and everything else stay.
+        /// </summary>
+        private void UpgradeTyres(VehicleConfig defaults)
+        {
+            handling_levels = defaults.handling_levels;
+            tyres = defaults.tyres;
+            for (int i = 0; i < models.Length; i++)
+            {
+                int index = defaults.ModelIndex(models[i].id);
+                if (index < 0)
+                {
+                    continue;
+                }
+                VehicleModelConfig now = defaults.models[index];
+                models[i].abs = now.abs;
+                models[i].traction_control = now.traction_control;
+                models[i].aids_switch = now.aids_switch;
+                models[i].engine = now.engine;
+                models[i].front_weight = now.front_weight;
+                models[i].tyres_cents = now.tyres_cents;
             }
         }
 

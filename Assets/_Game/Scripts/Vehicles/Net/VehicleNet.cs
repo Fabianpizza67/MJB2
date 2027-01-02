@@ -356,7 +356,7 @@ namespace CityGame.Vehicles
         private void Place(Vector3 position, Quaternion rotation, Vector3 visualOffset)
         {
             transform.SetPositionAndRotation(position, rotation);
-            visualRoot.SetPositionAndRotation(position + visualOffset, rotation);
+            visualRoot.SetPositionAndRotation(position + visualOffset, Shaken(rotation));
         }
 
         private void ShowRemote()
@@ -379,11 +379,11 @@ namespace CityGame.Vehicles
                 && hostPlayback.Read(Time.unscaledTimeAsDouble, Time.unscaledDeltaTime, out VehicleSnapshot shown))
             {
                 Shown = shown;
-                visualRoot.SetPositionAndRotation(shown.position, Quaternion.Euler(shown.pitch, shown.yaw, shown.roll));
+                visualRoot.SetPositionAndRotation(shown.position, Shaken(Quaternion.Euler(shown.pitch, shown.yaw, shown.roll)));
                 return;
             }
             Shown = snapshot;
-            visualRoot.SetPositionAndRotation(s.position, rotation);
+            visualRoot.SetPositionAndRotation(s.position, Shaken(rotation));
         }
 
         // ---------------------------------------------------------------- seats on every computer

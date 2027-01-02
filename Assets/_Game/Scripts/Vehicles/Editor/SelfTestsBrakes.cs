@@ -60,16 +60,21 @@ namespace CityGame.Vehicles.EditorTools
                 float most = model.Tier == VehicleTier.Super ? 25f : model.Tier == VehicleTier.Police ? 28f : 30f;
                 table.Append('\n').Append(model.id);
                 bool dryRight = true;
+                string wrong = string.Empty;
                 bool wetLonger = true;
                 for (int level = 1; level <= 5; level++)
                 {
                     float dry = Stop(Sim(m, level, 0f), 1f, out _, out _);
                     float wet = Stop(Sim(m, level, 1f), 1f, out _, out _);
-                    dryRight &= dry >= least && dry <= most;
+                    // Level 5 brakes like a real car, and one without ABS slides a little further still.
+                    float longer = level < 4 ? 1f : level == 4 ? 1.06f : 1.21f;
+                    bool right = dry >= least * longer * 0.97f && dry <= most * longer * (model.abs || level < 4 ? 1f : 1.13f);
+                    dryRight &= right;
+                    wrong += right ? string.Empty : " level " + level + ": " + dry.ToString("0.0", CultureInfo.InvariantCulture);
                     wetLonger &= wet > dry * 1.05f;
                     table.Append("  ").Append(dry.ToString("0.0", CultureInfo.InvariantCulture)).Append(" / ").Append(wet.ToString("0.0", CultureInfo.InvariantCulture));
                 }
-                SelfTests.Check(dryRight, "brakes: " + model.id + " stops from 100 km/h in " + least + "-" + most + " m on dry asphalt at every level");
+                SelfTests.Check(dryRight, "brakes: " + model.id + " stops from 100 km/h in " + least + "-" + most + " m on dry asphalt at levels 1 to 3, longer at 4 and 5" + wrong);
                 SelfTests.Check(wetLonger, "brakes: " + model.id + " needs clearly longer on a wet road at every level");
             }
             Debug.Log(table.ToString());
@@ -77,20 +82,23 @@ namespace CityGame.Vehicles.EditorTools
 
         private static void Locking(VehicleConfig config)
         {
-            int sedan = config.ModelIndex("lindro_sedan");
+            int old = config.ModelIndex("zeppa_uno");
             for (int level = 1; level <= 5; level++)
             {
-                Stop(Sim(sedan, level, 0f), 1f, out float stamped, out _);
-                Stop(Sim(sedan, level, 1f), 1f, out float stampedWet, out _);
-                Stop(Sim(sedan, level, 0f), 0.75f, out float gentle, out _);
+                Stop(Sim(old, level, 0f), 1f, out float stamped, out _);
+                Stop(Sim(old, level, 1f), 1f, out float stampedWet, out _);
+                Stop(Sim(old, level, 0f), 0.75f, out float gentle, out _);
                 bool right = level <= 2 ? stamped == 0f && stampedWet == 0f : level == 3 ? stamped > 0.05f && stamped < 0.5f && stampedWet < 0.6f : stamped > 1f && stampedWet > 1f;
                 SelfTests.Check(right, "brakes: level " + level + (level <= 2 ? " never locks the wheels" : level == 3 ? " locks them only for a moment" : " locks them when the pedal is stamped on")
                     + " (" + stamped.ToString("0.00") + " s dry, " + stampedWet.ToString("0.00") + " s wet)");
                 SelfTests.Check(gentle == 0f, "brakes: level " + level + " does not lock with the pedal pressed three quarters on a dry road");
             }
             // Steering while braking hard: with ABS the car still turns, with locked wheels it slides on.
-            float withAbs = TurnWhileBraking(Sim(sedan, 1, 0f));
-            float locked = TurnWhileBraking(Sim(sedan, 5, 0f));
+            int sedan = config.ModelIndex("lindro_sedan");
+            Stop(Sim(sedan, 5, 0f), 1f, out float own, out _);
+            SelfTests.Check(own == 0f, "brakes: a car with ABS of its own does not lock its wheels at level 5 (" + own.ToString("0.00") + " s)");
+            float withAbs = TurnWhileBraking(Sim(sedan, 5, 0f));
+            float locked = TurnWhileBraking(Sim(old, 5, 0f));
             SelfTests.Check(withAbs > locked * 1.3f && withAbs > 4f, "brakes: with ABS the car still steers at full brake (" + withAbs.ToString("0") + " deg, locked " + locked.ToString("0") + " deg)");
         }
 
